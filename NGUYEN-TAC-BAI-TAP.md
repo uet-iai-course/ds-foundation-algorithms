@@ -5,13 +5,13 @@
 ## 0. Phạm vi và thứ tự ưu tiên
 
 - **Áp dụng cho** bài tập cuối mục trong `materials/lec-NN/lecture-note.md`, tệp `materials/lec-NN/exercises.md` và lời giải của chúng, ở mọi học phần viết ghi chú bài giảng. **Không áp dụng** cho học phần chuyển nguyên văn từ nguồn (ai-foundations). Trang bài tập trên bộ trang chiếu theo NT15 và NT24 của `NGUYEN-TAC-TRANG-CHIEU.md`.
-- **Nguồn gốc.** Tệp này tổng hợp (2026-11-18) phần chung của các quy định bài tập trong `AGENTS.md` của math-4-AI, rl-plan, ds-foundation-algorithms, mục "Lecture notes" của `statistical-learning-theory/CLAUDE.md` và các quyết định của người dùng đã ghi. Tệp không đặt quy định mới.
+- **Nguồn gốc.** Tệp này tổng hợp (2026-11-18) phần chung của các quy định bài tập trong `AGENTS.md` của math-4-AI, rl-plan, ds-foundation-algorithms, mục "Lecture notes" của `statistical-learning-theory/CLAUDE.md` và các quyết định của người dùng đã ghi; bản đó không đặt quy định mới. Sửa 2026-12-19 cùng đợt sửa `NGUYEN-TAC-GHI-CHU.md` (GC1–GC30): BT2 (bài tương tự sau ví dụ giải đủ) và BT9 (bài trộn, bài dùng kết quả bài trước).
 - **Thứ tự ưu tiên:** yêu cầu của người dùng; rồi `NGUYEN-TAC-HOC-PHAN.md` của học phần (nguồn bài tập được phép, các mức, bảng mở đầu, ngoại lệ); rồi tệp này, `NGUYEN-TAC-GHI-CHU.md` và `NGUYEN-TAC-VAN-PHONG.md`; rồi các quy định cũ trong `AGENTS.md`, `CLAUDE.md`, mẫu và tệp prompt của học phần.
 
 ## 1. Vị trí và cấu trúc
 
 - **BT1. Hai nơi đặt bài tập.** Bài tập cuối mục nằm trong ghi chú, ngay sau tiểu mục nó kiểm tra. Bộ bài giao chính thức của buổi học nằm trong `exercises.md`, theo mẫu `materials/_templates/exercises.md` của học phần. Hai tệp không lặp đề bài; `exercises.md` không chép lại bài tập hay chứng minh của ghi chú. Ghi chú còn giữ mục "Bài tập củng cố" đầy đủ hay chỉ một câu kèm liên kết tới `exercises.md`: theo `NGUYEN-TAC-HOC-PHAN.md`.
-- **BT2. Bài tập cuối mục:** một đến ba bài `exercise` kiểm tra đúng mục tiêu của tiểu mục, mỗi bài kèm `hint` và `solution`.
+- **BT2. Bài tập cuối mục:** một đến ba bài `exercise` kiểm tra đúng mục tiêu của tiểu mục, mỗi bài kèm `hint` và `solution`. Sau ví dụ giải đủ của một thủ tục mới, bài đầu tiên là bài tương tự (khác số liệu hoặc bối cảnh), đặt ngay sau ví dụ khi được. Mục đã có ví dụ rút dần (GC23) và câu hỏi tự kiểm tra (GC27) phủ đủ mục tiêu của tiểu mục thì không bắt buộc thêm bài cuối tiểu mục.
 - **BT3. Mở đầu `exercises.md`.** Đúng một heading cấp một (`# Bài tập Bài NN — Tên bài` hoặc dạng mẫu của học phần); một đoạn nêu quan hệ với ghi chú và bộ trang chiếu (bài nào giữ số hiệu và lời giải của ghi chú, bài nào chỉ có ở tệp này, bài nào là bài trên lớp), có liên kết; một bảng ánh xạ bài tập tới mục tiêu học tập hoặc tới mạch của bộ trang chiếu, dạng bảng theo mẫu của học phần. Các mục chia theo mức hoặc theo nguồn như mẫu của học phần quy định.
 - **BT4. Số hiệu.** `Bài tập NN.k` dùng chung một bộ đếm với ghi chú; bài trong `exercises.md` tiếp nối sau bài tập cuối cùng của ghi chú. Không đánh lại số đã công bố: bộ trang chiếu và bài khác dẫn tới chúng. Bài lấy từ sách mang số hiệu của học phần; số gốc của sách ghi ở tiêu đề hoặc dòng nguồn (ví dụ `### Bài tập NN.k (UML Bài tập X.Y)`), không trình bày số của sách như số của học phần.
 
@@ -25,6 +25,8 @@
 
 - **BT8. Nguồn truy vết được.** Mỗi bài có nguồn theo quy định nguồn bài tập của học phần (`NGUYEN-TAC-HOC-PHAN.md`): bài của giáo trình chuẩn (sách, số bài, mục, trang, đã kiểm trong bản PDF), bài gốc trong đề cương của tác giả, hoặc nguồn bài trên lớp đã được duyệt. Học phần nào cấm bài tự dựng hay câu hỏi lấy từ trang chiếu thì ghi rõ trong tệp đó. Nguồn chi tiết và mọi chỗ chỉnh so với sách (dịch, tách câu, rút gọn, đổi ký hiệu) ghi trong `review-log.md`.
 - **BT9. Độ phủ mục tiêu.** Mỗi mục tiêu học tập của ghi chú có ít nhất một bài tập, trong ghi chú hoặc trong `exercises.md`. Mục tiêu không có bài phù hợp từ nguồn được phép thì dựa vào bài tập cuối mục của ghi chú và ghi lý do trong `review-log.md`. Các mức (thường là nhận biết; tính toán hoặc chứng minh; vận dụng) và số bài tối thiểu theo `NGUYEN-TAC-HOC-PHAN.md`.
+  - Bộ bài của chương (trong `exercises.md`, hoặc trong câu hỏi ôn cuối chương khi nguồn bài được phép của học phần không có bài phù hợp) có ít nhất một bài trộn các loại bài của chương, đề không nêu thuộc mục nào, và ít nhất một bài cần một kết quả của bài trước.
+  - Mục tiêu mức áp dụng trở lên không chỉ được đối chiếu bằng câu hỏi nhớ.
 - **BT10. Nhất quán với ghi chú.** Ký hiệu, giả thiết, tên và số hiệu kết quả trong đề và lời giải trùng với ghi chú cùng bài. Bài dẫn kết quả nào thì kết quả đó đã có trong ghi chú của bài hoặc bài trước, dẫn bằng số hiệu.
 
 ## 4. Liên hệ với trang chiếu và kiểm định
