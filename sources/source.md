@@ -343,7 +343,7 @@ Mức đóng góp của học phần: PI1.3 và PI1.4 ở mức `I`; PI4.3, PI6.
 
 ## Giáo trình trục và sách bổ trợ
 
-Đề xuất này giữ 15 buổi và phạm vi của đề cương, nhưng sắp lại quan hệ tiên quyết. Năm chương đầu của *Mining of Massive Datasets*, ấn bản thứ 3 (MMDS 3e), tạo trục cho phần dữ liệu lớn:
+Đề xuất này ban đầu giữ 15 buổi và phạm vi của đề cương, nhưng sắp lại quan hệ tiên quyết. Từ 2026-12-19 chương trình còn 13 bài: mạch lưu trữ, chỉ mục và kết nối gồm Bài 12–13 (mục “Điều chỉnh 2026-12-19” dưới đây). Năm chương đầu của *Mining of Massive Datasets*, ấn bản thứ 3 (MMDS 3e), tạo trục cho phần dữ liệu lớn:
 
 1. Chương 1: Data Mining.
 2. Chương 2: MapReduce and the New Software Stack.
@@ -368,19 +368,56 @@ Slide bổ trợ đã tải và bảng ánh xạ theo từng buổi nằm tại 
 3. Tách MapReduce khỏi PageRank: dạy mô hình xử lý phân tán trước, rồi dùng lại khi tính PageRank.
 4. Đặt MinHash cạnh Shingling và LSH; không dạy lặp trong bài lấy mẫu.
 5. Nêu mô hình dòng trước lấy mẫu, lọc và phác thảo; gom DGIM với cửa sổ trượt.
-6. Đặt Z-order Curve và Space-Filling Curve cạnh chỉ mục không gian.
+6. Đặt Z-order Curve và Space-Filling Curve cạnh chỉ mục không gian (bỏ ngày 2026-12-19: chỉ mục không gian ra khỏi chương trình).
 7. Giới thiệu mô hình chi phí I/O và sắp xếp ngoài bộ nhớ trước B+-Tree, Sort-Merge Join và Grace Hash Join.
-8. Giữ hai buổi nén liền nhau; không thay đổi tổng số buổi.
+8. Giữ hai buổi nén liền nhau; không thay đổi tổng số buổi (thay ngày 2026-12-19: chương trình còn 13 bài).
+
+## Điều chỉnh 2026-12-19: chương trình 13 bài
+
+Quyết định của người dùng ngày 2026-12-19: học phần còn 13 bài; hai bài cuối (12, 13) là các thuật toán tìm kiếm và truy vấn trên dữ liệu lưu ngoài bộ nhớ; Bài 12 theo phương án đề xuất. Mạch 5 cũ (Bài 12–15: mô hình I/O và sắp xếp ngoài; chỉ mục truyền thống và băm tĩnh; chỉ mục văn bản và không gian; Join) gộp thành hai bài. kd-tree, ball tree, quadtree, R-tree, Z-order Curve, Space-Filling Curve, LSM tree và RAID không còn trong chương trình. Deck và ghi chú cũ của Bài 12–15 (chưa có trên `2627-1/index.html`) không còn hiệu lực; Bài 12–13 được dựng mới.
+
+Giáo trình trục: Silberschatz, Korth và Sudarshan, *Database System Concepts*, ấn bản 7 (2019), bản cục bộ `textbooks/database-system-concepts-7e.pdf`, các chương tách sẵn `textbooks/db-book-7e-ch{12,13,14,15,24}-*.pdf`; Chương 31 trực tuyến ở `textbooks/db-book-7e-ch31-information-retrieval.pdf`. Số trang dưới đây là số in trên sách (trang PDF của tệp đầy đủ = số in + 29).
+
+### Bài 12. Chỉ mục và tìm kiếm trên dữ liệu ngoài bộ nhớ
+
+| Mạch | Nội dung | Mục và trang trong sách |
+|---:|---|---|
+| 1 | Mở đầu: tra cứu khóa và điều kiện trong một bảng lớn lưu trên thiết bị khối | — |
+| 2 | Mô hình chi phí I/O và phép chọn: khối, thời gian truyền khối $t_T$, thời gian tìm khối $t_S$; quét tuyến tính so với tìm nhị phân trên tệp có thứ tự | §12.3.2 (tr. 565), §12.6 (tr. 577); §13.2–13.3 (tr. 588–601), §13.5 (tr. 604); §15.2 (tr. 692), §15.3.1 (tr. 695) |
+| 3 | Chỉ mục có thứ tự và B+-Tree: chỉ mục dày và thưa, nhiều mức; cấu trúc, tìm theo điểm và theo khoảng, chèn có tách nút, chiều cao và chi phí cập nhật | §14.1–14.2 (tr. 623–633), §14.3 (tr. 634–649); §14.4.4–14.4.5 (tr. 653–655) chỉ để đọc thêm |
+| 4 | Chỉ mục băm: băm tĩnh, xử lý tràn thùng, băm động (extendable hashing); so sánh chỉ mục có thứ tự với băm | §14.5 (tr. 658); §24.5.1–24.5.3 (tr. 1190–1203) |
+| 5 | Truy vấn nhiều điều kiện và truy vấn từ khóa: Bitmap Index, chỉ mục đảo (inverted index), trả lời bằng phép giao các tập bản ghi | §14.6.1 (tr. 661), §14.9 (tr. 670), §24.3 (tr. 1182–1185), §15.3.3 (tr. 699); §8.3.1 (tr. 383); Chương 31, §31.5 |
+| 6 | Tổng kết | — |
+
+Bài tập sách (BT-DSFA-1), đề và lời giải chính thức ở `exercises/db-book-7e/`: 14.3, 14.4 (dựng B+-Tree, chèn và xóa), 14.6, 14.8, 14.13 (Bitmap Index), 13.5, 15.13 (tài liệu chứa ít nhất $k$ trong $n$ từ khóa). Chương 31: Bài 31.2, 31.5. Danh sách chốt ở giai đoạn lập kế hoạch, sau khi đối chiếu bài nào có lời giải chính thức.
+
+### Bài 13. Xử lý truy vấn: sắp xếp ngoài bộ nhớ và kết nối
+
+| Mạch | Nội dung | Mục và trang trong sách |
+|---:|---|---|
+| 1 | Mở đầu: sắp xếp và kết nối hai bảng lớn hơn bộ nhớ chính | — |
+| 2 | External Sort-Merge: tạo run, trộn $b_b$ đường, số lượt trộn, công thức số khối truyền và số lần tìm khối; Replacement Selection ở mức bổ trợ | §15.4 (tr. 701–704); slide Wisconsin CS764 cho Replacement Selection (không có trong sách) |
+| 3 | Kết nối vòng lặp lồng: Nested-Loop, Block Nested-Loop, Indexed Nested-Loop | §15.5.1–15.5.3 (tr. 704–708) |
+| 4 | Merge Join, dùng lại External Sort-Merge | §15.5.4 (tr. 708–712) |
+| 5 | Hash Join: phân hoạch, phân hoạch đệ quy, xử lý tràn, Hybrid Hash Join; chọn thuật toán theo kích thước quan hệ, bộ nhớ và chỉ mục | §15.5.5 (tr. 712–718) |
+| 6 | Tổng kết | — |
+
+Bài tập sách: 15.1 (sắp xếp ngoài), 15.3–15.5 (chi phí các thuật toán kết nối), 15.9 (số khối đệm khi trộn run), cùng các bài khác trong `exercises/db-book-7e/ch15-*` được chốt ở giai đoạn lập kế hoạch.
+
+### Quan hệ tiên quyết của mạch 5 mới
+
+- Bài 12 → Bài 13: mô hình I/O, chỉ mục B+-Tree và băm → sắp xếp ngoài và các thuật toán kết nối (Indexed Nested-Loop dùng chỉ mục của Bài 12; Hash Join dùng phân hoạch băm của Bài 12).
+- Bài 8 → Bài 12: Bloom Filter đã dạy ở Bài 8, không dạy lại.
 
 ## Năm mạch học tập
 
-Bài 1 là nền chung. Mười bốn bài còn lại được xếp liền nhau theo năm mạch; không xen một bài thuộc mạch khác vào giữa mạch:
+Bài 1 là nền chung. Mười hai bài còn lại được xếp liền nhau theo năm mạch; không xen một bài thuộc mạch khác vào giữa mạch:
 
 1. **Xử lý phân tán và xếp hạng:** Bài 2–4.
 2. **Tương đồng và hàng xóm gần:** Bài 5–7.
 3. **Dòng dữ liệu và cửa sổ:** Bài 8–9.
 4. **Nén dữ liệu và từ điển:** Bài 10–11.
-5. **Lưu trữ, chỉ mục và kết nối:** Bài 12–15.
+5. **Lưu trữ, chỉ mục và kết nối:** Bài 12–13 (tìm kiếm và truy vấn; trước 2026-12-19 là Bài 12–15).
 
 Bài hàng xóm gần được đặt ngay sau LSH; vì vậy phải giới thiệu đủ biểu diễn vector, độ đo khoảng cách và đồ thị lân cận trong chính mạch Bài 5–7, không phụ thuộc vào mạch chỉ mục lưu trữ. Bảng “Ánh xạ thứ tự gốc sang đề xuất” bên dưới chỉ ánh xạ từ 15 buổi trong đề cương gốc sang thứ tự mới.
 
@@ -401,10 +438,8 @@ Các tình huống dưới đây định hướng phần mở bài ở cấp bu�
 | 9 | Đếm phần tử phân biệt, tần suất, mômen và sự kiện gần đây trong dòng dữ liệu | Bộ nhớ hữu hạn và yêu cầu xử lý một lượt buộc phải chấp nhận xấp xỉ có kiểm soát |
 | 10 | Lưu trữ hoặc truyền một kho văn bản và nhật ký lớn mà phải khôi phục đúng từng bit | Dung lượng và băng thông hạn chế nhưng không cho phép mất thông tin |
 | 11 | Nén kho văn bản lặp mẫu và kho ảnh lớn có yêu cầu chất lượng khác nhau | Một mô hình nén duy nhất không phù hợp đồng thời với dữ liệu ký hiệu và dữ liệu cảm nhận |
-| 12 | Sắp xếp một tệp dữ liệu lớn hơn bộ nhớ chính | Thuật toán sắp xếp trong RAM không áp dụng; số lượt đọc và ghi khối chi phối chi phí |
-| 13 | Tra cứu khóa trong một bảng lớn lưu trên thiết bị khối | Quét toàn bộ bảng cho mỗi truy vấn gây quá nhiều thao tác I/O |
-| 14 | Tìm từ khóa hoặc đối tượng gần một vị trí trong kho văn bản và dữ liệu không gian lớn | Cùng một thứ tự tuyến tính không hỗ trợ hiệu quả cả truy vấn văn bản và truy vấn lân cận |
-| 15 | Kết nối bảng sự kiện với bảng thực thể khi cả hai không vừa bộ nhớ | Nested-Loop Join trực tiếp gây quá nhiều lượt I/O; cần khai thác sắp xếp, băm hoặc chỉ mục |
+| 12 | Tra cứu khóa, khoảng giá trị hoặc từ khóa trong một bảng lớn lưu trên thiết bị khối | Quét toàn bộ bảng cho mỗi truy vấn gây quá nhiều thao tác I/O |
+| 13 | Sắp xếp một tệp lớn hơn bộ nhớ chính và kết nối bảng sự kiện với bảng thực thể khi cả hai không vừa bộ nhớ | Sắp xếp trong RAM không áp dụng; Nested-Loop Join trực tiếp gây quá nhiều lượt I/O |
 
 ## Mục tiêu, tiên quyết và học liệu của từng bài đề xuất
 
@@ -423,10 +458,8 @@ Bảng này là đặc tả biên tập, không phải nội dung nguyên văn c
 | 9 | Chọn cấu trúc tóm tắt theo đại lượng cần ước lượng; nêu sai số, bộ nhớ và phạm vi truy vấn cửa sổ | Bài 8; biến ngẫu nhiên, kỳ vọng và xác suất va chạm băm | Bản cục bộ MMDS Chương 4, mục 4.4–4.7; slide MMDS/Stanford và UMass Count-Min trong `reference-slides/`; bài tập trực tiếp 4.4.1, 4.5.1, 4.5.3, 4.6.1 và 4.6.3; không dạy HyperLogLog chi tiết vì nguồn hiện có không chứa cơ chế chuẩn |
 | 10 | Dựng mã tiền tố, chạy Huffman tĩnh, Huffman thích nghi và mã hóa số học; phân tích điều kiện khôi phục đúng | Cây, hàng đợi ưu tiên và xác suất ký hiệu | Nelson và Gailly, Chương 3–5 làm trục; slide Stanford EE398A, Stanford CS106B và CMU 15-499 trong `reference-slides/` để đối chiếu cách trình bày |
 | 11 | So sánh nén từ điển với nén mất dữ liệu theo đặc tả khôi phục, tỷ lệ nén và miền ứng dụng | Bài 10; chuỗi, từ điển và biểu diễn ảnh cơ bản | Nelson và Gailly, Chương 8–11 làm trục; CMU 15-499 logic 5, 6, 13, 16 và lossy 11 dùng trực tiếp cho recitation theo ngoại lệ được phê duyệt ngày 2026-08-28 |
-| 12 | Chạy External Merge Sort và phân tích số lượt đọc/ghi theo kích thước bộ nhớ và khối | Merge Sort, tệp, bộ đệm và mô hình I/O | *Database System Concepts* 7e, Chương 12–13 và phần sắp xếp ngoài bộ nhớ của Chương 15; bài tập trực tiếp 15.1, 15.9 và 13.5; Wisconsin CS764 chỉ bổ sung Replacement Selection |
-| 13 | So sánh B-Tree, B+-Tree, băm tĩnh và Bitmap Index theo loại truy vấn và chi phí I/O | Bài 12; cây cân bằng và băm | *Database System Concepts* 7e, Chương 14 |
-| 14 | Chọn biểu diễn chỉ mục cho truy vấn văn bản hoặc không gian và giải thích giới hạn của từng cấu trúc | Bài 13; vector, khoảng cách và truy vấn phạm vi | *Database System Concepts* 7e, Chương 24 và 31; slide Cornell CS5780 và Auburn COMP7120 trong `reference-slides/`; Chương 31 trực tuyến tại `textbooks/db-book-7e-ch31-information-retrieval.pdf`; lời giải chính thức Bài 25.2–25.3 của ấn bản 6 tại `exercises/db-book-6e/ch25-practice-solutions.pdf` |
-| 15 | Chạy và so sánh Nested-Loop Join, Sort-Merge Join, Hash Join và Grace Hash Join theo mô hình I/O | Bài 12–13; quan hệ, băm và sắp xếp ngoài bộ nhớ | *Database System Concepts* 7e, Chương 15 tại `reference-slides/db-book-7e/ch15.pptx`; recitation dùng trực tiếp Bài 15.3–15.5 trong `exercises/db-book-7e/ch15-practice-exercises.pdf`, đối chiếu `ch15-practice-solutions.pdf` |
+| 12 | Tính chi phí I/O của phép chọn; chạy tìm kiếm và chèn trên B+-Tree và băm động; chọn B+-Tree, băm hoặc Bitmap Index/chỉ mục đảo theo loại truy vấn | Cấu trúc dữ liệu và giải thuật: cây tìm kiếm cân bằng, bảng băm, tìm nhị phân; Bài 8 (Bloom Filter) | *Database System Concepts* 7e: §12.3.2, §12.6, §13.2–13.3, §13.5, §14.1–14.3, §14.5–14.6, §14.9, §15.2–15.3, §24.3, §24.5; §8.3.1 và Chương 31 §31.5 cho chỉ mục đảo; bài tập 13.5, 14.3, 14.4, 14.6, 14.8, 14.13, 15.13 |
+| 13 | Chạy External Sort-Merge và các thuật toán kết nối; tính số khối truyền và số lần tìm khối; chọn thuật toán kết nối theo kích thước, bộ nhớ và chỉ mục | Bài 12; Merge Sort, phép kết nối của hai bảng | *Database System Concepts* 7e: §15.4–15.5; Wisconsin CS764 chỉ cho Replacement Selection; bài tập 15.1, 15.3–15.5, 15.9 |
 
 ## Thứ tự đề xuất
 
@@ -443,10 +476,8 @@ Bảng này là đặc tả biên tập, không phải nội dung nguyên văn c
 | 9 | Dòng dữ liệu: đếm, mômen và cửa sổ | 2, 6, 7 | Neo theo phần còn lại của MMDS Chương 4; tổ chức các phác thảo theo đại lượng cần ước lượng. |
 | 10 | Nén dữ liệu không mất thông tin | 8 | Mô-đun bổ trợ từ *The Data Compression Book*; giữ Huffman, Adaptive Huffman và Arithmetic Coding. |
 | 11 | Nén bằng từ điển và nén mất dữ liệu | 9 | Giữ LZ77, LZ78, LZW và JPEG, nhưng tách rõ hai đặc tả khôi phục dữ liệu. |
-| 12 | Mô hình I/O và sắp xếp ngoài bộ nhớ | 14 | Thiết lập khối, lượt đọc/ghi, run và phép trộn cho toàn mạch lưu trữ. |
-| 13 | Chỉ mục truyền thống và băm tĩnh | 10 | Dùng mô hình I/O của buổi 12 để phân tích B-Tree, B+-Tree, băm tĩnh và Bitmap Index. |
-| 14 | Chỉ mục văn bản và chỉ mục không gian | 11, một phần 12 | Đặt Inverted Index, kd-tree, ball tree, Z-order Curve và Space-Filling Curve trong cùng cụm biểu diễn và truy vấn. |
-| 15 | Thuật toán kết nối dữ liệu | 15 | Dùng sắp xếp ngoài bộ nhớ, chỉ mục và băm để phân tích Nested-Loop Join, Sort-Merge Join, Hash Join và Grace Hash Join. |
+| 12 | Chỉ mục và tìm kiếm trên dữ liệu ngoài bộ nhớ | 10, một phần 11 | Mô hình chi phí I/O, phép chọn, B+-Tree, băm tĩnh và băm động, Bitmap Index và chỉ mục đảo (2026-12-19). |
+| 13 | Xử lý truy vấn: sắp xếp ngoài bộ nhớ và kết nối | 14, 15 | External Sort-Merge, Nested-Loop, Block và Indexed Nested-Loop, Merge Join, Hash Join (2026-12-19). |
 
 ## Ánh xạ thứ tự gốc sang đề xuất
 
@@ -461,12 +492,12 @@ Bảng này là đặc tả biên tập, không phải nội dung nguyên văn c
 | 7 | Buổi 9 | Gộp với cụm cửa sổ và decay |
 | 8 | Buổi 10 | Giữ nội dung và quan hệ trước–sau |
 | 9 | Buổi 11 | Giữ nội dung và quan hệ trước–sau |
-| 10 | Buổi 13 | Đặt sau mô hình I/O và sắp xếp ngoài bộ nhớ |
-| 11 | Buổi 14 | Giữ; nhận thêm Z-order và Space-Filling Curve |
-| 12 | Buổi 5, 6 và 14 | Tách theo ba vai trò: chữ ký MinHash, truy hồi bằng LSH, ánh xạ không gian |
+| 10 | Bài 12 | B+-Tree, băm tĩnh và Bitmap Index; B-Tree chỉ để đọc thêm (2026-12-19) |
+| 11 | Bài 12 (một phần) | Giữ chỉ mục đảo; bỏ kd-tree, ball tree, Z-order và Space-Filling Curve (2026-12-19) |
+| 12 | Buổi 5 và 6 | Chữ ký MinHash và truy hồi bằng LSH; phần ánh xạ không gian bỏ (2026-12-19) |
 | 13 | Buổi 7 | Đặt ngay sau LSH trong mạch tương đồng và hàng xóm gần |
-| 14 | Buổi 12 | Mở mạch lưu trữ, chỉ mục và kết nối |
-| 15 | Buổi 15 | Giữ; hưởng lợi từ các tiên quyết đã sắp lại |
+| 14 | Bài 13 | Mở bài xử lý truy vấn; dùng mô hình I/O của Bài 12 (2026-12-19) |
+| 15 | Bài 13 | Gộp với sắp xếp ngoài bộ nhớ (2026-12-19) |
 
 ## Quan hệ tiên quyết sau điều chỉnh
 
@@ -475,8 +506,7 @@ Bảng này là đặc tả biên tập, không phải nội dung nguyên văn c
 - Buổi 5 → buổi 6 → buổi 7: Shingling và MinHash → LSH → HNSW/PQ và tìm hàng xóm gần đúng.
 - Buổi 8 → buổi 9: mô hình dòng, lấy mẫu và lọc → ước lượng mômen và cửa sổ trượt.
 - Buổi 10 → buổi 11: mã dựa trên xác suất → từ điển và nén mất dữ liệu.
-- Buổi 12 → buổi 13 → buổi 14: mô hình I/O và sắp xếp ngoài → chỉ mục trên đĩa → chỉ mục chuyên biệt.
-- Buổi 12–13 → buổi 15: mô hình I/O, sắp xếp ngoài và băm → Join.
+- Bài 12 → Bài 13: mô hình I/O, chỉ mục và băm → sắp xếp ngoài và Join (2026-12-19).
 
 ## Việc cần xác minh trước khi tạo từng bộ trang chiếu
 

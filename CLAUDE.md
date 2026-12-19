@@ -6,7 +6,16 @@ The workspace file `../CLAUDE.md` carries the rules shared by every course: envi
 
 The presentation rules were aligned on 2026-10-14 with the sibling courses `../math-4-AI` and `../rl-plan` (their `AGENTS.md`, `CLAUDE.md`, strand title slides, density caps, textbook-style notes), with the author's MAT1101 slides in `../MAT1101/` and with the author's textbook *Học máy thống kê* in `../SML-textbook-main.zip`. Those are style models only, never content sources; the content sources stay in `sources/`.
 
-New or rebuilt decks follow `NGUYEN-TAC-TRANG-CHIEU.md` (NT1–NT28, a copy of `../shared/docs/nguyen-tac-trang-chieu.md`; never edit it here) with the course parameters P1–P11 in `AGENTS.md` §"Tham số trang chiếu của học phần". Where the older deck rules below conflict with it, it wins; existing decks keep the older rules until a logged revision requested by the user.
+New or rebuilt decks follow `NGUYEN-TAC-TRANG-CHIEU.md` (NT1–NT29, a copy of `../shared/docs/nguyen-tac-trang-chieu.md`; never edit it here) with the course parameters P1–P11 in `AGENTS.md` §"Tham số trang chiếu của học phần". Where the older deck rules below conflict with it, it wins; existing decks keep the older rules until a logged revision requested by the user.
+
+## Principles files
+
+The content rules for lecture notes, exercises and slide decks are in Vietnamese principle files at the repo root (user request 2026-11-18). Read the ones that apply before any note, exercise or deck work, and cite their rule numbers in briefs and findings:
+
+- `NGUYEN-TAC-HOC-PHAN.md`: this course's own current rules (GC-DSFA-k, BT-DSFA-k, NT-DSFA-k, VP-DSFA-k), the pointer to the deck parameters P1–P11, the older course rules they replace (section 6) and open questions for the user (section 7). Course-owned: record every new course-level decision there, with date and basis, in the same turn.
+- `NGUYEN-TAC-VAN-PHONG.md` (VP1–VP25, voice and language), `NGUYEN-TAC-GHI-CHU.md` (GC1–GC26, notes), `NGUYEN-TAC-BAI-TAP.md` (BT1–BT13, exercises), `NGUYEN-TAC-TRANG-CHIEU.md` (NT1–NT29, decks): byte-identical copies of `../shared/docs/`, synced by `../tools/docs/sync_shared_docs.py`; never edit them here.
+
+For these content rules the order is: the user's instructions, then `NGUYEN-TAC-HOC-PHAN.md` with the declared P1–P11, then the four shared files, then older wording in `AGENTS.md`, this file, templates and prompts. The precedence stated above still governs everything else (workflow, files, git). Every lecture has `exercises.md`, and its exercises come only from the lecture's textbooks (BT-DSFA rules, user 2026-11-11).
 
 ## Repo map
 
@@ -89,9 +98,9 @@ A density-count script (syllables, lines, syllables per line per slide) lives in
 - **Cost sections:** "Mô hình:" line first; count step × times × cost per time before asymptotics; separate work, completion time, memory and transfer; mark which numbers are counted, assumed or measured.
 - **One central point per slide.** Split long proofs, pseudocode, traces or recurrences; never shrink text to fit. Body text ≥ 0.75em.
 - **Density (from MAT1101, `AGENTS.md` §"Văn phong và mật độ mặt trang chiếu"):** count syllables as whitespace tokens, excluding title, KaTeX, pseudocode blocks, table numbers, figure labels and notes.
-  - Aim for ≤ 40 per content slide, hard cap 60 (80 for objectives, contents, summary, comparison and cost tables, recitation problem statements).
+  - Aim for ≤ 30 per content slide, hard cap 40 (60 for objectives, contents, summary, comparison and cost tables, references, recitation problem statements copied from the book); NT17 as revised by the author on 2026-12-19.
   - ≤ 6 content lines (table rows count, max 8 for trace/cost tables), ≤ 20 syllables per line, ≤ 3 display formulas; pseudocode over 8 lines gets its own slide, over 20 lines is split; ≤ 1 text box of ≤ 2 sentences.
-  - Over the cap means split or move prose to notes; never shrink fonts. An exception needs a reason in `storyboard.md` with syllable counts before and after. Reviewers rate an over-cap slide without one `trung bình`, over 1.5× the cap `nghiêm trọng`.
+  - Over the cap: first draw the content as an SVG figure, then split the slide or move prose to the speaker notes; never shrink fonts. No exceptions to the cap (since 2026-12-19). Reviewers rate an over-cap slide `nghiêm trọng`, over 1.5× the cap `chặn bàn giao`.
 - **Slide links** state which result is inherited, which assumption changes, and which limit creates the next need. Signposts like "tiếp theo chúng ta…" don't count.
 - **Storyboard entries:** a section map (type, function, input, output, contribution, strand title slide code) plus one entry per slide with its strand, purpose, student action, central object, inherited data/notation, input knowledge, learning product and the evidence for checking it, plus a decision (`giữ | sửa | gộp | tách | thêm | bỏ`) with a reason, and for fixed slides the syllable count before and after. When slides and notes are done together, keep both `data-slide-id` and `note-topic-id` and the map between them.
 
