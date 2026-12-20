@@ -587,3 +587,163 @@ Người đọc mới trả lời đúng 29/29 câu hỏi trước khi mở lờ
 | Ngày | Vai | Loại | Mô hình | Effort | Tệp | Trạng thái |
 |---|---|---|---|---|---|---|
 | 2026-12-20 | Viết storyboard (III.1) theo NT1–NT34 | general-purpose | opus | high | `storyboard.md` | đang chạy |
+| 2026-12-20 | Viết storyboard (III.1), sửa lượt 1–2 | general-purpose (tiếp tục) | opus | high | `storyboard.md` | xong; chấp nhận để vào cổng. 53 trang giảng, 10 trang recitation; trung vị ước tính 30; bảng màu toàn deck ($t_T$ term-a, $t_S$ term-b, $g$ term-c, $g_j$ term-d). Điều phối viên chọn (b) cho "ít nhất $k$ trong $q$": thêm `s05-09`, theo Q4 và Q7 |
+| 2026-12-20 | Cổng storyboard (Claude, chỉ đọc) trên bản đóng băng v1 | general-purpose | opus | high | scratchpad `gate-storyboard-v1.md` | xong: 0 chặn, 9 nghiêm trọng, 18 trung bình, 15 nhẹ; đạt sau khi sửa. Điều phối viên kiểm phát hiện NOT ở `s05-05` với ghi chú (Thuật toán 12.33 bước 3 bù rồi AND với $E$): đúng. Chấp nhận toàn bộ; gộp với nhận xét Codex rồi giao người viết storyboard |
+| 2026-12-20 | Codex rà storyboard: cả kế hoạch, rồi mạch 1–7 (vòng 1) | codex_review.py | Codex | high | `nhan-xet-codex-storyboard-*.md` | xong; chưa đạt. Điểm thấp nhất: mạch 1 (hiểu trực quan 4,5; trực quan hóa 4,0), mạch 6 (5,5; 5,5); các mạch 2–5 từ 6,5 đến 8,0 |
+| 2026-12-20 | Chuẩn bị phân loại nhận xét Codex vòng 1 (chỉ đọc; điều phối viên quyết) | general-purpose | opus | high | scratchpad `triage-codex-sb-v1.md` | đang chạy |
+
+### Phân loại Codex storyboard vòng 1 (điều phối viên, 2026-12-20)
+
+- **Bản chuẩn bị:** scratchpad `triage-codex-sb-v1.md`, 129 hàng.
+- **Kiểm của điều phối viên:**
+  - đọc mọi hàng bác bỏ và mọi đề xuất cấu trúc;
+  - đối chiếu hàng 44 (cận 16 khóa), hàng 63 (thùng 3, 7, 5) và phát hiện NOT với ghi chú.
+- **Quyết định:**
+  - **Chấp nhận** 40 hàng C và 39 hàng Y theo đề xuất, kèm điều chỉnh đã ghi trong cột lý do.
+  - **Bác bỏ** 41 hàng B, lý do như cột lý do: FIG30, NT11/NT12, NT24 và BT-DSFA-11, P4, câu hỏi tu từ, trùng nội dung. Hàng 129 bác vì Codex không thấy `s02-07`.
+  - **Cấu trúc:**
+    - Hàng 8, 9, 10, 13: bác. Tác giả chọn miễn hai tiêu chí cho mạch mở đầu (nhật ký hàng 47), NT11 giữ nguyên.
+    - Hàng 26 (`s02-05a`): bác; chu trình rút gọn có lý do.
+    - Hàng 36, 47, 86: nhận phương án không thêm trang.
+    - Hàng 67: bác, dùng trang dự phòng cho tách `s04-04`/`s04-09` (G11).
+    - Hàng 102 (`s06-03b`): chấp nhận, dùng trang dự phòng thứ hai; phần giảng 55 trang, đúng trần Q7.
+    - Hàng 97 (`s06-01b`): bác vì vượt trần 55.
+    - Hàng 118: chấp nhận. Tác giả cho recitation Bài 12 tới 12 trang (nhật ký hàng 47).
+  - **Đề xuất sửa ghi chú (NT3):**
+    - Ví dụ 12.4: mỗi khối được tính một lần định vị. Ghi vào đề xuất chờ tác giả.
+    - Thứ tự §2 của ghi chú: bác, giữ thứ tự của ghi chú.
+- **Công cụ:** `codex_review.py` áp miễn trừ cho mạch 1.
+| 2026-12-20 | Sửa storyboard vòng 1 (gate G1–G42 và các hàng C/Y của phân loại Codex) | general-purpose (tiếp tục) | opus | high | `storyboard.md` | xong, chấp nhận. Phần giảng 55 trang, recitation 12 trang. Trung vị 30 trên 60 trang (34 trang ≤ 30). Không trang nào vượt trần; trang có hình đều ≤ 30. Không áp: hàng 123, G25 (NT13), một phần G36 (mức nhắm 20 là mục tiêu, không phải trần), hàng 38 (ghi chú diễn giả); điều phối viên chấp nhận các lý do. Bản đóng băng v2 ở scratchpad |
+| 2026-12-20 | Codex rà storyboard vòng 2 (`--prev` vòng 1): cả kế hoạch, mạch 1–7 | codex_review.py | Codex | high | `nhan-xet-codex-storyboard-*-vong2.md` | xong; chưa đạt. Toàn bài 8,0–8,5; mạch 2–5 từ 8,0 đến 8,5; mạch 7 từ 7,5 đến 8,5. Mạch 1: các tiêu chí còn xét 6,5–8,5. Mạch 6: hiểu trực quan 6,0, liên kết ví dụ–toán 7,0 |
+| 2026-12-20 | Chuẩn bị phân loại Codex vòng 2 | general-purpose (tiếp tục) | opus | high | scratchpad `triage-codex-sb-v2.md` | đang chạy |
+
+### Phân loại Codex storyboard vòng 2 (điều phối viên, 2026-12-20)
+
+- **Bản chuẩn bị:** scratchpad `triage-codex-sb-v2.md`, 138 hàng. Phân loại: C 39, Y 49, B mới 27; 23 hàng đã bác ở vòng 1.
+- **Hàng điều phối viên quyết:**
+  - Hàng 115, chấp nhận "Quy ước: lá tối đa 3 khóa". Câu này suy trực tiếp từ Định nghĩa 12.13 với $n=4$, có $n-1=3$ khóa.
+  - Hàng 127, chấp nhận.
+  - Hàng 101, chấp nhận kèm phương án lùi.
+- **Câu hỏi tác giả** (nhật ký hàng 48):
+  - A1: mạch Tổng kết được miễn tiêu chí "Hiểu trực quan thuật toán".
+  - A2: mạch mở đầu được miễn thêm "Từ lý thuyết đến thuật toán".
+  - Ba tệp đã cập nhật theo hai miễn trừ này: `codex_review.py`, NT §3 và `CLAUDE.md`.
+- **A3, đề xuất sửa ghi chú (NT3), chờ tác giả:** ghi chú dòng 1339 viết "chuỗi kỳ vọng 9 khối". Điều phối viên tính lại: $100\,000/480\approx208{,}3$ bản ghi mỗi thùng; $\lceil208{,}3/25\rceil=9$ là số khối theo tải trung bình, không phải kỳ vọng.
+- Giao người viết storyboard sửa vòng 2.
+| 2026-12-20 | Sửa storyboard vòng 2 | general-purpose (tiếp tục) | opus | high | `storyboard.md` | xong, chấp nhận. Trung vị 30, 32/60 trang ≤ 30, không trang vượt trần. Hàng 101 theo phương án lùi. Điều phối viên trả lại một chỗ: `s01-02` thay "tối đa" bằng "≤" để vừa trần, NT17 cấm; đã sửa, trang giữ 40. Bản đóng băng v3 |
+| 2026-12-20 | Codex rà storyboard vòng 3 (`--prev` vòng 2), lượt cuối cho storyboard | codex_review.py | Codex | high | `nhan-xet-codex-storyboard-*-vong3.md` | toàn bài và mạch 1–5 xong, chưa đạt. Toàn bài 8,5–9,0; mạch 2–5 từ 8,0 đến 9,0; mạch 1 có 8,5 ở bốn tiêu chí còn xét. Mạch 6–7 hết hạn mức Codex (đặt lại 18:42), chạy lại lúc 18:46 |
+| 2026-12-20 | Chuẩn bị phân loại Codex vòng 3 (toàn bài, mạch 1–5) | general-purpose (tiếp tục) | opus | high | scratchpad `triage-codex-sb-v3.md` | đang chạy |
+
+### Phân loại Codex storyboard vòng 3, toàn bài và mạch 1–5 (điều phối viên, 2026-12-20)
+
+**Bản chuẩn bị** `triage-codex-sb-v3.md`: 95 hàng. C 30, Y 27, B 14; 24 hàng đã bác ở vòng 1/2.
+
+**Quyết định:**
+- Chấp nhận các hàng C và Y.
+- Bác các hàng B.
+- A1–A7 chuyển vào storyboard §14, chờ tác giả.
+
+**Hàng 27:** điều phối viên kiểm lại.
+- Trước khi chèn Lamport, cha [Califieri | Einstein | Gold] có 3 khóa và 4 con trỏ.
+- Năm con trỏ chỉ có ở cha tạm, khung 2 của `s03-12`.
+- Khi tách với $t=\lceil5/2\rceil=3$: trái giữ 3 con, Gold lên gốc, phải [Kim] giữ 2 con. Khớp Ví dụ 12.14.
+
+**Biên trung vị thực tế là 1 trang** (32 trang ≤ 30, cần ít nhất 31). Không trang nào đang ≤ 30 được vượt 30.
+
+Giao người viết storyboard sửa.
+| 2026-12-20 | Sửa storyboard vòng 3 (toàn bài, mạch 1–5) | general-purpose (tiếp tục) | opus | high | `storyboard.md` | xong, chấp nhận. Trung vị 30, 32/60 ≤ 30, không trang vượt trần, không thay chữ bằng ký hiệu; `s03-11` 4/4 con. A1–A7 vào §14 |
+
+### Tác giả vắng (nhật ký hàng 49): điều phối viên tự quyết A1–A7 (2026-12-20)
+
+Tác giả nhắn: "do not ask me again for anything, just go ahead to create the slide deck".
+
+| Mục | Quyết định | Lý do |
+|---|---|---|
+| A1 | Chấp nhận | Vừa trần (29), số liệu thuộc Tình huống 12.1 |
+| A2 | Bác | Biên trung vị 1 trang; câu bất biến đưa xuống ghi chú diễn giả |
+| A3 | Bác | Hết ngân sách trang (55/55) |
+| A4 | Chấp nhận phương án (a) | Thay số vào bất đẳng thức $64m<n_r$ của ghi chú; công thức hiển thị không đếm |
+| A5 | Bác | Lời giải thuộc Bài tập 12.15 ở recitation |
+| A6 | Ghi nhận | Việc công cụ, không sửa storyboard |
+| A7 | Giữ các quy tắc | NT26, NT12, NT33, NT29, NT25, FIG30 |
+
+Các đề xuất sửa ghi chú (§14 mục 1, 2, 13) không áp, chờ tác giả về; deck dùng câu chữ đúng.
+
+| 2026-12-20 | Vẽ hình cho trang chiếu (generator `generate_slide_svg.py`) | general-purpose | opus | high | `img/lec-12/*-slide.svg`, tools | xong, chấp nhận: 23 SVG. Điều phối viên xem ảnh `bplus-insert-lamport-slide` và `extendable-hash-einstein-slide`, kiểm lại trạng thái: cha tạm 5 con chia 3 và 2, Gold lên gốc; nhân đôi $g=1\to2$, tách theo bit thứ hai, Wu và Einstein ở thùng 10, $g_j=2$. Đúng |
+| 2026-12-20 | Áp quyết định A1–A7 vào storyboard | general-purpose (tiếp tục) | opus | high | `storyboard.md` | xong, chấp nhận (trung vị 30, 32/60 ≤ 30) |
+| 2026-12-20 | Viết deck (III.3), mạch 1–5 trước, mạch 6–7 sau vòng Codex 3 | general-purpose | opus | high | `lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html` | đang chạy |
+| 2026-12-20 | Viết deck, bản nháp 1 | general-purpose | opus | high | deck HTML, `lecture-course.css` (lớp `.lecture-index-search` …) | xong bản nháp. 67 trang: 5/6/14/10/10/10/12. deck_lint trung vị 30; trang có hình trung vị 28. Còn SYLL40 ở ba bảng chi phí (≤ 60, NT-DSFA-7), NOTECOPY ở `s01-04` (tên mạch theo NT11), STRUCT ×3 (§11). 17 SVG chưa có (đang vẽ). Mạch 6–7 chờ bản chốt |
+| 2026-12-20 | Rà độ chính xác deck v1 | general-purpose | opus | high | scratchpad `rv-deck-chinh-xac-v1.md` | xong: 0 chặn, 4 nghiêm trọng (2 ở mạch 6–7), 6 trung bình, 14 nhẹ; không con số sai. Điều phối viên kiểm `s03-13` với ghi chú dòng 625 ($n\ge3$, $v$ chưa có) và `s05-07` với dòng 1106 (tăng nghiêm ngặt): đúng. Chấp nhận toàn bộ; biên tập viên áp cùng vòng Codex đầu |
+
+### Phân loại Codex storyboard vòng 3, mạch 6–7 (điều phối viên, 2026-12-20)
+
+- **Điểm:**
+  - mạch 6: 8,0–8,5 ở các tiêu chí còn xét;
+  - mạch 7: 8,0–9,0.
+- **Bản chuẩn bị** `triage-codex-sb-v3.md` §8, hàng 96–148:
+  - C 6, Y 17, B 17;
+  - 13 hàng đã bác ở các vòng trước.
+- **Quyết định:**
+  - chấp nhận các hàng C và Y, bác các hàng B;
+  - hàng 126 (quy tắc tràn `s07-04` cần "thùng đầy") được ưu tiên.
+- **Quyết định của điều phối viên khi tác giả vắng (nhật ký hàng 49):**
+  - A10: câu hỏi 32,8 ms đưa xuống ghi chú diễn giả;
+  - A11: giữ các quy tắc;
+  - A12: dừng các vòng storyboard sau ba vòng mỗi phần, theo quy tắc. Các mục còn lại chờ tác giả ở storyboard §14.
+| 2026-12-20 | Sửa storyboard vòng 3, mạch 6–7 (lượt cuối) | general-purpose (tiếp tục) | opus | high | `storyboard.md` | xong, chấp nhận; hàng 126 đã đối chiếu với Bài tập 12.11; trung vị giữ 30 |
+| 2026-12-20 | Biên tập deck: chuyển mạch 6–7 theo storyboard chốt, áp rà độ chính xác v1, xử lý FORMLEG | general-purpose (tiếp tục, người viết deck) | opus | high | deck HTML | đang chạy |
+| 2026-12-20 | Biên tập deck (mạch 6–7 theo storyboard chốt, rà độ chính xác v1) | general-purpose (tiếp tục) | opus | high | deck HTML | xong, chấp nhận. Trung vị 30, 32/60 ≤ 30. Chấp nhận bỏ "liền nhau" ở `s06-01`: hàng trộn chỉ nêu số lần so, Mệnh đề 12.38 đặt "liền nhau" cho chi phí đọc. Bản đóng băng v2 |
+| 2026-12-20 | Kiểm máy deck v2 (điều phối viên) | — | — | — | — | `footer_check` 0 trang; `formula_overflow` 390 px: `s04-01`, `s07-05b` (giới hạn đã nhận của học phần); chụp 67 trang 1600×900, không lỗi console hay KaTeX, không trang tràn khung. Phát hiện hình ảnh ở scratchpad `visual-v2.md`: 2 nghiêm trọng (tiêu đề in hoa đổi biến KaTeX; hình quá nhỏ ở 8 trang), 1 trung bình, 1 nhẹ |
+| 2026-12-20 | Codex rà deck vòng 1, mạch 1–7 | codex_review.py | Codex | high | `nhan-xet-codex-mach*-2026-12-20.md` | xong, chưa đạt. Mạch 1: các tiêu chí còn xét 5,5–7,5. Mạch 2–5, 7: 7,0–8,0. Mạch 6: các tiêu chí còn xét 6,0–8,0 |
+| 2026-12-20 | Chuẩn bị phân loại Codex deck vòng 1 | general-purpose (tiếp tục) | opus | high | scratchpad `triage-codex-deck-v1.md` | đang chạy |
+
+### Phân loại Codex deck vòng 1 (điều phối viên, 2026-12-20)
+
+**Bản chuẩn bị:** `triage-codex-deck-v1.md`, 109 hàng (C 6, Y 18, B 52, đã bác 33).
+
+**Quyết định chung:** chấp nhận C và Y; bác B; mở rộng phát hiện hình ảnh 2 cho mọi trang `.ix-split` và `s07-02`.
+
+**Các mục D1–D5 (tác giả vắng, điều phối viên quyết):**
+- **D1 chấp nhận.** `s01-05` thêm dòng hiển thị $400\cdot0{,}1+4=44$ ms. Dòng hiển thị không đếm, trang giữ ≤ 30.
+- **D2 bác.** Các đề xuất cấu trúc không áp dụng.
+- **D3.** Giữ NT26, NT12, NT33, BT-DSFA-11, không dùng fragment.
+- **D4.** Trường hợp $q=1$ đưa vào ghi chú diễn giả. Đề xuất sửa ghi chú, chờ tác giả: chi phí $O(q+T\log q)$ suy biến khi $q=1$; nên ghi $O(q+T\log_2\max(q,2))$ hoặc nói rõ trường hợp $q=1$.
+- **D5.** Không thêm miễn trừ.
+
+Giao biên tập viên (người viết deck) áp các quyết định trên.
+| 2026-12-20 | Biên tập deck vòng 1 (Codex deck v1 + phát hiện hình ảnh) | general-purpose (tiếp tục) | opus | high | deck HTML, `lecture-course.css` | xong phần HTML/CSS. Mọi hàng C/Y; D1, D4. KaTeX trong tiêu đề không còn in hoa (Bài 02, 03, 11 kiểm: chỉ công thức đổi). Cột hình `.ix-split` rộng hơn, nhãn hình ≥ 16,6 px. Trung vị 30, 32/60 ≤ 30 |
+| 2026-12-20 | Biên tập hình (hàng 33, 37, 43, 45, 79, 80, 91 của phân loại deck v1) | general-purpose (tiếp tục) | opus | high | `generate_slide_svg.py`, `img/lec-12/*-slide.svg` | đang chạy |
+| 2026-12-20 | Biên tập hình (hàng SVG của phân loại deck v1) | general-purpose (tiếp tục) | opus | high | 11 SVG, alt | xong, chấp nhận; điều phối viên xem ảnh `s04-05`, `s04-06`, `s06-03`, `s06-03b`. Nhãn nhỏ nhất 16,4 px. Lint không đổi. Bản đóng băng v3 |
+| 2026-12-20 | Rà lại độ chính xác các trang đổi (v2 → v3) | general-purpose | opus | high | scratchpad `rv-deck-chinh-xac-v3.md` | 0 chặn, 0 nghiêm trọng, 3 trung bình, 8 nhẹ; mọi số tính lại đúng. Chấp nhận cả 3 trung bình: `s06-03` "mỗi bản ghi một khối" mơ hồ; `s04-05` nhãn thiếu $v$; `s04-06` "mỗi thùng 1 mục" sai với [Mozart]. Chấp nhận các mục nhẹ thuộc deck. Hai mục nhẹ thuộc ghi chú bài giảng chuyển thành đề xuất cho tác giả: Mệnh đề 12.40 thiếu $q\ge2$ hoặc nên viết $\log(q+1)$; dòng 182 "Ba khối nằm ở ba vị trí khác nhau" sai với tệp liền nhau. Giao biên tập viên |
+| 2026-12-20 | Biên tập sửa theo rà độ chính xác v3 | general-purpose (tiếp tục) | opus | high | deck HTML, SVG | xong, chấp nhận. Điều phối viên kiểm từng nhãn mới: `s04-06` "thùng đầy: 1 mục / 2 mục" và "hai thùng tách: 1 mục" khớp khung 1–3 ($2^{1-1}, 2^{2-1}, 2^{2-2}$); `s04-05` "cả thùng, v cùng mã?" khớp Thuật toán 12.28 bước 3. `s06-03` dùng "bản ghi khớp đọc riêng" để giữ số đếm. Lint không đổi. Bản đóng băng v4 |
+| 2026-12-20 | Codex rà deck vòng 2, mạch 1–7 (`--prev` vòng 1) | codex_review.py | Codex | high | `nhan-xet-codex-mach*-2026-12-20-vong2.md` | đang chạy |
+| 2026-12-20 | Codex rà deck vòng 2, mạch 1–7 | codex_review.py | Codex | high | `nhan-xet-codex-mach{1,2,4–7}-2026-12-20-vong2.md` | xong; chưa đạt. Mạch 1 (các tiêu chí còn xét): 6,0–8,0. Mạch 2: 7,0–8,0. Mạch 4: 7,5–8,5. Mạch 5: 7,0–8,5. Mạch 6 (còn xét): 6,0–8,5. Mạch 7: 7,0–8,0. Mạch 3 hết hạn mức Codex (thử lại sau 23:47); chạy lại nền lúc 23:50 trên deck v4 |
+| 2026-12-20 | Chuẩn bị phân loại Codex deck vòng 2 (kèm chẩn đoán tiêu chí bị chặn) | general-purpose (tiếp tục) | opus | high | scratchpad `triage-codex-deck-v2.md` | đang chạy |
+
+### Phân loại Codex deck vòng 2 (điều phối viên, 2026-12-20)
+
+**Bản chuẩn bị:** `triage-codex-deck-v2.md`, 96 hàng (C 0, Y 28, B 31, đã bác 37).
+
+**Chẩn đoán:** điểm gần như đứng yên vì Codex chỉ chấm phần đổi so với nhận xét trước và coi đề xuất cấu trúc đã bác là "chưa làm". Mạch 1 bị chặn ở "Mạch dẫn dắt" và "Cân bằng trực giác–chứng minh" do vai trò khung cố định theo NT11; mạch 6 bị chặn ở hai tiêu chí này do NT15.
+
+**Quyết định:**
+- Chấp nhận mọi hàng Y (mạch 1, 2, 4–7); bác hàng B.
+- **D6 chấp nhận:** dòng ngân sách 10 ms ở `s01-05`.
+- **D7:** giữ A5.
+- **D8:** không thêm miễn trừ. Khi dừng, nêu cho tác giả hai lựa chọn: miễn hai tiêu chí cho mạch 1 và mạch 6, hoặc thêm vào lời nhắc Codex vai trò cố định của mạch.
+- **D9:** bác các đề xuất cấu trúc.
+
+Giao biên tập viên; không đụng mạch 3 trước khi Codex rà mạch 3 lúc 23:50.
+| 2026-12-20 | Biên tập vòng 2 (phân loại deck v2, D6) | general-purpose (tiếp tục) | opus | high | deck HTML, CSS (`s02-06`, `s07-02`), SVG `s04-03`, `s04-06`, `s07-09b` | xong, chấp nhận. Mạch 3 không đổi. Trung vị 30, 32/60 ≤ 30. Bản đóng băng v5. Kiểm máy của điều phối viên: không lỗi console hay KaTeX; `footer_check` báo `s07-02` chạm chân trang 1 px |
+| 2026-12-20 | Rà lại độ chính xác v4 → v5 | general-purpose (tiếp tục) | opus | high | scratchpad `rv-deck-chinh-xac-v5.md` | 0 chặn, 0 nghiêm trọng, 1 trung bình, 5 nhẹ; mọi số mới đúng. Chấp nhận tất cả: `s02-07` không nói số 3 đếm gì; "mỗi lượt"; $g_z$ ở `s04-05`; $\lceil(n+1)/2\rceil$ ở `s07-02`; nhãn "hai thùng mới" ở `s04-06`; "đã xóa" ở `s05-04`. Giao biên tập viên, kèm sửa chạm chân trang `s07-02` |
+| 2026-12-20 | Biên tập sửa theo rà độ chính xác v5 | general-purpose (tiếp tục) | opus | high | deck HTML, SVG `s04-06`, `s07-02` | xong, chấp nhận. Điều phối viên kiểm lại: lint trung vị 30, 32/60 ≤ 30 (`s01-05` 29, `s02-07` 30, `s05-04` 40 trần, `s07-02` 28); `footer_check` 0; chụp 67 trang 1600×900 không lỗi; `formula_overflow` 390 px còn `s02-03` (giới hạn đã nhận). Xem ảnh `s02-07`, `s05-04`: đúng. Mới: CELL6 ở `s01-02` (ô 8 chữ, trung bình), để chu kỳ 2. Bản đóng băng v6 |
+
+### Kết thúc chu kỳ 1 (2026-12-20)
+
+**Phạm vi CSS:** `lecture-course.css` thêm quy tắc KaTeX không in hoa trong `h1`–`h3`. Đã kiểm Bài 02, 03, 11 ở 1600×900: chỉ công thức trong tiêu đề đổi. Các lớp `.ix-*` và quy tắc của `s02-06`, `s07-02` nằm dưới `.lecture-index-search`.
+
+**Tệp cũ (Q1):** xóa deck cũ `lecture-12-mo-hinh-io-va-sap-xep-ngoai-bo-nho.html` và tám SVG chỉ deck đó dùng (storyboard §15). Bài 13 cần hình sắp xếp ngoài thì lấy lại từ lịch sử git.
+
+**Liên kết:** `index.html` thêm liên kết bài giảng cho thẻ Bài 12.
+
+**Còn mở:** Codex vòng 2 mạch 3 (chạy 23:50); chu kỳ 2 cho mọi mạch.

@@ -706,3 +706,55 @@
 /* Bài 11, trang có ma trận 8 × 8 (lec11-s05-02, lec11-s05-04): cột ma trận rộng theo nội dung (khoảng 750–815 px), cột chữ lấy phần còn lại. */
 .reveal.course-deck.lecture-compression-dict .ex-grid2.dict-matrix-split { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 .reveal.course-deck.lecture-compression-dict { --r-code-font: Consolas, "SF Mono", "Liberation Mono", "Noto Mono", "Courier New", monospace; }
+/* Bài 12: chỉ mục và tìm kiếm trên dữ liệu ngoài bộ nhớ (.lecture-index-search). Hình SVG cạnh chữ hoặc dưới chữ; bảng bit mỗi bit một ô, vạch ranh khối sau mỗi 3 cột. */
+.reveal.course-deck.lecture-index-search .slides > section > section { box-sizing: border-box; padding-left: 28px; padding-right: 28px; }
+.reveal.course-deck.lecture-index-search .ix-figure { margin: 8px 0; text-align: center; }
+.reveal.course-deck.lecture-index-search .ix-figure img { display: block; width: 100%; max-height: 330px; margin: 0 auto; object-fit: contain; }
+.reveal.course-deck.lecture-index-search .ix-short img { max-height: 250px; }
+.reveal.course-deck.lecture-index-search .ix-tall img { max-height: 470px; }
+.reveal.course-deck.lecture-index-search .ix-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 24px; align-items: center; }
+.reveal.course-deck.lecture-index-search .ix-split > div { min-width: 0; }
+.reveal.course-deck.lecture-index-search .ix-split .ix-figure img { max-height: 500px; }
+.reveal.course-deck.lecture-index-search .example-slide .ix-compact th,
+.reveal.course-deck.lecture-index-search .example-slide .ix-compact td { padding: 5px 10px; }
+.reveal.course-deck.lecture-index-search .example-slide table.ix-bits { table-layout: fixed; margin: 12px 0; }
+.reveal.course-deck.lecture-index-search .example-slide table.ix-bits th,
+.reveal.course-deck.lecture-index-search .example-slide table.ix-bits td { padding: 5px 2px; text-align: center; font-family: var(--r-code-font); }
+.reveal.course-deck.lecture-index-search .example-slide table.ix-bits th:first-child,
+.reveal.course-deck.lecture-index-search .example-slide table.ix-bits td:first-child { width: 30%; text-align: left; padding-left: 10px; font-family: inherit; }
+.reveal.course-deck.lecture-index-search table.ix-bits .ix-blk-end { border-right: 2px solid #2f3e7a; }
+.reveal.course-deck.lecture-index-search table.ix-bits .ix-hit { background: #edf4ff; border-left: 3px solid #2f3e7a; border-right: 3px solid #2f3e7a; font-weight: 700; }
+.reveal.course-deck.lecture-index-search table.ix-bits .ix-soft { border-left: 2px solid #9fb0cc; border-right: 2px solid #9fb0cc; }
+.reveal.course-deck.lecture-index-search table.ix-bits tfoot td { border-bottom: none; color: #526070; }
+.reveal.course-deck.lecture-index-search .ix-blk { display: inline-block; min-width: 1.2em; margin: 0 2px; text-align: center; border: 2px solid transparent; border-radius: 4px; }
+.reveal.course-deck.lecture-index-search .ix-blk.ix-read { border-color: #2f3e7a; font-weight: 700; }
+.reveal.course-deck.lecture-index-search .ix-blk.ix-cut { text-decoration: line-through; }
+.reveal.course-deck.lecture-index-search .ix-blk.ix-gone { opacity: .35; }
+.reveal.course-deck.lecture-index-search .ix-cell-box { border: 2px solid #2f3e7a; }
+.reveal.course-deck.lecture-index-search .question-box { margin: 14px 0; }
+.reveal.course-deck.lecture-index-search .question-box p { margin: .3em 0; }
+.reveal.course-deck.lecture-index-search .ix-big { font-size: 34px; }
+.reveal.course-deck.lecture-index-search { --r-code-font: Consolas, "SF Mono", "Liberation Mono", "Noto Mono", "Courier New", monospace; }
+.reveal.course-deck.lecture-index-search table.ix-bits .ix-dash { border-left: 2px dashed #2f3e7a; border-right: 2px dashed #2f3e7a; }
+.reveal.course-deck.lecture-index-search .example-slide .ex-equation { margin: 10px 0; }
+.reveal.course-deck.lecture-index-search .example-slide .ex-equation .katex-display { margin: .25em 0; }
+.reveal.course-deck.lecture-index-search .example-slide .ex-equation.ix-eq { font-size: 30px; }
+.reveal.course-deck.lecture-index-search .example-slide .ex-table.ix-compact { margin: 10px 0; }
+.reveal.course-deck.lecture-index-search .example-slide p { margin: 10px 0; }
+.reveal.course-deck.lecture-index-search ul.ix-sub { margin: -14px 0 0 3.2em; }
+/* Bài 12, vòng sửa 1: hình ≥ 16 px chữ ở 1600×900 (cột hình 1.55fr), nhãn chân bảng bit trải ba cột, danh sách (a), (b) không đánh số tự động, công thức nội dòng không ngắt. */
+.reveal.course-deck.lecture-index-search .ix-mid img { max-height: 300px; }
+.reveal.course-deck.lecture-index-search .ix-nobr { white-space: nowrap; }
+.reveal.course-deck.lecture-index-search ol.ix-plain { list-style: none; margin-left: 0; padding-left: .4em; }
+.reveal.course-deck.lecture-index-search table.ix-bits tfoot td.ix-foot { text-align: center; font-family: inherit; font-weight: 700; color: #2f3e7a; }
+/* Mọi bài: công thức trong tiêu đề giữ chữ thường (tiêu đề in hoa đổi biến $n$, $k$, $q$). */
+.reveal h1 .katex, .reveal h2 .katex, .reveal h3 .katex { text-transform: none; }
+/* Bài 12, vòng sửa 2: hai trang thêm dòng hiển thị, thu khoảng cách quanh công thức để vừa khung. */
+.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] .ex-equation,
+.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s07-02"] .ex-equation { margin: 2px 0; }
+.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] .ex-table.ix-compact,
+.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s07-02"] .ex-table.ix-compact { margin: 6px 0; }
+.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] p { margin: 4px 0; }
+.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s07-02"] .ix-short img { max-height: 236px; }
+.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] .ex-table.ix-compact { margin: 2px 0; }
+.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] .ex-table.ix-compact td { padding-top: 4px; padding-bottom: 4px; }
