@@ -485,3 +485,79 @@ Người đọc mới trả lời đúng 29/29 câu hỏi trước khi mở lờ
   - Alt và câu "Bài 12–15" trong deck và ghi chú Bài 01 chưa sửa: thuộc mục chờ tác giả (trỏ cũ trong ghi chú Bài 01–04, 07).
 - **Giai đoạn II** dùng danh sách bài chuyển sang `exercises.md` ở cuối `outline.md`.
 - **Quyết định: ghi chú Bài 12 đạt kiểm định**; commit và push theo Q8.
+
+## Giai đoạn II: bài tập (bắt đầu 2026-12-20)
+
+- Ghi chú đã commit `879650d`, đã push.
+- Pages build thành công lúc 2026-12-20T01:00Z.
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Chọn bài (II.1) | general-purpose | opus | high | scratchpad `lec12/chon-bai-tap.md` | xong, chấp nhận kèm hai sửa |
+
+### Duyệt danh sách bài tập (II.1)
+
+- **Danh sách:** 14 bài sách, số hiệu 12.5–12.18, không trùng bốn bài cuối mục của ghi chú. Gồm năm bài đã chuyển khỏi ghi chú. Bốn bài recitation: 14.3(a) + 14.4(a)–(c), 24.6, 14.13, 15.13.
+- **BT9:**
+  - Bài trộn: 15.6.
+  - Bài dùng lại bài trước: 10.13, dùng MapReduce của Bài 02.
+- **Quyết định: chấp nhận, kèm hai sửa.**
+  - **14.10 bị thay bằng 14.1** (dự phòng, tr. 679).
+    - Lý do: lời giải chính thức của 14.10 dựa vào khóa ngoài và điều kiện nối, mà ghi chú không dạy (GC-DSFA-1).
+    - Một lời giải chỉ dùng điều kiện chọn sẽ không trả lời đủ nhiệm vụ của đề (BT-DSFA-6).
+  - **24.7 giữ nguyên nhiệm vụ** (xóa 11, xóa 31, chèn 1, chèn 15).
+    - Quy tắc xóa trên băm mở rộng của sách (tr. 1198) phát biểu ngay trong đề, dạng "Quy ước.", không để trong gợi ý.
+    - Như vậy bài tự đủ mà nhiệm vụ không đổi.
+- **Lời giải chính thức sai:** 14.4(a) và 15.6(c) (15.6(c) không chọn). Lời giải 14.4(a) tự viết; vai rà thuật toán tính lại.
+| 2026-12-20 | Soạn `exercises.md` (II.2) | general-purpose | opus | high | `materials/lec-12/exercises.md` | xong v3 |
+
+### Sửa nguyên tắc trang chiếu trước giai đoạn III (2026-12-20)
+
+- Tác giả yêu cầu (nhật ký hàng 44) nghiên cứu chuẩn mực trang chiếu và sửa NT trước khi dựng deck.
+- Giai đoạn III chờ bộ NT mới. Giai đoạn II (bài tập) chạy tiếp.
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Nghiên cứu tài liệu về trang chiếu (chung) | general-purpose | opus | high | `nhat-ky/su-pham-trang-chieu-2026-12-20/nghien-cuu-trang-chieu.md` | xong, chấp nhận làm đầu vào (465 dòng; điều phối viên kiểm Ginns 2006, Tarmizi và Sweller 1988 có DOI đúng, số liệu Alley 2010 dẫn từ toàn văn) |
+| 2026-12-20 | Phân tích deck hiện có và deck MAT1101 (chung) | general-purpose | opus | high | `nhat-ky/su-pham-trang-chieu-2026-12-20/phan-tich-deck-hien-co.md` | xong, chấp nhận (MAT1101 trung vị 23 âm tiết; deck của ta 52–68; 130/140 trang dày nhất không có hình; 0/25 công thức có nhãn gắn số hạng) |
+
+### Bản nháp `exercises.md` v1 và hai vai rà (II.3)
+
+- **Bản nháp v1:** 645 dòng, 8 663 từ, sha1 028499f0; gồm 14 bài, 12.5–12.18.
+- **Người soạn:** viết lại toàn bộ lời giải và mô phỏng bằng Python các phép dựng B+-Tree và băm mở rộng. Viewer ở 1600 và 390 px: 0 lỗi KaTeX.
+- **Điều phối viên giao vai rà sư phạm xét hai điểm:**
+  - Bài 14.1 (12.16, mức hiểu) đang nằm trong mức vận dụng.
+  - Tiêu đề bài trong `exercises.md` dẫn nguồn dạng ngắn, bốn bài cuối mục của ghi chú dạng dài; cần thống nhất.
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Rà thuật toán bài tập (BT12) | general-purpose | opus | high | scratchpad `lec12/rv-bt-chinh-xac.md` | xong |
+| 2026-12-20 | Rà sư phạm và văn phong bài tập (`no-ai-slop` Detect) | general-purpose | opus | high | scratchpad `lec12/rv-bt-su-pham.md` | xong |
+
+### Phân xử hai báo cáo rà bài tập
+
+- **Kết quả rà:**
+  - Thuật toán: 0 chặn bàn giao, 0 nghiêm trọng, 2 trung bình, 6 nhẹ; mọi kết quả khớp lời giải độc lập. Lời giải chính thức 14.4(a) sai: chèn 9 vào lá [5, 7] với $n=4$ không tách lá. Điều phối viên tính lại và xác nhận.
+  - Sư phạm: 15 phát hiện, 1 nghiêm trọng (vị trí bài 14.1).
+- **Quyết định:** chấp nhận mọi phát hiện nghiêm trọng và trung bình, và các phát hiện nhẹ có căn cứ. Cụ thể:
+  - 14.1 lên cuối mức nhận biết thành 12.8; đánh số lại.
+  - Tiêu đề dẫn nguồn dạng dài, giống ghi chú (BT-DSFA-5 cần mục bài tập).
+  - 12.17 (15.13) giữ, vì là bài recitation theo dàn ý, và chuyển sang mức tính toán. Lời giải áp Thuật toán 12.39 theo số hiệu, không chép lại ghi chú, rồi so với cách đếm của lời giải sách. Vai rà đề nghị để tác giả quyết; điều phối viên chốt, vì đây là cách trình bày lời giải, không đổi nhiệm vụ của bài.
+  - "Kiểm tra lại" của 12.13 và 12.14 phải là phép kiểm độc lập.
+  - "phân bố" đổi thành "phân phối" (VP-DSFA-8).
+  - Bốn gợi ý lộ lời giải chỉ giữ bước mở đầu.
+  - Bảng 12.8 đọc được ở 390 px.
+- Gửi lại cùng người soạn.
+| 2026-12-20 | Soạn dự thảo sửa NT (chung) | general-purpose | opus | high | `nhat-ky/su-pham-trang-chieu-2026-12-20/du-thao-nguyen-tac-trang-chieu.md` | đang chạy |
+
+### Kiểm lại bài tập v2, v3 và kiểm cuối (II.4)
+
+- **Kiểm lại v2** (cùng vai rà thuật toán): 1 phát hiện nghiêm trọng, 1 trung bình, cùng ở 12.17(b).
+  - Nghiêm trọng: tỉ số "≥ 1,9" giữa hai cách sai khi $q\le8$. **Chấp nhận.** Người soạn bỏ tỉ số, so theo bậc tăng.
+  - Trung bình: "cận $qT$ không phải của sách". **Bác bỏ.** Điều phối viên đọc lời giải chính thức (`sources/exercises/db-book-7e/ch15-practice-solutions.pdf`, tr. 119, sau Hình 15.102). Lời giải sách giữ danh sách $L$ xếp theo định danh, trộn $D$ vào $L$ và nêu thời gian "at most proportional to $n$ times the sum total"; câu trong bài đúng.
+- **Kiểm cuối** (điều phối viên):
+  - 14 khối `exercise`, 14 `hint`, 14 `solution`, 14 "Kiểm tra lại"; không còn "Đáp án" hay "phân bố".
+  - Viewer ở 1600×900 và 390×844: 0 `.katex-error`, 0 yêu cầu lỗi, không tràn ngang. Giả mã 12.18 cuộn trong khung ở 390 px vì tên hàm của sách.
+  - Bản in có lời giải.
+- **Mục lục:** thẻ Bài 12 thêm liên kết "Bài tập".
+- **Quyết định: `exercises.md` đạt kiểm định**; commit và push theo Q8.

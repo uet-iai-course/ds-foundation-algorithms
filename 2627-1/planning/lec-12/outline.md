@@ -784,3 +784,13 @@ Các bài dưới đây rời ghi chú (R17(e) và phần cắt thêm đã đư�
 | 15.6(a)(b) | Chương 15, Practice Exercises | 737 | Bài tập 12.4 | R17(e). R5 vẫn áp: `branch_city` không duy nhất, nên B+-Tree trên `branch_city` dùng khóa ghép với thuộc tính phân biệt (§14.3.5, tr. 649); lời giải nêu "không thỏa `branch_city` = Brooklyn" là hai khoảng của khóa ghép. Đề bài sách giữ nguyên. |
 | 13.5 | Chương 13, Practice Exercises | 619 | Bài tập 12.6 | R17(e). R16: trang 619, không phải 620. |
 | 10.13 | Chương 10, Exercises | 515 | Bài tập 12.8 | R17(e). R16: dịch đúng nhiệm vụ của sách: hàm map được gọi cho từng dòng của tài liệu và lấy định danh tài liệu bằng `context.getDocumentID()`; đầu ra là chỉ mục đảo; danh sách đảo không cần xếp theo định danh. |
+
+## Số hiệu bài trong exercises.md (vòng sửa thứ nhất, 2026-12-20)
+
+Sau vòng sửa thứ nhất, 14.1 lên cuối mức nhận biết thành Bài tập 12.8, và các bài sau dịch lên một số. Bốn bài trên lớp (recitation) là 12.9, 12.11, 12.13 và 12.17.
+
+| Mức | Số hiệu | Bài sách |
+|---|---|---|
+| nhận biết | 12.5, 12.6, 12.7, 12.8 | 14.2, 24.13, 13.5, 14.1 |
+| tính toán hoặc chứng minh | 12.9 [R], 12.10, 12.11 [R], 12.12, 12.13 [R], 12.14, 12.17 [R] | 14.3(a) + 14.4(a)–(c), 14.3(b)(c) + 14.18, 24.6, 24.7, 14.13, 14.8(a)(b), 15.13 |
+| vận dụng | 12.15, 12.16, 12.18 | 15.6(a)(b), 14.20, 10.13 |
