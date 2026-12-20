@@ -194,9 +194,10 @@
 <h2>Chỉ mục nhiều mức (multilevel index)</h2>
 <div class="ix-split">
 <div>
-<p><strong>Câu hỏi:</strong> khối chỉ mục đầy khi chèn; cấu trúc nào vẫn giữ đường tìm ngắn?</p>
+<p><strong>Câu hỏi:</strong> khối chỉ mục đầy khi chèn; cấu trúc nào giữ đường tìm ngắn?</p>
 <p><strong>Định nghĩa.</strong> Chỉ mục thưa (sparse index): một mục mỗi khối mức dưới.</p>
-<div class="ex-equation ix-eq">$$\begin{aligned}&\lfloor\log_2 10\,000\rfloor+1=14&gt;3\\ &\underset{1}{10\,000}\to\underset{2}{5\,000}\to\cdots\to\underset{14}{1}\end{aligned}$$</div>
+<p>Tối đa:</p>
+<div class="ex-equation ix-eq">$$\begin{aligned}&\lfloor\log_2 10^4\rfloor+1=14&gt;3\\ &\underset{1}{10\,000}\to\underset{2}{5\,000}\to\cdots\to\underset{14}{1}\end{aligned}$$</div>
 </div>
 <figure class="ix-figure ix-tall"><img src="img/lec-12/multilevel-index-slide.svg" alt="Chỉ mục ba mức trên một triệu bản ghi, 100 mục mỗi khối: 1 khối, 100 khối, rồi chỉ mục dày 10 000 khối. Đường tra cứu đọc 3 khối chỉ mục; tìm nhị phân trên chỉ mục dày cần 14 lần đọc. Cạnh tầng dữ liệu, ngoài ngoặc, ghi chưa tính dữ liệu: cả hai con số chỉ đếm khối chỉ mục. Khung phóng: chỉ mục thưa 4 khối của bảng giảng viên với các mục 10101, 22222, 45565, 76766; tìm 58583 chọn mốc lớn nhất không vượt 58583 là 45565 và đọc khối 3."/></figure>
 </div>
@@ -236,9 +237,9 @@
 <p><strong>Định lý.</strong> <strong>Giả thiết:</strong> B+-Tree bậc $n\ge4$ có $N\ge2$ khóa ở các lá.</p>
 <p><strong>Kết luận:</strong></p>
 <div class="ex-equation">$$h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil$$</div>
-<div class="ex-equation">$$\begin{aligned} n=4,\ N=12\colon&\ \lceil\log_2 12\rceil=4\ \ge\ h_i=3\\ n=100,\ N=10^6\colon&\ \lceil\log_{50}10^6\rceil=4\end{aligned}$$</div>
+<div class="ex-equation">$$\begin{aligned} n=4,\ N=12\colon&\ \lceil\log_2 12\rceil=4\ \ge\ h_i=3\\ n=100,\ N=10^6\colon&\ \lceil\log_{50}10^6\rceil=4\\ h_i=3\colon&\ N\le100^2\cdot99&lt;10^6\ \Rightarrow\ h_i=4\end{aligned}$$</div>
 <p><strong>Trực quan.</strong> Trừ gốc, nút trong chia ít nhất $\lceil n/2\rceil$ nhánh: cơ số log.</p>
-<aside class="notes"><p>Đây là Định lý 12.14 của ghi chú. Với $n=100$: $50^3=125\,000&lt;10^6\le50^4$, nên cận là 4 mức; cây nhị phân cân bằng trên $10^6$ khóa cao 20 mức. Cơ số là $\lceil n/2\rceil$, không phải $n$, vì nút trong khác gốc chỉ chắc chắn đầy một nửa; gốc chỉ cần 2 con. Trên cây giảng viên ($n=4$, 12 tên), cận $\lceil\log_2 12\rceil=4$ lớn hơn chiều cao thật 3. Khoảng cách nằm ở chính cận: chứng minh bỏ thừa số $2\lceil(n-1)/2\rceil/\delta=2$, và $\log_2 12\approx3{,}58$ được làm tròn lên 4.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (Định lý 12.14, Ví dụ 12.9).</p></aside>
+<aside class="notes"><p>Đây là Định lý 12.14 của ghi chú. Với $n=100$: $50^3=125\,000&lt;10^6\le50^4$, nên cận là 4 mức; cây nhị phân cân bằng trên $10^6$ khóa cao 20 mức. Dòng cuối dùng giới hạn trên của Định nghĩa 12.13: gốc và nút trong có tối đa $n=100$ con, lá có tối đa $n-1=99$ khóa. Cây cao 3 do đó chứa nhiều nhất $100\cdot100\cdot99=990\,000&lt;10^6$ khóa, nên cần ít nhất 4 mức; cùng với cận 4, $h_i=4$. Cơ số là $\lceil n/2\rceil$, không phải $n$, vì nút trong khác gốc chỉ chắc chắn đầy một nửa; gốc chỉ cần 2 con. Trên cây giảng viên ($n=4$, 12 tên), cận $\lceil\log_2 12\rceil=4$ lớn hơn chiều cao thật 3. Khoảng cách nằm ở chính cận: chứng minh bỏ thừa số $2\lceil(n-1)/2\rceil/\delta=2$, và $\log_2 12\approx3{,}58$ được làm tròn lên 4.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (Định lý 12.14, Ví dụ 12.9).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s03-05" class="example-slide">
@@ -247,11 +248,11 @@
 <li>Đặt $\delta=\lceil n/2\rceil$. Với $h_i\ge2$, gốc ít nhất 2 con, nút trong khác ít nhất $\delta$ con.</li>
 <li>Số lá ít nhất $2\delta^{h_i-2}$; mỗi lá ít nhất $\lceil(n-1)/2\rceil$ khóa.</li>
 <li>Vì $2\lceil(n-1)/2\rceil&gt;\delta$ khi $n\ge4$:
-<div class="ex-equation ix-eq">$$\begin{aligned} h_i\ge2\colon&\ N\ge2\delta^{h_i-2}\lceil\tfrac{n-1}{2}\rceil&gt;\delta^{h_i-1}\\ h_i=1\colon&\ N\ge2\ \Rightarrow\ \lceil\log_\delta N\rceil\ge1\\ n=4,\ h_i=4\colon&\ N\ge2\cdot2^{2}\cdot2=16&gt;12\end{aligned}$$</div></li>
+<div class="ex-equation ix-eq">$$\begin{aligned} h_i\ge2\colon&\ N\ge2\delta^{h_i-2}\lceil\tfrac{n-1}{2}\rceil&gt;\delta^{h_i-1};\quad h_i=1\colon\ N\ge2\ \Rightarrow\ \lceil\log_\delta N\rceil\ge1\\ n=4,\ h_i=4\colon&\ N\ge2\cdot2^{2}\cdot2=16&gt;12\end{aligned}$$</div></li>
 <li>Suy ra $h_i-1&lt;\log_\delta N$, tức $h_i\le\lceil\log_\delta N\rceil$.</li>
 </ol>
 <p>Với $n=3$ cận sai:</p>
-<div class="ex-equation ix-eq">$$\begin{aligned}&2\lceil2/2\rceil=2=\delta\\ &N=4\colon\ [3]\to[2]\,[4]\to[1]\,[2]\,[3]\,[4],\quad h_i=3&gt;\lceil\log_2 4\rceil=2\end{aligned}$$</div>
+<div class="ex-equation ix-eq">$$2\lceil2/2\rceil=2=\delta,\quad N=4\colon\ \begin{array}{c}[3]\\{[2]}\quad[4]\\{[1]}\,[2]\quad[3]\,[4]\end{array},\quad h_i=3&gt;\lceil\log_2 4\rceil=2$$</div>
 <aside class="notes"><p>Bước 1: gốc là nút trong có ít nhất 2 con, mỗi nút trong khác gốc có ít nhất $\delta$ con, nên mức thứ $k$ dưới gốc có ít nhất $2\delta^{k-1}$ nút. Bước 2: các lá ở mức $h_i$, nên có ít nhất $2\delta^{h_i-2}$ lá, mỗi lá khác gốc ít nhất $\lceil(n-1)/2\rceil$ khóa. Bước 3 dùng giả thiết $n\ge4$: khi đó $2\lceil(n-1)/2\rceil&gt;\delta$, nên tích vượt hẳn $\delta^{h_i-1}$. Cây một mức là trường hợp riêng: $N\ge2$ cho cận ít nhất 1. Bước 4: lấy log cơ số $\delta$; $h_i$ là số nguyên nên $h_i-1&lt;\log_\delta N$ kéo theo $h_i\le\lceil\log_\delta N\rceil$. Với $n=3$, $2\lceil2/2\rceil=2=\delta$ nên bất đẳng thức chặt mất. Cây phản ví dụ: gốc 2 con, hai nút trong mỗi nút 2 con, bốn lá mỗi lá 1 khóa; dòng $[3]\to[2]\,[4]\to[1]\,[2]\,[3]\,[4]$ ghi ba tầng: gốc, hai nút trong, bốn lá. Với $n=4$, cây thưa nhất cao 4 mức cần ít nhất 16 khóa, nên 12 tên của cây giảng viên cao nhiều nhất 3 mức.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (chứng minh Định lý 12.14).</p></aside>
 </section>
 
@@ -266,7 +267,7 @@
 </div>
 <figure class="ix-figure ix-tall"><img src="img/lec-12/bplus-find-range-slide.svg" alt="Tìm khoảng từ El Said tới Kim trên B+-Tree giảng viên, ba bước: a tìm lá đầu, b quét lá, c sang lá kế. Lá Einstein, El Said: bỏ khóa trước El Said, 1 khớp; lá Gold, Katz, Kim có 3 khớp; lá Mozart, Singh: vượt Kim, dừng. Các lá không đọc làm mờ. Tổng 4 khóa khớp. Dưới ba lá đã đọc ghi lá đầu, lá giữa, lá cuối."/></figure>
 </div>
-<aside class="notes"><p>Đầu vào: cây và khóa $v$, hoặc khoảng $[lb,ub]$; đầu ra: con trỏ bản ghi, hoặc mọi khóa trong khoảng. $p$ là số con trỏ của nút đang xét. Tìm khoảng chạy bước chọn con với $v=lb$ ở mỗi nút trong, rồi duyệt lá theo con trỏ lá kế, dừng ở khóa đầu tiên lớn hơn $ub$. Trên hình, El Said tới Kim đọc 2 nút trong và 3 lá, $m=4$. Thử với [Ford, Kim]: Ford dẫn tới lá [Einstein, El Said], 0 khớp nhưng chưa vượt cận nên đi tiếp; [Gold, Katz, Kim] 3 khớp; [Mozart, …] vượt cận, dừng. Giả mã đủ ở ghi chú.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.3 (Thuật toán 12.15, 12.16; Ví dụ 12.11).</p></aside>
+<aside class="notes"><p>Đầu vào: cây và khóa $v$, hoặc khoảng $[lb,ub]$; đầu ra: con trỏ bản ghi, hoặc mọi khóa trong khoảng. $p$ là số con trỏ của nút đang xét. Tìm khoảng chạy bước chọn con với $v=lb$ ở mỗi nút trong, rồi duyệt lá theo con trỏ lá kế, dừng ở khóa đầu tiên lớn hơn $ub$. Trên hình, El Said tới Kim đọc 2 nút trong và 3 lá, $m=4$. Lá thứ ba [Mozart, …] vẫn phải đọc: vòng duyệt chỉ dừng khi gặp khóa lớn hơn $ub$ hoặc hết lá, mà Kim là khóa cuối của lá trước nó. Thử với [Ford, Kim]: Ford dẫn tới lá [Einstein, El Said], 0 khớp nhưng chưa vượt cận nên đi tiếp; [Gold, Katz, Kim] 3 khớp; [Mozart, …] vượt cận, dừng. Giả mã đủ ở ghi chú.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.3 (Thuật toán 12.15, 12.16; Ví dụ 12.11).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s03-07" class="example-slide">
@@ -292,7 +293,7 @@
 <p>Truy vấn khoảng (range query), $m$ khóa khớp, đọc nhiều nhất:</p>
 <div class="ex-equation ix-eq">$$\underbrace{h_i}_{(1)}+\underbrace{\lfloor m/\lceil (n-1)/2\rceil\rfloor}_{(2)}+\underbrace{1}_{(3)}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) gốc tới lá đầu</span> · <span class="legend-item">(2) lá giữa</span> · <span class="legend-item">(3) lá cuối</span> · <span class="legend-item">(4) bản ghi, không phân cụm</span></p>
-<div class="ex-equation ix-eq">$$\begin{aligned}&\underbrace{3}_{(1)}+\underbrace{1}_{(2)}+\underbrace{1}_{(3)}=5\le\underbrace{3}_{(1)}+\underbrace{\lfloor4/2\rfloor}_{(2)}+\underbrace{1}_{(3)}=6\\ &m=1+3+0=4\colon\ \underbrace{5\cdot4{,}1}_{(1)+(2)+(3)}+\underbrace{4\cdot4{,}1}_{(4)}=20{,}5+16{,}4=36{,}9\ \text{ms}\end{aligned}$$</div>
+<div class="ex-equation ix-eq">$$\begin{aligned}&\underbrace{3}_{(1)}+\underbrace{1}_{(2)}+\underbrace{1}_{(3)}=5\le\underbrace{3}_{(1)}+\underbrace{\lfloor4/2\rfloor}_{(2)}+\underbrace{1}_{(3)}=6\\ &m=1+3+0=4\colon\ \underbrace{5\cdot4{,}1}_{(1)+(2)+(3)}+\underbrace{\le4\cdot4{,}1}_{(4)}\le20{,}5+16{,}4=36{,}9\ \text{ms}\end{aligned}$$</div>
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Chỉ mục</th><th scope="col">Tệp</th><th scope="col">Lấy bản ghi</th></tr></thead>
 <tbody>
@@ -359,8 +360,10 @@
 <li>Tách lá: [Gold, Katz], [Kim, Lamport]; chép Kim lên.</li>
 <li>Tách nút trong: Gold ngăn 3 con và 2 con, chuyển lên gốc.</li>
 </ol>
+<p>Khóa của cha tạm:</p>
+<div class="ex-equation ix-eq">$$[\text{Califieri},\text{Einstein}]\ \text{Gold}\ [\text{Kim}]\colon\ (3-1)+1+(2-1)=4$$</div>
 <p><strong>Lời giải:</strong> Gold.</p>
-<figure class="ix-figure"><img src="img/lec-12/bplus-insert-lamport-slide.svg" alt="Ba khung chèn Lamport. Khung 1: lá tạm Gold, Katz, Kim, Lamport. Khung 2: cha tạm Califieri, Einstein, Gold, Kim có 5 con, vạch chia sau con thứ 3, Gold khoanh tròn, 5 con chia 3 và 2. Khung 3: nút Califieri, Einstein 3 con, nút Kim 2 con, gốc Gold, Mozart; Kim vẫn ở lá, Gold rời nút trong lên gốc."/></figure>
+<figure class="ix-figure"><img src="img/lec-12/bplus-insert-lamport-slide.svg" alt="Ba khung chèn Lamport. Khung 1: lá tạm Gold, Katz, Kim, Lamport. Khung 2: cha tạm Califieri, Einstein, Gold, Kim có 5 con, vạch chia sau con thứ 3, Gold khoanh tròn, 5 con chia 3 và 2. Khung 3: nút Califieri, Einstein 3 con, nút Kim 2 con, gốc Gold, Mozart; Kim vẫn ở lá, Gold rời nút trong lên gốc; mũi tên nối lá đi từ lá Gold, Katz sang lá Kim, Lamport rồi sang lá kế."/></figure>
 <aside class="notes"><p>Cha tạm có 5 con trỏ, $t=\lceil5/2\rceil=3$: nút trái [Califieri | Einstein] giữ 3 con trỏ, nút phải [Kim] giữ 2, và Gold được chuyển lên gốc. Gốc [Gold | Mozart] có 3 con, chưa vượt $n$, nên không cần gốc mới; các nút trong có 3, 2, 2 con, chiều cao vẫn 3. Tìm lại El Said tới Kim sau Lamport: các lá [Einstein, El Said], [Gold, Katz], [Kim, Lamport] khớp 1, 2, 1 khóa, dừng ở Lamport; đọc gốc, một nút trong và 3 lá, tổng 5 nút. Câu hỏi kiểm tra: tìm lại Katz. Ở gốc [Gold | Mozart], Gold ≤ Katz &lt; Mozart, sang nút [Kim]; Katz &lt; Kim, sang lá [Gold, Katz]; đọc 3 nút.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.4 (Ví dụ 12.14 và lời giải bước tách lá).</p></aside>
 </section>
 
@@ -397,9 +400,9 @@
 <div class="ix-split">
 <div>
 <p><strong>Định nghĩa.</strong> Băm tĩnh: $n_B$ thùng cố định; thùng đầy nối $c$ thùng tràn (overflow bucket).</p>
-<p>Tìm $v$:</p>
+<p>Đọc hết chuỗi:</p>
 <div class="ex-equation ix-eq">$$\begin{aligned}&(1+c)(\tB{t_S}+\tA{t_T})\\ 98345\colon&\ (1+1)(\tB{4}+\tA{0{,}1})\\ &\ =8{,}2\ \text{ms}\end{aligned}$$</div>
-<p>Với $100\,000$ bản ghi, băm đều: tải trung bình cần 9 khối.</p>
+<p>$100\,000$ bản ghi, băm đều: tải trung bình cần 9 khối.</p>
 </div>
 <div>
 <figure class="ix-figure ix-tall"><img src="img/lec-12/static-hash-id-slide.svg" alt="Băm tĩnh bảng giảng viên theo mã, hàm băm tổng chữ số mod 8, tám thùng 0 tới 7, mỗi thùng một khối chứa 2. Thùng 5 chứa 15151, 33456 và nối thùng tràn 58583, 98345; thùng 4 rỗng. Tìm 22222 đọc 1 khối; tìm 98345 đọc 2 khối. Mũi tên từ thùng 5 xuống thùng tràn ghi đọc cả chuỗi."/></figure>
@@ -454,7 +457,7 @@
 <li>Tách: chia mục, bản ghi theo bit $g_j+1$.<div class="ex-equation ix-eq">$$\tD{g_j}\leftarrow\tD{g_j}+1$$</div></li>
 </ol>
 </div>
-<figure class="ix-figure ix-tall"><img src="img/lec-12/extendable-hash-insert-flow-slide.svg" alt="Sơ đồ chèn: tra bảng, rồi hỏi thùng còn chỗ; còn thì chèn. Hết chỗ mà mọi bản ghi của thùng và v trùng toàn bộ mã băm (ô hỏi cả thùng, v trùng băm) thì nối thùng tràn. Không thì hỏi độ sâu bằng nhau; bằng thì nhân đôi bảng, thêm địa chỉ; rồi tách, thêm thùng, và mũi tên đậm thử lại quay về tra bảng."/></figure>
+<figure class="ix-figure ix-tall"><img src="img/lec-12/extendable-hash-insert-flow-slide.svg" alt="Sơ đồ chèn: tra bảng, rồi hỏi thùng còn chỗ; còn thì chèn. Hết chỗ mà mọi bản ghi của thùng và v trùng toàn bộ mã băm (ô hỏi cả thùng, v trùng băm, nhãn trên ô ghi mọi bit băm) thì nối thùng tràn. Không thì hỏi độ sâu bằng nhau; bằng thì nhân đôi bảng, thêm địa chỉ; rồi tách, thêm thùng, và mũi tên đậm thử lại quay về tra bảng."/></figure>
 </div>
 <aside class="notes"><p>Luật dừng: mọi bản ghi của thùng và bản ghi mới trùng đủ 32 bit giá trị băm, hoặc $g_j=32$, thì nối thùng tràn. Thùng có hai bản ghi trùng mã mà bản ghi mới có mã "1000" khác thì vẫn tách được. Thử lại bắt đầu từ bước tra bảng, vì sau khi tách $v$ có thể thuộc thùng kia; mỗi lần thử lại, độ sâu cục bộ của thùng chứa $v$ tăng 1. Khi tách, thùng mới nhận cùng độ sâu cục bộ $g_j+1$ với thùng cũ. Bảng địa chỉ nằm trong bộ nhớ, nên nhân đôi không đọc ghi khối nào; tách thùng băm lại tối đa $f_r$ bản ghi và ghi 2 thùng (Mệnh đề 12.30).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §3.2 (Thuật toán 12.28, Mệnh đề 12.30).</p></aside>
 </section>
@@ -462,6 +465,7 @@
 <section data-slide-id="lec12-s04-06" class="example-slide">
 <h2>Ví dụ: băm mở rộng theo khoa, chèn Einstein, El Said, Gold</h2>
 <figure class="ix-figure ix-mid"><img src="img/lec-12/extendable-hash-einstein-slide.svg" alt="Ba khung chèn Einstein. Trước: g bằng 1, mục 1 trỏ thùng đầy Srinivasan, Wu. Sau nhân đôi: g bằng 2, mục 10 và 11 cùng trỏ Srinivasan, Wu, mục 00 và 01 trỏ Mozart. Sau tách, thử lại: mục 10 trỏ Wu, Einstein; mục 11 trỏ Srinivasan. Dưới ba khung, số mục trỏ tới thùng đầy: thùng đầy 1 mục; thùng đầy 2 mục; mỗi thùng mới: 1 mục."/></figure>
+<p>Thùng nhận Einstein:</p>
 <div class="ex-equation">$$2^{1-1}=1\ \to\ 2^{2-1}=2\ \to\ 2^{2-2}=1$$</div>
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Bản ghi</th><th scope="col">Mục</th><th scope="col">Đầy</th><th scope="col">$g_j$, $g$</th><th scope="col">Bước</th><th scope="col">Kết quả</th></tr></thead>
@@ -498,7 +502,7 @@
 <div>
 <p><strong>Lời giải:</strong> tách thùng, không nhân đôi, vì <span class="ix-nobr">$\tD{g_j}&lt;\tC{g}$.</span></p>
 <p>Mục 110 và 111 đã có, nên chỉ chia thùng theo bit thứ ba.</p>
-<div class="ex-equation">$$\begin{aligned}&2^{\tC{3}-\tD{2}}=2\ \to\ 2^{\tC{3}-\tD{3}}=1\\ &[\text{Mozart}]\colon\ 2^{\tC{3}-\tD{1}}=4\\ &4+1+1+1+1=8=2^{\tC{3}}\end{aligned}$$</div>
+<div class="ex-equation">$$\begin{aligned}&[\text{Srinivasan}]\colon\ 2^{\tC{3}-\tD{2}}=2\\ &\quad\to\ 2^{\tC{3}-\tD{3}}=1\\ &[\text{Mozart}]\colon\ 2^{\tC{3}-\tD{1}}=4\\ &4+1+1+1+1=8=2^{\tC{3}}\end{aligned}$$</div>
 </div>
 <figure class="ix-figure ix-tall"><img src="img/lec-12/extendable-hash-step4-slide.svg" alt="Sau khi chèn Katz: thùng tiền tố 11 tách thành 110 với El Said và 111 với Srinivasan, Katz, hai thùng mới viền đậm, độ sâu 3. Đường tra Mozart qua mục 001 tới thùng Mozart; mục 000 tới 011 có 2 bit tự do. Bảng địa chỉ ở vùng bộ nhớ, thùng ở vùng đĩa."/></figure>
 </div>
@@ -844,8 +848,8 @@
 <tr><td>31</td><td>[19, 23], [29, 31]</td><td>29; 19 chuyển lên</td><td>[19]</td></tr>
 </tbody>
 </table>
-<div class="ex-equation ix-eq">$$t=\lceil(n+1)/2\rceil=\lceil5/2\rceil=3,\quad K_t=K_3=19$$</div>
-<figure class="ix-figure ix-short"><img src="img/lec-12/recit-bplus-a-slide.svg" alt="Hai khung khi chèn 31. Trái: gốc tạm, khóa 5, 11, 19, 29, con trỏ P1 tới P5, nhãn 5 con, tối đa 4; ngoặc P1 tới P3 và P4, P5 với nhãn 3 trái, 2 phải, vạch chia qua 19. Phải, sau tách: nút 5, 11 và nút 29 dưới gốc mới 19; 29 nét đứt với nhãn chép 29 ở lá; 19 nét liền với nhãn chuyển 19 ở gốc."/></figure>
+<div class="ex-equation ix-eq">$$t=\lceil(n+1)/2\rceil=3\colon\ P_1,P_2,P_3\mid P_4,P_5,\quad K_t=K_3=19$$</div>
+<figure class="ix-figure ix-short"><img src="img/lec-12/recit-bplus-a-slide.svg" alt="Hai khung khi chèn 31. Trái: gốc tạm, khóa 5, 11, 19, 29, con trỏ P1 tới P5, nhãn 5 con, tối đa 4; ngoặc P1 tới P3 và P4, P5 với nhãn 3 trái, 2 phải, vạch chia qua 19. Phải, sau tách: nút 5, 11 và nút 29 dưới gốc mới 19; 29 nét đứt với nhãn chép 29 ở lá; 19 nét liền với nhãn chuyển 19 ở gốc; dưới lá 19, 23 ghi 19 vẫn ở lá."/></figure>
 <aside class="notes"><p>Khi chèn 31, lá [19, 23, 29, 31] tách thành [19, 23] và [29, 31], 29 chép lên; gốc tạm có con trỏ $P_1,\ldots,P_5$ và khóa 5, 11, 19, 29. $t=\lceil5/2\rceil=3$: nút trái [5 | 11] giữ 3 con trỏ, nút phải [29] giữ 2, khóa 19 chuyển lên gốc mới. Kiểm: mỗi lá có 2 khóa, đúng kết luận của Bài tập 12.2 về độ đầy khi chèn theo thứ tự tăng.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 12, lời giải Bài tập 12.9(a).</p></aside>
 </section>
 
@@ -894,7 +898,7 @@
 </tbody>
 </table>
 <p>(b) Sau mỗi lần tách:</p>
-<div class="ex-equation ix-eq">$$\tD{g_j}=\tC{g}&lt;3\ \Rightarrow\ \tC{g}\leftarrow\tC{g}+1$$</div>
+<div class="ex-equation ix-eq">$$\tD{g_j}=\tC{g}&lt;3\ \Rightarrow\ 2^{\tC{g}-\tD{g_j}}=1\ \Rightarrow\ \tC{g}\leftarrow\tC{g}+1$$</div>
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Chèn</th><th scope="col">Trước tách</th><th scope="col">$g$</th><th scope="col">Thùng (mục) [nội dung] $g_j$</th></tr></thead>
 <tbody>
@@ -1000,7 +1004,7 @@
 <div class="ix-split">
 <div>
 <p><strong>Lời giải:</strong></p>
-<p><strong>Bất biến:</strong> đống giữ đầu chưa lấy của mỗi danh sách, nên đỉnh $u$ ở đầu mọi danh sách chứa $u$.</p>
+<p><strong>Bất biến:</strong> đống giữ đầu mỗi danh sách; danh sách tăng, nên đỉnh $u$ ở đầu mọi danh sách chứa $u$.</p>
 <div class="ex-equation">$$\underbrace{O(q)}_{(1)}+\underbrace{O(T\log q)}_{(2)},\quad q\ge2$$</div>
 <p class="formula-legend">(1) vun đống · (2) lấy, đẩy</p>
 <div class="ex-equation ix-eq">$$\begin{gathered}6+3=T+(T-q)\\ T=6,\ q=3,\ \lvert L(x_i)\rvert\ge1\end{gathered}$$</div>
