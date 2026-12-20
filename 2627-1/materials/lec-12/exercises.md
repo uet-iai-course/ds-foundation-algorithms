@@ -1,16 +1,16 @@
 # Bài tập Bài 12 — Chỉ mục và tìm kiếm trên dữ liệu ngoài bộ nhớ
 
-Các bài tập củng cố 12.5–12.18 dưới đây lấy từ bài tập cuối các Chương 10, 13, 14, 15 và 24 của Silberschatz, Korth và Sudarshan, *Database System Concepts*, ấn bản 7 (2019), kèm gợi ý và lời giải. Mọi số hiệu Định nghĩa, Định lý, Mệnh đề, Nhận xét, Thuật toán, Ví dụ và Tình huống 12.k là của [ghi chú Bài 12](material-viewer.html?doc=materials/lec-12/lecture-note.md&deck=lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html), nơi Bài tập 12.1–12.4 đứng ngay sau các mục; ký hiệu dùng như trong bảng ký hiệu của ghi chú. Bài tập 12.10 và 12.14 dùng cây dựng ở Bài tập 12.9, Bài tập 12.12 dùng cấu trúc dựng ở Bài tập 12.11, Bài tập 12.8 dùng kết luận của Bài tập 12.5. Bài tập 12.13 dùng bảng giảng viên của Ví dụ 12.1, Bài tập 12.18 dùng ba tài liệu của Ví dụ 12.22. Bốn bài 12.9, 12.11, 12.13 và 12.17 là bài tập trên lớp (recitation) của [bộ trang chiếu Bài 12](lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html). Bài tập xếp theo ba mức.
+Các bài tập củng cố 12.5–12.18 dưới đây lấy từ bài tập cuối các Chương 10, 13, 14, 15 và 24 của Silberschatz, Korth và Sudarshan, *Database System Concepts*, ấn bản 7 (2019), kèm gợi ý và lời giải. Mọi số hiệu Định nghĩa, Định lý, Mệnh đề, Nhận xét, Thuật toán, Ví dụ và Tình huống 12.k là của [ghi chú Bài 12](material-viewer.html?doc=materials/lec-12/lecture-note.md&deck=lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html), nơi Bài tập 12.1–12.4 đứng ngay sau các mục; ký hiệu dùng như trong bảng ký hiệu của ghi chú. Bài tập 12.10 và 12.14 dùng cây dựng ở Bài tập 12.9, Bài tập 12.12 dùng cấu trúc dựng ở Bài tập 12.11, Bài tập 12.8 dùng kết luận của Bài tập 12.5. Bài tập 12.13 dùng bảng giảng viên của Ví dụ 12.1, Bài tập 12.18 dùng ba tài liệu của Ví dụ 12.22. Bốn bài 12.9, 12.11, 12.13 và 12.15 là bài tập trên lớp (recitation) của [bộ trang chiếu Bài 12](lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html). Bài tập xếp theo ba mức.
 
 ## Mục tiêu và bài tập
 
 | Mục tiêu học tập của ghi chú | Bài tập trong ghi chú | Bài tập trong tệp này |
 |---|---|---|
-| 1. Thời gian đọc khối của quét tuyến tính và tìm nhị phân, số lần truyền khối và số lần định vị (Mục 1) | 12.1 | 12.14, 12.15 |
-| 2. B+-Tree: tra cứu theo giá trị, theo khoảng, chèn, cận chiều cao, số nút phải đọc (Mục 2) | 12.2 | 12.5, 12.9, 12.10, 12.14, 12.15, 12.16 |
+| 1. Thời gian đọc khối của quét tuyến tính và tìm nhị phân, số lần truyền khối và số lần định vị (Mục 1) | 12.1 | 12.14, 12.16 |
+| 2. B+-Tree: tra cứu theo giá trị, theo khoảng, chèn, cận chiều cao, số nút phải đọc (Mục 2) | 12.2 | 12.5, 12.9, 12.10, 12.14, 12.16, 12.17 |
 | 3. Băm tĩnh và băm mở rộng, bất biến của bảng địa chỉ thùng (Mục 3) | 12.3 | 12.6, 12.7, 12.11, 12.12 |
-| 4. Truy vấn nhiều điều kiện bằng Bitmap Index (chỉ mục bitmap), truy vấn từ khóa bằng trộn danh sách đảo, kèm chi phí (Mục 4) | 12.4 | 12.13, 12.17, 12.18 |
-| 5. Chọn cấu trúc cho một loại truy vấn và giả thiết làm lựa chọn hỏng (Mục 5) | — | 12.8, 12.15, 12.16 |
+| 4. Truy vấn nhiều điều kiện bằng Bitmap Index (chỉ mục bitmap), truy vấn từ khóa bằng trộn danh sách đảo, kèm chi phí (Mục 4) | 12.4 | 12.13, 12.15, 12.18 |
+| 5. Chọn cấu trúc cho một loại truy vấn và giả thiết làm lựa chọn hỏng (Mục 5) | — | 12.8, 12.16, 12.17 |
 
 ## Mức nhận biết
 
@@ -488,7 +488,7 @@ Tổng là $2\cdot10^5\,(1+1/(2f_\ell))$ s. Số hạng chính $2\cdot10^5$ s $=
 **Kiểm tra lại.** Đếm trực tiếp trên vết câu (a) của Bài tập 12.9, coi mọi nút trong nằm trong bộ nhớ: 10 lần chèn, mỗi lần đọc 1 lá và ghi 1 lá; lá tách 4 lần, khi chèn 7, 17, 23 và 31, mỗi lần ghi thêm 1 lá. Tổng là $10+10+4=24$ lần truy cập. Cây cuối có 5 lá, nên $f_\ell=10/5=2$, và công thức câu (a) cho $10+10+(10/2-1)=24$, khớp.
 :::
 
-::: exercise Bài tập 12.17 (Tài liệu chứa ít nhất $k$ trong $q$ từ khóa; Silberschatz và cộng sự 2019, Chương 15, Practice Exercises, bài 15.13, tr. 738)
+::: exercise Bài tập 12.15 (Tài liệu chứa ít nhất $k$ trong $q$ từ khóa; Silberschatz và cộng sự 2019, Chương 15, Practice Exercises, bài 15.13, tr. 738)
 Cần tìm các tài liệu chứa ít nhất $k$ trong $q$ từ khóa cho trước $x_1,\ldots,x_q$, với $1\le k\le q$. Một chỉ mục từ khóa cho, với mỗi từ khóa $x$, danh sách $L(x)$ các định danh tài liệu chứa $x$, đã xếp tăng. Đặt $T=\sum_{i=1}^{q}\lvert L(x_i)\rvert$.
 
 - (a) Đề xuất một thuật toán hiệu quả tìm tập tài liệu đó và giải thích vì sao thuật toán cho đúng kết quả.
@@ -514,7 +514,7 @@ Lời giải của sách giữ một danh sách $C$ các cặp (định danh, s�
 
 ## Mức vận dụng
 
-::: exercise Bài tập 12.15 (Phép chọn có phủ định; Silberschatz và cộng sự 2019, Chương 15, Practice Exercises, bài 15.6(a)(b), tr. 737)
+::: exercise Bài tập 12.16 (Phép chọn có phủ định; Silberschatz và cộng sự 2019, Chương 15, Practice Exercises, bài 15.6(a)(b), tr. 737)
 Cơ sở dữ liệu của một ngân hàng có quan hệ `branch`(`branch_name`, `branch_city`, `assets`) với khóa chính `branch_name`. Quan hệ `branch` có một B+-Tree trên `branch_city` và không có chỉ mục nào khác. Chuỗi được so theo thứ tự từ điển. Liệt kê các cách khác nhau để thực hiện mỗi phép chọn sau:
 
 - (a) chọn các bản ghi của `branch` thỏa $\neg(\texttt{branch\_city}<\text{"Brooklyn"})$;
@@ -547,7 +547,7 @@ Vì vậy, với câu (b), quét tuyến tính là lựa chọn hợp lý, trừ
 **Kiểm tra lại.** Trường hợp biên $m_{\mathrm B}=0$: không chi nhánh nào ở Brooklyn, và câu (b) chọn cả $n_r$ bản ghi. Qua chỉ mục không phân cụm, cách thứ hai tốn ít nhất $n_r(t_S+t_T)>t_S+b_r\,t_T$; qua chỉ mục phân cụm, $b_{\mathrm B}=0$ nên điều kiện $b_{\mathrm B}\,t_T>t_S+h_i(t_S+t_T)$ không thỏa. Cả hai trường hợp đều chọn quét, đúng kết luận. Thay số của bảng đăng ký học ($b_r=400$, $h_i=4$, $t_S=4$ ms, $t_T=0{,}1$ ms): chỉ mục không phân cụm rẻ hơn quét chỉ khi $(4+m)\cdot4{,}1\le44$, tức $m\le6$ (Nhận xét 12.19); chỉ mục phân cụm có lợi ở câu (b) chỉ khi $b_{\mathrm B}>(4+4\cdot4{,}1)/0{,}1=204$ khối, hơn nửa bảng 400 khối.
 :::
 
-::: exercise Bài tập 12.16 (B+-Tree trên khóa ghép; Silberschatz và cộng sự 2019, Chương 14, Exercises, bài 14.20, tr. 682)
+::: exercise Bài tập 12.17 (B+-Tree trên khóa ghép; Silberschatz và cộng sự 2019, Chương 14, Exercises, bài 14.20, tr. 682)
 Quan hệ $r(A,B,C)$ có một B+-Tree bậc $n$, chiều cao $h_i$, với khóa tìm kiếm ghép $(A,B)$. Khóa ghép xếp theo thứ tự từ điển: $(a,b)<(a',b')$ khi $a<a'$, hoặc khi $a=a'$ và $b<b'$.
 
 - (a) Tính chi phí trong trường hợp xấu nhất để tìm các bản ghi thỏa $10<A<50$ bằng chỉ mục này, theo số bản ghi lấy ra $m_1$ và chiều cao $h_i$ (cùng bậc $n$ của cây).

@@ -561,6 +561,7 @@ Người đọc mới trả lời đúng 29/29 câu hỏi trước khi mở lờ
   - Bản in có lời giải.
 - **Mục lục:** thẻ Bài 12 thêm liên kết "Bài tập".
 - **Quyết định: `exercises.md` đạt kiểm định**; commit và push theo Q8.
+- **Đánh số lại theo thứ tự trong tệp** (2026-12-20): 15.13 (ít nhất $k$ trong $q$ từ khóa) thành 12.15, 15.6 (phép chọn có phủ định) thành 12.16, 14.20 (B+-Tree trên khóa ghép) thành 12.17. Bài trên lớp nay là 12.9, 12.11, 12.13 và 12.15. Các dòng rà và phân xử phía trên giữ số cũ: 12.17(b) ở đó là 12.15(b) hiện nay.
 | 2026-12-20 | Nghiên cứu bổ sung: văn phong và mục tiêu của trang chiếu (chung; tác giả hỏi) | general-purpose | opus | high | `nhat-ky/su-pham-trang-chieu-2026-12-20/nghien-cuu-van-phong-muc-tieu.md` | xong, chấp nhận (291 dòng; nguồn then chốt Baker và cộng sự 2018, Freeman và cộng sự 2014, Marsh và Sink 2010, Cornelius và Owen-DeSchryver 2008 có thật) |
 
 ### Dự thảo NT (2026-12-20)
@@ -580,3 +581,9 @@ Người đọc mới trả lời đúng 29/29 câu hỏi trước khi mở lờ
 | 2026-12-20 | Áp phần chữ NT1–NT34 (shared/docs, prompt mẫu, CLAUDE/AGENTS/NGUYEN-TAC-HOC-PHAN các học phần) | general-purpose (tiếp tục) | opus | high | tệp nguyên tắc | xong, chấp nhận: §C khớp nguyên văn, đồng bộ 0/24 lệch; sửa thêm dòng mật độ cũ ở rl-plan, math-4-AI và câu Codex E7. Điều phối viên thử loại khối giả mã khỏi số đếm rồi hoàn lại, vì NT-DSFA-7 đã quyết giả mã tính vào số đếm |
 | 2026-12-20 | Công cụ cho NT mới (deck_lint, codex_review, KaTeX, CSS chung) | general-purpose | opus | high | tools/deck, shared/css, lecture-template.html | đang chạy |
 | 2026-12-20 | Công cụ cho NT mới | general-purpose | opus | high | tools/deck, shared/css, lecture-template.html | xong, chấp nhận. Điều phối viên kiểm: CSS 0/25 lệch, tài liệu 0/24 lệch, deck_lint chạy trên deck 11 ra mã mới, diff template và CSS đúng §D; so ảnh 92 trang chỉ lệch một nút mũi tên đang chuyển động. Chưa làm: `audit_all.py` (LINES6), macro \tA…\tD trong viewer ghi chú, template IPA dùng CDN (NT-IPA-18) |
+
+## III. Bộ trang chiếu
+
+| Ngày | Vai | Loại | Mô hình | Effort | Tệp | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Viết storyboard (III.1) theo NT1–NT34 | general-purpose | opus | high | `storyboard.md` | đang chạy |
