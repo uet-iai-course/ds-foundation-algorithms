@@ -246,3 +246,242 @@ Tên mạch 4 ban đầu là "Đầu ra và chi phí I/O"; đổi thành "Ghi t�
 ### Sửa sau rà lại đợt 2 (2026-10-14)
 
 Theo báo cáo rà lại đợt 2 (không có phát hiện chặn bàn giao, nghiêm trọng hoặc trung bình), viết lại 5 ghi chú diễn giả của trang tiêu đề mạch: bỏ các câu lấy tài liệu hoặc trang làm chủ ngữ ("Phần này …", "Trang đầu …", "trang tiếp …", "Phần cuối …", "ở phần sau") theo `AGENTS.md` "Tiêu chuẩn trang chiếu và ghi chú diễn giả"; chủ ngữ mới là đối tượng, thuật toán hoặc kết quả; giữ ba ý kế thừa, nhiệm vụ, kết quả giao và độ dài 40–100 âm tiết (no-ai-slop, chế độ Edit). Dòng từ khóa: khoảng trắng trong mỗi cụm và trước dấu "·" đổi thành khoảng trắng không ngắt (`&nbsp;`), nên dấu "·" không đứng đầu dòng và không cụm nào bị tách ở 1600×900; không sửa CSS. Mở: trang P02 "Mạch của bài" đứng kề trang Nội dung P03 và dùng tên phần khác tên mạch; gộp vào trang Vấn đề trung tâm ở đợt sau. Mở: khối `<style>` riêng làm trang tiêu đề mạch hiển thị nhỏ hơn các bài dùng `.course-deck`; để đợt chuẩn hóa CSS. Kiểm lại: section mở/đóng cân bằng; `#/2` … `#/N` mở đúng trang tiêu đề mạch ở 1600×900; 0 lỗi console, 0 `.katex-error`; `git diff --check` sạch.
+
+## Dựng mới theo chương trình 13 bài (bắt đầu 2026-12-19)
+
+Các mục ở trên thuộc Bài 12 cũ (mô hình I/O và sắp xếp ngoài bộ nhớ), không còn hiệu lực từ 2026-12-19; giữ làm lịch sử. Phạm vi mới, nguồn và bảng Q: `prompt-xay-dung-bai-12.md`.
+
+### Tác tử
+
+| Ngày | Vai | Loại | Mô hình | Mức nỗ lực | Ghi tệp | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-19 | Phân tích nguồn (I.2), chỉ đọc | general-purpose | opus | high | chỉ báo cáo trong scratchpad | xong; báo cáo chép vào `phan-tich-nguon.md` |
+| 2026-12-19 | Lập kế hoạch (I.1), ghi `outline.md` | general-purpose | opus | high | `outline.md` | xong |
+| 2026-12-19 | Nghiên cứu tài liệu khoa học giáo dục về ghi chú bài giảng (chung, không riêng Bài 12) | general-purpose | opus | high | `nhat-ky/su-pham-ghi-chu-2026-12-19/nghien-cuu-ghi-chu.md` | đang chạy |
+| 2026-12-19 | Phân tích ghi chú hiện có theo GC (chung) | general-purpose | opus | high | `nhat-ky/su-pham-ghi-chu-2026-12-19/phan-tich-ghi-chu-hien-co.md` | đang chạy |
+
+### Duyệt phân tích nguồn (I.2)
+
+- **Quyết định: chấp nhận.** Báo cáo `phan-tich-nguon.md` (541 dòng) phủ đủ năm phần của bản giao việc, dẫn trang in và trang PDF.
+- Điều phối viên tự kiểm hai khẳng định: cận chiều cao $\lceil \log_{\lceil n/2 \rceil}(N) \rceil$ đúng như sách in ở tr. 639, ví dụ $n = 100$, $10^6$ khóa, 4 nút ở tr. 640; Bài tập 15.13 có lời giải chính thức (`ch15-practice-solutions.pdf`, Hình 15.102), nên ghi chú cũ Bài 14 nói không có lời giải là sai.
+- Những điểm người viết ghi chú phải xử lý: sách 7e bỏ tìm nhị phân khỏi bảng chi phí phép chọn (Hình 15.3, tr. 696), công thức $\lceil \log_2 b_r \rceil (t_T + t_S)$ dựa vào §14.2.2 (tr. 628–629); cận chiều cao cần điều kiện $N \ge 2$ (hoặc tính nút gốc riêng); số lá của truy vấn khoảng với $n$ lẻ; lệch dữ liệu giữa Hình 14.1 và các Hình 14.8, 14.9, 24.7 (lương, ID của Gold) — ví dụ xuyên suốt dùng đúng Hình 14.1; quy tắc chèn của băm mở rộng cần điều kiện dừng khi mọi bản ghi cùng giá trị băm; lời giải chính thức 14.4(a) và 15.6(c) có lỗi, 14.6 không có lời giải.
+- SVG cũ: `bplus-internal-split.svg` (đẩy khóa sai) và `static-hash.svg` (số thùng sai) không dùng lại.
+- Thuật ngữ cần chốt ở outline: "chỉ mục đảo" và "thùng" (các ghi chú cũ dùng lẫn "chỉ mục ngược", "ngăn", "xô").
+
+### Duyệt phân tích ghi chú hiện có (chung, cho đợt sửa GC)
+
+- **Quyết định: chấp nhận làm đầu vào cho dự thảo sửa GC.** Báo cáo `nhat-ky/su-pham-ghi-chu-2026-12-19/phan-tich-ghi-chu-hien-co.md` (337 dòng).
+- Điều phối viên đếm lại bằng `grep`, khớp báo cáo:
+  - "**Phạm vi.**": 16 lần ở ds-foundation Bài 11, 13 lần ở rl-plan Bài 11, 0 lần ở SLT Bài 01;
+  - "Trong thực hành": 5 / 14 / 0;
+  - "Một cách trực quan": 2 / 16 / 0;
+  - "**Câu hỏi.**": 1 / 5 / 7.
+- Một điểm cần tác giả hoặc dự thảo quyết, không tự áp: báo cáo đề xuất để câu hỏi mở chưa trả lời ngay, như SLT Bài 01, trái VP17 và VP-DSFA-2 hiện hành.
+
+### Duyệt dàn ý (I.3)
+
+- **Quyết định: chấp nhận** `outline.md` (585 dòng, 6 mạch, ngân sách 22 200 âm tiết, 16 hình SVG).
+- Điều phối viên tự dựng lại B+-Tree của Bài tập 14.3(a) và 14.4(a) ($n = 4$, chèn tăng dần 2…31 rồi 9, 10, 8), khớp dàn ý: gốc [19]; nút trong [5 | 11], [29]; lá [2, 3] [5, 7] [11, 17] [19, 23] [29, 31]; chèn 10 tách lá thành [5, 7], [9, 10] và nút trong thành [5 | 9 | 11].
+- Điểm mở O1–O8: điều phối viên chốt theo đề xuất của người lập (Q8: không dừng chờ duyệt; các điểm này nằm trong phạm vi Q1–Q9 đã chốt):
+  - O1: giả sử $f_r = 3$;
+  - O2: $g$, $g_j$;
+  - O3: giữ 6 mạch, tách nếu storyboard vượt 12 trang ở mạch 5;
+  - O4: "tệp không thứ tự";
+  - O5: dùng ba tài liệu của Bài tập 10.13;
+  - O6: dùng 24.6 cho recitation, lời giải tự viết, vai thuật toán tính lại;
+  - O7: giữ một câu về Bloom Filter;
+  - O8: không viết SQL.
+- Những chỗ prompt sai đã sửa trong `prompt-xay-dung-bai-12.md` ("Hiện trạng", dòng Bài tập và dòng Đính chính khác).
+- Đề xuất cho tác giả: các ghi chú lec-01, 02, 03, 04, 07 còn câu nhắc "Bài 12–15" theo chương trình cũ (dòng ở `outline.md` mục 13). Không sửa trong lượt này.
+- Khâu soạn (I.4) chờ bộ GC mới.
+| 2026-12-19 | Soạn dự thảo sửa GC (chung) | general-purpose | opus | high | `nhat-ky/su-pham-ghi-chu-2026-12-19/du-thao-nguyen-tac-ghi-chu.md` | xong, chấp nhận |
+
+### Duyệt nghiên cứu tài liệu (chung, cho đợt sửa GC)
+
+- **Quyết định: chấp nhận làm đầu vào cho dự thảo.** Báo cáo: `nhat-ky/su-pham-ghi-chu-2026-12-19/nghien-cuu-ghi-chu.md` (577 dòng).
+- Điều phối viên kiểm các nguồn then chốt có thật và được dẫn đúng: Hamaker 1986 (*Review of Educational Research* 56(2)), Wittwer & Renkl 2010 (*Educational Psychology Review* 22), Richey & Nokes-Malach 2013 (*Learning and Instruction* 25), Rawson, Thomas & Jacoby 2015 (*Educational Psychology Review* 27), Hodds, Alcock & Inglis 2014.
+- Mục 9 của báo cáo tách nguồn đọc toàn văn với nguồn chỉ đọc tóm tắt.
+
+### Duyệt dự thảo sửa GC (2026-12-20)
+
+- **Quyết định: chấp nhận.** Dự thảo `nhat-ky/su-pham-ghi-chu-2026-12-19/du-thao-nguyen-tac-ghi-chu.md` (398 dòng).
+- Điều phối viên đọc toàn văn §A–§C, §D và §E. Mọi quy tắc mới có căn cứ [NC]/[PT] kèm mức bằng chứng; số hiệu GC1–GC26 giữ nguyên.
+- Tác giả trả lời ngày 2026-12-20: E1 = A (GC30: nhắm 12 000–16 000 từ, trần 20 000, áp cho ghi chú mới hoặc dựng lại của mọi học phần), E2 = A (lời mở trực quan được dùng nhưng không bắt buộc).
+- E3–E6 theo khuyến nghị.
+- §C đã thay toàn văn `shared/docs/nguyen-tac-ghi-chu.md` (bản trước lưu ở scratchpad của phiên).
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Áp dự thảo vào VP, BT, NT, prompt mẫu, CLAUDE.md, NGUYEN-TAC-HOC-PHAN | general-purpose | opus | high | các tệp ở §D1–§D6 | xong, chấp nhận |
+| 2026-12-20 | Viết công cụ đếm GC26 | general-purpose | opus | high | `tools/docs/note_checks.py` | xong, chấp nhận (điều phối viên chạy lại trên SLT-01: 14 497 từ, khớp `wc -w`; 0 nhãn "Phạm vi.") |
+
+### Áp bộ GC mới (2026-12-20)
+
+- Tác tử áp dự thảo vào các tệp ở §D1–§D6: **chấp nhận**.
+  - Điều phối viên đọc diff của `NGUYEN-TAC-HOC-PHAN.md` và `CLAUDE.md` của học phần, cùng VP17 và VP19.
+  - D3 không đổi gì, vì tệp NT không dẫn dải GC.
+  - Còn lại cho tác giả: GC-SLT-12 và GC-SLT-15 có thể vướng GC28; mẫu `materials/_templates/lecture-note.md` và `AGENTS.md` vẫn ghi chuẩn cũ (đã bị thay qua §6).
+- Đồng bộ `sync_shared_docs.py`: 18/24 bản chép cập nhật; `--check` cho 0/24 lệch.
+- Commit `251344c` đã push lên `origin/main`; xác nhận bằng `git branch -r --contains HEAD`.
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Lập kế hoạch: sửa `outline.md` theo GC mới (ngân sách 12 000–16 000, GC18, GC11, GC27, GC23, GC29) | general-purpose | opus | high | `outline.md` | xong, chấp nhận kèm một sửa |
+
+### Duyệt dàn ý sửa theo GC mới (2026-12-20)
+
+- **Quyết định: chấp nhận, kèm một sửa.**
+- Ngân sách: 15 300 từ; cộng các dòng ở mục 11 ra đúng tổng.
+- Điều phối viên tính lại các câu tự kiểm tra 1.2, 2.1, 2.2 và 4.2: đều đúng.
+  - 1.2: $b_r = 330$; với $b_r = 255$, quét 29,5 ms so với tìm nhị phân 32,8 ms.
+  - 2.1: phản ví dụ $n = 3$, $N = 4$, $h_i = 3$.
+  - 2.2: lá phải có $\lfloor n/2\rfloor = \lceil (n-1)/2\rceil$ khóa.
+- **Sửa:** `chapter-structure.svg` ghép bốn loại truy vấn với bốn cấu trúc và số khối đọc. Đặt ở mở Mục 1, hình này báo trước kết quả của Mục 2–4, tức là điều hướng (VP20). Hình chuyển sang Mục 5 (chọn cấu trúc theo loại truy vấn). Mở Mục 1 chỉ gồm kết quả bài trước và bài toán dữ liệu (GC-DSFA-3).
+- Người viết kiểm "Định nghĩa 01.4" với ghi chú Bài 01 trước khi dẫn.
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Soạn ghi chú (I.4) | general-purpose | opus | high | `materials/lec-12/lecture-note.md`, SVG `img/lec-12/` | xong; bản đóng băng v1 (1497 dòng, sha1 50f31474, 19 953 từ) |
+
+### Bản nháp v1 và năm vai rà (I.5)
+
+- **Phép đếm máy** (`note_checks.py`):
+  - 19 953 từ: trên mức nhắm, dưới trần.
+  - 0 "Điều kiện áp dụng.", 0 "Phạm vi." phủ định.
+  - Câu hỏi tự kiểm tra: 5/5 mục; đúng một phần tóm tắt.
+  - 29 cụm trích dẫn tại chỗ, phần lớn ở mục Tài liệu.
+- **Biên tập phải cắt khoảng 3 500–4 500 từ;** mỗi vai rà có mục "Đề xuất cắt".
+- **Các chỗ người viết lệch dàn ý,** để vai rà xét:
+  - bỏ Nhận xét 12.34 và đánh số lại;
+  - sửa $E$ = `111011111111` ở Ví dụ 12.21(c);
+  - bỏ phần thời gian kỳ vọng của Mệnh đề 12.7(a);
+  - Tình huống 12.2 đổi sang `takes`.
+- **Chưa đối chiếu sách:** SSD (tr. 692–693), tần suất tách nút và độ đầy 2/3 (tr. 649), Note 15.1, §14.4.4–14.4.5, số chương CLRS.
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Người đọc mới (GC26) | general-purpose | opus | high | scratchpad `lec12/rv-nguoi-doc-moi.md` | xong |
+| 2026-12-20 | Độ chính xác toán và thuật toán | general-purpose | opus | high | scratchpad `lec12/rv-chinh-xac.md` | xong |
+| 2026-12-20 | Chuyên gia hệ cơ sở dữ liệu | general-purpose | opus | high | scratchpad `lec12/rv-chuyen-gia.md` | xong |
+| 2026-12-20 | Sư phạm và văn phong (`no-ai-slop` Detect) | general-purpose | opus | high | scratchpad `lec12/rv-su-pham.md` | xong |
+| 2026-12-20 | Mạch và móc nối | general-purpose | opus | high | scratchpad `lec12/rv-mach.md` | xong |
+
+### Gộp và phân xử năm báo cáo rà (bản v1, 2026-12-20)
+
+Tổng số phát hiện của năm vai:
+
+| Vai | Chặn | Nghiêm trọng | Trung bình | Nhẹ |
+|---|---|---|---|---|
+| Người đọc mới | 0 | 0 | 6 | 25 |
+| Độ chính xác | 0 | 1 | 5 | 14 |
+| Chuyên gia | 0 | 3 | 9 | 10 |
+| Sư phạm và văn phong | 0 | 0 | 10 | 24 |
+| Mạch | 0 | 1 | 11 | 12 |
+
+Người đọc mới trả lời đúng 29/29 câu hỏi trước khi mở lời giải. Các báo cáo ở scratchpad `lec12/rv-*.md`; điều phối viên đã đọc tóm tắt và kiểm các điểm dưới đây.
+
+**Quy tắc chung.** Chấp nhận mọi phát hiện mức nghiêm trọng và trung bình, trừ chỗ có phân xử riêng. Phát hiện nhẹ: biên tập viên áp khi không mâu thuẫn với phân xử, và ghi lại những phát hiện không áp.
+
+**Phân xử của điều phối viên** (kiểm lại điều nêu trong từng dòng):
+
+- **R1. Hình cấu trúc chương.** GC-DSFA-3 đòi hình cấu trúc chương có đoạn đọc hình ở mở Mục 1. Hiệu chỉnh trước của điều phối viên sai luật học phần, nay rút lại.
+  - Mở Mục 1 thêm hình mới: bốn loại điều kiện truy vấn (một giá trị, khoảng, nhiều điều kiện trên thuộc tính ít giá trị, từ khóa), nối với các mục của chương. Hình không có số khối đọc, không có kết luận cấu trúc nào thắng.
+  - `chapter-structure.svg`, hình có số khối đọc, giữ ở Mục 5; đổi tên khi cần cho rõ.
+- **R2. $h_i=4$.** Kiểm: $\lceil\log_{\lceil n/2\rceil}10\,000\rceil$ bằng 4 với $n=20$ và bằng 3 với $n\ge 44$.
+  - Giữ $h_i=4$, ghi rõ $n=20$ ở dòng 609, 1418, 1440, theo cách sách tính với 20 mục mỗi nút (tr. 708, chuyên gia dẫn).
+  - Thêm một dòng tính $\lceil\log_{10}10\,000\rceil=4$.
+  - Ví dụ 12.9 với $n=100$ giữ, nhưng không dùng chung con số $h_i$.
+- **R3. Băm trên đĩa.** Điều phối viên đọc DSC tr. 1203: "most databases do not support hash file organizations or hash indices for disk-based data"; lý do là truy vấn khoảng, giá nhân đôi bảng thùng, xóa với khóa trùng; băm dùng cho chỉ mục trong bộ nhớ và nối băm.
+  - Mục 5, lời giải câu tự kiểm tra 5.1(a), câu ôn (dòng 1373, 1478) sửa theo đúng ý đó: truy vấn điểm trên đĩa trong phần lớn hệ dùng B+-Tree; băm khi chỉ mục nằm trong bộ nhớ.
+  - Băm tĩnh và băm mở rộng vẫn dạy đủ (Q3).
+- **R4. `takes`.**
+  - Không gán số 400 khối hay 10 000 bản ghi cho sách (bỏ dẫn §14.7 ở dòng 76 và Tình huống 12.1); đây là dữ liệu của chương, nêu như dữ kiện, không thêm câu nguồn gốc (VP18).
+  - Nhu cầu chỉ mục nêu bằng số truy vấn: với $t_S=4$, $t_T=0{,}1$ ms, một lần quét tốn $4+40=44$ ms; nêu tần suất truy vấn để tổng thời gian quét vượt rõ giới hạn.
+  - Nêu lược đồ và khóa của `takes` theo sách (ID, course_id, sec_id, semester, year). Câu nào nói "theo `ID`" thì xử lý đúng việc một `ID` khớp nhiều bản ghi (người đọc mới N1).
+- **R5. Khóa không duy nhất.** Thêm vào Mục 2 một hai câu về cách sách làm khóa tìm kiếm duy nhất bằng thuộc tính phụ (§14.3.5, tr. 649), đặt trước Bài tập 12.4. Đề bài sách giữ nguyên.
+- **R6. Định nghĩa 12.15.** Bổ sung ngoại lệ của gốc: gốc là lá có từ 0 đến $n-1$ khóa; gốc là nút trong có từ 2 đến $n$ con. Kiểm lại Mệnh đề 12.23 và Bài tập 12.2, 12.3 với định nghĩa đã sửa.
+- **R7. Kích thước Bitmap Index.** Thống nhất theo Mệnh đề 12.36(a): nêu rõ có tính bitmap tồn tại $E$ hay không, rồi sửa Tình huống 12.4 và dòng tóm tắt cho khớp.
+- **R8. Ví dụ 12.21(c).** $E$ = `111011111111` đúng (xóa bản ghi 4); `outline.md:699` sai. Xóa bản ghi 4 cũng đặt bit 4 của bitmap "lương từ 80 000" về 0; ghi rõ điều đó.
+- **R9. Câu nối ở ranh giới mục chỉ một phía:** dòng 789/793, 1044/1048, 414/419 (GC15, GC-DSFA-3).
+- **R10. Câu hỏi tự kiểm tra (GC27).** Viết lại 8 câu mà văn bản ngay trên trả lời gần nguyên văn (dòng 481–483, 707, 984, 1009, 1110, 1250, 1289). Câu mới dùng dữ liệu khác hoặc hỏi lý do, điều đổi khi bỏ giả thiết. Lời giải câu 4.1 chỉ đúng chỗ cần "tăng nghiêm ngặt".
+- **R11. Không dẫn tới khối phía sau (GC3, VP20):** dòng 357, 961, 1102. Con số "6 bản ghi" (dòng 1376) tính trước chỗ dùng.
+- **R12. Ký hiệu (GC7).** $a$ và $c$ mỗi chữ một nghĩa trong cả chương; bảng ký hiệu sửa theo.
+- **R13. Dẫn bài trước.** Công thức tỉ lệ dương tính giả là Mệnh đề 08.27(b), không phải Hệ quả 08.29. Nối Định nghĩa 12.3, 12.9, 12.25 với Định nghĩa 01.8 và Nhận xét 01.6 (GC14); kiểm từng số hiệu trong ghi chú Bài 01, 08.
+- **R14. Bảng chi phí của Thuật toán 12.22.** Dòng tách và đưa lên viết sao cho phép nhân ra đúng $2h_i+1$: mỗi mức tối đa 2 lần ghi, cộng 1 lần ghi gốc mới.
+- **R15. GC29.**
+  - Mệnh đề 12.40: bất biến nêu thêm "mọi phần tử của $L_2$ trước vị trí $j$ nhỏ hơn …" mà bước duy trì dùng.
+  - Mệnh đề 12.42: chứng minh có ba phần khởi tạo, duy trì, kết thúc.
+- **R16. Nguồn (GC25, BT4, BT-DSFA-1).**
+  - Hình vẽ lại theo hình của sách (14.9, 14.13–14.15, 24.11–24.16) có một cụm dẫn trong chú thích.
+  - Bài tập 13.5 ở tr. 619.
+  - Đề 14.18 và 10.13 dịch đúng nhiệm vụ của sách.
+  - SSD ở tr. 693.
+- **R17. Độ dài (GC30).** Bản sau biên tập nằm trong 14 500–16 000 từ `wc -w`. Các nhóm cắt được duyệt, theo thứ tự an toàn:
+  - (a) câu kể lại, câu siêu văn bản, câu lặp ở ranh giới (sư phạm, bậc 1);
+  - (b) vùng Đọc thêm: bỏ SSD và Bloom Filter (O7 cho phép); giữ một trong ba lần xóa trên B+-Tree, hai lần còn lại thành một câu kết quả;
+  - (c) chứng minh tìm nhị phân (tiên quyết) rút thành phát biểu lại kèm số hiệu hoặc tên môn tiên quyết, cùng căn cứ một mệnh đề (GC8);
+  - (d) chỉ mục thưa (khái niệm không trọng tâm): giữ định nghĩa, ví dụ, chi phí một câu; bỏ cặp thuật toán, mệnh đề và chứng minh riêng nếu B+-Tree đã phủ;
+  - (e) chuyển Bài tập 12.1, 12.4, 12.5, 12.6, 12.8 khỏi ghi chú sang danh sách bài cho `exercises.md` (giai đoạn II). Mỗi mục `##` vẫn giữ ít nhất một bài tập cuối mục hoặc có ví dụ rút dần và câu tự kiểm tra phủ mục tiêu (BT2 mới). Khi chuyển Bài tập 12.4, R5 vẫn áp;
+  - (f) bỏ một trong Tình huống 12.2 và 12.4; còn ít nhất hai tình huống, trong đó một tình huống có giả thiết không thỏa (GC-DSFA-12).
+  - Không cắt chứng minh trọng tâm, ví dụ làm mẫu hay kết quả gắn mục tiêu (VP21).
+  - Đánh số lại sau khi cắt; mọi tham chiếu "12.k" kiểm lại.
+- **Không áp:** đề xuất cắt khác của các vai mà vượt danh sách trên; biên tập viên ghi lại nếu cần thêm để vào khoảng 14 500–16 000.
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Biên tập ghi chú theo R1–R17 (I.6) | general-purpose | opus | high | `lecture-note.md`, SVG, scratchpad `lec12/bien-tap-v1.md` | xong v4 (16 998 từ) |
+
+### Duyệt bản biên tập v1 (2026-12-20)
+
+- **Kết quả:** 15 982 từ. `note_checks` sạch; tham chiếu "12.k" không treo; 17 SVG đủ; viewer ở 1600 và 390 px không có lỗi (theo báo cáo của biên tập viên; điều phối viên sẽ kiểm lại).
+- **Cắt vượt R17, duyệt từng điểm:**
+  - Bỏ cả hai Tình huống 12.2 và 12.4 cũ: **chấp nhận**. Còn hai tình huống, mỗi tình huống có giả thiết không thỏa (GC-DSFA-12).
+  - Cắt thêm ở Đọc thêm và lời chứng minh: **chấp nhận**.
+  - Bỏ 4 câu tự kiểm tra hoặc câu ôn: **chấp nhận có điều kiện**. Mỗi mục tiêu vẫn phải có câu hỏi hoặc bài tương ứng; biên tập viên lập bảng ánh xạ.
+  - Chuyển mọi bài tập cuối mục sang `exercises.md`: **bác bỏ**.
+    - BT-DSFA-3 ("bài tập cuối mục ở lại ghi chú") đứng trên BT2 chung.
+    - Yêu cầu sửa: khôi phục một bài sách cuối mỗi Mục 1–4, theo khung BT-DSFA-5.
+    - Khoảng độ dài của giai đoạn này nới thành 14 500–17 000 (vẫn dưới trần 20 000 của GC30).
+- **M4, mở Mục 2:** chấp nhận. Câu đầu nêu giới hạn có số (tìm nhị phân 9 lần đọc ngẫu nhiên, $36{,}9$ ms); bảng 4 khối là quan sát dẫn tới chỉ mục, đúng GC5.
+- Gửi lại cùng biên tập viên bằng SendMessage.
+
+### Kiểm lại bản v2 (I.6) và kiểm trực quan của điều phối viên
+
+| Ngày | Vai | Loại | Mô hình | Effort | Đầu ra | Trạng thái |
+|---|---|---|---|---|---|---|
+| 2026-12-20 | Kiểm lại v2: độ chính xác, mạch, phát hiện v1 | general-purpose | opus | high | scratchpad `lec12/rv-kiem-lai-v2.md` | xong |
+
+- **Kết quả kiểm lại:**
+  - 0 chặn bàn giao, 0 nghiêm trọng, 1 trung bình (câu nối hai phía ở Mục 4 → 5), 15 nhẹ.
+  - 5/5 phát hiện nghiêm trọng của v1 đã sửa. Trong 41 phát hiện trung bình, 39 đã sửa, 2 sửa một phần (cụm dẫn cho bản ghi Verdi; Bài tập 12.3 ở mức nhớ).
+  - Mọi con số mới tính lại đúng, gồm chuỗi $h_i=4$ với $n=20$ và nội dung SVG.
+  - Bốn bài sách khôi phục đúng đề và đúng trang (583, 680, 1206, 683).
+- **Quyết định: yêu cầu sửa** phát hiện trung bình và các phát hiện nhẹ có căn cứ: Tình huống 12.2 là cận dưới; dòng 890 (VP18); dòng 1299 (VP20). Gửi lại cùng biên tập viên.
+- **Kiểm trực quan v2** (điều phối viên, Playwright, máy chủ cổng 8791):
+  - 1600×900 và 390×844: 0 `.katex-error`, 0 yêu cầu lỗi, 17/17 ảnh tải được, không tràn ngang.
+  - Bản in (PDF 65 trang) có lời giải gập.
+  - Một lỗi CSP trong console là của script tự tải lại do `reloadserver` chèn; tệp `material-viewer.html` không có script nội tuyến.
+  - Điều phối viên xem ảnh chụp 1600 (Định nghĩa 12.13) và 390 (đầu trang): bố cục đúng.
+
+### Kiểm lại v3, vòng sửa cuối và kiểm cuối (I.7, 2026-12-20)
+
+- **Kiểm lại v3** (cùng tác tử kiểm lại): 0 chặn, 0 nghiêm trọng, 2 trung bình, 3 nhẹ.
+  - Hai lỗi trung bình do vòng sửa sinh ra: mất câu phát biểu lại Định nghĩa 01.4 và Nhận xét 01.6 ở mở Mục 1; mất câu đọc hình `structure-costs.svg`.
+  - Số 8 216,4 ms, 9 040,5 ms, 205 nút đúng; Bài tập 12.3 (sách 24.15, tr. 1206) đúng đề và lời giải.
+- **Vòng sửa cuối** (biên tập viên): khôi phục hai câu, áp ba phát hiện nhẹ.
+  - Điều phối viên đọc toàn bộ diff v3 → v4 (khoảng 20 dòng).
+  - Tính lại $4+\lfloor2\,000/\lceil19/2\rceil\rfloor+1=4+200+1=205$.
+  - Kiểm câu mở Mục 1 khớp Định nghĩa 01.4 và Nhận xét 01.6.
+  - **Chấp nhận.**
+- **Kiểm cuối:**
+  - `note_checks.py`: 16 998 từ (trên mức nhắm 16 000, dưới trần 20 000; khoảng 14 500–17 000 của giai đoạn này do điều phối viên duyệt); 0 "Điều kiện áp dụng.", 0 "Phạm vi." phủ định; 5/5 mục có câu hỏi tự kiểm tra; đúng một tóm tắt.
+  - Tham chiếu "12.k" không treo.
+  - Viewer ở 1600×900 và 390×844: 0 `.katex-error`, 0 yêu cầu lỗi, 17/17 ảnh. Bản in 65 trang có lời giải.
+  - Ở 390 px, hình có `min-width: 900px` trong khung cuộn ngang, như mọi hình của ghi chú Bài 11: đây là thiết kế chung của viewer, không phải lỗi riêng của bài.
+  - `git diff --check` sạch.
+- **Mục lục:**
+  - Thêm thẻ Bài 12 (ghi chú có liên kết; bài giảng và bài tập "Chưa có").
+  - Hình `img/lec-01/ban-do-hoc-phan.svg` và alt trên `index.html` đổi "Bài 12–15" thành "Bài 12–13".
+  - Alt và câu "Bài 12–15" trong deck và ghi chú Bài 01 chưa sửa: thuộc mục chờ tác giả (trỏ cũ trong ghi chú Bài 01–04, 07).
+- **Giai đoạn II** dùng danh sách bài chuyển sang `exercises.md` ở cuối `outline.md`.
+- **Quyết định: ghi chú Bài 12 đạt kiểm định**; commit và push theo Q8.
