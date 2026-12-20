@@ -747,3 +747,10 @@ Giao biên tập viên; không đụng mạch 3 trước khi Codex rà mạch 3 
 **Liên kết:** `index.html` thêm liên kết bài giảng cho thẻ Bài 12.
 
 **Còn mở:** Codex vòng 2 mạch 3 (chạy 23:50); chu kỳ 2 cho mọi mạch.
+| 2026-12-20 | Commit và push chu kỳ 1 | — | — | — | `251ba56` (deck, SVG, index, CSS, kế hoạch), `13ce00c` (bản `NGUYEN-TAC-TRANG-CHIEU.md` đồng bộ) | đã push, `origin/main` chứa HEAD; Pages build thành công |
+| 2026-12-20 | Codex rà deck vòng 2, mạch 3 (chạy lại 23:50) | codex_review.py | Codex | high | `nhan-xet-codex-mach3-2026-12-20-vong2.md` | xong, chưa đạt: 7,5–8,5 |
+| 2026-12-20 | Phân loại Codex vòng 2 mạch 3 | general-purpose (tiếp tục) | opus | high | scratchpad `triage-codex-deck-m3-v2.md` | đang chạy |
+| 2026-12-20 | Codex rà deck vòng 3, mạch 1, 2, 4–7 (`--prev` vòng 2), chạy tuần tự từ 23:52 | codex_review.py | Codex | high | `nhan-xet-codex-mach*-2026-12-20-vong3.md` | đang chạy |
+| 2026-12-21 | Phân loại Codex vòng 2 mạch 3 | general-purpose (tiếp tục) | opus | high | `triage-codex-deck-m3-v2.md` | 23 hàng (C 1, Y 8, B 4, đã bác 10). Chấp nhận C, Y. Hàng C là lỗi thật: lưu đồ `s03-10` chỉ tạo gốc mới sau khi tách nút trong, thiếu nhánh lá là gốc (Thuật toán 12.20 bước 5). Ý đồ và Dẫn dắt cần đổi cấu trúc nên giữ quyết định D9 (bác). Giao biên tập viên, chỉ trang `s03-xx` và SVG của chúng, không đổi CSS |
+| 2026-12-21 | Biên tập mạch 3 (phân loại Codex vòng 2 mạch 3) | general-purpose (tiếp tục) | opus | high | deck HTML (`s03-01`, `02`, `05`, `06`, `09`, `10`), 3 SVG | xong, chấp nhận. Điều phối viên xem ảnh `s03-09`, `s03-10`: nhánh tạo gốc mới đi ra từ "đưa lên cha"; ví dụ chèn Adams tính lại đúng ($n=4$, lá cũ giữ 2, chép Califieri, cha 4/4 con). Lint: trung vị 30, 32/60 ≤ 30. Bản đóng băng v7 |
+| 2026-12-21 | Rà lại độ chính xác mạch 3 (v6 → v7) | general-purpose (tiếp tục) | opus | high | scratchpad `rv-deck-chinh-xac-v7.md` | 0 chặn, 0 nghiêm trọng, 1 trung bình, 1 nhẹ; chấp nhận cả hai, sửa ghi chú diễn giả `s03-04`, `s03-05`. Xong; chu kỳ 1 mạch 3 kết thúc |

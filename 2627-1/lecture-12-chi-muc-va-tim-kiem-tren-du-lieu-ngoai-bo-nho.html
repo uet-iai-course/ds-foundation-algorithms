@@ -195,6 +195,7 @@
 <div>
 <p><strong>Câu hỏi:</strong> khối chỉ mục đầy khi chèn; cấu trúc nào vẫn giữ đường tìm ngắn?</p>
 <p><strong>Định nghĩa.</strong> Chỉ mục thưa (sparse index): một mục mỗi khối mức dưới.</p>
+<div class="ex-equation ix-eq">$$\lfloor\log_2 10\,000\rfloor+1=14&gt;3$$</div>
 </div>
 <figure class="ix-figure ix-tall"><img src="img/lec-12/multilevel-index-slide.svg" alt="Chỉ mục ba mức trên một triệu bản ghi, 100 mục mỗi khối: 1 khối, 100 khối, rồi chỉ mục dày 10 000 khối. Đường tra cứu đọc 3 khối chỉ mục; tìm nhị phân trên chỉ mục dày cần 14 lần đọc. Khung phóng: chỉ mục thưa 4 khối của bảng giảng viên với các mục 10101, 22222, 45565, 76766; tìm 58583 chọn mốc lớn nhất không vượt 58583 là 45565 và đọc khối 3."/></figure>
 </div>
@@ -203,7 +204,7 @@
 
 <section data-slide-id="lec12-s03-02" class="example-slide">
 <h2>B+-Tree bậc $n$</h2>
-<p><strong>Định nghĩa.</strong> Bậc $n\ge3$; khóa đôi một khác nhau.</p>
+<p><strong>Định nghĩa.</strong> Bậc $n\ge3$; khóa ở lá đôi một khác nhau.</p>
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Nút</th><th scope="col">Khác gốc</th><th scope="col">Gốc</th></tr></thead>
 <tbody>
@@ -211,7 +212,7 @@
 <tr><td>nút trong (nonleaf node)</td><td>$\lceil n/2\rceil$ tới $n$ con</td><td>2 tới $n$ con</td></tr>
 </tbody>
 </table>
-<p>Mọi lá cùng độ sâu $h_i$.</p>
+<p>Mọi lá cùng mức $h_i$.</p>
 <p>Cây con $P_j$ chứa khóa thuộc $[K_{j-1},K_j)$.</p>
 <aside class="notes"><p>Mỗi nút nằm trong một khối. Định nghĩa nới điều kiện "mỗi khối chỉ mục đầy" thành "đầy từ một nửa tới đầy hẳn": nút quá đầy chia đôi, và cây chỉ cao thêm khi gốc chia đôi. $P_j$ là con trỏ thứ $j$, nằm giữa hai khóa $K_{j-1}$ và $K_j$ của nút; với quy ước $K_0=-\infty$, $K_p=+\infty$, khoảng $[K_{j-1},K_j)$ đúng cho cả $P_1$ và $P_p$; lá nối với lá kế tiếp qua con trỏ cuối. $h_i$ là số nút trên đường từ gốc tới lá. Cây một lá chứa 1 khóa vẫn hợp lệ, vì gốc là lá. Đổi chỗ $P_2$ và $P_3$ của nút [Einstein | Gold] làm hỏng tính chất khoảng, và tìm Katz trả sai.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (Định nghĩa 12.13).</p></aside>
 </section>
@@ -236,7 +237,7 @@
 <div class="ex-equation">$$h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil$$</div>
 <div class="ex-equation">$$\begin{aligned} n=4,\ N=12\colon&\ \lceil\log_2 12\rceil=4\ \ge\ h_i=3\\ n=100,\ N=10^6\colon&\ \lceil\log_{50}10^6\rceil=4\end{aligned}$$</div>
 <p><strong>Trực quan.</strong> Trừ gốc, nút trong chia ít nhất $\lceil n/2\rceil$ nhánh: cơ số log.</p>
-<aside class="notes"><p>Đây là Định lý 12.14 của ghi chú. Với $n=100$: $50^3=125\,000&lt;10^6\le50^4$, nên cận là 4 mức; cây nhị phân cân bằng trên $10^6$ khóa cao 20 mức. Cơ số là $\lceil n/2\rceil$, không phải $n$, vì nút trong khác gốc chỉ chắc chắn đầy một nửa; gốc chỉ cần 2 con. Trên cây giảng viên, cận 4 lớn hơn chiều cao thật 3, vì các nút đầy hơn mức tối thiểu.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (Định lý 12.14, Ví dụ 12.9).</p></aside>
+<aside class="notes"><p>Đây là Định lý 12.14 của ghi chú. Với $n=100$: $50^3=125\,000&lt;10^6\le50^4$, nên cận là 4 mức; cây nhị phân cân bằng trên $10^6$ khóa cao 20 mức. Cơ số là $\lceil n/2\rceil$, không phải $n$, vì nút trong khác gốc chỉ chắc chắn đầy một nửa; gốc chỉ cần 2 con. Trên cây giảng viên ($n=4$, 12 tên), cận $\lceil\log_2 12\rceil=4$ lớn hơn chiều cao thật 3. Khoảng cách nằm ở chính cận: chứng minh bỏ thừa số $2\lceil(n-1)/2\rceil/\delta=2$, và $\log_2 12\approx3{,}58$ được làm tròn lên 4.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (Định lý 12.14, Ví dụ 12.9).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s03-05" class="example-slide">
@@ -245,12 +246,12 @@
 <li>Đặt $\delta=\lceil n/2\rceil$. Với $h_i\ge2$, gốc ít nhất 2 con, nút trong khác ít nhất $\delta$ con.</li>
 <li>Số lá ít nhất $2\delta^{h_i-2}$; mỗi lá ít nhất $\lceil(n-1)/2\rceil$ khóa.</li>
 <li>Vì $2\lceil(n-1)/2\rceil&gt;\delta$ khi $n\ge4$:
-<div class="ex-equation ix-eq">$$\begin{aligned} h_i\ge2\colon&\ N\ge2\delta^{h_i-2}\lceil\tfrac{n-1}{2}\rceil&gt;\delta^{h_i-1}\\ h_i=1\colon&\ N\ge2\ \Rightarrow\ \lceil\log_\delta N\rceil\ge1\end{aligned}$$</div></li>
+<div class="ex-equation ix-eq">$$\begin{aligned} h_i\ge2\colon&\ N\ge2\delta^{h_i-2}\lceil\tfrac{n-1}{2}\rceil&gt;\delta^{h_i-1}\\ h_i=1\colon&\ N\ge2\ \Rightarrow\ \lceil\log_\delta N\rceil\ge1\\ n=4,\ h_i=4\colon&\ N\ge2\cdot2^{2}\cdot2=16&gt;12\end{aligned}$$</div></li>
 <li>Suy ra $h_i-1&lt;\log_\delta N$, tức $h_i\le\lceil\log_\delta N\rceil$.</li>
 </ol>
 <p>Với $n=3$ cận sai:</p>
 <div class="ex-equation ix-eq">$$\begin{aligned}&2\lceil2/2\rceil=2=\delta\\ &N=4,\ h_i=3&gt;\lceil\log_2 4\rceil=2\end{aligned}$$</div>
-<aside class="notes"><p>Bước 1: gốc là nút trong có ít nhất 2 con, mỗi nút trong khác gốc có ít nhất $\delta$ con, nên mức thứ $k$ dưới gốc có ít nhất $2\delta^{k-1}$ nút. Bước 2: các lá ở mức $h_i$, nên có ít nhất $2\delta^{h_i-2}$ lá, mỗi lá khác gốc ít nhất $\lceil(n-1)/2\rceil$ khóa. Bước 3 dùng giả thiết $n\ge4$: khi đó $2\lceil(n-1)/2\rceil&gt;\delta$, nên tích vượt hẳn $\delta^{h_i-1}$. Cây một mức là trường hợp riêng: $N\ge2$ cho cận ít nhất 1. Bước 4: lấy log cơ số $\delta$; $h_i$ là số nguyên nên $h_i-1&lt;\log_\delta N$ kéo theo $h_i\le\lceil\log_\delta N\rceil$. Với $n=3$, $2\lceil2/2\rceil=2=\delta$ nên bất đẳng thức chặt mất. Cây phản ví dụ: gốc 2 con, hai nút trong mỗi nút 2 con, bốn lá mỗi lá 1 khóa. Với $n=4$, cây thưa nhất cao 4 mức cần ít nhất 16 khóa.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (chứng minh Định lý 12.14).</p></aside>
+<aside class="notes"><p>Bước 1: gốc là nút trong có ít nhất 2 con, mỗi nút trong khác gốc có ít nhất $\delta$ con, nên mức thứ $k$ dưới gốc có ít nhất $2\delta^{k-1}$ nút. Bước 2: các lá ở mức $h_i$, nên có ít nhất $2\delta^{h_i-2}$ lá, mỗi lá khác gốc ít nhất $\lceil(n-1)/2\rceil$ khóa. Bước 3 dùng giả thiết $n\ge4$: khi đó $2\lceil(n-1)/2\rceil&gt;\delta$, nên tích vượt hẳn $\delta^{h_i-1}$. Cây một mức là trường hợp riêng: $N\ge2$ cho cận ít nhất 1. Bước 4: lấy log cơ số $\delta$; $h_i$ là số nguyên nên $h_i-1&lt;\log_\delta N$ kéo theo $h_i\le\lceil\log_\delta N\rceil$. Với $n=3$, $2\lceil2/2\rceil=2=\delta$ nên bất đẳng thức chặt mất. Cây phản ví dụ: gốc 2 con, hai nút trong mỗi nút 2 con, bốn lá mỗi lá 1 khóa. Với $n=4$, cây thưa nhất cao 4 mức cần ít nhất 16 khóa, nên 12 tên của cây giảng viên cao nhiều nhất 3 mức.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (chứng minh Định lý 12.14).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s03-06" class="example-slide">
@@ -258,11 +259,11 @@
 <div class="ix-split">
 <div>
 <p>Như tìm nhị phân, mỗi nút chia khoảng khóa tới $n$ phần.</p>
-<p>Chọn con: theo con trỏ $P_j$ thỏa</p>
+<p>Nút có $p$ con: chọn con trỏ $P_j$ thỏa</p>
 <div class="ex-equation ix-eq">$$\begin{aligned}&K_{j-1}\le v&lt;K_j\\ &K_0=-\infty,\ K_p=+\infty\end{aligned}$$</div>
 <p>Tới lá: trả con trỏ, hoặc báo không có.</p>
 </div>
-<figure class="ix-figure ix-tall"><img src="img/lec-12/bplus-find-range-slide.svg" alt="Tìm khoảng từ El Said tới Kim trên B+-Tree giảng viên, ba bước: 1 tìm lá đầu, 2 quét lá, 3 sang lá kế. Lá Einstein, El Said có 1 khớp; lá Gold, Katz, Kim có 3 khớp; lá Mozart, Singh vượt Kim nên dừng. Các lá không đọc làm mờ. Tổng 4 khóa khớp."/></figure>
+<figure class="ix-figure ix-tall"><img src="img/lec-12/bplus-find-range-slide.svg" alt="Tìm khoảng từ El Said tới Kim trên B+-Tree giảng viên, ba bước: 1 tìm lá đầu, 2 quét lá, 3 sang lá kế. Lá Einstein, El Said có 1 khớp; lá Gold, Katz, Kim có 3 khớp; lá Mozart, Singh vượt Kim nên dừng. Các lá không đọc làm mờ. Tổng 4 khóa khớp. Dưới ba lá đã đọc ghi lá đầu, lá giữa, lá cuối."/></figure>
 </div>
 <aside class="notes"><p>Đầu vào: cây và khóa $v$, hoặc khoảng $[lb,ub]$; đầu ra: con trỏ bản ghi, hoặc mọi khóa trong khoảng. $p$ là số con trỏ của nút đang xét. Tìm khoảng chạy bước chọn con với $v=lb$ ở mỗi nút trong, rồi duyệt lá theo con trỏ lá kế, dừng ở khóa đầu tiên lớn hơn $ub$. Trên hình, El Said tới Kim đọc 2 nút trong và 3 lá, $m=4$. Thử với [Ford, Kim]: Ford dẫn tới lá [Einstein, El Said], 0 khớp nhưng chưa vượt cận nên đi tiếp; [Gold, Katz, Kim] 3 khớp; [Mozart, …] vượt cận, dừng. Giả mã đủ ở ghi chú.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.3 (Thuật toán 12.15, 12.16; Ví dụ 12.11).</p></aside>
 </section>
@@ -312,7 +313,7 @@
 <li>Đưa lên cha: chép Califieri; cha có 4 con.</li>
 </ol>
 </div>
-<figure class="ix-figure ix-tall"><img src="img/lec-12/bplus-insert-adams-slide.svg" alt="Hai khung trước và sau khi chèn Adams. Trước: lá Brandt, Califieri, Crick đầy. Sau: hai lá Adams, Brandt và Califieri, Crick, lá mới viền đậm; Califieri chép lên cha theo nét đứt; cha có 4 trên 4 con."/></figure>
+<figure class="ix-figure ix-tall"><img src="img/lec-12/bplus-insert-adams-slide.svg" alt="Hai khung trước và sau khi chèn Adams, khung sau đặt dưới khung trước. Trước: lá Brandt, Califieri, Crick đầy. Sau: hai lá Adams, Brandt và Califieri, Crick, lá mới viền đậm; Califieri chép lên cha theo nét đứt; cha có 4 trên 4 con. Trên ô Califieri ở cha ghi chỉ đường; dưới lá mới ghi trỏ bản ghi."/></figure>
 </div>
 <aside class="notes"><p>Adams nhỏ hơn Mozart và nhỏ hơn Einstein, nên tới lá [Brandt, Califieri, Crick]. Lá tạm có 4 khóa Adams, Brandt, Califieri, Crick, vượt $n-1=3$. Lá cũ giữ Adams, Brandt; lá mới [Califieri, Crick] nối ngay sau lá cũ. Califieri được chép lên cha và vẫn ở lại lá. Cha [Einstein | Gold] thêm mốc Califieri, có 4 con, chưa vượt $n=4$, nên dừng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.4 (Ví dụ 12.13); Silberschatz và cộng sự 2019, Hình 14.13–14.14.</p></aside>
 </section>
@@ -328,9 +329,9 @@
 <li>Tách nút trong: chuyển khóa thứ <span class="ix-nobr">$\lceil(n+1)/2\rceil$</span> lên cha.</li>
 </ol>
 </div>
-<figure class="ix-figure ix-tall"><img src="img/lec-12/bplus-insert-flow-slide.svg" alt="Sơ đồ một luồng từ trên xuống: tìm lá, chèn vào lá, tách lá, mũi tên nét đứt chép, đưa lên cha mốc và con trỏ, tách nút trong. Lá có không quá n trừ 1 khóa, hay cha có không quá n con: rẽ phải, dừng. Cha vượt n con: tách nút trong, mũi tên nét liền chuyển vòng bên trái quay lại đưa lên cha. Gốc tách: rẽ phải, tạo gốc mới hai nhánh."/></figure>
+<figure class="ix-figure ix-tall"><img src="img/lec-12/bplus-insert-flow-slide.svg" alt="Sơ đồ một luồng từ trên xuống: tìm lá, chèn vào lá, tách lá, mũi tên nét đứt chép, đưa lên cha mốc và con trỏ, tách nút trong. Lá có không quá n trừ 1 khóa, hay cha có không quá n con: rẽ phải, dừng. Cha vượt n con: tách nút trong, mũi tên nét liền chuyển vòng bên trái quay lại đưa lên cha. Từ ô đưa lên cha, nhánh nút tách là gốc rẽ phải xuống tạo gốc mới hai nhánh, chung cho lá và nút trong."/></figure>
 </div>
-<aside class="notes"><p>Hai bước khác nhau ở chỗ khóa đi lên: tách lá *chép* khóa đầu của lá mới, khóa đó vẫn ở lại lá; tách nút trong *chuyển* khóa giữa lên cha, khóa đó rời mức của nút. Một nút tách khi có $n+1$ con trỏ. Vòng đi lên chạy nhiều nhất $h_i-1$ lần, và cây chỉ cao thêm ở bước tạo gốc mới. Cây một mức có lá là gốc: tách lá xong thì tạo gốc mới ngay, không qua bước tách nút trong. Phép chèn đọc $h_i$ nút và ghi nhiều nhất $2h_i+1$ nút (Mệnh đề 12.22).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.4 (Thuật toán 12.20, Mệnh đề 12.22).</p></aside>
+<aside class="notes"><p>Hai bước khác nhau ở chỗ khóa đi lên: tách lá *chép* khóa đầu của lá mới, khóa đó vẫn ở lại lá; tách nút trong *chuyển* khóa giữa lên cha, khóa đó rời mức của nút. Một nút tách khi có $n+1$ con trỏ. Vòng đi lên chạy nhiều nhất $h_i-1$ lần, và cây chỉ cao thêm ở bước tạo gốc mới. Phép chèn đọc $h_i$ nút và ghi nhiều nhất $2h_i+1$ nút (Mệnh đề 12.22).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.4 (Thuật toán 12.20, Mệnh đề 12.22).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s03-11" class="example-slide">
