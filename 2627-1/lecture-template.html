@@ -163,7 +163,11 @@ trả kết quả</code></pre>
       slideNumber: true,
       hashOneBasedIndex: true,
       hash: true,
-      katex: { local: "vendor/katex" },
+      katex: { local: "vendor/katex",
+        trust: (c) => c.command === "\\htmlClass",
+        strict: (code) => code === "htmlExtension" ? "ignore" : "warn",
+        macros: { "\\tA": "\\htmlClass{term-a}{#1}", "\\tB": "\\htmlClass{term-b}{#1}",
+                  "\\tC": "\\htmlClass{term-c}{#1}", "\\tD": "\\htmlClass{term-d}{#1}" } },
       plugins: [RevealHighlight, RevealNotes, RevealMath.KaTeX]
     });
   </script>

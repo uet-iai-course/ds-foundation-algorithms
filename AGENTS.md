@@ -28,7 +28,7 @@ Nếu người dùng chỉ yêu cầu ghi chú bài giảng, không tự viết 
 
 ## Tham số trang chiếu của học phần
 
-Bộ trang chiếu mới hoặc dựng lại của học phần theo các nguyên tắc NT1–NT28 trong `NGUYEN-TAC-TRANG-CHIEU.md` ở gốc repo. Tệp đó là bản chép giống hệt của `shared/docs/nguyen-tac-trang-chieu.md` trong workspace, không sửa trong repo; nó thắng các quy định về trang chiếu trong tệp này khi mâu thuẫn, trừ các tham số dưới đây. Bộ trang chiếu đã có (Bài 01–15) giữ quy định cũ cho tới đợt sửa có ghi nhật ký theo yêu cầu người dùng.
+Bộ trang chiếu mới hoặc dựng lại của học phần theo các nguyên tắc NT1–NT34 trong `NGUYEN-TAC-TRANG-CHIEU.md` ở gốc repo. Tệp đó là bản chép giống hệt của `shared/docs/nguyen-tac-trang-chieu.md` trong workspace, không sửa trong repo; nó thắng các quy định về trang chiếu trong tệp này khi mâu thuẫn, trừ các tham số dưới đây. Bộ trang chiếu đã có (Bài 01–15) giữ quy định cũ cho tới đợt sửa có ghi nhật ký theo yêu cầu người dùng.
 
 | Mã | Tham số | Giá trị của học phần | Căn cứ |
 |---|---|---|---|
@@ -559,15 +559,15 @@ Mặt trang chiếu là văn bản toán học và thuật toán ngắn gồm ti
 
 ### Mật độ chữ
 
-Âm tiết được đếm bằng số từ tách theo khoảng trắng, không tính tiêu đề, công thức KaTeX, khối giả mã, ô số của bảng, nhãn trong hình và ghi chú diễn giả. Script đếm dùng chung của kho (nếu có) được ghi trong `review-log.md` kèm kết quả.
+Số đếm theo NT17 (sửa 2026-12-20), lấy từ `deck_lint.py`: số từ tách theo khoảng trắng ngoài KaTeX (kể cả chữ của giả mã), cộng một cho mỗi công thức nội dòng, cộng mọi âm tiết của nhãn hình dài hơn 5 âm tiết; không tính tiêu đề, công thức hiển thị, ô số của bảng và ghi chú diễn giả.
 
-- Mỗi trang nội dung nhắm tới không quá 40 âm tiết chữ; trần cứng 60 âm tiết. Trang mục tiêu, nội dung, tổng kết, bảng so sánh và bảng chi phí có trần 80 âm tiết. Trang đề bài recitation chép nguyên bài sách có trần 80 âm tiết.
-- Không quá sáu dòng nội dung, không tính tiêu đề; mỗi gạch đầu dòng, câu, dòng nhãn, hàng bảng hoặc khối công thức hiển thị tính là một dòng. Bảng vết chạy và bảng chi phí được tính theo số hàng thực tế nhưng không quá tám hàng.
-- Mỗi dòng chữ không quá 20 âm tiết. Câu dài hơn được tách, rút thành mệnh đề, hoặc chuyển sang ghi chú.
+- Mỗi trang nội dung nhắm tới số đếm không quá 30; trần cứng 40; trang có hình nhắm 20, trần 30; trung vị cả deck không quá 30. Trang mục tiêu, nội dung, tổng kết, bảng so sánh, bảng chi phí và tài liệu tham khảo có trần 60. Trang đề bài recitation chép nguyên bài sách có trần 60, dài hơn thì tách hai trang (NT-DSFA-7).
+- Không quá tám dòng nội dung, không tính tiêu đề; mỗi gạch đầu dòng, câu, dòng nhãn, hàng bảng hoặc khối công thức hiển thị tính là một dòng. Bảng vết chạy và bảng chi phí được tính theo số hàng thực tế nhưng không quá tám hàng.
+- Mỗi đoạn hay mục danh sách có số đếm không quá 20, kể cả công thức nội dòng; danh sách không quá bốn mục. Câu dài hơn được tách hoặc chuyển sang ghi chú.
 - Không quá ba khối công thức hiển thị; một hệ `aligned` tính là một khối. Giả mã dài hơn tám dòng đứng một mình trên trang, kèm nhiều nhất một câu dẫn và một bảng trạng thái nhỏ; giả mã dài hơn hai mươi dòng tách theo chức năng sang các trang liên tiếp.
 - Mỗi trang có nhiều nhất một khung nhấn chứa câu văn (`.question-box`, `.ex-card` có chữ, hoặc tương đương); khung không chứa quá hai câu. Các thẻ `.ex-card` chỉ chứa công thức hoặc số không tính là khung nhấn.
 - Không dùng lớp hay thuộc tính thu nhỏ chữ (`.dense`, `font-size` nội dòng) để đạt các trần trên. Trang vượt trần phải được tách hoặc chuyển phần diễn giải sang ghi chú, và storyboard ghi quyết định `tách` hoặc `sửa` kèm số âm tiết trước và sau.
-- Trang được phép vượt trần chỉ khi có ngoại lệ ghi trong `storyboard.md` kèm lý do. Tác tử rà soát xếp trang vượt trần không có ngoại lệ ở mức `trung bình`, trang vượt quá 1,5 lần trần ở mức `nghiêm trọng`.
+- Không ngoại lệ vượt trần. Trang vượt trần trước hết vẽ thành hình hoặc bảng và xóa phần chữ hình đã chở (NT30). Tác tử rà soát xếp trang vượt trần ở mức `nghiêm trọng`, trang vượt quá 1,5 lần trần ở mức `chặn bàn giao`.
 
 ### Câu trên mặt trang
 

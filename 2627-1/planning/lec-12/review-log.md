@@ -548,7 +548,7 @@ Người đọc mới trả lời đúng 29/29 câu hỏi trước khi mở lờ
   - Bốn gợi ý lộ lời giải chỉ giữ bước mở đầu.
   - Bảng 12.8 đọc được ở 390 px.
 - Gửi lại cùng người soạn.
-| 2026-12-20 | Soạn dự thảo sửa NT (chung) | general-purpose | opus | high | `nhat-ky/su-pham-trang-chieu-2026-12-20/du-thao-nguyen-tac-trang-chieu.md` | đang chạy |
+| 2026-12-20 | Soạn dự thảo sửa NT (chung) | general-purpose | opus | high | `nhat-ky/su-pham-trang-chieu-2026-12-20/du-thao-nguyen-tac-trang-chieu.md` | xong bản 1 |
 
 ### Kiểm lại bài tập v2, v3 và kiểm cuối (II.4)
 
@@ -561,3 +561,22 @@ Người đọc mới trả lời đúng 29/29 câu hỏi trước khi mở lờ
   - Bản in có lời giải.
 - **Mục lục:** thẻ Bài 12 thêm liên kết "Bài tập".
 - **Quyết định: `exercises.md` đạt kiểm định**; commit và push theo Q8.
+| 2026-12-20 | Nghiên cứu bổ sung: văn phong và mục tiêu của trang chiếu (chung; tác giả hỏi) | general-purpose | opus | high | `nhat-ky/su-pham-trang-chieu-2026-12-20/nghien-cuu-van-phong-muc-tieu.md` | xong, chấp nhận (291 dòng; nguồn then chốt Baker và cộng sự 2018, Freeman và cộng sự 2014, Marsh và Sink 2010, Cornelius và Owen-DeSchryver 2008 có thật) |
+
+### Dự thảo NT (2026-12-20)
+
+- Dự thảo `nhat-ky/su-pham-trang-chieu-2026-12-20/du-thao-nguyen-tac-trang-chieu.md` (426 dòng) đã xong.
+- Điều phối viên đọc §E.
+- Tác giả trả lời: E1 = B, E2 = A, E3 = A, E7 = A, đều theo khuyến nghị.
+- E4, E5, E6, E8 theo khuyến nghị.
+- Chờ nghiên cứu bổ sung về văn phong và mục tiêu rồi mới cho người soạn dự thảo đưa vào và áp.
+| 2026-12-20 | Soạn dự thảo NT, lượt 2 (thêm văn phong, mục tiêu và các trả lời của tác giả) | general-purpose (tiếp tục cùng tác tử) | opus | high | dự thảo NT | đang chạy |
+- Dự thảo NT lượt 2 xong; chấp nhận. Thêm NT34 và các câu hỏi E9–E12.
+- Tác giả trả lời E9 = A, E10 = A, E11 = A, E12 = A (nhật ký yêu cầu hàng 46).
+- Hai việc áp chạy song song, mỗi việc ghi tệp riêng:
+  - phần chữ: tiếp tục cùng tác tử soạn dự thảo;
+  - phần công cụ: tác tử mới.
+
+| 2026-12-20 | Áp phần chữ NT1–NT34 (shared/docs, prompt mẫu, CLAUDE/AGENTS/NGUYEN-TAC-HOC-PHAN các học phần) | general-purpose (tiếp tục) | opus | high | tệp nguyên tắc | xong, chấp nhận: §C khớp nguyên văn, đồng bộ 0/24 lệch; sửa thêm dòng mật độ cũ ở rl-plan, math-4-AI và câu Codex E7. Điều phối viên thử loại khối giả mã khỏi số đếm rồi hoàn lại, vì NT-DSFA-7 đã quyết giả mã tính vào số đếm |
+| 2026-12-20 | Công cụ cho NT mới (deck_lint, codex_review, KaTeX, CSS chung) | general-purpose | opus | high | tools/deck, shared/css, lecture-template.html | đang chạy |
+| 2026-12-20 | Công cụ cho NT mới | general-purpose | opus | high | tools/deck, shared/css, lecture-template.html | xong, chấp nhận. Điều phối viên kiểm: CSS 0/25 lệch, tài liệu 0/24 lệch, deck_lint chạy trên deck 11 ra mã mới, diff template và CSS đúng §D; so ảnh 92 trang chỉ lệch một nút mũi tên đang chuyển động. Chưa làm: `audit_all.py` (LINES6), macro \tA…\tD trong viewer ghi chú, template IPA dùng CDN (NT-IPA-18) |

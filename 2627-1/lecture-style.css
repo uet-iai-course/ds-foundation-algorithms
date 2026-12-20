@@ -405,3 +405,34 @@
     height: 46px;
     font-size: 1.15em;
 }
+
+/* ===== Formula annotation (NT31, NT32; rules revised 2026-12-20) ===== */
+/* Colour per quantity. KaTeX macros \tA…\tD wrap a term in \htmlClass{term-a}{…} etc.; SVG figures use the same codes.
+   term-a brick #B15A2B, term-b blue #1565C0, term-c purple #7B5EA7, term-d teal #00796B (all ≥ 4.5:1 on white).
+   A slide that needs two colours uses term-a and term-b, the pair that stays apart under red-green colour blindness.
+   Colour is never the only cue: each term also carries a marker (1), (2) … and, in print, its own underline style. */
+.reveal .term-a { color: #B15A2B; }
+.reveal .term-b { color: #1565C0; }
+.reveal .term-c { color: #7B5EA7; }
+.reveal .term-d { color: #00796B; }
+
+@media print {
+  .reveal .term-a, .reveal .term-b, .reveal .term-c, .reveal .term-d {
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .reveal .term-a { text-decoration-style: solid; }
+  .reveal .term-b { text-decoration-style: dashed; }
+  .reveal .term-c { text-decoration-style: dotted; }
+  .reveal .term-d { text-decoration-style: double; }
+}
+
+/* Legend row right under a central formula: "(1) role · (2) role" in HTML, outside KaTeX (NT26, NT31) */
+.reveal .formula-legend { margin: 0.1em 0 0.5em; text-align: center; line-height: 1.35; font-size: 0.85em; }
+.reveal .formula-legend .legend-item { display: inline-block; margin: 0 0.6em; }
+
+/* Formula pinned again when reused more than five slides later (NT31) */
+.reveal .formula-recall { border-left: 4px solid #B15A2B; background: #F7EFE6; padding: 0.2em 0.6em; }

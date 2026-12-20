@@ -10,7 +10,7 @@
 - **Thứ tự ưu tiên:** yêu cầu của người dùng; rồi `NGUYEN-TAC-HOC-PHAN.md` của học phần (mẫu chương, độ dài, giáo trình chuẩn, nhãn, ngoại lệ đã khai báo); rồi tệp này và `NGUYEN-TAC-VAN-PHONG.md`; rồi các quy định cũ trong `AGENTS.md`, `CLAUDE.md`, mẫu và tệp prompt của học phần. Khi một câu trong tiêu chuẩn cũ trái với giọng tác giả (VP11–VP25), giọng tác giả thắng.
 - **Cách đọc.** Thành phần ghi "bắt buộc" luôn có mặt; thành phần ghi "khi …" chỉ viết khi điều kiện đúng. Thiếu một thành phần có điều kiện không phải lỗi; viết nó mà không có nội dung là lỗi (GC28). *Khái niệm trọng tâm* và *kết quả trọng tâm* là những khái niệm, kết quả gắn với một mục tiêu học tập, liệt kê trong `planning/lec-NN/outline.md`. Số hiệu GC giữ ổn định qua các lần sửa nên không theo thứ tự trong tệp.
 - **Ghi chú đã công bố** chưa đạt tệp này được sửa trong đợt rà soát có ghi nhật ký theo yêu cầu người dùng; không sửa hàng loạt chỉ vì tệp này đổi.
-- Văn phong theo `NGUYEN-TAC-VAN-PHONG.md` (VP1–VP25); bài tập theo `NGUYEN-TAC-BAI-TAP.md` (BT1–BT13); bộ trang chiếu dựng từ ghi chú theo `NGUYEN-TAC-TRANG-CHIEU.md` (NT1–NT29).
+- Văn phong theo `NGUYEN-TAC-VAN-PHONG.md` (VP1–VP25); bài tập theo `NGUYEN-TAC-BAI-TAP.md` (BT1–BT13); bộ trang chiếu dựng từ ghi chú theo `NGUYEN-TAC-TRANG-CHIEU.md` (NT1–NT34).
 
 ## 1. Bản chất của ghi chú
 
@@ -48,7 +48,7 @@
 
 - **GC16. Mẫu chương của học phần.** Mỗi học phần khai báo mẫu chương (thứ tự và tên các mục) trong `NGUYEN-TAC-HOC-PHAN.md` và `materials/_templates/lecture-note.md`. Thành phần chung của mọi mẫu:
   - tiêu đề cấp một `# Bài NN — Tên bài`, mỗi tệp đúng một heading cấp một; đoạn dẫn gồm câu hỏi trung tâm của bài (một câu, một ý, chỉ dùng từ sinh viên đã có, VP25) và danh sách ba đến năm đối tượng hay bước chính của bài, bằng lời, không ký hiệu mới, không số hiệu, không câu điều hướng kiểu "Mục 2 trình bày …" [NC §1.3, Vừa];
-  - **Mục tiêu học tập**: ba đến sáu việc sinh viên làm được, mỗi mục mở bằng động từ (tính, chứng minh, chọn, giải thích vì sao); không ký hiệu mới, không số hiệu khối [NC §1.3, Vừa; §4.1, Thực hành];
+  - **Mục tiêu học tập**: ba đến sáu việc sinh viên làm được, mỗi mục mở bằng động từ (tính, chứng minh, chọn, giải thích vì sao), một động từ, nhiều nhất hai (tác giả 2026-12-20, cùng NT11 và NT34 của trang chiếu); không ký hiệu mới, không số hiệu khối [NC §1.3, Vừa; §4.1, Thực hành];
   - **Kiến thức tiên quyết**: mỗi mục một gạch đầu dòng mở bằng tên nhóm kiến thức in đậm kèm số hiệu trong ngoặc, rồi phát biểu lại kết quả trong một đến hai câu bằng ký hiệu của bài này; câu đầu mục quy ước cách đọc số hiệu ("Số hiệu `03.k` chỉ ghi chú Bài 03"); kết thúc bằng "**Câu hỏi ôn nhanh.**" hai đến ba câu tính được trong vài dòng, lời giải trong một khối gập (`solution`, hoặc `hint` khi học phần đã chọn) [NC §4.2, Vừa–Thực hành; §4.3, Mạnh];
   - **bảng ký hiệu** ba cột `Ký hiệu | Ý nghĩa | Miền hoặc kiểu` theo GC7, với quy tắc "mỗi chữ giữ một nghĩa trong cả chương";
   - các mục nội dung đánh số `## 1.`, `## 2.`, …, ứng với mạch của bộ trang chiếu theo quy định của học phần;
