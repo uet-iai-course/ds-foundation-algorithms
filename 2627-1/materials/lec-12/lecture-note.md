@@ -179,7 +179,7 @@ Một **phép chọn** (selection) trả mọi bản ghi của $r$ thỏa một 
 | 2 | 3 | 4 | 3 | 45565, 76543 | $\overline K<v$, đặt $lo\leftarrow4$ |
 | 3 | 4 | 4 | 4 | 76766, 98345 | $\underline K\le v\le\overline K$: thấy trong khối 4 |
 
-Ba khối nằm ở ba vị trí khác nhau, nên tốn $3(t_S+t_T)=3\cdot4{,}1=12{,}3$ ms.
+Mỗi vòng chỉ biết khối kế sau khi so $v$ với khối vừa đọc, nên mỗi khối tốn một lần định vị và một lần truyền: $3(t_S+t_T)=3\cdot4{,}1=12{,}3$ ms.
 
 **Diễn giải.** Tìm nhị phân đọc ít khối hơn nhưng chậm gần gấp ba.
 :::
@@ -1146,10 +1146,12 @@ Chứng minh bằng bất biến của bước 2: (i) mọi phần tử đứng 
 **Chi phí.** Mỗi phép so sánh tăng ít nhất một con trỏ; mỗi danh sách đọc tuần tự với một lần định vị. $\square$
 :::
 
+Ở Ví dụ 12.23, mỗi danh sách hai định danh nằm trong một khối, nên $b_1=b_2=1$ và phép trộn data AND clean đọc trong $2\cdot4+2\cdot0{,}1=8{,}2$ ms.
+
 <!-- note-topic-id: lec-12-topic-14 -->
 ### 4.3 Ít nhất $k$ trong $q$ từ khóa
 
-Truy vấn "tài liệu chứa ít nhất $k$ trong $q$ từ khóa" cần trộn $q$ danh sách có tổng độ dài $T$. Trộn lần lượt từng danh sách vào một danh sách đếm tốn tới $q\,T$ phép so sánh; một đống nhỏ nhất chứa một phần tử của từng danh sách trộn cả $q$ danh sách trong một lượt.
+Truy vấn "tài liệu chứa ít nhất $k$ trong $q$ từ khóa" cần trộn $q$ danh sách có tổng độ dài $T$. Khi $q$ danh sách cùng dài $T/q$, trộn lần lượt từng danh sách vào một danh sách đếm tốn tới $T(q+1)/2$ phép so sánh: trước lần trộn thứ $i$, danh sách đếm dài tối đa $(i-1)T/q$, nên lần trộn đó tốn tối đa $iT/q$ phép so sánh theo Mệnh đề 12.38. Một đống nhỏ nhất chứa một phần tử của từng danh sách trộn cả $q$ danh sách trong một lượt.
 
 ::: example Ví dụ 12.24 (Ba từ khóa, $k=2$)
 **Dữ kiện.** $L(\text{data})=[1,2]$, $L(\text{clean})=[1,3]$, $L(\text{base})=[2,3]$; $q=3$, $k=2$.
@@ -1188,14 +1190,14 @@ Hình là dòng đầu của bảng vết: đống giữ một phần tử của
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
 | 1, khởi tạo | 1 lần vun đống, $\le q$ phần tử | $O(q)$ | $O(q)$ |
-| 2, lấy ra, đẩy | $T$ | $O(\log q)$ | $O(T\log q)$ |
+| 2, lấy ra, đẩy | $T$ | $O(\log(q+1))$ | $O(T\log(q+1))$ |
 | đọc danh sách | $q$ danh sách | $t_S$ và $b_i\,t_T$ | $q\,t_S+\sum_ib_i\,t_T$ |
 :::
 
 ::: proposition Mệnh đề 12.40 (Tính đúng và chi phí khi trộn bằng đống)
 **Giả thiết.** Như Thuật toán 12.39.
 
-**Kết luận.** Thuật toán xuất đúng các định danh có mặt trong ít nhất $k$ danh sách, theo thứ tự tăng, với $O(q+T\log q)$ phép toán và thời gian đọc $q\,t_S+\sum_ib_i\,t_T$.
+**Kết luận.** Thuật toán xuất đúng các định danh có mặt trong ít nhất $k$ danh sách, theo thứ tự tăng, với $O(q+T\log(q+1))$ phép toán và thời gian đọc $q\,t_S+\sum_ib_i\,t_T$.
 :::
 
 ::: proof
@@ -1209,7 +1211,7 @@ Chứng minh bằng bất biến: đống chứa đúng phần tử nhỏ nhất
 
 **Kết thúc.** Đống rỗng khi mọi danh sách đã hết, tức mọi định danh đã được lấy ra và xét đúng một lần.
 
-**Chi phí.** Mỗi trong $T$ phần tử vào và ra khỏi đống đúng một lần, mỗi lần $O(\log q)$, cộng $O(q)$ cho vun đống. $\square$
+**Chi phí.** Mỗi trong $T$ phần tử vào và ra khỏi đống đúng một lần, mỗi lần $O(\log(q+1))$, cộng $O(q)$ cho vun đống. $\square$
 :::
 
 ::: exercise Bài tập 12.4 (Tính bitmap tồn tại; Silberschatz và cộng sự 2019, Chương 14, Exercises, bài 14.24, tr. 683)
@@ -1328,7 +1330,7 @@ Trên cây sau Ví dụ 12.13 ($n=4$), phép xóa đi tới lá và bỏ khóa. 
 - Băm tĩnh đọc $1+c$ khối; với băm đều và $n_B=(n_r/f_r)(1+d)$, mỗi thùng chứa kỳ vọng $f_r/(1+d)<f_r$ bản ghi (Mệnh đề 12.25).
 - Băm mở rộng giữ $2^{g-g_j}$ mục trỏ tới thùng $j$; tra cứu đọc 1 thùng, mỗi lần tách băm lại tối đa $f_r$ bản ghi (Mệnh đề 12.29, 12.30).
 - Bitmap Index trên thuộc tính $n_A$ giá trị dùng $n_A\,n_r$ bit, thêm $n_r$ bit cho bitmap tồn tại $E$; AND, OR tốn $\lceil n_r/w\rceil$ phép toán; NOT là $\overline{B_a}\wedge E$ (Thuật toán 12.33, Mệnh đề 12.34).
-- Trộn hai danh sách đảo tốn tối đa $\lvert L_1\rvert+\lvert L_2\rvert$ phép so sánh; ít nhất $k$ trong $q$ từ khóa tốn $O(q+T\log q)$ phép toán (Mệnh đề 12.38, 12.40).
+- Trộn hai danh sách đảo tốn tối đa $\lvert L_1\rvert+\lvert L_2\rvert$ phép so sánh; ít nhất $k$ trong $q$ từ khóa tốn $O(q+T\log(q+1))$ phép toán (Mệnh đề 12.38, 12.40).
 
 **Câu hỏi ôn cuối chương.**
 
@@ -1336,7 +1338,7 @@ Trên cây sau Ví dụ 12.13 ($n=4$), phép xóa đi tới lá và bỏ khóa. 
 2. Bảng đăng ký học tăng lên $n_r=100\,000$ bản ghi trên $4\,000$ khối, và máy dùng từ 64 bit. Truy vấn "học kỳ bằng một giá trị và điểm chữ bằng một giá trị" dùng Bitmap Index trên hai thuộc tính. Tính số khối bitmap phải đọc, thời gian đọc khi mỗi bitmap lưu liền nhau, và số phép AND trên từ máy, rồi so với quét.
 
 ::: solution Lời giải câu hỏi ôn cuối chương
-1. Truy vấn điểm: B+-Tree 5 khối ($20{,}5$ ms), băm tĩnh $1+c$ khối, băm mở rộng 1 thùng. Với $100\,000$ bản ghi, băm tĩnh 480 thùng có chuỗi kỳ vọng 9 khối; băm mở rộng chỉ tách thùng tràn; B+-Tree cao nhiều nhất $\lceil\log_{10}10^5\rceil=5$ theo Định lý 12.14, tức thêm nhiều nhất một khối mỗi truy vấn điểm. Chỉ B+-Tree trả lời truy vấn khoảng mà không đọc mọi thùng, và phần lớn hệ chỉ dùng B+-Tree cho chỉ mục trên đĩa, nên chọn B+-Tree phân cụm.
+1. Truy vấn điểm: B+-Tree 5 khối ($20{,}5$ ms), băm tĩnh $1+c$ khối, băm mở rộng 1 thùng. Với $100\,000$ bản ghi, băm tĩnh 480 thùng chứa trung bình $100\,000/480\approx208{,}3$ bản ghi mỗi thùng, tức chuỗi $\lceil208{,}3/25\rceil=9$ khối; băm mở rộng chỉ tách thùng tràn; B+-Tree cao nhiều nhất $\lceil\log_{10}10^5\rceil=5$ theo Định lý 12.14, tức thêm nhiều nhất một khối mỗi truy vấn điểm. Chỉ B+-Tree trả lời truy vấn khoảng mà không đọc mọi thùng, và phần lớn hệ chỉ dùng B+-Tree cho chỉ mục trên đĩa, nên chọn B+-Tree phân cụm.
 2. Mỗi bitmap $100\,000$ bit $=12\,500$ byte, chiếm $\lceil12\,500/4\,096\rceil=4$ khối; hai bitmap: 8 khối với 2 lần định vị, $2\cdot4+8\cdot0{,}1=8{,}8$ ms. AND tốn $\lceil100\,000/64\rceil=1\,563$ phép toán. Quét $4\,000$ khối tốn $4+4\,000\cdot0{,}1=404$ ms.
 :::
 

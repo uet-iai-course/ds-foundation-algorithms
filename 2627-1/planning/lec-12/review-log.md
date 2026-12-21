@@ -889,3 +889,19 @@ Bổ sung từ vòng 5:
 ### Quyết định điều phối viên thay tác giả (tác giả vắng, yêu cầu 2026-12-20 "do not ask me again")
 
 A1–A12 (storyboard §14), D1–D11 (các mục phân loại ở trên). Mọi quyết định có lý do ở hàng tương ứng; tác giả có thể đảo bất kỳ mục nào.
+
+## Giai đoạn 2: sửa cấu trúc theo đề xuất (tác giả, 2026-12-21)
+
+Tác giả (2026-12-21): "Hãy tiếp tục hoàn thiện tốt nhất có thể theo đề xuất của bạn, đừng hỏi tôi vì tôi đang di chuyển, hãy cố gắng tăng điểm lên đạt yêu cầu". Điều phối viên quyết theo yêu cầu này, mọi mục có thể đảo:
+
+- **E1.** Thực hiện các đề xuất cấu trúc ở danh sách trên (thêm, tách, đổi thứ tự trang, thêm hình), ưu tiên những đề xuất nhắm thẳng tiêu chí còn dưới 9. Lý do: tác giả giao "theo đề xuất của bạn".
+- **E2.** Nâng trần Q7 cho Bài 12: phần giảng tối đa 64 trang (từ 55), recitation tối đa 14 (từ 12). Lý do: các đề xuất cần khoảng 12 trang; trần 64 vẫn giữ khoảng 2 phút mỗi trang cho 120 phút. Phân bổ thời gian ghi trong storyboard.
+- **E3.** Khung NT11 của mạch mở đầu và NT15 của mạch Tổng kết giữ nguyên, vì là quy tắc chung của mọi học phần. Thay vào đó, từ giai đoạn này Codex nhận thêm chữ trên mặt trang của các mạch khác (`codex_review.py --context`, công cụ mới 2026-12-21), để chấm vai trò của mạch trong cả bài; ảnh và ghi chú diễn giả vẫn chỉ của mạch được rà.
+- **E4.** Chuỗi vòng Codex mới cho mọi mạch: tối đa ba chu kỳ (sáu lượt rà) kể từ bản sửa cấu trúc, cùng điều kiện dừng và các tiêu chí miễn như cũ.
+- **E5.** Sửa năm mục ghi chú bài giảng đã đề xuất (danh sách trên) và lời giải 12.15(b), qua người sửa và người rà độ chính xác.
+
+| Ngày | Vai trò | Loại | Mô hình | Effort | Sản phẩm | Kết quả |
+|---|---|---|---|---|---|---|
+| 2026-12-21 | Lập kế hoạch sửa cấu trúc (E1, E2) | general-purpose (tiếp tục) | opus | high | scratchpad `ke-hoach-cau-truc-v1.md` | đang chạy |
+| 2026-12-21 | Sửa ghi chú bài giảng và lời giải 12.15(b) (E5) | general-purpose | opus | high | `lecture-note.md`, `exercises.md` | xong, chấp nhận. $O(q+T\log(q+1))$ ở Mệnh đề 12.40, chứng minh, bảng chi phí, tóm tắt, 12.15; một lần định vị mỗi khối (dòng 182); câu $8{,}2$ ms sau Mệnh đề 12.38; §4.3 "tới $T(q+1)/2$"; 9 khối theo tải trung bình. 17 074 từ |
+| 2026-12-21 | Rà độ chính xác phần sửa ghi chú | general-purpose (tiếp tục) | opus | high | scratchpad `rv-ghichu-sua-v1.md` | mọi số đúng; 2 nhẹ (12.15 dòng 509 $\log_2(q+1)$; dòng 1341 câu dài) chấp nhận, đã sửa. Điều phối viên kiểm viewer: 1600, 390, in; 0 lỗi trang, 0 KaTeX lỗi, không tràn ngang |

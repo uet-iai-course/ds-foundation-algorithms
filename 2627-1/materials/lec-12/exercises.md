@@ -502,11 +502,11 @@ Cần tìm các tài liệu chứa ít nhất $k$ trong $q$ từ khóa cho trư�
 ::: solution
 **Câu (a).** Chạy Thuật toán 12.39 trên $L(x_1),\ldots,L(x_q)$ với ngưỡng $k$. Mỗi tài liệu có mặt nhiều nhất một lần trong một danh sách, nên các danh sách tăng nghiêm ngặt (Định nghĩa 12.36), đúng giả thiết của thuật toán. Theo Mệnh đề 12.40, thuật toán xuất đúng các định danh có mặt trong ít nhất $k$ danh sách. Số danh sách chứa $u$ là số từ khóa trong $x_1,\ldots,x_q$ mà tài liệu $u$ chứa, nên kết quả là đúng tập tài liệu cần tìm.
 
-**Câu (b).** Theo Mệnh đề 12.40, thuật toán tốn $O(q+T\log q)$ phép toán và $q\,t_S+\sum_ib_i\,t_T$ thời gian đọc, với $b_i$ là số khối của $L(x_i)$.
+**Câu (b).** Theo Mệnh đề 12.40, thuật toán tốn $O(q+T\log(q+1))$ phép toán và $q\,t_S+\sum_ib_i\,t_T$ thời gian đọc, với $b_i$ là số khối của $L(x_i)$.
 
 Lời giải của sách giữ một danh sách $C$ các cặp (định danh, số lần) xếp theo định danh, trộn lần lượt $L(x_1),\ldots,L(x_q)$ vào $C$, rồi xuất các định danh có số lần $\ge k$; sách nêu cận thời gian tỉ lệ với $q\,T$. Trước lần trộn thứ $i$, $C$ dài tối đa $\sum_{j<i}\lvert L(x_j)\rvert$, nên lần trộn đó tốn tối đa $\sum_{j\le i}\lvert L(x_j)\rvert$ phép so sánh. Khi $q$ danh sách cùng dài $T/q$, tổng là $\sum_{i=1}^{q}iT/q=T(q+1)/2$. Hai cách khác nhau ở hai điểm:
 
-- số phép so sánh: đống tốn $O(T\log q)$, cách của sách tốn tới $T(q+1)/2$; với các danh sách cùng dài, tỉ số hai chi phí không phụ thuộc $T$. Khi $q$ lớn, $(q+1)/2$ vượt xa $\log_2q$ nên đống tốn ít phép so sánh hơn. Khi $q$ nhỏ, hai cách cùng cỡ $T$; mỗi lần vun xuống trên đống so sánh hai lần ở mỗi tầng, nên cách của sách có thể tốn ít phép so sánh hơn;
+- số phép so sánh: đống tốn $O(T\log(q+1))$, cách của sách tốn tới $T(q+1)/2$; với các danh sách cùng dài, tỉ số hai chi phí không phụ thuộc $T$. Khi $q$ lớn, $(q+1)/2$ vượt xa $\log_2(q+1)$ nên đống tốn ít phép so sánh hơn. Khi $q$ nhỏ, hai cách cùng cỡ $T$; mỗi lần vun xuống trên đống so sánh hai lần ở mỗi tầng, nên cách của sách có thể tốn ít phép so sánh hơn;
 - bộ nhớ: đống giữ $q$ phần tử, còn $C$ dài tới $T$ cặp. Khi $C$ không vừa bộ nhớ, mỗi lần trộn phải đọc và ghi lại $C$ trên đĩa, tức $q$ lượt qua $C$, trong khi Thuật toán 12.39 đọc mỗi danh sách đúng một lượt.
 
 **Kiểm tra lại.** Với ba danh sách của Ví dụ 12.24 và $k=3$: Ví dụ 12.24 cho mỗi định danh 1, 2, 3 giá trị đếm 2, nhỏ hơn 3, nên thuật toán trả tập rỗng. Đọc thẳng ba tài liệu: "data clean", "data base", "clean base", mỗi tài liệu chứa đúng hai trong ba từ, nên không tài liệu nào chứa cả ba, khớp.
