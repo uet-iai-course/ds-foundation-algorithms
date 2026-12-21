@@ -782,3 +782,110 @@ Giao biên tập viên; không đụng mạch 3 trước khi Codex rà mạch 3 
 | 2026-12-21 | Biên tập vòng 4b, mạch 3, 4, 7 | general-purpose (tiếp tục) | opus | high | deck HTML, SVG (mạch 3, 4, 7) | xong, chấp nhận. Lint: trung vị 30, 32/60 ≤ 30. Bản đóng băng v14 |
 | 2026-12-21 | Rà lại độ chính xác v13 → v14 | general-purpose (tiếp tục) | opus | high | scratchpad `rv-deck-chinh-xac-v14.md` | 0 chặn, 0 nghiêm trọng, 0 trung bình, 5 nhẹ; mọi số đúng. Chấp nhận cả năm: suy luận $990\,000$ đưa vào ghi chú diễn giả; nêu "khóa của cha tạm"; "$\max=$" đổi thành chữ (NT17); nhãn `s04-06`; vị trí nhãn `s04-05`. Giao biên tập viên |
 | 2026-12-21 | Biên tập sửa theo rà v14 | general-purpose (tiếp tục) | opus | high | deck HTML, SVG `s04-05` | xong, chấp nhận. `s03-01` 30, `s03-12` 29, `s04-06` 30. Kết thúc chu kỳ 2 của mạch 3, 4, 7 (mạch 6 giữ nguyên do NT15). Bản đóng băng v15 |
+| 2026-12-21 | Commit và push chu kỳ 2 (mạch 3, 4, 7) | — | — | — | `682edbc` | đã push, `origin/main` chứa HEAD |
+| 2026-12-21 | Codex rà deck vòng 5 (chu kỳ 3), mạch 1, 2, 5 | codex_review.py | Codex | high | `nhan-xet-codex-mach{1,2,5}-2026-12-21-vong5.md` | xong, chưa đạt; điểm chững lại. Mạch 1 (còn xét): 6,5–8,5. Mạch 2: 7,0–8,5. Mạch 5: 7,5–8,5 |
+| 2026-12-21 | Codex rà deck vòng 5 (chu kỳ 3), mạch 3, 4, 6, 7 | codex_review.py | Codex | high | `nhan-xet-codex-mach{3,4,6,7}-2026-12-21-vong5.md` | đang chạy |
+| 2026-12-21 | Phân loại Codex vòng 5, mạch 1, 2, 5, và danh sách đề xuất cấu trúc cho tác giả | general-purpose (tiếp tục) | opus | high | scratchpad `triage-codex-deck-v5.md` | đang chạy |
+| 2026-12-21 | Phân loại Codex vòng 5, mạch 1, 2, 5 | general-purpose (tiếp tục) | opus | high | `triage-codex-deck-v5.md` | 12 hàng (Y 4, B 3, đã bác 5). Chấp nhận ba mục chính xác, không đổi số âm tiết: `s01-05` "trung bình"; `s05-05` $E$ bằng 0 ở vị trí xóa và các bit thừa; `s05-08` dấu ≤ trước chi phí trộn. Bỏ hàng 9 (tùy chọn). Không mục nào nâng được tiêu chí lên 9; danh sách đề xuất cấu trúc cho tác giả ở §7 của bản phân loại |
+| 2026-12-21 | Biên tập chu kỳ 3, mạch 1, 5 | general-purpose (tiếp tục) | opus | high | deck HTML (`s01-05`, `s05-05`, `s05-08`) | xong, chấp nhận. Điều phối viên đối chiếu $E=1110\,1111\,1111$ với hàng $E$ ở `s05-04` (bit 4 bằng 0, Einstein đã xóa) và 20 bit thừa ($32-12$). Số âm tiết không đổi (30, 59, 40) |
+| 2026-12-21 | Codex rà deck vòng 5, mạch 3, 4, 6, 7 | codex_review.py | Codex | high | — | lỗi: hết hạn mức Codex đến 09:58; đã xóa báo cáo lỗi. Hẹn lúc 10:01 chạy tuần tự: vòng 5 cho mạch 3, 4, 6, 7, rồi vòng 6 cho mạch 1, 2, 5 |
+| 2026-12-21 | Codex rà deck vòng 5, mạch 3, 4, 6, 7 (chạy lại 10:01) | codex_review.py | Codex | high | `nhan-xet-codex-mach{3,4,6,7}-2026-12-21-vong5.md` | xong, chưa đạt. Mạch 3: 7,5–9,2. Mạch 4: 7,5–9,0. Mạch 6 (còn xét): 6,0–8,8, không đổi qua vòng 3–5. Mạch 7: 7,0–8,5 |
+| 2026-12-21 | Codex rà deck vòng 6, mạch 1, 2, 5 (lượt cuối) | codex_review.py | Codex | high | `nhan-xet-codex-mach{1,2,5}-2026-12-21-vong6.md` | xong, chưa đạt. Mạch 1 (còn xét): 6,5–8,5. Mạch 2: 7,0–8,5. Mạch 5: 7,5–8,5. Theo điều kiện dừng (ba chu kỳ, sáu lượt rà), dừng mạch 1, 2, 5; chỉ còn sửa lỗi chính xác nếu có |
+| 2026-12-21 | Dừng mạch 6 (điều phối viên) | — | — | — | — | Điểm mạch 6 giống nhau qua vòng 3, 4, 5. Mọi tiêu chí bị chặn đều do khung cố định NT15, không sửa được trên mặt trang. Dừng sau lượt rà thứ năm, báo tác giả |
+| 2026-12-21 | Phân loại Codex vòng 5 (mạch 3, 4, 7), quét lỗi chính xác vòng 6 (mạch 1, 2, 5), bảng điểm cuối | general-purpose (tiếp tục) | opus | high | scratchpad `triage-codex-deck-v6.md` | đang chạy |
+| 2026-12-21 | Phân loại vòng 5 (mạch 3, 4, 7) và quét vòng 6 (mạch 1, 2, 5) | general-purpose (tiếp tục) | opus | high | `triage-codex-deck-v6.md` | 12 hàng (Y 6, B 3, đã bác 3); chấp nhận Y. **Lỗi chính xác từ vòng 6:** ngân sách trung bình 10 ms không giới hạn trung bình 2 lần đọc. Điều phối viên kiểm phản ví dụ của Codex: $60\cdot8{,}2+40\cdot12{,}3=984<1\,000$ ms. Sửa `s01-05`, `s02-07` thành điều kiện đủ cho từng lượt. Lỗi này do điều phối viên chấp nhận sai hàng 1 của bản phân loại v5. Mạch 7 không còn mục đáng sửa. Giao biên tập viên |
+| 2026-12-21 | Biên tập lần cuối (`triage-codex-deck-v6.md`) | general-purpose (tiếp tục) | opus | high | deck HTML, SVG (mạch 1–4) | xong. `s01-05` (28), `s02-07` (30) đổi thành điều kiện đủ cho từng lượt; `s03-08` sửa "+≤", thêm dòng khối 2, 2, 3, 4; `s03-05` hình phản ví dụ có cạnh và liên kết lá. Lint: trung vị 30, 32/60 ≤ 30. Bản đóng băng v17 |
+| 2026-12-21 | Codex rà deck vòng 6, mạch 3, 4, 7 (lượt cuối) | codex_review.py | Codex | high | `nhan-xet-codex-mach{3,4,7}-2026-12-21-vong6.md` | đang chạy |
+| 2026-12-21 | Rà độ chính xác lần cuối (v15 → v17) | general-purpose (tiếp tục) | opus | high | scratchpad `rv-deck-chinh-xac-v17.md` | đang chạy |
+| 2026-12-21 | Rà độ chính xác lần cuối (v15 → v17) | general-purpose (tiếp tục) | opus | high | `rv-deck-chinh-xac-v17.md` | 0 chặn, 0 nghiêm trọng, 1 trung bình, 5 nhẹ; chấp nhận tất cả. Trung bình: nhãn `s04-05` "tách: 2 thùng mới" sai, vì Thuật toán 12.28 bước 5 chỉ tạo một thùng mới. Nhẹ: `s03-08` "↦" thay chữ, chưa nói 5 là số thực tế và 6 là cận, thiếu đơn vị ms; `s03-05` câu phản ví dụ nằm trong mục 4; `s05-05` chưa nói $E$ là sau khi xóa bản ghi 4; dấu ≤ ở `s05-08` và `s06-02` không thống nhất. Sửa sau khi Codex vòng 6 mạch 3, 4, 7 xong, để không đổi trang trong lúc Codex rà |
+| 2026-12-21 | Codex rà deck vòng 6, mạch 3, 4 (lượt cuối) | codex_review.py | Codex | high | `nhan-xet-codex-mach{3,4}-2026-12-21-vong6.md` | xong, chưa đạt. Mạch 3: 7,5–9,2 (Cân bằng 9,0; Từ lý thuyết 9,2). Mạch 4: 7,5–9,0. Dừng theo điều kiện ba chu kỳ. Mạch 7 lỗi do hết hạn mức đến 15:03, chạy lại 15:05 |
+| 2026-12-21 | Biên tập sửa theo rà v17 | general-purpose (tiếp tục) | opus | high | deck HTML, SVG `s04-05` | xong, chấp nhận. Điều phối viên xem ảnh `s03-05` và `s03-08`. `s03-08`: thực tế $3+1+1=5$, cận $3+\lfloor4/2\rfloor+1=6$ với $\lfloor m/\lceil(n-1)/2\rceil\rfloor=\lfloor4/2\rfloor$. `s04-05` "tách: thêm thùng". Lint: trung vị 30, 32/60 ≤ 30. Bản đóng băng v18 |
+
+## Kết thúc vòng Codex deck (2026-12-21): điểm cuối và đề xuất cấu trúc chờ tác giả
+
+Không mạch nào đạt điều kiện dừng (mọi tiêu chí ≥ 9). Theo quy tắc ba chu kỳ, mọi mạch đã dừng. Mạch 6 dừng sớm: điểm giống nhau qua vòng 3–5 và các chặn đều do NT15. Bảng dưới ghi điểm mới nhất; mạch 3 và 4 lấy theo vòng 6 (`nhan-xet-codex-mach{3,4}-2026-12-21-vong6.md`), mạch 7 cập nhật khi vòng 6 xong.
+
+
+| Tiêu chí | M1 (vg6) | M2 (vg6) | M3 (vg5) | M4 (vg5) | M5 (vg6) | M6 (vg5) | M7 (vg5) |
+|---|---|---|---|---|---|---|---|
+| Ý đồ của mạch | 8,5 | 8,5 | 7,5 | 8 | 8,5 | 8,8 | 7,5 |
+| Hiểu trực quan thuật toán | 5,5 (miễn) | 7,5 | 8,5 | 8,5 | 8,5 | 5,5 (miễn) | 8 |
+| Mạch dẫn dắt | 6,5 | 8,5 | 7,5 | 7,5 | 8,5 | 7 | 7 |
+| Trực quan hóa | 5,0 (miễn) | 7 | 8 | 8 | 8,5 | 7,5 | 8 |
+| Liên kết ví dụ–toán | 8,0 | 8,5 | 8,8 | 8,5 | 8,5 | 7,5 | 8,5 |
+| Cân bằng trực giác–chứng minh | 7,0 | 8 | 8,8 | 8 | 7,5 | 6 | 8,5 |
+| Từ lý thuyết đến thuật toán | 6,0 (miễn) | 7 | 9,2 | 9 | 7,5 | 6,5 | 8,5 |
+| Trạng thái | dừng sau vg6 | dừng sau vg6 | còn vg6 | còn vg6 | dừng sau vg6 | dừng (NT15) | còn vg6 |
+
+Ghi chú:
+- "(miễn)": tiêu chí không tính vào điều kiện dừng. Mạch mở đầu miễn theo khung NT11; mạch Tổng kết miễn theo NT15 (tác giả, 2026-12-20).
+- Ở vòng 6, Liên kết của M1 giảm từ 8,5 xuống 8,0 và Cân bằng từ 7,5 xuống 7,0. Nguyên nhân là câu "trung bình" của hàng 1 v5 (hàng 11 sửa lỗi này).
+- Chưa mạch nào đạt điều kiện dừng; mọi mạch kết thúc theo quy tắc ba chu kỳ.
+
+Cập nhật vòng 6. Mạch 3: Trực quan hóa 8,2; Liên kết 8,9; Cân bằng 9,0; Từ lý thuyết 9,2; các tiêu chí khác giữ nguyên. Mạch 4: giữ nguyên điểm vòng 5.
+
+### Đề xuất cấu trúc cho tác giả (gom từ mọi vòng; mỗi đề xuất đổi số trang, thứ tự, khung hoặc quy tắc)
+
+
+- **Mạch 1, Mở đầu** (Ý đồ 8,5, Dẫn dắt 6,5, Liên kết 8,5, Cân bằng 7,5):
+  - thêm một trang ngay sau "Vấn đề trung tâm": tra chỉ mục cho một khóa cụ thể, gồm 1 lần đọc chỉ mục và 1 lần đọc khối dữ liệu, đúng $2\cdot4{,}1=8{,}2$ ms;
+  - thêm hình đĩa và bộ nhớ với thanh thời gian định vị và truyền;
+  - đưa bài toán 100 lượt lên trước mục tiêu, nội dung.
+  - Cần nới khung NT11 cho học phần, hoặc cho phép `fragment`.
+- **Mạch 2, Mô hình chi phí** (Ý đồ 8,5, Hiểu 7,5, Dẫn dắt 8,5, Trực quan 7, Liên kết 8,5, Cân bằng 8, Từ lý thuyết 7):
+  - hình định vị và truyền từ đĩa vào bộ nhớ (400 khối liền nhau so với rời);
+  - ví dụ thứ hai rẽ trái và mã không tồn tại, mở khối dần;
+  - tách `s02-06` thành hai trang (đếm vòng, rồi điểm đảo chiều);
+  - thanh thời gian 2/3/9 lần đọc ở `s02-07`.
+  - Cần thêm 2–3 trang và một ngoại lệ NT23.
+- **Mạch 3, B+-Tree** (Ý đồ 7,5, Hiểu 8,5, Dẫn dắt 7,5, Trực quan 8, Liên kết 8,5, Cân bằng 8,5):
+  - hình chèn 60000 làm tràn khối và lan lên mức trên ở `s03-01`;
+  - phóng to một nút (mốc, con trỏ) trước bảng định nghĩa `s03-02`;
+  - ghép mỗi thuật toán tìm với hình và phép đếm của nó, khoảng [Eklund, Lamport] (đầu mút không có trong cây);
+  - hình cây tối thiểu 4, 8, 16 khóa trước chứng minh;
+  - ví dụ tách lan tới gốc làm cây cao thêm, rồi tìm lại Katz;
+  - sắp lại theo tám câu hỏi.
+  - Thêm khoảng 3 trang.
+- **Mạch 4, Băm** (Ý đồ 8, Hiểu 8,5, Dẫn dắt 7,5, Trực quan 8, Liên kết 8,5, Cân bằng 8):
+  - hình ba lần tìm 22222/15151/98345 ở `s04-01`;
+  - tách ví dụ `takes` ra trang riêng;
+  - đưa hình Einstein lên trước định nghĩa hai độ sâu, cho sinh viên đếm địa chỉ trước;
+  - ví dụ tách nhiều lần và trùng toàn bộ mã băm;
+  - hình nhân đôi, tách cho chứng minh `s04-09`;
+  - năm chặng.
+  - Thêm khoảng 3 trang.
+- **Mạch 5, Bitmap và chỉ mục đảo** (Ý đồ, Hiểu, Dẫn dắt, Trực quan, Liên kết 8,5; Cân bằng 7,5; Từ lý thuyết 7,5):
+  - đưa thuật toán nhiều con trỏ cho "ít nhất $k$ trong $q$" lên trang bài giảng (ngược D7, đang ở bài tập 12.15);
+  - hình từ máy 32 ô với phần đệm cho `s05-05`;
+  - hình trạng thái con trỏ cho bất biến trộn `s05-08`;
+  - một truy vấn giảng viên xuyên suốt nối bitmap với danh sách đảo.
+  - Thêm 2 trang.
+- **Mạch 6, Tổng kết** (Ý đồ 8,8, Dẫn dắt 7, Trực quan 7,5, Liên kết 7,5, Cân bằng 6, Từ lý thuyết 6,5):
+  - mọi chặn còn lại thuộc NT15 (không nội dung mới) và trần 60 của hai bảng.
+  - Đề xuất: miễn thêm Cân bằng và Từ lý thuyết cho mạch Tổng kết như đã miễn Hiểu, hoặc gửi kèm mặt trang các mạch 2–5 vào lời nhắc Codex cho mạch này (D8).
+- **Mạch 7, Bài tập trên lớp** (Ý đồ 7,5, Hiểu 8, Dẫn dắt 7, Trực quan 8, Liên kết 8,5, Cân bằng 8,5, Từ lý thuyết 8,5):
+  - hình ba trạng thái nhân đôi khi chèn 17 và 19, so với tách khi chèn 29, thêm chèn 27;
+  - trạng thái trước tách bên cạnh đề `s07-01`;
+  - biến thể bitmap có ứng viên bị loại;
+  - câu chuyển giữa bốn bài và trang tổng kết `s07-10`.
+  - Recitation lên trên 12 trang, vượt mức tác giả đã cho phép.
+
+Bổ sung từ vòng 5:
+
+- **Mạch 3:** viết thuật toán tìm khoảng khớp với hình, với đầu mút không có trong cây (Codex III 3.2–3.3). Đặt hai cách bố trí cùng bốn bản ghi cạnh nhau: tệp xếp theo tên ($b=2$, phân cụm) và tệp xếp theo `ID` (khối 2, 2, 3, 4, không phân cụm) ở `s03-08`. Cách này cần thêm một trang hoặc một hình.
+- **Mạch 4:** tách `takes` ra trang riêng và giải thích hệ số 1,2. Đặt câu hỏi "tìm tất cả giảng viên khoa Music" trên hình đường tra (`s04-03`, `s04-08`).
+- **Mạch 7:** thêm quy ước "nút lẻ con chia trái nhiều hơn" vào đề `s07-01`. Việc này cần nới trần 60 của trang đề bài.
+- **Mạch 1, 2:** nếu tác giả muốn giữ con số "2 khối" như yêu cầu cho từng lượt, thêm một dòng phân biệt "trung bình ≤ 2,44, từng lượt ≤ 2". Dòng này cần thêm chữ, trang đang ở 30.
+
+
+### Đề xuất sửa ghi chú bài giảng (chờ tác giả; ghi chú chưa đổi)
+
+- Mệnh đề 12.40, phần tóm tắt và lời giải Bài tập 12.15(b): $O(q+T\log q)$ cần điều kiện $q\ge2$, hoặc viết $O(q+T\log(q+1))$.
+- Dòng 182: câu "Ba khối nằm ở ba vị trí khác nhau" sai khi tệp lưu liền nhau. Nên viết: mỗi vòng chỉ biết khối kế sau khi so, nên mỗi lần đọc là một lần định vị.
+- Ví dụ 12.4: nêu rõ một lần định vị cho mỗi khối.
+- Dòng 1339: "chuỗi kỳ vọng 9 khối" nên đổi thành "theo tải trung bình, chuỗi khoảng 9 khối".
+- Mục 13 (dòng 8,2 ms; $qT$ so với $T(q+1)/2$), xem storyboard §14.
+
+### Quyết định điều phối viên thay tác giả (tác giả vắng, yêu cầu 2026-12-20 "do not ask me again")
+
+A1–A12 (storyboard §14), D1–D11 (các mục phân loại ở trên). Mọi quyết định có lý do ở hàng tương ứng; tác giả có thể đảo bất kỳ mục nào.
