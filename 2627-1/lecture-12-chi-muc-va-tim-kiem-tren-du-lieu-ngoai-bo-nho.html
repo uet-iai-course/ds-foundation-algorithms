@@ -879,11 +879,11 @@
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Câu</th><th scope="col">Tương đương</th><th scope="col">Cách</th><th scope="col">Chọn</th></tr></thead>
 <tbody>
-<tr><td>(a)</td><td>$\texttt{branch\_city}\ge\text{``Brooklyn''}$</td><td>quét; tìm khoảng</td><td>(1) hoặc (2): chỉ mục</td></tr>
-<tr><td>(b)</td><td>$\begin{aligned}&\texttt{branch\_city}&lt;\text{``Brooklyn''}\\ \lor\ &\texttt{branch\_city}&gt;\text{``Brooklyn''}\end{aligned}$</td><td>quét; tìm hai khoảng</td><td>thường quét; (3): chỉ mục</td></tr>
+<tr><td>(a)</td><td>$\texttt{branch\_city}\ge\text{``Brooklyn''}$</td><td>quét; khoảng</td><td>(1) hay (2) đúng: chỉ mục</td></tr>
+<tr><td>(b)</td><td>$\begin{aligned}&\texttt{branch\_city}&lt;\text{``Brooklyn''}\\ \lor\ &\texttt{branch\_city}&gt;\text{``Brooklyn''}\end{aligned}$</td><td>quét; hai khoảng</td><td>thường quét; (3) đúng: chỉ mục</td></tr>
 </tbody>
 </table>
-<div class="ex-equation">$$\begin{aligned}&\underbrace{(h_i+\lfloor m/\lceil(n-1)/2\rceil\rfloor+1)(t_S+t_T)+t_S+b\,t_T\le t_S+b_rt_T}_{(1)}\\ &\underbrace{(h_i+m)(t_S+t_T)\le t_S+b_rt_T}_{(2)}\qquad\underbrace{b_{\mathrm B}\,t_T&gt;t_S+h_i(t_S+t_T)}_{(3)}\end{aligned}$$</div>
+<div class="ex-equation">$$\begin{aligned}&\underbrace{(h_i+\lfloor m/\lceil(n-1)/2\rceil\rfloor+1)(t_S+t_T)+t_S+b\,t_T\le t_S+b_rt_T}_{(1)}\\ &\underbrace{(h_i+m)(t_S+t_T)\le t_S+b_rt_T}_{(2)}\qquad\underbrace{b_{\mathrm B}\,t_T&gt;t_S+h_i(t_S+t_T)}_{(3)}\\ &\texttt{takes}\colon\ b_{\mathrm B}\cdot\tA{0{,}1}&gt;\tB{4}+4\cdot4{,}1=20{,}4\iff b_{\mathrm B}&gt;204&gt;400/2\end{aligned}$$</div>
 <p class="formula-legend">(1) phân cụm, $b$ khối liền · (2) không phân cụm · (3) phân cụm, bỏ $b_{\mathrm B}$ khối Brooklyn</p>
 <aside class="notes"><p><code>branch_city</code> không duy nhất, nên cây dùng khóa ghép với một thuộc tính phân biệt. (a) Qua cây đọc tối đa $h_i+\lfloor m/\lceil(n-1)/2\rceil\rfloor+1$ nút, cộng $t_S+b\,t_T$ khi chỉ mục phân cụm, hay tới $m(t_S+t_T)$ khi không phân cụm; chỉ mục không phân cụm với $m$ lớn thì quét rẻ hơn (Tình huống 12.2). (b) Hai khoảng là nhỏ hơn "Brooklyn" và lớn hơn "Brooklyn"; điều kiện khớp $m=n_r-m_{\mathrm B}$ bản ghi, thường gần $n_r$. Ở đây cây chỉ dùng để nhảy qua khúc Brooklyn của tệp xếp theo khóa, nên chỉ mục phân cụm chỉ lợi khi phần Brooklyn bỏ qua đủ lớn: $b_{\mathrm B}\,t_T&gt;t_S+h_i(t_S+t_T)$; trên bảng đăng ký học cần $b_{\mathrm B}&gt;204$ khối Brooklyn, hơn nửa bảng. Kiểm biên: không có Brooklyn nào thì (b) là cả bảng, quét là cách đúng.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 12, lời giải Bài tập 12.16.</p></aside>
 </section>
@@ -952,7 +952,7 @@
 </section>
 
 <section data-slide-id="lec12-s07-02" class="example-slide">
-<h2>Bài tập: dựng B+-Tree bậc 4, lời giải (a)</h2>
+<h2>Bài tập: dựng B+-Tree bậc 4, chèn mười khóa</h2>
 <p><strong>Lời giải:</strong></p>
 <p>Nhắc lại: tách lá chép khóa đầu lá mới; tách nút trong chuyển khóa thứ $t=\lceil(n+1)/2\rceil$.</p>
 <table class="ex-table ix-compact">
@@ -983,7 +983,7 @@
 </section>
 
 <section data-slide-id="lec12-s07-03" class="example-slide">
-<h2>Bài tập: dựng B+-Tree bậc 4, lời giải (b)–(d)</h2>
+<h2>Bài tập: dựng B+-Tree bậc 4, chèn 9, 10, 8</h2>
 <div class="ix-split">
 <div>
 <p><strong>Lời giải:</strong></p>
@@ -1053,7 +1053,7 @@
 <div class="ex-equation ix-eq">$$\underbrace{2}_{A}{+}\underbrace{1}_{C}{+}\underbrace{1}_{D}{+}\underbrace{2}_{B}{+}\underbrace{2}_{E}=8=2^3$$</div>
 </div>
 </div>
-<figure class="ix-figure"><img src="img/lec-12/recit-hash-29-slide.svg" alt="Ba khung, h(x) bằng x mod 8 viết thành bit, thùng chứa 3. Khung trước 19, nhân đôi: g bằng 2, bốn mục; A (00) chứa 17; C (01) chứa 2, 3, 11, độ sâu 2, đầy, viền đậm, bit của mục 01 khoanh, số 1; B (10, 11) chứa 5, 7, độ sâu 1; dưới ghi h(19) bằng 011, g bằng 2 và C: 0 bit tự do. Khung trước 29, chỉ tách: g bằng 3, tám mục; A (000, 001) chứa 17; C (010) chứa 2; D (011) chứa 3, 11, 19; B (100 tới 111) chứa 5, 7, 23, độ sâu 1, đầy, viền đậm; bit đầu chung của bốn mục được khoanh, số 4, nhãn 2 bit tự do. Khung sau 29: B (100, 101) chứa 5, 29 và E (110, 111) chứa 7, 23, độ sâu 2, mỗi nhóm số 2, nhãn 1 bit tự do; ô thứ ba của E nét đứt ghi 31, nhãn chèn tiếp 31."/></figure>
+<figure class="ix-figure"><img src="img/lec-12/recit-hash-29-slide.svg" alt="Ba khung, h(x) bằng x mod 8 viết thành bit, thùng chứa 3. Khung trước 19, nhân đôi: g bằng 2, bốn mục; A (00) chứa 17; C (01) chứa 2, 3, 11, độ sâu 2, đầy, viền đậm, bit của mục 01 khoanh, số 1; B (10, 11) chứa 5, 7, độ sâu 1; dưới ghi h(19) bằng 011, g bằng 2 và C: 0 bit tự do. Khung trước 29, chỉ tách: g bằng 3, tám mục; A (000, 001) chứa 17; C (010) chứa 2; D (011) chứa 3, 11, 19; B (100 tới 111) chứa 5, 7, 23, độ sâu 1, đầy, viền đậm; bit đầu chung của bốn mục được khoanh, số 4, nhãn 2 bit tự do. Khung (c) cuối, sau 31: B (100, 101) chứa 5, 29 và E (110, 111) chứa 7, 23, độ sâu 2, mỗi nhóm số 2, nhãn 1 bit tự do; ô thứ ba của E viền liền đậm ghi 31, nhãn 31 vừa chèn."/></figure>
 <aside class="notes"><p>Hai khung đầu đặt cạnh nhau hai lối ra của thùng đầy. Chèn 19: $h(19)=19\bmod8=3$, tiền tố 01, C đầy với $g_C=g=2$, chỉ một mục trỏ tới, nên phải nhân đôi lên $g=3$ rồi tách C. Chèn 29: $h(29)=5$, mã 101, tới B đầy với $g_B=1&lt;3$, bốn mục trỏ tới, nên chỉ tách theo bit thứ hai: 5, 29 (tiền tố 10) ở lại B, 7, 23 (tiền tố 11) sang E, cả hai có $g_j=2$. Cấu trúc cuối: 000, 001 trỏ A [17]; 010 trỏ C [2]; 011 trỏ D [3, 11, 19]; 100, 101 trỏ B [5, 29]; 110, 111 trỏ E [7, 23, 31]. Kiểm (I2): $2^{3-2}+2^{3-3}+2^{3-3}+2^{3-2}+2^{3-2}=8$.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 12, lời giải Bài tập 12.11(b)(c).</p></aside>
 </section>
 
@@ -1101,8 +1101,8 @@
 </table>
 <p><strong>Lời giải:</strong> S4 gồm cả lương dưới 80 (bản ghi 7, 10).</p>
 <p>AND không đọc khối nào; kiểm bản ghi 2, 9: cả hai thỏa; quét 4 khối rẻ hơn:</p>
-<div class="ex-equation ix-eq">$$2\,(\tB{4}+\tA{0{,}1})=8{,}2\ \text{ms}&gt;4{,}4\ \text{ms}=\tB{4}+4\cdot\tA{0{,}1}$$</div>
-<aside class="notes"><p>S4 gồm bản ghi 2, 4, 6, 7, 9, 10, 11, 12; S3 gồm 1, 5, 8; S1 gồm 3; S2 rỗng. Bản ghi 7 và 10 thuộc S4 với lương 75 và 72 nghìn, dưới 80 nghìn, nhưng không thuộc Finance. Finance AND S4 cho bản ghi 2, 9; Wu 90 000 và Singh 80 000 đều thỏa, nên kết quả là Wu, Singh. Bitmap kết hợp điều kiện trên bản ghi; danh sách đảo kết hợp điều kiện trên từ khóa của tài liệu bằng phép trộn danh sách; nhiều danh sách thì trộn qua đống. Hai khối rời tốn 8,2 ms, hơn 4,4 ms của quét 4 khối; trên bảng nhỏ quét nhanh hơn, còn phép AND trên bitmap không đọc khối nào.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 12, lời giải Bài tập 12.13.</p></aside>
+<div class="ex-equation ix-eq">$$2\,(\tB{4}+\tA{0{,}1})=8{,}2\ \text{ms}&gt;4{,}4\ \text{ms}=\tB{4}+\underbrace{4}_{12/3}\cdot\tA{0{,}1}$$</div>
+<aside class="notes"><p>S4 gồm bản ghi 2, 4, 6, 7, 9, 10, 11, 12; S3 gồm 1, 5, 8; S1 gồm 3; S2 rỗng. Bản ghi 7 và 10 thuộc S4 với lương 75 và 72 nghìn, dưới 80 nghìn, nhưng không thuộc Finance. Finance AND S4 cho bản ghi 2, 9; Wu 90 000 và Singh 80 000 đều thỏa, nên kết quả là Wu, Singh. Bitmap kết hợp điều kiện trên bản ghi; danh sách đảo kết hợp điều kiện trên từ khóa của tài liệu bằng phép trộn danh sách; nhiều danh sách thì trộn qua đống. Hai khối rời tốn 8,2 ms, hơn 4,4 ms của quét 4 khối; trên bảng nhỏ quét nhanh hơn, còn phép AND trên bitmap không đọc khối nào. Trên bảng đăng ký học, đọc tới 10 khối rời vẫn nhanh hơn quét 44 ms.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 12, lời giải Bài tập 12.13.</p></aside>
 </section>
 
 <section data-slide-id="lec12-s07-08" class="example-slide">
@@ -1136,14 +1136,13 @@
 <h2>Bài tập: tài liệu chứa ít nhất k trong q từ khóa, lời giải (2)</h2>
 <div class="ix-split">
 <div>
-<p><strong>Lời giải:</strong></p>
-<p><strong>Bất biến:</strong> đống giữ đầu chưa lấy của mỗi danh sách tăng, nên đỉnh $u$ ở đầu mọi danh sách chứa $u$.</p>
+<p><strong>Bất biến:</strong> đống giữ đầu chưa lấy của mỗi danh sách; đỉnh $u$ ở đầu mọi danh sách chứa $u$.</p>
 <div class="ex-equation">$$\underbrace{O(q)}_{(1)}+\underbrace{O(T\log(q+1))}_{(2)}$$</div>
-<p class="formula-legend">(1) vun đống · (2) lấy, đẩy</p>
+<p class="formula-legend">(1) vun đống · (2) lấy, đẩy · (3)&nbsp;trộn&nbsp;lần&nbsp;lượt</p>
 </div>
 <div>
 <figure class="ix-figure ix-tall"><img src="img/lec-12/kofq-heap-slide.svg" alt="Ba lượt đống trên ba tài liệu, k bằng 2, d, c, b là data, clean, base. Lượt 1 vẽ từng bước: sau vun đống (1, d) (1, c) (2, b), lấy (1, d); đống (1, c) (2, d) (2, b), (2, d) vừa đẩy vào, lấy (1, c), đẩy (3, c); ghi đếm 2, đẩy 2 và xuất 1. Lượt 2: (2, d) (2, b) (3, c), đếm 2, đẩy (3, b), xuất 2, d hết. Lượt 3: (3, c) (3, b), đếm 2, đẩy 0, xuất 3, đống rỗng. Phần tử lấy ra có mũi tên lên, phần tử đẩy vào có mũi tên xuống."/></figure>
-<div class="ex-equation ix-eq">$$\begin{gathered}\underbrace{6}_{\uparrow}+\underbrace{3}_{\downarrow}=T+(T-q)\\ \lvert L(x_i)\rvert\ge1\Rightarrow T-q\ge0\\ \log_21=0,\ \log_2(1+1)=1\\ \tfrac{q+1}{2}\,T\to O(T\log(q+1))\end{gathered}$$</div>
+<div class="ex-equation ix-eq">$$\begin{gathered}\underbrace{6}_{\uparrow}+\underbrace{3}_{\downarrow}=T+(T-q)\\ \lvert L(x_i)\rvert\ge1\Rightarrow T-q\ge0\\ \log_21=0,\ \log_2(1+1)=1\\ \underbrace{\tfrac{q+1}{2}\,T}_{(3)}\to\underbrace{O(T\log(q+1))}_{(1)+(2)}\end{gathered}$$</div>
 </div>
 </div>
 <aside class="notes"><p>Bất biến đầy đủ: đống chứa đúng phần tử nhỏ nhất chưa lấy của mỗi danh sách còn phần tử. Đỉnh đống là phần tử nhỏ nhất trong các đầu; danh sách tăng nghiêm ngặt, nên khi đỉnh là $u$ thì mọi danh sách chứa $u$ đều có $u$ ở đầu, và bước lấy ra đếm đúng số danh sách chứa $u$. Mỗi danh sách góp tối đa một lần vào phép đếm của $u$, cũng vì danh sách tăng nghiêm ngặt. Định danh ra theo thứ tự không giảm. Trong công thức, (1) là vun đống; (2) là $T$ lần lấy ra và $T-q$ lần đẩy vào khi mọi danh sách khác rỗng, mỗi lần $O(\log(q+1))$ trên đống tối đa $q$ phần tử; có danh sách rỗng thì số lần đẩy vào là $T$ trừ số danh sách khác rỗng. Trên vết, $q=3$, $T=6$: lấy 6 lần, bằng $T$; đẩy 3 lần, bằng $T-q$, theo lượt là 2, 1, 0. Với $k=3$, kết quả rỗng.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 12, lời giải Bài tập 12.15(a)(b); ghi chú bài giảng Bài 12, Ví dụ 12.24.</p></aside>
