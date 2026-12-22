@@ -483,6 +483,7 @@ Khối mã Python (≈ 70 dòng gập: `tao_tap_shingle`, `tao_tap_ma`, `minhash
 | ước lượng bỏ vô cực không chệch khi chia nhóm theo giá trị băm (Li, Owen, Zhang 2012, Bổ đề 6) | — | Mệnh đề 05.31 |
 | Elasticsearch `min_hash`, Spark `MinHashLSH` (Trong thực hành) | — | Nhận xét 05.32 |
 | Jaccard đa tập; shingle theo từ dừng (đọc thêm) | Định nghĩa 05.24, 05.25 | Định nghĩa 05.33, 05.34 |
+| bài tập MMDS 3.3.2 (hai hàng chữ ký thêm) | Bài tập 05.21 (`exercises.md` cũ) | Bài tập 05.13 (`exercises.md` mới: dải 05.7–05.22, 05.21 và 05.22 là thực hành) |
 
 **Các bài khác đang dẫn số cũ** (không sửa trong đợt Bài 05; Q1; ánh xạ chính: cũ Mệnh đề 05.19 → Mệnh đề 05.24, cũ Mệnh đề 05.14 → Mệnh đề 05.18; deck 06, 09, 11, 12, 13 cũng dẫn số cũ, theo rà mạch v1): Bài 06 (các số trên); Bài 08: Định nghĩa 05.17, Nhận xét 05.23, Mệnh đề 05.19, 05.12; Bài 09: Định nghĩa 05.17, Mệnh đề 05.19, "bước 2 của chứng minh Mệnh đề 05.14" (bản mới đổi nhãn bước: Bài 09 dẫn "phần tính phương sai của tổng trong chứng minh Mệnh đề 05.18"); Bài 10: Mệnh đề 05.19; Bài 11 (`lecture-note.md`:32, 1876): Mệnh đề 05.19; Bài 12 (`lecture-note.md`:33): Mệnh đề 05.19 — **Bài 12 thuộc phiên khác, không sửa**. Bài 02 mới không dẫn Bài 05.
 
@@ -590,14 +591,17 @@ Không dùng: không còn bài nào của MMDS §3.1.4, §3.2.5, §3.3.8. Bài t
 
 ### 11.3 Mục tiêu → bài tập (BT-DSFA-7)
 
-| Mục tiêu | Bài |
-|---|---|
-| M1 lập tập shingle, Jaccard | 05.1, 05.7, 05.8, 05.11 |
-| M2 độ dài và mã băm | 05.2, 05.8 |
-| M3 chữ ký MinHash, độ dài theo sai số | 05.3, 05.4, 05.12, 05.14 |
-| M4 chứng minh xác suất trùng | 05.3, 05.12, 05.15, 05.19 |
-| M5 vết quét hàng | 05.5, 05.13, 05.14, 05.21 |
-| M6 chi phí các cách tính chữ ký | 05.6, 05.16, 05.17, 05.18, 05.20, 05.22 |
+| Mục tiêu | Bài trong ghi chú | Bài trong `exercises.md` |
+|---|---|---|
+| M1 lập tập shingle, Jaccard | 05.1 | 05.7, 05.8, 05.11 |
+| M2 độ dài và mã băm | 05.2 | — |
+| M3 chữ ký MinHash, độ dài theo sai số | 05.3, 05.4 | 05.12, 05.13, 05.14, 05.16, 05.20 |
+| M4 chứng minh xác suất trùng | 05.3 | 05.12, 05.15, 05.18, 05.19 |
+| M5 vết quét hàng | 05.5 | 05.14, 05.21 |
+| M6 chi phí các cách tính chữ ký | 05.6 | 05.17, 05.21, 05.22 |
+| Đọc thêm: đa tập, shingle theo từ dừng | — | 05.9, 05.10 |
+
+Bảng khớp bảng "Mục tiêu và bài tập" của `exercises.md` hiện hành (2026-12-23).
 
 ### 11.4 Recitation (13 trang, BT-DSFA-11; bài lấy từ `exercises.md`)
 

@@ -1305,7 +1305,7 @@ Trong Ví dụ 05.17, khi thứ tự trong mỗi nhóm được chọn đều, (
 Kết quả này là Bổ đề 6 của Li, Owen và Zhang (2012, §3.4); MMDS (§3.3.7, tr.88) nêu cùng ý. Với kho tài liệu, $49\,992$ mã của một tài liệu chia cho 256 nhóm cho khoảng 195 mã mỗi nhóm. Chi phí còn tới $R=2^{32}\approx4{,}3\cdot10^9$ phép băm và không quá $L\le4{,}9992\cdot10^{10}$ phép so.
 
 ::: remark Nhận xét 05.32 (Trong thực hành)
-Bộ lọc `min_hash` của Elasticsearch tính chữ ký theo nhóm giá trị băm: mặc định một hàm băm (`hash_count` = 1), giá trị băm chia thành `bucket_count` = 512 nhóm, và mỗi nhóm giữ giá trị nhỏ nhất. Mặc định (`with_rotation` bật khi có hơn một nhóm), nhóm rỗng nhận nhận giá trị của nhóm khác rỗng đầu tiên bên phải, vòng lại nhóm đầu khi hết (Elasticsearch, "MinHash token filter").
+Bộ lọc `min_hash` của Elasticsearch tính chữ ký theo nhóm giá trị băm: mặc định một hàm băm (`hash_count` = 1), giá trị băm chia thành `bucket_count` = 512 nhóm, và mỗi nhóm giữ giá trị nhỏ nhất. Mặc định (`with_rotation` bật khi có hơn một nhóm), nhóm rỗng nhận giá trị của nhóm khác rỗng đầu tiên bên phải, vòng lại nhóm đầu khi hết (Elasticsearch, "MinHash token filter").
 
 Lớp `MinHashLSH` của Apache Spark MLlib dùng $n$ hàm băm như TÍNH-CHỮ-KÝ và nhận véc-tơ nhị phân đặc hay thưa (tài liệu khuyên dạng thưa). Mỗi véc-tơ phải có ít nhất một ô khác 0, tức mỗi tập phải khác rỗng, mạnh hơn giả thiết $S\cup T\ne\varnothing$ của Định lý 05.16 (Apache Spark, "MinHash for Jaccard Distance").
 :::

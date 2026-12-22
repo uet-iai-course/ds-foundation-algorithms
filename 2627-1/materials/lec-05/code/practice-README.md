@@ -16,8 +16,8 @@ Mã do học phần viết, chạy lại các thuật toán và mọi ví dụ c
 | `shingle.py` | Tạo tập shingle, chuẩn hóa khoảng trắng, tạo tập mã; Jaccard bằng phân số; Jaccard của đa tập, shingle theo từ dừng | Mục 1, 2, 3, Đọc thêm |
 | `minhash.py` | MinHash, chữ ký theo hoán vị, ước lượng Jaccard; đếm trên mọi hoán vị; phân phối chính xác của ước lượng | Mục 4 |
 | `quet_hang.py` | Cập nhật hàng, tính chữ ký bằng quét hàng, chữ ký theo nhóm hàng, ước lượng bỏ tọa độ vô cực; $\mathrm{SIG}$ theo định nghĩa, vết từng lượt, kiểm tra song ánh; chữ ký chia nhóm theo giá trị băm và kỳ vọng của ước lượng trên mọi song ánh | Mục 5 |
-| `mapreduce_chu_ky.py` | Mô phỏng MapReduce của Bài 02; các hàm Map, Reduce cho chữ ký khi ma trận chia theo hàng; đếm cặp trung gian | Mục 5.2, bài thực hành |
-| `check_practice.py` | Kiểm tra tự chạy: tái tạo mọi con số, bảng và vết của ghi chú, các Bài tập 05.1–05.6, câu hỏi tự kiểm tra, tình huống và một số bài MMDS của tệp bài tập | mọi mục |
+| `mapreduce_chu_ky.py` | Mô phỏng MapReduce của Bài 02; các hàm Map, Reduce cho chữ ký khi ma trận chia theo hàng; đếm cặp trung gian | Mục 5.2, Bài tập 05.17, 05.22 |
+| `check_practice.py` | Kiểm tra tự chạy: tái tạo mọi con số, bảng và vết của ghi chú, các Bài tập 05.1–05.6, câu hỏi tự kiểm tra, tình huống và các bài của tệp bài tập, kể cả hai bài thực hành 05.21, 05.22 | mọi mục |
 
 Mười hàm của các khối mã trong ghi chú (`tao_tap_shingle`, `chuan_hoa_khoang_trang`, `tao_tap_ma`, `minhash`, `chu_ky_hoan_vi`, `uoc_luong_jaccard`, `cap_nhat_hang`, `tinh_chu_ky`, `tinh_chu_ky_theo_nhom`, `uoc_luong_bo_vo_cuc`) được chép nguyên văn; các hàm còn lại là phần thêm của gói.
 
@@ -65,9 +65,11 @@ python3 mapreduce_chu_ky.py    # chữ ký của bốn tập bằng MapReduce, c
 - Mục 5: Ví dụ 05.14; vết của Ví dụ 05.15 và $\mathrm{SIG}$; 18 phép so; Mệnh đề 05.24 và Hệ quả 05.25 trên 300 ma trận ngẫu nhiên, mọi thứ tự hàng và cách chia hai khối; khởi tạo bằng 0 cho ước lượng 1; 36 và 56 thao tác của Ví dụ 05.16; Mệnh đề 05.27 với $R\le30$ và $R=2^8$; Nhận xét 05.28 ($13/20$, $7/20$); số nguyên tố $p$ của Spark; chi phí với $n=256$; Ví dụ 05.17; Mệnh đề 05.30 (b), (c); bảng kỳ vọng $1/3$, $1/6$, $1/2$ khi chia nhóm theo mã hàng; Mệnh đề 05.31 bằng vét cạn $8!$ song ánh ($1/2$, $1/5$, $1/2$) và $6!$ song ánh trên tập ngẫu nhiên; Bài tập 05.5, 05.6; câu hỏi tự kiểm tra (74 và 54 thao tác, $\alpha\in\{1,5\}$, chữ ký $(\infty,6)$).
 - Đọc thêm: Ví dụ 05.18 và Ví dụ 05.19 (chín shingle theo từ dừng).
 - Tình huống 05.1 ($1\,024$ byte, cận $0{,}031$, $1/195$), Tình huống 05.2 và câu hỏi ôn cuối chương.
-- Tệp bài tập: các bài MMDS 3.1.1, 3.1.2, 3.3.2, 3.3.3, 3.3.5, 3.3.7, 3.3.9.
+- Tệp bài tập: Bài tập 05.7, 05.9, 05.12–05.15, 05.17 và 05.20 (cặp $S=\{0,4,5\}$, $T=\{0,6\}$: trung bình hai nửa $1/2>1/4$); hai bài thực hành 05.21 ($\mathrm{SIG}$ của Hình 3.6, bộ đếm `băm: 18, phép so: 27, khởi tạo: 12`, `đọc ô: 24`, tổng 57 và 81 thao tác) và 05.22 (cùng $\mathrm{SIG}$ với Ví dụ 05.15; 18 cặp trung gian không Combine, 14 cặp với Combine, 14 cặp với Map theo khối).
 
 ## Nhiệm vụ thực hành
 
-1. Lập biểu diễn theo hàng của ma trận Hình 3.6 bằng `bieu_dien_theo_hang(ma_tran_hinh_3_6())`, chạy `tinh_chu_ky_co_dem` với ba hàm `ham_hinh_3_6()`, rồi so ma trận $\mathrm{SIG}$ và số thao tác đếm được với lời giải tay của MMDS Bài 3.3.3 và với Mệnh đề 05.26.
-2. Chạy `cong_viec_mapreduce` của `mapreduce_chu_ky.py` trên bốn tập đặc trưng với Map `map_theo_hang` và Reduce `reduce_min`, chia các hàng cho hai tác vụ Map. Đếm số cặp trung gian bằng `so_cap_trung_gian` khi có và khi không có Combine `reduce_min`, rồi giải thích chênh lệch bằng Hệ quả 05.25 (MMDS Bài 3.3.7).
+Hai bài thực hành của tệp bài tập Bài 05 chạy gói này từ thư mục `code`:
+
+1. Bài tập 05.21: chữ ký của ma trận Hình 3.6 bằng `bieu_dien_theo_hang`, `tinh_chu_ky_co_dem` và `hang_tu_ma_tran_co_dem`; so ma trận $\mathrm{SIG}$ với Bài tập 05.14(a) và các số đếm với Mệnh đề 05.26.
+2. Bài tập 05.22: chữ ký của bốn tập đặc trưng bằng `cong_viec_mapreduce` với `map_theo_hang` hoặc `map_chu_ky` và `reduce_min`; đếm số cặp trung gian bằng `so_cap_trung_gian` khi có và khi không có Combine.

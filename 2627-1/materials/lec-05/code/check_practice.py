@@ -552,18 +552,18 @@ def kiem_on_cuoi_chuong():
 
 
 def kiem_bai_tap_cung_co():
-    # MMDS 3.1.1
+    # Bài tập 05.7 (MMDS 3.1.1)
     A, B, C = {1, 2, 3, 4}, {2, 3, 5, 7}, {2, 4, 6}
     assert (jaccard(A, B), jaccard(A, C), jaccard(B, C)) == (F(1, 3), F(2, 5), F(1, 6))
-    # MMDS 3.1.2 (đa tập)
+    # Bài tập 05.9 (MMDS 3.1.2, đa tập)
     t1, t2, t3 = [1, 1, 1, 2], [1, 1, 2, 2, 3], [1, 2, 3, 4]
     assert (jaccard_da_tap(t1, t2), jaccard_da_tap(t1, t3), jaccard_da_tap(t2, t3)) == (F(1, 3), F(1, 4), F(1, 3))
-    # MMDS 3.3.1: đã kiểm ở Mục 4 (0, 30, 80, 0, 40, 24 trên 120)
-    # MMDS 3.3.2
+    # Bài tập 05.12 (MMDS 3.3.1): đã kiểm ở Mục 4 (0, 30, 80, 0, 40, 24 trên 120)
+    # Bài tập 05.13 (MMDS 3.3.2)
     hang = hang_bon_tap()
     h3, h4 = (lambda x: (2 * x + 4) % 5), (lambda x: (3 * x - 1) % 5)
     assert tinh_chu_ky(hang, [h3, h4], 4) == [[0, 3, 0, 0], [3, 0, 1, 0]]
-    # MMDS 3.3.3, Hình 3.6
+    # Bài tập 05.14 (MMDS 3.3.3, Hình 3.6)
     M6 = ma_tran_hinh_3_6()
     hang6 = bieu_dien_theo_hang(M6)
     SIG6 = tinh_chu_ky(hang6, ham_hinh_3_6(), 4)
@@ -574,11 +574,21 @@ def kiem_bai_tap_cung_co():
     assert [uoc_luong_phan_so(cot(SIG6, a), cot(SIG6, b)) for a, b in cap] == \
         [F(1, 3), F(1, 3), F(2, 3), F(2, 3), F(2, 3), F(2, 3)]
     assert [jaccard(tap6[a], tap6[b]) for a, b in cap] == [0, 0, F(1, 4), 0, F(1, 4), F(1, 4)]
-    # MMDS 3.3.5: Jaccard 0 thì MinHash không bao giờ trùng
+    # Bài tập 05.21: SIG, ba số đếm (Mệnh đề 05.26(a)) và số ô đọc (Mệnh đề 05.26(b))
+    SIG21, dem21 = tinh_chu_ky_co_dem(hang6, ham_hinh_3_6(), 4)
+    assert SIG21 == [[5, 1, 1, 1], [2, 2, 2, 2], [0, 1, 4, 0]]
+    assert str(dem21) == "băm: 18, phép so: 27, khởi tạo: 12"
+    L6 = sum(map(sum, M6))
+    assert L6 == 9 and (3 * 4, 3 * 6, 3 * L6) == (12, 18, 27) and sum(dem21.values()) == 57
+    doc = BoDem()
+    hang_tu_ma_tran_co_dem(M6, doc)
+    assert str(doc) == "đọc ô: 24" and 57 + 24 == 81 == 3 * 4 + 3 * 6 + 6 * 4 + 3 * 9
+    assert sum(len(K) for _, K in hang6) == 2 + 1 + 2 + 1 + 2 + 1 == 9
+    # Bài tập 05.15 (MMDS 3.3.5): Jaccard 0 thì MinHash không bao giờ trùng
     cac_pi = moi_hoan_vi(PHAN_TU)
     tap_con = [set(c) for k in range(1, 6) for c in itertools.combinations(PHAN_TU, k)]
     assert all(dem_trung(S, T, cac_pi) == 0 for S in tap_con for T in tap_con if not S & T)
-    # MMDS 3.3.7: Map, Reduce theo hàng cho cùng SIG với TÍNH-CHỮ-KÝ, có và không Combine
+    # Bài tập 05.17, 05.22 (MMDS 3.3.7): Map, Reduce cho cùng SIG với TÍNH-CHỮ-KÝ, có và không Combine
     cac_f = ba_ham_bam_hang()[:2]
     dung = tinh_chu_ky(hang, cac_f, 4)
     map_hang = lambda r, K: map_theo_hang(r, K, cac_f)
@@ -586,16 +596,29 @@ def kiem_bai_tap_cung_co():
         for combine in (None, reduce_min):
             Y = cong_viec_mapreduce(hang, map_hang, reduce_min, m, r, combine_fn=combine)
             assert ghep_chu_ky(Y, 2, 4) == dung
-    khoi = [(0, hang[:3]), (1, hang[3:])]
-    map_khoi = lambda p, k: map_chu_ky(k, cac_f, 4)
-    assert ghep_chu_ky(cong_viec_mapreduce(khoi, map_khoi, reduce_min, 2, 3), 2, 4) == dung
+    # Bài tập 05.22 (a), (b): hai tác vụ Map nhận hàng {0, 1} và {2, 3, 4}; 18 và 14 cặp
+    from mapreduce_chu_ky import chia_dau_vao
+    assert [[r for r, _ in X_p] for X_p in chia_dau_vao(hang, 2)] == [[0, 1], [2, 3, 4]]
     assert so_cap_trung_gian(hang, map_hang, 2) == 2 * 9 == 18
-    assert so_cap_trung_gian(hang, map_hang, 2, combine_fn=reduce_min) == 14
-    assert so_cap_trung_gian(khoi, map_khoi, 2) == 14
-    # MMDS 3.3.9: trung bình các Jaccard theo nhóm có thể vượt Jaccard
-    assert (F(1, 1) + F(0, 3)) / 2 == F(1, 2) > F(1, 1 + 3)
-    bao("Bài tập củng cố (MMDS): 3.1.1, 3.1.2, 3.3.2, 3.3.3 (chỉ h3 là hoán vị), 3.3.5, "
-        "3.3.7 (Map, Reduce, Combine cho cùng SIG), 3.3.9")
+    assert so_cap_trung_gian(hang, map_hang, 2, combine_fn=reduce_min) == 2 * 3 + 2 * 4 == 14
+    # Bài tập 05.22 (c): Map theo khối P1 = {0, 1}, P2 = {2, 3, 4}, không Combine
+    khoi = [(1, hang[:2]), (2, hang[2:])]
+    map_khoi = lambda j, B: map_chu_ky(B, cac_f, 4)
+    assert ghep_chu_ky(cong_viec_mapreduce(khoi, map_khoi, reduce_min, 2, 3), 2, 4) == dung
+    assert so_cap_trung_gian(khoi, map_khoi, 2) == 2 * (3 + 4) == 14 < 2 * min(2 * 4, 9) == 16 < 18
+    # hai khối khác: {0, 1, 2} và {3, 4} cũng cho 14 cặp
+    khoi2 = [(1, hang[:3]), (2, hang[3:])]
+    assert ghep_chu_ky(cong_viec_mapreduce(khoi2, map_khoi, reduce_min, 2, 3), 2, 4) == dung
+    assert so_cap_trung_gian(khoi2, map_khoi, 2) == 14
+    # Bài tập 05.20 (MMDS 3.3.9): S = {0, 4, 5}, T = {0, 6}, hai nửa {0..3}, {4..7}
+    S, T = {0, 4, 5}, {0, 6}
+    nua = [jaccard({r for r in S if r // 4 == i}, {r for r in T if r // 4 == i}) for i in range(2)]
+    assert nua == [1, 0] and jaccard(S, T) == F(1, 4) and sum(nua) / 2 == F(1, 2) > F(1, 4)
+    assert F(1, 4) * 1 + F(3, 4) * 0 == jaccard(S, T)
+    E20 = ky_vong_theo_moi_song_anh(hang_tu_tap([S, T], 8), 8, 4, 2, 2, [(0, 1)], chon_theo_gia_tri=False)
+    assert E20 == [F(1, 2)]
+    bao("Bài tập củng cố: 05.7, 05.9, 05.13, 05.14 (chỉ h3 là hoán vị), 05.15, 05.17, 05.20 (1/2 > 1/4); "
+        "thực hành 05.21 (SIG, 57 và 81 thao tác), 05.22 (cùng SIG, 18 và 14 cặp trung gian)")
 
 
 if __name__ == "__main__":
