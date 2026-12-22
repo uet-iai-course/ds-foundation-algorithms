@@ -1,1549 +1,1488 @@
-# Bài 05 — Biểu diễn tương đồng: Shingling và MinHash
+# Bài 05 — Biểu diễn tương đồng: tập shingle và chữ ký MinHash
 
-Trong chương này, chúng ta biểu diễn mỗi tài liệu bằng tập các đoạn ký tự liên tiếp (shingle), thay tập ấy bằng một chữ ký MinHash ngắn sao cho tỷ lệ tọa độ trùng của hai chữ ký ước lượng được Jaccard của hai tập, rồi tính mọi chữ ký bằng một lượt quét các hàng của ma trận đặc trưng.
+Bài 01 đo mức giống nhau của hai tập bằng độ tương đồng Jaccard, nhưng một tài liệu là một chuỗi ký tự, chưa phải một tập, và so hai tập lớn tốn nhiều phép so. Câu hỏi trung tâm của chương: làm thế nào để đo nhanh mức giống nhau của hai tài liệu trong một kho rất nhiều tài liệu? Chúng ta trả lời bằng năm đối tượng:
 
-[Bộ trang chiếu Bài 05](lecture-05-bieu-dien-tuong-dong-shingling-va-minhash.html) trình bày cùng ký hiệu và dữ kiện; [tệp bài tập Bài 05](material-viewer.html?doc=materials/lec-05/exercises.md&deck=lecture-05-bieu-dien-tuong-dong-shingling-va-minhash.html) chứa các bài tập củng cố.
+- tập các đoạn ký tự liên tiếp có cùng độ dài lấy từ một tài liệu, mỗi đoạn gọi là một *shingle*;
+- mã băm 4 byte thay cho mỗi shingle;
+- bảng cho biết phần tử nào thuộc tập nào;
+- phần tử đứng đầu của một tập theo một thứ tự ngẫu nhiên, gọi là *MinHash* của tập, và dãy ngắn gồm nhiều MinHash như vậy, gọi là *chữ ký*;
+- một lượt đọc bảng phần tử–tập để lập chữ ký cho mọi tài liệu.
+
+[Bộ trang chiếu Bài 05](lecture-05-bieu-dien-tuong-dong-shingling-va-minhash.html) trình bày cùng chủ đề; [tệp bài tập Bài 05](material-viewer.html?doc=materials/lec-05/exercises.md&deck=lecture-05-bieu-dien-tuong-dong-shingling-va-minhash.html) chứa các bài tập củng cố.
 
 ## Mục tiêu học tập
 
 Sau chương này, người học có thể:
 
-1. Tách tổng công việc tìm cặp gần trùng (near-duplicate) thành số cặp nhân chi phí một cặp, và đọc độ tương đồng Jaccard theo cách chọn phần tử của tập (Mục 1).
-2. Lập tập $k$-shingle của một chuỗi theo một quy ước khoảng trắng, chứng minh tính đúng và đếm chi phí của thuật toán tạo tập shingle, và nêu điều kiện để mã băm của shingle giữ nguyên Jaccard (Mục 2).
-3. Lập ma trận đặc trưng (characteristic matrix), tính MinHash theo một hoán vị (permutation) và chứng minh rằng hai tập trùng MinHash với xác suất bằng Jaccard của chúng (Mục 3).
-4. Lập chữ ký MinHash (MinHash signature), ước lượng Jaccard từ hai chữ ký, chứng minh ước lượng không chệch (unbiased) và đếm chi phí so hai chữ ký (Mục 4.1–4.3).
-5. Tính phương sai của ước lượng dưới giả thiết độc lập và chọn độ dài chữ ký theo độ lệch chuẩn cần đạt (Mục 4.4).
-6. Chạy thuật toán quét hàng bằng tay, chứng minh bất biến của nó và đếm thời gian, bộ nhớ (Mục 5.1–5.4).
-7. Kiểm điều kiện để một hàm affine modulo $R$ là hoán vị, và nêu hậu quả khi một giả thiết bị vi phạm: va chạm mã, tập rỗng, họ hàm không chọn đều trên mọi hoán vị (Mục 5.5, Tình huống 05.2, 05.3).
+1. Lập tập shingle và tính Jaccard (Mục 1, 2).
+2. Chọn độ dài và cách băm shingle (Mục 3).
+3. Tính chữ ký MinHash và chọn độ dài chữ ký theo sai số (Mục 4).
+4. Chứng minh xác suất trùng MinHash bằng Jaccard (Mục 4).
+5. Lập vết thuật toán quét hàng tính chữ ký (Mục 5).
+6. Đánh giá chi phí các cách tính chữ ký (Mục 4, 5).
 
 ## Kiến thức tiên quyết
 
-Số hiệu `01.k` chỉ ghi chú Bài 01; mỗi kết quả được dẫn như vậy được phát biểu lại dưới đây.
+Số hiệu `01.k`, `02.k` chỉ ghi chú Bài 01, Bài 02. MMDS là giáo trình *Mining of Massive Datasets*, ấn bản 3. Chương này theo ký hiệu của MMDS, nên một số chữ đổi nghĩa so với Bài 01:
 
-- **Độ tương đồng Jaccard** (Định nghĩa 01.9; Ví dụ 01.6). Với hai tập hữu hạn $S,T$ có $S\cup T\ne\varnothing$, độ tương đồng Jaccard là $\mathrm{SIM}(S,T)=|S\cap T|/|S\cup T|$. Ta có $0\le\mathrm{SIM}(S,T)\le1$; $\mathrm{SIM}(S,T)=1$ khi và chỉ khi $S=T$, và $\mathrm{SIM}(S,T)=0$ khi và chỉ khi $S\cap T=\varnothing$. Khi $S=T=\varnothing$, biểu thức là $0/0$ và không xác định. Hai tập của MMDS Hình 3.1, với hai phần tử chỉ thuộc tập thứ nhất, ba phần tử chung và ba phần tử chỉ thuộc tập thứ hai, có Jaccard $3/8$.
-- **Bài toán tìm cặp gần trùng** (Định nghĩa 01.10). Cho các tập hữu hạn, không rỗng của các tài liệu và một ngưỡng, trả mọi cặp chỉ số $(i,j)$ với $i<j$ có Jaccard không nhỏ hơn ngưỡng, mỗi cặp một lần.
-- **Xét mọi cặp và chi phí của nó** (Thuật toán 01.11; Bổ đề 01.14; Mệnh đề 01.15; Ví dụ 01.8). Thuật toán xét đủ $\binom C2=C(C-1)/2$ cặp; với $C=10^6$ có $499\,999\,500\,000$ cặp. Với hai tập lưu thành danh sách tăng ngặt, thủ tục trộn tính giao và hợp của một cặp bằng không quá $|S|+|T|$ phép so sánh phần tử (Bổ đề 01.14), nên tổng chi phí là số cặp nhân chi phí một cặp (Mệnh đề 01.15).
-- **Hàm băm** (Định nghĩa 01.8). Một hàm băm (hash function) nhận một khóa và trả một số thùng trong $\{0,1,\ldots,B-1\}$; một hàm băm đã chọn luôn trả cùng số thùng cho cùng khóa.
-- **Mô hình chi phí và lượt quét** (Định nghĩa 01.13; Định nghĩa 01.4). Một mô hình chi phí chọn một đại lượng (khối lượng tính toán, bộ nhớ làm việc, dung lượng lưu trữ, …) và đơn vị đếm nó; các đại lượng khác nhau không cộng với nhau. Một lượt quét (pass) trên một tệp đọc mỗi khối của tệp đúng một lần.
-- **Bất biến vòng lặp** (chứng minh Mệnh đề 01.12). Một bất biến vòng lặp (loop invariant) là một khẳng định về trạng thái đúng trước lượt đầu (khởi tạo), được giữ qua mỗi lượt (duy trì) và cho điều cần chứng minh khi vòng lặp dừng (kết thúc).
-- **Kỳ vọng, phương sai và biến chỉ báo** (học phần Xác suất thống kê). Kỳ vọng của một tổng bằng tổng các kỳ vọng, không cần độc lập. Một biến chỉ báo (indicator variable) nhận giá trị 1 với xác suất $p$ và 0 với xác suất $1-p$ có kỳ vọng $p$ và phương sai $p(1-p)$. Với hằng số $a$, $\operatorname{Var}(aY)=a^2\operatorname{Var}(Y)$; hai biến độc lập có hiệp phương sai bằng 0, nên phương sai của tổng các biến độc lập bằng tổng các phương sai.
+| Đại lượng | Bài 01 | Bài 05 |
+|---|---|---|
+| số tài liệu; ngưỡng | $N$; $\tau$ | $C$; $t$ |
+| tập của một tài liệu | $C_i$ | $S_c$ |
+| chữ $L$ | cỡ tập lớn nhất | số ô 1 của ma trận đặc trưng |
+| chữ $R$ | tập các cặp đạt ngưỡng | số phần tử của vũ trụ |
+
+- **Độ tương đồng Jaccard** (Định nghĩa 01.9, Ví dụ 01.6). Với $S\cup T\ne\varnothing$, $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert\in[0,1]$; bằng 1 khi và chỉ khi $S=T$, bằng 0 khi và chỉ khi $S\cap T=\varnothing$.
+- **Bài toán tìm cặp gần trùng** (Định nghĩa 01.10). Cho các tập của $C$ tài liệu và một ngưỡng $t$, trả mọi cặp có Jaccard không nhỏ hơn $t$, mỗi cặp một lần.
+- **Xét mọi cặp** (Thuật toán 01.11, Bổ đề 01.14, Mệnh đề 01.15). Thuật toán xét đủ $\binom C2$ cặp; với hai tập lưu thành danh sách tăng ngặt, thủ tục trộn tính giao và hợp bằng không quá $\lvert S\rvert+\lvert T\rvert$ phép so.
+- **Hàm băm** (Định nghĩa 01.8). Hàm băm trả cho mỗi khóa một số trong $\{0,\ldots,B-1\}$, cùng số cho cùng khóa.
+- **Bảng băm** (học phần Cấu trúc dữ liệu và giải thuật). Khi hàm băm rải đều các khóa, chèn và tra một khóa dài $k$ tốn thời gian kỳ vọng $O(k)$.
+- **Mô hình chi phí và lượt quét** (Định nghĩa 01.13, 01.4). Thời gian, bộ nhớ và số lần đọc đếm riêng; một lượt quét đọc mỗi phần dữ liệu đúng một lần.
+- **Bất biến vòng lặp** (chứng minh Mệnh đề 01.12). Khẳng định đúng trước lượt đầu, được giữ qua mỗi lượt, và cho kết luận khi vòng lặp dừng.
+- **Nhóm theo khóa** (Định nghĩa 02.10). Từ dãy cặp khóa–giá trị, tạo mỗi khóa phân biệt đúng một nhóm.
+- **Phép gộp và Combine** (Định nghĩa 02.6, 02.19; Bổ đề 02.7(c); Mệnh đề 02.21). Với $\oplus$ kết hợp, giao hoán, gộp từng phần của một phân hoạch rồi gộp các kết quả cho cùng giá trị như gộp cả dãy. Vì vậy, khi REDUCE phát $\phi(\bigoplus L)$ và mỗi lần gọi COMBINE phát $\bigoplus L$, gộp trước ở tác vụ Map không đổi đầu ra.
+- **Xác suất.** Kỳ vọng của tổng bằng tổng các kỳ vọng, không cần độc lập; biến chỉ báo với xác suất $p$ có kỳ vọng $p$, phương sai $p(1-p)$; phương sai của tổng các biến độc lập bằng tổng các phương sai, và $\operatorname{Var}(aY)=a^2\operatorname{Var}(Y)$.
+
+**Câu hỏi ôn nhanh.**
+
+1. Tính Jaccard của $\{1,2,3,4\}$ và $\{2,3,5,7\}$.
+2. Kho $C=10^6$ tài liệu có bao nhiêu cặp không thứ tự? Với một micro giây mỗi cặp, xét mọi cặp mất bao nhiêu ngày?
+3. Biến chỉ báo $I$ nhận 1 với xác suất $2/3$. Tính $\mathbb E[I]$ và $\operatorname{Var}(I)$.
+
+::: solution Lời giải câu hỏi ôn nhanh
+1. Giao $\{2,3\}$, hợp $\{1,2,3,4,5,7\}$, Jaccard $2/6=1/3$.
+2. $10^6(10^6-1)/2=499\,999\,500\,000$ cặp; $499\,999{,}5$ giây, chia cho $86\,400$ giây mỗi ngày được khoảng $5{,}79$ ngày.
+3. $\mathbb E[I]=2/3$; $\operatorname{Var}(I)=\tfrac23\cdot\tfrac13=\tfrac29$.
+:::
 
 ## Bảng ký hiệu
 
-Bảng gồm các ký hiệu dùng xuyên suốt chương; chữ chỉ dùng trong một ví dụ, một chứng minh hay một bài tập được giới thiệu tại chỗ. Mỗi chữ giữ một nghĩa trong cả chương.
+Mỗi ký hiệu giữ một nghĩa trong cả chương; chữ cái chỉ dùng trong một khối được gọi tên tại khối đó. Vị trí ký tự và mã hàng đếm từ 0; chỉ số cột, chỉ số tọa độ của chữ ký và hạng đếm từ 1. Tên phần tử viết chữ đứng ($\mathrm a$, $\mathrm b$), chuỗi viết phông máy (`abcdabd`).
 
 | Ký hiệu | Ý nghĩa | Miền hoặc kiểu |
 |---|---|---|
-| $C$; $c$ | số tài liệu (số tập, số cột); chỉ số cột | số nguyên dương; $1\le c\le C$ |
-| $S_c$; $S$, $T$ | tập phần tử của tài liệu $c$; hai tập của một cặp đang xét | tập con hữu hạn của $U$ |
-| $\mathrm{SIM}(S,T)$ | độ tương đồng Jaccard (Định nghĩa 01.9) | $[0,1]$, cần $S\cup T\ne\varnothing$ |
-| $t$ | ngưỡng tương đồng của bài toán tìm cặp gần trùng | $[0,1]$ |
-| $D$; $\ell$ | một tài liệu, xem như chuỗi ký tự; độ dài của $D$ | chuỗi; số nguyên $\ge0$ |
-| $k$; $D[j:j+k]$ | độ dài shingle; đoạn gồm các ký tự ở vị trí $j,\ldots,j+k-1$ | $k\ge1$; chuỗi dài $k$ |
-| $S_k(D)$; $w$ | tập $k$-shingle của $D$; số cửa sổ, $w=\max(0,\ell-k+1)$ | tập chuỗi dài $k$; số nguyên $\ge0$ |
-| $g$ | hàm mã hóa shingle thành mã 4 byte | chuỗi dài $k$ $\to\{0,\ldots,2^{32}-1\}$ |
-| $U$; $R$; $r$ | vũ trụ phần tử; $R=\lvert U\rvert$; mã hàng của một phần tử | tập hữu hạn; $R\ge1$; $0\le r\le R-1$ |
-| $M$; $L$ | ma trận đặc trưng; số ô 1 của $M$, $L=\operatorname{nnz}(M)$ | $\{0,1\}^{R\times C}$; $0\le L\le RC$ |
-| $\pi$; $\operatorname{rank}_\pi(u)$ | hoán vị của $U$; hạng (vị trí) của $u$ trong thứ tự $\pi$ | song ánh; $\{1,\ldots,R\}$ |
-| $h_\pi(S)$ | MinHash của $S$: phần tử của $S$ đứng đầu theo $\pi$ | phần tử của $S$, cần $S\ne\varnothing$ |
-| $A$; $u$ | tập con khác rỗng của $U$ trong Bổ đề 05.9; phần tử đứng đầu của $S\cup T$ theo $\pi$ | $A\subseteq U$; $u\in S\cup T$ |
+| $C$; $c$ | số tài liệu (số tập, số cột); chỉ số cột | $1\le c\le C$ |
+| $S_c$; $S$, $T$ | tập của tài liệu $c$; hai tập của một cặp đang xét | tập hữu hạn |
+| $\mathrm{SIM}(S,T)$; $s$; $\widehat s$ | Jaccard; Jaccard của cặp đang xét; ước lượng của $s$ từ chữ ký | $[0,1]$ |
+| $D$; $\ell$; $k$; $w$; $q$ | tài liệu; số ký tự của $D$; độ dài shingle; số cửa sổ $\max(0,\ell-k+1)$; chuỗi của một cửa sổ | chuỗi; số nguyên |
+| $S_k(D)$; $A$, $A'$; $g$; $B$ | tập $k$-shingle của $D$; tập shingle của hai tài liệu đang so; hàm băm shingle; số giá trị mã | $g$ vào $\{0,\ldots,B-1\}$, $B=2^{32}$ |
+| $U$; $R$; $r$ | vũ trụ phần tử; $R=\lvert U\rvert$; mã hàng của một phần tử | $0\le r\le R-1$ |
+| $M$; $L$; $K(r)$ | ma trận đặc trưng; số ô 1 của $M$; các cột có ô 1 ở hàng $r$ | $M\in\{0,1\}^{R\times C}$ |
+| $\pi$; $\operatorname{rank}_\pi$; $h_\pi(S)$ | hoán vị của $U$; hạng theo $\pi$; MinHash của $S$ | $\operatorname{rank}_\pi(u)\in\{1,\ldots,R\}$ |
+| $n$; $\sigma(S)$ | độ dài chữ ký; chữ ký MinHash của $S$ | véc-tơ $n$ phần tử của $U$ |
 | $x$; $y$ | $\lvert S\cap T\rvert$; $\lvert S\cup T\rvert-\lvert S\cap T\rvert$ | số nguyên $\ge0$ |
-| $\mathrm X$, $\mathrm Y$, $\mathrm Z$ | ba loại hàng của một cặp cột: thuộc giao, thuộc đúng một tập, ngoài hợp | nhãn loại hàng |
-| $n$; $\pi_1,\ldots,\pi_n$ | độ dài chữ ký; các hoán vị của chữ ký | $n\ge1$ |
-| $\sigma(S)$ | chữ ký MinHash của $S$ | véc-tơ cột dài $n$ |
-| $\mathbf 1[E]$; $I_i$ | chỉ báo của mệnh đề $E$; $\mathbf 1[h_{\pi_i}(S)=h_{\pi_i}(T)]$ | $\{0,1\}$ |
-| $s$; $\widehat s$ | $\mathrm{SIM}(S,T)$ của cặp đang xét; ước lượng $\widehat{\mathrm{SIM}}(S,T)$ | $[0,1]$; $\{0,1/n,\ldots,1\}$ |
-| $\Pr$; $\mathbb E$; $\operatorname{Var}$ | xác suất, kỳ vọng, phương sai theo cách chọn hoán vị (hoặc hàm) | số thực |
-| $f_i$; $V$; $+\infty$ | hàm băm hàng thứ $i$; miền giá trị của $f_i$; giá trị canh (sentinel) lớn hơn mọi phần tử của $V$ | $\{0,\ldots,R-1\}\to V$; tập hữu hạn có thứ tự toàn phần |
-| $\mathrm{SIG}$; $v_i$ | ma trận chữ ký tính bằng hàm băm; giá trị $f_i(r)$ của hàng đang quét | $(V\cup\{+\infty\})^{n\times C}$; $V$ |
-| $\alpha$, $\beta$ | hệ số của hàm affine $(\alpha r+\beta)\bmod R$ | số nguyên |
-| $m$; $P$ | số hàng được xét trong một phép thử rút gọn; tập mã hàng của một nhóm hàng (Đọc thêm) | $1\le m<R$; $P\subseteq\{0,\ldots,R-1\}$ |
+| $f_i$; $\mathrm{SIG}$; $+\infty$ | hàm băm hàng thứ $i$; ma trận giá trị băm nhỏ nhất $n\times C$; giá trị canh | $f_i:\{0,\ldots,R-1\}\to\{0,\ldots,R-1\}$ |
+| $\alpha$, $\beta$; $m$ | hệ số của hàm affine $(\alpha r+\beta)\bmod R$; số hàng mỗi nhóm khi chia nhóm hàng | số nguyên |
+| $\mathbf 1[E]$; $\Pr$, $\mathbb E$, $\operatorname{Var}$ | chỉ báo của mệnh đề $E$; xác suất, kỳ vọng, phương sai theo cách chọn hoán vị | |
 
-Các quy ước đọc sau dùng trong cả chương.
-
-- Vị trí ký tự, mã hàng và vị trí bắt đầu cửa sổ đếm từ 0; hạng trong một hoán vị, chỉ số cột $c$ và chỉ số hàm $i$ đếm từ 1.
-- Số thập phân dùng dấu phẩy, ví dụ $0{,}032$; số nguyên lớn nhóm ba chữ số bằng khoảng trắng hẹp, ví dụ $499\,999\,500\,000$, hoặc viết dạng lũy thừa.
-- Tên phần tử viết chữ đứng, như phần tử $\mathrm a$ và tập $S_1=\{\mathrm a,\mathrm d\}$; trong bảng, tên phần tử viết a, b, c, d, e. Chuỗi viết bằng phông chữ máy, như `abcdabd`; ký hiệu ␣ chỉ một dấu cách khi cần nhìn thấy nó.
-- $S_c$ với chỉ số là số hiệu cột chỉ tập của tài liệu $c$; tập shingle luôn được viết kèm tài liệu, $S_k(D)$.
-- Bài 01 viết số tài liệu là $N$, tập của tài liệu thứ $i$ là $C_i$ và ngưỡng là $\tau$; ở đây là $C$, $S_c$ và $t$, theo MMDS. Bài 01 còn dùng $L$ cho cận số phần tử của một tập, $R$ cho tập kết quả và $M$ cho số khối của bộ nhớ chính; ở đây $L=\operatorname{nnz}(M)$, $R=\lvert U\rvert$ và $M$ là ma trận đặc trưng.
-- MMDS viết độ dài tài liệu là $n$, hàm băm hàng là $h_i$, số hàng ở §3.3.6–3.3.7 là $k$ và nhóm hàng là $T$; ở đây là $\ell$, $f_i$, $R$ và $P$, vì $n$ là độ dài chữ ký, $h_\pi$ là MinHash, $k$ là độ dài shingle và $T$ là một tập của cặp đang xét.
-- Viết tắt nguồn: MMDS (*Mining of Massive Datasets*, ấn bản 3); CS246 chỉ bài giảng LSH I của Stanford CS246; số trang là trang in của MMDS; chi tiết ở mục tài liệu tham khảo.
+MMDS viết độ dài tài liệu là $n$ và hàm băm hàng là $h_i$; ở đây là $\ell$ và $f_i$, vì $n$ là độ dài chữ ký và $h_\pi$ là MinHash.
 
 <!-- note-topic-id: lec-05-topic-01 -->
-## 1. Tài liệu gần trùng và hai thừa số của chi phí
+## 1. Hai bài toán về tài liệu gần trùng
 
-Thuật toán 01.11 trả đúng mọi cặp tài liệu gần trùng bằng cách xét đủ các cặp và tính Jaccard trên hai tập đầy đủ (Mệnh đề 01.12); chi phí của nó là số cặp nhân chi phí một cặp (Bổ đề 01.14, Mệnh đề 01.15).
+Thuật toán 01.11 xét đủ $\binom C2$ cặp; kho một triệu tài liệu có $499\,999\,500\,000$ cặp (Ví dụ 01.8). Nếu mỗi vị trí của một tài liệu $50\,000$ ký tự cho một phần tử, thủ tục trộn của Bổ đề 01.14 tốn tới $10^5$ phép so cho một cặp, và cả kho tốn khoảng $5\cdot10^{16}$ phép so. Trước khi so, mỗi tài liệu còn phải được biến thành một tập. Chương xét hai bài toán:
 
-Nhu cầu tìm tài liệu gần trùng xuất hiện ở nhiều dạng (MMDS, tr.73; §3.1.2, tr.75–76), bao gồm:
+- biến mỗi tài liệu thành một tập sao cho Jaccard của hai tập phản ánh phần văn bản chung;
+- thay mỗi tập bằng một dãy ngắn $n$ số sao cho so hai dãy ước lượng được Jaccard của hai tập.
 
-- **trang phản chiếu:** một trang được sao sang máy chủ khác, giữ phần lớn nội dung và chỉ đổi thông tin về máy chủ;
-- **đạo văn:** một bài đổi vài từ hoặc đổi thứ tự câu nhưng giữ phần lớn văn bản gốc;
-- **bản tin đăng lại:** một bản tin xuất hiện ở nhiều trang báo, với một số đoạn bị lược hoặc thêm vào.
+![Sơ đồ hai cột: bài toán 1 dẫn tới Mục 2 và Mục 3, bài toán 2 dẫn tới Mục 4 và Mục 5; mũi tên tập mã nối Mục 3 với Mục 4.](img/lec-05/note-cau-truc-bai-05.svg)
 
-Kiểm tra hai chuỗi bằng nhau chỉ nhận ra trường hợp trùng hoàn toàn. Giả sử bản tin gốc có hai câu, và bản đăng lại giữ nguyên hai câu ấy nhưng chèn một câu ở giữa.
-
-![Bản tin gốc có hai câu; bản đăng lại giữ nguyên hai câu ấy và chèn thêm một câu ở giữa. Câu chung có nền xanh, viền liền; câu thêm có viền đứt và nhãn “thêm”. Hai chuỗi khác nhau từ đầu câu thứ hai.](img/lec-05/ban-tin-dang-lai.svg)
-
-Trên hình, hai chuỗi khác nhau từ ký tự đầu của câu thứ hai, nên phép so từng ký tự kết luận hai tài liệu khác nhau, dù hai trong ba câu là chung. Bài toán gần trùng cần một số đo cho phần văn bản chung của hai tài liệu còn có khác biệt. Số đo của chương là Jaccard trên tập các đoạn con ở mức ký tự, và cách biểu diễn cùng quy tắc xử lý văn bản phải được chọn trước khi tính số đo.
-
-Bài toán trung tâm của chương là ước lượng Jaccard của mọi cặp trong một kho $10^6$ tài liệu với dữ liệu nằm trong bộ nhớ chính. Một tài liệu $50\,000$ byte cho tập mã shingle khoảng $200\,000$ byte (MMDS, tr.81), nên tập mã của cả kho chiếm khoảng $10^6\cdot200\,000=2\cdot10^{11}$ byte; so trực tiếp một cặp tập mã tốn không quá $|S|+|T|$ phép so sánh (Bổ đề 01.14). Chúng ta xây dựng ba thứ: một cách biến mỗi tài liệu thành một tập, một chữ ký ngắn của tập mà từ đó ước lượng được Jaccard, và một thuật toán tính chữ ký cho cả kho trong một lượt đọc dữ liệu. Hình sau cho cấu trúc của chương.
-
-![Sơ đồ cấu trúc chương, đọc từ trên xuống. Khối trên cùng: bài toán trung tâm, kho 10⁶ tài liệu, 499 999 500 000 cặp, tập mã shingle khoảng 200 000 byte mỗi tài liệu. Năm mũi tên xuống năm cột; mỗi cột ghi câu hỏi của mục và, dưới đường kẻ đứt, các khái niệm chính. Mục 1: tổng công việc gồm những thừa số nào; số cặp, chi phí một cặp, Jaccard. Mục 2: biến văn bản thành tập thế nào; tập k-shingle, khoảng trắng, mã 4 byte. Mục 3: một phép thử nào giữ Jaccard; ma trận đặc trưng, MinHash, xác suất trùng bằng SIM. Mục 4: ước lượng chính xác đến đâu; chữ ký, kỳ vọng s, phương sai s(1 − s)/n. Mục 5: tính chữ ký cho cả kho thế nào; hàm băm hàng, quét hàng, chi phí theo n, C, R, L. Hàng dưới: ô đọc thêm viền nét đứt dưới Mục 2 (đa tập, shingle theo từ dừng); mũi tên từ Mục 5 tới khối viền đậm "Bài 06: giảm số cặp phải so"; ô đọc thêm viền nét đứt dưới Mục 5 (rút ngắn phép quét).](img/lec-05/note-cau-truc-chuong-05.svg)
-
-Sơ đồ đọc từ trên xuống. Khối trên cùng ghi bài toán trung tâm. Cột Mục 1 ghi hai thừa số của chi phí; bốn cột Mục 2 đến Mục 5 ghi các bước xử lý thừa số chi phí một cặp, theo thứ tự tập, phép thử, chữ ký, thuật toán tính chữ ký. Hai ô đọc thêm có viền nét đứt; cả hai nằm trong một phần đọc thêm thu gọn sau Mục 5. Mũi tên cuối chỉ thừa số còn lại, số cặp, thuộc Bài 06.
-
-### 1.1 Số cặp và chi phí một cặp
-
-Ví dụ sau so chi phí một cặp trên tập mã với chi phí một cặp trên chữ ký, ở quy mô của MMDS.
-
-::: example Ví dụ 05.1 (Kho một triệu tài liệu; MMDS Ví dụ 3.10, tr.92, và tr.81)
-**Dữ kiện.** Kho có $C=10^6$ tài liệu, tức $499\,999\,500\,000$ cặp (Ví dụ 01.8). Mỗi tập mã chiếm khoảng $200\,000$ byte, tức khoảng $50\,000$ mã 4 byte, và được lưu thành danh sách tăng ngặt; mỗi chữ ký có $n=250$ thành phần, và so một cặp chữ ký mất 1 micro giây.
-
-**Chi phí một cặp.** Trên tập mã, Bổ đề 01.14 cho không quá $50\,000+50\,000=100\,000$ phép so sánh; trên chữ ký, $250$ phép so bằng.
-
-**Tổng.** Trên tập mã, không quá $499\,999\,500\,000\cdot100\,000\approx5\cdot10^{16}$ phép so sánh; trên chữ ký, $499\,999\,500\,000\cdot250\approx1{,}25\cdot10^{14}$ phép so bằng. Với 1 micro giây mỗi cặp chữ ký, tổng thời gian là $499\,999{,}5$ giây, khoảng $5{,}79$ ngày trên một máy.
-
-**Kiểm tra lại.** $100\,000/250=400$, và $1{,}25\cdot10^{14}\cdot400=5\cdot10^{16}$.
-:::
-
-Chữ ký làm giảm dung lượng và chi phí so **một cặp**, nên chúng ta nhắm vào thừa số thứ hai. Số cặp $\binom C2$ không đổi khi chỉ thay biểu diễn.
+Sơ đồ đọc theo đối tượng: tài liệu thành tập shingle, tập shingle thành tập mã 4 byte, tập mã thành chữ ký bằng hoán vị, rồi bằng hàm băm trong một lượt đọc. Dòng nghiêng ghi kích thước của biểu diễn ở mỗi bước; mũi tên ngang cho biết tập mã của bài toán 1 là đầu vào của bài toán 2.
 
 <!-- note-topic-id: lec-05-topic-02 -->
-### 1.2 Jaccard trên tập phần tử đã chọn
+### 1.1 Biểu diễn tài liệu bằng tập
 
-Biểu diễn tài liệu bằng tập hợp tách hai đại lượng: số phần tử chung và số phần tử xuất hiện ở ít nhất một tập. Tỷ số của chúng là độ tương đồng Jaccard của Định nghĩa 01.9,
-$$
-\mathrm{SIM}(S,T)=\frac{|S\cap T|}{|S\cup T|},\qquad S\cup T\ne\varnothing,
-$$
-trong đó $|\cdot|$ chỉ số phần tử của một tập. Phép hợp đếm mỗi phần tử một lần, kể cả khi phần tử ấy thuộc cả hai tập; trong Ví dụ 01.6, $|S|+|T|=5+6=11$ lớn hơn $|S\cup T|=8$ vì ba phần tử giao bị đếm hai lần. Mẫu số là kích thước hợp, nên số phần tử chung được so với kích thước của cả cặp: ba phần tử chung trong hai tập năm phần tử cho Jaccard lớn hơn ba phần tử chung trong hai tập một nghìn phần tử.
+Tài liệu gần trùng xuất hiện ở ba dạng quen thuộc:
 
-Định nghĩa 01.9 cho một số khi đã có hai tập. Giá trị đó phụ thuộc vào việc chọn phần tử là gì, và ngưỡng có ý nghĩa cũng phụ thuộc ứng dụng.
+- bài đạo văn chép lại một bài khác rồi đổi vài từ hay đổi thứ tự câu;
+- trang web phản chiếu chỉ khác trang gốc ở phần thông tin về máy chủ;
+- bản tin của một hãng thông tấn đăng lại trên nhiều báo, mỗi báo lược một đoạn hay chèn một câu.
 
-::: remark Nhận xét 05.1 (Phần tử của tập và ngưỡng $t$ theo ứng dụng)
-- Với văn bản, phần tử có thể là các đoạn con liên tiếp có độ dài cố định. Tập hợp không lưu số lần một phần tử xuất hiện.
-- Với khách hàng của một cửa hàng trực tuyến, phần tử có thể là mặt hàng đã mua (MMDS, §3.1.3, tr.76).
-- MMDS dự đoán hai trang phản chiếu có Jaccard trên $90\%$; với hai khách hàng, Jaccard $20\%$ có thể đã đủ bất thường để xem hai người có sở thích tương tự (§3.1.3, tr.76).
-- Đặt ngưỡng của Định nghĩa 01.10 theo các mức này, ta có $t\approx0{,}9$ cho trang phản chiếu và $t=0{,}2$ cho khách hàng; một ngưỡng chỉ có nghĩa cùng với cách chọn phần tử đã dùng để lập tập.
+Phép so hai chuỗi từng ký tự chỉ nhận ra hai bản giống hệt. Jaccard (Định nghĩa 01.9) đo được phần chung của hai tập, nên trước hết chúng ta cần một quy tắc biến mỗi tài liệu thành một tập.
+
+![Bản tin gốc hai câu và bản đăng lại chèn thêm một câu ở giữa; hai chuỗi khác nhau từ đầu câu thứ hai.](img/lec-05/ban-tin-dang-lai.svg)
+
+Hai chuỗi của hình khác nhau từ ký tự đầu của câu thứ hai, nên phép so từng ký tự cho hai tài liệu khác nhau, dù hai trong ba câu chung.
+
+::: definition Định nghĩa 05.1 (Bài toán biểu diễn tài liệu bằng tập)
+**Đầu vào.** Một tài liệu $D$ là chuỗi $\ell$ ký tự; các tham số của quy tắc biểu diễn.
+
+**Đầu ra.** Một tập hữu hạn $S(D)$ sao cho hai tài liệu có nhiều đoạn văn chung, bất kể thứ tự các đoạn, thì hai tập có Jaccard lớn, và hai tài liệu ít đoạn văn chung thì hai tập có Jaccard nhỏ.
+
+**Giới hạn tài nguyên.** $S(D)$ được tính từ riêng $D$, trong một lượt đọc $D$; tập có không quá $\ell$ phần tử, mỗi phần tử dài không quá một hằng $k$ ký tự, và thời gian là $O(\ell k)$.
 :::
 
-::: exercise Bài tập 05.1 (Chữ ký dài $n$ vẫn xét mọi cặp)
-Một phương pháp thay mỗi tài liệu bằng một véc-tơ có $n$ thành phần và so hai véc-tơ bằng $n$ phép so bằng giữa các thành phần cùng vị trí. Nếu vẫn xét mọi cặp của kho $C$ tài liệu, xác định số phép so bằng theo $C$ và $n$, và chỉ ra thừa số không đổi khi giảm $n$.
+Tính từ riêng $D$ cho phép lập tập mỗi tài liệu một lần rồi dùng cho mọi cặp.
+
+::: example Ví dụ 05.1 (Ba cách chọn phần tử cho hai chuỗi bảy ký tự)
+**Dữ kiện.** $D=\texttt{abcdabd}$ và $D'=\texttt{abcxabd}$; hai chuỗi chỉ khác ở ký tự thứ tư.
+
+**Phần tử là ký tự.** $\{\mathrm a,\mathrm b,\mathrm c,\mathrm d\}$ và $\{\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm x\}$: giao 4 phần tử, hợp 5 phần tử, Jaccard $4/5$.
+
+**Phần tử là cả chuỗi.** $\{\texttt{abcdabd}\}$ và $\{\texttt{abcxabd}\}$: giao rỗng, Jaccard $0$.
+
+**Phần tử là đoạn hai ký tự liên tiếp.** Các đoạn của $D$ là `ab`, `bc`, `cd`, `da`, `ab`, `bd`, cho tập $\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da},\texttt{bd}\}$; của $D'$ là $\{\texttt{ab},\texttt{bc},\texttt{cx},\texttt{xa},\texttt{bd}\}$. Giao $\{\texttt{ab},\texttt{bc},\texttt{bd}\}$ có 3 phần tử, hợp có $5+5-3=7$ phần tử, Jaccard $3/7$. Với đoạn ba ký tự, Jaccard là $2/8=1/4$.
 :::
 
-::: hint
-Nhân số cặp không thứ tự với số phép so của một cặp.
-:::
+Tập ký tự vi phạm chiều thứ hai của đầu ra: văn bản tiếng Anh dài chứa gần đủ bảng chữ cái, nên hầu như mọi cặp có Jaccard gần 1. Tập một phần tử vi phạm chiều thứ nhất: đổi một ký tự làm mất mọi phần chung. Đoạn có độ dài cố định nằm giữa hai cực đó.
 
-::: solution
-Mỗi cặp dùng $n$ phép so bằng, và có $\binom C2=C(C-1)/2$ cặp, nên tổng là
-$$
-n\cdot\frac{C(C-1)}2 .
-$$
-Giảm $n$ chỉ giảm chi phí một cặp; thừa số $C(C-1)/2$, bậc hai theo $C$, không đổi.
+Ngưỡng $t$ của Định nghĩa 01.10 chỉ có nghĩa cùng với quy tắc và loại dữ liệu: Jaccard của hai trang phản chiếu thường trên $0{,}9$, còn trên tập mặt hàng đã mua, Jaccard $0{,}2$ có thể đã đủ bất thường để coi hai khách hàng có cùng sở thích (MMDS, §3.1.3, tr.76).
 
-**Kiểm tra lại.** Với $C=10^6$ và $n=250$, biểu thức bằng $250\cdot499\,999\,500\,000\approx1{,}25\cdot10^{14}$, đúng tổng trên chữ ký của Ví dụ 05.1.
-:::
+**Ứng dụng.** Các hệ thống sau biểu diễn tài liệu bằng tập mọi đoạn liên tiếp gồm $k$ đơn vị; đơn vị là ký tự ở MOSS, là từ ở Elasticsearch và ở Lee và cộng sự; Broder cho phép ký tự, từ hay dòng.
 
-::: exercise Bài tập 05.2 (Thêm phần tử vào một tập)
-Cho hai tập $S$, $T$ của Ví dụ 01.6: hai phần tử chỉ thuộc $S$, ba phần tử thuộc cả hai, ba phần tử chỉ thuộc $T$.
-
-- (a) Thêm vào $T$ hai phần tử mới không thuộc $S$. Tính lại $\mathrm{SIM}(S,T)$.
-- (b) Giải thích vì sao độ dài của hai chuỗi văn bản không đủ để xác định Jaccard giữa hai văn bản.
-:::
-
-::: hint
-Câu (a): xác định xem giao hay hợp thay đổi. Câu (b): Jaccard cần biết những phần tử nào chung.
-:::
-
-::: solution
-**Câu (a).** Giao vẫn có 3 phần tử; hợp tăng từ 8 lên 10. Do đó $\mathrm{SIM}(S,T)=3/10$. Giá trị giảm vì mẫu số tăng còn tử số giữ nguyên.
-
-**Câu (b).** Định nghĩa 01.9 cần các phần tử của hai tập để lập giao và hợp. Độ dài chuỗi chỉ cho số ký tự, nên không xác định tập phần tử, cũng không xác định phần tử nào chung; phải chọn trước một quy tắc biến mỗi chuỗi thành một tập.
-
-**Kiểm tra lại.** Câu (a): $|T|=6+2=8$ và $|S|+|T|-|S\cap T|=5+8-3=10$.
-:::
-
-Chi phí đã tách thành số cặp nhân chi phí một cặp (Ví dụ 05.1), và Jaccard chỉ có nghĩa khi cách chọn phần tử đã cố định (Nhận xét 05.1). Còn thiếu một quy tắc biến văn bản thành tập; trong Mục 2, chúng ta chọn phần tử là các đoạn $k$ ký tự liên tiếp.
+- MOSS, dịch vụ phát hiện đạo văn chủ yếu cho bài lập trình, băm mọi chuỗi con liên tiếp $k$ ký tự sau một lượt chuẩn hóa; với mã nguồn, mọi tên biến được thay bằng một hằng chung (Schleimer, Wilkerson và Aiken 2003, §2, §5.2).
+- Bộ lọc `shingle` của Elasticsearch sinh các cụm $k$ từ liên tiếp; cấu hình mẫu trong tài liệu dùng cụm 5 từ (Elasticsearch, "MinHash token filter").
+- Khi lọc trùng dữ liệu huấn luyện mô hình ngôn ngữ, Lee và cộng sự tách tài liệu theo khoảng trắng và lấy tập các cụm 5 từ liên tiếp (Lee và cộng sự 2022, §4.2, Phụ lục A).
+- Broder dùng Jaccard của hai tập đoạn liên tiếp để gom hơn 30 triệu trang do AltaVista thu thập thành các cụm trang giống nhau ít nhất 50% (Broder 1997, §1–§2).
 
 <!-- note-topic-id: lec-05-topic-03 -->
-## 2. Shingling: chuyển chuỗi thành tập
+### 1.2 Ước lượng Jaccard bằng chữ ký
 
-Bản tin đăng lại giữ nguyên hai câu của bản gốc nhưng khác bản gốc từ ký tự đầu của câu thứ hai, nên hai chuỗi không bằng nhau. Chúng ta cần một tập phần tử sao cho hai tài liệu chung nhiều câu hoặc cụm từ thì chung nhiều phần tử, kể cả khi các câu ấy xuất hiện theo thứ tự khác nhau (MMDS, mở đầu §3.2, tr.78). Cách đơn giản nhất là lấy mọi đoạn ngắn có độ dài cố định xuất hiện trong tài liệu.
+Khi mọi tài liệu đã là tập, chi phí một cặp vẫn tăng theo kích thước tập.
 
-### 2.1 Tập $k$-shingle
+::: definition Định nghĩa 05.2 (Bài toán ước lượng Jaccard bằng chữ ký)
+**Đầu vào.** $C$ tập $S_1,\ldots,S_C$ trên một vũ trụ hữu hạn $U$ gồm $R$ phần tử, lưu theo phần tử: với mỗi phần tử, danh sách các tập chứa nó; tổng độ dài các danh sách là $L$. Một số nguyên $n\ge1$.
 
-Ví dụ sau trượt một cửa sổ dài hai ký tự dọc một chuỗi bảy ký tự và giữ mỗi đoạn một lần.
+**Đầu ra.** Với mỗi tập $S_c$, một véc-tơ $n$ thành phần, gọi là *chữ ký* (signature), sao cho với mọi cặp $S$, $T$, tỷ lệ $\widehat s$ các tọa độ bằng nhau của hai chữ ký có kỳ vọng bằng $\mathrm{SIM}(S,T)$ và phương sai giảm khi $n$ tăng.
 
-::: example Ví dụ 05.2 (Tập 2-shingle của `abcdabd`; MMDS Ví dụ 3.3, tr.78)
-**Dữ kiện.** $D=\texttt{abcdabd}$, $\ell=7$, $k=2$; các ký tự ở vị trí $0,\ldots,6$.
-
-**Các cửa sổ.** Vị trí bắt đầu chạy từ 0 đến $\ell-k=5$, nên có sáu cửa sổ. Cột cuối ghi tập sau khi chèn cửa sổ của dòng đó.
-
-| Vị trí bắt đầu $j$ | Cửa sổ | Tập sau phép chèn |
-|---:|---|---|
-| 0 | `ab` | {`ab`} |
-| 1 | `bc` | {`ab`, `bc`} |
-| 2 | `cd` | {`ab`, `bc`, `cd`} |
-| 3 | `da` | {`ab`, `bc`, `cd`, `da`} |
-| 4 | `ab` | {`ab`, `bc`, `cd`, `da`} |
-| 5 | `bd` | {`ab`, `bc`, `cd`, `da`, `bd`} |
-
-**Kết quả.** Cửa sổ ở vị trí 4 trùng cửa sổ ở vị trí 0 nên không làm tập lớn thêm:
-$$
-\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da},\texttt{bd}\}.
-$$
-
-**Kiểm tra lại.** Sáu cửa sổ, năm phần tử phân biệt; hiệu bằng một, đúng số lần lặp của `ab`.
+**Giới hạn tài nguyên.** $n$ nhỏ hơn nhiều so với kích thước các tập; dữ liệu được đọc trong một lượt; bộ nhớ ngoài dữ liệu là $O(nC)$; so một cặp chữ ký tốn $n$ phép so.
 :::
 
-![Chuỗi abcdabd có bảy ký tự ở vị trí 0 đến 6. Sáu cửa sổ dài hai lần lượt là ab, bc, cd, da, ab, bd. Hai cửa sổ ab cùng tạo một phần tử của tập shingle.](img/lec-05/cua-so-shingle.svg)
+Kỳ vọng và phương sai lấy theo cách phương pháp chọn ngẫu nhiên hoán vị hay hàm băm; các tập cố định.
 
-Trên hình, mỗi cửa sổ là một khung dài hai ô bắt đầu ở một vị trí; hai khung `ab` ở vị trí 0 và 4 cùng trỏ tới một phần tử của tập. Định nghĩa sau ghi lại phép lập tập này cho mọi chuỗi và mọi độ dài cửa sổ.
+::: example Ví dụ 05.2 (Kho một triệu tài liệu)
+**Dữ kiện.** Kho có $C=10^6$ tài liệu, mỗi tài liệu $50\,000$ ký tự; tập của mỗi tài liệu có khoảng $50\,000$ mã 4 byte, lưu thành danh sách tăng ngặt; chữ ký có $n=256$ thành phần 4 byte; một phép so tốn một nano giây.
 
-::: definition Định nghĩa 05.2 (Cửa sổ và tập $k$-shingle)
-Cho chuỗi ký tự $D$ dài $\ell\ge0$, các ký tự đánh số từ $0$ đến $\ell-1$, và số nguyên $k\ge1$.
+**Số cặp.** $\binom{10^6}2=499\,999\,500\,000\approx5\cdot10^{11}$.
 
-- Với $0\le j\le\ell-k$, *cửa sổ* (window) tại vị trí $j$ là đoạn $D[j:j+k]$ gồm các ký tự ở vị trí $j,j+1,\ldots,j+k-1$; vị trí $j+k$ không được lấy.
-- Một *$k$-shingle* (còn gọi là $k$-gram) của $D$ là một chuỗi dài $k$ xuất hiện như một cửa sổ của $D$ (MMDS, §3.2.1, tr.78; tên $k$-gram: trang chiếu MMDS, tr.20; CS246, trang chiếu 18).
-- *Tập $k$-shingle* của $D$ là
+**So trên tập.** Theo Bổ đề 01.14, một cặp tốn không quá $50\,000+50\,000=10^5$ phép so, nên cả kho tốn không quá $499\,999\,500\,000\cdot10^5\approx5\cdot10^{16}$ phép so, tức $5\cdot10^7$ giây, khoảng 579 ngày.
+
+**So trên chữ ký.** Một cặp tốn 256 phép so, cả kho $499\,999\,500\,000\cdot256\approx1{,}28\cdot10^{14}$ phép so, tức $1{,}28\cdot10^5$ giây, khoảng $1{,}48$ ngày.
+
+**Bộ nhớ.** Một chữ ký chiếm $256\cdot4=1\,024$ byte, cả kho khoảng $10^9$ byte.
+:::
+
+**Ứng dụng.** Chữ ký theo Định nghĩa 05.2 có trong các thư viện và hệ thống sau, dưới tên MinHash.
+
+- Lớp `MinHash` của datasketch (Python); độ dài chữ ký là tham số `num_perm` (datasketch, "MinHash").
+- Lớp `MinHashLSH` của Apache Spark MLlib và bộ lọc `min_hash` của Elasticsearch (Apache Spark, "MinHash for Jaccard Distance"; Elasticsearch, "MinHash token filter").
+- Lee và cộng sự lập chữ ký của tập cụm 5 từ; với mỗi cặp ứng viên, các tác giả tính Jaccard thật, giữ cặp trên $0{,}8$, rồi lọc tiếp bằng độ tương đồng chỉnh sửa (edit similarity) (Lee và cộng sự 2022, §4.2, Phụ lục A).
+
+**Câu hỏi tự kiểm tra.**
+
+1. Với $k=3$, hai chuỗi `abcdabd` và `abcxabd` có Jaccard $1/4$, nhỏ hơn $3/7$ của $k=2$. Chỉ ra các đoạn ba ký tự bị ký tự `x` làm đổi.
+2. Kho $C=10^4$ thư điện tử, mỗi thư cho một tập không quá $1\,996$ phần tử (thư $2\,000$ ký tự, đoạn 5 ký tự), chữ ký dài $n=200$. So tổng số phép so khi xét mọi cặp trên tập (thủ tục trộn) và trên chữ ký.
+3. Hai tài liệu khác nhau nhưng có cùng tập ký tự. Quy tắc nào của Ví dụ 05.1 cho chúng Jaccard 1, và quy tắc nào phân biệt được chúng?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Ký tự thứ tư nằm trong ba đoạn bắt đầu ở vị trí 1, 2, 3: `bcd`, `cda`, `dab` thành `bcx`, `cxa`, `xab`. Hai đoạn chung `abc`, `abd`; hợp $5+5-2=8$ phần tử.
+2. Có $10^4\cdot9\,999/2=49\,995\,000$ cặp. Trên tập: không quá $49\,995\,000\cdot3\,992\approx2\cdot10^{11}$ phép so. Trên chữ ký: $49\,995\,000\cdot200\approx10^{10}$. Tỷ số $3\,992/200=19{,}96$ không phụ thuộc $C$, vì hai cách có cùng số cặp.
+3. Tập ký tự cho Jaccard 1. Tập cả chuỗi phân biệt được (Jaccard 0); tập đoạn ngắn phân biệt được khi hai tài liệu khác nhau ở ít nhất một đoạn, ví dụ `ab` và `ba` có tập đoạn hai ký tự $\{\texttt{ab}\}$ và $\{\texttt{ba}\}$.
+:::
+
+Để chọn độ dài đoạn cho tài liệu thật, chúng ta cần biết một lần sửa phá bao nhiêu phần tử với mọi độ dài $k$, và lập tập của một tài liệu $50\,000$ ký tự tốn bao nhiêu thao tác.
+
+<!-- note-topic-id: lec-05-topic-04 -->
+## 2. Biểu diễn bằng tập: thuật toán tạo tập shingle
+
+Cho tài liệu $D$ gồm $\ell$ ký tự và độ dài $k$; cần tập mọi đoạn $k$ ký tự liên tiếp của $D$, lập trong một lượt đọc $D$.
+
+<!-- note-topic-id: lec-05-topic-05 -->
+### 2.1 Tính chất: cửa sổ và tập $k$-shingle
+
+::: definition Định nghĩa 05.3 (Cửa sổ và tập $k$-shingle)
+Cho chuỗi $D$ gồm $\ell\ge0$ ký tự ở các vị trí $0,1,\ldots,\ell-1$ và số nguyên $k\ge1$.
+
+- Với $0\le j\le\ell-k$, **cửa sổ** (window) tại vị trí $j$ là chuỗi con $D[j:j+k]$ gồm các ký tự ở vị trí $j,j+1,\ldots,j+k-1$.
+- Một **$k$-shingle** (còn gọi là $k$-gram) của $D$ là một chuỗi độ dài $k$ xuất hiện như một cửa sổ của $D$.
+- **Tập $k$-shingle** của $D$ là
 $$
 S_k(D)=\{D[j:j+k]:0\le j\le\ell-k\}.
 $$
 :::
 
-Tập $S_k(D)$ là một tập hợp theo nghĩa của Định nghĩa 01.9, nên Jaccard của hai tài liệu được tính trên hai tập shingle của chúng. Định nghĩa có ba hệ quả trực tiếp.
+Số vị trí bắt đầu hợp lệ là $w=\max(0,\ell-k+1)$: bằng $\ell-k+1$ khi $\ell\ge k$, và bằng 0 khi $\ell<k$, lúc đó $S_k(D)=\varnothing$. Với `abcdabd` và $k=2$, $w=6$ và $S_2(\texttt{abcdabd})=\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da},\texttt{bd}\}$ có 5 phần tử, vì cửa sổ ở vị trí 0 và vị trí 4 cùng là `ab`. Với $k=1$, tập shingle là tập ký tự của Ví dụ 05.1; với $k=\ell$, nó là tập một phần tử gồm cả chuỗi. Tập không lưu số lần lặp và thứ tự của các cửa sổ. Tập đoạn ký tự trong Định nghĩa 01.10 là tập $k$-shingle với một $k$ chung cho cả kho. Thay "ký tự" bằng "từ" được tập các cụm $k$ từ liên tiếp.
 
-- Nếu $\ell<k$, không có vị trí bắt đầu hợp lệ và $S_k(D)=\varnothing$.
-- Nếu $k\le\ell$, số cửa sổ là $\ell-k+1$; viết chung cho mọi $\ell$, số cửa sổ là $w=\max(0,\ell-k+1)$.
-- Mỗi cửa sổ cho nhiều nhất một phần tử, nên $|S_k(D)|\le w$; dấu bằng xảy ra khi và chỉ khi các cửa sổ đôi một khác nhau. Ví dụ 05.2 là trường hợp $\ell=7$, $k=2$, $w=6$ và $|S_2(D)|=5$.
+Thay ký tự ở vị trí $p$ chỉ đổi những cửa sổ chứa $p$, tức các cửa sổ bắt đầu từ $\max(0,p-k+1)$ đến $\min(p,\ell-k)$, nhiều nhất $k$ cửa sổ. Các cửa sổ khác giữ nguyên chuỗi của mình.
 
-Ở trường hợp giới hạn $k=1$, tập shingle là tập các ký tự của tài liệu; hầu hết trang web chứa hầu hết các ký tự thông dụng, nên gần như mọi cặp trang có Jaccard cao (MMDS, §3.2.2, tr.79). Vì vậy $k$ quá nhỏ làm mất khả năng phân biệt giữa các tài liệu.
+::: example Ví dụ 05.3 (Một ký tự đổi trong `abcdabd`)
+**Dữ kiện.** $D=\texttt{abcdabd}$, $D'=\texttt{abcxabd}$, $k=2$; hai chuỗi khác nhau ở vị trí $p=3$.
 
-Một cách trực quan, shingling giữ thứ tự ký tự bên trong mỗi đoạn dài $k$, còn thứ tự giữa các đoạn và số lần lặp thì không được lưu. Những đoạn nằm trọn trong phần văn bản không bị sửa xuất hiện ở cả hai phiên bản, nên tạo phần tử chung, kể cả khi các câu đổi chỗ. Thay ký tự ở vị trí $j_0$ chỉ đổi các cửa sổ chứa vị trí ấy, tức các cửa sổ bắt đầu từ $\max(0,j_0-k+1)$ đến $\min(j_0,\ell-k)$, nhiều nhất $k$ cửa sổ. Để làm rõ điều này, xem ví dụ sau.
+**Cửa sổ đổi.** Các cửa sổ chứa vị trí 3 bắt đầu tại $\max(0,2)=2$ và $\min(3,5)=3$: `cd`, `da` của $D$ thành `cx`, `xa` của $D'$. Bốn cửa sổ còn lại trùng nhau.
 
-::: example Ví dụ 05.3 (Một ký tự đổi: `abcxabd`)
-**Dữ kiện.** $D=\texttt{abcdabd}$, $D'=\texttt{abcxabd}$, $k=2$; hai chuỗi chỉ khác nhau ở vị trí $3$.
-
-**Cửa sổ đổi.** Các cửa sổ chứa vị trí 3 bắt đầu tại $2$ và $3$: `cd`, `da` của $D$ thành `cx`, `xa` của $D'$. Bốn cửa sổ còn lại trùng nhau.
-
-**Hai tập.** $S_2(D)=\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da},\texttt{bd}\}$ và $S_2(D')=\{\texttt{ab},\texttt{bc},\texttt{cx},\texttt{xa},\texttt{bd}\}$. Giao có 3 phần tử, hợp có 7, nên
-$$
-\mathrm{SIM}\bigl(S_2(D),S_2(D')\bigr)=\frac37 .
-$$
-
-**Kiểm tra lại.** Số cửa sổ đổi là $\min(3,5)-\max(0,2)+1=2\le k$; $|S_2(D)|+|S_2(D')|-3=5+5-3=7$.
+**Hai tập.** $A=S_2(D)=\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da},\texttt{bd}\}$ và $A'=S_2(D')=\{\texttt{ab},\texttt{bc},\texttt{cx},\texttt{xa},\texttt{bd}\}$. Hai hiệu $A\setminus A'=\{\texttt{cd},\texttt{da}\}$ và $A'\setminus A=\{\texttt{cx},\texttt{xa}\}$ có $2=k$ phần tử mỗi hiệu; $\mathrm{SIM}(A,A')=3/7$.
 :::
 
-Một ký tự đổi trong bảy ký tự đã hạ Jaccard xuống $3/7$, vì hai trong sáu cửa sổ đổi. Với tài liệu $50\,000$ ký tự và $k=9$, cùng một thay đổi cục bộ đổi nhiều nhất 9 trong $49\,992$ cửa sổ.
+![Hai chuỗi abcdabd và abcxabd khác nhau ở vị trí 3; hai cửa sổ chứa vị trí đó đổi từ cd, da thành cx, xa; Jaccard 3/7.](img/lec-05/cua-so-mot-ky-tu.svg)
 
-### 2.2 Thuật toán tạo tập shingle
+Hai ngoặc nét đứt trên hình là hai cửa sổ chứa vị trí bị đổi; chúng sinh hai phần tử của $A\setminus A'$ và hai phần tử của $A'\setminus A$.
 
-Bảng của Ví dụ 05.2 là một lượt chạy tay: duyệt vị trí bắt đầu từ trái sang phải và chèn từng cửa sổ vào một tập. Thuật toán sau làm đúng việc đó; thao tác quyết định là phép chèn vào tập, vốn giữ một bản của mỗi chuỗi.
-
-::: algorithm Thuật toán 05.3 (Tạo tập shingle)
-**Đầu vào.** Chuỗi $D$ dài $\ell\ge0$; số nguyên $k\ge1$.
-
-**Đầu ra.** Tập $S_k(D)$ của Định nghĩa 05.2.
-
-**Giả thiết.** Tập $S$ được cài bằng bảng băm các chuỗi: phép chèn một chuỗi dài $k$ giữ đúng một bản của mỗi chuỗi và tốn thời gian kỳ vọng $O(k)$.
-
-1. Đặt $S\leftarrow\varnothing$.
-2. Với $j=0,1,\ldots,\ell-k$: chèn $D[j:j+k]$ vào $S$.
-3. Trả $S$.
-
-**Dừng.** Bước 2 chạy đúng $w=\max(0,\ell-k+1)$ lần rồi dừng.
-
-**Trường hợp biên.** Nếu $\ell<k$, bước 2 không chạy lần nào và thuật toán trả $\varnothing$.
-
-**Chi phí.** Mô hình: tạo một cửa sổ dài $k$ tốn $O(k)$; chèn tốn $O(k)$ kỳ vọng.
-
-| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
-|---|---|---|---|
-| 1 (khởi tạo) | 1 | $O(1)$ | $O(1)$ |
-| 2 (tạo và chèn cửa sổ) | $w$ | $O(k)$ kỳ vọng | $O(wk)$ kỳ vọng |
-| 3 (trả) | 1 | $O(1)$ | $O(1)$ |
-
-Tổng thời gian kỳ vọng là $O(1+wk)$; bộ nhớ của tập là $O(k\,|S_k(D)|)$ ký tự, chưa tính đầu vào.
-:::
-
-```text
-S ← ∅
-for j = 0, …, ℓ − k:
-    chèn D[j:j+k] vào S
-return S
-```
-
-Giả mã dùng đúng ký hiệu của Ví dụ 05.2: với `abcdabd` và $k=2$, vòng lặp chạy $j=0,\ldots,5$, và trạng thái của $S$ sau mỗi vòng là cột cuối của bảng. Quy ước khoảng trắng của $D$ được chọn trước khi chạy thuật toán.
-
-::: proposition Mệnh đề 05.4 (Tính đúng và chi phí của Thuật toán 05.3)
-**Giả thiết.** Đầu vào và giả thiết của Thuật toán 05.3.
+::: proposition Mệnh đề 05.4 (Tính chất của tập $k$-shingle)
+**Giả thiết.** $D$ là chuỗi $\ell$ ký tự, $k\ge1$, $w=\max(0,\ell-k+1)$. Ở (b), $D'$ nhận từ $D$ bằng cách thay một ký tự, $A=S_k(D)$, $A'=S_k(D')$ và $\ell\ge k$.
 
 **Kết luận.**
 
-- (a) Thuật toán dừng và trả đúng $S_k(D)$.
-- (b) $|S_k(D)|\le w=\max(0,\ell-k+1)$.
-- (c) Thời gian kỳ vọng là $O(1+wk)$.
-
-**Điều kiện áp dụng.** Kỳ vọng ở (c) lấy theo hàm băm của bảng băm; chi phí $O(k)$ của một phép chèn là giả thiết về cấu trúc dữ liệu.
-
-**Phạm vi.** Một tài liệu; với cả kho, thời gian là tổng của các cận $O(1+wk)$ theo từng tài liệu.
+- (a) $\lvert S_k(D)\rvert\le w$.
+- (b) $\lvert A\setminus A'\rvert\le k$, $\lvert A'\setminus A\rvert\le k$, và
+$$
+\mathrm{SIM}(A,A')\ge\frac{\lvert A\rvert-k}{\lvert A\rvert+k}.
+$$
+- (c) $\mathrm{SIM}(S_k(D),S_k(D'))=1$ không kéo theo $D=D'$: với $k=2$, `abab` và `baba` có cùng tập $\{\texttt{ab},\texttt{ba}\}$.
 :::
 
 ::: proof
-**Bước 1 (bất biến).** Gọi $q$ là số vòng đã chạy của bước 2. Ta chứng minh bất biến
+**Số phần tử.** Mỗi vị trí bắt đầu cho một chuỗi, nên tập các chuỗi có không quá $w$ phần tử. Đó là (a).
+
+**Hai hiệu.** Gọi $p$ là vị trí bị thay. Một cửa sổ không chứa $p$ có cùng chuỗi trong $D$ và $D'$, nên chuỗi đó thuộc cả $A$ và $A'$. Do đó mọi phần tử của $A\setminus A'$ là chuỗi của một cửa sổ chứa $p$ trong $D$; có nhiều nhất $k$ cửa sổ như vậy, nên $\lvert A\setminus A'\rvert\le k$. Đổi vai $D$ và $D'$ được $\lvert A'\setminus A\rvert\le k$.
+
+**Cận Jaccard.** Ta có $\lvert A\cap A'\rvert=\lvert A\rvert-\lvert A\setminus A'\rvert\ge\lvert A\rvert-k$ và $\lvert A\cup A'\rvert=\lvert A\rvert+\lvert A'\setminus A\rvert\le\lvert A\rvert+k$. Vì $\ell\ge k$, $A\ne\varnothing$ nên mẫu số dương, và
 $$
-S=\{D[j:j+k]:0\le j<q\}.
+\mathrm{SIM}(A,A')=\frac{\lvert A\cap A'\rvert}{\lvert A\cup A'\rvert}\ge\frac{\lvert A\rvert-k}{\lvert A\rvert+k}.
 $$
-Khởi tạo: $q=0$, và cả hai vế đều rỗng theo bước 1. Duy trì: vòng thứ $q+1$ chèn $D[q:q+k]$; phép chèn giữ đúng một bản của mỗi chuỗi, nên sau vòng đó $S=\{D[j:j+k]:0\le j<q+1\}$.
+Khi $\lvert A\rvert<k$, vế phải âm và bất đẳng thức hiển nhiên đúng.
 
-**Bước 2 (kết thúc).** Bước 2 chạy đúng $w$ vòng, với $w=\ell-k+1$ khi $k\le\ell$ và $w=0$ khi $\ell<k$. Khi dừng, $q=w$ và bất biến cho $S=\{D[j:j+k]:0\le j\le\ell-k\}=S_k(D)$ theo Định nghĩa 05.2. Điều này cho (a).
-
-**Bước 3 (cận số phần tử).** Mỗi vòng thêm vào $S$ nhiều nhất một phần tử mới, nên $|S|\le w$ khi dừng. Điều này cho (b).
-
-**Bước 4 (chi phí).** Theo bảng chi phí của Thuật toán 05.3, tổng là $O(1)+w\cdot O(k)=O(1+wk)$ kỳ vọng, do tính tuyến tính của kỳ vọng áp dụng cho $w$ phép chèn. Điều này cho (c). $\square$
+**Phản ví dụ.** `abab` có các cửa sổ `ab`, `ba`, `ab`; `baba` có `ba`, `ab`, `ba`; hai tập bằng nhau. Đó là (c). $\square$
 :::
 
-Các giả thiết của Mệnh đề 05.4 có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ "phép chèn giữ đúng một bản": nếu $S$ là một danh sách nối thêm, với `abcdabd` và $k=2$ thuật toán trả sáu phần tử, trong đó `ab` hai lần; kết quả là danh sách cửa sổ có độ dài $w$, không phải $S_2(D)$.
-- Bỏ "chèn tốn $O(k)$ kỳ vọng": nếu kiểm trùng bằng cách so cửa sổ mới với mọi phần tử đã có, vòng thứ $q+1$ tốn tới $O(qk)$, và với các cửa sổ đôi một khác nhau tổng là $O(w^2k)$.
-
-**Trong thực hành.** Tập $S$ là bảng băm các chuỗi con của tài liệu, và Thuật toán 05.3 chạy một lần cho mỗi tài liệu của kho. Với tài liệu $50\,000$ ký tự và $k=9$, bước 2 chạy $w=49\,992$ lần và tạo cửa sổ tốn khoảng $wk=449\,928$ lần đọc ký tự; tập có không quá $49\,992$ phần tử, gần bằng số ký tự của tài liệu. Lưu mỗi phần tử bằng 9 byte thì tập chiếm tới $9\cdot49\,992=449\,928$ byte, khoảng chín lần dung lượng tài liệu.
-
-### 2.3 Độ dài shingle và khoảng trắng
-
-Định nghĩa 05.2 coi tài liệu là một chuỗi ký tự cố định; dấu cách, dấu tab và ký tự xuống dòng đều là ký tự. Ví dụ sau cho thấy cách xử lý khoảng trắng thay đổi tập shingle.
-
-::: example Ví dụ 05.4 (`touch down` và `touchdown`, $k=9$; MMDS Ví dụ 3.4, tr.78)
-**Dữ kiện.** Hai cụm `touch down` (10 ký tự, có một dấu cách) và `touchdown` (9 ký tự); $k=9$.
-
-**Giữ dấu cách.**
-
-| Chuỗi | Số ký tự | Các 9-shingle |
-|---|---:|---|
-| `touch down` | 10 | `touch␣dow`, `ouch␣down` |
-| `touchdown` | 9 | `touchdown` |
-
-Hai tập không có phần tử chung.
-
-**Xóa mọi khoảng trắng.** Cả hai chuỗi trở thành `touchdown` và có cùng tập $\{\texttt{touchdown}\}$.
-
-**Kiểm tra lại.** Chuỗi 10 ký tự có $10-9+1=2$ cửa sổ; chuỗi 9 ký tự có một cửa sổ.
-:::
-
-Ví dụ cho thấy quy ước khoảng trắng là một phần của biểu diễn. Cùng với quy ước đó, độ dài $k$ quyết định một tài liệu tạo ra những phần tử nào.
-
-::: remark Nhận xét 05.5 (Chọn $k$ và quy ước khoảng trắng)
-- **Khoảng trắng.** MMDS đề nghị thay mỗi dãy gồm một hay nhiều ký tự trắng (dấu cách, tab, xuống dòng) bằng một dấu cách (§3.2.1, tr.78). Cách này giữ được sự phân biệt giữa shingle phủ hai từ và shingle nằm trong một từ, như `touch␣dow` và `touchdown`. Quy ước đã chọn phải dùng chung cho cả kho.
-- **Tiêu chí chọn $k$.** $k$ phải đủ lớn để xác suất một shingle cho trước xuất hiện trong một tài liệu cho trước là thấp (§3.2.2, tr.79).
-- **Ước lượng số shingle khả dĩ.** Nếu thư điện tử chỉ gồm chữ cái và một ký tự trắng, có $27^5=14\,348\,907$ chuỗi dài 5, lớn hơn nhiều độ dài một thư điện tử. Các ký tự không xuất hiện với cùng xác suất, nên MMDS ước lượng số $k$-shingle bằng $20^k$, như thể chỉ có 20 ký tự (§3.2.2, tr.79).
-- **Giá trị khuyến nghị.** MMDS dùng $k=5$ cho thư điện tử và $k=9$ cho tài liệu dài như bài báo khoa học (§3.2.2, tr.79).
-:::
-
-Quy ước khoảng trắng biến đổi $D$ trước khi chạy Thuật toán 05.3, còn $k$ là tham số của thuật toán; hai tài liệu chỉ so được với nhau khi chúng dùng cùng quy ước và cùng $k$.
-
-### 2.4 Băm shingle
-
-Một 9-shingle chiếm 9 byte, và theo Mệnh đề 05.4(b), tài liệu $50\,000$ ký tự có tới $49\,992$ shingle. MMDS thay mỗi shingle bằng một số nguyên trong $\{0,\ldots,2^{32}-1\}$, tức 4 byte, do một hàm băm $g$ trả về; mỗi mã vừa một từ máy, nên so hai phần tử chỉ cần một thao tác (§3.2.3, tr.79). Tập biểu diễn tài liệu khi đó là tập mã $g(S_k(D))=\{g(a):a\in S_k(D)\}$. Hai shingle khác nhau có thể nhận cùng mã, tức một *va chạm* (collision). Mệnh đề sau nêu điều kiện để tập mã cho cùng Jaccard với tập shingle.
-
-::: proposition Mệnh đề 05.6 (Mã không va chạm bảo toàn Jaccard)
-**Giả thiết.** $S$, $T$ là hai tập hữu hạn các chuỗi dài $k$, $S\cup T\ne\varnothing$; một hàm $g$ từ các chuỗi dài $k$ vào $\{0,\ldots,2^{32}-1\}$ được dùng cho cả hai tập và đơn ánh trên $S\cup T$.
-
-**Kết luận.** $|g(S)|=|S|$, $|g(T)|=|T|$ và
-$$
-\mathrm{SIM}\bigl(g(S),g(T)\bigr)=\mathrm{SIM}(S,T).
-$$
-
-**Điều kiện áp dụng.** Cùng một hàm $g$ được dùng cho mọi tài liệu của kho; $S$ và $T$ được lập với cùng $k$ và cùng quy ước khoảng trắng, để Jaccard của chúng so được hai tài liệu (Nhận xét 05.1, Ví dụ 05.4).
-
-**Phạm vi.** Chỉ cần $g$ đơn ánh trên $S\cup T$ của cặp đang xét. Trên toàn bộ các chuỗi dài 9 thì $g$ không thể đơn ánh, vì số chuỗi lớn hơn số mã: với 27 ký tự đã có $27^9\approx7{,}6\cdot10^{12}>2^{32}$ chuỗi.
-:::
-
-::: proof
-**Bước 1 (hợp).** Với mọi hàm $g$, $g(S\cup T)=g(S)\cup g(T)$, vì một mã thuộc $g(S\cup T)$ khi và chỉ khi nó là mã của một phần tử thuộc $S$ hoặc thuộc $T$.
-
-**Bước 2 (giao).** Luôn có $g(S\cap T)\subseteq g(S)\cap g(T)$. Ngược lại, lấy $z\in g(S)\cap g(T)$: tồn tại $a\in S$, $b\in T$ với $g(a)=g(b)=z$. Vì $a,b\in S\cup T$ và $g$ đơn ánh trên $S\cup T$, $a=b\in S\cap T$, nên $z\in g(S\cap T)$. Do đó $g(S\cap T)=g(S)\cap g(T)$.
-
-**Bước 3 (số phần tử).** Một hàm đơn ánh trên một tập hữu hạn $A$ cho $|g(A)|=|A|$. Áp dụng cho $A=S$, $T$, $S\cap T$, $S\cup T$, đều là tập con của $S\cup T$, rồi dùng Bước 1 và Bước 2:
-$$
-\mathrm{SIM}\bigl(g(S),g(T)\bigr)=\frac{|g(S\cap T)|}{|g(S\cup T)|}=\frac{|S\cap T|}{|S\cup T|}.
-$$
-Mẫu số khác 0 vì $S\cup T\ne\varnothing$. $\square$
-:::
-
-Các giả thiết của Mệnh đề 05.6 có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ "đơn ánh trên $S\cup T$": với $S=\{\texttt{ab},\texttt{bc},\texttt{cd}\}$, $T=\{\texttt{ab}\}$ ta có $\mathrm{SIM}(S,T)=1/3$; nếu $g(\texttt{bc})=g(\texttt{cd})$ và $g(\texttt{ab})$ khác mã đó thì $g(S)$ chỉ có hai mã, $g(T)$ có một mã chung với $g(S)$, và $\mathrm{SIM}(g(S),g(T))=1/2$.
-- Bỏ "cùng một hàm $g$ cho hai tập": nếu $S=T=\{\texttt{ab}\}$ nhưng $T$ được mã bằng một hàm $g'$ với $g'(\texttt{ab})\ne g(\texttt{ab})$, thì $g(S)\cap g'(T)=\varnothing$ và Jaccard trên tập mã bằng 0 thay cho 1.
-
-Trong Ví dụ 05.2, tập mã có đúng 5 phần tử khi năm shingle nhận năm mã khác nhau; nói chung số mã phân biệt không vượt số shingle phân biệt.
-
-**Trong thực hành.** Với tài liệu $50\,000$ ký tự và $k=9$, tập mã có không quá $49\,992$ mã (Mệnh đề 05.4(b)), tức không quá $4\cdot49\,992=199\,968$ byte, khoảng bốn lần dung lượng tài liệu, đúng tỷ lệ MMDS nêu ở tr.81. MMDS so hai cách cùng dùng 4 byte cho một phần tử: dùng thẳng 4-shingle, hoặc băm 9-shingle xuống 4 byte (§3.2.3, tr.79–80). Với quy tắc 20 ký tự của Nhận xét 05.5, số 4-shingle có khả năng xuất hiện chỉ khoảng $20^4=160\,000$, tức khoảng $3{,}7\cdot10^{-5}$ của $2^{32}=4\,294\,967\,296$ giá trị 4 byte, nên mọi tài liệu dồn phần tử vào cùng một nhóm nhỏ giá trị. Số 9-shingle có khả năng xuất hiện, khoảng $20^9=5{,}12\cdot10^{11}$, vượt xa $2^{32}$, nên sau khi băm gần như mọi mã 4 byte đều có thể gặp. Với cùng dung lượng, mã của 9-shingle phân biệt tài liệu tốt hơn; đổi lại, $g$ không đơn ánh trên toàn miền, và giả thiết của Mệnh đề 05.6 phải đúng trên từng cặp mới giữ được Jaccard.
-
-::: exercise Bài tập 05.3 (Cửa sổ, shingle và Jaccard của chuỗi ngắn)
-- (a) Với $k=3$, lập $S_3(\texttt{abcdabd})$ và $S_3(\texttt{abcxabd})$, tính Jaccard của hai tập, và so với giá trị $3/7$ của $k=2$ (Ví dụ 05.3) bằng số cửa sổ bị đổi.
-- (b) Chuỗi `abcdabc` chỉ khác `abcdabd` ở ký tự cuối. Với $k=2$, tính Jaccard của hai tập shingle và giải thích vì sao giá trị gần 1.
-- (c) Với $k=2$, tính Jaccard của tập shingle của `abab` và `baba`, rồi nêu điều tập shingle không lưu.
-:::
-
-::: hint
-Câu (a): các cửa sổ chứa vị trí 3. Câu (b): ký tự cuối thuộc bao nhiêu cửa sổ. Câu (c): liệt kê cửa sổ của từng chuỗi trước khi bỏ phần tử lặp.
-:::
-
-::: solution
-**Câu (a).** Mỗi chuỗi có $7-3+1=5$ cửa sổ đôi một khác nhau: $S_3(\texttt{abcdabd})=\{\texttt{abc},\texttt{bcd},\texttt{cda},\texttt{dab},\texttt{abd}\}$ và $S_3(\texttt{abcxabd})=\{\texttt{abc},\texttt{bcx},\texttt{cxa},\texttt{xab},\texttt{abd}\}$. Giao là $\{\texttt{abc},\texttt{abd}\}$, hợp có 8 phần tử, nên Jaccard bằng $2/8=1/4<3/7$. Với $k=3$, ba cửa sổ chứa vị trí 3 (bắt đầu tại 1, 2, 3) đổi, trong khi với $k=2$ chỉ hai cửa sổ đổi.
-
-**Câu (b).** $S_2(\texttt{abcdabc})=\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da}\}$. Giao với $S_2(\texttt{abcdabd})$ có 4 phần tử, hợp có 5, nên Jaccard bằng $4/5$. Ký tự cuối chỉ thuộc một cửa sổ, cửa sổ ở vị trí 5, nên thay nó chỉ đổi một cửa sổ: `bd` thành `bc`, và `bc` đã có trong tập.
-
-**Câu (c).** `abab` có các cửa sổ `ab`, `ba`, `ab`; `baba` có `ba`, `ab`, `ba`. Cả hai có tập $\{\texttt{ab},\texttt{ba}\}$, nên Jaccard bằng 1 dù hai chuỗi khác nhau. Tập shingle không lưu thứ tự giữa các cửa sổ và số lần mỗi cửa sổ xuất hiện.
-
-**Kiểm tra lại.** Câu (a): $5+5-2=8$; số cửa sổ đổi $\min(3,4)-\max(0,1)+1=3=k$. Câu (b): $|S|+|T|-|S\cap T|=5+4-4=5$. Câu (c): Jaccard bằng 1 khi và chỉ khi hai tập bằng nhau (Định nghĩa 01.9).
-:::
-
-::: exercise Bài tập 05.4 (Mã 4 byte và dung lượng tập mã)
-- (a) Với quy tắc 20 ký tự của Nhận xét 05.5, tìm $k$ nhỏ nhất để số $k$-shingle có khả năng xuất hiện, $20^k$, vượt số mã 4 byte $2^{32}$.
-- (b) Một thư điện tử dài $2\,000$ ký tự được lập tập 5-shingle theo khuyến nghị của MMDS, mỗi shingle mã hóa 4 byte. Tính cận trên của số phần tử và dung lượng tập mã, và so với dung lượng thư.
-- (c) Cho $S=\{\texttt{ab},\texttt{bc}\}$ và $T=\{\texttt{cd},\texttt{da}\}$, với $g(\texttt{bc})=g(\texttt{cd})$ và các mã khác đôi một khác nhau. Tính $\mathrm{SIM}(S,T)$ và $\mathrm{SIM}(g(S),g(T))$.
-:::
-
-::: hint
-Câu (a): so $20^7$ và $20^8$ với $2^{32}\approx4{,}29\cdot10^9$. Câu (b): dùng $w=\ell-k+1$. Câu (c): liệt kê hai tập mã.
-:::
-
-::: solution
-**Câu (a).** $20^7=1{,}28\cdot10^9<2^{32}\approx4{,}29\cdot10^9<20^8=2{,}56\cdot10^{10}$, nên $k=8$ là giá trị nhỏ nhất. Với $k\ge8$, số shingle có khả năng xuất hiện vượt số mã, nên mã 4 byte của chúng có thể gặp mọi giá trị 4 byte.
-
-**Câu (b).** Có $2\,000-5+1=1\,996$ cửa sổ, nên tập mã có không quá $1\,996$ phần tử và chiếm không quá $4\cdot1\,996=7\,984$ byte, khoảng bốn lần dung lượng thư. Cửa sổ lặp hoặc va chạm làm tập nhỏ hơn.
-
-**Câu (c).** $S\cap T=\varnothing$ nên $\mathrm{SIM}(S,T)=0$. Đặt $z=g(\texttt{bc})=g(\texttt{cd})$; $g(S)=\{g(\texttt{ab}),z\}$ và $g(T)=\{z,g(\texttt{da})\}$ có giao $\{z\}$ và hợp ba phần tử, nên $\mathrm{SIM}(g(S),g(T))=1/3$. Hai tài liệu không chung shingle nào vẫn có Jaccard dương trên tập mã.
-
-**Kiểm tra lại.** Câu (b): $7\,984/2\,000\approx4$, cùng tỷ lệ với tài liệu $50\,000$ ký tự. Câu (c): $g$ không đơn ánh trên $S\cup T$, nên Mệnh đề 05.6 không áp dụng.
-:::
-
-Tập $k$-shingle (Định nghĩa 05.2) lập được trong thời gian kỳ vọng $O(1+wk)$ (Thuật toán 05.3, Mệnh đề 05.4), với quy ước khoảng trắng và độ dài $k$ của Nhận xét 05.5, và mã 4 byte giữ Jaccard khi không va chạm trên cặp đang xét (Mệnh đề 05.6). Tuy nhiên, tập mã của một tài liệu $50\,000$ ký tự vẫn có cận trên $199\,968$ byte. Trong Mục 3, chúng ta thay cả tập bằng một phần tử đại diện chọn theo một thứ tự chung và chứng minh rằng phép thay này giữ Jaccard theo nghĩa xác suất.
-
-<!-- note-topic-id: lec-05-topic-04 -->
-## 3. MinHash theo một hoán vị
-
-Với hàng triệu tài liệu, các tập mã shingle có thể không vừa bộ nhớ chính, vì mỗi tập gấp khoảng bốn lần tài liệu của nó (MMDS, mở đầu §3.3, tr.81). Chúng ta cần thay mỗi tập bằng một *chữ ký* (signature) có số thành phần chọn trước, không phụ thuộc kích thước tập, sao cho từ hai chữ ký ước lượng được Jaccard của hai tập. Bước đầu tiên là một phép thử cho đúng một thành phần của chữ ký; để phát biểu nó, chúng ta đặt mọi tập của kho vào một ma trận.
-
-### 3.1 Ma trận đặc trưng
-
-Ví dụ sau dùng một vũ trụ năm phần tử và bốn tập.
-
-::: example Ví dụ 05.5 (Bốn tập đặc trưng; MMDS Ví dụ 3.6, Hình 3.2, tr.81–82)
-**Dữ kiện.** Vũ trụ $U=\{\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e\}$ với mã hàng $\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e\leftrightarrow0,1,2,3,4$, và bốn tập
-$$
-S_1=\{\mathrm a,\mathrm d\},\quad S_2=\{\mathrm c\},\quad S_3=\{\mathrm b,\mathrm d,\mathrm e\},\quad S_4=\{\mathrm a,\mathrm c,\mathrm d\}.
-$$
-
-**Bảng phần tử–tập.** Ô ở hàng $u$, cột $S_c$ bằng 1 khi $u\in S_c$.
-
-| Phần tử / $r$ | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
-|---|---:|---:|---:|---:|
-| a / 0 | 1 | 0 | 0 | 1 |
-| b / 1 | 0 | 0 | 1 | 0 |
-| c / 2 | 0 | 1 | 0 | 1 |
-| d / 3 | 1 | 0 | 1 | 1 |
-| e / 4 | 0 | 0 | 1 | 0 |
-
-**Một cặp.** Giao của $S_1$, $S_4$ là $\{\mathrm a,\mathrm d\}$, hợp là $\{\mathrm a,\mathrm c,\mathrm d\}$, nên $\mathrm{SIM}(S_1,S_4)=2/3$.
-
-**Kiểm tra lại.** Tổng của cột $S_c$ bằng $|S_c|$: $2,1,3,3$.
-:::
-
-::: definition Định nghĩa 05.7 (Ma trận đặc trưng và biểu diễn theo hàng)
-Cho vũ trụ hữu hạn $U$ có $R\ge1$ phần tử, mỗi phần tử gán một mã hàng $r\in\{0,\ldots,R-1\}$ khác nhau, và $C$ tập $S_1,\ldots,S_C\subseteq U$.
-
-- *Ma trận đặc trưng* (characteristic matrix) là $M\in\{0,1\}^{R\times C}$ với
-$$
-M(r,c)=\begin{cases}1,&\text{phần tử có mã hàng }r\text{ thuộc }S_c,\\0,&\text{ngược lại.}\end{cases}
-$$
-- $L=\operatorname{nnz}(M)=\sum_{r,c}M(r,c)=\sum_c|S_c|$ là số ô 1 của $M$.
-- *Biểu diễn theo hàng* của $M$ gồm, với mỗi $r$, danh sách các chỉ số cột $c$ có $M(r,c)=1$; tổng độ dài các danh sách bằng $L$.
-:::
-
-Hàng biểu diễn phần tử, cột biểu diễn tập: cột $c$ là véc-tơ chỉ báo của $S_c$ trên $U$, và một cột toàn 0 ứng với tập rỗng. Jaccard đọc được trên hai cột: tử số đếm các hàng có 1 ở cả hai cột, mẫu số đếm các hàng có 1 ở ít nhất một cột. Ma trận là một cách nhìn dữ liệu; trong thực tế nó hầu như luôn thưa, tức có nhiều ô 0 hơn nhiều so với ô 1, nên dữ liệu được lưu bằng vị trí các ô 1 (MMDS, §3.3.1, tr.82). Với Ví dụ 05.5, biểu diễn theo hàng là:
-
-| Hàng | Danh sách cột |
-|---|---|
-| a / 0 | 1, 4 |
-| b / 1 | 3 |
-| c / 2 | 2, 4 |
-| d / 3 | 1, 3, 4 |
-| e / 4 | 3 |
-
-Ở đây $L=2+1+2+3+1=9$, còn ma trận đặc (dense, lưu mọi ô) có $RC=20$ ô. Mỗi chỉ số cột cũng chiếm một từ máy, nên biểu diễn theo hàng tiết kiệm khi $L$ nhỏ hơn nhiều so với $RC$. Biểu diễn này cho phép, với mỗi phần tử, đi thẳng tới những tập chứa nó mà không đọc các ô 0.
-
-Với một kho văn bản, $U$ là tập các mã shingle xuất hiện trong ít nhất một tài liệu, và mã hàng của một mã là thứ tự của nó khi các mã trong $U$ được xếp tăng dần; do đó $R\le2^{32}$ khi dùng mã 4 byte.
-
-<!-- note-topic-id: lec-05-topic-05 -->
-### 3.2 MinHash
-
-Về mặt ý tưởng, một thành phần chữ ký thay cả tập bằng một phần tử đại diện, chọn bằng cùng một quy tắc cho mọi tập. Một thứ tự chung trên $U$ cho mỗi tập đúng một đại diện: phần tử của tập đứng đầu trong thứ tự ấy. Thứ tự phải chung cho mọi tập, vì hai tập chỉ so được với nhau dưới cùng một phép thử. Để làm rõ quy tắc này, xem ví dụ sau.
-
-::: example Ví dụ 05.6 (Thứ tự $(\mathrm b,\mathrm e,\mathrm a,\mathrm d,\mathrm c)$; MMDS Ví dụ 3.7, Hình 3.3, tr.82–83)
-**Dữ kiện.** Bốn tập của Ví dụ 05.5: $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$; thứ tự $\pi=(\mathrm b,\mathrm e,\mathrm a,\mathrm d,\mathrm c)$.
-
-**Xếp lại hàng.** Các hàng của ma trận đặc trưng xếp theo $\pi$:
-
-| Vị trí trong $\pi$ | Phần tử | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
-|---:|---|---:|---:|---:|---:|
-| 1 | b | 0 | 0 | 1 | 0 |
-| 2 | e | 0 | 0 | 1 | 0 |
-| 3 | a | 1 | 0 | 0 | 1 |
-| 4 | d | 1 | 0 | 1 | 1 |
-| 5 | c | 0 | 1 | 0 | 1 |
-
-**Đọc ô 1 đầu tiên của mỗi cột.**
-
-| Đại lượng | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
-|---|---|---|---|---|
-| Phần tử đứng đầu | a | c | b | a |
-| Vị trí của nó trong $\pi$ | 3 | 5 | 1 | 3 |
-
-$S_1$ không chứa b, e nên gặp a đầu tiên ở vị trí 3; $S_2$ chỉ chứa c; $S_3$ chứa ngay phần tử đầu b; $S_4$ gặp a trước d và c.
-
-**Kiểm tra lại.** Phần tử đứng đầu của mỗi tập thuộc tập đó, và mọi phần tử khác của tập đứng sau nó trong $\pi$: với $S_4$, a ở vị trí 3, d ở vị trí 4, c ở vị trí 5.
-:::
-
-![Hai tập S1 = {a, d} và S4 = {a, c, d} dùng chung thứ tự b, e, a, d, c. Cả hai gặp a trước tiên; b và e nằm ngoài hợp của hai tập nên không ảnh hưởng lựa chọn.](img/lec-05/minhash-hoan-vi.svg)
-
-Hình chỉ hai cột $S_1$, $S_4$ trên thứ tự $\pi$: hai phần tử đầu b, e không thuộc tập nào trong hai tập, và cả hai cột dừng ở a. Định nghĩa sau ghi lại phép chọn này.
-
-::: definition Định nghĩa 05.8 (Hạng và MinHash)
-Cho một hoán vị $\pi$ của $U$ (còn gọi là thứ tự liệt kê), tức một cách liệt kê mỗi phần tử của $U$ đúng một lần.
-
-- *Hạng* (rank) của $u\in U$ là vị trí $\operatorname{rank}_\pi(u)\in\{1,\ldots,R\}$ của $u$ trong $\pi$.
-- *MinHash* của một tập $S\subseteq U$, $S\ne\varnothing$, theo $\pi$ là
-$$
-h_\pi(S)=\arg\min_{u\in S}\operatorname{rank}_\pi(u).
-$$
-:::
-
-Các hạng đôi một khác nhau, nên phần tử đạt cực tiểu là duy nhất và $h_\pi(S)\in S$. Theo Định nghĩa 05.7, $h_\pi(S_c)$ là phần tử ứng với ô 1 đầu tiên của cột $c$ khi các hàng được xếp theo $\pi$.
-
-Ở đây $h_\pi(S)$ là định danh của phần tử đứng đầu, như a ở Ví dụ 05.6; MMDS gọi giá trị này là số hiệu của hàng đầu tiên, theo thứ tự đã hoán vị, mà cột có 1 (§3.3.2, tr.82). Ghi hạng $\min_{u\in S}\operatorname{rank}_\pi(u)$ thay cho định danh cũng được: hạng và định danh tương ứng một–một dưới cùng $\pi$, nên quan hệ "hai MinHash bằng nhau" không đổi. Hai loại giá trị vẫn được ghi tách bạch trong bảng, như hai dòng của Ví dụ 05.6.
-
-Điều kiện $S\ne\varnothing$ là cần: với $S=\varnothing$, tập lấy cực tiểu rỗng và $h_\pi(\varnothing)$ không xác định.
+Với Ví dụ 05.3, $\lvert A\rvert=5$, $k=2$: cận là $(5-2)/(5+2)=3/7$, đúng bằng Jaccard thật, vì hai cửa sổ đổi đều sinh phần tử mới. Theo (b), mỗi lần sửa phá tới $k$ phần tử, nên $k$ lớn làm Jaccard nhạy hơn với sửa đổi. Theo (c), Jaccard 1 nghĩa là hai tài liệu có cùng tập đoạn độ dài $k$; thứ tự các đoạn có thể khác.
 
 <!-- note-topic-id: lec-05-topic-06 -->
-### 3.3 Định lý xác suất trùng MinHash
+### 2.2 Ý tưởng, mã giả và chạy tay
 
-Một hoán vị cố định cho mỗi cặp tập một kết quả xác định: trùng hoặc không. Ở Ví dụ 05.6, $h_\pi(S_1)=h_\pi(S_4)=\mathrm a$ dù $\mathrm{SIM}(S_1,S_4)=2/3$. Để nối MinHash với Jaccard, chúng ta chọn hoán vị ngẫu nhiên và hỏi xác suất trùng. Ví dụ sau tách các hàng của một cặp cột thành ba loại.
+Lập $S_k(D)$ là trượt một cửa sổ độ dài $k$ dọc tài liệu và giữ mỗi chuỗi một lần, giống bước nhóm theo khóa (Định nghĩa 02.10) cho mỗi khóa phân biệt đúng một nhóm. Hai chỗ khác: các khóa là chuỗi chồng lên nhau, và không giữ danh sách giá trị. Bảng băm khóa là chuỗi bỏ được cửa sổ trùng mà không so với từng phần tử đã có.
 
-::: example Ví dụ 05.7 (Ba loại hàng của $S_1$, $S_4$)
-**Dữ kiện.** $S_1=\{\mathrm a,\mathrm d\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$ trên $U=\{\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e\}$.
+::: algorithm Thuật toán 05.5 (Tạo tập shingle: TẠO-TẬP-SHINGLE)
+**Đầu vào.** Chuỗi $D$ gồm $\ell\ge0$ ký tự; số nguyên $k\ge1$.
 
-**Ba loại hàng.** Theo giá trị của hai cột tại mỗi hàng (MMDS, §3.3.3, tr.83):
+**Đầu ra.** Tập $S_k(D)$ của Định nghĩa 05.3.
 
-| Loại | Giá trị hai cột | Ý nghĩa | Các hàng |
+**Giả thiết.** Tập $S$ là một bảng băm các chuỗi: tra và chèn một chuỗi độ dài $k$ tốn thời gian kỳ vọng $O(k)$, và phép chèn giữ đúng một bản của mỗi chuỗi.
+
+**Các bước.**
+
+- TẠO-TẬP-SHINGLE($D$, $k$):
+  1. *khởi tạo:* $S\leftarrow$ bảng băm rỗng.
+  2. Với $j=0,1,\ldots,\ell-k$:
+     - *cắt cửa sổ:* $q\leftarrow D[j:j+k]$;
+     - *tra và chèn:* nếu $q\notin S$ thì chèn $q$ vào $S$.
+  3. *trả tập:* trả $S$.
+
+**Dừng.** Vòng lặp theo $j$ chạy đúng $w=\max(0,\ell-k+1)$ lần.
+
+**Trường hợp biên.** Khi $\ell<k$, vòng lặp không chạy lần nào và thuật toán trả $\varnothing$.
+
+**Chi phí.** Mô hình: đọc hay so một ký tự, một phép băm trên một ký tự là một thao tác (Định nghĩa 01.13).
+
+| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| $\mathrm X$ | $(1,1)$ | phần tử thuộc giao | a, d |
-| $\mathrm Y$ | $(1,0)$ hoặc $(0,1)$ | phần tử thuộc đúng một tập | c |
-| $\mathrm Z$ | $(0,0)$ | phần tử ngoài hợp | b, e |
-
-**Hai số đếm.** $x=|S_1\cap S_4|=2$ hàng loại $\mathrm X$, $y=|S_1\cup S_4|-|S_1\cap S_4|=1$ hàng loại $\mathrm Y$, nên $\mathrm{SIM}(S_1,S_4)=x/(x+y)=2/3$.
-
-**Kiểm tra lại.** $x+y+2=5=R$: hai hàng loại $\mathrm Z$.
+| *khởi tạo* | 1 | $O(1)$ | $O(1)$ |
+| *cắt cửa sổ* | $w$ | $k$ ký tự | $wk$ |
+| *tra và chèn* | $w$ | $O(k)$ kỳ vọng | $O(wk)$ kỳ vọng |
 :::
 
-![Phân loại các hàng cho S1 và S4: a, d thuộc giao, loại X; c thuộc phần riêng, loại Y; b, e ngoài hợp, loại Z. Trong một hoán vị đều, phần tử đầu của hợp chia đều cho a, c, d; hai trên ba lựa chọn làm hai MinHash bằng nhau.](img/lec-05/phan-tu-dau-hop.svg)
+::: example Ví dụ 05.4 (Chạy tay TẠO-TẬP-SHINGLE trên `abcdabd`)
+**Dữ kiện.** $D=\texttt{abcdabd}$, $\ell=7$, $k=2$; vòng lặp chạy $j=0,\ldots,5$.
 
-Trên hình, chỉ ba hàng a, c, d của hợp ảnh hưởng tới phép chọn. Một phần tử ngoài $S\cup T$ không thuộc tập nào nên không bao giờ được chọn. Gọi $u$ là phần tử đứng đầu của hợp theo $\pi$. Nếu $u$ thuộc giao, nó đứng đầu cả hai tập; nếu $u$ chỉ thuộc một tập, tập ấy chọn $u$ còn tập kia chọn một phần tử khác. Quan hệ này đúng với mọi hoán vị; khi hoán vị được chọn ngẫu nhiên, nó trở thành một đẳng thức xác suất. Trước hết ta cần phân phối của $u$.
+**Cắt cửa sổ, tra và chèn.** Mỗi dòng là một lượt của vòng lặp; cột cuối là $S$ sau lượt đó.
 
-::: lemma Bổ đề 05.9 (Phần tử đứng đầu phân phối đều)
-**Giả thiết.** $A\subseteq U$, $A\ne\varnothing$; $\pi$ được chọn đều trong $R!$ hoán vị của $U$.
+| $j$ | $q=D[j:j+2]$ | $q\in S$? | $S$ |
+|---:|---|---|---|
+| 0 | `ab` | không | {`ab`} |
+| 1 | `bc` | không | {`ab`, `bc`} |
+| 2 | `cd` | không | {`ab`, `bc`, `cd`} |
+| 3 | `da` | không | {`ab`, `bc`, `cd`, `da`} |
+| 4 | `ab` | có | không đổi |
+| 5 | `bd` | không | {`ab`, `bc`, `cd`, `da`, `bd`} |
 
-**Kết luận.** Với mỗi $a\in A$,
-$$
-\Pr\bigl[h_\pi(A)=a\bigr]=\frac1{|A|}.
-$$
+**Trả tập.** Sáu cửa sổ cho năm shingle; lượt $j=4$ không chèn vì `ab` đã có từ lượt $j=0$.
+:::
 
-**Điều kiện áp dụng.** Xác suất lấy theo cách chọn $\pi$; $A$ cố định, không phụ thuộc $\pi$.
+![Sáu cửa sổ dài hai của abcdabd: ab, bc, cd, da, ab, bd; hai cửa sổ ab cho cùng một phần tử.](img/lec-05/cua-so-shingle.svg)
 
-**Phạm vi.** Phân phối của phần tử đứng đầu của một tập; với $A=S\cup T$, đó là phần tử quyết định hai MinHash có trùng hay không.
+Mỗi khung là một lượt *cắt cửa sổ* của bảng; hai khung `ab` ở vị trí 0 và 4 ứng với dòng "không" và dòng "có" của cột $q\in S$?.
+
+<!-- note-topic-id: lec-05-topic-07 -->
+### 2.3 Cài đặt
+
+Hàm `tao_tap_shingle` cài TẠO-TẬP-SHINGLE bằng Python. Gói thực hành `materials/lec-05/code/` chứa mọi hàm của chương cùng các phép kiểm trên các ví dụ có số (hướng dẫn trong `practice-README.md`).
+
+- `set` của Python là một bảng băm; `S.add(q)` tra rồi chèn, và không thêm bản thứ hai của một chuỗi đã có;
+- `range(len(D) - k + 1)` rỗng khi `len(D) < k`, nên trường hợp biên không cần lệnh riêng;
+- lát cắt `D[j:j + k]` tạo một chuỗi mới $k$ ký tự, đúng chi phí của bước *cắt cửa sổ*.
+
+```python fold
+def tao_tap_shingle(D, k):
+    """TẠO-TẬP-SHINGLE: tập các chuỗi con độ dài k của D.
+
+    D: chuỗi ký tự; k: số nguyên >= 1.
+    set của Python là bảng băm: phép chèn giữ một bản của mỗi chuỗi.
+    """
+    S = set()                                  # khởi tạo
+    for j in range(len(D) - k + 1):            # rỗng khi len(D) < k
+        q = D[j:j + k]                         # cắt cửa sổ
+        S.add(q)                               # tra và chèn
+    return S                                   # trả tập
+```
+
+Lời gọi `tao_tap_shingle("abcdabd", 2)` trả tập năm chuỗi của Ví dụ 05.4, và `tao_tap_shingle("abc", 5)` trả tập rỗng.
+
+<!-- note-topic-id: lec-05-topic-08 -->
+### 2.4 Tính đúng và chi phí
+
+::: proposition Mệnh đề 05.6 (Tính đúng và chi phí của TẠO-TẬP-SHINGLE)
+**Giả thiết.** Đầu vào và giả thiết của Thuật toán 05.5.
+
+**Kết luận.**
+
+- (a) Thuật toán dừng sau $w$ lượt và trả $S_k(D)$.
+- (b) Thời gian kỳ vọng là $O(1+wk)$, kỳ vọng lấy theo hàm băm của bảng; bộ nhớ của $S$ là không quá $w$ chuỗi, tức không quá $wk$ ký tự.
+- (c) Nếu mọi khóa của bảng băm rơi vào cùng một thùng, mỗi phép tra so với mọi phần tử đã có, và thời gian xấu nhất là $O(w^2k)$.
 :::
 
 ::: proof
-**Bước 1 (một song ánh).** Lấy $a,a'\in A$. Gọi $\Pi_a$ là tập các hoán vị $\pi$ có $h_\pi(A)=a$. Phép đổi chỗ $a$ và $a'$ trong thứ tự liệt kê biến mỗi $\pi\in\Pi_a$ thành một hoán vị $\pi'$ trong đó $a'$ chiếm vị trí cũ của $a$, $a$ chiếm vị trí cũ của $a'$, đứng sau vị trí cũ của $a$, và mọi phần tử khác giữ vị trí; do đó $a'$ đứng trước mọi phần tử khác của $A$, tức $\pi'\in\Pi_{a'}$. Áp dụng cùng phép đổi chỗ hai lần cho lại $\pi$, nên đây là một song ánh từ $\Pi_a$ lên $\Pi_{a'}$, và $|\Pi_a|=|\Pi_{a'}|$.
+Bất biến: trước lượt $j$ của vòng lặp,
+$$
+S=\{D[i:i+k]:0\le i<j\},
+$$
+mỗi chuỗi một bản.
 
-**Bước 2 (phân hoạch).** Vì $A\ne\varnothing$, mỗi hoán vị có đúng một phần tử của $A$ đứng đầu, nên các tập $\Pi_a$, $a\in A$, phân hoạch $R!$ hoán vị thành $|A|$ phần có cùng cỡ. Mỗi phần có $R!/|A|$ hoán vị.
+**Khởi tạo.** Trước lượt $j=0$, bước *khởi tạo* đặt $S$ rỗng, đúng vế phải với tập chỉ số rỗng.
 
-**Bước 3 (xác suất).** $\pi$ chọn đều, nên $\Pr[h_\pi(A)=a]=|\Pi_a|/R!=1/|A|$. $\square$
+**Duy trì.** Lượt $j$ *cắt cửa sổ* $q=D[j:j+k]$. Nếu $q\in S$, $S$ không đổi và $S\cup\{q\}=S$; nếu $q\notin S$, *tra và chèn* thêm đúng một bản của $q$. Trong cả hai trường hợp, sau lượt $j$, $S=\{D[i:i+k]:0\le i<j+1\}$, mỗi chuỗi một bản.
+
+**Kết thúc.** Vòng lặp dừng sau lượt cuối $j=\ell-k$, tức sau $w$ lượt; khi $\ell<k$ nó không chạy và $S=\varnothing=S_k(D)$. Khi $\ell\ge k$, bất biến với $j=\ell-k+1$ cho $S=S_k(D)$ theo Định nghĩa 05.3. Đó là (a).
+
+**Chi phí.** Cộng cột đóng góp của bảng chi phí trong Thuật toán 05.5 và dùng tuyến tính của kỳ vọng cho $w$ phép tra và chèn: $O(1)+wk+O(wk)=O(1+wk)$ kỳ vọng. Mỗi lượt thêm nhiều nhất một chuỗi $k$ ký tự, nên $S$ có không quá $w$ chuỗi. Đó là (b). Khi mọi khóa cùng thùng, lượt $j$ so $q$ với tới $j$ chuỗi đã có, mỗi lần so tốn tới $k$ thao tác; tổng $\sum_{j<w}jk=O(w^2k)$. Đó là (c). $\square$
 :::
 
-Bổ đề 05.9 là chỗ duy nhất dùng tính đều của $\pi$. Định lý sau, phát biểu ở MMDS §3.3.3, tr.83, nối phân phối đó với giao và hợp.
+Với tài liệu $\ell=50\,000$ ký tự và $k=9$, vòng lặp chạy $w=49\,992$ lượt và đọc $wk=449\,928$ ký tự khi cắt cửa sổ.
 
-::: theorem Định lý 05.10 (Xác suất trùng MinHash)
-**Giả thiết.** $U$ hữu hạn, $|U|=R$; $S,T\subseteq U$, $S\ne\varnothing$, $T\ne\varnothing$; $\pi$ được chọn đều trong $R!$ hoán vị của $U$, và cùng $\pi$ dùng cho hai tập.
+::: exercise Bài tập 05.1 (Cửa sổ, shingle và cận Jaccard)
+Cho $D=\texttt{abcdabd}$ và $D'=\texttt{abcdabc}$; hai chuỗi chỉ khác ở ký tự cuối, vị trí 6.
+
+- (a) Với $k=2$, lập $S_2(D')$, tính $\mathrm{SIM}(S_2(D),S_2(D'))$ và so với cận của Mệnh đề 05.4(b).
+- (b) Làm lại câu (a) với $k=3$.
+- (c) Một tài liệu $\ell=50\,000$ ký tự có $\lvert S_9(D)\rvert=49\,992$. Tính cận dưới của Mệnh đề 05.4(b) cho Jaccard giữa tài liệu đó và tài liệu nhận được bằng cách thay một ký tự.
+:::
+
+::: hint
+Câu (a): ký tự cuối thuộc bao nhiêu cửa sổ, và chuỗi mới của cửa sổ đó đã có trong tập chưa.
+:::
+
+::: solution
+**Câu (a).** Cửa sổ chứa vị trí 6 chỉ có cửa sổ bắt đầu tại 5: `bd` thành `bc`. $S_2(D')=\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da}\}$, vì `bc` đã có từ vị trí 1. Giao có 4 phần tử, hợp $\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da},\texttt{bd}\}$ có 5, nên Jaccard bằng $4/5$. Cận là $(5-2)/(5+2)=3/7<4/5$: chỉ một cửa sổ chứa vị trí bị đổi, ít hơn $k=2$, và chuỗi mới của nó không thêm phần tử nào.
+
+**Câu (b).** $S_3(D)=\{\texttt{abc},\texttt{bcd},\texttt{cda},\texttt{dab},\texttt{abd}\}$ và $S_3(D')=\{\texttt{abc},\texttt{bcd},\texttt{cda},\texttt{dab}\}$, vì cửa sổ cuối `abc` trùng cửa sổ đầu. Jaccard bằng $4/5$; cận là $(5-3)/(5+3)=1/4$.
+
+**Câu (c).** $(49\,992-9)/(49\,992+9)=49\,983/50\,001\approx0{,}99964$.
+
+**Kiểm tra lại.** Câu (a), (b): $\lvert S\rvert+\lvert T\rvert-\lvert S\cap T\rvert=5+4-4=5$. Câu (c): $1-49\,983/50\,001=18/50\,001=2k/(\lvert A\rvert+k)$.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Trong chứng minh Mệnh đề 05.4(b), bước nào cần việc cửa sổ không chứa $p$ giữ nguyên chuỗi? Nếu $D'$ nhận từ $D$ bằng cách chèn thêm một ký tự thay vì thay một ký tự, bước đó còn đúng không, xét `abcdabd` và `abcxdabd` với $k=2$?
+2. Nếu bước *tra và chèn* của Thuật toán 05.5 được thay bằng "nối $q$ vào cuối danh sách $S$", thuật toán trả gì trên `abcdabd` với $k=2$, và phần nào trong chứng minh Mệnh đề 05.6 hỏng?
+3. Tài liệu $D'$ nhận từ $D$ bằng hai phép thay ký tự ở hai vị trí. Viết cận dưới tương ứng của Jaccard theo $\lvert A\rvert$ và $k$.
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Bước *hai hiệu*. Với phép chèn, bước đó không đúng nguyên văn: sau chỗ chèn, cửa sổ thứ $j$ của $D'$ là cửa sổ thứ $j-1$ của $D$. So theo chuỗi, phép chèn phá $k-1$ cửa sổ vắt qua chỗ chèn và tạo $k$ cửa sổ chứa ký tự mới, nên $\lvert A\setminus A'\rvert\le k-1$, $\lvert A'\setminus A\rvert\le k$ và cận của (b) vẫn đúng. Trên ví dụ: $A\setminus A'=\{\texttt{cd}\}$, $A'\setminus A=\{\texttt{cx},\texttt{xd}\}$, Jaccard $4/7\ge3/7$.
+2. Danh sách sáu phần tử `ab`, `bc`, `cd`, `da`, `ab`, `bd`, có `ab` hai lần. Phần *duy trì* hỏng: bất biến đòi mỗi chuỗi một bản.
+3. Mỗi phép thay làm thêm không quá $k$ phần tử vào mỗi hiệu, nên $\lvert A\setminus A'\rvert\le2k$, $\lvert A'\setminus A\rvert\le2k$ và $\mathrm{SIM}(A,A')\ge(\lvert A\rvert-2k)/(\lvert A\rvert+2k)$.
+:::
+
+Tập shingle của tài liệu $50\,000$ ký tự với $k=9$ có tới $49\,992$ chuỗi 9 byte, tức $449\,928$ byte, gấp chín lần tài liệu, và Thuật toán 05.5 coi mỗi dấu cách, dấu tab hay ký tự xuống dòng là một ký tự như mọi ký tự khác.
+
+<!-- note-topic-id: lec-05-topic-09 -->
+## 3. Chuẩn hóa khoảng trắng, chọn độ dài và băm shingle
+
+Hai bản của một tài liệu có thể chỉ khác cách ngắt dòng. Viết `␣` cho dấu cách và `↵` cho ký tự xuống dòng. Với $k=2$, bản `ab␣ab` cho tập $\{\texttt{ab},\texttt{b␣},\texttt{␣a}\}$; bản `ab␣␣↵ab` cho năm shingle, ba trong số đó chứa `␣␣` hay `↵`. Jaccard chỉ còn $2/6=1/3$.
+
+<!-- note-topic-id: lec-05-topic-10 -->
+### 3.1 Ý tưởng: chuẩn hóa, độ dài $k$ và mã 4 byte
+
+Trước khi cắt cửa sổ, chúng ta đưa ra ba quyết định.
+
+- **Chuẩn hóa khoảng trắng.** Thay mỗi dãy liên tiếp gồm một hay nhiều ký tự trắng (dấu cách, tab, xuống dòng) bằng một dấu cách. Hai bản trên cùng thành `ab␣ab`. Một lựa chọn mạnh hơn là bỏ hẳn mọi khoảng trắng, như ví dụ sau.
+- **Độ dài $k$.** $k$ phải đủ lớn để một shingle cho trước hiếm khi xuất hiện trong một tài liệu bất kỳ; nếu không, mọi tài liệu chứa gần đủ các shingle phổ biến và Jaccard của mọi cặp đều cao, như tập ký tự của Ví dụ 05.1.
+- **Mã 4 byte.** Thay mỗi shingle $q$ gồm $k$ ký tự bằng mã $g(q)\in\{0,\ldots,2^{32}-1\}$ của một hàm băm $g$ dùng chung cho cả kho; tập mã chiếm 4 byte mỗi phần tử, bất kể $k$.
+
+::: example Ví dụ 05.5 (Bỏ khoảng trắng với “touch down” và “touchdown”)
+**Dữ kiện.** $D_1=$ "The plane was ready for touch down", $D_2=$ "The quarterback scored a touchdown", $k=9$; mỗi chuỗi có 34 ký tự.
+
+**Giữ dấu cách.** Mỗi chuỗi có $34-9+1=26$ cửa sổ, cho 26 shingle khác nhau. Không shingle nào chung: "touch down" có dấu cách ở giữa, nên không cửa sổ 9 ký tự nào của $D_1$ trùng `touchdown`. Jaccard bằng $0$.
+
+**Bỏ mọi dấu cách.** $D_1$ còn 28 ký tự, cho 20 shingle; $D_2$ còn 30 ký tự, cho 22 shingle. Shingle chung duy nhất là `touchdown`; hợp có $20+22-1=41$ phần tử. Jaccard bằng $1/41\approx0{,}024$.
+:::
+
+Bỏ mọi dấu cách bắt được cách viết liền và cách viết tách của cùng một từ, nhưng làm mất ranh giới giữa các từ. Giữ một dấu cách thì mỗi shingle còn ghi ranh giới từ.
+
+::: remark Nhận xét 05.7 (Chọn độ dài $k$ và kích thước của mã)
+Với bảng chữ cái 26 chữ cái và dấu cách, có $27^5=14\,348\,907$ chuỗi 5 ký tự, nhiều hơn số ký tự của một thư điện tử thông thường, nên $k=5$ phù hợp cho thư điện tử. Các chữ cái không xuất hiện đều nhau; quy tắc thực hành là coi văn bản tiếng Anh có khoảng 20 ký tự thường dùng và chọn $k$ sao cho $20^k$ lớn hơn nhiều so với số shingle của một tài liệu. Với bài báo nghiên cứu, $k=9$ được xem là an toàn.
+
+Với $k=9$, có $27^9\approx7{,}6\cdot10^{12}$ chuỗi, nhiều hơn $2^{32}=4\,294\,967\,296$ giá trị 4 byte, nên băm 9-shingle thành 4 byte có thể làm hai shingle khác nhau trùng mã. Lưu thẳng 4-shingle cũng tốn 4 byte mỗi phần tử, nhưng chỉ có khoảng $20^4=160\,000$ chuỗi 4 ký tự thường gặp, tức khoảng $3{,}7\cdot10^{-5}$ số giá trị 4 byte, nên hai tài liệu không liên quan vẫn chung nhiều 4-shingle. Mã của 9-shingle trải trên gần hết các giá trị 4 byte; cùng 4 byte, 9-shingle băm phân biệt tài liệu tốt hơn (MMDS, §3.2.2–3.2.3, tr.79–80).
+:::
+
+<!-- note-topic-id: lec-05-topic-11 -->
+### 3.2 Mã giả, chạy tay và cài đặt
+
+Thuật toán sau là TẠO-TẬP-SHINGLE với hai bước thêm: chuẩn hóa trước vòng lặp và băm mỗi cửa sổ trước khi chèn.
+
+::: algorithm Thuật toán 05.8 (Tạo tập mã shingle: TẠO-TẬP-MÃ)
+**Đầu vào.** Chuỗi $D$ gồm $\ell$ ký tự; số nguyên $k\ge1$; hàm $g$ từ chuỗi $k$ ký tự vào $\{0,\ldots,2^{32}-1\}$, dùng chung cho mọi tài liệu của kho.
+
+**Đầu ra.** Tập $g(S_k(D^\ast))=\{g(q):q\in S_k(D^\ast)\}$, với $D^\ast$ là $D$ sau chuẩn hóa khoảng trắng.
+
+**Giả thiết.** Tính $g$ trên một chuỗi $k$ ký tự tốn $O(k)$; tập mã là bảng băm các số 4 byte, tra và chèn tốn thời gian kỳ vọng $O(1)$.
+
+**Các bước.**
+
+- CHUẨN-HÓA-KHOẢNG-TRẮNG($D$): đọc $D$ từ trái sang phải, thay mỗi dãy liên tiếp các ký tự trắng bằng một dấu cách; trả chuỗi $D^\ast$.
+- TẠO-TẬP-MÃ($D$, $k$, $g$):
+  1. *chuẩn hóa:* $D^\ast\leftarrow$ CHUẨN-HÓA-KHOẢNG-TRẮNG($D$); $\ell^\ast\leftarrow$ số ký tự của $D^\ast$.
+  2. *khởi tạo:* $S\leftarrow$ bảng băm rỗng.
+  3. Với $j=0,1,\ldots,\ell^\ast-k$:
+     - *cắt cửa sổ:* $q\leftarrow D^\ast[j:j+k]$;
+     - *băm:* $v\leftarrow g(q)$;
+     - *tra và chèn:* nếu $v\notin S$ thì chèn $v$ vào $S$.
+  4. *trả tập:* trả $S$.
+
+**Dừng.** Chuẩn hóa đọc $D$ một lần; vòng lặp chạy $w^\ast=\max(0,\ell^\ast-k+1)\le w$ lần.
+
+**Chi phí.** Mô hình như Thuật toán 05.5; một phép tra hay chèn số 4 byte là $O(1)$ thao tác kỳ vọng.
+
+| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| *chuẩn hóa* | 1 | $\ell$ ký tự | $O(\ell)$ |
+| *cắt cửa sổ*, *băm* | $w^\ast$ | $O(k)$ | $O(w^\ast k)$ |
+| *tra và chèn* | $w^\ast$ | $O(1)$ kỳ vọng | $O(w^\ast)$ kỳ vọng |
+:::
+
+So với Thuật toán 05.5, khóa của bảng băm là số 4 byte thay cho chuỗi $k$ ký tự, nên bộ nhớ của tập là $4\lvert S\rvert$ byte.
+
+::: example Ví dụ 05.6 (Chạy tay TẠO-TẬP-MÃ trên một chuỗi có ký tự xuống dòng)
+**Dữ kiện.** $D=\texttt{ab␣␣↵ab}$ (7 ký tự), $k=2$. Đánh chỉ số $\mathrm a\mapsto0$, $\mathrm b\mapsto1$, `␣`$\,\mapsto2$, `↵`$\,\mapsto3$ và đặt $g(xy)=4\cdot\operatorname{idx}(x)+\operatorname{idx}(y)$; $g$ đơn ánh trên các chuỗi hai ký tự của bảng chữ này.
+
+**Chuẩn hóa.** Dãy `␣␣↵` thành một dấu cách: $D^\ast=\texttt{ab␣ab}$, $\ell^\ast=5$, vòng lặp chạy $j=0,\ldots,3$.
+
+**Cắt cửa sổ, băm, tra và chèn.**
+
+| $j$ | $q$ | $v=g(q)$ | $v\in S$? | $S$ |
+|---:|---|---:|---|---|
+| 0 | `ab` | $4\cdot0+1=1$ | không | {1} |
+| 1 | `b␣` | $4\cdot1+2=6$ | không | {1, 6} |
+| 2 | `␣a` | $4\cdot2+0=8$ | không | {1, 6, 8} |
+| 3 | `ab` | $1$ | có | không đổi |
+
+**Trả tập.** $\{1,6,8\}$, cũng là tập mã của `ab␣ab`, nên Jaccard của hai bản ở đầu mục tăng từ $1/3$ lên $1$. Không chuẩn hóa, $D$ cho năm mã $\{1,6,10,11,12\}$, gồm cả mã của `␣␣`, `␣↵`, `↵a`.
+:::
+
+Hàm `chuan_hoa_khoang_trang` cài CHUẨN-HÓA-KHOẢNG-TRẮNG và `tao_tap_ma` cài TẠO-TẬP-MÃ:
+
+- biểu thức chính quy `\s+` khớp mọi dãy ký tự trắng liên tiếp, và `re.sub` thay mỗi dãy đó bằng một dấu cách trong một lượt đọc;
+- tham số `g` là một hàm Python nhận chuỗi và trả số nguyên; ví dụ `lambda q: zlib.crc32(q.encode("utf-8"))` trả một số 32 bit, cùng giá trị cho cùng chuỗi ở mọi lần chạy. CRC32 là một hàm cố định, không được chọn ngẫu nhiên.
+
+```python fold
+import re
+
+
+def chuan_hoa_khoang_trang(D):
+    """CHUẨN-HÓA-KHOẢNG-TRẮNG: mỗi dãy ký tự trắng thành một dấu cách."""
+    return re.sub(r"\s+", " ", D)
+
+
+def tao_tap_ma(D, k, g):
+    """TẠO-TẬP-MÃ: tập mã g(q) của các k-shingle sau chuẩn hóa.
+
+    g: hàm từ chuỗi độ dài k vào {0, ..., 2**32 - 1}, dùng chung cho cả kho.
+    """
+    D = chuan_hoa_khoang_trang(D)              # chuẩn hóa
+    S = set()                                  # khởi tạo
+    for j in range(len(D) - k + 1):
+        q = D[j:j + k]                         # cắt cửa sổ
+        S.add(g(q))                            # băm, tra và chèn
+    return S                                   # trả tập
+```
+
+Với hàm `g` của Ví dụ 05.6, lời gọi `tao_tap_ma("ab  \nab", 2, g)` trả `{1, 6, 8}`.
+
+<!-- note-topic-id: lec-05-topic-12 -->
+### 3.3 Bảo toàn Jaccard và chi phí
+
+Thay shingle bằng mã chỉ có ích nếu Jaccard của hai tập mã gần Jaccard của hai tập shingle.
+
+::: example Ví dụ 05.7 (Một lần trùng mã)
+**Dữ kiện.** $S=\{\texttt{ab},\texttt{bc},\texttt{cd}\}$, $T=\{\texttt{ab}\}$, $\mathrm{SIM}(S,T)=1/3$. Hàm $g$ cho $g(\texttt{ab})=g(\texttt{bc})=0$ và $g(\texttt{cd})=1$.
+
+**Tập mã.** $g(S)=\{0,1\}$, $g(T)=\{0\}$; giao $\{0\}$, hợp $\{0,1\}$, Jaccard $1/2$.
+:::
+
+Hai shingle `ab`, `bc` của $S$ trùng mã, nên $g(S)$ mất một phần tử chỉ thuộc $S$ và Jaccard tăng từ $1/3$ lên $1/2$.
+
+::: proposition Mệnh đề 05.9 (Mã băm và Jaccard)
+**Giả thiết.** $S$, $T$ là hai tập shingle hữu hạn, $S\cup T\ne\varnothing$; $g$ là hàm từ shingle vào $\{0,\ldots,B-1\}$, ở đây $B=2^{32}$.
+
+**Kết luận.**
+
+- (a) Nếu $g$ đơn ánh trên $S\cup T$ thì $\mathrm{SIM}(g(S),g(T))=\mathrm{SIM}(S,T)$.
+- (b) Nếu $g$ được chọn ngẫu nhiên sao cho với hai shingle khác nhau bất kỳ $\Pr[g(q)=g(q')]\le1/B$, thì kỳ vọng của số cặp shingle khác nhau trong $S\cup T$ có cùng mã không vượt $\lvert S\cup T\rvert(\lvert S\cup T\rvert-1)/(2B)$.
+:::
+
+::: proof
+**Đơn ánh.** Khi $g$ đơn ánh trên $S\cup T$, một mã $v$ thuộc cả $g(S)$ và $g(T)$ khi và chỉ khi shingle duy nhất có mã $v$ thuộc cả $S$ và $T$. Do đó $g$ là song ánh từ $S\cap T$ lên $g(S)\cap g(T)$ và từ $S\cup T$ lên $g(S)\cup g(T)$; hai tỷ số bằng nhau. Đó là (a).
+
+**Trùng mã.** Với mỗi cặp không thứ tự $\{q,q'\}$ gồm hai shingle khác nhau của $S\cup T$, đặt $I_{q,q'}=\mathbf 1[g(q)=g(q')]$; $\mathbb E[I_{q,q'}]\le1/B$. Số cặp trùng mã là tổng của $\binom{\lvert S\cup T\rvert}2$ biến chỉ báo, nên theo tuyến tính của kỳ vọng, kỳ vọng của tổng không vượt $\binom{\lvert S\cup T\rvert}2/B$. Đó là (b). $\square$
+:::
+
+Với hai tài liệu $50\,000$ ký tự, $k=9$ và $g$ ngẫu nhiên như ở (b), $\lvert S\cup T\rvert\le2\cdot49\,992=99\,984$, nên số cặp trùng mã có kỳ vọng không quá $99\,984\cdot99\,983/(2\cdot2^{32})\approx1{,}16$. Mỗi lần trùng đổi giao và hợp, mỗi đại lượng nhiều nhất một phần tử, trên hợp khoảng $10^5$ phần tử, nên Jaccard đổi cỡ $10^{-5}$. Ở Ví dụ 05.7, Jaccard đổi $1/6$ vì hợp chỉ có ba phần tử.
+
+**Chi phí.** Cộng bảng của Thuật toán 05.8: thời gian kỳ vọng $O(\ell+w^\ast k)$. Tập mã có không quá $w$ phần tử 4 byte, tức không quá $4w$ byte. Với $\ell=50\,000$ và $k=9$: $4\cdot49\,992=199\,968$ byte, so với $449\,928$ byte của tập shingle ở Mục 2.
+
+::: remark Nhận xét 05.10 (Trong thực hành)
+MOSS chỉ giữ một phần các mã làm dấu vân tay (fingerprint): trong mỗi đoạn gồm một số cố định mã liên tiếp, giữ mã nhỏ nhất, theo quy tắc winnowing (Schleimer, Wilkerson và Aiken 2003, §1, §4). Tập con đó đủ để phát hiện đoạn chép chung dài, nhưng tỷ lệ mã chung trên tập con không còn là Jaccard của hai tập mã đầy đủ.
+:::
+
+::: exercise Bài tập 05.2 (Độ dài shingle, kích thước tập mã và trùng mã)
+- (a) Tìm $k$ nhỏ nhất sao cho $20^k>2^{32}$.
+- (b) Một thư điện tử có $2\,000$ ký tự sau chuẩn hóa và $k=5$. Tính số cửa sổ và cận trên của số byte của tập mã 4 byte.
+- (c) Cho $S=\{\texttt{ab},\texttt{bc}\}$, $T=\{\texttt{cd},\texttt{de}\}$. Chọn $g$ trùng mã đúng một cặp sao cho Jaccard của hai tập mã bằng $1/3$, và tính Jaccard trước khi băm.
+:::
+
+::: hint
+Câu (c): cặp trùng mã phải gồm một shingle của $S$ và một shingle của $T$.
+:::
+
+::: solution
+**Câu (a).** $20^7=1\,280\,000\,000<4\,294\,967\,296=2^{32}<20^8=25\,600\,000\,000$, nên $k=8$.
+
+**Câu (b).** $2\,000-5+1=1\,996$ cửa sổ, tập mã có không quá $1\,996$ phần tử, tức không quá $4\cdot1\,996=7\,984$ byte.
+
+**Câu (c).** Trước khi băm, $S\cap T=\varnothing$ nên Jaccard bằng $0$. Chọn $g(\texttt{ab})=g(\texttt{cd})=0$, $g(\texttt{bc})=1$, $g(\texttt{de})=2$: $g(S)=\{0,1\}$, $g(T)=\{0,2\}$, giao $\{0\}$, hợp $\{0,1,2\}$, Jaccard $1/3$.
+
+**Kiểm tra lại.** Câu (c): $\lvert g(S)\rvert+\lvert g(T)\rvert-\lvert g(S)\cap g(T)\rvert=2+2-1=3$, khớp hợp ba phần tử.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Đánh chỉ số $\mathrm a\mapsto0$, $\mathrm b\mapsto1$, $\mathrm c\mapsto2$, $\mathrm d\mapsto3$, $\mathrm x\mapsto4$ và đặt $g(xy)=(5\cdot\operatorname{idx}(x)+\operatorname{idx}(y))\bmod7$. Tính tập mã của `abcdabd` và `abcxabd` với $k=2$ và Jaccard của hai tập mã. Điều kiện nào của Mệnh đề 05.9(a) bị vi phạm?
+2. Nếu đảo hai bước, cắt cửa sổ trên $D$ rồi mới chuẩn hóa từng shingle, tập mã của $D=\texttt{ab␣␣↵ab}$ ở Ví dụ 05.6 có còn là $\{1,6,8\}$ không? Giải thích vì sao.
+3. Theo Mệnh đề 05.9(b), với $B=2^{32}$, hợp $S\cup T$ cần cỡ bao nhiêu phần tử để số cặp trùng mã kỳ vọng đạt khoảng 1?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. `abcdabd`: `ab`$\to1$, `bc`$\to7\bmod7=0$, `cd`$\to13\bmod7=6$, `da`$\to15\bmod7=1$, `bd`$\to8\bmod7=1$; tập $\{0,1,6\}$. `abcxabd`: `ab`$\to1$, `bc`$\to0$, `cx`$\to14\bmod7=0$, `xa`$\to20\bmod7=6$, `bd`$\to1$; tập $\{0,1,6\}$. Jaccard bằng $1$, so với $3/7$ trước khi băm. Hợp có bảy shingle nhưng chỉ ba mã: `ab`, `da`, `bd` cùng mã 1; `bc`, `cx` cùng mã 0; `cd`, `xa` cùng mã 6. Vậy $g$ không đơn ánh trên $S\cup T$.
+2. Không. Các cửa sổ `␣␣`, `␣↵`, `↵a` chuẩn hóa thành `␣`, `␣`, `␣a`, nên tập có thêm chuỗi `␣` một ký tự, không phải 2-shingle của $D^\ast$. Chuẩn hóa phải đi trước cắt cửa sổ.
+3. Với $u=\lvert S\cup T\rvert$, $u(u-1)/(2B)\approx1$ khi $u\approx\sqrt{2B}=\sqrt{2^{33}}\approx92\,682$.
+:::
+
+Tập mã của một tài liệu $50\,000$ ký tự chiếm tới $199\,968$ byte, và so hai tập như vậy bằng thủ tục trộn vẫn tốn tới $10^5$ phép so; với $499\,999\,500\,000$ cặp của kho một triệu tài liệu, tổng là $5\cdot10^{16}$ phép so.
+
+<!-- note-topic-id: lec-05-topic-13 -->
+## 4. Ước lượng Jaccard: chữ ký MinHash
+
+Bài toán 2 (Định nghĩa 05.2) đòi thay mỗi tập mã bằng một chữ ký $n$ thành phần, với $n$ vài trăm, sao cho tỷ lệ tọa độ trùng của hai chữ ký có kỳ vọng bằng Jaccard.
+
+<!-- note-topic-id: lec-05-topic-14 -->
+### 4.1 Tính chất: ma trận đặc trưng và ba loại hàng
+
+Bốn tập sau trên vũ trụ năm phần tử là ví dụ chung của bài toán 2.
+
+::: example Ví dụ 05.8 (Bốn tập đặc trưng)
+**Dữ kiện.** $U=\{\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e\}$, $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$.
+
+**Jaccard của sáu cặp.**
+
+| Cặp | Giao | Hợp | $\mathrm{SIM}$ |
+|---|---|---|---|
+| $S_1,S_2$ | $\varnothing$ | $\{\mathrm a,\mathrm c,\mathrm d\}$ | $0$ |
+| $S_1,S_3$ | $\{\mathrm d\}$ | $\{\mathrm a,\mathrm b,\mathrm d,\mathrm e\}$ | $1/4$ |
+| $S_1,S_4$ | $\{\mathrm a,\mathrm d\}$ | $\{\mathrm a,\mathrm c,\mathrm d\}$ | $2/3$ |
+| $S_2,S_3$ | $\varnothing$ | $\{\mathrm b,\mathrm c,\mathrm d,\mathrm e\}$ | $0$ |
+| $S_2,S_4$ | $\{\mathrm c\}$ | $\{\mathrm a,\mathrm c,\mathrm d\}$ | $1/3$ |
+| $S_3,S_4$ | $\{\mathrm d\}$ | $\{\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e\}$ | $1/5$ |
+:::
+
+Các phương pháp tính chữ ký đọc các tập theo phần tử: với mỗi phần tử, những tập nào chứa nó.
+
+::: definition Định nghĩa 05.11 (Ma trận đặc trưng và biểu diễn theo hàng)
+Cho các tập $S_1,\ldots,S_C$ trên vũ trụ $U$ gồm $R$ phần tử, mỗi phần tử được gán một mã hàng $r\in\{0,\ldots,R-1\}$.
+
+- **Ma trận đặc trưng** (characteristic matrix) là $M\in\{0,1\}^{R\times C}$ với $M(r,c)=1$ khi và chỉ khi phần tử của hàng $r$ thuộc $S_c$.
+- $L$ là số ô 1 của $M$, tức $L=\sum_{c=1}^C\lvert S_c\rvert$.
+- **Biểu diễn theo hàng** lưu, với mỗi hàng $r$ có ít nhất một ô 1, danh sách $K(r)=\{c:M(r,c)=1\}$; tổng độ dài các danh sách là $L$.
+:::
+
+Với Ví dụ 05.8, gán $\mathrm a,\ldots,\mathrm e$ các mã hàng $0,\ldots,4$:
+
+| Hàng $r$ | Phần tử | $S_1$ | $S_2$ | $S_3$ | $S_4$ | $K(r)$ |
+|---:|---|:-:|:-:|:-:|:-:|---|
+| 0 | $\mathrm a$ | 1 | 0 | 0 | 1 | $\{1,4\}$ |
+| 1 | $\mathrm b$ | 0 | 0 | 1 | 0 | $\{3\}$ |
+| 2 | $\mathrm c$ | 0 | 1 | 0 | 1 | $\{2,4\}$ |
+| 3 | $\mathrm d$ | 1 | 0 | 1 | 1 | $\{1,3,4\}$ |
+| 4 | $\mathrm e$ | 0 | 0 | 1 | 0 | $\{3\}$ |
+
+Ma trận $M$ có $RC=20$ ô nhưng chỉ $L=9$ ô 1. Với kho tài liệu, $U$ là $2^{32}$ mã 4 byte và mỗi cột có tới $49\,992$ ô 1, nên $M$ rất thưa và chỉ biểu diễn theo hàng là lưu được.
+
+Với một cặp cột $S$, $T$, mỗi hàng thuộc một trong ba loại:
+
+- **loại X:** cả hai ô bằng 1, phần tử thuộc $S\cap T$;
+- **loại Y:** đúng một ô bằng 1, phần tử thuộc $S\cup T$ nhưng không thuộc $S\cap T$;
+- **loại Z:** cả hai ô bằng 0, phần tử nằm ngoài $S\cup T$.
+
+Đặt $x$ là số hàng loại X và $y$ là số hàng loại Y. Khi đó $\lvert S\cap T\rvert=x$, $\lvert S\cup T\rvert=x+y$ và
+$$
+\mathrm{SIM}(S,T)=\frac{x}{x+y}.
+$$
+Hàng loại Z không xuất hiện trong công thức: thêm hay bớt phần tử nằm ngoài cả hai tập không đổi Jaccard.
+
+::: example Ví dụ 05.9 (Ba loại hàng của cặp $S_1$, $S_4$)
+**Phân loại.** $\mathrm a$: X; $\mathrm b$: Z; $\mathrm c$: Y ($S_4$ có, $S_1$ không); $\mathrm d$: X; $\mathrm e$: Z.
+
+**Jaccard.** $x=2$, $y=1$, $\mathrm{SIM}(S_1,S_4)=2/(2+1)=2/3$, khớp bảng của Ví dụ 05.8.
+:::
+
+<!-- note-topic-id: lec-05-topic-15 -->
+### 4.2 Ý tưởng, mã giả, chạy tay và cài đặt
+
+Sắp các phần tử của $U$ theo một thứ tự ngẫu nhiên và ghi, cho mỗi tập, phần tử của nó đứng đầu thứ tự. Hai tập có cùng phần tử đứng đầu khi và chỉ khi phần tử đứng đầu của hợp thuộc giao, tức hàng loại X đến trước mọi hàng loại Y; hàng loại Z không ảnh hưởng. Lặp lại với $n$ thứ tự độc lập và đếm số thứ tự cho hai tập cùng kết quả.
+
+::: example Ví dụ 05.10 (Một thứ tự cho bốn tập)
+**Dữ kiện.** Bốn tập của Ví dụ 05.8; thứ tự $(\mathrm b,\mathrm e,\mathrm a,\mathrm d,\mathrm c)$.
+
+**Phần tử đứng đầu.** $S_1=\{\mathrm a,\mathrm d\}$: $\mathrm b$, $\mathrm e$ không thuộc, $\mathrm a$ thuộc, cho $\mathrm a$. $S_2=\{\mathrm c\}$: $\mathrm c$ đứng cuối, cho $\mathrm c$. $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$: cho $\mathrm b$. $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$: cho $\mathrm a$.
+
+**So.** Chỉ $S_1$, $S_4$ nhận cùng kết quả $\mathrm a$; với cặp này, $\mathrm a$ có hạng nhỏ nhất trong hợp $\{\mathrm a,\mathrm c,\mathrm d\}$ và là hàng loại X.
+:::
+
+![Thứ tự b, e, a, d, c trên S1 = {a, d} và S4 = {a, c, d}; cả hai tập gặp a trước tiên.](img/lec-05/minhash-hoan-vi.svg)
+
+Hai phần tử $\mathrm b$, $\mathrm e$ đứng đầu thứ tự là hàng loại Z của cặp $S_1$, $S_4$ và bị bỏ qua; $\mathrm a$ là cột đầu tiên có chấm, ở cả hai tập.
+
+::: definition Định nghĩa 05.12 (Hạng và MinHash)
+Một **hoán vị** $\pi$ của $U$ là một cách sắp $R$ phần tử của $U$ thành dãy $(\pi_1,\ldots,\pi_R)$. **Hạng** của $u$ theo $\pi$ là vị trí của nó trong dãy: $\operatorname{rank}_\pi(u)=j$ khi $\pi_j=u$, với $j\in\{1,\ldots,R\}$. Với $S\subseteq U$ khác rỗng, **MinHash** của $S$ theo $\pi$ là phần tử có hạng nhỏ nhất:
+$$
+h_\pi(S)=\operatorname*{arg\,min}_{u\in S}\operatorname{rank}_\pi(u).
+$$
+Quy ước $h_\pi(\varnothing)=+\infty$.
+:::
+
+Ghi phần tử hay ghi hạng của nó cho cùng kết quả so, vì hai phần tử bằng nhau khi và chỉ khi hạng của chúng bằng nhau.
+
+::: definition Định nghĩa 05.13 (Chữ ký MinHash và ước lượng Jaccard)
+Cho $n$ hoán vị $\pi_1,\ldots,\pi_n$ của $U$.
+
+- **Chữ ký MinHash** của $S$ là véc-tơ $\sigma(S)=\bigl(h_{\pi_1}(S),\ldots,h_{\pi_n}(S)\bigr)$.
+- **Ma trận chữ ký** của $S_1,\ldots,S_C$ là ma trận $n\times C$ có cột $c$ là $\sigma(S_c)$.
+- **Ước lượng Jaccard** của cặp $S$, $T$ là tỷ lệ tọa độ trùng:
+$$
+\widehat s(S,T)=\frac1n\sum_{i=1}^n\mathbf 1\bigl[h_{\pi_i}(S)=h_{\pi_i}(T)\bigr].
+$$
+:::
+
+Ước lượng so hai chữ ký theo từng tọa độ. Hai chữ ký $(\mathrm a,\mathrm b)$ và $(\mathrm b,\mathrm a)$ có cùng tập giá trị $\{\mathrm a,\mathrm b\}$ nhưng $\widehat s=0$, vì tọa độ $i$ chỉ so hai kết quả của cùng hoán vị $\pi_i$.
+
+::: algorithm Thuật toán 05.14 (Chữ ký MinHash theo hoán vị: CHỮ-KÝ-HOÁN-VỊ)
+**Đầu vào.** Các tập $S_1,\ldots,S_C\subseteq U$; $n$ hoán vị $\pi_1,\ldots,\pi_n$ của $U$, mỗi hoán vị lưu thành dãy $R$ phần tử.
+
+**Đầu ra.** Ma trận chữ ký $n\times C$; với một cặp cột, ước lượng $\widehat s$.
+
+**Giả thiết.** Kiểm tra $u\in S$ tốn $O(1)$ (mỗi tập lưu trong một bảng băm). Thuật toán cho đúng đầu ra của Định nghĩa 05.2, nhưng đọc dữ liệu theo tập và lưu $n$ hoán vị, nên chưa đạt giới hạn tài nguyên của định nghĩa đó.
+
+**Các bước.**
+
+- MINHASH($S$, $\pi$):
+  1. *duyệt theo thứ tự:* với $j=1,\ldots,R$, xét $u=\pi_j$;
+     - *phần tử đầu:* nếu $u\in S$ thì trả $u$.
+  2. Trả $+\infty$.
+- CHỮ-KÝ-HOÁN-VỊ($S_1,\ldots,S_C$; $\pi_1,\ldots,\pi_n$):
+  1. Với $c=1,\ldots,C$ và $i=1,\ldots,n$: *ghi chữ ký:* $\sigma(S_c)_i\leftarrow$ MINHASH($S_c$, $\pi_i$).
+  2. Trả ma trận có cột $\sigma(S_1),\ldots,\sigma(S_C)$.
+- ƯỚC-LƯỢNG-JACCARD($\sigma(S)$, $\sigma(T)$):
+  1. *đếm trùng:* đếm các chỉ số $i$ có $\sigma(S)_i=\sigma(T)_i$.
+  2. Trả số đếm được chia cho $n$.
+
+**Dừng.** MINHASH xét không quá $R$ phần tử; các vòng lặp còn lại có số lượt cố định.
+
+**Chi phí.** Mô hình: một phép kiểm tra thuộc tập, một phép so là một thao tác.
+
+| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| *duyệt theo thứ tự*, *phần tử đầu* | $nC$ lời gọi MINHASH | tới $R$ phép kiểm tra | tới $nRC$ |
+| *ghi chữ ký* | $nC$ | $1$ | $nC$ |
+| *đếm trùng* (một cặp) | $n$ | $1$ | $n$ |
+:::
+
+MINHASH dừng ở phần tử đầu tiên của $\pi$ thuộc $S$, nên tập lớn dừng sớm và tập nhỏ có thể phải duyệt gần hết $\pi$.
+
+::: example Ví dụ 05.11 (Chạy tay với hai hoán vị)
+**Dữ kiện.** Bốn tập của Ví dụ 05.8; $\pi_1=(\mathrm e,\mathrm a,\mathrm b,\mathrm c,\mathrm d)$, $\pi_2=(\mathrm d,\mathrm a,\mathrm c,\mathrm e,\mathrm b)$.
+
+**Duyệt theo thứ tự, phần tử đầu.** Mỗi ô ghi các phần tử đã xét, phần tử cuối là MinHash.
+
+| Tập | theo $\pi_1$ | $h_{\pi_1}$ | theo $\pi_2$ | $h_{\pi_2}$ |
+|---|---|---|---|---|
+| $S_1=\{\mathrm a,\mathrm d\}$ | $\mathrm e,\mathrm a$ | $\mathrm a$ | $\mathrm d$ | $\mathrm d$ |
+| $S_2=\{\mathrm c\}$ | $\mathrm e,\mathrm a,\mathrm b,\mathrm c$ | $\mathrm c$ | $\mathrm d,\mathrm a,\mathrm c$ | $\mathrm c$ |
+| $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$ | $\mathrm e$ | $\mathrm e$ | $\mathrm d$ | $\mathrm d$ |
+| $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$ | $\mathrm e,\mathrm a$ | $\mathrm a$ | $\mathrm d$ | $\mathrm d$ |
+
+**Ghi chữ ký.** $\sigma(S_1)=(\mathrm a,\mathrm d)$, $\sigma(S_2)=(\mathrm c,\mathrm c)$, $\sigma(S_3)=(\mathrm e,\mathrm d)$, $\sigma(S_4)=(\mathrm a,\mathrm d)$; tổng cộng $15$ phép kiểm tra thuộc tập.
+
+**Đếm trùng.**
+
+| Cặp | Tọa độ trùng | $\widehat s$ | $\mathrm{SIM}$ |
+|---|---|---|---|
+| $S_1,S_4$ | cả hai | $1$ | $2/3$ |
+| $S_1,S_3$ | tọa độ 2 | $1/2$ | $1/4$ |
+| $S_3,S_4$ | tọa độ 2 | $1/2$ | $1/5$ |
+| $S_2,S_4$ | không | $0$ | $1/3$ |
+| $S_1,S_2$; $S_2,S_3$ | không | $0$ | $0$ |
+:::
+
+Với $n=2$, $\widehat s$ chỉ nhận các giá trị $0$, $1/2$, $1$, nên không thể bằng $2/3$ hay $1/4$. Hai tập rời nhau, không cùng rỗng, không bao giờ cho cùng MinHash.
+
+Ba hàm sau cài ba thủ tục của Thuật toán 05.14:
+
+- hoán vị là một danh sách Python các phần tử; `math.inf` đóng vai $+\infty$;
+- tập là `set`, nên `u in S` là phép kiểm tra $O(1)$ kỳ vọng.
+
+```python fold
+import math
+
+
+def minhash(S, pi):
+    """MINHASH: phần tử đầu tiên của S theo thứ tự pi (danh sách phần tử)."""
+    for u in pi:                               # duyệt theo thứ tự
+        if u in S:
+            return u                           # phần tử đầu
+    return math.inf                            # S rỗng
+
+
+def chu_ky_hoan_vi(cac_tap, cac_pi):
+    """CHỮ-KÝ-HOÁN-VỊ: chữ ký của mỗi tập, mỗi chữ ký dài n = len(cac_pi)."""
+    return [[minhash(S, pi) for pi in cac_pi]  # ghi chữ ký
+            for S in cac_tap]
+
+
+def uoc_luong_jaccard(a, b):
+    """ƯỚC-LƯỢNG-JACCARD: tỷ lệ tọa độ trùng của hai chữ ký cùng độ dài."""
+    trung = sum(1 for x, y in zip(a, b) if x == y)   # đếm trùng
+    return trung / len(a)
+```
+
+Với bốn tập và hai hoán vị của Ví dụ 05.11, `chu_ky_hoan_vi` trả `[['a', 'd'], ['c', 'c'], ['e', 'd'], ['a', 'd']]`, và `uoc_luong_jaccard` trên chữ ký của $S_1$, $S_4$ trả `1.0`.
+
+<!-- note-topic-id: lec-05-topic-16 -->
+### 4.3 Xác suất trùng bằng Jaccard
+
+Khi hoán vị được chọn ngẫu nhiên, mỗi tọa độ của chữ ký là một phép thử, và xác suất hai tập trùng ở một tọa độ là đại lượng cần tính. Phép thử chỉ phụ thuộc phần tử có hạng nhỏ nhất trong $S\cup T$.
+
+![Cặp S1, S4: a và d loại X cho MinHash trùng, c loại Y cho MinHash khác, b và e loại Z không được chọn.](img/lec-05/phan-tu-dau-hop.svg)
+
+Nếu một trong hai phần tử loại X của hình đứng đầu hợp, hai MinHash trùng; nếu phần tử loại Y đứng đầu, chúng khác.
+
+::: lemma Bổ đề 05.15 (Phần tử đứng đầu của một tập con)
+**Giả thiết.** $\pi$ được chọn đều trong $R!$ hoán vị của $U$; $W\subseteq U$ khác rỗng.
+
+**Kết luận.** Với mọi $u\in W$, $\Pr[h_\pi(W)=u]=1/\lvert W\rvert$.
+:::
+
+::: proof
+Với $u,u'\in W$, gọi $\tau_{u,u'}$ là phép đổi chỗ $u$ và $u'$ trong dãy $\pi$. Phép này là song ánh trên tập các hoán vị, và là nghịch đảo của chính nó. Nếu $u$ đứng trước mọi phần tử khác của $W$ trong $\pi$ thì $u'$ đứng trước mọi phần tử khác của $W$ trong $\tau_{u,u'}(\pi)$, vì chỉ vị trí của $u$ và $u'$ đổi cho nhau. Do đó số hoán vị có $h_\pi(W)=u$ bằng số hoán vị có $h_\pi(W)=u'$. Các biến cố $h_\pi(W)=u$, $u\in W$, rời nhau và có hợp là toàn bộ không gian, nên mỗi biến cố có xác suất $1/\lvert W\rvert$. $\square$
+:::
+
+::: theorem Định lý 05.16 (Xác suất trùng MinHash bằng Jaccard)
+**Giả thiết.** $\pi$ được chọn đều trong $R!$ hoán vị của $U$; $S,T\subseteq U$ với $S\cup T\ne\varnothing$.
 
 **Kết luận.**
 $$
 \Pr\bigl[h_\pi(S)=h_\pi(T)\bigr]=\mathrm{SIM}(S,T).
 $$
-
-**Điều kiện áp dụng.** Xác suất lấy theo cách chọn $\pi$, còn $S$, $T$ cố định; phân phối của $\pi$ đều trên mọi hoán vị của $U$.
-
-**Phạm vi.** Một phép thử cho kết quả trùng hoặc không trùng, và $\mathrm{SIM}(S,T)$ là xác suất của kết quả trùng. Khi mã shingle va chạm, xác suất này bằng Jaccard của hai tập mã, có thể khác Jaccard của hai tập shingle (Mệnh đề 05.6).
 :::
 
 ::: proof
-Đặt $A=S\cup T$, khác rỗng vì $S\ne\varnothing$, và $u=h_\pi(A)$ là phần tử đứng đầu của hợp. Đặt $x=|S\cap T|$ và $y=|A|-x$.
+Đặt $u=h_\pi(S\cup T)$, phần tử đứng đầu của hợp.
 
-**Bước 1 (phân phối của $u$).** Theo Bổ đề 05.9 với $A=S\cup T$, $u$ có phân phối đều trên $A$: mỗi phần tử của hợp có xác suất $1/(x+y)$.
+**Phần tử đầu thuộc giao.** Nếu $u\in S\cap T$ thì $u$ có hạng nhỏ nhất trong $S$, vì $S\subseteq S\cup T$; vậy $h_\pi(S)=u$. Tương tự $h_\pi(T)=u$, nên hai MinHash trùng.
 
-**Bước 2 (trùng khi và chỉ khi $u$ thuộc giao).** Nếu $u\in S$, mọi phần tử của $S$ thuộc $A$, nên có hạng không nhỏ hơn hạng của $u$; do đó $h_\pi(S)=u$. Tương tự với $T$.
+**Phần tử đầu ngoài giao.** Nếu $u\in S\setminus T$ thì $h_\pi(S)=u$, còn $h_\pi(T)$ là một phần tử của $T$ hoặc $+\infty$, khác $u$ vì $u\notin T$; hai MinHash khác nhau. Trường hợp $u\in T\setminus S$ đối xứng.
 
-- Nếu $u\in S\cap T$ thì $h_\pi(S)=u=h_\pi(T)$.
-- Nếu $u\in S\setminus T$ thì $h_\pi(S)=u$, còn $h_\pi(T)\in T$ nên $h_\pi(T)\ne u$; hai MinHash khác nhau. Trường hợp $u\in T\setminus S$ đối xứng.
-
-Vậy biến cố $\{h_\pi(S)=h_\pi(T)\}$ trùng với biến cố $\{u\in S\cap T\}$.
-
-**Bước 3 (đếm).** Theo Bước 1 và Bước 2,
+**Xác suất.** Vậy $h_\pi(S)=h_\pi(T)$ khi và chỉ khi $u\in S\cap T$. Theo Bổ đề 05.15 với $W=S\cup T$,
 $$
-\Pr\bigl[h_\pi(S)=h_\pi(T)\bigr]=\Pr[u\in S\cap T]=\frac{x}{x+y}=\frac{|S\cap T|}{|S\cup T|}=\mathrm{SIM}(S,T).
+\Pr\bigl[h_\pi(S)=h_\pi(T)\bigr]=\Pr[u\in S\cap T]=\frac{\lvert S\cap T\rvert}{\lvert S\cup T\rvert}=\frac{x}{x+y}=\mathrm{SIM}(S,T).\qquad\square
 $$
-Lập luận bao gồm hai tập rời ($x=0$, xác suất 0) và hai tập bằng nhau ($y=0$, xác suất 1); các hàng loại $\mathrm Z$ không bao giờ được chọn. $\square$
 :::
 
-Các giả thiết của Định lý 05.10 có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
+Chứng minh không dùng hàng loại Z: phần tử ngoài hợp đứng đâu trong $\pi$ cũng không đổi $h_\pi(S)$, $h_\pi(T)$.
 
-- Bỏ "cùng $\pi$ cho hai tập": so $S_1=\{\mathrm a,\mathrm d\}$ với chính nó dưới hai hoán vị $\pi$, $\pi'$ chọn đều và độc lập. Theo Bổ đề 05.9, mỗi MinHash là a hoặc d với xác suất $1/2$, nên xác suất trùng là $(1/2)^2+(1/2)^2=1/2<1=\mathrm{SIM}(S_1,S_1)$.
-- Bỏ "$\pi$ chọn đều trên mọi hoán vị": với $\pi=(\mathrm b,\mathrm e,\mathrm a,\mathrm d,\mathrm c)$ cố định, $S_1$ và $S_4$ trùng với xác suất 1 (Ví dụ 05.6), khác $\mathrm{SIM}(S_1,S_4)=2/3$.
-- Bỏ "$S\ne\varnothing$, $T\ne\varnothing$": $h_\pi(\varnothing)$ không xác định (Định nghĩa 05.8), nên vế trái không có nghĩa; với $S=T=\varnothing$, vế phải là $0/0$.
+::: example Ví dụ 05.12 (Đếm trên 120 hoán vị cho $S_1$, $S_4$)
+**Dữ kiện.** $S_1=\{\mathrm a,\mathrm d\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$; $U$ có $5!=120$ hoán vị.
 
-Bước 1 của chứng minh dùng tính đều của $\pi$; Bước 2 dùng việc hai MinHash lấy theo cùng một hoán vị; cả hai bước dùng giả thiết không rỗng. Ví dụ sau áp dụng định lý cho cặp $S_1$, $S_4$ của Ví dụ 05.7.
+**Đếm.** Chọn 3 trong 5 vị trí cho $\mathrm a$, $\mathrm c$, $\mathrm d$: $\binom53=10$ cách. Xếp $\mathrm a$, $\mathrm c$, $\mathrm d$ vào đó: $3!=6$ cách, trong đó $4$ cách đặt $\mathrm a$ hoặc $\mathrm d$ trước. Xếp $\mathrm b$, $\mathrm e$ vào hai vị trí còn lại: $2$ cách. Hai MinHash trùng ở $10\cdot4\cdot2=80$ hoán vị.
 
-::: example Ví dụ 05.8 (Kiểm Định lý 05.10 trên $S_1$, $S_4$)
-**Dữ kiện.** $S_1=\{\mathrm a,\mathrm d\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$; $\pi$ chọn đều trong $5!=120$ hoán vị của $U$.
-
-**Phần tử đầu của hợp.** Hợp là $\{\mathrm a,\mathrm c,\mathrm d\}$; theo Bổ đề 05.9, mỗi phần tử đứng đầu hợp với xác suất $1/3$.
-
-**Xác suất trùng.** Hai MinHash trùng khi phần tử đứng đầu là a hoặc d, nên xác suất bằng $2/3$; khi phần tử đứng đầu là c, $h_\pi(S_4)=\mathrm c$ còn $h_\pi(S_1)\in\{\mathrm a,\mathrm d\}$.
-
-**Kiểm tra lại.** $x/(x+y)=2/3=\mathrm{SIM}(S_1,S_4)$ với $x=2$, $y=1$ của Ví dụ 05.7. Thứ tự $(\mathrm b,\mathrm e,\mathrm a,\mathrm d,\mathrm c)$ của Ví dụ 05.6 thuộc nhóm hoán vị có a đứng đầu hợp, nên cho kết quả trùng.
+**Xác suất.** $80/120=2/3=\mathrm{SIM}(S_1,S_4)$.
 :::
 
-**Trong thực hành.** Ma trận đặc trưng của một kho có $R$ bằng số mã shingle khác nhau xuất hiện trong kho, tới $2^{32}$ hàng khi dùng mã 4 byte. Một ma trận đặc trưng lớn không hoán vị tường minh được: ngay việc chọn một hoán vị ngẫu nhiên của hàng triệu hoặc hàng tỷ hàng cũng tốn thời gian, và sắp xếp lại các hàng còn tốn hơn (MMDS, §3.3.5, tr.84). Vì vậy giả thiết "$\pi$ chọn đều trên $R!$ hoán vị" chỉ đúng trong mô hình phân tích; cài đặt thay $\pi$ bằng một hàm băm trên mã hàng, và khi đó Định lý 05.10 cho một đẳng thức của mô hình, còn trên dữ liệu thật xác suất trùng chỉ xấp xỉ Jaccard (Nhận xét 05.23, Tình huống 05.3). Xác suất trong định lý lấy theo cách chọn $\pi$ cho một cặp cố định; tỷ lệ cặp trùng trong cả kho là một đại lượng khác, phụ thuộc vào Jaccard của từng cặp.
+![Phần tử đứng đầu hợp là a, c hoặc d, mỗi phần tử với xác suất 1/3; a và d cho kết quả trùng, c cho kết quả khác.](img/lec-05/mot-phep-thu.svg)
 
-::: exercise Bài tập 05.5 (Thêm một phần tử và đổi hoán vị)
-Cho bốn tập $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$ của Ví dụ 05.5.
+Mỗi lần chạy, phép so một tọa độ của hai chữ ký chỉ cho trùng hoặc khác; xác suất $2/3$ chỉ hiện ra qua tỷ lệ trên nhiều tọa độ. Hai giả thiết của Định lý 05.16 đều cần.
 
-- (a) Thêm phần tử f với mã hàng 5, thuộc $S_2$ và $S_3$. Viết danh sách của hàng f trong biểu diễn theo hàng, tính $L$ và $RC$ mới, và tính $\mathrm{SIM}(S_2,S_3)$ trước và sau khi thêm f.
-- (b) Với các tập ban đầu và hoán vị $\pi=(\mathrm c,\mathrm e,\mathrm b,\mathrm a,\mathrm d)$, tính $h_\pi$ của bốn tập, chỉ ra các cặp có MinHash trùng, và so mỗi cặp $S_1$, $S_4$ và $S_2$, $S_4$ với Jaccard của nó.
+- **$\pi$ chọn đều.** Nếu luôn dùng $\pi=(\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e)$ thì $h_\pi(S_1)=\mathrm a$ và $h_\pi(S_3)=\mathrm b$ ở mọi lần chạy, nên xác suất trùng là $0$, khác $\mathrm{SIM}(S_1,S_3)=1/4$.
+- **$S\cup T\ne\varnothing$.** Với $S=T=\varnothing$, quy ước cho $h_\pi(S)=h_\pi(T)=+\infty$ ở mọi hoán vị, nên xác suất trùng là $1$, trong khi Jaccard của hai tập rỗng không được định nghĩa.
+
+<!-- note-topic-id: lec-05-topic-17 -->
+### 4.4 Sai số và chi phí
+
+Định lý 05.16 nói về một tọa độ. Ước lượng $\widehat s$ là trung bình của $n$ tọa độ; kỳ vọng và phương sai của nó quyết định chọn $n$ thế nào.
+
+::: proposition Mệnh đề 05.17 (Ước lượng không chệch)
+**Giả thiết.** Mỗi $\pi_i$, $i=1,\ldots,n$, có phân phối đều trên các hoán vị của $U$; $S\cup T\ne\varnothing$, $s=\mathrm{SIM}(S,T)$.
+
+**Kết luận.** $\mathbb E[\widehat s(S,T)]=s$.
 :::
 
-::: hint
-Câu (a): mỗi phần tử mới thêm một hàng; mỗi ô 1 mới tăng $L$ thêm một. Câu (b): đọc ô 1 đầu tiên của mỗi cột theo $\pi$.
+::: proof
+Đặt $I_i=\mathbf 1[h_{\pi_i}(S)=h_{\pi_i}(T)]$. Theo Định lý 05.16, $\mathbb E[I_i]=\Pr[I_i=1]=s$. Theo tuyến tính của kỳ vọng, $\mathbb E[\widehat s]=\frac1n\sum_{i=1}^n\mathbb E[I_i]=s$. Tuyến tính của kỳ vọng không đòi các $I_i$ độc lập. $\square$
 :::
 
-::: solution
-**Câu (a).** Hàng f (mã 5) có danh sách cột 2, 3. Khi đó $R=6$, $L=9+2=11$ và $RC=6\cdot4=24$. Trước khi thêm, $S_2=\{\mathrm c\}$ và $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$ rời nhau, nên $\mathrm{SIM}(S_2,S_3)=0$; sau khi thêm, giao là $\{\mathrm f\}$, hợp là $\{\mathrm b,\mathrm c,\mathrm d,\mathrm e,\mathrm f\}$, nên $\mathrm{SIM}=1/5$.
-
-**Câu (b).** Theo $\pi=(\mathrm c,\mathrm e,\mathrm b,\mathrm a,\mathrm d)$: $h_\pi(S_1)=\mathrm a$ (a đứng trước d), $h_\pi(S_2)=\mathrm c$, $h_\pi(S_3)=\mathrm e$, $h_\pi(S_4)=\mathrm c$. Chỉ cặp $S_2$, $S_4$ trùng, với Jaccard $1/3$; cặp $S_1$, $S_4$ không trùng, dù có Jaccard $2/3$. Phần tử đứng đầu hợp $\{\mathrm a,\mathrm c,\mathrm d\}$ của $S_1$, $S_4$ là c, thuộc phần riêng.
-
-**Kiểm tra lại.** Câu (a): tổng độ dài các danh sách là $2+1+2+3+1+2=11=L$. Câu (b): một hoán vị cố định cho mỗi cặp kết quả 0 hoặc 1; cùng hoán vị có thể cho 1 với cặp có Jaccard $1/3$ và 0 với cặp có Jaccard $2/3$.
-:::
-
-::: exercise Bài tập 05.6 (Thêm một phần tử riêng)
-Cho $S_1=\{\mathrm a,\mathrm d\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$ và $S_1'=S_1\cup\{\mathrm e\}$. Với $\pi$ chọn đều trong mọi hoán vị của $U=\{\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e\}$, tính $\Pr[h_\pi(S_1')=h_\pi(S_4)]$ và giải thích vì sao giá trị giảm so với $\Pr[h_\pi(S_1)=h_\pi(S_4)]$.
-:::
-
-::: hint
-Xác định giao và hợp mới, rồi dùng Định lý 05.10.
-:::
-
-::: solution
-Giao vẫn là $\{\mathrm a,\mathrm d\}$; hợp thành $\{\mathrm a,\mathrm c,\mathrm d,\mathrm e\}$. Hai tập đều không rỗng và dùng chung $\pi$ chọn đều, nên theo Định lý 05.10
-$$
-\Pr\bigl[h_\pi(S_1')=h_\pi(S_4)\bigr]=\frac24=\frac12 .
-$$
-Phần tử e mở rộng hợp nhưng không thuộc giao: theo Bổ đề 05.9 phần tử đứng đầu hợp giờ chia đều cho bốn phần tử, và hai trong bốn phần tử (c, e) thuộc phần riêng, so với một trong ba trước đó.
-
-**Kiểm tra lại.** $1/2<2/3$ (Ví dụ 05.8); $x=2$, $y=2$, $x/(x+y)=1/2$.
-:::
-
-Ma trận đặc trưng (Định nghĩa 05.7) và MinHash theo một hoán vị (Định nghĩa 05.8) cho một phép thử có xác suất trùng đúng bằng Jaccard khi hoán vị chọn đều (Bổ đề 05.9, Định lý 05.10). Một hoán vị cố định lại cho mỗi cặp một kết quả xác định, như kết quả trùng của cặp $S_1$, $S_4$ có Jaccard $2/3$ ở Ví dụ 05.6. Trong Mục 4, chúng ta ghép $n$ phép thử thành một chữ ký và lấy tỷ lệ tọa độ trùng làm ước lượng.
-
-<!-- note-topic-id: lec-05-topic-07 -->
-## 4. Chữ ký MinHash và ước lượng Jaccard
-
-Theo Định lý 05.10, một phép thử MinHash cho cặp $S_1$, $S_4$ kết quả trùng với xác suất $2/3$, nhưng mỗi lần chạy chỉ thấy 0 hoặc 1, nên một phép thử không cho một số gần $2/3$.
-
-### 4.1 Chữ ký và ước lượng
-
-Ví dụ sau dùng hai hoán vị cố định cho cả bốn tập và so các chữ ký theo từng tọa độ.
-
-::: example Ví dụ 05.9 (Hai hoán vị cố định trên bốn tập đặc trưng)
-**Dữ kiện.** $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$; hai hoán vị $\pi_1=(\mathrm e,\mathrm a,\mathrm b,\mathrm c,\mathrm d)$ và $\pi_2=(\mathrm d,\mathrm a,\mathrm c,\mathrm e,\mathrm b)$, dùng chung cho mọi tập.
-
-**Phần tử đứng đầu.**
-
-| Hoán vị | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
-|---|---|---|---|---|
-| $\pi_1=(\mathrm e,\mathrm a,\mathrm b,\mathrm c,\mathrm d)$ | a | c | e | a |
-| $\pi_2=(\mathrm d,\mathrm a,\mathrm c,\mathrm e,\mathrm b)$ | d | c | d | d |
-
-**So theo tọa độ.** Cột của $S_1$ và $S_4$ đều là $(\mathrm a,\mathrm d)^{\mathsf T}$: hai tọa độ trùng, tỷ lệ $2/2=1$, trong khi $\mathrm{SIM}(S_1,S_4)=2/3$. Cột của $S_2$ là $(\mathrm c,\mathrm c)^{\mathsf T}$, của $S_4$ là $(\mathrm a,\mathrm d)^{\mathsf T}$: không tọa độ nào trùng, tỷ lệ 0, trong khi $\mathrm{SIM}(S_2,S_4)=1/3$.
-
-**Kiểm tra lại.** Với $\pi_2$, d đứng đầu nên mọi tập chứa d chọn d: $S_1$, $S_3$, $S_4$; $S_2$ không chứa d và chọn c, đứng thứ ba.
-:::
-
-Với hai tọa độ, tỷ lệ chỉ nhận ba giá trị $0$, $1/2$, $1$, và trên cùng bốn tập tỷ lệ lệch khỏi Jaccard về cả hai phía. Định nghĩa sau ghi lại phép lập chữ ký cho $n$ hoán vị bất kỳ.
-
-::: definition Định nghĩa 05.11 (Chữ ký MinHash, ma trận chữ ký và ước lượng Jaccard)
-Cho số nguyên $n\ge1$ và $n$ hoán vị $\pi_1,\ldots,\pi_n$ của $U$, dùng chung cho mọi tập.
-
-- *Chữ ký MinHash* (MinHash signature) của tập $S\ne\varnothing$ là véc-tơ cột
-$$
-\sigma(S)=\bigl(h_{\pi_1}(S),\ldots,h_{\pi_n}(S)\bigr)^{\mathsf T}.
-$$
-- *Ma trận chữ ký* (signature matrix) của $S_1,\ldots,S_C$, các tập không rỗng, là ma trận $n\times C$ có cột $c$ là $\sigma(S_c)$.
-- *Ước lượng Jaccard* của hai tập không rỗng $S$, $T$ là tỷ lệ tọa độ trùng của hai chữ ký,
-$$
-\widehat s=\widehat{\mathrm{SIM}}(S,T)=\frac1n\sum_{i=1}^n\mathbf 1\bigl[h_{\pi_i}(S)=h_{\pi_i}(T)\bigr],
-$$
-trong đó $\mathbf 1[E]$ bằng 1 khi mệnh đề $E$ đúng và bằng 0 khi $E$ sai.
-:::
-
-Hàng của ma trận chữ ký là một phép thử, còn hàng của ma trận đặc trưng là một phần tử của $U$; ma trận chữ ký có cùng $C$ cột nhưng chỉ $n$ hàng (MMDS, §3.3.4, tr.83–84). Tọa độ $i$ của hai chữ ký chỉ được so với nhau vì chúng dùng cùng $\pi_i$. Ví dụ 05.9 là trường hợp $n=2$ của Định nghĩa 05.11, với ước lượng $\widehat{\mathrm{SIM}}(S_1,S_4)=1$ và $\widehat{\mathrm{SIM}}(S_2,S_4)=0$.
-
-Một nhầm lẫn thường gặp là lấy Jaccard giữa hai tập giá trị của hai chữ ký: hai chữ ký $(\mathrm a,\mathrm d)^{\mathsf T}$ và $(\mathrm d,\mathrm a)^{\mathsf T}$ có cùng tập giá trị $\{\mathrm a,\mathrm d\}$ nhưng không trùng tọa độ nào, nên $\widehat s=0$ trong khi Jaccard của hai tập giá trị bằng 1.
-
-Ước lượng $\widehat s$ là một số tính được từ hai chữ ký, còn $s=\mathrm{SIM}(S,T)$ là số cần ước lượng; khi các hoán vị được chọn ngẫu nhiên, $\widehat s$ là một biến ngẫu nhiên.
-
-### 4.2 Kỳ vọng của ước lượng
-
-Giữ cố định một cặp $S$, $T$ không rỗng và đặt $s=\mathrm{SIM}(S,T)$ cùng
-$$
-I_i=\mathbf 1\bigl[h_{\pi_i}(S)=h_{\pi_i}(T)\bigr],\qquad i=1,\ldots,n,
-$$
-nên $\widehat s=\frac1n\sum_iI_i$. Mỗi $I_i$ là kết quả của một phép thử của Định lý 05.10. Kết quả sau dùng định lý ấy cho từng tọa độ rồi cộng lại.
-
-::: proposition Mệnh đề 05.12 (Ước lượng không chệch)
-**Giả thiết.** $S$, $T$ không rỗng; $n\ge1$; mỗi $\pi_i$ được chọn đều trong $R!$ hoán vị của $U$, và cùng bộ $\pi_1,\ldots,\pi_n$ dùng cho hai tập.
+::: proposition Mệnh đề 05.18 (Phương sai của ước lượng)
+**Giả thiết.** Như Mệnh đề 05.17, thêm: $\pi_1,\ldots,\pi_n$ được chọn độc lập.
 
 **Kết luận.**
 $$
-\mathbb E\Bigl[\sum_{i=1}^nI_i\Bigr]=ns,\qquad \mathbb E[\widehat s]=s.
+\operatorname{Var}\bigl(\widehat s(S,T)\bigr)=\frac{s(1-s)}{n}.
 $$
-
-**Điều kiện áp dụng.** Không cần các $\pi_i$ độc lập với nhau.
-
-**Phạm vi.** Kỳ vọng là trung bình của $\widehat s$ qua các lần chọn bộ hoán vị; độ dao động của $\widehat s$ được đo bằng phương sai ở Mệnh đề 05.14.
 :::
 
 ::: proof
-**Bước 1 (một tọa độ).** $I_i$ chỉ nhận giá trị 0 hoặc 1, nên $\mathbb E[I_i]=\Pr[I_i=1]$. Theo Định lý 05.10 áp dụng cho $\pi_i$, $\Pr[I_i=1]=s$.
-
-**Bước 2 (tổng).** Theo tính tuyến tính của kỳ vọng, vốn không cần độc lập,
-$$
-\mathbb E\Bigl[\sum_{i=1}^nI_i\Bigr]=\sum_{i=1}^n\mathbb E[I_i]=ns .
-$$
-
-**Bước 3 (tỷ lệ).** Nhân với hằng số $1/n$: $\mathbb E[\widehat s]=\frac1n\cdot ns=s$. $\square$
+Mỗi $I_i$ là biến chỉ báo với $\Pr[I_i=1]=s$, nên $\operatorname{Var}(I_i)=s(1-s)$. Các $I_i$ độc lập vì $I_i$ chỉ phụ thuộc $\pi_i$. Phương sai của tổng các biến độc lập bằng tổng các phương sai, nên $\operatorname{Var}\bigl(\sum_iI_i\bigr)=ns(1-s)$, và $\operatorname{Var}(\widehat s)=\frac1{n^2}\cdot ns(1-s)=s(1-s)/n$. $\square$
 :::
 
-Mệnh đề 05.12 phân biệt hai đại lượng: kỳ vọng số tọa độ trùng là $ns$, kỳ vọng tỷ lệ tọa độ trùng là $s$. Các giả thiết của Mệnh đề 05.12 có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
+Nếu mọi $\pi_i$ là cùng một hoán vị, mọi $I_i$ bằng nhau, $\widehat s\in\{0,1\}$ và phương sai là $s(1-s)$, không giảm theo $n$; Mệnh đề 05.17 vẫn đúng, Mệnh đề 05.18 thì không.
 
-- Bỏ "mỗi $\pi_i$ chọn đều": nếu mọi $\pi_i$ bằng $(\mathrm b,\mathrm e,\mathrm a,\mathrm d,\mathrm c)$, thì $\widehat{\mathrm{SIM}}(S_1,S_4)=1$ với mọi bộ, nên kỳ vọng bằng $1\ne2/3$.
-- Bỏ "cùng bộ hoán vị cho hai tập": so $S_1$ với chính nó, $S_1$ dùng $\pi_i$ còn bản sao dùng $\pi_i'$ độc lập; theo phản ví dụ thứ nhất sau Định lý 05.10, mỗi tọa độ trùng với xác suất $1/2$, nên $\mathbb E[\widehat s]=1/2\ne1$.
+::: corollary Hệ quả 05.19 (Cận độ lệch chuẩn theo $n$)
+**Giả thiết.** Như Mệnh đề 05.18.
 
-Điều kiện "không cần độc lập" cũng có ví dụ: nếu chọn đều một hoán vị $\pi$ rồi đặt $\pi_1=\cdots=\pi_n=\pi$, mọi $I_i$ bằng nhau, $\widehat s$ chỉ nhận 0 hoặc 1, nhưng vẫn có $\mathbb E[\widehat s]=s$. Không chệch chưa đủ để $\widehat s$ gần $s$.
+**Kết luận.** Với mọi $s\in[0,1]$, độ lệch chuẩn của $\widehat s$ không vượt $\dfrac1{2\sqrt n}$.
+:::
 
-### 4.3 Chi phí so sánh
+::: proof
+Ta có $s(1-s)=\tfrac14-\bigl(s-\tfrac12\bigr)^2\le\tfrac14$, nên $\sqrt{\operatorname{Var}(\widehat s)}\le\sqrt{1/(4n)}=1/(2\sqrt n)$. $\square$
+:::
 
-Chữ ký được lập để so nhanh. Mô hình: mỗi thành phần chữ ký vừa một từ máy, và một phép so bằng hai thành phần tốn $O(1)$. Phép tính $\widehat s$ duyệt $n$ tọa độ, đếm các vị trí bằng nhau rồi chia cho $n$.
+::: example Ví dụ 05.13 (Độ lệch chuẩn cho cặp $S_1$, $S_4$)
+**Dữ kiện.** $s=2/3$, nên $s(1-s)=\tfrac23\cdot\tfrac13=\tfrac29$.
 
-::: proposition Mệnh đề 05.13 (Chi phí so sánh hai chữ ký và mọi cặp)
-**Giả thiết.** Mô hình trên; các chữ ký đã có.
+**$n=256$.** $\operatorname{Var}(\widehat s)=\tfrac{2/9}{256}=\tfrac1{1\,152}$; độ lệch chuẩn $\sqrt{1/1\,152}\approx0{,}029$; cận của Hệ quả 05.19 là $1/(2\sqrt{256})=1/32\approx0{,}031$.
+:::
+
+Giảm sai số một nửa đòi tăng $n$ bốn lần. Cận $1/(2\sqrt n)$ không phụ thuộc $s$, nên chọn được $n$ trước khi có dữ liệu.
+
+::: proposition Mệnh đề 05.20 (Chi phí của chữ ký theo hoán vị)
+**Giả thiết.** Thuật toán 05.14 với $C$ tập trên $U$ gồm $R$ phần tử, $n$ hoán vị lưu tường minh.
 
 **Kết luận.**
 
-- (a) Tính $\widehat s$ cho một cặp tốn $n$ phép so bằng, tức $\Theta(n)$ thời gian.
-- (b) Tính $\widehat s$ cho mọi cặp của $C$ chữ ký tốn $nC(C-1)/2$ phép so bằng.
-
-**Điều kiện áp dụng.** Mọi chữ ký có cùng độ dài $n$ và cùng nằm trong bộ nhớ.
-
-**Phạm vi.** Chi phí không phụ thuộc độ dài tài liệu hay kích thước tập shingle; chi phí lập chữ ký là một bước riêng (Mệnh đề 05.21).
+- (a) So một cặp chữ ký tốn $n$ phép so; so mọi cặp tốn $n\,C(C-1)/2$ phép so.
+- (b) Lập ma trận chữ ký tốn tới $nRC$ phép kiểm tra thuộc tập trong trường hợp xấu nhất, và bộ nhớ cho các hoán vị là $nR$ phần tử.
+- (c) Bộ nhớ của ma trận chữ ký là $nC$ giá trị.
 :::
 
 ::: proof
-Phép đếm theo bảng bước–số lần–chi phí.
+(a) ƯỚC-LƯỢNG-JACCARD duyệt $n$ tọa độ, mỗi tọa độ một phép so; có $C(C-1)/2$ cặp. (b) Có $nC$ lời gọi MINHASH, mỗi lời gọi xét không quá $R$ phần tử, và trường hợp xấu nhất xảy ra khi phần tử duy nhất của một tập đứng cuối hoán vị. Mỗi hoán vị lưu $R$ phần tử. (c) Ma trận có $n$ hàng, $C$ cột. $\square$
+:::
+
+::: remark Nhận xét 05.21 (Trong thực hành)
+Lớp `MinHash` của datasketch đặt mặc định `num_perm=128`; tài liệu của thư viện ghi sai số chuẩn của ước lượng không vượt $1/(2\sqrt{\texttt{num\_perm}})$, khoảng $0{,}044$ với giá trị mặc định, đúng cận của Hệ quả 05.19. Từ phiên bản 2.0.0, thư viện không lưu hoán vị: mã băm 32 bit của phần tử được trộn thành $h'$, rồi tọa độ $i$ dùng song ánh $(\alpha_i h'+\beta_i)\bmod2^{32}$ với $\alpha_i$ lẻ. Theo tài liệu, cận trên là cận lý tưởng: họ hàm này không cảm sinh hoán vị đều, và độ chệch không giảm khi tăng `num_perm` (datasketch, "MinHash").
+:::
+
+::: exercise Bài tập 05.3 (Thêm một hoán vị)
+Dùng bốn tập của Ví dụ 05.8 và hai hoán vị của Ví dụ 05.11.
+
+- (a) Tính MinHash của bốn tập theo $\pi_3=(\mathrm c,\mathrm e,\mathrm b,\mathrm a,\mathrm d)$.
+- (b) Ghép thành chữ ký $n=3$ và tính $\widehat s$ cho ba cặp $S_1,S_4$; $S_2,S_4$; $S_1,S_3$. So với Jaccard.
+- (c) Với $n=3$ hoán vị chọn đều và độc lập, tính $\mathbb E[\widehat s(S_1,S_3)]$ và $\operatorname{Var}(\widehat s(S_1,S_3))$.
+:::
+
+::: hint
+Câu (a): duyệt $\pi_3$ từ trái sang phải và dừng ở phần tử đầu tiên thuộc tập.
+:::
+
+::: solution
+**Câu (a).** $S_1=\{\mathrm a,\mathrm d\}$: $\mathrm c,\mathrm e,\mathrm b$ không thuộc, cho $\mathrm a$. $S_2=\{\mathrm c\}$: cho $\mathrm c$. $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$: $\mathrm c$ không thuộc, cho $\mathrm e$. $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$: cho $\mathrm c$.
+
+**Câu (b).** $\sigma(S_1)=(\mathrm a,\mathrm d,\mathrm a)$, $\sigma(S_2)=(\mathrm c,\mathrm c,\mathrm c)$, $\sigma(S_3)=(\mathrm e,\mathrm d,\mathrm e)$, $\sigma(S_4)=(\mathrm a,\mathrm d,\mathrm c)$. $S_1,S_4$: trùng tọa độ 1, 2, $\widehat s=2/3=\mathrm{SIM}$. $S_2,S_4$: trùng tọa độ 3, $\widehat s=1/3=\mathrm{SIM}$. $S_1,S_3$: trùng tọa độ 2, $\widehat s=1/3$, so với $\mathrm{SIM}=1/4$.
+
+**Câu (c).** Theo Mệnh đề 05.17, $\mathbb E[\widehat s]=1/4$. Theo Mệnh đề 05.18, $\operatorname{Var}(\widehat s)=\tfrac14\cdot\tfrac34/3=\tfrac1{16}$.
+
+**Kiểm tra lại.** Câu (b): với $n=3$, $\widehat s$ chỉ nhận $0$, $1/3$, $2/3$, $1$, nên $1/4$ không đạt được với ba hoán vị bất kỳ.
+:::
+
+::: exercise Bài tập 05.4 (Chọn độ dài chữ ký)
+- (a) Với $s=2/3$, tìm $n$ nhỏ nhất để độ lệch chuẩn của $\widehat s$ không vượt $0{,}02$.
+- (b) Tìm $n$ nhỏ nhất để cận của Hệ quả 05.19 không vượt $0{,}02$ với mọi $s$.
+:::
+
+::: hint
+Bình phương hai vế của bất đẳng thức về độ lệch chuẩn.
+:::
+
+::: solution
+**Câu (a).** Cần $\tfrac{2/9}{n}\le0{,}0004$, tức $n\ge\tfrac{2/9}{0{,}0004}=555{,}5\ldots$, nên $n=556$.
+
+**Câu (b).** Cần $1/(2\sqrt n)\le0{,}02$, tức $\sqrt n\ge25$, $n\ge625$.
+
+**Kiểm tra lại.** Câu (a): $\sqrt{(2/9)/556}\approx0{,}01999\le0{,}02$ và $\sqrt{(2/9)/555}\approx0{,}02001>0{,}02$. Câu (b): $625>556$, vì cận của Hệ quả 05.19 dùng $s(1-s)\le1/4$ lớn hơn $2/9$.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Hai chữ ký $\sigma(S)=(\mathrm a,\mathrm b,\mathrm c)$ và $\sigma(T)=(\mathrm b,\mathrm c,\mathrm a)$ cho $\widehat s$ bằng bao nhiêu? Nếu so tập giá trị của hai chữ ký bằng Jaccard thì được bao nhiêu, và vì sao cách so đó không ước lượng $\mathrm{SIM}(S,T)$?
+2. Trong chứng minh Định lý 05.16, bước nào dùng giả thiết $\pi$ chọn đều?
+3. Một kho dùng $n=256$ và một cặp có $s=0{,}5$. Tính độ lệch chuẩn của $\widehat s$ và so với cận của Hệ quả 05.19.
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. $\widehat s=0$, vì không tọa độ nào trùng; hai tập giá trị bằng nhau nên Jaccard của chúng bằng $1$. Định lý 05.16 nói về biến cố $h_{\pi_i}(S)=h_{\pi_i}(T)$ của cùng một $\pi_i$; giá trị $\mathrm a$ ở tọa độ 1 của $\sigma(S)$ và ở tọa độ 3 của $\sigma(T)$ đến từ hai hoán vị khác nhau.
+2. Bước *xác suất*, khi áp dụng Bổ đề 05.15 cho $W=S\cup T$. Hai bước trước đúng với mọi hoán vị.
+3. $\sqrt{0{,}25/256}=0{,}5/16=1/32=0{,}03125$, bằng cận $1/(2\sqrt{256})$, vì $s(1-s)$ đạt cực đại $1/4$ tại $s=1/2$.
+:::
+
+Với kho tài liệu, $U$ là $R=2^{32}$ mã. Lưu một hoán vị tường minh cần $2^{32}\cdot4=17\,179\,869\,184\approx1{,}7\cdot10^{10}$ byte, và $n=256$ hoán vị cần $2^{42}\approx4{,}4\cdot10^{12}$ byte. CHỮ-KÝ-HOÁN-VỊ còn đọc các phần tử theo thứ tự của từng hoán vị, không theo thứ tự các hàng được lưu, nên không chạy được trong một lượt quét như Định nghĩa 05.2 đòi hỏi.
+
+<!-- note-topic-id: lec-05-topic-18 -->
+## 5. Hàm băm thay hoán vị và chia nhóm hàng
+
+Bốn tập của Ví dụ 05.8 được lưu theo hàng: hàng $r$ chỉ cho danh sách $K(r)$ các cột có ô 1. Cần ma trận chữ ký của bốn tập khi đọc mỗi hàng một lần theo thứ tự $r=0,1,\ldots,4$, không lưu hoán vị nào; với kho tài liệu, cùng yêu cầu đó áp dụng cho $R=2^{32}$ hàng.
+
+<!-- note-topic-id: lec-05-topic-19 -->
+### 5.1 Ý tưởng, mã giả, chạy tay và cài đặt
+
+Thay hoán vị $\pi_i$ bằng một hàm băm hàng $f_i:\{0,\ldots,R-1\}\to\{0,\ldots,R-1\}$. Nếu $f_i$ là song ánh, sắp các hàng theo $f_i(r)$ tăng dần cho một hoán vị, và MinHash của một cột là hàng có $f_i$ nhỏ nhất. Giá trị nhỏ nhất đó tính được khi đọc các hàng theo thứ tự bất kỳ: giữ một giá trị nhỏ nhất tạm thời cho mỗi cặp (tọa độ, cột).
+
+::: example Ví dụ 05.14 (Hai hàm băm cho lại hai hoán vị)
+**Dữ kiện.** Năm hàng $\mathrm a,\ldots,\mathrm e$ có mã $r=0,\ldots,4$; $f_1(r)=(r+1)\bmod5$, $f_2(r)=(3r+1)\bmod5$.
+
+**Giá trị băm.**
+
+| Hàng | $\mathrm a$ | $\mathrm b$ | $\mathrm c$ | $\mathrm d$ | $\mathrm e$ |
+|---|:-:|:-:|:-:|:-:|:-:|
+| $r$ | 0 | 1 | 2 | 3 | 4 |
+| $f_1(r)$ | 1 | 2 | 3 | 4 | 0 |
+| $f_2(r)$ | 1 | 4 | 2 | 0 | 3 |
+
+**Thứ tự cảm sinh.** Sắp theo $f_1$ tăng: $\mathrm e,\mathrm a,\mathrm b,\mathrm c,\mathrm d$, đúng $\pi_1$ của Ví dụ 05.11. Sắp theo $f_2$ tăng: $\mathrm d,\mathrm a,\mathrm c,\mathrm e,\mathrm b$, đúng $\pi_2$.
+
+**Một cột.** $S_1=\{\mathrm a,\mathrm d\}$: $\min(f_1(0),f_1(3))=\min(1,4)=1=f_1(\mathrm a)$, và $h_{\pi_1}(S_1)=\mathrm a$.
+:::
+
+![Bảng f1(r) = (r + 1) mod 5 cho a, b, c, d, e các giá trị 1, 2, 3, 4, 0; sắp theo f1 được e, a, b, c, d; giá trị nhỏ nhất trên S1 là f1(a) = 1.](img/lec-05/bam-thay-hoan-vi.svg)
+
+Hình đọc từ bảng $f_1$ xuống thứ tự cảm sinh. Hai ô nền xanh là hai phần tử $\mathrm a$, $\mathrm d$ của $S_1$; $\mathrm a$ đứng trước $\mathrm d$ trong thứ tự vì $f_1(\mathrm a)=1<f_1(\mathrm d)=4$.
+
+::: definition Định nghĩa 05.22 (Ma trận giá trị băm nhỏ nhất)
+Cho ma trận đặc trưng $M$ của $S_1,\ldots,S_C$ và $n$ hàm băm hàng $f_1,\ldots,f_n$. Ma trận $\mathrm{SIG}$ cỡ $n\times C$ có
+$$
+\mathrm{SIG}(i,c)=\min\{f_i(r):M(r,c)=1\},
+$$
+và $\mathrm{SIG}(i,c)=+\infty$ khi cột $c$ không có ô 1 nào.
+:::
+
+Khi $f_i$ là song ánh với thứ tự cảm sinh $\pi_i$, $\mathrm{SIG}(i,c)$ là giá trị $f_i$ của hàng $h_{\pi_i}(S_c)$, và $f_i$ đơn ánh nên $\mathrm{SIG}(i,c)=\mathrm{SIG}(i,c')$ khi và chỉ khi $h_{\pi_i}(S_c)=h_{\pi_i}(S_{c'})$. Ước lượng $\widehat s$ trên các cột của $\mathrm{SIG}$ vì vậy bằng ước lượng trên chữ ký MinHash theo $\pi_1,\ldots,\pi_n$.
+
+![Với mỗi hàng r, n giá trị băm được tính một lần; danh sách cột của hàng r chỉ ra các cột cần cập nhật.](img/lec-05/quet-ma-tran-thua.svg)
+
+Véc-tơ $v$ của hình được tính một lần cho hàng $r$ và dùng cho mọi cột trong $K(r)$; mỗi ô 1 được đọc một lần, đúng lúc hàng của nó được quét.
+
+::: algorithm Thuật toán 05.23 (Tính chữ ký bằng quét hàng: TÍNH-CHỮ-KÝ)
+**Đầu vào.** Biểu diễn theo hàng: các cặp $(r,K(r))$ cho mọi hàng có ô 1, theo thứ tự bất kỳ; $n$ hàm băm hàng $f_1,\ldots,f_n$; số cột $C$.
+
+**Đầu ra.** Ma trận $\mathrm{SIG}$ của Định nghĩa 05.22.
+
+**Giả thiết.** Tính một giá trị $f_i(r)$ tốn $O(1)$; $\mathrm{SIG}$ nằm trong bộ nhớ trong.
+
+**Các bước.**
+
+- CẬP-NHẬT-HÀNG($\mathrm{SIG}$, $v$, $K$): với mỗi $c\in K$ và $i=1,\ldots,n$: *giữ giá trị nhỏ hơn:* nếu $v_i<\mathrm{SIG}(i,c)$ thì $\mathrm{SIG}(i,c)\leftarrow v_i$.
+- TÍNH-CHỮ-KÝ(các cặp $(r,K(r))$; $f_1,\ldots,f_n$; $C$):
+  1. *khởi tạo $+\infty$:* $\mathrm{SIG}(i,c)\leftarrow+\infty$ với mọi $i$, $c$.
+  2. Với mỗi cặp $(r,K(r))$ đọc được:
+     - *băm hàng:* $v\leftarrow(f_1(r),\ldots,f_n(r))$;
+     - CẬP-NHẬT-HÀNG($\mathrm{SIG}$, $v$, $K(r)$).
+  3. *trả chữ ký:* trả $\mathrm{SIG}$.
+
+**Dừng.** Vòng lặp chạy một lượt cho mỗi hàng có ô 1.
+
+**Trường hợp biên.** Cột không có ô 1 giữ $+\infty$ ở mọi tọa độ.
+
+**Chi phí.** Mô hình: một phép băm, một phép so và gán là một thao tác; $R'\le R$ là số hàng có ô 1.
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| So một cặp chữ ký | 1 | $n$ phép so | $\Theta(n)$ |
-| So mọi cặp trong kho | $C(C-1)/2$ | $n$ phép so | $nC(C-1)/2$ phép so |
-
-Dòng đầu cho (a): mỗi tọa độ một phép so, cộng một phép chia. Dòng sau cho (b): số cặp không thứ tự là $\binom C2$, như ở Bài tập 05.1. $\square$
+| *khởi tạo $+\infty$* | $nC$ | $1$ | $nC$ |
+| *băm hàng* | $R'$ | $n$ phép băm | $nR'$ |
+| *giữ giá trị nhỏ hơn* | $L$ ô 1 | $n$ phép so | $nL$ |
 :::
 
-So với Bổ đề 01.14, chi phí một cặp đổi từ không quá $|S|+|T|$ phép so sánh phần tử, tăng theo độ dài tài liệu, thành đúng $n$ phép so bằng.
+::: example Ví dụ 05.15 (Chạy tay TÍNH-CHỮ-KÝ trên bốn tập)
+**Dữ kiện.** Biểu diễn theo hàng của Ví dụ 05.8; $f_1$, $f_2$ của Ví dụ 05.14; đọc các hàng theo $r=0,\ldots,4$.
 
-<!-- note-topic-id: lec-05-topic-08 -->
-### 4.4 Phương sai và độ dài chữ ký
+**Khởi tạo $+\infty$.** Hai hàng của $\mathrm{SIG}$ đều là $(\infty,\infty,\infty,\infty)$.
 
-Mệnh đề 05.12 nói về trung bình của $\widehat s$ qua các lần chọn hoán vị. Để đo mức dao động, chúng ta thêm giả thiết các hoán vị độc lập; MMDS cũng chọn các hoán vị độc lập và coi mỗi hàng của ma trận chữ ký là một phép thử độc lập (§3.3.4, tr.84). Khi đó $I_1,\ldots,I_n$ là các biến chỉ báo độc lập, cùng nhận 1 với xác suất $s$.
+**Băm hàng, giữ giá trị nhỏ hơn.** Cột cuối ghi hàng 1 và hàng 2 của $\mathrm{SIG}$ sau lượt đó, theo thứ tự cột $S_1,S_2,S_3,S_4$.
 
-::: proposition Mệnh đề 05.14 (Phương sai của ước lượng)
-**Giả thiết.** Các giả thiết của Mệnh đề 05.12, và thêm: $\pi_1,\ldots,\pi_n$ độc lập.
+| $r$ | $v=(f_1,f_2)$ | $K(r)$ | $\mathrm{SIG}$ sau lượt |
+|---|---|---|---|
+| 0 ($\mathrm a$) | $(1,1)$ | $\{1,4\}$ | $(1,\infty,\infty,1)$; $(1,\infty,\infty,1)$ |
+| 1 ($\mathrm b$) | $(2,4)$ | $\{3\}$ | $(1,\infty,2,1)$; $(1,\infty,4,1)$ |
+| 2 ($\mathrm c$) | $(3,2)$ | $\{2,4\}$ | $(1,3,2,1)$; $(1,2,4,1)$ |
+| 3 ($\mathrm d$) | $(4,0)$ | $\{1,3,4\}$ | $(1,3,2,1)$; $(0,2,0,0)$ |
+| 4 ($\mathrm e$) | $(0,3)$ | $\{3\}$ | $(1,3,0,1)$; $(0,2,0,0)$ |
 
-**Kết luận.**
-$$
-\operatorname{Var}(\widehat s)=\frac{s(1-s)}n,\qquad \text{độ lệch chuẩn }\sqrt{\frac{s(1-s)}n}.
-$$
-
-**Điều kiện áp dụng.** Mỗi $\pi_i$ chọn đều trên mọi hoán vị, các $\pi_i$ độc lập, và cùng bộ hoán vị dùng cho hai tập.
-
-**Phạm vi.** Phương sai mô tả độ dao động của $\widehat s$ qua các lần chọn bộ hoán vị; sai số của một lần chọn cụ thể là một giá trị của $\widehat s-s$.
-:::
-
-::: proof
-**Bước 1 (một tọa độ).** Vì $I_i\in\{0,1\}$, $I_i^2=I_i$, nên theo Bước 1 của chứng minh Mệnh đề 05.12
-$$
-\operatorname{Var}(I_i)=\mathbb E[I_i^2]-(\mathbb E[I_i])^2=s-s^2=s(1-s).
-$$
-
-**Bước 2 (trung bình của các biến độc lập cùng phân phối).** Cho $W_1,\ldots,W_n$ độc lập, cùng phân phối, có phương sai hữu hạn. Hai biến độc lập có hiệp phương sai bằng 0, nên phương sai của tổng bằng tổng các phương sai; hằng số $1/n$ ra ngoài phương sai với bình phương. Do đó
-$$
-\operatorname{Var}\Bigl(\frac1n\sum_{i=1}^nW_i\Bigr)=\frac1{n^2}\sum_{i=1}^n\operatorname{Var}(W_i)=\frac{\operatorname{Var}(W_1)}n .
-$$
-
-**Bước 3 (áp dụng).** Mỗi $I_i$ là hàm của riêng $\pi_i$, nên các $I_i$ độc lập khi các $\pi_i$ độc lập; theo Bước 1, chúng cùng phân phối. Bước 2 với $W_i=I_i$ cho $\operatorname{Var}(\widehat s)=s(1-s)/n$, và độ lệch chuẩn là căn bậc hai của phương sai. $\square$
-:::
-
-Bước 1 chỉ dùng cấu trúc của chữ ký; Bước 2 là đẳng thức chung cho trung bình các biến độc lập cùng phân phối; Bước 3 là bước duy nhất dùng giả thiết độc lập của các $\pi_i$. Bỏ giả thiết này thì có phản ví dụ: với $\pi_1=\cdots=\pi_n$ là cùng một hoán vị chọn đều, $\widehat s=I_1$ nên $\operatorname{Var}(\widehat s)=s(1-s)$ với mọi $n$, không giảm theo $n$.
-
-Độ lệch chuẩn chứa $s$, mà $s$ chưa biết khi chọn $n$. Hệ quả sau cho một cận không phụ thuộc $s$.
-
-::: corollary Hệ quả 05.15 (Cận độ lệch chuẩn $1/(2\sqrt n)$)
-**Giả thiết.** Các giả thiết của Mệnh đề 05.14.
-
-**Kết luận.** Với mọi $s\in[0,1]$,
-$$
-\sqrt{\operatorname{Var}(\widehat s)}\le\frac1{2\sqrt n}.
-$$
-
-**Điều kiện áp dụng.** Như Mệnh đề 05.14.
-
-**Phạm vi.** Cận đạt dấu bằng khi $s=1/2$; với $s=0{,}1$, độ lệch chuẩn là $\sqrt{0{,}09/n}=0{,}3/\sqrt n$, bằng $0{,}6$ lần cận.
-:::
-
-::: proof
-Ta có $s(1-s)=\tfrac14-\bigl(s-\tfrac12\bigr)^2\le\tfrac14$, với dấu bằng khi $s=1/2$. Thay vào Mệnh đề 05.14: $\operatorname{Var}(\widehat s)\le1/(4n)$, và lấy căn bậc hai hai vế. $\square$
-:::
-
-Muốn giảm cận độ lệch chuẩn một nửa phải tăng $n$ gấp bốn, và theo Mệnh đề 05.13 số phép so một cặp tăng theo đúng $n$. Ví dụ sau thay số cho cặp $S_1$, $S_4$.
-
-::: example Ví dụ 05.10 (Phương sai khi $s=2/3$)
-**Dữ kiện.** $s=\mathrm{SIM}(S_1,S_4)=2/3$; các hoán vị chọn đều và độc lập.
-
-**Phương sai.** $s(1-s)=\tfrac23\cdot\tfrac13=\tfrac29$, nên $\operatorname{Var}(\widehat s)=2/(9n)$.
-
-**Hai độ dài.**
-
-| $n$ | $\operatorname{Var}(\widehat s)$ | Độ lệch chuẩn | Cận $1/(2\sqrt n)$ |
-|---:|---|---|---|
-| 100 | $2/900=1/450$ | $\approx0{,}047$ | $0{,}05$ |
-| 250 | $2/2250=1/1125$ | $\approx0{,}030$ | $\approx0{,}032$ |
-
-**Kiểm tra lại.** $\sqrt{1/450}\approx0{,}0471\le0{,}05$ và $\sqrt{1/1125}\approx0{,}0298\le0{,}0316$, đúng Hệ quả 05.15. Với $s=0$ hoặc $s=1$, $s(1-s)=0$: mọi phép thử lần lượt luôn khác hoặc luôn trùng.
-:::
-
-::: remark Nhận xét 05.16 (Hai cách đọc sai Mệnh đề 05.14)
-- **Một lần chạy cụ thể.** Một chữ ký dài hơn có phương sai nhỏ hơn, nhưng trong một lần chạy, thêm tọa độ có thể làm sai số quan sát $|\widehat s-s|$ tăng: với $s=2/3$, chữ ký $n=1$ cho $\widehat s=1$ có sai số $1/3$; thêm một tọa độ không trùng cho $\widehat s=1/2$, sai số $1/6$; thêm tiếp một tọa độ không trùng cho $\widehat s=1/3$, sai số $1/3$.
-- **Phép thử phụ thuộc.** Khi các tọa độ phụ thuộc nhau, phương sai của tổng có thêm các số hạng hiệp phương sai, và công thức $s(1-s)/n$ không áp dụng.
-:::
-
-**Trong thực hành.** Số hoán vị được gợi ý là khoảng 100 hoặc vài trăm (MMDS, §3.3.4, tr.83), trong khi số hàng $R$ của ma trận đặc trưng là số phần tử khác nhau của cả kho. Với mã 4 byte, chữ ký 1 000 byte có $n=250$ thành phần, và theo Hệ quả 05.15 độ lệch chuẩn của $\widehat s$ không vượt $1/(2\sqrt{250})\approx0{,}032$ trong mô hình hoán vị đều, độc lập; với chữ ký 1 000 byte, ước lượng thường lệch không quá vài phần trăm (MMDS, tr.81). Chọn $n$ là đánh đổi giữa độ lệch chuẩn, giảm theo $1/\sqrt n$, với bộ nhớ chữ ký và số phép so một cặp, tăng theo $n$ (Mệnh đề 05.13); Tình huống 05.1 thay số cho kho một triệu tài liệu.
-
-::: exercise Bài tập 05.7 (Kỳ vọng và độ lệch chuẩn theo số liệu)
-- (a) Với cặp $S_1=\{\mathrm a,\mathrm d\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$ và $n=100$ hoán vị chọn đều, tính kỳ vọng số tọa độ trùng và kỳ vọng tỷ lệ tọa độ trùng.
-- (b) Cho $|S\cap T|=3$, $|S\cup T|=12$ và $n=200$ hoán vị chọn đều. Tính xác suất hai MinHash trùng ở một tọa độ và kỳ vọng số tọa độ trùng.
-- (c) Với dữ kiện của câu (b) và các hoán vị độc lập, tính độ lệch chuẩn của $\widehat s$.
-:::
-
-::: hint
-Câu (a), (b): Định lý 05.10 rồi Mệnh đề 05.12. Câu (c): Mệnh đề 05.14 với $s=1/4$.
-:::
-
-::: solution
-**Câu (a).** $s=2/3$. Kỳ vọng số tọa độ trùng là $ns=100\cdot\tfrac23=200/3\approx66{,}7$; một kỳ vọng của số đếm có thể không nguyên. Kỳ vọng tỷ lệ là $s=2/3$.
-
-**Câu (b).** Theo Định lý 05.10, xác suất trùng ở một tọa độ là $3/12=1/4$; theo Mệnh đề 05.12, kỳ vọng số tọa độ trùng là $200\cdot1/4=50$.
-
-**Câu (c).** $s(1-s)=\tfrac14\cdot\tfrac34=\tfrac3{16}$, nên độ lệch chuẩn là $\sqrt{(3/16)/200}=\sqrt{3/3200}\approx0{,}031$.
-
-**Kiểm tra lại.** Câu (c): $0{,}031\le1/(2\sqrt{200})\approx0{,}035$, đúng Hệ quả 05.15.
-:::
-
-::: exercise Bài tập 05.8 (Độ dài chữ ký cần thiết)
-Các hoán vị chọn đều và độc lập.
-
-- (a) Với $s=2/3$, xác định $n$ nhỏ nhất để độ lệch chuẩn của $\widehat s$ không vượt $0{,}02$, và số phép so bằng cho một cặp khi đó.
-- (b) Khi chưa biết $s$, xác định $n$ nhỏ nhất để độ lệch chuẩn không vượt $0{,}02$ với mọi $s\in[0,1]$, và so với câu (a).
-:::
-
-::: hint
-Câu (a): giải $2/(9n)\le0{,}02^2$ theo $n$ nguyên. Câu (b): dùng Hệ quả 05.15.
-:::
-
-::: solution
-**Câu (a).** Theo Mệnh đề 05.14, cần $\sqrt{2/(9n)}\le0{,}02$, tức $2/(9n)\le0{,}0004$, hay $n\ge2/(9\cdot0{,}0004)=5\,000/9\approx555{,}6$. Vậy $n=556$, và theo Mệnh đề 05.13, so một cặp cần 556 phép so bằng.
-
-**Câu (b).** Theo Hệ quả 05.15, đủ để $1/(2\sqrt n)\le0{,}02$, tức $\sqrt n\ge25$, hay $n\ge625$; với $s=1/2$, độ lệch chuẩn đúng bằng cận, nên $n=625$ là nhỏ nhất. Không biết $s$ thì cần thêm $625-556=69$ thành phần.
-
-**Kiểm tra lại.** Câu (a): $2/(9\cdot556)\approx0{,}000\,3997\le0{,}0004$, còn $2/(9\cdot555)\approx0{,}000\,4004>0{,}0004$. Câu (b): $1/(4\cdot625)=0{,}0004$.
-:::
-
-::: exercise Bài tập 05.9 (Tập mã hay chữ ký cho kho $10^4$ thư điện tử)
-Kho có $C=10^4$ thư điện tử; tập mã của mỗi thư có không quá $1\,996$ phần tử (Bài tập 05.4(b)), và chữ ký dài $n=200$. So số phép so khi xét mọi cặp trên tập mã, dùng thủ tục trộn của Bổ đề 01.14, với số phép so bằng trên chữ ký, và tìm tỷ số của hai cận.
-:::
-
-::: hint
-Nhân số cặp với cận chi phí một cặp của mỗi cách.
-:::
-
-::: solution
-Có $C(C-1)/2=10^4\cdot9\,999/2=49\,995\,000$ cặp. Trên tập mã, một cặp tốn không quá $1\,996+1\,996=3\,992$ phép so sánh (Bổ đề 01.14), nên tổng không quá $49\,995\,000\cdot3\,992=199\,580\,040\,000\approx2\cdot10^{11}$. Trên chữ ký, một cặp tốn $200$ phép so bằng (Mệnh đề 05.13), nên tổng là $49\,995\,000\cdot200=9\,999\,000\,000\approx10^{10}$. Tỷ số của hai cận là $3\,992/200=19{,}96$, không phụ thuộc $C$, vì cả hai cách có cùng số cặp.
-
-**Kiểm tra lại.** $199\,580\,040\,000/9\,999\,000\,000=19{,}96$.
-:::
-
-Ước lượng $\widehat s$ của Định nghĩa 05.11 không chệch khi mỗi hoán vị chọn đều (Mệnh đề 05.12), có độ lệch chuẩn không quá $1/(2\sqrt n)$ khi các hoán vị thêm độc lập (Mệnh đề 05.14, Hệ quả 05.15), và so một cặp tốn $n$ phép so (Mệnh đề 05.13). Các kết quả này giả sử có sẵn $n$ hoán vị của $U$. Trong Mục 5, chúng ta thay mỗi hoán vị bằng một hàm băm trên mã hàng và tính toàn bộ ma trận chữ ký trong một lượt quét.
-
-<!-- note-topic-id: lec-05-topic-09 -->
-## 5. Tính chữ ký bằng hàm băm
-
-Ví dụ 05.9 liệt kê tường minh hai hoán vị của năm phần tử. Với $R$ cỡ $2^{32}$ mã hàng, mỗi hoán vị cần $R$ số. MMDS mô phỏng mỗi hoán vị bằng một hàm băm $f_i$ trên mã hàng: xem như hàng $r$ được đưa tới vị trí $f_i(r)$, nên trong một cột, hàng có giá trị băm nhỏ nhất đóng vai phần tử đứng đầu (§3.3.5, tr.84). Lưu một hàm băm chỉ cần vài hệ số, thay cho $R$ số của một hoán vị.
-
-### 5.1 Hàm băm thay hoán vị
-
-Ví dụ sau dùng hai hàm băm hàng của MMDS trên bốn tập đặc trưng.
-
-::: example Ví dụ 05.11 (Hai hàm băm hàng; MMDS Ví dụ 3.8, Hình 3.4, tr.85)
-**Dữ kiện.** Bốn tập của Ví dụ 05.5, mã hàng $\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e\leftrightarrow0,1,2,3,4$, và hai hàm
-$$
-f_1(r)=(r+1)\bmod5,\qquad f_2(r)=(3r+1)\bmod5,
-$$
-với phần dư lấy trong $\{0,1,2,3,4\}$.
-
-**Bảng giá trị.**
-
-| $r$ | Phần tử | Các cột có 1 | $f_1(r)$ | $f_2(r)$ |
-|---:|---|---|---:|---:|
-| 0 | a | 1, 4 | 1 | 1 |
-| 1 | b | 3 | 2 | 4 |
-| 2 | c | 2, 4 | 3 | 2 |
-| 3 | d | 1, 3, 4 | 4 | 0 |
-| 4 | e | 3 | 0 | 3 |
-
-**Thứ tự cảm sinh.** Sắp các hàng theo $f_1$ tăng cho thứ tự $(\mathrm e,\mathrm a,\mathrm b,\mathrm c,\mathrm d)$; sắp theo $f_2$ tăng cho $(\mathrm d,\mathrm a,\mathrm c,\mathrm e,\mathrm b)$. Đó là hai hoán vị $\pi_1$, $\pi_2$ của Ví dụ 05.9.
-
-**Một cột.** $S_1$ có các hàng $0$, $3$. Tọa độ thứ nhất: $\min(f_1(0),f_1(3))=\min(1,4)=1$, đạt tại hàng 0, tức a. Tọa độ thứ hai: $\min(f_2(0),f_2(3))=\min(1,0)=0$, đạt tại hàng 3, tức d. Chữ ký $(\mathrm a,\mathrm d)^{\mathsf T}$ của Ví dụ 05.9 được lưu bằng các giá trị băm nhỏ nhất $(1,0)^{\mathsf T}$.
-
-**Kiểm tra lại.** Mỗi cột $f_1$, $f_2$ của bảng chứa đủ năm giá trị $0,\ldots,4$, nên không có hai hàng cùng giá trị.
-:::
-
-![Bảng f1 của năm hàng a đến e cho 1, 2, 3, 4, 0; sắp theo f1 tăng được thứ tự e, a, b, c, d. Trong S1 = {a, d}, a đứng đầu và có giá trị băm nhỏ nhất: min(f1(0), f1(3)) = min(1, 4) = 1.](img/lec-05/bam-thay-hoan-vi.svg)
-
-Hình đặt bảng $f_1$ cạnh thứ tự cảm sinh: phần tử đứng đầu của $S_1$ theo thứ tự ấy, a, cũng là hàng có giá trị $f_1$ nhỏ nhất trong $S_1$. Khi hàm không có hai hàng cùng giá trị, phần tử đứng đầu của một tập là hàng có giá trị băm nhỏ nhất, nên chỉ cần lấy cực tiểu, không cần sắp xếp. Đặc tả sau nêu đầu ra cho mọi bộ hàm, kể cả hàm có va chạm.
-
-::: definition Định nghĩa 05.17 (Bài toán tính ma trận chữ ký)
-**Đầu vào.** Các số nguyên dương $R$, $C$, $n$; ma trận đặc trưng $M\in\{0,1\}^{R\times C}$ (Định nghĩa 05.7), cho dưới dạng ma trận đặc hoặc biểu diễn theo hàng; $n$ hàm
-$$
-f_i:\{0,\ldots,R-1\}\longrightarrow V,\qquad i=1,\ldots,n,
-$$
-trong đó $V$ là một tập hữu hạn có thứ tự toàn phần. Mỗi $f_i$ là một hàm cố định: nó cho cùng giá trị trên cùng mã hàng ở mọi lần gọi và được dùng chung cho mọi cột. Giá trị canh $+\infty$ lớn hơn mọi phần tử của $V$.
-
-**Đầu ra.** Ma trận $\mathrm{SIG}\in(V\cup\{+\infty\})^{n\times C}$ với
-$$
-\mathrm{SIG}(i,c)=\min\bigl(\{f_i(r):0\le r<R,\ M(r,c)=1\}\cup\{+\infty\}\bigr),
-$$
-cho $i=1,\ldots,n$ và $c=1,\ldots,C$.
-:::
-
-Với cột không rỗng, tập lấy cực tiểu có ít nhất một giá trị hữu hạn, nên $\mathrm{SIG}(i,c)\in V$. Với cột rỗng, tập ấy chỉ có $+\infty$, nên mọi thành phần của cột chữ ký bằng $+\infty$; đây là quy ước đầu ra, còn $\mathrm{SIM}(\varnothing,\varnothing)$ vẫn không xác định.
-
-Định nghĩa 05.17 khác Định nghĩa 05.11 ở hai điểm. Thứ nhất, $\mathrm{SIG}(i,c)$ lưu giá trị băm nhỏ nhất, còn $h_{\pi_i}(S_c)$ là định danh phần tử. Thứ hai, $f_i$ là một hàm đã cho, không cần là song ánh. Nếu $f_i$ là đơn ánh trên các mã hàng (với $V=\{0,\ldots,R-1\}$, đơn ánh tương đương song ánh), sắp hàng theo $f_i$ tăng cho một hoán vị $\pi_i$, hàng đạt cực tiểu của cột $c$ là $h_{\pi_i}(S_c)$, và vì $f_i$ đơn ánh,
-$$
-\mathrm{SIG}(i,c)=\mathrm{SIG}(i,c')\iff h_{\pi_i}(S_c)=h_{\pi_i}(S_{c'})
-$$
-với hai cột không rỗng $c$, $c'$. Khi đó so giá trị cho cùng kết quả với so định danh, và ước lượng $\widehat s$ của Định nghĩa 05.11 tính được từ $\mathrm{SIG}$. Nếu $f_i$ có va chạm, hai hàng khác nhau có thể cho cùng cực tiểu, và tương đương này có thể hỏng.
-
-### 5.2 Thuật toán quét hàng
-
-Định nghĩa 05.17 lấy cực tiểu theo từng cột, nhưng biểu diễn theo hàng cho dữ liệu theo từng phần tử. Ví dụ sau tính cùng ma trận bằng cách đọc lần lượt các hàng, tính $n$ giá trị băm một lần cho mỗi hàng, rồi cập nhật đúng những cột có 1.
-
-::: example Ví dụ 05.12 (Vết chạy trên bốn tập đặc trưng; MMDS Ví dụ 3.8, tr.85–86)
-**Dữ kiện.** Bảng của Ví dụ 05.11: hàng 0 (a) có 1 ở cột 1, 4 và $(f_1,f_2)=(1,1)$; hàng 1 (b) ở cột 3, $(2,4)$; hàng 2 (c) ở cột 2, 4, $(3,2)$; hàng 3 (d) ở cột 1, 3, 4, $(4,0)$; hàng 4 (e) ở cột 3, $(0,3)$.
-
-**Vết chạy.** Khởi tạo mọi ô bằng $+\infty$. Mỗi dòng ghi hai hàng của $\mathrm{SIG}$ sau khi xử lý một hàng; vị trí trong véc-tơ ứng với $S_1,S_2,S_3,S_4$.
-
-| Trạng thái | Hàng chữ ký thứ nhất ($f_1$) | Hàng chữ ký thứ hai ($f_2$) |
-|---|---|---|
-| Khởi tạo | $(+\infty,+\infty,+\infty,+\infty)$ | $(+\infty,+\infty,+\infty,+\infty)$ |
-| Sau $r=0$ | $(1,+\infty,+\infty,1)$ | $(1,+\infty,+\infty,1)$ |
-| Sau $r=1$ | $(1,+\infty,2,1)$ | $(1,+\infty,4,1)$ |
-| Sau $r=2$ | $(1,3,2,1)$ | $(1,2,4,1)$ |
-| Sau $r=3$ | $(1,3,2,1)$ | $(0,2,0,0)$ |
-| Sau $r=4$ | $(1,3,0,1)$ | $(0,2,0,0)$ |
-
-**Đọc từng hàng.**
-
-- Hàng 0: chỉ $S_1$, $S_4$ chứa a; hai giá trị băm bằng 1, nên bốn phép min đổi bốn ô từ $+\infty$ thành 1. Hai cột còn lại giữ nguyên dù giá trị băm đã được tính.
-- Hàng 1: chỉ cột $S_3$ nhận $(2,4)$, giá trị hữu hạn đầu tiên của nó.
-- Hàng 2: cột $S_2$ nhận $(3,2)$ từ trạng thái vô cực; cột $S_4$ đang là $(1,1)$ nên $\min(1,3)=1$ và $\min(1,2)=1$. Hai phép min này được thực hiện dù không ô nào đổi.
-- Hàng 3: ứng viên $(4,0)$ cho $S_1$, $S_3$, $S_4$; chỉ thành phần thứ hai giảm về 0.
-- Hàng 4: chỉ $S_3$ nhận $(0,3)$; thành phần thứ nhất giảm từ 2 về 0, thành phần thứ hai giữ 0 vì $\min(0,3)=0$.
-
-**Kết quả.**
+**Trả chữ ký.**
 $$
 \mathrm{SIG}=\begin{pmatrix}1&3&0&1\\0&2&0&0\end{pmatrix}.
 $$
-Cặp $S_1$, $S_4$ trùng cả hai tọa độ, nên $\widehat s=1$ so với $\mathrm{SIM}(S_1,S_4)=2/3$; cặp $S_1$, $S_3$ trùng tọa độ thứ hai, nên $\widehat s=1/2$ so với $\mathrm{SIM}(S_1,S_3)=1/4$.
-
-**Kiểm tra lại.** Theo Định nghĩa 05.17, $\mathrm{SIG}(1,3)=\min(f_1(1),f_1(3),f_1(4))=\min(2,4,0)=0$ và $\mathrm{SIG}(2,3)=\min(4,0,3)=0$; số phép min là $2\cdot9=18$, tức hai phép cho mỗi ô 1. Cột $S_3$ đạt hai cực tiểu ở hai hàng khác nhau (e cho $f_1$, d cho $f_2$).
+Đổi giá trị về phần tử: hàng 1 cho $\mathrm a,\mathrm c,\mathrm e,\mathrm a$, hàng 2 cho $\mathrm d,\mathrm c,\mathrm d,\mathrm d$, đúng chữ ký của Ví dụ 05.11. Có $2\cdot9=18$ phép so để cập nhật giá trị nhỏ nhất.
 :::
 
-Số phép min (18) không bằng số lần một ô giảm giá trị: ở hàng 2, hai phép min của cột $S_4$ giữ nguyên giá trị. Thuật toán sau làm đúng vết chạy trên cho mọi đầu vào.
+Hàm `cap_nhat_hang` cài CẬP-NHẬT-HÀNG và `tinh_chu_ky` cài TÍNH-CHỮ-KÝ:
 
-::: algorithm Thuật toán 05.18 (Quét hàng)
-**Đầu vào.** Như Định nghĩa 05.17: $R$, $C$, $n$; với mỗi hàng $r$, danh sách các cột $c$ có $M(r,c)=1$ (hoặc ma trận đặc $M$); các hàm $f_1,\ldots,f_n$.
+- `SIG[i][c]` đánh chỉ số từ 0 cho cả tọa độ và cột; cột $c$ của văn bản là cột `c - 1` của mã;
+- `hang` là danh sách các cặp `(r, K)`, đúng biểu diễn theo hàng; các hàm băm là các hàm Python nhận `r`.
 
-**Đầu ra.** Ma trận $\mathrm{SIG}$ của Định nghĩa 05.17.
+```python fold
+import math
 
-**Giả thiết.** Mỗi $f_i$ cố định và dùng chung cho mọi cột; $+\infty$ lớn hơn mọi phần tử của $V$.
 
-1. Đặt $\mathrm{SIG}(i,c)\leftarrow+\infty$ với mọi $i=1,\ldots,n$ và $c=1,\ldots,C$.
-2. Với mỗi hàng $r=0,1,\ldots,R-1$:
-   1. tính $v_i\leftarrow f_i(r)$ với $i=1,\ldots,n$;
-   2. với mỗi cột $c$ có $M(r,c)=1$ và mỗi $i=1,\ldots,n$: đặt $\mathrm{SIG}(i,c)\leftarrow\min(\mathrm{SIG}(i,c),v_i)$.
-3. Trả $\mathrm{SIG}$.
+def cap_nhat_hang(SIG, v, K):
+    """CẬP-NHẬT-HÀNG: SIG[i][c] = min(SIG[i][c], v[i]) với mọi c trong K."""
+    for c in K:
+        for i in range(len(v)):
+            if v[i] < SIG[i][c]:               # giữ giá trị nhỏ hơn
+                SIG[i][c] = v[i]
 
-**Dừng.** Bước 2 xử lý mỗi hàng đúng một lần và dừng sau $R$ hàng.
 
-**Trường hợp biên.** Cột không có ô 1 nào không được cập nhật và giữ toàn $+\infty$. Thứ tự xử lý các hàng ở bước 2 có thể tùy ý (Hệ quả 05.20). Với ma trận đặc, bước 2.2 phải kiểm $C$ ô của hàng $r$; với biểu diễn theo hàng, nó đi thẳng qua danh sách.
+def tinh_chu_ky(hang, cac_f, C):
+    """TÍNH-CHỮ-KÝ: ma trận n x C, SIG[i][c] = min f_i(r) trên các hàng r của cột c.
 
-**Chi phí.** Mô hình: mỗi mã hàng, chỉ số cột và giá trị chữ ký vừa một từ máy; ghi một ô, tính một $f_i(r)$, kiểm một ô và lấy một phép min đều tốn một đơn vị.
-
-| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
-|---|---|---|---|
-| 1 (khởi tạo) | $nC$ ô | 1 | $nC$ |
-| 2.1 (tính băm) | $nR$ giá trị | 1 | $nR$ |
-| 2.2, kiểm ô (chỉ ma trận đặc) | $RC$ ô | 1 | $RC$ |
-| 2.2, lấy min | $n$ cho mỗi ô 1, tức $nL$ | 1 | $nL$ |
-
-Tổng là $nC+nR+RC+nL$ thao tác với ma trận đặc và $nC+nR+nL$ với biểu diễn theo hàng, cộng $O(1)$ cho bước 3 (Mệnh đề 05.21).
-:::
-
-```text
-SIG(i, c) ← +∞ với mọi i = 1, …, n và c = 1, …, C
-for r = 0, …, R − 1:
-    vᵢ ← fᵢ(r) với i = 1, …, n
-    for mỗi c có M(r, c) = 1:
-        for i = 1, …, n:
-            SIG(i, c) ← min(SIG(i, c), vᵢ)
-return SIG
+    hang: danh sách (r, K), K là các cột có ô 1 ở hàng r (biểu diễn theo hàng).
+    cac_f: n hàm băm hàng; cột không có ô 1 nào giữ math.inf.
+    """
+    n = len(cac_f)
+    SIG = [[math.inf] * C for _ in range(n)]   # khởi tạo +vô cực
+    for r, K in hang:
+        v = [f(r) for f in cac_f]              # băm hàng: một lần mỗi hàng
+        cap_nhat_hang(SIG, v, K)               # giữ giá trị nhỏ hơn
+    return SIG                                 # trả chữ ký
 ```
 
-Thao tác quyết định là phép min ở bước 2.2: mỗi giá trị $v_i=f_i(r)$ được tính một lần ở hàng $r$ rồi dùng cho mọi cột chứa phần tử ấy, nên hàm $f_i$ tự động được dùng chung cho mọi cột. Giả mã dùng đúng ký hiệu của Ví dụ 05.12: với $n=2$, mỗi dòng của bảng vết chạy là trạng thái sau một lượt của vòng ngoài. Thuật toán để ngỏ cách chọn các $f_i$.
+Với `hang = [(0, [0, 3]), (1, [2]), (2, [1, 3]), (3, [0, 2, 3]), (4, [2])]` và hai hàm `lambda r: (r + 1) % 5`, `lambda r: (3 * r + 1) % 5`, lời gọi `tinh_chu_ky(hang, cac_f, 4)` trả `[[1, 3, 0, 1], [0, 2, 0, 0]]`.
 
-![Phép quét hàng: với mỗi hàng r, tính n giá trị băm một lần; danh sách cột chứa hàng r xác định các chữ ký cần cập nhật bằng phép min theo từng thành phần; sau đó chuyển tới hàng kế tiếp.](img/lec-05/quet-ma-tran-thua.svg)
+<!-- note-topic-id: lec-05-topic-20 -->
+### 5.2 Tính đúng và chi phí
 
-Hình đọc từ trái sang phải cho một hàng: khối tính $n$ giá trị băm, danh sách cột của hàng, và các cột chữ ký nhận phép min. Chỉ những cột có trong danh sách được chạm tới; đó là lý do biểu diễn theo hàng loại được các ô 0.
+::: proposition Mệnh đề 05.24 (Tính đúng của TÍNH-CHỮ-KÝ)
+**Giả thiết.** Đầu vào và giả thiết của Thuật toán 05.23.
 
-<!-- note-topic-id: lec-05-topic-10 -->
-### 5.3 Tính đúng
-
-Vết chạy của Ví dụ 05.12 cho đúng ma trận của Định nghĩa 05.17 trên một đầu vào. Muốn có kết luận cho mọi đầu vào, chúng ta dùng một bất biến trên tập các hàng đã xử lý.
-
-::: proposition Mệnh đề 05.19 (Tính đúng của Thuật toán 05.18)
-**Giả thiết.** Đầu vào và giả thiết của Thuật toán 05.18.
-
-**Kết luận.** Thuật toán dừng sau $R$ lượt của bước 2 và trả đúng ma trận $\mathrm{SIG}$ của Định nghĩa 05.17, kể cả các cột rỗng.
-
-**Điều kiện áp dụng.** Phép min và phép so trên $V\cup\{+\infty\}$ chính xác; không bước nào ngoài bước 1 và bước 2.2 ghi vào $\mathrm{SIG}$.
-
-**Phạm vi.** Giá trị của các cực tiểu, với mọi bộ hàm $f_i$, kể cả hàm có va chạm; bảo đảm xác suất cho $\widehat s$ cần thêm các giả thiết của Định lý 05.10.
+**Kết luận.** Thuật toán trả đúng ma trận $\mathrm{SIG}$ của Định nghĩa 05.22.
 :::
 
 ::: proof
-Gọi $H$ là tập các mã hàng đã xử lý ở bước 2. Bất biến: với mọi $i=1,\ldots,n$ và $c=1,\ldots,C$,
+Gọi $P$ là tập các hàng đã đọc. Bất biến: sau mỗi lượt, với mọi $i$, $c$,
 $$
-\mathrm{SIG}(i,c)=\min\bigl(\{f_i(r):r\in H,\ M(r,c)=1\}\cup\{+\infty\}\bigr).
+\mathrm{SIG}(i,c)=\min\{f_i(r):r\in P,\ c\in K(r)\},
 $$
+với quy ước $\min\varnothing=+\infty$.
 
-**Bước 1 (khởi tạo).** Khi $H=\varnothing$, tập giá trị hữu hạn rỗng, và cực tiểu của $\{+\infty\}$ là $+\infty$, đúng giá trị đặt ở bước 1.
+**Khởi tạo.** Trước lượt đầu, $P=\varnothing$ và *khởi tạo $+\infty$* đặt mọi ô bằng $+\infty=\min\varnothing$.
 
-**Bước 2 (duy trì).** Xét một hàng mới $r\notin H$. Nếu $M(r,c)=0$, hàng $r$ không thêm giá trị nào cho cột $c$, và bước 2.2 không chạm tới cột $c$, nên bất biến của cột $c$ giữ nguyên. Nếu $M(r,c)=1$, tập giá trị của cột $c$ ở thành phần $i$ được thêm đúng $f_i(r)=v_i$; cực tiểu của tập mới bằng $\min$ của cực tiểu cũ và $v_i$, đúng phép gán ở bước 2.2. Vậy bất biến đúng với $H\cup\{r\}$.
+**Duy trì.** Lượt đọc hàng $r$ thêm $r$ vào $P$. Với $c\in K(r)$, *giữ giá trị nhỏ hơn* đặt $\mathrm{SIG}(i,c)$ thành $\min(\mathrm{SIG}(i,c),f_i(r))$, tức giá trị nhỏ nhất trên $P\cup\{r\}$. Với $c\notin K(r)$, ô không đổi, và tập bên phải cũng không đổi vì $r$ không có ô 1 ở cột $c$.
 
-**Bước 3 (kết thúc).** Vòng lặp xử lý mỗi mã hàng đúng một lần và dừng khi $H=\{0,\ldots,R-1\}$. Thay vào bất biến được đúng công thức đầu ra của Định nghĩa 05.17. Với cột rỗng, không bước nào thêm giá trị hữu hạn, nên kết quả là $+\infty$. $\square$
+**Kết thúc.** Sau lượt cuối, $P$ gồm mọi hàng có ô 1, nên vế phải là $\min\{f_i(r):M(r,c)=1\}$, đúng Định nghĩa 05.22; cột không có ô 1 giữ $+\infty$. $\square$
 :::
 
-Các giả thiết của Mệnh đề 05.19 và cấu trúc bước 2 của Thuật toán 05.18 có vai trò riêng, và mỗi điều bị bỏ đều có phản ví dụ. Các phản ví dụ dưới đây dùng dữ kiện của Ví dụ 05.12.
+::: corollary Hệ quả 05.25 (Thứ tự đọc hàng)
+**Giả thiết.** Như Mệnh đề 05.24.
 
-- Bỏ "$+\infty$ lớn hơn mọi phần tử của $V$": nếu khởi tạo bằng $0\in V$, mọi phép min giữ 0 và thuật toán trả ma trận toàn 0, trong khi $\mathrm{SIG}(1,1)=1$.
-- Bỏ việc bước 2 xử lý đủ $R$ hàng: nếu dừng sau ba hàng $r=0,1,2$, cột $S_1$ là $(1,1)^{\mathsf T}$ thay cho $(1,0)^{\mathsf T}$, vì hàng 3 với $f_2(3)=0$ chưa được xét.
-- Bỏ "$f_i$ cố định": nếu bước 2.1 được tính lại cho từng cột và $f_2$ cho hàng 3 giá trị 0 với cột $S_1$ nhưng giá trị 4 với cột $S_4$, thì cột $S_4$ cho $\min(1,2,4)=1$ ở thành phần thứ hai, và $S_1$, $S_4$ không còn so được dưới cùng một thứ tự.
-
-Bước 1 của chứng minh dùng giả thiết về $+\infty$; Bước 3 dùng việc bước 2 xử lý đủ $R$ hàng; Bước 2 dùng việc mỗi $v_i$ là một giá trị duy nhất của $f_i(r)$ cho mọi cột. Bất biến không phụ thuộc thứ tự các hàng, nên ta có hệ quả sau.
-
-::: corollary Hệ quả 05.20 (Thứ tự quét không đổi kết quả)
-**Giả thiết.** Các giả thiết của Mệnh đề 05.19; bước 2 xử lý các hàng theo một thứ tự bất kỳ, mỗi hàng đúng một lần.
-
-**Kết luận.** Ma trận trả về không phụ thuộc thứ tự quét.
-
-**Điều kiện áp dụng.** Như Mệnh đề 05.19.
-
-**Phạm vi.** Các trạng thái trung gian có thể khác nhau giữa hai thứ tự; chỉ trạng thái cuối trùng nhau.
+**Kết luận.** Kết quả không phụ thuộc thứ tự đọc các hàng. Nếu chia các hàng thành nhiều khối, chạy TÍNH-CHỮ-KÝ riêng trên mỗi khối rồi lấy giá trị nhỏ nhất theo từng ô của các ma trận thu được, ta được cùng $\mathrm{SIG}$.
 :::
 
 ::: proof
-Chứng minh Mệnh đề 05.19 không dùng thứ tự của các hàng: bước duy trì đúng với bất kỳ hàng $r\notin H$ nào được xử lý tiếp. Khi dừng, $H=\{0,\ldots,R-1\}$ với mọi thứ tự, nên $\mathrm{SIG}$ bằng cùng một vế phải của Định nghĩa 05.17. Điều này ứng với tính giao hoán và kết hợp của phép min: cực tiểu của cùng một tập giá trị không phụ thuộc thứ tự lấy. $\square$
+Vế phải của Định nghĩa 05.22 chỉ phụ thuộc tập các hàng có ô 1, không phụ thuộc thứ tự, và Mệnh đề 05.24 đúng với mọi thứ tự đọc. Với các khối $P_1,\ldots,P_q$ rời nhau có hợp là mọi hàng, mỗi lần chạy cho $\min$ trên một $P_j$. Theo Bổ đề 02.7(c) với $E=\mathbb R\cup\{+\infty\}$ và $\oplus=\min$, giá trị nhỏ nhất trên hợp bằng giá trị nhỏ nhất của các giá trị nhỏ nhất trên từng khối. $\square$
 :::
 
-### 5.4 Chi phí thời gian và bộ nhớ
+Hệ quả 05.25 cho phép chia kho cho nhiều máy rồi gộp như Combine trong Bài 02 (Mệnh đề 02.21). Giá trị khởi tạo phải là $+\infty$: nếu khởi tạo bằng $0$, mọi ô giữ $0$ vì không giá trị băm nào nhỏ hơn $0$, và mọi cặp có $\widehat s=1$.
 
-Bảng chi phí của Thuật toán 05.18 đếm bốn loại thao tác. Mệnh đề sau cộng chúng lại cho hai dạng đầu vào.
-
-::: proposition Mệnh đề 05.21 (Chi phí thời gian và bộ nhớ của Thuật toán 05.18)
-**Giả thiết.** Mô hình chi phí của Thuật toán 05.18; $L=\operatorname{nnz}(M)$.
+::: proposition Mệnh đề 05.26 (Chi phí của TÍNH-CHỮ-KÝ)
+**Giả thiết.** $C$ cột, $R$ hàng, $L$ ô 1, $n$ hàm băm, mọi hàng có ít nhất một ô 1.
 
 **Kết luận.**
 
-- (a) Với ma trận đặc, thời gian là $\Theta(nC+nR+RC+nL)$.
-- (b) Với biểu diễn theo hàng đã có sẵn, thời gian là $\Theta(nC+nR+nL)$.
-- (c) Bộ nhớ làm việc gồm $\Theta(nC)$ từ máy cho $\mathrm{SIG}$ và $\Theta(n)$ từ máy cho $v_1,\ldots,v_n$, chưa tính đầu vào.
-- (d) Thuật toán đọc mỗi hàng của đầu vào đúng một lần.
-
-**Điều kiện áp dụng.** Đầu vào đã có; chi phí xây biểu diễn theo hàng từ ma trận đặc không nằm trong (b).
-
-**Phạm vi.** Đơn vị là thao tác của mô hình chi phí; $nL$ đếm mọi phép min, kể cả phép giữ nguyên giá trị.
+- (a) Với biểu diễn theo hàng, thuật toán tốn $nC+nR+nL$ thao tác và một lượt đọc dữ liệu.
+- (b) Nếu dữ liệu là ma trận $M$ đầy đủ và phải đọc từng ô để biết $K(r)$, chi phí là $nC+nR+RC+nL$.
+- (c) Bộ nhớ ngoài dữ liệu là $nC$ giá trị của $\mathrm{SIG}$ và $n$ giá trị của $v$.
 :::
 
 ::: proof
-**Bước 1 (thời gian).** Cộng cột đóng góp của bảng chi phí: $nC+nR+RC+nL$ với ma trận đặc. Với biểu diễn theo hàng, bước 2.2 đi thẳng qua danh sách của hàng $r$, nên không có $RC$ phép kiểm ô; đọc $L$ phần tử danh sách tốn $L\le nL$, không đổi bậc. Điều này cho (a) và (b).
-
-**Bước 2 (bộ nhớ).** $\mathrm{SIG}$ có $nC$ ô, mỗi ô một từ; bộ đệm $v_1,\ldots,v_n$ của hàng đang xét có $n$ từ và được dùng lại cho hàng sau. Điều này cho (c).
-
-**Bước 3 (một lượt).** Bước 2 xử lý mỗi hàng đúng một lần (Mệnh đề 05.19). Điều này cho (d). $\square$
+Cộng cột đóng góp của bảng chi phí trong Thuật toán 05.23 với $R'=R$ được (a). Với ma trận đầy đủ, mỗi hàng đọc thêm $C$ ô để lập $K(r)$, thêm $RC$ thao tác; đó là (b). (c) đến từ hai biến của thuật toán. $\square$
 :::
 
-Mệnh đề 05.21(d) nghĩa là khi đầu vào nằm trên đĩa theo thứ tự hàng, tính toàn bộ ma trận chữ ký tốn một lượt quét (Định nghĩa 01.4). Ví dụ sau thay số cho bốn tập đặc trưng.
+::: example Ví dụ 05.16 (Đếm thao tác trên bốn tập)
+**Dữ kiện.** $n=2$, $C=4$, $R=5$, $L=9$.
 
-::: example Ví dụ 05.13 (Đếm thao tác trên Ví dụ 05.12)
-**Dữ kiện.** $R=5$, $C=4$, $n=2$; $L=2+1+2+3+1=9$ (Định nghĩa 05.7, Ví dụ 05.5).
+**Ma trận đầy đủ.** $nC+nR+RC+nL=8+10+20+18=56$.
 
-**Bốn loại thao tác.**
-
-| Bước | Số lần | Giá trị |
-|---|---|---:|
-| Khởi tạo | $nC=2\cdot4$ | 8 |
-| Tính băm | $nR=2\cdot5$ | 10 |
-| Kiểm ô (ma trận đặc) | $RC=5\cdot4$ | 20 |
-| Lấy min | $nL=2\cdot9$ | 18 |
-
-**Tổng.** Ma trận đặc: $8+10+20+18=56$ thao tác; biểu diễn theo hàng: $8+10+18=36$ thao tác.
-
-**Kiểm tra lại.** Số phép min theo từng hàng của vết chạy là $4+2+4+6+2=18$, kể cả hai phép min ở hàng 2 giữ nguyên giá trị của cột $S_4$.
+**Biểu diễn theo hàng.** $nC+nR+nL=8+10+18=36$.
 :::
 
-Trên ví dụ nhỏ, phép kiểm ô chiếm 20 trong 56 thao tác. Với ma trận thưa của dữ liệu thật, $RC$ lớn hơn nhiều so với $nC+nR+nL$ khi $n$ nhỏ hơn nhiều so với $R$ và $C$, và tỷ lệ ô 1, $L/(RC)$, nhỏ hơn nhiều so với $1/n$; khi đó biểu diễn theo hàng loại đúng số hạng chi phối.
+Với $R=2^{32}$ hàng, số hạng $RC$ làm việc đọc ma trận đầy đủ không khả thi; biểu diễn theo hàng chỉ đọc $L$ ô 1.
 
-**Trong thực hành.** Đầu ra của Thuật toán 05.18 cần $nC$ giá trị. Với mã 4 byte và $n=250$, mỗi chữ ký chiếm $250\cdot4=1\,000$ byte, thay cho tập mã khoảng $200\,000$ byte của một tài liệu $50\,000$ byte, tức khoảng $1/200$ (MMDS, tr.81). So số hàng $n<R$ chưa đủ để kết luận tiết kiệm: một ô của ma trận đặc trưng là một bit, còn một thành phần chữ ký là một từ máy. Cần so $nC$ từ máy của chữ ký với $L$ chỉ số của biểu diễn theo hàng. Với $10^6$ tài liệu, ma trận chữ ký chiếm $10^9$ byte, vừa bộ nhớ chính (MMDS Ví dụ 3.10, tr.92); Tình huống 05.1 đếm thêm thời gian lập nó.
+<!-- note-topic-id: lec-05-topic-21 -->
+### 5.3 Điều kiện của hàm băm hàng
 
-<!-- note-topic-id: lec-05-topic-11 -->
-### 5.5 Điều kiện đối với hàm băm hàng
+Ví dụ 05.14 dùng $f(r)=(\alpha r+\beta)\bmod R$ và được hai song ánh. Không phải hệ số nào cũng cho song ánh: với $R=4$, $\alpha=2$, $\beta=0$, các giá trị là $0,2,0,2$, nên hàng 0 và hàng 2 không phân biệt được.
 
-Mệnh đề 05.19 đúng với mọi bộ hàm, còn tương đương "so giá trị ⟺ so định danh" ở Mục 5.1 được bảo đảm khi mỗi $f_i$ đơn ánh; với $V=\{0,\ldots,R-1\}$, đơn ánh tương đương song ánh. Hai hàm của Ví dụ 05.11 có dạng $(\alpha r+\beta)\bmod R$; mệnh đề sau cho điều kiện chính xác để một hàm như vậy là hoán vị.
+::: proposition Mệnh đề 05.27 (Khi nào hàm affine là song ánh)
+**Giả thiết.** $R\ge2$, $\alpha$, $\beta$ là số nguyên, $f(r)=(\alpha r+\beta)\bmod R$ trên $\{0,\ldots,R-1\}$.
 
-::: proposition Mệnh đề 05.22 (Hàm affine là hoán vị khi và chỉ khi $\gcd(\alpha,R)=1$)
-**Giả thiết.** $R\ge1$; $\alpha$, $\beta$ là số nguyên; $f(r)=(\alpha r+\beta)\bmod R$ với phần dư lấy trong $\{0,\ldots,R-1\}$.
-
-**Kết luận.** $f$ là một song ánh từ $\{0,\ldots,R-1\}$ lên chính nó khi và chỉ khi $\gcd(\alpha,R)=1$.
-
-**Điều kiện áp dụng.** $f$ xét trên đúng $R$ mã hàng, với cùng modulo $R$.
-
-**Phạm vi.** Một hàm cố định với $\alpha$, $\beta$ đã chọn.
+**Kết luận.** $f$ là song ánh khi và chỉ khi $\gcd(\alpha,R)=1$.
 :::
 
 ::: proof
-**Bước 1 ($\gcd(\alpha,R)=1$ kéo theo song ánh).** Giả sử $f(r)=f(r')$ với $r,r'\in\{0,\ldots,R-1\}$. Khi đó $\alpha(r-r')\equiv0\pmod R$. Vì $\gcd(\alpha,R)=1$, $R$ chia hết $r-r'$; mà $|r-r'|<R$, nên $r=r'$. Vậy $f$ đơn ánh, và một đơn ánh từ một tập hữu hạn vào chính nó là song ánh.
+**Khi $\gcd(\alpha,R)=1$.** Nếu $f(r)=f(r')$ thì $R$ chia hết $\alpha(r-r')$; vì $\alpha$ và $R$ nguyên tố cùng nhau, $R$ chia hết $r-r'$, mà $\lvert r-r'\rvert<R$, nên $r=r'$. Vậy $f$ đơn ánh trên một tập hữu hạn vào chính nó, do đó là song ánh.
 
-**Bước 2 ($d=\gcd(\alpha,R)>1$ kéo theo va chạm).** Đặt $r'=R/d$, một mã hàng trong $\{1,\ldots,R-1\}$ vì $d>1$ và $d$ chia hết $R$. Ta có $\alpha r'=(\alpha/d)R\equiv0\pmod R$, nên $f(r')=\beta\bmod R=f(0)$ với $r'\ne0$. Vậy $f$ không đơn ánh. Bước 1 và Bước 2 cho hai chiều của mệnh đề. $\square$
+**Khi $d=\gcd(\alpha,R)>1$.** Đặt $r'=R/d\in\{1,\ldots,R-1\}$. Khi đó $\alpha r'=(\alpha/d)R$ chia hết cho $R$, nên $f(r')=f(0)$ với $r'\ne0$, và $f$ không đơn ánh. $\square$
 :::
 
-Hai hàm của Ví dụ 05.11 có hệ số $\alpha=1$ và $\alpha=3$, nguyên tố cùng nhau với $R=5$, nên là hoán vị, đúng như bảng giá trị. $R$ không cần là số nguyên tố: với $R=4$, hàm $(3r+1)\bmod4$ cho $1,0,3,2$, một hoán vị vì $\gcd(3,4)=1$; còn $(2r+1)\bmod4$ cho $1,3,1,3$, và hai hàng $0$, $R/d=2$ cùng giá trị 1, đúng Bước 2 với $d=2$.
+Không cần $R$ nguyên tố: chọn $\alpha$ nguyên tố cùng nhau với $R$ là đủ; khi $R$ nguyên tố, mọi $\alpha\in\{1,\ldots,R-1\}$ đều thỏa. Với $R=2^{32}$, điều kiện $\gcd(\alpha,2^{32})=1$ nghĩa là $\alpha$ lẻ, đúng lựa chọn của datasketch ở Nhận xét 05.21.
 
-::: remark Nhận xét 05.23 (Song ánh, phân phối đều và hai tầng va chạm)
-- **Song ánh chưa đủ.** Định lý 05.10 cần $\pi$ chọn đều trên mọi $R!$ hoán vị. Họ các hàm affine song ánh modulo 5, $\{(\alpha r+\beta)\bmod5:\alpha\in\{1,2,3,4\},\ \beta\in\{0,\ldots,4\}\}$, chỉ có 20 hàm, trong khi có $5!=120$ hoán vị. Chọn đều một hàm trong họ này, cặp $S_1$, $S_4$ của Ví dụ 05.5 trùng ở 13 trong 20 hàm, tức với xác suất $13/20$, khác $\mathrm{SIM}(S_1,S_4)=2/3$; cặp $S_2$, $S_4$ trùng với xác suất $7/20$, khác $1/3$. Kiểm bảng giá trị của từng hàm phát hiện được va chạm nhưng không xác định được phân phối của cả họ.
-- **Hai tầng va chạm.** Va chạm của mã shingle (Mục 2.4) xảy ra trước khi lập chữ ký: hai chuỗi con khác nhau bị gộp thành một phần tử, nên tập đầu vào đã đổi. Va chạm của hàm băm hàng xảy ra trong phép lấy cực tiểu: hai hàng khác nhau cho cùng giá trị $f_i(r)$, nên hai tập rời có thể có cùng cực tiểu. Do đó có ba đối tượng cần tách: văn bản gốc, tập phần tử sau mã hóa và chữ ký của tập ấy; Định lý 05.10 bảo toàn Jaccard của tập phần tử sau mã hóa.
-- **Họ hàm trong cài đặt.** CS246 (trang chiếu 33) chọn ngẫu nhiên các hàm dạng $((\alpha r+\beta)\bmod p)\bmod R$, với $\alpha$, $\beta$ nguyên ngẫu nhiên và $p$ là số nguyên tố, $p>R$ (CS246 viết $h_{a,b}$ và $N$). Lấy $\bmod R$ sau $\bmod p$ có thể cho hai hàng cùng giá trị, nên thứ tự cảm sinh không luôn là hoán vị; họ cũng chỉ có không quá $p^2$ hàm, nên khi $p^2<R!$ nó không chọn đều trên mọi hoán vị. Các đẳng thức của Mục 3 và Mục 4 khi đó trở thành xấp xỉ.
+::: remark Nhận xét 05.28 (Hàm affine không cho mọi hoán vị)
+Họ $(\alpha r+\beta)\bmod5$ với $\alpha\in\{1,2,3,4\}$, $\beta\in\{0,\ldots,4\}$ gồm 20 song ánh, nhưng có $5!=120$ hoán vị, nên chọn đều một hàm trong họ không phải chọn đều một hoán vị. Đếm trên 20 hàm: cặp $S_1,S_4$ có MinHash trùng ở 13 hàm, tỷ lệ $13/20$ so với $\mathrm{SIM}=2/3$; cặp $S_2,S_4$ trùng ở 7 hàm, tỷ lệ $7/20$ so với $1/3$; bốn cặp còn lại cho đúng Jaccard.
 :::
 
-Tập rỗng là trường hợp biên còn lại: nếu tài liệu ngắn hơn $k$ ký tự thì $S_k(D)=\varnothing$ (Định nghĩa 05.2), Thuật toán 05.18 vẫn trả cột toàn $+\infty$ theo đặc tả, nhưng Định lý 05.10 không áp dụng cho cột ấy.
+Spark dùng $((1+r)\alpha+\beta)\bmod p$ với số nguyên tố $p=2\,038\,074\,743$. Trước phiên bản 2.0.0, datasketch lấy $(\alpha v+\beta)\bmod(2^{61}-1)$ rồi giữ 32 bit thấp; bước giữ 32 bit có thể cho hai hàng cùng giá trị, và khi đó phép so $\mathrm{SIG}(i,c)=\mathrm{SIG}(i,c')$ có thể cho trùng ở hai hàng khác nhau.
 
-::: exercise Bài tập 05.10 (Hàng chữ ký thứ ba)
-Dùng bốn tập đặc trưng của Ví dụ 05.12: hàng 0 có 1 ở cột 1, 4; hàng 1 ở cột 3; hàng 2 ở cột 2, 4; hàng 3 ở cột 1, 3, 4; hàng 4 ở cột 3. Thêm hàm $f_3(r)=(4r+2)\bmod5$. Chạy Thuật toán 05.18 cho riêng hàng chữ ký thứ ba, ghi trạng thái $(\mathrm{SIG}(3,1),\ldots,\mathrm{SIG}(3,4))$ sau mỗi hàng, và đếm các phép min không làm ô nào giảm.
+<!-- note-topic-id: lec-05-topic-22 -->
+### 5.4 Một hàm băm cho cả chữ ký
+
+Với kho một triệu tài liệu và $n=256$, TÍNH-CHỮ-KÝ tốn tới $nR=2^8\cdot2^{32}=2^{40}\approx1{,}10\cdot10^{12}$ phép băm và tới $nL\le256\cdot10^6\cdot49\,992\approx1{,}28\cdot10^{13}$ phép so, vì mỗi hàng được băm $n$ lần và mỗi ô 1 cập nhật $n$ tọa độ. Ý tưởng: chỉ dùng một hàm băm $f$, chia các hàng thành $n$ nhóm, mỗi nhóm $m=R/n$ mã liên tiếp; tọa độ $i$ của chữ ký là giá trị nhỏ nhất của $f$ trên các hàng của cột thuộc nhóm $i$. Mỗi hàng được băm một lần, mỗi ô 1 cập nhật một tọa độ.
+
+::: algorithm Thuật toán 05.29 (Chữ ký theo nhóm hàng: TÍNH-CHỮ-KÝ-THEO-NHÓM)
+**Đầu vào.** Biểu diễn theo hàng như Thuật toán 05.23; một hàm băm hàng $f$; số nhóm $n$ chia hết $R$ và độ rộng nhóm $m=R/n$; số cột $C$.
+
+**Đầu ra.** Ma trận $n\times C$ với $\mathrm{SIG}(i,c)=\min\{f(r):M(r,c)=1,\ \lfloor r/m\rfloor=i-1\}$, bằng $+\infty$ khi tập bên phải rỗng; với một cặp cột, ước lượng trên các tọa độ có ít nhất một giá trị hữu hạn.
+
+**Giả thiết.** Như Thuật toán 05.23.
+
+**Các bước.**
+
+- TÍNH-CHỮ-KÝ-THEO-NHÓM(các cặp $(r,K(r))$; $f$; $m$; $n$; $C$):
+  1. *khởi tạo $+\infty$:* $\mathrm{SIG}(i,c)\leftarrow+\infty$ với mọi $i$, $c$.
+  2. Với mỗi cặp $(r,K(r))$ đọc được:
+     - *chọn nhóm:* $i\leftarrow\lfloor r/m\rfloor+1$;
+     - *băm hàng:* $v\leftarrow f(r)$;
+     - *giữ giá trị nhỏ hơn:* với mỗi $c\in K(r)$, nếu $v<\mathrm{SIG}(i,c)$ thì $\mathrm{SIG}(i,c)\leftarrow v$.
+  3. *trả chữ ký:* trả $\mathrm{SIG}$.
+- ƯỚC-LƯỢNG-BỎ-VÔ-CỰC($a$, $b$):
+  1. *bỏ tọa độ rỗng:* $J\leftarrow\{i:a_i<+\infty\text{ hoặc }b_i<+\infty\}$.
+  2. Nếu $J=\varnothing$ thì trả "không xác định".
+  3. *đếm trùng:* trả $\lvert\{i\in J:a_i=b_i\}\rvert/\lvert J\rvert$.
+
+**Dừng.** Một lượt cho mỗi hàng có ô 1.
+
+**Chi phí.** Mô hình như Thuật toán 05.23.
+
+| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| *khởi tạo $+\infty$* | $nC$ | $1$ | $nC$ |
+| *chọn nhóm*, *băm hàng* | $R'$ | $1$ phép băm | $R'$ |
+| *giữ giá trị nhỏ hơn* | $L$ ô 1 | $1$ phép so | $L$ |
 :::
 
-::: hint
-Lập bảng $f_3(0),\ldots,f_3(4)$ trước; mỗi ô 1 của hàng $r$ gây một phép min với $f_3(r)$.
+Tọa độ $i$ mà cả hai cột đều $+\infty$ ứng với nhóm không chứa phần tử nào của hai tập; đếm nó là trùng sẽ tăng ước lượng mà không dựa trên phần tử chung nào, nên ƯỚC-LƯỢNG-BỎ-VÔ-CỰC bỏ nó.
+
+::: example Ví dụ 05.17 (Chạy tay trên tám hàng, hai nhóm)
+**Dữ kiện.** $R=8$, $S_1=\{4,5,6\}$, $S_2=\{3,4,5\}$, $S_3=\{2,3,4\}$ (theo mã hàng); $n=2$, $m=4$; $f(r)=(3r+1)\bmod8$, song ánh theo Mệnh đề 05.27.
+
+**Băm hàng.** $f$ cho hàng $0,\ldots,7$ các giá trị $1,4,7,2,5,0,3,6$. Nhóm 1 gồm hàng $0$–$3$, nhóm 2 gồm hàng $4$–$7$.
+
+**Cập nhật giá trị nhỏ nhất.** Nhóm 1: $S_1$ không có hàng nào, giữ $\infty$; $S_2$ chỉ có hàng 3, $f(3)=2$; $S_3$ có hàng 2, 3, $\min(7,2)=2$. Nhóm 2: $S_1$ có hàng 4, 5, 6, $\min(5,0,3)=0$; $S_2$ có hàng 4, 5, $\min(5,0)=0$; $S_3$ chỉ có hàng 4, $f(4)=5$.
+
+**Chữ ký.** $S_1:(\infty,0)$, $S_2:(2,0)$, $S_3:(2,5)$.
+
+**Bỏ tọa độ rỗng, đếm trùng.** Không cặp nào có tọa độ mà cả hai là $\infty$, nên $J=\{1,2\}$. $S_1,S_2$: trùng tọa độ 2, ước lượng $1/2$ với hàm $f$ này, so với $\mathrm{SIM}=2/4=1/2$. $S_1,S_3$: không trùng, $0$, so với $1/5$. $S_2,S_3$: trùng tọa độ 1, $1/2$, so với $2/4=1/2$.
 :::
 
-::: solution
-Các giá trị là $f_3(0),\ldots,f_3(4)=2,1,0,4,3$.
+![Tám hàng chia hai nhóm, f(r) = (3r + 1) mod 8; chữ ký theo nhóm S1 (∞, 0), S2 (2, 0), S3 (2, 5).](img/lec-05/note-nhom-hang.svg)
 
-| Trạng thái | $(\mathrm{SIG}(3,1),\mathrm{SIG}(3,2),\mathrm{SIG}(3,3),\mathrm{SIG}(3,4))$ | Phép min không giảm |
-|---|---|---:|
-| Khởi tạo | $(+\infty,+\infty,+\infty,+\infty)$ | — |
-| Sau $r=0$ ($v=2$, cột 1, 4) | $(2,+\infty,+\infty,2)$ | 0 |
-| Sau $r=1$ ($v=1$, cột 3) | $(2,+\infty,1,2)$ | 0 |
-| Sau $r=2$ ($v=0$, cột 2, 4) | $(2,0,1,0)$ | 0 |
-| Sau $r=3$ ($v=4$, cột 1, 3, 4) | $(2,0,1,0)$ | 3 |
-| Sau $r=4$ ($v=3$, cột 3) | $(2,0,1,0)$ | 1 |
+Mỗi khối hàng của hình là một nhóm và cho một tọa độ; $S_1$ không có ô 1 trong nhóm 1 (hàng 0–3) nên tọa độ 1 của nó là $\infty$.
 
-Có 9 phép min, trong đó 4 phép không làm ô nào giảm: ba phép ở hàng 3, vì $4$ lớn hơn mọi giá trị đang lưu, và một phép ở hàng 4. Hàng chữ ký mới là $(2,0,1,0)$.
+Hàm `tinh_chu_ky_theo_nhom` cài TÍNH-CHỮ-KÝ-THEO-NHÓM và `uoc_luong_bo_vo_cuc` cài ƯỚC-LƯỢNG-BỎ-VÔ-CỰC; nhóm được đánh chỉ số từ 0, `i = r // m`.
 
-**Kiểm tra lại.** $\gcd(4,5)=1$ nên $f_3$ là hoán vị (Mệnh đề 05.22); theo Định nghĩa 05.17, $\mathrm{SIG}(3,3)=\min(f_3(1),f_3(3),f_3(4))=\min(1,4,3)=1$.
+```python fold
+import math
+
+
+def tinh_chu_ky_theo_nhom(hang, f, m, n, C):
+    """TÍNH-CHỮ-KÝ-THEO-NHÓM: một hàm băm f; tọa độ i lấy giá trị nhỏ nhất trên nhóm hàng thứ i.
+
+    Nhóm i gồm các hàng r có r // m == i, với 0 <= i < n.
+    """
+    SIG = [[math.inf] * C for _ in range(n)]   # khởi tạo +vô cực
+    for r, K in hang:
+        i = r // m                             # chọn nhóm
+        v = f(r)                               # băm hàng: một phép băm
+        for c in K:
+            if v < SIG[i][c]:                  # giữ giá trị nhỏ hơn
+                SIG[i][c] = v
+    return SIG                                 # trả chữ ký
+
+
+def uoc_luong_bo_vo_cuc(a, b):
+    """ƯỚC-LƯỢNG-BỎ-VÔ-CỰC: tỷ lệ trùng trên các tọa độ có ít nhất một giá trị hữu hạn."""
+    xet = [(x, y) for x, y in zip(a, b)
+           if x != math.inf or y != math.inf]  # bỏ tọa độ rỗng
+    if not xet:
+        return None                            # không tọa độ nào có thông tin
+    return sum(1 for x, y in xet if x == y) / len(xet)   # đếm trùng
+```
+
+Với tám hàng của Ví dụ 05.17, `tinh_chu_ky_theo_nhom(hang, f, 4, 2, 3)` trả `[[inf, 2, 2], [0, 0, 5]]`, mỗi cột là chữ ký của một tập.
+
+Ước lượng $0$ của cặp $S_1,S_3$ lệch xa $1/5$.
+
+::: proposition Mệnh đề 05.30 (Tính đúng và chi phí của chữ ký theo nhóm)
+**Giả thiết.** Đầu vào của Thuật toán 05.29. Với tập $S$ và nhóm $i$, đặt $S^{(i)}=\{r\in S:\lfloor r/m\rfloor=i-1\}$. Ở (b), $f$ đơn ánh trên các hàng của nhóm $i$ và thứ tự mà $f$ cảm sinh trên các hàng đó có phân phối đều.
+
+**Kết luận.**
+
+- (a) Thuật toán trả đúng ma trận của phần Đầu ra.
+- (b) Nếu $S^{(i)}\cup T^{(i)}\ne\varnothing$ thì $\Pr[\mathrm{SIG}(i,S)=\mathrm{SIG}(i,T)]=\mathrm{SIM}(S^{(i)},T^{(i)})$.
+- (c) $\mathrm{SIM}(S,T)$ nằm giữa giá trị nhỏ nhất và giá trị lớn nhất của $\mathrm{SIM}(S^{(i)},T^{(i)})$ trên các nhóm $i$ có $S^{(i)}\cup T^{(i)}\ne\varnothing$.
+- (d) Chi phí là $nC+R'+L$ thao tác và một lượt đọc; bộ nhớ là $nC$ giá trị.
 :::
 
-::: exercise Bài tập 05.11 (Số thao tác và quét ngược)
-Dùng dữ kiện của Ví dụ 05.11: $R=5$, $C=4$, $n=2$, $L=9$; hàng 0 có 1 ở cột 1, 4 và $(f_1,f_2)=(1,1)$; hàng 1 ở cột 3, $(2,4)$; hàng 2 ở cột 2, 4, $(3,2)$; hàng 3 ở cột 1, 3, 4, $(4,0)$; hàng 4 ở cột 3, $(0,3)$.
+::: proof
+**Đúng từng nhóm.** Ô $\mathrm{SIG}(i,c)$ chỉ được cập nhật bởi các hàng của nhóm $i$, mỗi lần bằng *giữ giá trị nhỏ hơn*. Áp dụng bất biến của Mệnh đề 05.24 cho riêng các hàng của nhóm $i$ và hàm $f$ được (a).
 
-- (a) Thêm hàm thứ ba, tức $n=3$. Đếm số lần khởi tạo, tính hàm băm, kiểm ô khi dùng ma trận đặc và lấy min, rồi tính tổng cho ma trận đặc và cho biểu diễn theo hàng.
-- (b) Quét các hàng theo thứ tự ngược $r=4,3,2,1,0$. Ghi trạng thái chữ ký sau $r=4$ và sau $r=3$, rồi giải thích vì sao ma trận cuối không đổi.
-:::
+**Xác suất một tọa độ.** Trong nhóm $i$, $f$ là một hàm băm hàng với thứ tự cảm sinh có phân phối đều, và $\mathrm{SIG}(i,\cdot)$ là MinHash của $S^{(i)}$, $T^{(i)}$ theo thứ tự đó. Định lý 05.16 cho (b).
 
-::: hint
-Câu (a): bảng chi phí của Thuật toán 05.18. Câu (b): Hệ quả 05.20.
-:::
-
-::: solution
-**Câu (a).** Với $n=3$: $nC=12$, $nR=15$, $RC=20$ và $nL=3\cdot9=27$. Ma trận đặc cần $12+15+20+27=74$ thao tác; biểu diễn theo hàng bỏ 20 phép kiểm ô nên cần $54$. Thêm một hàm tăng ba số hạng $nC$, $nR$, $nL$ theo $n$, còn $RC$ không đổi.
-
-**Câu (b).** Hàng 4 (e) chỉ thuộc $S_3$ và cho $(0,3)$, nên sau $r=4$ chỉ cột 3 là $(0,3)^{\mathsf T}$, ba cột còn lại là $(+\infty,+\infty)^{\mathsf T}$. Hàng 3 (d) cho $(4,0)$ ở các cột 1, 3, 4, nên sau $r=3$ bốn cột là $(4,0)^{\mathsf T}$, $(+\infty,+\infty)^{\mathsf T}$, $(0,0)^{\mathsf T}$, $(4,0)^{\mathsf T}$. Sau cả năm hàng, ma trận vẫn là $\begin{pmatrix}1&3&0&1\\0&2&0&0\end{pmatrix}$: theo Hệ quả 05.20, mỗi ô là cực tiểu của cùng một tập giá trị, nên thứ tự quét chỉ đổi các trạng thái trung gian.
-
-**Kiểm tra lại.** Câu (a): $74-56=18=C+R+L$, đúng phần tăng khi $n$ tăng thêm 1 so với Ví dụ 05.13. Câu (b): sau $r=2$ (c, $(3,2)$ ở cột 2, 4), cột 4 thành $(\min(4,3),\min(0,2))=(3,0)$; hàng 0 hạ nó về $(1,0)$, đúng cột $S_4$ của ma trận cuối.
-:::
-
-::: exercise Bài tập 05.12 (Một hàm affine modulo 6 và hai loại bảo đảm)
-- (a) Với $f(r)=(4r+1)\bmod6$, tính thành phần chữ ký của tập hàng $\{0,3\}$, và xác định $f$ có là hoán vị của $\{0,\ldots,5\}$ không.
-- (b) Dùng $f$ của câu (a) làm hàm duy nhất ($n=1$) cho hai tập rời $S=\{0\}$ và $T=\{3\}$ trên sáu hàng. Tính $\widehat s$ và so với $\mathrm{SIM}(S,T)$; chỉ ra kết quả nào trong Mệnh đề 05.19 và Định lý 05.10 vẫn đúng trên dữ kiện này.
-:::
-
-::: hint
-Câu (a): tính $f(0)$, $f(3)$ và dùng Mệnh đề 05.22. Câu (b): mỗi kết quả cần những giả thiết nào, và $f$ thỏa giả thiết nào.
-:::
-
-::: solution
-**Câu (a).** $f(0)=1$ và $f(3)=13\bmod6=1$, nên thành phần chữ ký là $\min(1,1)=1$, và hai hàng của tập va chạm. Vì $\gcd(4,6)=2\ne1$, theo Mệnh đề 05.22 $f$ không là hoán vị; các giá trị $f(0),\ldots,f(5)$ là $1,5,3,1,5,3$, chỉ phủ ba phần dư.
-
-**Câu (b).** $\mathrm{SIG}$ của $S$ là $f(0)=1$, của $T$ là $f(3)=1$, nên $\widehat s=1$, trong khi $S\cap T=\varnothing$ cho $\mathrm{SIM}(S,T)=0$. Thuật toán 05.18 vẫn trả đúng các cực tiểu, nên Mệnh đề 05.19 đúng với $f$. Định lý 05.10 không áp dụng: $f$ không là hoán vị, và một hàm cố định không phải hoán vị chọn đều.
-
-**Kiểm tra lại.** Câu (a): với $d=2$, Bước 2 của chứng minh Mệnh đề 05.22 cho hai hàng $0$ và $R/d=3$ cùng giá trị, đúng cặp hàng của tập $\{0,3\}$. Câu (b): với một hoán vị, hai tập rời luôn cho hai cực tiểu khác nhau.
-:::
-
-Thuật toán 05.18 tính đúng ma trận chữ ký của Định nghĩa 05.17 với mọi bộ hàm và mọi thứ tự quét (Mệnh đề 05.19, Hệ quả 05.20), trong một lượt quét với $\Theta(nC+nR+nL)$ thao tác và $\Theta(nC)$ từ máy bộ nhớ (Mệnh đề 05.21). Hàm affine là hoán vị khi và chỉ khi $\gcd(\alpha,R)=1$ (Mệnh đề 05.22), nhưng một họ song ánh vẫn chưa chọn đều trên mọi hoán vị (Nhận xét 05.23). Số cặp $\binom C2$ của Ví dụ 05.1 không đổi; Bài 06 giảm thừa số này bằng phân dải ma trận chữ ký.
-
-<!-- note-collapsed -->
-## Đọc thêm: Biến thể của biểu diễn và của phép quét
-
-Từ Mục 1 đến Mục 5, chúng ta cố định hai lựa chọn: phần tử của tập là các đoạn $k$ ký tự, và mỗi thành phần chữ ký được tính trên đủ $R$ hàng. MMDS xét biến thể của cả hai lựa chọn. Biến thể của biểu diễn đổi đối tượng mà Jaccard đo, nên Định lý 05.10 không áp dụng cho Định nghĩa 05.24; biến thể của phép quét đổi số phép thử được tính vào ước lượng, nên công thức $s(1-s)/n$ của Mệnh đề 05.14 không áp dụng trực tiếp cho Nhận xét 05.26.
-
-<!-- note-topic-id: lec-05-topic-12 -->
-### Đa tập và shingle theo từ dừng
-
-MMDS nêu hai biến thể của biểu diễn: đếm cả số lần xuất hiện của mỗi phần tử (§3.1.3, tr.77), và chọn phần tử là cụm từ bắt đầu bằng một từ dừng (§3.2.4, tr.80).
-
-Một *đa tập* (bag, multiset) cho phép một phần tử xuất hiện nhiều lần; ký hiệu $\mu_B(u)$ là số lần $u$ xuất hiện trong đa tập $B$, gọi là bội của $u$.
-
-::: definition Định nghĩa 05.24 (Độ tương đồng Jaccard của đa tập; MMDS §3.1.3, tr.77)
-Cho hai đa tập hữu hạn $B_1$, $B_2$ với $\sum_u\bigl(\mu_{B_1}(u)+\mu_{B_2}(u)\bigr)>0$. Giao đa tập lấy bội nhỏ hơn, hợp đa tập cộng các bội, và *độ tương đồng Jaccard của đa tập* là
+**Jaccard tổng.** Đặt $x_i=\lvert S^{(i)}\cap T^{(i)}\rvert$, $u_i=\lvert S^{(i)}\cup T^{(i)}\rvert$. Các nhóm rời nhau và phủ mọi hàng, nên
 $$
-\frac{\sum_u\min\bigl(\mu_{B_1}(u),\mu_{B_2}(u)\bigr)}{\sum_u\bigl(\mu_{B_1}(u)+\mu_{B_2}(u)\bigr)}.
+\mathrm{SIM}(S,T)=\frac{\sum_ix_i}{\sum_iu_i},
 $$
+tổng trên các nhóm có $u_i>0$. Gọi $q_{\min}$, $q_{\max}$ là giá trị nhỏ nhất và lớn nhất của $x_i/u_i$. Từ $q_{\min}u_i\le x_i\le q_{\max}u_i$, cộng theo $i$ rồi chia cho $\sum_iu_i>0$ được (c).
+
+**Chi phí.** Cộng bảng chi phí của Thuật toán 05.29 được (d). $\square$
 :::
 
-Điều kiện về tổng loại trường hợp cả hai đa tập rỗng. Vì $\min(p,q)\le(p+q)/2$ với mọi $p,q\ge0$, giá trị không vượt $1/2$, và bằng $1/2$ khi $B_1=B_2$. MMDS nêu thêm một quy ước khác lấy bội lớn hơn cho phép hợp, khi muốn một đa tập so với chính nó cho 1 (tr.77, chú thích 2); hai quy ước cho hai mẫu số khác nhau.
+Trong Ví dụ 05.17, khi thứ tự trong mỗi nhóm được chọn đều, (b) cho kỳ vọng của ước lượng bằng trung bình các Jaccard theo nhóm:
 
-::: example Ví dụ 05.14 (Hai đa tập; MMDS Ví dụ 3.2, tr.77)
-**Dữ kiện.** $B_1=\{\mathrm a,\mathrm a,\mathrm a,\mathrm b\}$, $B_2=\{\mathrm a,\mathrm a,\mathrm b,\mathrm b,\mathrm c\}$.
-
-**Giao.** $\min(3,2)+\min(1,2)+\min(0,1)=2+1+0=3$.
-
-**Hợp.** $4+5=9$ phần tử tính cả bội.
-
-**Kết quả.** $3/9=1/3$.
-
-**Kiểm tra lại.** $B_1$ so với chính nó cho $4/8=1/2$, giá trị lớn nhất của Định nghĩa 05.24.
-:::
-
-Biến thể thứ hai giữ tập hợp nhưng đổi phần tử. *Từ dừng* (stop word) là những từ xuất hiện rất thường xuyên, như "and", "you", "to" (MMDS, §3.2.4, tr.80).
-
-::: definition Định nghĩa 05.25 (Shingle theo từ dừng; MMDS §3.2.4, tr.80)
-Cho một danh sách từ dừng cố định và một quy tắc tách tài liệu thành dãy từ. Một *shingle theo từ dừng* là cụm ba từ liên tiếp gồm một từ dừng và hai từ ngay sau nó, dù hai từ này có là từ dừng hay không. Tập shingle theo từ dừng của tài liệu gồm mọi cụm như vậy.
-:::
-
-Phần tử bây giờ là một cụm ba từ chọn theo vị trí từ dừng, không còn là mọi đoạn $k$ ký tự. MMDS dùng biến thể này cho bài toán bản tin đăng lại: văn xuôi của bài báo có nhiều từ dừng hơn các phần bao quanh như quảng cáo, nên bài báo đóng góp nhiều shingle hơn vào tập của trang (§3.2.4, tr.80).
-
-::: example Ví dụ 05.15 (Câu Sudzo; MMDS Ví dụ 3.5, tr.80)
-**Dữ kiện.** Câu "A spokesperson for the Sudzo Corporation revealed today that studies have shown it is good for people to buy Sudzo products." với chín từ dừng mà MMDS in nghiêng: A, for, the, that, have, it, is, for, to. Quảng cáo "Buy Sudzo." không chứa từ dừng nào trong danh sách.
-
-**Các shingle.**
-
-| Vị trí bắt đầu | Shingle ba từ |
-|---|---|
-| A | `A spokesperson for` |
-| for, lần đầu | `for the Sudzo` |
-| the | `the Sudzo Corporation` |
-| that | `that studies have` |
-| have | `have shown it` |
-| it | `it is good` |
-| is | `is good for` |
-| for, lần sau | `for people to` |
-| to | `to buy Sudzo` |
-
-**Kiểm tra lại.** Chín vị trí bắt đầu cho chín shingle, vì mỗi từ dừng đều có đủ hai từ đứng sau; hai lần `for` là hai vị trí khác nhau. Quảng cáo không tạo shingle nào.
-:::
-
-Danh sách từ dừng và quy tắc tách từ là một phần của biểu diễn, như quy ước khoảng trắng ở Nhận xét 05.5: hai tài liệu chỉ so được khi dùng cùng danh sách và cùng quy tắc.
-
-::: exercise Bài tập 05.13 (Ba cách đo hai đa tập nhỏ)
-Cho hai đa tập $B_1=\{\mathrm a,\mathrm a,\mathrm b\}$ và $B_2=\{\mathrm a,\mathrm b,\mathrm b\}$. Tính độ tương đồng của chúng theo Định nghĩa 05.24, theo quy ước lấy bội lớn hơn cho phép hợp, và theo Jaccard của hai tập phần tử phân biệt (Định nghĩa 01.9).
-:::
-
-::: hint
-Lập bảng bội của a và b trong hai đa tập.
-:::
-
-::: solution
-Bội của a là $(2,1)$, của b là $(1,2)$. Tử số chung của hai quy ước đa tập là $\min(2,1)+\min(1,2)=2$.
-
-- Định nghĩa 05.24: mẫu số $3+3=6$, độ tương đồng $2/6=1/3$.
-- Lấy bội lớn hơn: mẫu số $\max(2,1)+\max(1,2)=4$, độ tương đồng $2/4=1/2$.
-- Tập phần tử phân biệt: hai tập đều là $\{\mathrm a,\mathrm b\}$, Jaccard bằng 1.
-
-Ba giá trị khác nhau trên cùng hai đa tập, nên quy ước đếm bội phải được nêu trước khi so.
-
-**Kiểm tra lại.** Theo Định nghĩa 05.24, giá trị không vượt $1/2$; $1/3\le1/2$.
-:::
-
-<!-- note-topic-id: lec-05-topic-13 -->
-### Rút ngắn phép quét và chia nhóm hàng
-
-Thuật toán 05.18 đọc cả $R$ hàng cho mỗi lần lập chữ ký. MMDS xét cách chỉ đọc một phần các hàng cho mỗi thành phần (§§3.3.6–3.3.7, tr.86–90). Cách này cần một quy tắc cho những phép thử không gặp phần tử nào của tập.
-
-Cách thứ nhất chọn đều một hoán vị của $U$, nhưng chỉ xét $m$ hàng đầu theo hoán vị ấy, với $m$ nguyên và $1\le m<R$; công việc giảm khoảng $R/m$ lần (§3.3.6, tr.86–87). Nếu một cột không có ô 1 nào trong $m$ hàng đầu, giá trị của nó ở phép thử này được ghi là $+\infty$.
-
-::: remark Nhận xét 05.26 (Phép thử trên $m$ hàng đầu; MMDS §3.3.6, tr.87)
-Khi so hai cột ở một phép thử chỉ xét $m$ hàng đầu, có ba trường hợp:
-
-| Kết quả của phép thử | Cách xử lý |
-|---|---|
-| Cả hai giá trị hữu hạn | So bằng như thường lệ |
-| Một hữu hạn, một $+\infty$ | Ghi nhận không trùng |
-| Cả hai đều $+\infty$ | Không tính vào số trùng, cũng không tính vào mẫu số |
-
-- Ở trường hợp thứ hai, cột có $+\infty$ có phần tử đứng đầu nằm sau $m$ hàng đầu, còn cột kia có phần tử đứng đầu trong $m$ hàng đầu, nên hai phần tử đứng đầu chắc chắn khác nhau.
-- Ở trường hợp thứ ba, đoạn đã xét không gặp phần tử nào của hai tập, nên phép thử không mang thông tin về Jaccard. Đếm nó là trùng sẽ đồng nhất việc không quan sát được phần tử với việc chọn được cùng phần tử.
-- Tỷ lệ trùng được tính trên các phép thử có thông tin; nếu không có phép thử nào như vậy, tỷ lệ không xác định. Số phép thử có thông tin là một biến ngẫu nhiên và có thể khác nhau giữa các cặp, nên công thức $s(1-s)/n$ của Mệnh đề 05.14 không áp dụng trực tiếp.
-:::
-
-Cách thứ hai giữ các hàng cố định, chia chúng thành các nhóm $m$ hàng và lấy một giá trị MinHash từ mỗi nhóm, nên một hàm băm và một lượt quét cho nhiều thành phần (§3.3.7, tr.87–89). Gọi $P$ là tập mã hàng của một nhóm. Trong nhóm, hai tập trở thành $S\cap P$ và $T\cap P$; nếu ít nhất một trong hai khác rỗng và hoán vị trong nhóm chọn đều, xác suất trùng là Jaccard của hai tập hạn chế
-$$
-\frac{|S\cap T\cap P|}{|(S\cup T)\cap P|},
-$$
-và khi $P$ là một tập con ngẫu nhiên của vũ trụ, kỳ vọng của tỷ số này bằng $\mathrm{SIM}(S,T)$ (MMDS, tr.88). Với một cách chia cố định, trung bình các tỷ số theo nhóm có thể khác $\mathrm{SIM}(S,T)$, như ví dụ sau.
-
-::: example Ví dụ 05.16 (Hai nhóm bốn hàng; MMDS Ví dụ 3.9, Hình 3.5, tr.89–90)
-**Dữ kiện.** Tám hàng, mã $0,\ldots,7$, chia thành hai nhóm $P_1=\{0,1,2,3\}$ và $P_2=\{4,5,6,7\}$; ba tập:
-
-| Hàng | $S_1$ | $S_2$ | $S_3$ | Nhóm |
-|---:|---:|---:|---:|---|
-| 0 | 0 | 0 | 0 | $P_1$ |
-| 1 | 0 | 0 | 0 | $P_1$ |
-| 2 | 0 | 0 | 1 | $P_1$ |
-| 3 | 0 | 1 | 1 | $P_1$ |
-| 4 | 1 | 1 | 1 | $P_2$ |
-| 5 | 1 | 1 | 0 | $P_2$ |
-| 6 | 1 | 0 | 0 | $P_2$ |
-| 7 | 0 | 0 | 0 | $P_2$ |
-
-**Ba cặp.**
-
-| Cặp | Jaccard toàn cục | Trong $P_1$ | Trong $P_2$ | Trung bình hai nhóm |
+| Cặp | Nhóm 1 | Nhóm 2 | Kỳ vọng | $\mathrm{SIM}$ |
 |---|---|---|---|---|
-| $S_1$, $S_2$ | $2/4=1/2$ | $0/1=0$ | $2/3$ | $1/3$ |
-| $S_1$, $S_3$ | $1/5$ | $0/2=0$ | $1/3$ | $1/6$ |
-| $S_2$, $S_3$ | $2/4=1/2$ | $1/2$ | $1/2$ | $1/2$ |
+| $S_1,S_2$ | $0$ | $2/3$ | $1/3$ | $1/2$ |
+| $S_1,S_3$ | $0$ | $1/3$ | $1/6$ | $1/5$ |
+| $S_2,S_3$ | $1/2$ | $1/2$ | $1/2$ | $1/2$ |
 
-Trong $P_1$, $S_1\cap P_1=\varnothing$, nên MinHash của $S_1$ trong nhóm này là $+\infty$ và không bao giờ trùng MinHash của $S_2$.
+Ước lượng $1/2$ của cặp $S_1,S_2$ trong Ví dụ 05.17 trùng $\mathrm{SIM}$ chỉ do hàm $f$ đã chọn. Kỳ vọng lấy trung bình các Jaccard theo nhóm với trọng số bằng nhau, còn $\mathrm{SIM}$ lấy trọng số $u_i$. Sai lệch đến từ cách chia cố định: nhóm của một hàng chỉ phụ thuộc mã $r$.
 
-**Kiểm tra lại.** Với $S_1$, $S_2$: $\tfrac12\bigl(0+\tfrac23\bigr)=\tfrac13\ne\tfrac12$; với $S_1$, $S_3$: $\tfrac12\bigl(0+\tfrac13\bigr)=\tfrac16\ne\tfrac15$; với $S_2$, $S_3$: hai nhóm cùng tỷ số $1/2$, nên trung bình bằng giá trị toàn cục.
+::: proposition Mệnh đề 05.31 (Ước lượng không chệch khi chia nhóm theo giá trị băm)
+**Giả thiết.** $n$ chia hết $R$, $m=R/n$; $f$ được chọn đều trong $R!$ song ánh của $\{0,\ldots,R-1\}$; TÍNH-CHỮ-KÝ-THEO-NHÓM được chạy với bước *chọn nhóm* $i\leftarrow\lfloor f(r)/m\rfloor+1$; $S\cup T\ne\varnothing$, $s=\mathrm{SIM}(S,T)$; $\widehat s$ là kết quả của ƯỚC-LƯỢNG-BỎ-VÔ-CỰC trên hai cột của $S$, $T$.
+
+**Kết luận.** $\widehat s$ luôn xác định và $\mathbb E[\widehat s]=s$.
 :::
 
-Trung bình không trọng số của các tỷ số cục bộ khác tỷ số toàn cục, vì các nhóm có hợp với kích thước khác nhau: ở cặp $S_1$, $S_2$, nhóm $P_1$ có hợp một phần tử nhưng góp một nửa trọng số. Khi mỗi giá trị MinHash dựa trên nhiều hơn bốn hàng rất nhiều, sai số kỳ vọng tiến về 0 (MMDS, tr.89).
+::: proof
+Đặt $Q=f(S\cup T)$, tập các giá trị băm của hợp. Nhóm $i$ có tọa độ trong $J$ khi và chỉ khi khoảng giá trị của nhóm $i$ chứa ít nhất một phần tử của $Q$; vì $Q\ne\varnothing$, $J\ne\varnothing$ và $\widehat s$ xác định.
 
-::: exercise Bài tập 05.14 (Hai cách chia khác của tám hàng)
-Dùng ba tập của Ví dụ 05.16 trên tám hàng $0,\ldots,7$: $S_1=\{4,5,6\}$, $S_2=\{3,4,5\}$, $S_3=\{2,3,4\}$.
+**Cố định $Q$.** Với $Q$ cố định, tập $J$ cố định. Vì $f$ là song ánh đều, cách gán các phần tử của $S\cup T$ vào các giá trị trong $Q$ có phân phối đều trên mọi cách gán.
 
-- (a) Chia thành hàng chẵn $\{0,2,4,6\}$ và hàng lẻ $\{1,3,5,7\}$. Tính trung bình hai Jaccard hạn chế cho cặp $S_1$, $S_2$ và cặp $S_1$, $S_3$, rồi so với Jaccard toàn cục.
-- (b) Với cặp $S_1$, $S_2$ và cách chia $\{0,1,2,7\}$, $\{3,4,5,6\}$, xác định trường hợp của Nhận xét 05.26 mà các phép thử trong nhóm thứ nhất thuộc vào, và tỷ lệ trùng kỳ vọng khi chỉ tính các phép thử có thông tin.
+**Một nhóm.** Với $i\in J$, gọi $p_i$ là giá trị nhỏ nhất của $Q$ trong nhóm $i$. Phần tử có giá trị $p_i$ có phân phối đều trên $S\cup T$. Như trong chứng minh Định lý 05.16, tọa độ $i$ trùng đúng khi phần tử đó thuộc $S\cap T$, nên xác suất trùng bằng $s$.
+
+**Kỳ vọng.** Cộng theo $i\in J$, số tọa độ trùng có kỳ vọng $\lvert J\rvert s$ khi $Q$ cố định, nên kỳ vọng của $\widehat s$ khi $Q$ cố định là $s$. Lấy kỳ vọng theo $Q$ được $\mathbb E[\widehat s]=s$. $\square$
+:::
+
+Kết quả này là Bổ đề 6 của Li, Owen và Zhang (2012, §3.4); MMDS (§3.3.7, tr.88) nêu cùng ý. Với kho tài liệu, $49\,992$ mã của một tài liệu chia cho 256 nhóm cho khoảng 195 mã mỗi nhóm. Chi phí còn tới $R=2^{32}\approx4{,}3\cdot10^9$ phép băm và không quá $L\le4{,}9992\cdot10^{10}$ phép so.
+
+::: remark Nhận xét 05.32 (Trong thực hành)
+Bộ lọc `min_hash` của Elasticsearch tính chữ ký theo nhóm giá trị băm: mặc định một hàm băm (`hash_count` = 1), giá trị băm chia thành `bucket_count` = 512 nhóm, và mỗi nhóm giữ giá trị nhỏ nhất. Mặc định (`with_rotation` bật khi có hơn một nhóm), nhóm rỗng nhận nhận giá trị của nhóm khác rỗng đầu tiên bên phải, vòng lại nhóm đầu khi hết (Elasticsearch, "MinHash token filter").
+
+Lớp `MinHashLSH` của Apache Spark MLlib dùng $n$ hàm băm như TÍNH-CHỮ-KÝ và nhận véc-tơ nhị phân đặc hay thưa (tài liệu khuyên dạng thưa). Mỗi véc-tơ phải có ít nhất một ô khác 0, tức mỗi tập phải khác rỗng, mạnh hơn giả thiết $S\cup T\ne\varnothing$ của Định lý 05.16 (Apache Spark, "MinHash for Jaccard Distance").
+:::
+
+::: exercise Bài tập 05.5 (Hàm băm thứ ba)
+Dùng biểu diễn theo hàng của Ví dụ 05.8 và $f_3(r)=(4r+2)\bmod5$.
+
+- (a) Tính $f_3(0),\ldots,f_3(4)$, kiểm tra $f_3$ là song ánh bằng Mệnh đề 05.27, và viết thứ tự cảm sinh.
+- (b) Chạy CẬP-NHẬT-HÀNG cho từng hàng $r=0,\ldots,4$ và cho hàng $\mathrm{SIG}(3,\cdot)$.
+- (c) Trong 9 phép so của câu (b), bao nhiêu phép đổi giá trị của ô?
 :::
 
 ::: hint
-Với mỗi nhóm $P$, lập $S\cap P$ và $T\cap P$ trước khi chia giao cho hợp.
+Câu (b): bắt đầu từ $(\infty,\infty,\infty,\infty)$ và ghi lại hàng sau mỗi lượt.
 :::
 
 ::: solution
-**Câu (a).** Cặp $S_1$, $S_2$: hàng chẵn cho $\{4,6\}$ và $\{4\}$, Jaccard $1/2$; hàng lẻ cho $\{5\}$ và $\{3,5\}$, Jaccard $1/2$; trung bình $1/2$, bằng $\mathrm{SIM}(S_1,S_2)=1/2$. Cặp $S_1$, $S_3$: hàng chẵn cho $\{4,6\}$ và $\{2,4\}$, Jaccard $1/3$; hàng lẻ cho $\{5\}$ và $\{3\}$, Jaccard 0; trung bình $1/6\ne1/5=\mathrm{SIM}(S_1,S_3)$. Cách chia chẵn–lẻ sửa được sai lệch của cặp thứ nhất so với Ví dụ 05.16, nhưng không sửa được cặp thứ hai.
+**Câu (a).** $f_3(0)=2$, $f_3(1)=6\bmod5=1$, $f_3(2)=10\bmod5=0$, $f_3(3)=14\bmod5=4$, $f_3(4)=18\bmod5=3$. $\gcd(4,5)=1$ nên $f_3$ là song ánh. Sắp theo $f_3$ tăng: $\mathrm c,\mathrm b,\mathrm a,\mathrm e,\mathrm d$.
 
-**Câu (b).** Nhóm $\{0,1,2,7\}$ không chứa phần tử nào của $S_1\cup S_2=\{3,4,5,6\}$, nên mọi phép thử trong nhóm này cho hai giá trị $+\infty$, thuộc trường hợp thứ ba, và bị loại khỏi cả tử số lẫn mẫu số. Chỉ nhóm $\{3,4,5,6\}$ còn lại, với Jaccard hạn chế $2/4=1/2$, nên tỷ lệ trùng kỳ vọng là $1/2$.
+**Câu (b).** $r=0$, $v=2$, $K=\{1,4\}$: $(2,\infty,\infty,2)$. $r=1$, $v=1$, $K=\{3\}$: $(2,\infty,1,2)$. $r=2$, $v=0$, $K=\{2,4\}$: $(2,0,1,0)$. $r=3$, $v=4$, $K=\{1,3,4\}$: không đổi. $r=4$, $v=3$, $K=\{3\}$: không đổi. $\mathrm{SIG}(3,\cdot)=(2,0,1,0)$.
 
-**Kiểm tra lại.** Câu (b): nếu đếm hai giá trị $+\infty$ là trùng, trung bình hai nhóm thành $\tfrac12(1+\tfrac12)=\tfrac34\ne\tfrac12$.
+**Câu (c).** Năm phép đổi giá trị: hai ở $r=0$, một ở $r=1$, hai ở $r=2$; bốn phép còn lại không đổi.
+
+**Kiểm tra lại.** Đổi giá trị về phần tử theo thứ tự của câu (a): $2\to\mathrm a$, $0\to\mathrm c$, $1\to\mathrm b$, $0\to\mathrm c$, khớp MinHash theo thứ tự $(\mathrm c,\mathrm b,\mathrm a,\mathrm e,\mathrm d)$: $S_1\to\mathrm a$, $S_2\to\mathrm c$, $S_3\to\mathrm b$, $S_4\to\mathrm c$.
 :::
 
-<!-- note-topic-id: lec-05-topic-14 -->
+::: exercise Bài tập 05.6 (Cách chia nhóm và tọa độ rỗng)
+Dùng ba tập và hàm $f$ của Ví dụ 05.17.
+
+- (a) Chia hai nhóm theo hàng chẵn và hàng lẻ thay cho hai nửa. Tính Jaccard theo nhóm và trung bình của chúng cho các cặp $S_1,S_2$ và $S_1,S_3$.
+- (b) Chia bốn nhóm $m=2$. Tính chữ ký của $S_2$, $S_3$, ước lượng bằng ƯỚC-LƯỢNG-BỎ-VÔ-CỰC, và ước lượng khi đếm cả tọa độ hai bên đều $\infty$ là trùng.
+:::
+
+::: hint
+Câu (b): nhóm 1 gồm hàng 0, 1 và nhóm 4 gồm hàng 6, 7.
+:::
+
+::: solution
+**Câu (a).** Hàng chẵn: $S_1^{\mathrm{chẵn}}=\{4,6\}$, $S_2^{\mathrm{chẵn}}=\{4\}$, $S_3^{\mathrm{chẵn}}=\{2,4\}$; hàng lẻ: $\{5\}$, $\{3,5\}$, $\{3\}$. Cặp $S_1,S_2$: $1/2$ và $1/2$, trung bình $1/2=\mathrm{SIM}$. Cặp $S_1,S_3$: chẵn $\{4\}$ trên $\{2,4,6\}$ cho $1/3$, lẻ cho $0$, trung bình $1/6$, so với $\mathrm{SIM}=1/5$.
+
+**Câu (b).** $S_2=\{3,4,5\}$: nhóm 1 rỗng, nhóm 2 có hàng 3 cho $2$, nhóm 3 có hàng 4, 5 cho $\min(5,0)=0$, nhóm 4 rỗng: $(\infty,2,0,\infty)$. $S_3=\{2,3,4\}$: nhóm 2 cho $\min(7,2)=2$, nhóm 3 cho $5$: $(\infty,2,5,\infty)$. Bỏ tọa độ 1 và 4, còn tọa độ 2 (trùng) và 3 (khác): ước lượng $1/2=\mathrm{SIM}(S_2,S_3)$. Đếm cả hai tọa độ $\infty$ là trùng: $3/4$.
+
+**Kiểm tra lại.** Câu (a): $\mathrm{SIM}(S_1,S_3)=1/5$ nằm giữa $0$ và $1/3$, đúng Mệnh đề 05.30(c).
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Chạy TÍNH-CHỮ-KÝ trên bốn tập với ba hàm $f_1$, $f_2$, $f_3$ (Bài tập 05.5), đọc hàng theo thứ tự $r=4,3,2,1,0$. Kết quả có đổi không? Đếm thao tác theo Mệnh đề 05.26 cho ma trận đầy đủ và cho biểu diễn theo hàng.
+2. Với $R=6$, những $\alpha\in\{1,\ldots,5\}$ nào cho $(\alpha r+\beta)\bmod6$ là song ánh?
+3. Ở Ví dụ 05.17, nếu thêm tập $S_4=\{7\}$, chữ ký của $S_4$ là gì, và ước lượng của cặp $S_1,S_4$ bằng ƯỚC-LƯỢNG-BỎ-VÔ-CỰC là bao nhiêu?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Không đổi, theo Hệ quả 05.25: $\mathrm{SIG}$ gồm ba hàng $(1,3,0,1)$, $(0,2,0,0)$, $(2,0,1,0)$. Ma trận đầy đủ: $nC+nR+RC+nL=12+15+20+27=74$; biểu diễn theo hàng: $12+15+27=54$.
+2. $\gcd(\alpha,6)=1$ khi $\alpha=1$ hoặc $\alpha=5$.
+3. $S_4$ không có hàng nào trong nhóm 1, và hàng 7 cho $f(7)=6$: $(\infty,6)$. Cặp $S_1,S_4$ có tọa độ 1 hai bên đều $\infty$, bị bỏ; tọa độ 2: $0\ne6$. Ước lượng $0=\mathrm{SIM}(S_1,S_4)$.
+:::
+
+Với chữ ký theo nhóm, cả kho một triệu tài liệu lập chữ ký bằng khoảng $R+L\approx5{,}4\cdot10^{10}$ thao tác, nhưng so mọi cặp chữ ký vẫn xét $499\,999\,500\,000$ cặp, tổng $1{,}28\cdot10^{14}$ phép so. Chỉ những cặp có khả năng vượt ngưỡng $t$ mới cần được so.
+
+<!-- note-topic-id: lec-05-topic-23 -->
+<!-- note-collapsed -->
+## Đọc thêm: Jaccard của đa tập và shingle theo từ dừng
+
+Tập shingle bỏ số lần lặp của mỗi shingle (Mục 2.1). Khi số lần lặp mang thông tin, như số lần một khách hàng mua một mặt hàng, phần tử được giữ cùng số lần của nó.
+
+::: definition Định nghĩa 05.33 (Jaccard của đa tập)
+Một **đa tập** (bag) $Q$ cho mỗi phần tử $u$ một số lần $Q(u)\ge0$; kích thước của nó là $\lvert Q\rvert=\sum_uQ(u)$. Với hai đa tập khác rỗng $Q$, $Q'$, **Jaccard của đa tập** là
+$$
+\mathrm{SIM}_{\mathrm{bag}}(Q,Q')=\frac{\sum_u\min(Q(u),Q'(u))}{\lvert Q\rvert+\lvert Q'\rvert}.
+$$
+:::
+
+Mẫu số là tổng hai kích thước, nên $\mathrm{SIM}_{\mathrm{bag}}\le1/2$, đạt $1/2$ khi $Q=Q'$.
+
+::: example Ví dụ 05.18 (Hai đa tập)
+**Dữ kiện.** $Q=\{\mathrm a,\mathrm a,\mathrm a,\mathrm b\}$, $Q'=\{\mathrm a,\mathrm a,\mathrm b,\mathrm b,\mathrm c\}$.
+
+**Tính.** Tử số $\min(3,2)+\min(1,2)+\min(0,1)=2+1+0=3$; mẫu số $4+5=9$; $\mathrm{SIM}_{\mathrm{bag}}=3/9=1/3$.
+:::
+
+Trang tin tức thường bọc bài viết trong quảng cáo, liên kết và tiêu đề ngắn. Bài viết dùng nhiều từ dừng (the, for, to, …), phần bọc quanh hầu như không. Shingle gồm một từ dừng và hai từ theo sau thiên về phần bài viết.
+
+::: definition Định nghĩa 05.34 (Shingle theo từ dừng)
+Cho một danh sách từ dừng; việc so với danh sách không phân biệt chữ hoa, chữ thường. Tách tài liệu thành dãy từ $w_0,w_1,\ldots$. Với mỗi vị trí $j$ mà $w_j$ là từ dừng và $w_{j+2}$ tồn tại, cụm $w_jw_{j+1}w_{j+2}$ là một **shingle theo từ dừng**.
+:::
+
+::: example Ví dụ 05.19 (Một câu tin và một câu quảng cáo)
+**Dữ kiện.** Câu tin "A spokesperson for the Sudzo Corporation revealed today that studies have shown it is good for people to buy Sudzo products." và câu quảng cáo "Buy Sudzo."; từ dừng gồm a, for, the, that, have, it, is, to.
+
+**Shingle của câu tin.** "A spokesperson for", "for the Sudzo", "the Sudzo Corporation", "that studies have", "have shown it", "it is good", "is good for", "for people to", "to buy Sudzo": chín shingle.
+
+**Shingle của câu quảng cáo.** Không có từ dừng nào, nên tập rỗng.
+:::
+
+Hai trang có cùng bài viết và khác phần bọc quanh không chứa từ dừng có cùng tập shingle theo từ dừng, trừ các shingle bắt đầu ở hai từ cuối của bài viết; còn tập 9-shingle ký tự của chúng khác nhau ở mọi shingle của phần bọc quanh.
+
+<!-- note-topic-id: lec-05-topic-24 -->
 ## Tình huống áp dụng và ứng dụng
 
-::: application Tình huống 05.1 (Một triệu tài liệu, chữ ký 250 thành phần)
-**Bài toán và dữ liệu.** Kho có $C=10^6$ tài liệu, mỗi tài liệu khoảng $50\,000$ byte, mỗi ký tự một byte (MMDS, tr.73, tr.81; Ví dụ 3.10, tr.92). Cần ước lượng Jaccard của mọi cặp với dữ liệu nằm trong bộ nhớ chính.
+::: application Tình huống 05.1 (Chữ ký cho kho một triệu tài liệu)
+**Bài toán.** Kho $C=10^6$ tài liệu, mỗi tài liệu tới $50\,000$ ký tự; cần một chữ ký mỗi tài liệu để ước lượng Jaccard của mọi cặp với độ lệch chuẩn không quá $1/32$.
 
-**Mô hình hóa.** Mỗi tài liệu được chuẩn hóa khoảng trắng theo Nhận xét 05.5 rồi lập tập 9-shingle (Định nghĩa 05.2, Thuật toán 05.3); mỗi shingle được mã hóa 4 byte bằng một hàm $g$ chung (Mục 2.4). Các tập mã lập thành ma trận đặc trưng (Định nghĩa 05.7) với $R\le2^{32}$ hàng, mỗi hàng là một mã xuất hiện trong kho; ma trận chữ ký dài $n=250$ được tính bằng Thuật toán 05.18 (Định nghĩa 05.17).
-
-**Kiểm giả thiết.**
-
-- Mệnh đề 05.6 cần $g$ đơn ánh trên $S\cup T$ của mỗi cặp; với tới $2\cdot49\,992=99\,984$ shingle trong $S\cup T$ và $2^{32}$ mã, giả thiết này không được bảo đảm, và khi có va chạm, Jaccard được bảo toàn là Jaccard của tập mã.
-- Định lý 05.10 và Mệnh đề 05.12 cần mỗi hoán vị chọn đều trên mọi hoán vị; Mệnh đề 05.14 cần thêm các hoán vị độc lập. Họ hàm băm hàng dùng trong cài đặt không đáp ứng giả thiết thứ nhất (Nhận xét 05.23), nên các con số dưới đây là của mô hình.
-- Biểu diễn theo hàng của ma trận đặc trưng được giả sử đã có; chi phí chuyển dữ liệu từ dạng theo tài liệu sang dạng theo hàng không được tính.
-- Giả sử mọi tài liệu dài ít nhất $k=9$ ký tự, nên mọi tập không rỗng.
+**Mô hình và giả thiết.** $k=9$, mã 4 byte (Thuật toán 05.8), $n=256$; tập mã của cả kho lưu theo hàng, $R=2^{32}$. Với TÍNH-CHỮ-KÝ, mỗi $f_i$ cảm sinh một hoán vị đều và các $f_i$ độc lập; họ affine chỉ xấp xỉ giả thiết này (Nhận xét 05.28).
 
 **Áp dụng và chi phí.**
 
-- Tập mã: theo Mệnh đề 05.4(b), mỗi tài liệu có không quá $49\,992$ mã, tức $199\,968$ byte; cả kho tới khoảng $2\cdot10^{11}$ byte.
-- Chữ ký: $n=250$ thành phần, mỗi thành phần 4 byte, nên 1 000 byte mỗi tài liệu và $10^9$ byte cho cả kho (Mệnh đề 05.21(c)).
-- Độ chính xác: theo Hệ quả 05.15, độ lệch chuẩn của $\widehat s$ không vượt $1/(2\sqrt{250})\approx0{,}032$ với mọi cặp.
-- Lập chữ ký: theo Mệnh đề 05.21(b), một lượt quét với $\Theta(nC+nR+nL)$ thao tác, trong đó $nC=2{,}5\cdot10^8$, $nR\le250\cdot2^{32}\approx1{,}07\cdot10^{12}$ và, với $L\le10^6\cdot49\,992\approx5\cdot10^{10}$, $nL\le1{,}25\cdot10^{13}$ phép min.
-- So một cặp: 250 phép so bằng (Mệnh đề 05.13(a)).
+- Kích thước: tập mã tới $199\,968$ byte mỗi tài liệu; chữ ký $1\,024$ byte, cả kho khoảng $1{,}02\cdot10^9$ byte.
+- TÍNH-CHỮ-KÝ (Thuật toán 05.23, Mệnh đề 05.26): tới $nR\approx1{,}10\cdot10^{12}$ phép băm và $1{,}28\cdot10^{13}$ phép so.
+- Theo nhóm (Thuật toán 05.29, Mệnh đề 05.30(d)): tới $R\approx4{,}3\cdot10^9$ phép băm, không quá $5\cdot10^{10}$ phép so.
+- Sai số của TÍNH-CHỮ-KÝ: độ lệch chuẩn không quá $1/(2\sqrt{256})=1/32=0{,}03125$ (Hệ quả 05.19).
+- Sai số của cách theo nhóm: ước lượng không chệch khi chia nhóm theo giá trị băm (Mệnh đề 05.31); cận của Hệ quả 05.19 không áp dụng.
 
-**Diễn giải.** Chữ ký giảm dữ liệu của mỗi tài liệu khoảng 200 lần và đưa cả kho vào $10^9$ byte bộ nhớ, với độ lệch chuẩn của mỗi ước lượng không vượt $0{,}032$ trong mô hình.
-
-**Giới hạn.** Số cặp vẫn là $499\,999\,500\,000$; với 1 micro giây mỗi cặp, so mọi cặp mất khoảng $5{,}79$ ngày (Ví dụ 05.1).
-
-**Dẫn ngược lý thuyết.** Định nghĩa 05.2, 05.7, 05.11, 05.17; Thuật toán 05.3, 05.18; Mệnh đề 05.4, 05.6, 05.12, 05.13, 05.14, 05.21; Định lý 05.10; Hệ quả 05.15; Nhận xét 05.5, 05.23.
+**Giới hạn.** Bước so mọi cặp chữ ký vẫn tốn khoảng $1{,}48$ ngày trên một máy (Ví dụ 05.2).
 :::
+
+![Ba thanh cùng tỷ lệ: tài liệu 50 000 byte, tập mã 199 968 byte, chữ ký 1 024 byte.](img/lec-05/note-kich-thuoc-bieu-dien.svg)
+
+Tập mã dài gấp bốn tài liệu, còn chữ ký chỉ bằng khoảng $1/195$ tập mã.
 
 ::: application Tình huống 05.2 (Tài liệu ngắn hơn độ dài shingle)
-**Bài toán và dữ liệu.** Trong kho của Tình huống 05.1, với $k=9$, có những tài liệu chỉ gồm một dòng ngắn. Giả sử hai tài liệu là `Mua ngay` (8 ký tự) và `Gia soc` (7 ký tự), không chung từ nào.
+**Bài toán.** Kho trên chứa cả các mẩu quảng cáo rất ngắn, như "Mua ngay" (8 ký tự) và "Giá sốc" (7 ký tự), với $k=9$.
 
-**Mô hình hóa.** Định nghĩa 05.2 với $\ell\le8<k=9$ cho $S_9(D)=\varnothing$ ở cả hai tài liệu; hai cột tương ứng của ma trận đặc trưng toàn 0.
+**Mô hình và giả thiết.** Định lý 05.16 cần $S\cup T\ne\varnothing$. Ở đây $\ell<k$, nên theo Thuật toán 05.5 cả hai tập rỗng, và giả thiết **bị vi phạm**.
 
-**Kiểm giả thiết.** Định lý 05.10 cần $S\ne\varnothing$ và $T\ne\varnothing$; giả thiết này bị vi phạm. $\mathrm{SIM}(\varnothing,\varnothing)$ là $0/0$, không xác định.
+**Áp dụng và chi phí.** Hai cột rỗng giữ $+\infty$ ở mọi tọa độ, nên ƯỚC-LƯỢNG-JACCARD cho $\widehat s=1$ dù hai mẩu tin không chung chữ nào; ƯỚC-LƯỢNG-BỎ-VÔ-CỰC trả "không xác định". Spark MLlib từ chối véc-tơ rỗng ở đầu vào của `MinHashLSH` (Nhận xét 05.32). Hai cách xử lý: tách các tài liệu có $\ell<k$ ra và so trực tiếp với nhau, hoặc dùng $k$ nhỏ hơn cho nhóm tài liệu ngắn.
 
-**Áp dụng.** Thuật toán 05.18 vẫn trả hai cột toàn $+\infty$ theo đặc tả (Định nghĩa 05.17, Mệnh đề 05.19). Hai cột trùng ở mọi tọa độ, nên phép tính tỷ lệ cho $\widehat s=1$: hai dòng quảng cáo khác hẳn nhau bị báo là trùng hoàn toàn.
-
-**Chi phí.** Phát hiện các tài liệu có $\ell<k$ tốn một phép so độ dài cho mỗi tài liệu, tức $C$ phép so; tương đương, đếm số ô 1 của mỗi cột trong lượt quét.
-
-**Diễn giải.** Mọi cặp hai tài liệu ngắn hơn $k$ ký tự đều nhận $\widehat s=1$, giá trị lớn nhất có thể, bất kể nội dung.
-
-**Giới hạn.** Giá trị gán cho cặp hai tập rỗng là một quy ước của ứng dụng.
-
-**Dẫn ngược lý thuyết.** Định nghĩa 05.2, 05.17; Định lý 05.10 (giả thiết không rỗng); Mệnh đề 05.19; Thuật toán 05.18.
+**Giới hạn.** Với $k$ nhỏ, tài liệu ngắn có ít shingle và Jaccard của chúng thay đổi mạnh sau một lần sửa (Mệnh đề 05.4(b)).
 :::
 
-::: application Tình huống 05.3 (Một bộ hàm băm cố định trên bốn tập đặc trưng)
-**Bài toán và dữ liệu.** Trước khi dùng cho cả kho, một nhóm kiểm hai hàm băm hàng $f_1(r)=(r+1)\bmod5$, $f_2(r)=(3r+1)\bmod5$ trên bốn tập $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$, mã hàng $0,\ldots,4$ (MMDS Ví dụ 3.8).
-
-**Mô hình hóa.** Ma trận chữ ký $n=2$ của Thuật toán 05.18 là $\mathrm{SIG}=\begin{pmatrix}1&3&0&1\\0&2&0&0\end{pmatrix}$ (Ví dụ 05.12).
-
-**Kiểm giả thiết.** Theo Mệnh đề 05.22, hai hàm là song ánh vì $\gcd(1,5)=\gcd(3,5)=1$, nên mỗi tọa độ là MinHash theo một hoán vị (Mục 5.1). Hai hàm là một lựa chọn cố định, không được chọn ngẫu nhiên đều và độc lập, nên Mệnh đề 05.12 và 05.14 không áp dụng cho bộ hàm này.
-
-**Áp dụng.**
-
-| Cặp | $\widehat s$ | $\mathrm{SIM}$ | $\widehat s-\mathrm{SIM}$ |
-|---|---|---|---|
-| $S_1$, $S_2$ | 0 | 0 | 0 |
-| $S_1$, $S_3$ | $1/2$ | $1/4$ | $1/4$ |
-| $S_1$, $S_4$ | 1 | $2/3$ | $1/3$ |
-| $S_2$, $S_3$ | 0 | 0 | 0 |
-| $S_2$, $S_4$ | 0 | $1/3$ | $-1/3$ |
-| $S_3$, $S_4$ | $1/2$ | $1/5$ | $3/10$ |
-
-**Chi phí.** 36 thao tác với biểu diễn theo hàng (Ví dụ 05.13), cộng 2 phép so cho mỗi cặp.
-
-**Diễn giải.** Hai cặp rời có $\widehat s=0$, đúng; bốn cặp còn lại lệch tới $1/3$ về cả hai phía. Với một bộ hàm cố định, Mệnh đề 05.12 và 05.14 không cho bảo đảm nào.
-
-**Giới hạn.** Một bảng sáu cặp không kiểm được phân phối của một họ hàm (Nhận xét 05.23); muốn ước lượng đáng tin, cần $n$ lớn và các hàm chọn ngẫu nhiên từ một họ.
-
-**Dẫn ngược lý thuyết.** Định nghĩa 05.11, 05.17; Thuật toán 05.18; Mệnh đề 05.12, 05.14, 05.22; Nhận xét 05.23.
-:::
-
-Các khái niệm của chương được dùng lại ở các bài sau của học phần.
-
-- **Bài 06 (tìm cặp tương đồng bằng LSH).** Bài 06 chia ma trận chữ ký thành dải và chỉ xác minh các cặp cùng thùng; xác suất một cặp thành ứng viên được tính từ Định lý 05.10 cho từng hàng của dải, và cột toàn $+\infty$ của Tình huống 05.2 là một trường hợp biên của nó.
-- **Bài 08 và Bài 09 (dòng dữ liệu).** Các phác thảo trên dòng dùng hàm băm cố định theo nghĩa của Định nghĩa 05.17, cho cùng giá trị trên cùng đầu vào ở mọi lần gọi; Bài 09 dùng đẳng thức phương sai của trung bình các phép thử độc lập ở Bước 2 trong chứng minh Mệnh đề 05.14.
-- **Bài 08 đến Bài 10.** Các chứng minh tính đúng dùng dạng bất biến khởi tạo, duy trì, kết thúc của Mệnh đề 05.19.
-
-<!-- note-topic-id: lec-05-topic-15 -->
+<!-- note-topic-id: lec-05-topic-25 -->
 ## Tóm tắt chương
 
-Câu hỏi xuất phát của chương là ước lượng Jaccard của mọi cặp trong kho $10^6$ tài liệu với dữ liệu trong bộ nhớ chính, khi tập mã của mỗi tài liệu chiếm khoảng $200\,000$ byte và một cặp tập mã tốn tới $100\,000$ phép so sánh (Ví dụ 05.1). Chúng ta biến mỗi tài liệu thành tập $k$-shingle bằng một thuật toán thời gian kỳ vọng $O(1+wk)$ và mã hóa mỗi shingle bằng 4 byte, giữ nguyên Jaccard khi mã không va chạm trên cặp đang xét (Định nghĩa 05.2, Thuật toán 05.3, Mệnh đề 05.4, 05.6). Tập mã vẫn gấp khoảng bốn lần tài liệu, nên chúng ta thay cả tập bằng phần tử đứng đầu theo một hoán vị chung và chứng minh hai tập trùng MinHash với xác suất đúng bằng Jaccard khi hoán vị chọn đều (Định nghĩa 05.8, Bổ đề 05.9, Định lý 05.10). Lặp phép thử với $n$ hoán vị cho chữ ký và ước lượng $\widehat s$ không chệch, có phương sai $s(1-s)/n$ khi các hoán vị độc lập, so một cặp bằng $n$ phép so (Định nghĩa 05.11, Mệnh đề 05.12–05.14, Hệ quả 05.15). Thay hoán vị bằng hàm băm trên mã hàng, Thuật toán 05.18 tính cả ma trận chữ ký trong một lượt quét với $\Theta(nC+nR+nL)$ thao tác và đúng với mọi bộ hàm (Mệnh đề 05.19, 05.21). Hàm affine là hoán vị khi và chỉ khi hệ số nguyên tố cùng nhau với $R$, nhưng một họ song ánh vẫn chưa chọn đều trên mọi hoán vị (Mệnh đề 05.22, Nhận xét 05.23). Với $n=250$, cả kho vừa $10^9$ byte và độ lệch chuẩn không vượt $0{,}032$ (Tình huống 05.1), nhưng số cặp vẫn là $499\,999\,500\,000$; Bài 06 giảm thừa số này bằng phân dải chữ ký.
+- Tập $k$-shingle của tài liệu $\ell$ ký tự có không quá $w=\max(0,\ell-k+1)$ phần tử; thay một ký tự cho $\mathrm{SIM}\ge(\lvert A\rvert-k)/(\lvert A\rvert+k)$ (Định nghĩa 05.3, Mệnh đề 05.4).
+- TẠO-TẬP-MÃ lập tập mã 4 byte trong một lượt với thời gian kỳ vọng $O(\ell+wk)$; mã đơn ánh trên hợp giữ nguyên Jaccard (Thuật toán 05.8, Mệnh đề 05.9).
+- Với hoán vị chọn đều, hai tập có cùng MinHash với xác suất đúng bằng Jaccard (Định lý 05.16).
+- Với $n$ hoán vị chọn đều và độc lập, $\widehat s$ không chệch và có độ lệch chuẩn không quá $1/(2\sqrt n)$, bằng $1/32$ khi $n=256$ (Mệnh đề 05.17, Hệ quả 05.19).
+- TÍNH-CHỮ-KÝ tính $\mathrm{SIG}$ trong một lượt quét với $nC+nR+nL$ thao tác, theo mọi thứ tự hàng (Mệnh đề 05.24, 05.26).
+- Hàm $(\alpha r+\beta)\bmod R$ là song ánh khi và chỉ khi $\gcd(\alpha,R)=1$ (Mệnh đề 05.27).
+- Chữ ký theo nhóm tốn $nC+R+L$ thao tác; chia nhóm theo giá trị của một song ánh đều cho ước lượng không chệch (Mệnh đề 05.30, 05.31).
+- Với kho một triệu tài liệu và $n=256$, chữ ký cả kho chiếm khoảng $10^9$ byte và so một cặp tốn 256 phép so thay cho $10^5$ (Tình huống 05.1).
 
-![Quy trình biểu diễn: tài liệu được chuyển thành tập shingle; tập tạo chữ ký MinHash; tỷ lệ các tọa độ tương ứng trùng nhau ước lượng Jaccard của biểu diễn tập. Quy trình không chọn cặp ứng viên.](img/lec-05/quy-trinh-bieu-dien.svg)
+**Câu hỏi ôn cuối chương.**
 
-Hình tóm tắt ba bước biến đổi của chương, từ tài liệu tới tập, từ tập tới chữ ký, và từ hai chữ ký tới tỷ lệ tọa độ trùng; bước chọn cặp ứng viên nằm ngoài quy trình này.
+1. Hai tài liệu $10\,000$ ký tự khác nhau ở đúng một ký tự; tập 9-shingle của tài liệu thứ nhất có $9\,992$ phần tử. Tính cận dưới của Jaccard, rồi tính $n$ nhỏ nhất để cận độ lệch chuẩn của Hệ quả 05.19 không vượt $0{,}01$.
+2. Trên bốn tập của Ví dụ 05.8, dùng $f(r)=(2r+1)\bmod5$ trong TÍNH-CHỮ-KÝ. Tính hàng chữ ký và cho biết có thể đổi giá trị về MinHash theo một hoán vị không.
+3. Một kho dùng TÍNH-CHỮ-KÝ với $n$ hàm băm độc lập và một kho khác dùng TÍNH-CHỮ-KÝ-THEO-NHÓM với $n$ nhóm. Chi phí của mỗi kho phụ thuộc $n$ thế nào, và kết quả nào của chương bảo đảm kỳ vọng $s$ cho mỗi cách, với giả thiết nào?
 
-**Định nghĩa và kết quả theo mục.**
+::: solution Lời giải câu hỏi ôn cuối chương
+1. Mệnh đề 05.4(b): $(9\,992-9)/(9\,992+9)=9\,983/10\,001\approx0{,}9982$. Cần $1/(2\sqrt n)\le0{,}01$, tức $\sqrt n\ge50$, $n\ge2\,500$.
+2. $f$ cho hàng $0,\ldots,4$ các giá trị $1,3,0,2,4$; $\gcd(2,5)=1$ nên $f$ là song ánh với thứ tự cảm sinh $\mathrm c,\mathrm a,\mathrm d,\mathrm b,\mathrm e$. Hàng chữ ký: $S_1=\{0,3\}\to\min(1,2)=1$, $S_2=\{2\}\to0$, $S_3=\{1,3,4\}\to\min(3,2,4)=2$, $S_4=\{0,2,3\}\to0$, tức $(1,0,2,0)$, ứng với MinHash $\mathrm a,\mathrm c,\mathrm d,\mathrm c$.
+3. TÍNH-CHỮ-KÝ tốn $nC+nR+nL$, tăng theo $n$ ở cả ba số hạng; theo nhóm tốn $nC+R+L$, chỉ phần khởi tạo phụ thuộc $n$. Mệnh đề 05.17 bảo đảm kỳ vọng $s$ cho cách thứ nhất khi mỗi hàm cảm sinh hoán vị đều. Cách theo nhóm chia cố định theo mã hàng có thể lệch (cặp $S_1,S_3$ của Ví dụ 05.17: $1/6$ so với $1/5$); chia theo giá trị của một song ánh đều thì không chệch (Mệnh đề 05.31).
+:::
 
-- Mục 1: kho một triệu tài liệu (Ví dụ 05.1); phần tử của tập và ngưỡng theo ứng dụng (Nhận xét 05.1).
-- Mục 2: cửa sổ và tập $k$-shingle (Định nghĩa 05.2); thuật toán tạo tập shingle, tính đúng và chi phí (Thuật toán 05.3, Mệnh đề 05.4); chọn $k$ và quy ước khoảng trắng (Nhận xét 05.5); mã không va chạm bảo toàn Jaccard (Mệnh đề 05.6).
-- Mục 3: ma trận đặc trưng và biểu diễn theo hàng (Định nghĩa 05.7); hạng và MinHash (Định nghĩa 05.8); phần tử đứng đầu phân phối đều (Bổ đề 05.9); xác suất trùng MinHash (Định lý 05.10).
-- Mục 4: chữ ký, ma trận chữ ký và ước lượng (Định nghĩa 05.11); ước lượng không chệch (Mệnh đề 05.12); chi phí so sánh (Mệnh đề 05.13); phương sai (Mệnh đề 05.14); cận độ lệch chuẩn (Hệ quả 05.15); hai cách đọc sai (Nhận xét 05.16).
-- Mục 5: bài toán tính ma trận chữ ký (Định nghĩa 05.17); quét hàng (Thuật toán 05.18); tính đúng và thứ tự quét (Mệnh đề 05.19, Hệ quả 05.20); chi phí thời gian và bộ nhớ (Mệnh đề 05.21); hàm affine là hoán vị (Mệnh đề 05.22); song ánh, phân phối đều và hai tầng va chạm (Nhận xét 05.23).
-- Đọc thêm: Jaccard của đa tập (Định nghĩa 05.24); shingle theo từ dừng (Định nghĩa 05.25); phép thử trên $m$ hàng đầu (Nhận xét 05.26).
-
-**Công thức và thuật toán cần nhớ.**
-
-$$
-\binom C2=\frac{C(C-1)}2,\qquad S_k(D)=\{D[j:j+k]:0\le j\le\ell-k\},\qquad |S_k(D)|\le\max(0,\ell-k+1).
-$$
-
-$$
-h_\pi(S)=\arg\min_{u\in S}\operatorname{rank}_\pi(u),\qquad \Pr\bigl[h_\pi(S)=h_\pi(T)\bigr]=\mathrm{SIM}(S,T).
-$$
-
-$$
-\widehat s=\frac1n\sum_{i=1}^n\mathbf 1\bigl[h_{\pi_i}(S)=h_{\pi_i}(T)\bigr],\qquad \mathbb E[\widehat s]=s,\qquad \operatorname{Var}(\widehat s)=\frac{s(1-s)}n\le\frac1{4n}.
-$$
-
-$$
-\mathrm{SIG}(i,c)=\min\bigl(\{f_i(r):M(r,c)=1\}\cup\{+\infty\}\bigr),\qquad \Theta(nC+nR+nL).
-$$
-
-Thuật toán quét hàng khởi tạo mọi ô bằng $+\infty$, rồi với mỗi hàng tính $n$ giá trị băm một lần và lấy min vào mọi cột có 1 ở hàng đó. Hàm $(\alpha r+\beta)\bmod R$ là hoán vị khi và chỉ khi $\gcd(\alpha,R)=1$.
-
-**Giả thiết hay bị bỏ quên.**
-
-- Jaccard cần $S\cup T\ne\varnothing$; MinHash cần tập không rỗng; cột toàn $+\infty$ là quy ước đầu ra, không là Jaccard.
-- Hai tài liệu chỉ so được khi dùng cùng $k$, cùng quy ước khoảng trắng và cùng hàm mã $g$.
-- Định lý 05.10 cần cùng một hoán vị cho hai tập, chọn đều trên mọi hoán vị.
-- Không chệch chỉ cần mỗi hoán vị chọn đều; công thức phương sai cần thêm độc lập.
-- So hai chữ ký theo cùng tọa độ, không lấy Jaccard của hai tập giá trị.
-- Tính đúng của phép quét không thay cho giả thiết xác suất; song ánh không kéo theo phân phối đều trên mọi hoán vị.
-- Chữ ký giảm chi phí một cặp, không giảm số cặp.
-
-<!-- note-topic-id: lec-05-topic-16 -->
 ## Bài tập củng cố
 
-Bài tập 05.15–05.28 nằm trong [tệp bài tập Bài 05](material-viewer.html?doc=materials/lec-05/exercises.md&deck=lecture-05-bieu-dien-tuong-dong-shingling-va-minhash.html), cùng gợi ý và lời giải.
+Các bài tập củng cố của chương, Bài tập 05.7 đến 05.22, nằm trong [tệp bài tập Bài 05](material-viewer.html?doc=materials/lec-05/exercises.md&deck=lecture-05-bieu-dien-tuong-dong-shingling-va-minhash.html), cùng gợi ý và lời giải.
 
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
 
-- Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press, Chương 3. Mở chương, tr.73, và §3.1.1–3.1.3, tr.74–77: Mục 1, Nhận xét 05.1, Ví dụ 05.14; §3.2.1–3.2.3, tr.78–80, Ví dụ 3.3, 3.4: Mục 2; §3.2.4, tr.80, Ví dụ 3.5: Định nghĩa 05.25, Ví dụ 05.15; mở §3.3, tr.81, và §3.3.1–3.3.3, tr.81–83, Ví dụ 3.6, 3.7, Hình 3.2, 3.3: Mục 3; §3.3.4, tr.83–84: Mục 4; §3.3.5, tr.84–86, Ví dụ 3.8, Hình 3.4: Mục 5, Tình huống 05.3; §3.3.6–3.3.7, tr.86–90, Ví dụ 3.9, Hình 3.5: phần đọc thêm, Nhận xét 05.26, Ví dụ 05.16; Ví dụ 3.10, tr.92: Ví dụ 05.1, Tình huống 05.1. Bài 3.1.1–3.1.3, 3.2.1–3.2.3, 3.3.1–3.3.9: tệp bài tập. Sách và trang chiếu của các tác giả: [http://www.mmds.org](http://www.mmds.org); phần lớn sườn, ví dụ và bài tập của chương dựa trên nguồn này.
-- Leskovec, J., Rajaraman, A. và Ullman, J. D. Trang chiếu Chương 3 *Finding Similar Items: Locality Sensitive Hashing* của sách MMDS, bản trên http://www.mmds.org (không ghi năm). Tr.18–22: Mục 2; tr.25–35: Mục 3; tr.36–39: Mục 4, Mục 5.
-- Leskovec, J. (2026). Stanford CS246, *Mining Massive Datasets*, bài LSH I (03-lsh). Trang chiếu 17–22: Mục 2, Mục 3.1; 23–31: Mục 3.2–3.3, Mục 4; 32–33: Mục 5, Nhận xét 05.23.
-- Ghi chú Bài 01: Định nghĩa 01.4, 01.8, 01.9, 01.10, 01.13; Thuật toán 01.11; Bổ đề 01.14; Mệnh đề 01.12, 01.15; Ví dụ 01.6, 01.8.
+- Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press, Chương 3. Sách và trang chiếu của các tác giả: http://www.mmds.org.
+  - §3.1.1–3.1.3, tr.74–77: Mục 1, Đọc thêm.
+  - §3.2.1–3.2.3, tr.78–80: Mục 2, 3.
+  - §3.2.4, tr.80: Đọc thêm.
+  - §3.3.1–3.3.5, tr.81–86: Mục 4, 5.1–5.3.
+  - §3.3.6–3.3.7, tr.86–90 (Ví dụ 3.9): Mục 5.4.
+  - Ví dụ 3.10, tr.92: Ví dụ 05.2, Tình huống 05.1.
+  - Các bài của §3.1.4, §3.2.5, §3.3.8: tệp bài tập Bài 05.
+- Trang chiếu Chương 3 của sách MMDS (http://www.mmds.org) và bài LSH I của Stanford CS246 (03-lsh): Mục 2–5.
+- Broder, A. Z. (1997). On the resemblance and containment of documents. *Compression and Complexity of Sequences (SEQUENCES '97)*, IEEE: Mục 1.1, 2.1, Mục 4.
+- Broder, A. Z., Charikar, M., Frieze, A. M. và Mitzenmacher, M. (1998). Min-wise independent permutations. *Proceedings of the 30th ACM Symposium on Theory of Computing*: Mục 4.3, Nhận xét 05.28.
+- Schleimer, S., Wilkerson, D. S. và Aiken, A. (2003). Winnowing: local algorithms for document fingerprinting. *Proceedings of the 2003 ACM SIGMOD International Conference on Management of Data*: Mục 1.1, Nhận xét 05.10.
+- Li, P., Owen, A. B. và Zhang, C.-H. (2012). One permutation hashing. *Advances in Neural Information Processing Systems 25*. [arXiv:1208.1259](https://arxiv.org/abs/1208.1259). §3.4, Bổ đề 6: Mệnh đề 05.31.
+- Lee, K., Ippolito, D., Nystrom, A., Zhang, C., Eck, D., Callison-Burch, C. và Carlini, N. (2022). Deduplicating training data makes language models better. *Proceedings of ACL 2022*. [arXiv:2107.06499](https://arxiv.org/abs/2107.06499). §4.2, Phụ lục A: Mục 1.1, 1.2.
+- Cormen, T. H., Leiserson, C. E., Rivest, R. L. và Stein, C. (2022). *Introduction to Algorithms*, ấn bản 4, MIT Press. §2.1 (bất biến vòng lặp): Mệnh đề 05.6, 05.24. Chương 11 (bảng băm): Thuật toán 05.5, 05.8.
+- Tài liệu chính thức của các hệ thống (truy cập 23/12/2026):
+  - datasketch, "MinHash", phiên bản 2.0.0 trở lên, lược đồ mặc định `affine32` (`num_perm`, sai số chuẩn, hàm affine với hệ số lẻ), [ekzhu.com/datasketch](https://ekzhu.com/datasketch/minhash.html): Mục 1.2, Nhận xét 05.21, Mục 5.3.
+  - Apache Spark, "Extracting, transforming and selecting features", mục "MinHash for Jaccard Distance", [spark.apache.org, ml-features](https://spark.apache.org/docs/latest/ml-features.html#minhash-for-jaccard-distance): Mục 1.2, Mục 5.3, Nhận xét 05.32, Tình huống 05.2.
+  - Elasticsearch, "MinHash token filter", [elastic.co, MinHash token filter](https://www.elastic.co/guide/en/elasticsearch/reference/current/analysis-minhash-tokenfilter.html): Mục 1.1, 1.2, Nhận xét 05.32.
+- Gói thực hành `materials/lec-05/code/` (hướng dẫn trong `practice-README.md`): các hàm Python của Mục 2–5 cùng các phép kiểm trên ví dụ có số.
+- Ghi chú Bài 01: Định nghĩa 01.4, 01.8, 01.9, 01.10, 01.13; Thuật toán 01.11; Bổ đề 01.14; Mệnh đề 01.12, 01.15; Ví dụ 01.6, 01.8. Ghi chú Bài 02: Định nghĩa 02.6, 02.10, 02.19; Bổ đề 02.7; Mệnh đề 02.21.

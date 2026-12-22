@@ -1911,3 +1911,32 @@ Lượt sửa sau kiểm lại: 12/12 mục làm; bảng vết đặt ở trang 
 Kiểm của điều phối viên sau lượt sửa: `check_deck.py` (Playwright, 1600×900 và 390×844) 81 trang, ID không trùng, 0 lỗi console/trang, 0 request hỏng hoặc ra ngoài, 0 `.katex-error`, không cuộn ngang ở 390 px, `#/2…7` mở đúng `mach-2…7`; cờ `overflow_1600` ở s01-11, s04-05, s04-09 là path SVG của `\sqrt` (cờ giả); tám trang trên 60 âm tiết đều thuộc loại trần 80 có ngoại lệ trong storyboard. `refcheck.py`: 151 dẫn chiếu `05.k`, 0 sai. `git diff --check` sạch. Điều phối viên tự xem ảnh s02-13 ở 1600×900. Ba hình vẽ lại mà ghi chú cũng dùng (`jaccard-ba-vung`, `minhash-hoan-vi`, `phan-tu-dau-hop`) giữ nội dung; vai A đã kiểm khớp alt của ghi chú.
 
 Quyết định: **chấp nhận**; mọi phát hiện của bảng 2026-11-13 đã đóng.
+
+## Dựng lại theo NT-DSFA-16 (từ 2026-12-23)
+
+Người dùng 2026-12-23: "Lần lượt làm lại các bài 2-10 (ghi chú, bài tập, bài giảng) theo các nguyên tắc mới nhất về thứ tự, văn phong, nội dung, tự động làm theo các đề xuất và kinh nghiệm đối với bài 12,13, không cần hỏi lại tôi". Quy định: NT-DSFA-16, NT-DSFA-14, GC-DSFA-16, VP-DSFA-10. Các phần trên của tệp là lịch sử của bản cũ.
+
+| Ngày | Vai trò | Loại tác tử | Mô hình | Effort | Tệp | Kết quả, quyết định |
+|---|---|---|---|---|---|---|
+| 2026-12-23 | Lập kế hoạch (I.1 + I.2 gộp) | general-purpose (mới) | opus | high | `outline.md` (ghi đè; bản cũ trong git) | giao |
+| 2026-12-23 | Điều phối viên | — | opus | high | `outline.md` (649 dòng) | chấp nhận dàn ý: hai bài toán (tập shingle; ước lượng Jaccard nhanh), sáu mạch, ≈ 15 880 chữ, ≈ 66 + 13 trang; Q1–Q6 theo phương án đề xuất |
+| 2026-12-23 | Viết ghi chú (I.4) | general-purpose (mới) | opus | high | `materials/lec-05/lecture-note.md`, `img/lec-05/` | giao |
+| 2026-12-23 | Viết ghi chú (I.3–I.4) | general-purpose | opus | high | `lecture-note.md` v1 (sha1 d11ca22b, 1 446 dòng) | chữ 15 992, mã 587; khối 05.1–05.33, Ví dụ 05.1–05.19, Bài tập 05.1–05.6, Tình huống 05.1–05.2; hình mới `note-cau-truc-bai-05.svg`, `note-nhom-hang.svg`; đóng băng v1 |
+| 2026-12-23 | Rà sinh viên, chính xác, chuyên gia, sư phạm (no-ai-slop Detect), mạch (I.5) | general-purpose ×5 | opus | high | scratchpad `lec05/ra-v1-*.md` | giao |
+| 2026-12-23 | Gói mã | general-purpose | opus | high | `materials/lec-05/code/` | giao |
+| 2026-12-23 | Rà sinh viên | general-purpose | opus | high | `ra-v1-sinh-vien.md` | 0/0/8/13; chấp nhận |
+| 2026-12-23 | Rà chính xác | general-purpose | opus | high | `ra-v1-chinh-xac.md` | 0/0/4/14; mọi số đúng; $R=2^{32}$ không chia hết cho $n=250$ → $n=256$; kỳ vọng thật Ví dụ 05.17 là 1/3; chấp nhận |
+| 2026-12-23 | Rà chuyên gia | general-purpose | opus | high | `ra-v1-chuyen-gia.md` | 0/1/4/6; nghiêm trọng: thiếu kết quả không chệch của cách chia nhóm theo hoán vị đều (Li–Owen–Zhang 2012, MMDS tr. 88) — chấp nhận; Elasticsearch là ứng dụng của cách chia nhóm; MOSS thay tên biến |
+| 2026-12-23 | Rà sư phạm (no-ai-slop Detect) | general-purpose | opus | high | `ra-v1-su-pham.md` | 0/0/15/19; chấp nhận |
+| 2026-12-23 | Rà mạch | general-purpose | opus | high | `ra-v1-mach.md` | 0/3/10/5; nghiêm trọng: gán sai nội dung "bảng băm" cho 02.3, câu nối hai phía, số mới 05.19 làm gãy chỗ dẫn ở Bài 10–12 và deck 09, 11–13 (ghi vào lượt tham chiếu chéo cuối đợt) — chấp nhận |
+| 2026-12-23 | Gói mã | general-purpose | opus | high | `materials/lec-05/code/` (8 tệp) | 0 lệch; mã giả TÍNH-CHỮ-KÝ-THEO-NHÓM thiếu tham số $n$ |
+| 2026-12-23 | Điều phối viên | — | opus | high | scratchpad `lec05/quyet-dinh-gop-v1.md` | 16 quyết định; giao biên tập cho người viết (SendMessage) |
+| 2026-12-23 | Điều phối viên | — | opus | high | — | các tác tử đang chạy bị dừng giữa chừng (lệnh dừng từ phía người dùng); người dùng yêu cầu tiếp tục; giao lại cho cùng tác tử (SendMessage) làm tiếp từ chỗ dở |
+| 2026-12-23 | Biên tập (I.6, no-ai-slop Edit) — kết quả | general-purpose (người viết, SendMessage) | opus | high | `lecture-note.md` v2 (sha1 0e2079d3), `outline.md` §7.3, §10 | áp dụng D1–D16; Mệnh đề 05.31 mới (không chệch khi gán nhóm theo hoán vị đều, chứng minh ngắn, kiểm vét cạn 8!); bảng kỳ vọng 1/3, 1/6, 1/2 sau Mệnh đề 05.30; $n=256$; hình mới `note-kich-thuoc-bieu-dien.svg`; chữ 16 500, mã 611; đổi số v1→v2: Nhận xét 05.31→05.32, Định nghĩa 05.32→05.33, 05.33→05.34 |
+| 2026-12-23 | Kiểm lại chính xác, mạch, chuyên gia (I.6); đồng bộ gói mã | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-*.md`, `code/` | giao |
+| 2026-12-23 | Kiểm lại chuyên gia (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-chuyen-gia.md` | đạt; Mệnh đề 05.31 khớp Li–Owen–Zhang 2012 Bổ đề 6; 2 nhẹ (with_rotation bật sẵn; Broder 1997 không nói đơn vị từ) — chấp nhận, gộp vào lượt sửa nhỏ |
+| 2026-12-23 | Kiểm lại chính xác (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-chinh-xac.md` | 0/0/0/2; 4 trung bình v1 sửa đúng; Mệnh đề 05.31 đúng từng bước, vét cạn 8!; 5 khối fold chạy đúng; 2 nhẹ (0,031 so với 1/32; "tốn nR" → "tới nR") — chấp nhận |
+| 2026-12-23 | Kiểm lại mạch (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-mach.md` | 0/0/0/5; 2/3 nghiêm trọng v1 sửa (thứ ba là ghi nhận đổi số, đủ trong dàn ý §7.3); bảng số cũ → mới khớp `bc3d47c` — chấp nhận; giao sửa nhỏ cuối (cùng 4 nhẹ của chính xác, chuyên gia) |
+| 2026-12-23 | Người viết, sửa nhỏ cuối (SendMessage) | general-purpose | opus | high | `lecture-note.md`, `outline.md` | 1/32; "tới nR"; `with_rotation` bật sẵn; bỏ ý Broder dùng từ; bỏ hai chỗ nói trước; dàn ý §6.1 sáu mục tiêu, §6.2, §7.3, §10, §11; chữ 16 499; khối fold không đổi |
+| 2026-12-23 | Đồng bộ gói mã v2 | general-purpose (SendMessage) | opus | high | `code/`, `code.zip` | 10 hàm trùng AST; `check_practice.py` đạt ($n=256$, bảng 1/3, 1/6, 1/2, vét cạn 8!) |
+| 2026-12-23 | Điều phối viên: kiểm cuối | — | opus | high | viewer 1600/390/in, note_checks, gói mã | 0 katex-error, 0 yêu cầu hỏng, không tràn (390: 375), 11 hình, 45 khối gập; GC28 0 cụm; `check_practice.py` đạt; thẻ Bài 5 ở index: tên mới, thêm Thực hành. Chấp nhận — commit. Dải "Bài tập 05.7–…" của ghi chú khớp khi `exercises.md` mới xong |
