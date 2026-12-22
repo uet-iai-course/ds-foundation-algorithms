@@ -260,14 +260,14 @@ Không dùng: "đáp án", "vector" ngoài ngoặc (VP-DSFA-3), "đống", "phâ
 
 | # | Mục tiêu (ghi chú) | Dạng ngắn (deck) | Mục | Bài tập |
 |---|---|---|---|---|
-| 1 | Phát biểu hai bài toán hàng xóm gần đúng và tính độ thu hồi tại $K$ | Phát biểu bài toán, tính độ thu hồi | 1 | 07.1, 07.2 |
+| 1 | Phát biểu hai bài toán hàng xóm gần đúng và tính độ thu hồi tại $K$ | Phát biểu bài toán, tính độ thu hồi | 1 | 07.1, 07.2; tệp: 07.16, 07.19 |
 | 2 | Chạy tay tìm kiếm chùm trên đồ thị lân cận và nêu điều nó bảo đảm | Chạy tay tìm kiếm chùm | 2 | 07.3, 07.4 |
 | 3 | Chạy truy vấn và chèn trên đồ thị phân tầng, tính phân phối tầng và bộ nhớ | Truy vấn, chèn trên đồ thị phân tầng | 3 | 07.5, 07.6 |
-| 4 | Mã hóa bằng lượng tử hóa tích và chấm mã bằng bảng tra | Mã hóa PQ, chấm mã bằng bảng tra | 4 | 07.7, 07.8, 07.12, 07.14, 07.15 |
-| 5 | Chạy truy vấn tệp đảo trên phần dư và ước lượng chi phí theo $nprobe$ | Truy vấn IVF-PQ, ước lượng chi phí | 5 | 07.9, 07.10, 07.13, 07.16 |
-| 6 | Chọn chỉ mục cho một ngân sách thời gian và bộ nhớ | Chọn chỉ mục theo ngân sách | 6, tình huống | 07.11, 07.15, 07.16 |
+| 4 | Mã hóa bằng lượng tử hóa tích và chấm mã bằng bảng tra | Mã hóa PQ, chấm mã bằng bảng tra | 4 | 07.7, 07.8; tệp: 07.12, 07.14, 07.15, 07.18 |
+| 5 | Chạy truy vấn tệp đảo trên phần dư và ước lượng chi phí theo $nprobe$ | Truy vấn IVF-PQ, ước lượng chi phí | 5 | 07.9, 07.10; tệp: 07.13, 07.16, 07.17, 07.19 |
+| 6 | Chọn chỉ mục cho một ngân sách thời gian và bộ nhớ | Chọn chỉ mục theo ngân sách | 6, tình huống | 07.11; tệp: 07.13, 07.15, 07.16, 07.17 |
 
-Dạng ngắn đếm âm tiết: 8, 5, 8, 9, 8, 6 (≤ 12). Mỗi mục tiêu có bài tập (BT-DSFA-7); mục tiêu 2, 3 chỉ có bài trong ghi chú vì NB8, P9 không có bài HNSW (review-log cũ).
+Dạng ngắn đếm âm tiết: 8, 5, 8, 9, 8, 6 (≤ 12). Mỗi mục tiêu có bài tập (BT-DSFA-7); mục tiêu 2, 3 chỉ có bài trong ghi chú vì P8, P9 và NB8 không có bài tập về đồ thị lân cận (review-log cũ); bảng mục tiêu của `exercises.md` ghi "—". Cập nhật 2026-12-23 theo `exercises.md` đã duyệt (07.12–07.19; "tệp:" là bài trong `exercises.md`).
 
 ### 6.2 Khái niệm cốt lõi (GC9, GC18; ví dụ và phản ví dụ đặt cạnh phát biểu)
 
@@ -491,19 +491,22 @@ Mỗi mục nội dung có ít nhất một bài tính toán (BT-DSFA-7). Bài t
 
 ### 11.2 `exercises.md` (BT-DSFA-2: chỉ Princeton COS 597A; khung BT-DSFA-4; không tự dựng; mọi chỗ chỉnh ghi ở review-log theo BT-DSFA-6)
 
-| Mới | Cũ | Nguồn (đã kiểm trong tệp 2026-12-23) | Mức | Mục tiêu |
-|---|---|---|---|---|
-| 07.12 | 07.15 | NB8 ô 83–97, nhiệm vụ ô 96 ("reconstruct vector no 123 -- TODO") | nhận biết | 4 |
-| 07.13 | 07.16 | P8 tr.22 ("Exercise: find optimal k as a function of n for fixed nprobe"); NB8 ô 49–50 | tính toán | 5 |
-| 07.14 | 07.17 | NB8 ô 82–95 (PQ trên dữ liệu tổng hợp) | tính toán | 4 |
-| 07.15 | 07.18 | NB8 ô 98–99 (ngân sách 6 byte, $M=4,8,16$); P8 tr.33 | vận dụng | 4, 6 |
-| 07.16 | 07.19 | NB8 ô 148–155 (`IndexIVFPQ`, $nprobe=2,5,10,20,50$) | vận dụng | 5, 6 |
+| Mới | Cũ (2026-11) | Nguồn (đã kiểm trong tệp 2026-12-23) | Mức | Câu làm ở nhà | Mục tiêu |
+|---|---|---|---|---|---|
+| 07.12 | 07.17 | NB8 ô 82–95, ô 6–9, ô 89 (cỡ mã PQ $4\times8$, so với VQ 4096 tâm) | nhận biết | (c): MSE ô 88, ô 9 | 4 |
+| 07.13 | 07.16 | P8 tr.22 ("Exercise: find optimal k as a function of n for fixed nprobe"); NB8 ô 49–50; hàm chi phí $F(k_c)$, $\lambda=\mathit{nprobe}\cdot N$ | tính toán | — | 5, 6 |
+| 07.14 | 07.15 | NB8 ô 83–97, nhiệm vụ ô 96 ("reconstruct vector no 123 -- TODO") | tính toán | (c): chạy ô 97 | 4 |
+| 07.15 | 07.18 | NB8 ô 98–99 (ngân sách 6 byte, $m=4,8,16$); P8 tr.32–33 | vận dụng | (c): MSE, thời gian ô 99 | 4, 6 |
+| 07.16 | 07.19 | NB8 ô 148–155 (`IVF200,PQ16x8np`, $\mathit{nprobe}=2,5,10,20,50$) | vận dụng | (d): `nok`, thời gian ô 155 | 1, 5, 6 |
+| 07.17 | — | P8 tr.22; NB8 ô 50; gói `uoc_tinh.ivf_pq` | Thực hành | — | 5, 6 |
+| 07.18 | — | NB8 ô 87–97 (nhiệm vụ ô 96) trên dữ liệu Ví dụ 07.14; gói `pq` | Thực hành | — | 4 |
+| 07.19 | — | NB8 ô 155; P8 tr.21–22, trên dữ liệu Ví dụ 07.19; gói `ivf_pq.tim_ivf_pq_co_dem` | Thực hành | — | 1, 5 |
 
-Giữ nội dung và lời giải đã duyệt của bản cũ; chỉ đổi số hiệu, dẫn số mới (Mệnh đề 07.33 thay 07.37…), bảng mục tiêu theo mục 6.1, và ba mức `## Mức nhận biết`, `## Mức tính toán hoặc chứng minh`, `## Mức vận dụng`, `## Thực hành`. Kết quả sổ (thời gian, MSE) không ghi số cố định (quyết định review-log cũ). Không có bài nguồn cho mục tiêu 2, 3 (NB8, P9 không có bài HNSW): độ phủ do Bài tập 07.3–07.6 trong ghi chú.
+Cập nhật 2026-12-23 theo `exercises.md` đã duyệt (hai vòng rà chính xác, sư phạm–mạch): 07.12 ↔ 07.14 đổi chỗ so với bản nháp để đề sau không lộ lời giải đề trước, theo thứ tự ô của sổ. Khung BT-DSFA-4: ba mức rồi `## Thực hành` (07.17–07.19 chạy gói `materials/lec-07/code/`, liên kết `code.zip`, `practice-README.md`; dữ liệu ví dụ của ghi chú cho 07.18, 07.19, tiền lệ Bài tập 13.15). Câu cần số đo Faiss ghi "(Làm ở nhà)" ở đầu câu; lời giải nêu cách đọc kết quả và điều kiểm được, không ghi số đo cố định. Bảng chỉnh nguồn từng chỗ (BT-DSFA-6) ở `review-log.md`. Không có bài nguồn cho mục tiêu 2, 3 (P8, P9, NB8 không có bài tập về đồ thị lân cận): độ phủ do Bài tập 07.3–07.6 trong ghi chú.
 
 ### 11.3 Bài tập trên lớp (recitation, 11 trang, 60 phút)
 
-Trang tiêu đề; một trang quy ước NB8 (dữ liệu ô 2, tập đúng ô 16–20, `nok/|xq|` = $1-\operatorname{recall@}1$, quyết định review-log cũ); 07.12 (2 trang); 07.13 (2 trang: đề + lời giải $k_c^\ast=\sqrt{nprobe\cdot N}$ từ $g(k_c)=k_c+nprobe\cdot N/k_c$); 07.14 (1 trang); 07.15 (2 trang); 07.16 (2 trang). Mỗi trang ghi số bài, ô hoặc trang nguồn ở mặt trang (CLAUDE.md "Recitation exercises").
+Chỉ các câu tính được của 07.12–07.16; câu "(Làm ở nhà)" (07.12 (c), 07.14 (c), 07.15 (c), 07.16 (d)) chỉ nêu một dòng trên trang đề, không giải trên lớp. Trang tiêu đề; một trang quy ước NB8 (dữ liệu ô 2, tập đúng ô 21, `nok/100` $=\overline{\operatorname{recall@}1}$ theo Định nghĩa 07.1 với $K=1$); 07.12 (a)(b) (1 trang); 07.13 (a)–(c) (2 trang: đề + lời giải $k_c^{\mathrm{opt}}=\sqrt{\mathit{nprobe}\cdot N}$ từ $F(k_c)=k_c+\mathit{nprobe}\cdot N/k_c$, khoảng nguyên $\le1\,092$; $1\,093$–$17\,476$; $17\,477$–$279\,620$; $\ge279\,621$); 07.14 (a)(b) (2 trang); 07.15 (a)(b) (2 trang); 07.16 (a)–(c) (2 trang). Mỗi trang ghi số bài, ô hoặc trang nguồn ở mặt trang (CLAUDE.md "Recitation exercises"). Bài tổng hợp của mạch Tổng kết (NT-DSFA-10, không trùng recitation): 07.17 hoặc 07.19; bảng "Bài tập về nhà" ghi 07.12–07.16 "(trên lớp)".
 
 ## 12. Câu hỏi mở cho điều phối viên (mỗi câu có phương án đề xuất)
 

@@ -20,7 +20,7 @@ Mã do học phần viết, chạy lại các thuật toán và mọi ví dụ c
 | `pq.py` | `binh_phuong`, MÃ-HÓA-PQ, LẬP-BẢNG-TRA, CHẤM-MÃ, QUÉT-MÃ-PQ; mã lượng tử hóa véc-tơ; điểm tái dựng; số bit của mã; vết chấm mã; bản có bộ đếm; k-means nhỏ | Mục 4 |
 | `ivf_pq.py` | CHỌN-DANH-SÁCH, TÌM-IVF-PQ; gán danh sách đảo; mã hóa phần dư; vết chấm từng danh sách; bản có bộ đếm | Mục 5 |
 | `uoc_tinh.py` | Công thức chi phí và bộ nhớ trên kho mười tỷ véc-tơ: quét đầy đủ, phân phối tầng, bộ nhớ đồ thị phân tầng, cỡ mã PQ, chi phí tệp đảo, bảng chọn chỉ mục | Mục 1, 3, 4, 5, 6, Tình huống |
-| `check_practice.py` | Kiểm tra tự chạy: so thân hàm với khối mã của ghi chú, chạy lại các khối mã, tái tạo mọi con số, bảng và vết của ghi chú, các bài tập cuối mục, câu hỏi tự kiểm tra, tình huống và câu hỏi ôn cuối chương | mọi mục |
+| `check_practice.py` | Kiểm tra tự chạy: so thân hàm với khối mã của ghi chú, chạy lại các khối mã, tái tạo mọi con số, bảng và vết của ghi chú, các bài tập cuối mục, câu hỏi tự kiểm tra, tình huống, câu hỏi ôn cuối chương và ba bài thực hành của tệp bài tập | mọi mục |
 
 Mười sáu hàm của sáu khối mã trong ghi chú được chép nguyên văn: `giu_k_nho_nhat`, `quet_day_du` (Mục 1.1); `tim_tren_tang` (Mục 2.3); `tim_hnsw`, `duong` (Mục 3.2); `rut_tang`, `chon_lang_gieng`, `cat_bac`, `chen_hnsw` (Mục 3.3); `binh_phuong`, `ma_hoa_pq`, `lap_bang_tra`, `cham_ma`, `quet_ma_pq` (Mục 4.4); `chon_danh_sach`, `tim_ivf_pq` (Mục 5.3). Các hàm còn lại là phần thêm của gói.
 
@@ -76,3 +76,14 @@ python3 uoc_tinh.py            # số liệu kho mười tỷ véc-tơ
 - Mục 6: bảng chọn chỉ mục; Bài tập 07.11 ($m=256$; $2{,}64$ TB; $2{,}0$ ms); câu hỏi tự kiểm tra ($b\le964$).
 - Đọc thêm: Ví dụ 07.23 (CHỌN-ĐA-DẠNG chọn $\{v_1,v_4\}$).
 - Tình huống 07.1, 07.2 ($8{,}15$ so với $2{,}44$, gấp $3{,}34$ lần; $31{,}74$; $4\,202$; $2{,}38$ lần; bất đẳng thức $\sum_i|L_i|^2/N\ge N/k_c$ trên cỡ danh sách ngẫu nhiên) và câu hỏi ôn cuối chương.
+- Tệp bài tập: ba bài thực hành 07.17 (bảng $F$, $k_c$ tốt nhất, ranh giới $1\,092$; $17\,476$; $279\,620$), 07.18 (bốn điểm tái dựng; $0{,}18$; $13{,}78$; $7{,}38$; $6{,}58$), 07.19 (bảng bốn giá trị $\mathit{nprobe}$; $8+36\,\mathit{nprobe}$ phép tính).
+
+## Nhiệm vụ thực hành
+
+Ba bài thực hành của tệp bài tập Bài 07 chạy gói này từ thư mục `code`. Bài tập 07.12–07.16 chạy sổ thực hành Princeton COS 597A với NumPy và Faiss, không dùng gói này.
+
+| Bài tập | Tệp, hàm | Việc | Kết quả mong đợi |
+|---|---|---|---|
+| 07.17 | `uoc_tinh.ivf_pq` | $F(k_c)=$ `chon`$/D+$ `n_c` với $\mathit{nprobe}=15$, $D=64$, $k_c\in\{64,256,1024,4096\}$, $N=2^{10},\ldots,2^{24}$ | $k_c$ tốt nhất: 64 ($2^{10}$), 256 ($2^{11}$–$2^{14}$), 1024 ($2^{15}$–$2^{18}$), 4096 ($2^{19}$–$2^{24}$); tại $2^{20}$: $245\,824$; $61\,696$; $16\,384$; $7\,936$ |
+| 07.18 | `du_lieu.hai_doan`, `pq.binh_phuong`, `pq.ma_hoa_pq` | ghép tâm con của bốn mã; bình phương khoảng cách từ $x$ | $(0;2\,|\,3;0)$, $(2;0\,|\,0;0)$, $(0;2\,|\,0;0)$, $(2;0\,|\,3;0)$; $0{,}18$; $13{,}78$; $7{,}38$; $6{,}58$; mã $(0,1)$ |
+| 07.19 | `du_lieu.muoi_sau_diem`, `ivf_pq.hieu`, `ivf_pq.ma_vq`, `ivf_pq.lap_tep_dao`, `ivf_pq.tim_ivf_pq_co_dem` | $K=3$, $\mathit{nprobe}=1,\ldots,4$; $\operatorname{recall@}1$, $\operatorname{recall@}3$; bốn số đếm | $\{y_8,y_7,y_5\}$ rồi $\{y_8,y_3,y_7\}$; $\operatorname{recall@}3$: $2/3$, 1, 1, 1; số đếm $(4,n,4n,4n)$ với $n=\mathit{nprobe}$; tổng $8+36n$ phép tính |

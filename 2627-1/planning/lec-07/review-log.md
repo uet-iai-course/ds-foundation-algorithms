@@ -1102,6 +1102,11 @@ Người dùng duyệt các đề nghị sửa ghi chú ngày 2026-11-13.
 | kiểm lại độ chính xác, mạch, no-ai-slop Detect (chỉ đọc) | general-purpose | opus (Opus 5.5) | high | đạt |
 
 Điều phối viên đối chiếu từng thay đổi với tệp nguồn (nhãn SVG, bảng ký hiệu, số bài recitation trong deck). Kiểm trình xem ở 1600×900 và 390×844: không lỗi console, không yêu cầu hỏng, 0 `.katex-error`, ảnh tải đủ; `git diff --check` sạch. Chấp nhận.
+
+### Dựng lại theo NT-DSFA-16 (2026-12-23)
+
+| ngày | vai trò | loại tác tử | mô hình | effort | tệp | kết quả |
+|---|---|---|---|---|---|---|
 | 2026-12-23 | Lập kế hoạch dựng lại (I.1 + I.2, NT-DSFA-16) | general-purpose | opus | high | `outline.md` | giao |
 | 2026-12-23 | Lập kế hoạch — kết quả; điều phối viên duyệt | general-purpose | opus | high | `outline.md` (546 dòng) | hai bài toán (ít phép đo; ít byte); chính TÌM-TRÊN-TẦNG → HNSW, QUÉT-MÃ-PQ → IVF-PQ; 6 mạch; ≈ 15 600 chữ (cũ 24 894); 71 + 11 trang; Q1–Q9 nhận phương án đề xuất (scratchpad `lec07/quyet-dinh-ke-hoach.md`) — chấp nhận |
 | 2026-12-23 | Viết ghi chú (I.3, no-ai-slop Edit) | general-purpose | opus | high | `lecture-note.md` | giao |
@@ -1125,3 +1130,44 @@ Người dùng duyệt các đề nghị sửa ghi chú ngày 2026-11-13.
 | 2026-12-23 | Biên tập lượt 2 — kết quả | general-purpose (SendMessage) | opus | high | `lecture-note.md` | DiskANN đúng nguồn; 07.20 (b) điều kiện đủ; lý lẽ dòng 679 thay (kiểm máy 0 vi phạm); ký hiệu H→h₀, exp(−h/m_L), c→g (cả khối fold); mục nhẹ; chữ 16 849; note_checks sạch; 390 px đạt |
 | 2026-12-23 | Kiểm lại lượt 2 (chính xác + điểm sư phạm); đồng bộ gói mã | general-purpose (SendMessage) ×2 | opus | high | `kiem-lai-chinh-xac.md`; `code/` | giao |
 | 2026-12-23 | Biên tập lượt 3 (dòng 1450) và kiểm cuối của điều phối viên | general-purpose (SendMessage) / — | opus | high | `lecture-note.md`, `index.html` | dòng 1450 đúng mức Nhận xét 06.39; note_checks sạch (GC27 6/6); chữ 16 854 (trong trần, giữ lý do đã ghi); 18 hình, 0 lỗi KaTeX/console/yêu cầu hỏng; 1600 px và 390 px (scrollWidth 375); bản in đạt; ảnh chụp đã xem; check_practice đạt; code.zip trùng code/; thẻ Bài 7 trên index: mô tả mới + mục Thực hành — chấp nhận, commit |
+| 2026-12-23 | Viết bài tập (II.1, BT-DSFA; Princeton COS 597A) | general-purpose | opus | high | `exercises.md` | giao |
+| 2026-12-23 | Viết bài tập — kết quả | general-purpose | opus | high | `exercises.md` | 8 bài 07.12–07.19 (07.12–07.16 Princeton COS 597A, số mới; 07.17–07.19 Thực hành chạy gói code/, dữ liệu từ Ví dụ 07.14, 07.19 của ghi chú — chấp nhận theo BT-DSFA-9 và tiền lệ Bài tập 13.15); mục tiêu 2, 3 dẫn bài tập ghi chú 07.3–07.6; bỏ "k=1 → binary encoding" của P8 (lỗi nguồn); tính lại mọi số; trình xem 0 lỗi |
+| 2026-12-23 | Rà bài tập: chính xác; sư phạm + mạch (no-ai-slop Detect) | general-purpose (SendMessage) ×2 | opus | high | `ra-bt-chinh-xac.md`, `ra-bt-su-pham-mach.md` | giao |
+| 2026-12-23 | Rà bài tập sư phạm + mạch — kết quả | general-purpose (SendMessage) | opus | high | `ra-bt-su-pham-mach.md` | 0/0/4/9; đổi chỗ 07.12/07.14; Thực hành thiếu liên kết code.zip/README; gợi ý 07.17 lộ $g$; bài trên lớp 07.14–07.16 có câu cần số đo Faiss — điều phối viên chọn phương án (1): trên lớp chỉ các câu tính được, câu đo trên máy làm ở nhà, đánh dấu rõ trong đoạn mở (BT-DSFA-11) — chấp nhận tất cả |
+| 2026-12-23 | Rà bài tập chính xác — kết quả | general-purpose (SendMessage) | opus | high | `ra-bt-chinh-xac.md` | 0/0/2/11; mọi số, mã 07.17–07.19, số khối, đề so nguồn khớp; review-log thiếu bảng chỉnh nguồn (BT-DSFA-6) — điều phối viên chép từ báo cáo người viết; 07.13(c) khoảng chồng; ký hiệu g, c trùng; Kiểm tra lại 07.14 không độc lập; 07.18 phép so vô nghĩa — chấp nhận (trừ số cũ trong deck hiện hành: deck dựng lại sau) |
+| 2026-12-23 | Sửa bài tập theo hai báo cáo | general-purpose (SendMessage) | opus | high | `exercises.md` | giao |
+| 2026-12-23 | Sửa bài tập — kết quả | general-purpose (SendMessage) | opus | high | `exercises.md` | 07.12 ↔ 07.14 đổi chỗ; liên kết code.zip/README; câu đo Faiss "(Làm ở nhà)"; mọi phát hiện hai báo cáo đã xử lý; số và mã 07.17–07.19 chạy lại khớp; trình xem 0 lỗi, 390 px scrollWidth 375 (bốn bảng lời giải cuộn trong khung bảng) — chấp nhận |
+
+### Bảng chỉnh nguồn bài tập 07.12–07.19 (BT-DSFA-6, 2026-12-23; chép từ báo cáo người viết, điều phối viên đã đối chiếu với hai báo cáo rà)
+
+
+Nguồn đã kiểm trong tệp 2026-12-23: sổ `sources/reference-slides/princeton-vector-search/class-08-runbook-for-students.ipynb` (160 ô, đánh số tuyệt đối từ 0 kể cả ô chữ; ô 89, 94 là ô chữ; ô 96 là ô TODO duy nhất); P8 `class-08-quantization.pdf` tr.21, 22, 31, 32, 33; P9 không có bài tập.
+
+| Bài | Nguồn | Chỉnh gì | Vì sao |
+|---|---|---|---|
+| 07.12 | sổ ô 82–95, ô 6–9, ô 89 | dịch; câu (a) dự đoán ô 84, 86, 93 (bố cục ô 94 nêu trong đề) | phép tính trên cấu hình của ô 83 |
+| 07.12 | sổ ô 6–9, 89 | câu (b) so độ dài mã, số điểm tái dựng, cỡ bộ mã của PQ $4\times8$ và VQ 4096 tâm | phép tính trên dữ kiện ô 6, 83; làm rõ nhận định ô 89 |
+| 07.12 | sổ ô 88, 9, 89 | câu (c) làm ở nhà: ghi MSE ô 88 và ô 9; lời giải nêu ô 9 đo trên `xt`, ô 88 trên `xb` | số đo phụ thuộc máy; hai tập khác nhau (rà chính xác) |
+| 07.13 | P8 tr.22 | đổi $k,n\to k_c,N$; hàm chi phí đặt tên $F$, hằng $\lambda=\mathit{nprobe}\cdot N$ | $g$ là "ứng viên đang mở", $c$ là tâm trong bảng ký hiệu ghi chú (BT10) |
+| 07.13 | P8 tr.22; sổ ô 50 | thêm câu (b) tính tại $N=2^{20}$ và (c) khoảng nguyên tốt nhất trên lưới ô 50 ($\le1\,092$; $1\,093$–$17\,476$; $17\,477$–$279\,620$; $\ge279\,621$) | phép tính trên dữ kiện nguồn; khoảng không chồng nhau (vét cạn) |
+| 07.13 | P8 tr.22 | thêm câu trong đề: mô hình đếm mỗi điểm quét là một khoảng cách, bỏ chi phí lập bảng | nối với Tình huống 07.2 và Mệnh đề 07.33 (b) |
+| 07.14 | sổ ô 83–97, nhiệm vụ ô 96 | dịch; câu (b) giải thích `True`; câu (c) làm ở nhà chạy ô 97, lời giải nêu cách tìm sai lệch | nhiệm vụ gốc của ô 96; (b) là lập luận trên chính phép so của ô 97 |
+| 07.15 | sổ ô 98–99; P8 tr.32–33 | câu (a) dự đoán `dsub`, `ksub`, `code_size`; (b) dự đoán thứ hạng thời gian (chi phí $k^*D$, P8 tr.32) và MSE (nhận định P8 tr.33, chép vào đề); (c) làm ở nhà | phép tính trên cấu hình ô 99; số đo phụ thuộc máy |
+| 07.15 | P8 tr.33 | bỏ "k=1 → binary encoding" | lỗi nguồn: mã nhị phân ứng với $k^*=2$ (dàn ý §8.2) |
+| 07.16 | sổ ô 148–155 | (a) tham số từ chuỗi `IVF200,PQ16x8np`, thêm 8 byte mã định danh (Nhận xét 07.34) | phép tính trên cấu hình ô 149 |
+| 07.16 | sổ ô 155 | (b) mới: số mã chấm và số phép tính theo Mệnh đề 07.33 (b) cho năm giá trị $\mathit{nprobe}$ | tách phần tính được khỏi phần đo |
+| 07.16 | sổ ô 155 | (c) "xét xem `nok/100` có nhất thiết tăng … không" → "giải thích vì sao … không tăng, nhưng `nok/100` vẫn có thể giảm"; bỏ phủ định kép | BT-DSFA-5 (không "có … không?"); VP25 |
+| 07.16 | sổ ô 155 | (d) làm ở nhà: bảng đo, đồ thị; lời giải nêu cách đọc dòng in, $0\le$ `nok` $\le100$, tỷ số mô hình $18{,}5$ | số đo phụ thuộc máy |
+| 07.17 | P8 tr.22; sổ ô 50 | nhiệm vụ thực hành: cùng mô hình, cùng lưới, tính bằng `uoc_tinh.ivf_pq` | không thêm dữ kiện |
+| 07.18 | sổ ô 87–97 | dữ liệu của Ví dụ 07.14 thay dữ liệu Faiss; ghép tâm con viết theo cách khác `pq.tai_dung`, đối chiếu với $\hat x$ của Ví dụ 07.14 và với `ma_hoa_pq` | gói chỉ dùng thư viện chuẩn; bỏ phép so `==` với hàm trùng thân (rà chính xác) |
+| 07.19 | sổ ô 155; P8 tr.21–22 | dữ liệu của Ví dụ 07.19 (ghi đủ trong đề); vòng $\mathit{nprobe}$ của ô 155 với bộ đếm của gói | gói chỉ dùng thư viện chuẩn; BT6 |
+
+Ghi review-log (không vào tệp bài tập): mục tiêu 2, 3 không có bài trong tệp vì P8, P9 và sổ không có bài tập về đồ thị lân cận; độ phủ do Bài tập 07.3–07.6 của ghi chú (BT-DSFA-1, BT-DSFA-7). Bảng mục tiêu chỉ ghi "—" như mẫu Bài 10.
+
+
+
+### Nhật ký (tiếp)
+
+| ngày | vai trò | loại tác tử | mô hình | effort | tệp | kết quả |
+|---|---|---|---|---|---|---|
+| 2026-12-23 | Kiểm cuối bài tập của điều phối viên | — | opus | high | `exercises.md`, `code/`, `outline.md` | 8 bài 07.12–07.19, mỗi bài một gợi ý, một lời giải; trình xem 1600/390 0 lỗi; README có Nhiệm vụ thực hành, check_practice kiểm số 07.17–07.19, đạt; code.zip trùng code/; dàn ý §6.1, §11.2–11.3 đồng bộ — chấp nhận, commit |

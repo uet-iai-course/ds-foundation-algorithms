@@ -801,6 +801,56 @@ def kiem_on_cuoi_chuong():
         "786 432 phép nhân cộng")
 
 
+# ---------------------------------------------------------------------------
+# Tệp bài tập: ba nhiệm vụ thực hành 07.17–07.19
+# ---------------------------------------------------------------------------
+
+def kiem_tep_bai_tap():
+    # Bài tập 07.17: F(k_c) = k_c + nprobe * N / k_c qua uoc_tinh.ivf_pq với D = 64
+    def F_(N, k_c, nprobe=15, D=64):
+        c = ut.ivf_pq(N, D, k_c, nprobe, 1, 256, 8, 1)
+        return c["chon"] / D + c["n_c"]
+
+    CAC_K = (64, 256, 1024, 4096)
+    tot_nhat = {}
+    for e in range(10, 25):
+        gia_tri = {k_c: F_(2 ** e, k_c) for k_c in CAC_K}
+        assert all(v == k_c + 15 * 2 ** e / k_c for k_c, v in gia_tri.items())
+        tot_nhat[e] = min(gia_tri, key=gia_tri.get)
+    assert [F_(2 ** 10, k) for k in CAC_K] == [304, 316, 1039, 4099.75]
+    assert [F_(2 ** 14, k) for k in CAC_K] == [3904, 1216, 1264, 4156]
+    assert [F_(2 ** 20, k) for k in CAC_K] == [245_824, 61_696, 16_384, 7_936]
+    assert tot_nhat == {e: 64 if e == 10 else 256 if e <= 14 else 1024 if e <= 18 else 4096 for e in range(10, 25)}
+    ranh_gioi = [math.floor(4 * k * k / 15) for k in (64, 256, 1024)]        # F(k) = F(4k) khi N = 4k^2/15
+    assert ranh_gioi == [1_092, 17_476, 279_620]
+    assert 2 ** 10 < 1_092 < 2 ** 11 and 2 ** 14 < 17_476 < 2 ** 15 and 2 ** 18 < 279_620 < 2 ** 19
+    # Bài tập 07.18: ghép tâm con của bốn mã, bình phương khoảng cách từ x
+    bo_ma, x, q, bon_ma = hai_doan()
+    tai = [tai_dung(ma, bo_ma) for ma in bon_ma]
+    assert tai == [(0, 2, 3, 0), (2, 0, 0, 0), (0, 2, 0, 0), (2, 0, 3, 0)]
+    assert [tron(binh_phuong(x, t)) for t in tai] == [0.18, 13.78, 7.38, 6.58]
+    assert bon_ma[min(range(4), key=lambda i: binh_phuong(x, tai[i]))] == ma_hoa_pq(x, bo_ma) == (0, 1)
+    # Bài tập 07.19: K = 3, nprobe = 1..4, recall@1, recall@3, bốn số đếm, 8 + 36 nprobe phép tính
+    tam, Y, q, bo_ma, danh_sach = du_lieu_muc_5()
+    dung = {8, 3, 7}
+    bang = []
+    for nprobe in (1, 2, 3, 4):
+        kq, dem = tim_ivf_pq_co_dem(q, 3, nprobe, tam, danh_sach, bo_ma)
+        tra = [t for _, t in kq]
+        bang.append((set(tra), int(tra[0] == 8), do_thu_hoi(tra, dung, 3), dem["khoảng cách tới tâm thô"],
+                     dem["lập bảng"], dem["chấm mã"], dem["phép tra"]))
+        c = ut.ivf_pq(16, 2, 4, nprobe, 1, 16, 8, 1)
+        assert c["chon"] == 8 and c["lap_bang"] == 32 * nprobe and c["tra"] == dem["phép tra"] == 4 * nprobe
+        assert c["tong"] == 8 + 36 * nprobe
+    assert bang == [({8, 7, 5}, 1, F(2, 3), 4, 1, 4, 4), ({8, 3, 7}, 1, F(1), 4, 2, 8, 8),
+                    ({8, 3, 7}, 1, F(1), 4, 3, 12, 12), ({8, 3, 7}, 1, F(1), 4, 4, 16, 16)]
+    assert [8 + 36 * n for n in (1, 2, 3, 4)] == [44, 80, 116, 152]
+    bao("Tệp bài tập: 07.17 (F trên lưới 2^10..2^24, k_c tốt nhất 64, 256, 1024, 4096; dòng 2^20 "
+        "245 824, 61 696, 16 384, 7 936; ranh giới 1 092, 17 476, 279 620), 07.18 (bốn điểm tái dựng; "
+        "0.18, 13.78, 7.38, 6.58; mã (0, 1)), 07.19 (bảng nprobe = 1..4; recall@3 2/3, 1, 1, 1; "
+        "44, 80, 116, 152 phép tính)")
+
+
 if __name__ == "__main__":
     duong_dan = THU_MUC.parent / "lecture-note.md"
     if "--ghi-chu" in sys.argv:
@@ -816,4 +866,5 @@ if __name__ == "__main__":
     kiem_doc_them()
     kiem_tinh_huong()
     kiem_on_cuoi_chuong()
+    kiem_tep_bai_tap()
     print("Mọi phép kiểm của Bài 07 đều đạt.")
