@@ -61,35 +61,44 @@ Câu trả lời có điều kiện của chương (đoạn kết Mục 5, trang
 
 Mẫu chương GC-DSFA-2, như ghi chú Bài 11 (chỉ bố cục, không độ dài hay câu khung). Đoạn dẫn theo GC16: câu hỏi trung tâm một câu, một ý (mục 1) và danh sách bốn đối tượng chính bằng lời (mô hình chi phí đọc khối; B+-Tree; chỉ mục băm; Bitmap Index và chỉ mục đảo), không ký hiệu, không số hiệu. Mỗi mục `##` nội dung (1–5) có tối đa bốn tiểu mục `###` (GC30) và một khối "**Câu hỏi tự kiểm tra.**" (GC27, mục 16). Tên mục là cụm danh từ (VP7). Chú thích `note-topic-id` đặt ngay trước tiêu đề `###` (hoặc `##` khi mục không chia tiểu mục). `## Đọc thêm: …` đứng sau Mục 5 và trước Tình huống, có `<!-- note-collapsed -->` ngay trước tiêu đề (như Bài 07, dòng 1644).
 
-| Phần của ghi chú | Tiêu đề dự kiến | `note-topic-id` | Mạch deck |
+**Bản đồ chủ đề theo thứ tự trình bày mới (2026-12-22, NT-DSFA-14, GC-DSFA-16, VP-DSFA-9, VP-DSFA-10; thay bảng trước đây).** Mục `##` 1 giới thiệu hai bài toán; Mục 2–3 là bài toán tìm bản ghi theo khóa (thuật toán chính, rồi cải tiến); Mục 4–5 là bài toán chọn bản ghi theo nhiều điều kiện (thuật toán chính, rồi cải tiến); Mục 6 kết luận.
+
+| Phần của ghi chú | Tiêu đề | `note-topic-id` | Mạch deck |
 |---|---|---|---|
-| Giới thiệu + liên kết deck | (không tiêu đề) | — | 1 Mở đầu |
-| Mục tiêu học tập | `## Mục tiêu học tập` | — | 1 |
+| Giới thiệu, mục tiêu | (không tiêu đề), `## Mục tiêu học tập` | — | 1 Mở đầu |
 | Kiến thức tiên quyết | `## Kiến thức tiên quyết` | `lec-12-topic-01` | 1 |
 | Bảng ký hiệu | `## Bảng ký hiệu` | — | 1 |
-| Mục 1 | `## 1. Mô hình chi phí I/O và phép chọn` | — | 2 |
-| 1.1 | `### 1.1 Quan hệ, bản ghi và tệp trên khối` | `lec-12-topic-02` | 2 |
-| 1.2 | `### 1.2 Thời gian đọc khối tuần tự và ngẫu nhiên` | `lec-12-topic-03` | 2 |
-| 1.3 | `### 1.3 Phép chọn bằng quét tuyến tính và tìm nhị phân` | `lec-12-topic-04` | 2 |
-| Mục 2 | `## 2. Chỉ mục có thứ tự và B+-Tree` | — | 3 |
-| 2.1 | `### 2.1 Chỉ mục dày, chỉ mục thưa và chỉ mục nhiều mức` | `lec-12-topic-05` | 3 |
-| 2.2 | `### 2.2 Cấu trúc B+-Tree và cận chiều cao` | `lec-12-topic-06` | 3 |
-| 2.3 | `### 2.3 Truy vấn điểm và truy vấn khoảng trên B+-Tree` | `lec-12-topic-07` | 3 |
-| 2.4 | `### 2.4 Chèn và tách nút` | `lec-12-topic-08` | 3 |
-| Mục 3 | `## 3. Chỉ mục băm` | — | 4 |
-| 3.1 | `### 3.1 Băm tĩnh và tràn thùng` | `lec-12-topic-09` | 4 |
-| 3.2 | `### 3.2 Băm mở rộng` | `lec-12-topic-10` | 4 |
-| 3.3 | `### 3.3 Chỉ mục có thứ tự và chỉ mục băm` | `lec-12-topic-11` | 4 |
-| Mục 4 | `## 4. Bitmap Index và chỉ mục đảo` | — | 5 |
-| 4.1 | `### 4.1 Bitmap Index` | `lec-12-topic-12` | 5 |
-| 4.2 | `### 4.2 Chỉ mục đảo và trộn danh sách đảo` | `lec-12-topic-13` | 5 |
-| 4.3 | `### 4.3 Ít nhất $k$ trong $q$ từ khóa` | `lec-12-topic-14` | 5 |
-| Mục 5 | `## 5. Chọn cấu trúc theo loại truy vấn` | `lec-12-topic-15` | 6 Tổng kết |
-| Đọc thêm | `## Đọc thêm: Xóa trên B+-Tree, B-Tree và số liệu bổ sung` (bốn `###`, mục 7) | `lec-12-topic-16` | không vào deck chính (tối đa một dòng ở "Tài liệu tham khảo") |
-| Tình huống | `## Tình huống áp dụng và ứng dụng` | `lec-12-topic-17` | 6 |
-| Tóm tắt | `## Tóm tắt chương` | `lec-12-topic-18` | 6 |
-| Bài tập củng cố | `## Bài tập củng cố` (trỏ `exercises.md`) | `lec-12-topic-19` | 7 (recitation) |
-| Tham khảo | `## Hướng dẫn đọc thêm và tài liệu tham khảo` | `lec-12-topic-20` | 6 (trang "Tài liệu tham khảo") |
+| Mục 1 | `## 1. Hai bài toán tra cứu trên đĩa` | — | 1 |
+| 1.1 | `### 1.1 Quan hệ, bản ghi và tệp trên khối` | `lec-12-topic-02` | 1 |
+| 1.2 | `### 1.2 Thời gian đọc khối tuần tự và ngẫu nhiên` | `lec-12-topic-03` | 1 |
+| 1.3 | `### 1.3 Tìm bản ghi theo khóa` (bài toán, ví dụ, ứng dụng) | `lec-12-topic-04` | 1 |
+| 1.4 | `### 1.4 Chọn bản ghi theo nhiều điều kiện` (bài toán, ví dụ, ứng dụng) | `lec-12-topic-05` | 1 |
+| Mục 2 | `## 2. Tìm bản ghi theo khóa trên đĩa và B+-Tree` | — | 2 |
+| 2.1 | `### 2.1 Định vị, tệp xếp theo khóa và tìm nhị phân` (tính chất; QUÉT, TÌM-NHỊ-PHÂN-KHỐI) | `lec-12-topic-06` | 2 |
+| 2.2 | `### 2.2 Chỉ mục thưa và chỉ mục nhiều mức` | `lec-12-topic-07` | 2 |
+| 2.3 | `### 2.3 Cấu trúc B+-Tree, tìm và chèn` (ý tưởng; mã giả CHỌN-CON, TÌM-LÁ, TÌM, TÌM-KHOẢNG, CHÈN, TÁCH-LÁ, CHÈN-VÀO-CHA, TÁCH-NÚT-TRONG, TẠO-GỐC-MỚI; ví dụ chạy tay) | `lec-12-topic-08` | 2 |
+| 2.4 | `### 2.4 Cài đặt, tính đúng và chi phí của B+-Tree` (mã `bplus_tree.py`; đánh giá; Bài tập 12.1–12.2) | `lec-12-topic-09` | 2 |
+| Mục 3 | `## 3. Băm tĩnh và băm mở rộng` | — | 3 |
+| 3.1 | `### 3.1 Băm tĩnh` (TRA-BĂM-TĨNH, CHÈN-BĂM-TĨNH) | `lec-12-topic-10` | 3 |
+| 3.2 | `### 3.2 Băm mở rộng` (TRA-BẢNG, CHÈN-MỞ-RỘNG, NHÂN-ĐÔI-BẢNG, TÁCH-THÙNG) | `lec-12-topic-11` | 3 |
+| 3.3 | `### 3.3 Cài đặt, tính đúng và chi phí của băm mở rộng` (mã `bam_mo_rong.py`) | `lec-12-topic-12` | 3 |
+| 3.4 | `### 3.4 Chỉ mục băm và truy vấn khoảng` (Bài tập 12.3) | `lec-12-topic-13` | 3 |
+| Mục 4 | `## 4. Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp` | — | 4 |
+| 4.1 | `### 4.1 Tính chất của phép chọn nhiều điều kiện` | `lec-12-topic-14` | 4 |
+| 4.2 | `### 4.2 Trộn hai danh sách đã xếp` (TRỘN, Ví dụ 12.20) | `lec-12-topic-15` | 4 |
+| 4.3 | `### 4.3 Cài đặt, tính đúng và chi phí của phép trộn` (mã `tron_danh_sach.tron`) | `lec-12-topic-16` | 4 |
+| Mục 5 | `## 5. Chỉ mục bitmap, chỉ mục đảo và trộn bằng cấu trúc heap` | — | 5 |
+| 5.1 | `### 5.1 Chỉ mục bitmap` (VÀ, HOẶC, KHÔNG) | `lec-12-topic-17` | 5 |
+| 5.2 | `### 5.2 Chỉ mục đảo` | `lec-12-topic-18` | 5 |
+| 5.3 | `### 5.3 Ít nhất $k$ trong $q$ từ khóa` (TRỘN-LẦN-LƯỢT; K-TRONG-Q với VUN-HEAP, LẤY-ĐỈNH, ĐẨY-VÀO; Bài tập 12.4) | `lec-12-topic-19` | 5 |
+| Mục 6 | `## 6. Chọn cấu trúc theo loại truy vấn` | `lec-12-topic-20` | 6 Tổng kết |
+| Đọc thêm | `## Đọc thêm: Xóa trên B+-Tree, B-Tree và băm tuyến tính` | `lec-12-topic-21` | không vào deck chính |
+| Tình huống | `## Tình huống áp dụng và ứng dụng` | `lec-12-topic-22` | 6 |
+| Tóm tắt | `## Tóm tắt chương` | `lec-12-topic-23` | 6 |
+| Bài tập củng cố | `## Bài tập củng cố` (trỏ `exercises.md`) | `lec-12-topic-24` | recitation |
+| Tham khảo | `## Hướng dẫn đọc thêm và tài liệu tham khảo` | `lec-12-topic-25` | 6 |
+
+Đánh số lại (2026-12-22): Định nghĩa, Định lý, Mệnh đề, Thuật toán, Nhận xét dùng chung bộ đếm 12.1–12.41; Ví dụ 12.1–12.26 theo thứ tự xuất hiện; Bài tập 12.1–12.18 và Tình huống 12.1–12.2 giữ số. Khối mới: Ví dụ 12.5 (Finance và lương 80 000), Ví dụ 12.20 (TRỘN trên Comp. Sci. và lương từ 90 000), Ví dụ 12.21 (hai hàng bit của Ví dụ 12.5), Thuật toán 12.24 (băm tĩnh), Thuật toán 12.39 (TRỘN-LẦN-LƯỢT). Bảng mạch, mục 3 và mục 7 bên dưới mô tả thứ tự và số hiệu cũ (2026-12-19), giữ để đối chiếu.
 
 **Bảng mạch (để storyboard dùng lại; recitation không tính vào 120 phút, NT-DSFA-10):**
 
@@ -114,11 +123,11 @@ Số trang là trần dự kiến theo NT17 mới (nhắm 30, trần 40 âm ti�
 
 Sau chương này, người học có thể:
 
-1. Tính thời gian đọc khối của phép chọn bằng quét tuyến tính và bằng tìm nhị phân, tách số lần truyền khối và số lần định vị (Mục 1). **Mức: áp dụng.**
-2. Tra cứu điểm, tra cứu khoảng và chèn trên B+-Tree, chứng minh cận chiều cao và đếm số nút đọc của từng phép toán (Mục 2). **Mức: phân tích** (chứng minh cận chiều cao, tính đúng của phép chèn); phần tra cứu và chèn ở mức áp dụng.
-3. Tra cứu và chèn trên chỉ mục băm tĩnh và băm mở rộng, kể cả tách thùng và nhân đôi bảng địa chỉ thùng, và chứng minh bất biến của bảng địa chỉ thùng (Mục 3). **Mức: phân tích** (chứng minh bất biến); phần tra cứu và chèn ở mức áp dụng.
-4. Trả lời truy vấn nhiều điều kiện bằng phép toán trên bitmap và truy vấn từ khóa bằng trộn danh sách đảo, kèm số phép toán và số khối đọc (Mục 4). **Mức: áp dụng.**
-5. Chọn B+-Tree, chỉ mục băm, Bitmap Index hay chỉ mục đảo cho một loại truy vấn và nêu giả thiết làm lựa chọn đó hỏng (Mục 5). **Mức: phân tích.**
+1. Tính thời gian đọc khối của quét tuyến tính và tìm nhị phân, tách số lần truyền khối và số lần định vị (Mục 1, 2). **Mức: áp dụng.**
+2. Thực hiện tra cứu và chèn trên B+-Tree, chứng minh cận chiều cao của nó (Mục 2). **Mức: phân tích** (chứng minh cận chiều cao, tính đúng của phép chèn); phần tra cứu và chèn ở mức áp dụng.
+3. Thực hiện chèn trên băm tĩnh và băm mở rộng, chứng minh bất biến của bảng địa chỉ thùng (Mục 3). **Mức: phân tích** (chứng minh bất biến); phần tra cứu và chèn ở mức áp dụng.
+4. Tính giao, hợp, hiệu của các tập định danh bằng phép trộn, phép toán trên bitmap và danh sách đảo, kèm chi phí (Mục 4, 5). **Mức: áp dụng.**
+5. Chọn B+-Tree, chỉ mục băm, chỉ mục bitmap hay chỉ mục đảo cho một loại truy vấn và nêu giả thiết làm lựa chọn đó hỏng (Mục 6). **Mức: phân tích.**
 
 Khớp `sources/source.md` dòng 461 (ba kết quả học tập của Bài 12). Mục tiêu không chứa ký hiệu mới và số hiệu khối (GC16, VP21); bản trước có $b\,t_T + S\,t_S$ và "trên đĩa từ và SSD" ở mục tiêu 1, nay bỏ: ký hiệu thuộc Định nghĩa 12.3, SSD chuyển vào vùng đọc thêm. Mức của từng câu hỏi tự kiểm tra, câu hỏi ôn và bài tập ghi ở mục 16 và mục 14; mục tiêu mức phân tích có ít nhất một câu hỏi về lý do của một bước chứng minh (GC26, GC27).
 
@@ -181,41 +190,51 @@ Ký hiệu rút khỏi bảng, gọi tên tại lần đầu trong mục dùng c
 
 ## 6. Thuật ngữ Việt–Anh (bảng thuật ngữ của bài, VP-DSFA-6)
 
-Giữ thuật ngữ đã dùng ở Bài 1–11 (PTN §5.1). Tiếng Anh chỉ trong ngoặc ở lần đầu (VP2).
+Giữ thuật ngữ đã dùng ở Bài 1–11 (PTN §5.1). Tiếng Anh chỉ trong ngoặc ở lần đầu trong mỗi tài liệu (VP2, VP-DSFA-10); cột thứ ba ghi những tên giữ nguyên tiếng Anh, mỗi tên một lý do.
 
-| Tiếng Việt (dùng trong bài) | English | Ghi chú, biến thể cũ |
-|---|---|---|
-| quan hệ; bản ghi (bộ); thuộc tính | relation; record (tuple); attribute | §2.1; "bản ghi", "tệp" theo Bài 01–03 |
-| khóa chính; khóa tìm kiếm | primary key; search key | §2.3, §14.1 |
-| tệp; tệp không thứ tự; tệp tuần tự | file; heap file; sequential file | "tệp đống" dễ nhầm với đống nhị phân Bài 10, đề xuất "tệp không thứ tự (heap file)" (mục 13) |
-| khối; lần truyền khối; lần dịch chuyển đầu đọc; độ trễ quay | block; block transfer; seek; rotational latency | giữ Bài 01 |
-| thời gian định vị khối; thời gian truyền khối | block-access (seek) time $t_S$; transfer time $t_T$ | §15.2 |
-| truy cập tuần tự; truy cập ngẫu nhiên | sequential access; random access | |
-| hệ số khối | blocking factor | §16.3.1 |
-| bộ đệm | buffer | Bài 03, 08 |
-| khối tràn | overflow block | §13.3.2 |
-| phép chọn; quét tuyến tính; tìm nhị phân | selection; linear search; binary search | §15.3 |
-| phép chọn hội; phép chọn tuyển | conjunctive selection; disjunctive selection | §15.3.3 |
-| chỉ mục; mục chỉ mục; chỉ mục có thứ tự | index; index entry; ordered index | Bài 01 |
-| chỉ mục phân cụm (chỉ mục chính); chỉ mục không phân cụm (chỉ mục phụ) | clustering (primary) index; nonclustering (secondary) index | "chính" ở đây không phải khóa chính |
-| chỉ mục dày; chỉ mục thưa; chỉ mục nhiều mức | dense index; sparse index; multilevel index | |
-| B+-Tree; nút lá; nút trong; gốc | B+-tree; leaf node; nonleaf (internal) node; root | giữ chữ "B+-Tree" như `source.md` |
-| hệ số phân nhánh | fanout | |
-| truy vấn điểm; truy vấn khoảng | point query; range query | |
-| tách nút | node split | gộp nút, phân phối lại chỉ ở Đọc thêm |
-| nạp hàng loạt | bulk loading | Đọc thêm |
-| thùng; tràn thùng; thùng tràn; chuỗi tràn | bucket; bucket overflow; overflow bucket; overflow chaining | **thùng** theo Bài 01, 06, 09; bỏ "ngăn" (Bài 08, 11) và "xô" (ghi chú Bài 12 cũ) |
-| hệ số dự phòng | fudge factor | |
-| băm tĩnh; băm động; băm mở rộng; băm tuyến tính | static hashing; dynamic hashing; extendable hashing; linear hashing | không dùng "băm đóng/băm mở" (sách dùng ngược CLRS) |
-| bảng địa chỉ thùng; tiền tố băm | bucket address table; hash prefix | |
-| độ sâu toàn cục; độ sâu cục bộ | global depth; local depth | sách chỉ gọi $i$, $i_j$ là số bit; tên này là cách gọi thông dụng |
-| lệch (phân bố lệch) | skew | |
-| Bitmap Index (chỉ mục bitmap); bitmap; bitmap tồn tại | bitmap index; bitmap; existence bitmap | `source.md` giữ "Bitmap Index" |
-| giao; hợp; bù | intersection (AND); union (OR); complement (NOT) | |
-| chỉ mục đảo; danh sách đảo | inverted index; inverted (posting) list | **chỉ mục đảo** theo Bài 01 dòng 358; bỏ "chỉ mục ngược" (Bài 03 dòng 1699, Bài 04 dòng 1525); "danh sách đảo" theo Bài 07 |
-| định danh tài liệu; truy vấn từ khóa | document identifier; keyword query | |
-| trộn danh sách đã sắp | merge of sorted lists | |
-| dương giả; âm giả | false positive; false negative | Bài 08 |
+| Tiếng Việt (dùng trong bài) | English | Giữ tiếng Anh? (lý do) | Ghi chú, biến thể cũ |
+|---|---|---|---|
+| quan hệ; bản ghi (bộ); thuộc tính | relation; record (tuple); attribute | không | §2.1; "bản ghi", "tệp" theo Bài 01–03 |
+| khóa chính; khóa tìm kiếm | primary key; search key | không | §2.3, §14.1 |
+| tệp; tệp tuần tự | file; sequential file | không | "tệp không thứ tự" (heap file) bỏ khỏi ghi chú 2026-12-22: không đoạn nào dùng |
+| khối; lần truyền khối; lần dịch chuyển đầu đọc; độ trễ quay | block; block transfer; seek; rotational latency | không | giữ Bài 01 |
+| thời gian định vị khối; thời gian truyền khối | block-access (seek) time $t_S$; transfer time $t_T$ | không | §15.2 |
+| truy cập tuần tự; truy cập ngẫu nhiên | sequential access; random access | không | |
+| hệ số khối | blocking factor | không | §16.3.1 |
+| bộ đệm | buffer | không | Bài 03, 08 |
+| khối tràn | overflow block | không | §13.3.2 |
+| phép chọn; quét tuyến tính; tìm nhị phân | selection; linear search; binary search | không | §15.3 |
+| phép chọn hội; phép chọn tuyển | conjunctive selection; disjunctive selection | không | §15.3.3 |
+| chỉ mục; mục chỉ mục; chỉ mục có thứ tự | index; index entry; ordered index | không | Bài 01 |
+| chỉ mục phân cụm (chỉ mục chính); chỉ mục không phân cụm (chỉ mục phụ) | clustering (primary) index; nonclustering (secondary) index | không | "chính" ở đây không phải khóa chính |
+| chỉ mục dày; chỉ mục thưa; chỉ mục nhiều mức | dense index; sparse index; multilevel index | không | |
+| B+-Tree; nút lá; nút trong; gốc | B+-tree; leaf node; nonleaf (internal) node; root | giữ "B+-Tree": tên chuẩn của cấu trúc, chưa có dạng tiếng Việt thông dụng (VP-DSFA-10 lấy làm ví dụ); "nút lá", "nút trong", "gốc" không | giữ chữ "B+-Tree" như `source.md` |
+| hệ số phân nhánh | fanout | không | |
+| truy vấn điểm; truy vấn khoảng | point query; range query | không | |
+| tách nút | node split | không | gộp nút, phân phối lại chỉ ở Đọc thêm |
+| nạp hàng loạt | bulk loading | không | bỏ khỏi vùng đọc thêm 2026-12-22 (độ dài) |
+| thùng; tràn thùng; thùng tràn; chuỗi tràn | bucket; bucket overflow; overflow bucket; overflow chaining | không | **thùng** theo Bài 01, 06, 09; bỏ "ngăn" (Bài 08, 11) và "xô" (ghi chú Bài 12 cũ) |
+| hệ số dự phòng | fudge factor | không | |
+| băm tĩnh; băm động; băm mở rộng; băm tuyến tính | static hashing; dynamic hashing; extendable hashing; linear hashing | không | không dùng "băm đóng/băm mở" (sách dùng ngược CLRS) |
+| bảng địa chỉ thùng; tiền tố băm | bucket address table; hash prefix | không | |
+| độ sâu toàn cục; độ sâu cục bộ | global depth; local depth | không | sách chỉ gọi $i$, $i_j$ là số bit; tên này là cách gọi thông dụng |
+| lệch (phân bố lệch) | skew | không | |
+| chỉ mục bitmap; bitmap; bitmap tồn tại | bitmap index (Bitmap Index); bitmap; existence bitmap | giữ "bitmap": cách gọi đã quen trong giáo trình cơ sở dữ liệu tiếng Việt cho hàng bit theo một giá trị; "hàng bit" dùng cho đối tượng chung; "Bitmap Index" chỉ trong ngoặc ở lần đầu (VP-DSFA-10, 2026-12-22) | `source.md` ghi "Bitmap Index"; ghi chú dùng "chỉ mục bitmap" từ 2026-12-22 |
+| giao; hợp; bù | intersection (AND); union (OR); complement (NOT) | không | |
+| chỉ mục đảo; danh sách đảo | inverted index; inverted (posting) list | không | **chỉ mục đảo** theo Bài 01 dòng 358; bỏ "chỉ mục ngược" (Bài 03 dòng 1699, Bài 04 dòng 1525); "danh sách đảo" theo Bài 07 |
+| định danh tài liệu; truy vấn từ khóa | document identifier; keyword query | không | |
+| trộn danh sách đã sắp | merge of sorted lists | không | |
+| dương giả; âm giả | false positive; false negative | không | Bài 08 |
+| cấu trúc heap; heap nhị phân; heap nhỏ nhất; đỉnh heap | heap; binary heap; min-heap; heap top | giữ "heap": quyết định của tác giả (VP-DSFA-9, 2026-12-22), "đống" dễ nhầm với "tệp không thứ tự (heap file)"; dạng đầy đủ "cấu trúc heap" ở lần đầu mỗi mục `##` | thay "đống"; thủ tục VUN-HEAP, LẤY-ĐỈNH, ĐẨY-VÀO |
+| hàng đợi ưu tiên | priority queue | không | Bài 10 |
+| B-Tree | B-tree | giữ: tên chuẩn cùng họ với B+-Tree, chưa có dạng tiếng Việt thông dụng | chỉ ở Đọc thêm |
+| AND, OR, NOT (truy vấn từ khóa, phép trên từ máy) | AND, OR, NOT | giữ: từ khóa chuẩn của ngôn ngữ truy vấn và tên lệnh bit (Bài 08); tên thủ tục trong mã giả là VÀ, HOẶC, KHÔNG | |
+| I/O, SSD, KB, MB, ms | input/output, solid-state drive | giữ: chữ viết tắt chuẩn và đơn vị | |
+| MapReduce; hàm map, reduce | MapReduce; map, reduce | giữ: tên khung phần mềm và tên hàm API (Bài 02) | Bài tập 12.18 |
+| web; máy tìm kiếm web | web; web search engine | giữ "web": từ quá thông dụng | Mục 1.4 |
+| IBM Model 204; tên giảng viên, tên khoa (Finance, Comp. Sci.…), từ khóa data, clean, base | | giữ: tên riêng và giá trị dữ liệu chép từ bảng của sách | |
+| tìm bản ghi theo khóa; chọn bản ghi theo nhiều điều kiện | key lookup; multi-condition selection | không | tên hai bài toán của chương (2026-12-22) |
+| trộn hai danh sách đã xếp; trộn lần lượt | merge of two sorted lists; iterative merging | không | thủ tục TRỘN và TRỘN-LẦN-LƯỢT |
 
 ## 7. Khối nội dung theo mục
 
