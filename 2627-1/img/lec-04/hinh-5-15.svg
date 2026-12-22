@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 500" width="620" height="500" role="img" aria-labelledby="h515-t h515-d">
-  <title id="h515-t">Hình 5.15: G4 với tập chủ đề S</title>
-  <desc id="h515-d">Đồ thị G4 như Hình 5.1; B và D có thêm viền ngoài và chữ S, thuộc tập chủ đề S.</desc>
+  <title id="h515-t">Hình 5.15: đồ thị bốn trang với tập chủ đề S</title>
+  <desc id="h515-d">Đồ thị bốn trang như Hình 5.1; B và D có thêm viền ngoài và chữ S, thuộc tập chủ đề S.</desc>
   <defs>
     <marker id="h515-arw" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto">
       <path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/>

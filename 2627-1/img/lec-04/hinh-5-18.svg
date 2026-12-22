@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 540" width="620" height="540" role="img" aria-labelledby="h518-t h518-d">
-  <title id="h518-t">Hình 5.18: đồ thị G5</title>
-  <desc id="h518-d">Đồ thị G5 với đỉnh A, B, C, D, E và tám cạnh: A→B, B→A, A→C, B→D, D→B, A→D, D→C, C→E; E không có cạnh ra.</desc>
+  <title id="h518-t">Hình 5.18: đồ thị năm trang</title>
+  <desc id="h518-d">Đồ thị năm trang với đỉnh A, B, C, D, E và tám cạnh: A→B, B→A, A→C, B→D, D→B, A→D, D→C, C→E; E không có cạnh ra.</desc>
   <defs>
     <marker id="h518-arw" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto">
       <path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/>

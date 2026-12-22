@@ -959,3 +959,30 @@ Lượt sửa sau kiểm lại: 13/13 mục làm; vài cụm được rút để
 Kiểm của điều phối viên sau lượt sửa: `check_deck.py` (Playwright, 1600×900 và 390×844) 72 trang, ID không trùng, 0 lỗi console/trang, 0 request hỏng hoặc ra ngoài, 0 `.katex-error`, không cuộn ngang ở 390 px, `#/2…7` mở đúng `mach-2…7`; cờ `overflow_1600` ở s02-05, s04-02a là path SVG của `\underbrace` (cờ giả, đã xác nhận ở lượt rà); bảy trang trên 60 âm tiết đều thuộc loại trần 80. `refcheck.py`: 82 dẫn chiếu `04.k`, 0 sai. Không còn "Spam Mass"; "vector" chỉ còn trong tên tệp. `git diff --check` sạch. Điều phối viên tự xem ảnh s03-01 (đồ thị bảy trang) ở 1600×900.
 
 Quyết định: **chấp nhận**; mọi phát hiện của bảng 2026-11-13 đã đóng.
+
+## Dựng lại theo NT-DSFA-16 (từ 2026-12-23)
+
+Người dùng 2026-12-23: "Lần lượt làm lại các bài 2-10 (ghi chú, bài tập, bài giảng) theo các nguyên tắc mới nhất về thứ tự, văn phong, nội dung, tự động làm theo các đề xuất và kinh nghiệm đối với bài 12,13, không cần hỏi lại tôi". Quy định: NT-DSFA-16, NT-DSFA-14, GC-DSFA-16, VP-DSFA-10. Các phần trên của tệp là lịch sử của bản cũ.
+
+| Ngày | Vai trò | Loại tác tử | Mô hình | Effort | Tệp | Kết quả, quyết định |
+|---|---|---|---|---|---|---|
+| 2026-12-23 | Lập kế hoạch (I.1 + I.2 gộp) | general-purpose (mới) | opus | high | `outline.md` (ghi đè; bản cũ trong git) | giao |
+| 2026-12-23 | Điều phối viên | — | opus | high | `outline.md` (620 dòng) | chấp nhận dàn ý: ba bài toán, bảy mạch, ≈ 15 500 chữ, ≈ 68 + 12 trang; Q1–Q11 theo phương án A; bảy bài tự dựng cuối mục cũ bỏ (BT-DSFA-1) |
+| 2026-12-23 | Viết ghi chú (I.4) | general-purpose (mới) | opus | high | `materials/lec-04/lecture-note.md`, `img/lec-04/` | giao |
+| 2026-12-23 | Viết ghi chú (I.4) | general-purpose | opus | high | `lecture-note.md` | xong: 1 520 dòng; chữ 15 988, mã 418; 6/6 khối tự kiểm tra; hình mới `note-pr-chu-de-cac-vong.svg`, `note-trustrank-truc-so.svg`; dẫn Bài 03 theo bản đóng băng v1 của Bài 03 (đang biên tập) |
+| 2026-12-23 | Rà sinh viên, chính xác, chuyên gia, sư phạm (no-ai-slop Detect), mạch (I.5), chỉ đọc | general-purpose (mới) ×5 | opus | high | scratchpad `lec04/ra-v1-*.md` | giao |
+| 2026-12-23 | Viết gói mã (bước 7) | general-purpose (mới) | opus | high | `materials/lec-04/code/` | giao |
+| 2026-12-23 | Rà sinh viên | general-purpose | opus | high | `ra-v1-sinh-vien.md` | 0/0/4/17; 24/24 câu hỏi đúng; mọi số khớp; chấp nhận toàn bộ |
+| 2026-12-23 | Rà độ chính xác | general-purpose | opus | high | `ra-v1-chinh-xac.md` | 0/0/2/8; mọi số đúng; chứng minh $y_\rho=x_\rho/(1-\beta^2)$ đúng; HITS 7 vòng (dàn ý ghi 8 sai), bốn trang 10 vòng (dàn ý 11 sai); chấp nhận toàn bộ |
+| 2026-12-23 | Rà chuyên gia | general-purpose | opus | high | `ra-v1-chuyen-gia.md` | 0/0/6/10; hàng ứng dụng kiểm đúng; thêm đánh giá TrustRank (AltaVista 2003) và khối lượng rác (Yahoo! 2004); Định nghĩa 04.3 theo định nghĩa chung MMDS tr. 199; chấp nhận toàn bộ |
+| 2026-12-23 | Rà sư phạm (no-ai-slop Detect) | general-purpose | opus | high | `ra-v1-su-pham.md` | 0/0/16/14; chấp nhận toàn bộ |
+| 2026-12-23 | Rà mạch | general-purpose | opus | high | `ra-v1-mach.md` | 0/2/9/10; nghiêm trọng: Mục 1 theo GC-DSFA-3 (hình cấu trúc vẽ lại), tính chất chuyển sang 2.1/4.1/6.1 — chấp nhận; đề xuất sửa "cụm thao túng" ở Bài 03 — bác bỏ, thay bằng định nghĩa chung MMDS ở Bài 04 |
+| 2026-12-23 | Gói mã | general-purpose | opus | high | `materials/lec-04/code/` (9 tệp, bỏ 4 tệp cũ) | check_practice đạt; 2 lệch nhẹ: phần bù đưa ra ngoài vòng như 03.12, làm tròn 9,7300 |
+| 2026-12-23 | Điều phối viên | — | opus | high | scratchpad `lec04/quyet-dinh-gop-v1.md` | 14 quyết định; giao biên tập cho người viết (SendMessage) |
+| 2026-12-23 | Biên tập (I.6, no-ai-slop Edit) | general-purpose (người viết, SendMessage) | opus | high | `lecture-note.md` v2 (sha1 5837d021) | áp dụng quyết định 1–14 và 2 điểm gói mã; chữ 16 500, mã 438; không áp dụng vì độ dài: PageRank nghịch đảo (tuỳ chọn), hai gạch đầu dòng Neo4j, câu nối 4.2 — chấp nhận; đổi số: Định nghĩa 04.3→04.2, Mệnh đề 04.2→04.3, 04.8–04.15→04.4–04.11, 04.4–04.6→04.12–04.14, 04.16–04.23→04.15–04.22, Định nghĩa 04.7→04.23; Ví dụ 04.3–04.9 đổi |
+| 2026-12-23 | Kiểm lại chính xác, mạch (I.6); đồng bộ gói mã | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-*.md`, `code/` | giao |
+| 2026-12-23 | Kiểm lại chính xác (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-chinh-xac.md` | 10/10 phát hiện v1 sửa đúng; $5n+\ell$ khớp Thuật toán 03.12; 16 chứng minh giữ đủ; 3 nhẹ mới — giao sửa |
+| 2026-12-23 | Kiểm lại mạch (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-mach.md` | 2 nghiêm trọng + 9 trung bình v1 sửa xong; 2 nhẹ (tham khảo thiếu Ví dụ 03.9; dàn ý §4.1/§4.3 cần cập nhật trước storyboard) |
+| 2026-12-23 | Đồng bộ gói mã v2 | general-purpose (SendMessage) | opus | high | `code/`, `code.zip` | 9 hàm Bài 04 + 6 hàm Bài 03 trùng AST; `check_practice.py` đạt |
+| 2026-12-23 | Người viết, sửa nhỏ cuối + dàn ý (SendMessage) | general-purpose | opus | high | `lecture-note.md`, `outline.md` | κ: thay κ=0 bằng điều kiện $\lambda'\le\kappa\lambda_1$ (điều phối viên kiểm: mọi $\lambda_i>\kappa\lambda_1$ khi đó bằng $\lambda_1$, đúng); ℓ quy ước ở dòng 32; tham khảo thêm Ví dụ 03.9; dàn ý §4.1/§4.3 khớp v2 (26 mã chủ đề, mạch 2/4/6 ↔ 2.1/4.1/6.1); chữ 16 516 |
+| 2026-12-23 | Điều phối viên: kiểm cuối | — | opus | high | viewer 1600/390/in, note_checks, gói mã | 0 katex-error, 0 yêu cầu hỏng, không tràn (390: 375), 15 hình, 44 khối gập; `check_practice.py` đạt; `code.zip`; thẻ Bài 4 ở index: mô tả mới, thêm Thực hành. Chấp nhận — commit |
