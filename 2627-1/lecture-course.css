@@ -749,12 +749,21 @@
 .reveal.course-deck.lecture-index-search table.ix-bits tfoot td.ix-foot { text-align: center; font-family: inherit; font-weight: 700; color: #2f3e7a; }
 /* Mọi bài: công thức trong tiêu đề giữ chữ thường (tiêu đề in hoa đổi biến $n$, $k$, $q$). */
 .reveal h1 .katex, .reveal h2 .katex, .reveal h3 .katex { text-transform: none; }
-/* Bài 12, vòng sửa 2: hai trang thêm dòng hiển thị, thu khoảng cách quanh công thức để vừa khung. */
-.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] .ex-equation,
-.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s07-02"] .ex-equation { margin: 2px 0; }
-.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] .ex-table.ix-compact,
-.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s07-02"] .ex-table.ix-compact { margin: 6px 0; }
-.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] p { margin: 4px 0; }
-.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s07-02"] .ix-short img { max-height: 236px; }
-.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] .ex-table.ix-compact { margin: 2px 0; }
-.reveal.course-deck.lecture-index-search section[data-slide-id="lec12-s02-06"] .ex-table.ix-compact td { padding-top: 4px; padding-bottom: 4px; }
+/* Bài 12, trang chạy tay (data-handrun): hình là chồng lớp cùng viewBox xếp chồng trong một ô lưới; mọi lớp cùng luật kích thước nên trùng khung. */
+.reveal.course-deck.lecture-index-search figure.handrun-stack { display: grid; margin: 8px 0; }
+.reveal.course-deck.lecture-index-search figure.handrun-stack > img { grid-area: 1 / 1; display: block; width: 100%; height: auto; max-height: 330px; margin: 0; object-fit: contain; }
+.reveal.course-deck.lecture-index-search figure.handrun-stack.ix-short > img { max-height: 250px; }
+.reveal.course-deck.lecture-index-search figure.handrun-stack.ix-mid > img { max-height: 300px; }
+.reveal.course-deck.lecture-index-search figure.handrun-stack.ix-tall > img { max-height: 470px; }
+.reveal.course-deck.lecture-index-search figure.handrun-stack.ix-full > img { max-height: 530px; }
+.reveal.course-deck.lecture-index-search .ix-split figure.handrun-stack > img { max-height: 500px; }
+/* Bài 12, listing hai cột: cột theo bề rộng dòng dài nhất, không ngắt dòng mã giả. */
+.reveal.course-deck.lecture-index-search .ex-grid2.ix-code2 { grid-template-columns: auto auto; justify-content: start; gap: 16px; }
+.reveal.course-deck.lecture-index-search .ex-grid2.ix-code2.ix-code-left { grid-template-columns: max-content minmax(0, 1fr); }
+.reveal.course-deck.lecture-index-search .ix-tight p { margin: 4px 0; }
+.reveal.course-deck.lecture-index-search .ex-grid2.ix-code2 pre.ex-code { padding: 10px; }
+.reveal.course-deck.lecture-index-search .ex-grid2.ix-code2 pre.ex-code code { white-space: pre; padding: 0 10px; }
+/* Bài 12, bảng tổng kết: đường kẻ đậm sau mỗi nhóm hàng (hết một bài toán). */
+.reveal.course-deck.lecture-index-search table.ex-table tr.ix-group-end > td { border-bottom: 3px solid #2f3e7a; }
+.reveal.course-deck.lecture-index-search table.ex-table td.ix-ge { border-bottom: 3px solid #2f3e7a; }
+.reveal.course-deck.lecture-index-search .ix-figure.ix-h380 img { max-height: 380px; }

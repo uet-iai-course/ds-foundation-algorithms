@@ -1001,7 +1001,7 @@ Số thùng $n_B$ cố định khi tạo chỉ mục. Nếu bảng đăng ký h�
 <!-- note-topic-id: lec-12-topic-11 -->
 ### 3.2 Băm mở rộng
 
-Băm lại cả tệp với $n_B$ mới phải đọc và ghi mọi khối, $2\cdot400$ lần truyền với bảng đăng ký học. **Băm mở rộng** (extendable hashing) chọn thùng bằng $g$ bit đầu của giá trị băm; thùng nào tràn thì dùng thêm một bit để chia nó làm hai, và bảng địa chỉ chỉ nhân đôi khi cần, bằng cách chép con trỏ.
+Băm lại cả tệp với $n_B$ mới phải đọc và ghi mọi khối, $2\cdot400$ lần truyền với bảng đăng ký học. **Băm mở rộng** (extendable hashing) chọn thùng bằng $g$ bit đầu của giá trị băm; thùng nào đầy thì dùng thêm một bit để chia nó làm hai, và bảng địa chỉ chỉ nhân đôi khi cần, bằng cách chép con trỏ.
 
 ::: example Ví dụ 12.18 (Ba lần chèn đầu)
 **Dữ kiện.** Băm bảng giảng viên theo `dept_name`, chèn theo số thứ tự bản ghi của Ví dụ 12.1; giá trị băm dài 32 bit, bốn bit đầu là: Biology 0010, Comp. Sci. 1111, Elec. Eng. 0100, Finance 1010, History 1100, Music 0011, Physics 1001 (Hình 24.9 của Silberschatz và cộng sự 2019, tr. 1198). Mỗi thùng chứa 2 bản ghi. Lúc đầu dùng $g=0$ bit: bảng có $2^0=1$ mục trỏ tới một thùng rỗng.
@@ -1578,9 +1578,9 @@ $$
 \sum_{i=2}^{q}\frac{iT}{q}=\frac{T}{q}\Bigl(\frac{q(q+1)}2-1\Bigr)=\frac{T(q+1)}2-\frac Tq.
 $$
 
-Với $q=32$ danh sách cùng dài, cận là $33T/2-T/32\approx16{,}5\,T$ phép so sánh.
+Với $q=32$ danh sách cùng dài, cận là $33T/2-T/32\approx16{,}5\,T$ phép so sánh; khi $L(x_1)$ dài gần $T$, cận tiến tới $(q-1)T$.
 
-Mỗi định danh của $L(x_1)$ bị so ở cả $q-1$ lần trộn, nên chi phí mỗi định danh tăng tuyến tính theo $q$. Với $k=q$, tức AND, giao lần lượt bằng TRỘN với $\cap$ bắt đầu từ danh sách ngắn nhất giữ danh sách trung gian không dài hơn danh sách đó, nên chi phí lớn chỉ xảy ra khi $k<q$. Một cấu trúc heap nhỏ nhất (min-heap) chứa một phần tử của từng danh sách trộn cả $q$ danh sách trong một lượt, và mỗi định danh qua heap đúng một lần.
+Mỗi định danh của $L(x_1)$ bị so ở mọi lần trộn, cả $q-1$ lần. Với $k=q$, tức AND, giao lần lượt bằng TRỘN với $\cap$ bắt đầu từ danh sách ngắn nhất giữ danh sách trung gian không dài hơn danh sách đó, nên chi phí lớn chỉ xảy ra khi $k<q$. Một cấu trúc heap nhỏ nhất (min-heap) chứa một phần tử của từng danh sách trộn cả $q$ danh sách trong một lượt, và mỗi định danh qua heap đúng một lần.
 
 ::: algorithm Thuật toán 12.40 (Ít nhất $k$ trong $q$ danh sách bằng cấu trúc heap, K-TRONG-Q)
 **Đầu vào.** $q$ danh sách đảo $L(x_1),\ldots,L(x_q)$ tăng nghiêm ngặt; số nguyên $1\le k\le q$. Đặt $T=\sum_i\lvert L(x_i)\rvert$.
@@ -1664,7 +1664,7 @@ Bảng đăng ký học nhận ba loại truy vấn: theo khóa chính, theo `ID
 |---|---|---|---|
 | điểm: một giá trị trên khóa | B+-Tree; chỉ mục băm | $h_i+1$ khối; $1+c$ khối | băm đều; chỉ mục băm trong bộ nhớ hoặc hệ hỗ trợ băm trên đĩa |
 | khoảng | B+-Tree | $h_i+\lfloor m/\lceil(n-1)/2\rceil\rfloor+1$ nút, cộng $t_S+b\,t_T$ khi phân cụm | tệp xếp theo khóa của chỉ mục; nếu không, $m$ nhỏ |
-| nhiều điều kiện | TRỘN các danh sách định danh | $\le\lvert L_1\rvert+\lvert L_2\rvert$ phép so sánh mỗi phép giao | danh sách xếp theo định danh |
+| nhiều điều kiện | TRỘN các danh sách định danh | $\le\lvert L_1\rvert+\lvert L_2\rvert-1$ phép so sánh mỗi phép giao | danh sách xếp theo định danh |
 | nhiều điều kiện, thuộc tính ít giá trị | chỉ mục bitmap | $\lceil n_r/w\rceil$ phép toán mỗi AND, OR | ít giá trị khác nhau; bản ghi đánh số liên tiếp |
 | từ khóa | chỉ mục đảo | $q$ lần tra từ điển, cộng $q\,t_S+\sum_ib_i\,t_T$ | danh sách lưu liền nhau, xếp theo định danh |
 | khớp phần lớn quan hệ | quét tuyến tính | $t_S+b_r\,t_T$ | số bản ghi khớp lớn |
