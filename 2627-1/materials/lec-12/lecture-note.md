@@ -843,7 +843,7 @@ Với $n=100$, $N=10^6$: $\lceil n/2\rceil=50$, $50^3=125\,000<10^6\le50^4=6\,25
 :::
 
 ::: remark Nhận xét 12.20 (Trong thực hành: nút trong nằm trong bộ đệm)
-B+-Tree có $n=100$, cao 4 có không quá $1+100+100^2=10\,101$ nút trong, trong khi số lá có thể tới $100^3$. Khi bộ đệm (Nhận xét 12.4) giữ các nút trong, truy vấn điểm chỉ đọc lá và khối bản ghi.
+B+-Tree có $n=100$, cao 4 có không quá $1+100+100^2=10\,101$ nút trong, trong khi số lá có thể tới $100^3$. Khi bộ đệm (Nhận xét 12.4) giữ các nút trong, truy vấn điểm chỉ đọc lá và khối bản ghi. ĐỌC-NÚT($C$) lấy $C$ từ bộ đệm nếu có; nếu không, đọc $C$ từ đĩa và giữ lại khi $C$ là nút trong. TÌM-LÁ gọi ĐỌC-NÚT thay cho đọc $C$.
 :::
 
 ::: example Ví dụ 12.15 (Truy vấn điểm trên bảng đăng ký học)
@@ -853,7 +853,7 @@ B+-Tree có $n=100$, cao 4 có không quá $1+100+100^2=10\,101$ nút trong, tro
 
 **Không có bộ đệm.** Theo Mệnh đề 12.18(b): $(4+1)\cdot4{,}1=20{,}5$ ms, so với $36{,}9$ ms của tìm nhị phân và $44$ ms của quét.
 
-**Ba mức trên nằm trong bộ đệm.** Chỉ đọc lá và khối bản ghi: $2\cdot4{,}1=8{,}2$ ms.
+**Ba mức trên nằm trong bộ đệm.** Mỗi lá chứa 10 tới 19 khóa nên cây có không quá $10\,000/10=1\,000$ lá; mỗi nút trong khác gốc có ít nhất 10 con, nên ba mức trên có không quá $1+10+100=111$ nút. Chỉ đọc lá và khối bản ghi: $2\cdot4{,}1=8{,}2$ ms.
 :::
 
 ::: remark Nhận xét 12.21 (Chỉ mục không phân cụm và phép quét)
@@ -993,7 +993,7 @@ Phần (a) dùng bất biến vị trí của bản ghi; phần (b), (c) đếm 
 :::
 
 ::: remark Nhận xét 12.26 (Trong thực hành: khóa lệch)
-Phần (c) của Mệnh đề 12.25 cần băm đều, giả thiết hỏng khi nhiều bản ghi cùng giá trị khóa, như ba giảng viên Comp. Sci. khi băm theo `dept_name`, hoặc khi hàm băm phân phối lệch (skew), như tổng chữ số ở Ví dụ 12.16. Chuỗi tràn khi đó dài ra, và chi phí tiến về trường hợp xấu nhất của phần (b).
+Phần (c) của Mệnh đề 12.25 cần băm đều, giả thiết hỏng khi nhiều bản ghi cùng giá trị khóa, như ba giảng viên Comp. Sci. khi băm theo `dept_name`, hoặc khi hàm băm phân phối lệch (skew), như tổng chữ số ở Ví dụ 12.16. Chuỗi tràn khi đó dài ra, và chi phí tiến về trường hợp xấu nhất của phần (b). Đổi $n_B$ từ 8 thành 16 thì 7 trong 12 mã đổi thùng, còn 15151, 58583, 98345 vẫn chung thùng 13: thêm thùng không chữa được hàm băm lệch.
 :::
 
 Số thùng $n_B$ cố định khi tạo chỉ mục. Nếu bảng đăng ký học tăng lên $100\,000$ bản ghi mà vẫn 480 thùng, mỗi thùng chứa kỳ vọng $100\,000/480\approx208{,}3$ bản ghi, tức chuỗi dài $\lceil208{,}3/25\rceil=9$ khối.
@@ -1028,16 +1028,17 @@ Một bản ghi khóa $v$ được tra bằng mục có chỉ số là $g$ bit �
 
 Trạng thái cuối của Ví dụ 12.18 thỏa định nghĩa: hai thùng có $g_j=g=1$, mỗi thùng một mục, và bit đầu của mỗi bản ghi bằng tiền tố của thùng chứa nó. Đổi nội dung thành [Srinivasan] ở mục 0 và [Mozart, Wu] ở mục 1 thì chỉ (I3) hỏng, và tra Mozart đọc mục 0, gặp [Srinivasan], báo không có.
 
-::: algorithm Thuật toán 12.28 (Chèn vào bảng băm mở rộng: TRA-BẢNG, CHÈN-MỞ-RỘNG, NHÂN-ĐÔI-BẢNG, TÁCH-THÙNG)
-**Đầu vào.** Cấu trúc băm mở rộng hợp lệ; bản ghi mới có khóa $v$.
+::: algorithm Thuật toán 12.28 (Tra cứu và chèn trên bảng băm mở rộng: TRA-BẢNG, TRA-MỞ-RỘNG, CHÈN-MỞ-RỘNG, NHÂN-ĐÔI-BẢNG, TÁCH-THÙNG)
+**Đầu vào.** Cấu trúc băm mở rộng hợp lệ; giá trị $v$, hoặc bản ghi mới có khóa $v$.
 
-**Đầu ra.** Cấu trúc hợp lệ chứa thêm bản ghi đó.
+**Đầu ra.** Các bản ghi có khóa $v$; hoặc cấu trúc hợp lệ chứa thêm bản ghi mới.
 
 **Giả thiết.** Bảng địa chỉ thùng nằm trong bộ nhớ.
 
 **Các bước.**
 
 - TRA-BẢNG($v$): *lấy tiền tố* $\pi\leftarrow$ $g$ bit đầu của $h(v)$; trả thùng của mục $\pi$.
+- TRA-MỞ-RỘNG($v$): đặt $j\leftarrow$ TRA-BẢNG($v$); *đọc thùng* $j$ và chuỗi tràn của nó; xuất các bản ghi có khóa $v$.
 - CHÈN-MỞ-RỘNG(bản ghi có khóa $v$):
   1. Đặt $j\leftarrow$ TRA-BẢNG($v$); *đọc thùng* $j$.
   2. *Chèn khi còn chỗ:* nếu thùng $j$ có ít hơn $f_r$ bản ghi, chèn bản ghi vào đó; dừng.
@@ -1251,7 +1252,7 @@ Chọn giảng viên khoa Comp. Sci. có lương từ 90 000 bằng hai chỉ m�
 Phép chọn nhiều điều kiện có năm tính chất:
 
 - **Tập xếp được theo định danh.** Định danh là số nguyên, nên tập của mỗi điều kiện lưu được thành một danh sách tăng dần. Với điều kiện bằng, B+-Tree trên khóa ghép ($A$, con trỏ bản ghi) trả các con trỏ khớp theo thứ tự tăng; với điều kiện khoảng, tập trả về phải được xếp lại.
-- **Mỗi điều kiện khớp nhiều, hội khớp ít.** Comp. Sci. khớp 3 trong 12 bản ghi, lương từ 90 000 cũng khớp 3, còn hội của chúng chỉ khớp Brandt. Đọc bản ghi của từng điều kiện tốn 3 khối của Ví dụ 12.2; giao hai tập trước thì chỉ đọc 1 khối.
+- **Mỗi điều kiện khớp nhiều, hội khớp ít.** Comp. Sci. khớp 3 trong 12 bản ghi, lương từ 90 000 cũng khớp 3, còn hội của chúng chỉ khớp Brandt. Với mỗi danh sách định danh nằm trong một khối, đọc danh sách Comp. Sci. và ba khối bản ghi của Ví dụ 12.2 rồi lọc theo lương tốn $4{,}1+3\cdot4{,}1=16{,}4$ ms; giao hai danh sách trước rồi chỉ đọc khối 4 tốn $2\cdot4{,}1+4{,}1=12{,}3$ ms.
 - **Định danh liên tiếp.** Số thứ tự bản ghi chạy từ 1 tới $n_r$, nên một tập viết được thành một hàng $n_r$ bit: tập Finance $\{2,9\}$ của Ví dụ 12.5 là `010000001000`.
 - **Số giá trị ít hoặc rất nhiều.** Thuộc tính `dept_name` có 7 giá trị trên 12 bản ghi, và Comp. Sci. khớp 3 bản ghi, một phần tư bảng; một kho tài liệu có rất nhiều từ khóa, và một từ hiếm chỉ khớp ít tài liệu.
 - **Phủ định cần tập mọi định danh còn tồn tại.** "Không thuộc Comp. Sci." trên bảng giảng viên là $12-3=9$ bản ghi khi không bản ghi nào bị xóa, nhưng chỉ còn 8 sau khi xóa bản ghi 4.
@@ -1261,21 +1262,24 @@ Phép chọn nhiều điều kiện có năm tính chất:
 
 Hai danh sách định danh đã xếp được giao, hợp hay trừ bằng hai con trỏ đi song song: so hai phần tử đang chỉ, xuất theo phép toán, rồi tăng con trỏ ở phía nhỏ hơn, hoặc cả hai con trỏ khi hai phần tử bằng nhau.
 
-::: algorithm Thuật toán 12.32 (Trộn hai danh sách đã xếp, TRỘN)
-**Đầu vào.** Hai danh sách $L_1$, $L_2$ tăng nghiêm ngặt; phép toán $\odot\in\{\cap,\cup,\setminus\}$.
+::: algorithm Thuật toán 12.32 (Trộn hai danh sách đã xếp và chọn hội: TRỘN, CHỌN-HỘI, LỌC-SAU)
+**Đầu vào.** Hai danh sách $L_1$, $L_2$ tăng nghiêm ngặt; phép toán $\odot\in\{\cap,\cup,\setminus\}$. Với CHỌN-HỘI, LỌC-SAU: hai điều kiện $\varphi_1$, $\varphi_2$, mỗi điều kiện có chỉ mục trả tập định danh.
 
-**Đầu ra.** $L_1\odot L_2$, tức $L_1\cap L_2$, $L_1\cup L_2$ hoặc $L_1\setminus L_2$, tăng nghiêm ngặt.
+**Đầu ra.** $L_1\odot L_2$, tức $L_1\cap L_2$, $L_1\cup L_2$ hoặc $L_1\setminus L_2$, tăng nghiêm ngặt. Với CHỌN-HỘI, LỌC-SAU: các bản ghi thỏa $\varphi_1\wedge\varphi_2$.
 
 **Giả thiết.** Mỗi danh sách lưu liền nhau trên đĩa, đọc tuần tự.
 
-**Các bước.** TRỘN($L_1$, $L_2$, $\odot$):
+**Các bước.**
 
-1. Đặt $i\leftarrow1$, $j\leftarrow1$.
-2. Trong khi cả hai danh sách còn phần tử, so $L_1[i]$ với $L_2[j]$:
-   - *bằng nhau:* với $\cap$, $\cup$ xuất $L_1[i]$; với $\setminus$ bỏ qua; tăng cả $i$ và $j$;
-   - *$L_1[i]$ nhỏ hơn:* với $\cup$, $\setminus$ xuất $L_1[i]$; tăng $i$;
-   - *$L_2[j]$ nhỏ hơn:* với $\cup$ xuất $L_2[j]$; tăng $j$.
-3. *Xử lý phần còn lại:* với $\cup$ xuất phần còn lại của cả hai danh sách; với $\setminus$ xuất phần còn lại của $L_1$.
+- TRỘN($L_1$, $L_2$, $\odot$):
+  1. Đặt $i\leftarrow1$, $j\leftarrow1$.
+  2. Trong khi cả hai danh sách còn phần tử, so $L_1[i]$ với $L_2[j]$:
+     - *bằng nhau:* với $\cap$, $\cup$ xuất $L_1[i]$; với $\setminus$ bỏ qua; tăng cả $i$ và $j$;
+     - *$L_1[i]$ nhỏ hơn:* với $\cup$, $\setminus$ xuất $L_1[i]$; tăng $i$;
+     - *$L_2[j]$ nhỏ hơn:* với $\cup$ xuất $L_2[j]$; tăng $j$.
+  3. *Xử lý phần còn lại:* với $\cup$ xuất phần còn lại của cả hai danh sách; với $\setminus$ xuất phần còn lại của $L_1$.
+- CHỌN-HỘI($\varphi_1$, $\varphi_2$): đặt $L_1$, $L_2$ là tập định danh của $\varphi_1$, $\varphi_2$, xếp tăng; $R\leftarrow$ TRỘN($L_1$, $L_2$, $\cap$); đọc các khối chứa bản ghi của $R$.
+- LỌC-SAU($\varphi_1$, $\varphi_2$): đọc các khối chứa bản ghi của tập định danh của $\varphi_1$; giữ các bản ghi thỏa $\varphi_2$.
 
 **Dừng.** Mỗi lần lặp tăng ít nhất một con trỏ.
 
@@ -1486,7 +1490,7 @@ Mỗi bản ghi tồn tại có bit 1 trong đúng một bitmap của vế phả
 Mỗi bitmap có $n_r$ bit; có $n_A$ bitmap giá trị và một bitmap tồn tại, nên (a) đúng. Bitmap $n_r$ bit chia thành $\lceil n_r/w\rceil$ từ, mỗi từ một phép toán (Định nghĩa 08.3); một khối 4 KB chứa $8\cdot4096$ bit, nên (b) đúng. $\square$
 :::
 
-Với bảng đăng ký học ($n_r=10\,000$, $w=32$), một phép AND tốn $\lceil10\,000/32\rceil=313$ phép toán, và một bitmap $1\,250$ byte vừa một khối.
+Với bảng đăng ký học ($n_r=10\,000$, $w=32$), một phép AND tốn $\lceil10\,000/32\rceil=313$ phép toán, và một bitmap $1\,250$ byte vừa một khối, nên đọc hai bitmap tốn $2\cdot4{,}1=8{,}2$ ms. Vòng của VÀ giữ bất biến: sau $t$ vòng, $t$ từ đầu của kết quả là VÀ của $t$ từ đầu hai bitmap; số phép toán không phụ thuộc dữ liệu.
 
 ::: remark Nhận xét 12.37 (Trong thực hành: thuộc tính nhiều giá trị)
 Một danh sách số thứ tự bản ghi, mỗi số 64 bit, gọn hơn bitmap khi số bản ghi khớp $m$ thỏa $64m<n_r$, tức ít hơn $1/64$ số bản ghi. Vì vậy chỉ mục bitmap hợp với thuộc tính ít giá trị, mỗi giá trị khớp nhiều bản ghi.
@@ -1668,6 +1672,8 @@ Bảng đăng ký học nhận ba loại truy vấn: theo khóa chính, theo `ID
 | nhiều điều kiện, thuộc tính ít giá trị | chỉ mục bitmap | $\lceil n_r/w\rceil$ phép toán mỗi AND, OR | ít giá trị khác nhau; bản ghi đánh số liên tiếp |
 | từ khóa | chỉ mục đảo | $q$ lần tra từ điển, cộng $q\,t_S+\sum_ib_i\,t_T$ | danh sách lưu liền nhau, xếp theo định danh |
 | khớp phần lớn quan hệ | quét tuyến tính | $t_S+b_r\,t_T$ | số bản ghi khớp lớn |
+
+Trên bảng giảng viên 4 khối, quét tốn $4{,}4$ ms (Ví dụ 12.4), ít hơn 5 nút B+-Tree của truy vấn El Said tới Kim (Ví dụ 12.11), $5\cdot4{,}1=20{,}5$ ms chưa kể khối bản ghi: bảng nhỏ không cần chỉ mục.
 
 ![Mô hình chi phí đọc khối dẫn tới bốn cấu trúc, mỗi nhánh ghi loại truy vấn và chi phí; ô quét tuyến tính ghi 44 ms cho bảng 400 khối.](img/lec-12/structure-costs.svg)
 

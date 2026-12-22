@@ -767,3 +767,4 @@
 .reveal.course-deck.lecture-index-search table.ex-table tr.ix-group-end > td { border-bottom: 3px solid #2f3e7a; }
 .reveal.course-deck.lecture-index-search table.ex-table td.ix-ge { border-bottom: 3px solid #2f3e7a; }
 .reveal.course-deck.lecture-index-search .ix-figure.ix-h380 img { max-height: 380px; }
+.reveal.course-deck.lecture-index-search .example-slide pre.ex-code.ix-long code { line-height: 1.25; }

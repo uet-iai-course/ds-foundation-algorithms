@@ -65,7 +65,7 @@
 <li><a href="#/6">Tổng kết</a></li>
 <li><a href="#/7">Bài tập trên lớp</a></li>
 </ol>
-<p><strong>Đọc trước:</strong> Silberschatz, Korth, Sudarshan, <em>Database System Concepts</em>, ấn bản 7, §14.1–14.3, §14.5, §15.3, §24.3, §24.5.</p>
+<p><strong>Đọc trước:</strong> Silberschatz, Korth, Sudarshan, <em>Database System Concepts</em>, ấn bản 7, §14.1–14.3, §14.5, §15.2–15.3, §24.3, §24.5.</p>
 <aside class="notes"><p>Mạch 2 và 3 giải bài toán thứ nhất: B+-Tree là thuật toán chính, băm tĩnh và băm mở rộng là hai cải tiến cho truy vấn điểm. Mạch 4 và 5 giải bài toán thứ hai: phép trộn hai danh sách đã xếp là thuật toán chính, bitmap và chỉ mục đảo là hai cải tiến. Mạch Tổng kết đặt các cấu trúc cạnh nhau và trả lời câu hỏi trung tâm; phần bài tập trên lớp chạy tay bốn cấu trúc.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, Hướng dẫn đọc thêm.</p></aside>
 </section>
 
@@ -91,7 +91,7 @@
 <li>như nhau</li>
 </ol>
 </div>
-<figure class="ix-figure"><img src="img/lec-12/instructor-blocks-search-slide.svg" alt="Bảng giảng viên, 4 khối · 12 bản ghi; nhãn giảng viên, xếp theo ID; mỗi khối ba mã. Mã 76766 viền đậm ở khối 4. Đường quét: một mũi tên chĩa xuống khối 1, rồi mũi tên đọc liền dưới bốn khối. Đường tìm nhị phân: ba mũi tên đánh số 1, 2, 3, tới khối 2, 3, 4, kèm nhãn giữa = 2, giữa = 3, thấy."/></figure>
+<figure class="ix-figure"><img src="img/lec-12/instructor-blocks-search-slide.svg" alt="Bảng giảng viên, 4 khối · 12 bản ghi; nhãn giảng viên, xếp theo ID; mỗi khối ba mã. Mã 76766 viền đậm ở khối 4. Đường quét: một mũi tên chĩa xuống khối 1, rồi mũi tên đọc liền dưới bốn khối. Đường tìm nhị phân: ba mũi tên đánh số 1, 2, 3, tới khối 2, 3, 4, kèm nhãn [1, 4] giữa = 2, [3, 4] giữa = 3, [4, 4] thấy."/></figure>
 </div>
 <aside class="notes"><p>Hai phương án sai và hiểu nhầm đứng sau chúng. Chọn "tìm nhị phân" là chỉ đếm số khối: 3 khối ít hơn 4 khối. Chọn "như nhau" là coi một lần định vị cùng cỡ một lần truyền khối. Đếm số dấu định vị trên mỗi đường của hình: đường quét một dấu, đường tìm nhị phân ba dấu; công thức của trang trước cho thời gian của mỗi đường.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, Ví dụ 12.2, 12.4; Silberschatz và cộng sự 2019, Hình 14.1, tr. 625.</p></aside>
 </section>
@@ -114,7 +114,7 @@
 <p><strong>Bộ đệm</strong> (buffer): bộ nhớ giữ khối vừa đọc; đọc lại không tốn định vị, truyền.</p>
 <div class="ex-equation ix-eq">$$\begin{aligned}1\,000/100&=10\ \text{ms}\\ 400\cdot\tA{0{,}1}+\tB{4}&=44\ \text{ms}\\ \underbrace{9}_{\mathclap{\lfloor\log_2400\rfloor+1}}(\tA{0{,}1}+\tB{4})&=36{,}9\ \text{ms}\\ \underbrace{5}_{4+1}(\tA{0{,}1}+\tB{4})&=20{,}5\ \text{ms}\\ \underbrace{2}_{5-3}(\tA{0{,}1}+\tB{4})&=8{,}2\ \text{ms}\end{aligned}$$</div>
 </div>
-<figure class="ix-figure"><img src="img/lec-12/takes-lookup-lanes-slide.svg" alt="Bốn làn ngang cùng tỉ lệ, trục 0 tới 50 ms mỗi truy vấn, mỗi làn chia theo từng lần đọc. Làn quét: một đoạn định vị 4 ms rồi đoạn 400 khối liền 40 ms, tổng 44 ms, xấu nhất. Làn tìm nhị phân: 9 ô 4,1 ms, mỗi ô kết thúc bằng lát truyền màu cam, ghi 9 lần đọc rời, tổng 36,9 ms, xấu nhất. Làn B+-Tree, đệm rỗng: 5 ô đánh số 1 tới 5, dưới ô ghi xiên gốc, mức 2, mức 3, lá, bản ghi, tổng 20,5 ms. Làn B+-Tree, đệm 3 mức: 2 ô số 4, 5, ghi lá, bản ghi, tổng 8,2 ms, kèm nhãn đệm ô 1–3: 0 ms. Vạch dọc nét đứt tại 10 ms ghi ≤ 2 lần đọc rời; chỉ làn cuối nằm trái vạch và viền đậm."/></figure>
+<figure class="ix-figure"><img src="img/lec-12/takes-lookup-lanes-slide.svg" alt="Bốn làn ngang cùng tỉ lệ, trục 0 tới 50 ms mỗi truy vấn, mỗi làn chia theo từng lần đọc. Làn quét: một đoạn định vị 4 ms rồi đoạn 400 khối liền 40 ms, tổng 44 ms, xấu nhất. Làn tìm nhị phân: 9 ô 4,1 ms, mỗi ô kết thúc bằng lát truyền màu cam, ghi 9 lần đọc rời, tổng 36,9 ms, xấu nhất. Làn B+-Tree, đệm rỗng: 5 ô đánh số 1 tới 5, tổng 20,5 ms; một hàng nhãn dưới làn: 1: gốc, 2: mức 2, 3: mức 3, 4: lá, 5: bản ghi. Làn B+-Tree, đệm 3 mức: 2 ô số 4, 5, tổng 8,2 ms, kèm nhãn đệm ô 1–3: 0 ms. Vạch dọc nét đứt tại 10 ms ghi ≤ 2 lần đọc rời; chỉ làn cuối nằm trái vạch và viền đậm."/></figure>
 </div>
 <aside class="notes"><p>Một giây chia cho 100 truy vấn cho 10 ms thời gian đĩa mỗi truy vấn. Số 9 là $\lfloor\log_2400\rfloor+1$ lần đọc của tìm nhị phân. Với 100 truy vấn: quét 4 400 ms, tìm nhị phân 3 690 ms, B+-Tree với bộ đệm rỗng 2 050 ms, ba mức trên của cây nằm trong bộ đệm 820 ms; chỉ cách cuối vừa một giây. Cả bảng chỉ khoảng 1,6 MB; khi bộ đệm giữ được cả bảng thì không truy vấn nào đọc đĩa. Mọi phép đếm của bài giả sử bộ đệm rỗng, trừ khi ghi rõ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, Tình huống 12.1, Nhận xét 12.4, Ví dụ 12.6; Silberschatz và cộng sự 2019, §14.3, tr. 634.</p></aside>
 </section>
@@ -243,7 +243,7 @@ TÌM-NHỊ-PHÂN-KHỐI(v)
 <p>Một triệu bản ghi, 100 mục mỗi khối:</p>
 <div class="ex-equation">$$\lceil\log_{100}10^6\rceil=3$$</div>
 <div class="ex-equation">$$(\lfloor\log_210\,000\rfloor+1)\cdot4{,}1=14\cdot4{,}1=57{,}4\ \text{ms}\ &gt;\ 3\cdot4{,}1=12{,}3\ \text{ms}$$</div>
-<figure class="ix-figure"><img src="img/lec-12/multilevel-index-slide.svg" alt="Bên trái: chỉ mục ba mức trên tệp 10⁶ bản ghi, 100 mục mỗi khối: mức trên 1 khối, mức giữa 100 khối, ghi thưa trên chỉ mục; mức đáy là chỉ mục dày 10 000 khối, ghi nhị phân: 14 khối; dưới cùng là tệp 10⁶ bản ghi. Đường tra cứu đi qua một khối viền đậm mỗi mức. Ngoặc bên ba mức ghi chỉ mục nhiều mức (multilevel index), 3 mức, 12,3 ms; trên ngoặc ghi 100 mục / khối. Bên phải: chỉ mục thưa của bảng giảng viên, bốn mục (10101, 1), (22222, 2), (45565, 3), (76766, 4), mỗi mục trỏ tới khối của nó. Tìm 58583: mục (45565, 3) tô và viền đậm, ghi khóa ≤ v lớn nhất; mũi tên đậm tới khối 3, mã 58583 khoanh tròn."/></figure>
+<figure class="ix-figure"><img src="img/lec-12/multilevel-index-slide.svg" alt="Bên trái: chỉ mục ba mức trên tệp 10⁶ bản ghi, 100 mục mỗi khối: mức trên 1 khối, mức giữa 100 khối, ghi thưa trên chỉ mục; mức đáy là chỉ mục dày 10 000 khối, ghi nhị phân: 14 khối; dưới cùng là tệp 10⁶ bản ghi. Đường tra cứu đi qua một khối viền đậm mỗi mức. Ngoặc bên ba mức ghi chỉ mục nhiều mức (multilevel index), 3 mức, 12,3 ms, chưa kể khối dữ liệu; trên ngoặc ghi 100 mục / khối. Bên phải: chỉ mục thưa của bảng giảng viên, bốn mục (10101, 1), (22222, 2), (45565, 3), (76766, 4), mỗi mục trỏ tới khối của nó. Tìm 58583: mục (45565, 3) tô và viền đậm, ghi khóa ≤ v lớn nhất; mũi tên đậm tới khối 3, mã 58583 khoanh tròn."/></figure>
 <aside class="notes"><p>Một khối 4 KB chứa 100 cặp (khóa, con trỏ). Chỉ mục thưa tìm mục có khóa lớn nhất không vượt $v$; cách này đúng khi tệp xếp theo khóa của chỉ mục. Phản ví dụ: chỉ mục thưa theo tên trên tệp xếp theo mã tìm Mozart trả rỗng, nên chỉ mục không phân cụm phải dày (Nhận xét 12.11). Một triệu bản ghi cần 10 000 khối chỉ mục dày; tìm nhị phân trên chúng đọc $\lfloor\log_210\,000\rfloor+1=14$ khối, còn chỉ mục ba mức đọc 3. Cả hai số chưa tính khối dữ liệu.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.2 (Định nghĩa 12.10, 12.12, Ví dụ 12.7, 12.8); Silberschatz và cộng sự 2019, §14.2.2, tr. 628–630.</p></aside>
 </section>
 
@@ -434,32 +434,32 @@ TẠO-GỐC-MỚI(C, K′, C′)
 
 <section data-slide-id="lec12-s02-14" class="example-slide">
 <h2>Tính đúng: chèn vào B+-Tree</h2>
-<p><strong>Bất biến:</strong> chỉ nút đang xét thừa một mục.</p>
+<p><strong>Bất biến:</strong> tìm: $v$ có thì nằm dưới $C$; chèn: chỉ nút đang xét thừa một mục.</p>
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Bước</th><th scope="col">Chia</th><th scope="col">Giữ</th></tr></thead>
 <tbody>
-<tr><td>TÁCH-LÁ</td><td>$\lceil n/2\rceil$, $\lfloor n/2\rfloor$ khóa</td><td>$\lfloor n/2\rfloor\ge\lceil(n-1)/2\rceil$</td></tr>
-<tr><td>TÁCH-NÚT-TRONG</td><td>$\lceil(n+1)/2\rceil$, $\lfloor(n+1)/2\rfloor$ con</td><td>$\lfloor(n+1)/2\rfloor\ge\lceil n/2\rceil$</td></tr>
+<tr><td>TÁCH-LÁ</td><td>$\lceil n/2\rceil$, $\lfloor n/2\rfloor$ khóa</td><td>$\lfloor n/2\rfloor\ge\lceil(n-1)/2\rceil$; $n=4\colon2\ge2$</td></tr>
+<tr><td>TÁCH-NÚT-TRONG</td><td>$\lceil(n+1)/2\rceil$, $\lfloor(n+1)/2\rfloor$ con</td><td>$\lfloor(n+1)/2\rfloor\ge\lceil n/2\rceil$; $n=4\colon\lfloor5/2\rfloor=2\ge2$</td></tr>
 <tr><td>CHÈN-VÀO-CHA</td><td>—</td><td>$[K_{j-1},K')$, $[K',K_j)$</td></tr>
 <tr><td>TẠO-GỐC-MỚI</td><td>2 con</td><td>cùng mức</td></tr>
 </tbody>
 </table>
-<p>Ghi 1 tới $2h_i+1$ nút.</p>
+<p>Ghi 1 tới $2h_i+1$ nút: mỗi mức tách 2, gốc mới 1.</p>
 <p><strong>Kết luận:</strong> $n\ge3$, $v$ chưa có: chèn giữ B+-Tree.</p>
 <aside class="notes"><p>Với $n=4$: lá chia 2, 2 khóa; nút trong chia 3, 2 con. Bất biến đầy đủ: mọi nút khác nút đang xét thỏa định nghĩa; nút đang xét thừa nhiều nhất một khóa hay một con trỏ. Hai phần sau mỗi lần tách đều trong khoảng cho phép. Sau <em>chèn vào lá</em> bất biến đúng; mỗi lần tách khôi phục độ đầy ở mức đang xét và đẩy nhiều nhất một con trỏ thừa lên cha; CHÈN-VÀO-CHA đặt $K'$ ngay sau con trỏ tới $C$, nên tính chất khoảng còn đúng; chỉ TẠO-GỐC-MỚI làm mọi lá sâu thêm 1. Đường đi đã đọc nằm trong bộ đệm; không tách thì chỉ ghi lá; mỗi mức tách ghi 2 nút, nút cuối 1. Lamport, $h_i=3$: lá tách (2 nút), nút trong tách (2 nút), gốc nhận Gold (1 nút).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.3 (Mệnh đề 12.17, 12.22, Ví dụ 12.13).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s02-15" class="example-slide ix-tight">
-<h2>Cận chiều cao của B+-Tree</h2>
+<h2>Ý tưởng chứng minh: cận chiều cao của B+-Tree</h2>
 <div class="ix-split">
 <div>
-<p><strong>Định lý.</strong> Bậc $n\ge4$, $N\ge2$ khóa ở lá: $h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil$.</p>
+<p><strong>Định lý.</strong> Bậc $n\ge4,\ N\ge2$ khóa ở lá: $h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil$.</p>
 <p><strong>Trực quan.</strong> Nút trong chia ít nhất $\lceil n/2\rceil$ nhánh.</p>
-<div class="ex-equation ix-eq">$$\begin{aligned}n\ge4\colon&amp;\ 2\lceil(n-1)/2\rceil&gt;\lceil n/2\rceil\\ n=3\colon&amp;\ 2\cdot1=2=\lceil3/2\rceil\end{aligned}$$</div>
+<div class="ex-equation ix-eq">$$\begin{aligned}n\ge4\colon&amp;\ 2\lceil(n-1)/2\rceil&gt;\lceil n/2\rceil\\ n=3\colon&amp;\ 2\cdot1=\lceil3/2\rceil\Rightarrow n\ge4\end{aligned}$$</div>
 </div>
 <figure class="ix-figure ix-short"><img src="img/lec-12/bplus-min-trees-slide.svg" alt="Ba B+-Tree bậc 4 có ít khóa nhất, lá cùng hàng: h_i = 2: gốc 2 con, 2 lá, ghi 4 khóa và (2) = 1; h_i = 3: gốc 2 con, 2 nút trong mỗi nút 2 con, 4 lá, ghi 8 khóa; h_i = 4: gốc, 2 rồi 4 nút trong, 8 lá, ghi 16 khóa. Mỗi lá hai ô khóa. Hai mũi tên giữa các cây ghi gấp đôi. Ở cây h_i = 4: (1) 2 con cạnh gốc, (2) cạnh hai mức nút trong, (3) cạnh lá đầu; nửa trái dưới con thứ nhất của gốc tô nhạt."/></figure>
 </div>
-<div class="ex-equation ix-eq">$$\begin{aligned}N\ &amp;\ge\ \underbrace{2}_{(1)}\cdot\underbrace{\lceil n/2\rceil^{h_i-2}}_{(2)}\cdot\underbrace{\lceil(n-1)/2\rceil}_{(3)}\ &gt;\ \lceil n/2\rceil^{h_i-1}\\ &amp;\Rightarrow\ h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil\end{aligned}$$</div>
+<div class="ex-equation ix-eq">$$\begin{aligned}N\ &amp;\ge\ \underbrace{2}_{(1)}\cdot\underbrace{\lceil n/2\rceil^{h_i-2}}_{(2)}\cdot\underbrace{\lceil(n-1)/2\rceil}_{(3)}\ &gt;\ \lceil n/2\rceil^{h_i-1}\\ &amp;\Rightarrow\ h_i-1&lt;\log_{\lceil n/2\rceil}N\ \Rightarrow\ h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil\end{aligned}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) gốc</span> · <span class="legend-item">(2) mỗi mức nút trong</span> · <span class="legend-item">(3) mỗi lá</span></p>
 <div class="ex-equation ix-eq">$$n=4,\ N=12\colon\ \lceil\log_212\rceil=4\ge h_i=3;\quad\texttt{takes},\ n=20\colon\ \lceil\log_{10}10\,000\rceil=4$$</div>
 <aside class="notes"><p>Với $n=4$: $N\ge2\cdot2^{h_i-2}\cdot2=2^{h_i}$, tức 4, 8, 16 khi $h_i=2,3,4$. Chứng minh: gốc có ít nhất 2 con, mỗi nút trong khác có ít nhất $\delta=\lceil n/2\rceil$ con, nên có ít nhất $2\delta^{h_i-2}$ lá; mỗi lá có ít nhất $\lceil(n-1)/2\rceil$ khóa. Bước then chốt $2\lceil(n-1)/2\rceil&gt;\lceil n/2\rceil$ đúng khi $n\ge4$ (với $n=3$ hai vế bằng 2), cho $N&gt;\delta^{h_i-1}$, nên $h_i-1&lt;\log_\delta N$ và $h_i\le\lceil\log_\delta N\rceil$. Với $h_i=2$ thừa số (2) bằng 1. Với $n=3$ cận sai: cây 4 lá một khóa có $h_i=3&gt;\lceil\log_24\rceil=2$. Dòng <code>takes</code> là chiều cao dùng ở trang chi phí kế tiếp; với $n=100$, $N=10^6$: $50^3&lt;10^6\le50^4$, nên $h_i\le4$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.3 (Định lý 12.19 và chứng minh, Ví dụ 12.14, 12.15).</p></aside>
@@ -467,19 +467,17 @@ TẠO-GỐC-MỚI(C, K′, C′)
 
 <section data-slide-id="lec12-s02-16" class="example-slide">
 <h2>Chi phí: truy vấn điểm trên B+-Tree</h2>
-<p><strong>Bất biến:</strong> $v$ có thì nằm dưới $C$, nhờ tính chất khoảng.</p>
 <div class="ex-equation">$$\text{Katz},\ h_i=3\colon\ (3+1)(\tB{4}+\tA{0{,}1})=16{,}4\ \text{ms}$$</div>
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Đại lượng</th><th scope="col">Công thức</th><th scope="col"><code>takes</code>, $n=20$ (giả định)</th></tr></thead>
 <tbody>
-<tr><td>khối đọc, mọi trường hợp</td><td>$h_i+1$</td><td>$h_i\le4$: 5</td></tr>
+<tr><td>khối đọc</td><td>có $v$: $h_i+1$; không có: $h_i$</td><td>$h_i\le4$: 5</td></tr>
 <tr><td>thời gian, đệm rỗng</td><td>$(h_i+1)(\tB{t_S}+\tA{t_T})$</td><td>20,5 ms $&lt;36{,}9&lt;44$; $&gt;10$</td></tr>
-<tr><td>đệm ba mức trên</td><td>$2(\tB{t_S}+\tA{t_T})$</td><td>8,2 ms $&lt;10$ (mục tiêu)</td></tr>
-<tr><td>nút trong, $h_i=4$</td><td>$\le1+n+n^2$</td><td>421: vừa bộ đệm</td></tr>
+<tr><td>nút ba mức trên, $h_i=4$</td><td>$\le1+10+100$</td><td>$\le111$ nút trong: vừa bộ đệm</td></tr>
 </tbody>
 </table>
-<p><strong>Kết luận:</strong> đệm rỗng: 5 khối, 20,5 ms; đệm ba mức trên: 2 khối, 8,2 ms, dưới 10 ms.</p>
-<aside class="notes"><p>Mọi lá cùng mức, nên mọi truy vấn điểm đọc đúng $h_i+1$ khối: tốt nhất bằng xấu nhất. CHỌN-CON giữ bất biến nhờ tính chất khoảng; sau $h_i-1$ lần, $C$ là lá và <em>tìm trong lá</em> trả lời đúng. Hai mốc của hàng thời gian: tìm nhị phân 36,9 ms, quét 44 ms; mục tiêu 10 ms của tình huống mở đầu. Bộ nhớ: cây cao 4 có gốc, tối đa $n$ nút mức 2 và $n^2$ nút mức 3, đều là nút trong; $n=20$: $1+20+400=421$ nút; $n=100$: $10\,101$. Mỗi mức một khối, nên giữ ba mức trên trong bộ đệm còn 2 lần đọc rời.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.3 (Mệnh đề 12.18, Ví dụ 12.15, Nhận xét 12.20).</p></aside>
+<p><strong>Kết luận:</strong> đệm rỗng: 5 khối, 20,5 ms, trên mục tiêu 10 ms.</p>
+<aside class="notes"><p>Mọi truy vấn điểm có $v$ đọc đúng $h_i+1$ khối, không có $v$ đọc $h_i$; mọi lá cùng mức nên số này không đổi theo $v$. CHỌN-CON giữ bất biến nhờ tính chất khoảng; sau $h_i-1$ lần, $C$ là lá và <em>tìm trong lá</em> trả lời đúng. Hai mốc của hàng thời gian: tìm nhị phân 36,9 ms, quét 44 ms; mục tiêu 10 ms của tình huống mở đầu. Bộ nhớ: mỗi lá có 10 tới 19 khóa nên có không quá 1 000 lá; mỗi nút trong khác gốc có ít nhất 10 con, nên ba mức trên có không quá $1+10+100=111$ nút. Không có $v$ thì không đọc khối bản ghi.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.3 (Mệnh đề 12.18, Ví dụ 12.15, Nhận xét 12.20).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s02-17" class="example-slide">
@@ -499,6 +497,26 @@ TẠO-GỐC-MỚI(C, K′, C′)
 <aside class="notes"><p>Nhãn a: TÌM-LÁ(El Said) đọc gốc, Einstein | Gold, lá Einstein, El Said (3 nút); b: quét lá, không đọc thêm; c: lá kế Gold, Katz, Kim (1 lá giữa); d: lá Mozart, Singh, dừng (lá cuối). Đếm thật 5 nhỏ hơn cận 6 vì lá giữa chứa 3 khóa khớp, nhiều hơn mức tối thiểu 2. Dòng thứ hai: 4 là $h_i$ của <code>takes</code>, mỗi bản ghi khớp một lần đọc rời, 44 ms là giá quét cả bảng; $m=6$: 41 ms, $m=7$: 45,1 ms. Mốc $m\le6$ giả sử khóa khớp và khóa dừng nằm trên một lá, bộ đệm rỗng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.3 (Mệnh đề 12.18(c), Nhận xét 12.21, Ví dụ 12.11).</p></aside>
 </section>
 
+<section data-slide-id="lec12-s02-17b" class="example-slide">
+<h2>Cải tiến: giữ nút trong trong bộ đệm</h2>
+<p>Nút trong vừa bộ đệm: chỉ đọc lá và khối bản ghi.</p>
+<div class="ix-split">
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+ĐỌC-NÚT(C)
+  nếu C ở bộ đệm: trả C
+  đọc C từ đĩa
+  nếu C là nút trong: giữ C
+  trả C
+</code></pre>
+<div>
+<p>TÌM-LÁ gọi ĐỌC-NÚT thay cho đọc $C$.</p>
+<p><strong>Kết luận:</strong> 2 khối thay 5, dưới 10 ms.</p>
+</div>
+</div>
+<figure class="ix-figure"><img src="img/lec-12/buffer-lanes-slide.svg" alt="Trên: năm ô nằm ngang gốc, mức 2, mức 3, lá, bản ghi nối bằng mũi tên; ba ô đầu tô nền trong khung nét đứt màu tím ghi bộ đệm: ≤ 111 nút; hai ô cuối ghi đọc đĩa. Dưới: hai làn cùng tỉ lệ, mỗi ô một lần đọc rời 4,1 ms (định vị màu lam, lát truyền màu cam): đệm rỗng 5 ô, 20,5 ms; đệm 3 mức 2 ô, 8,2 ms, viền đậm; vạch dọc nét đứt tại 10 ms."/></figure>
+<aside class="notes"><p>Bộ đệm giữ khối vừa đọc. Mỗi lá có 10 tới 19 khóa nên cây có không quá 1 000 lá; mỗi nút trong khác gốc có ít nhất 10 con, nên ba mức trên có không quá $1+10+100=111$ nút, khoảng 0,4 MB. Sau lần đọc đầu, truy vấn điểm chỉ còn 2 lần đọc rời: $2\cdot4{,}1=8{,}2$ ms, dưới mục tiêu 10 ms.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §2.4 (Nhận xét 12.20, Ví dụ 12.15).</p></aside>
+</section>
+
 <section data-slide-id="lec12-s02-18" class="example-slide">
 <h2>Bài tập: độ đầy của lá khi chèn theo thứ tự</h2>
 <p>Các mục chỉ mục được chèn vào một B+-Tree bậc $n$ theo thứ tự khóa tăng dần.</p>
@@ -515,10 +533,27 @@ TẠO-GỐC-MỚI(C, K′, C′)
 <section id="mach-3" data-slide-id="lec12-s03-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">3.</span>Băm tĩnh và băm mở rộng</h2>
-<p class="strand-lead">B+-Tree đọc 5 khối; băm đọc một thùng, và băm mở rộng tách thùng đầy thay vì băm lại cả tệp.</p>
+<p class="strand-lead">B+-Tree: 5 khối, 20,5 ms; băm: 1 khối, 4,1 ms, nhưng mất thứ tự khóa.</p>
 <p class="strand-keys">một&nbsp;khóa · băm&nbsp;tĩnh · chuỗi&nbsp;tràn · băm&nbsp;mở&nbsp;rộng · độ&nbsp;sâu&nbsp;toàn&nbsp;cục, cục&nbsp;bộ</p>
 </div>
 <aside class="notes"><p>Mạch kế thừa kết quả của mạch 2: B+-Tree đọc $h_i+1=5$ khối, 20,5 ms, cho một truy vấn điểm trên <code>takes</code>. Việc của mạch: một hàm băm đưa thẳng tới thùng chứa khóa; khi bảng lớn dần, tách thùng đầy thay cho băm lại cả tệp. Kết quả trao cho mạch 4: băm không trả lời truy vấn khoảng (52 ms), và cả hai cấu trúc chỉ trả lời một điều kiện.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §3.</p></aside>
+</section>
+
+<section data-slide-id="lec12-s03-00b" class="example-slide">
+<h2>Bài toán: tra một khóa trong 10 ms</h2>
+<p><strong>Đầu vào:</strong> bảng 400 khối nhận thêm bản ghi, khóa $A=v$; cần $\le10$ ms.</p>
+<div class="ix-split">
+<table class="ex-table ix-compact">
+<tbody>
+<tr><td>cùng khóa, cùng thùng</td><td>76766: thùng 0</td></tr>
+<tr><td>băm đều</td><td>$20{,}8&lt;25$</td></tr>
+<tr><td>mất thứ tự</td><td>10101, 12121, 15151: 3, 7, 5</td></tr>
+<tr><td>số thùng cố định</td><td>mod 16: 7/12 dời</td></tr>
+</tbody>
+</table>
+<figure class="ix-figure"><img src="img/lec-12/hash-vs-tree-lanes-slide.svg" alt="Ba làn ngang cùng tỉ lệ, mỗi ô là một lần đọc rời 4,1 ms (định vị màu lam, lát truyền màu cam). B+-Tree, đệm rỗng: 5 ô, 20,5 ms. B+-Tree, đệm 3 mức: 2 ô, 8,2 ms, viền đậm. Băm: 1 ô, 4,1 ms, viền đậm, ghi 76766: thùng 0. Vạch dọc nét đứt tại 10 ms; hai làn dưới kết thúc trước vạch, số ghi bên phải vạch."/></figure>
+</div>
+<aside class="notes"><p>Băm đọc thẳng thùng chứa khóa: $\texttt{ID}=76766$ có tổng chữ số 32, $32\bmod8=0$, nên nằm ở thùng 0, 1 khối, 4,1 ms. Băm đều: 10 000 bản ghi trên 480 thùng, trung bình 20,8, dưới sức chứa 25. Ba mã liền nhau rơi vào thùng 3, 7, 5, nên không có thùng kế tiếp theo khóa. Số thùng cố định: 100 000 bản ghi làm chuỗi tràn dài 9 khối; đổi $n_B$ từ 8 thành 16 thì 7 trong 12 mã đổi thùng, và 15151, 58583, 98345 vẫn chung thùng 13.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §3 (Định nghĩa 12.23, Ví dụ 12.16, 12.17, Nhận xét 12.26, 12.31).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s03-01" class="example-slide">
@@ -543,7 +578,7 @@ CHÈN-BĂM-TĨNH(bản ghi, v)
 <section data-slide-id="lec12-s03-02" class="example-slide" data-handrun="true">
 <h2>Ví dụ: băm tĩnh theo mã giảng viên</h2>
 <figure class="handrun-stack">
-<img src="img/lec-12/static-hash-run-0.svg" alt="Băm tĩnh theo mã giảng viên: h là tổng chữ số, lấy mod 8; tám thùng 0 tới 7, mỗi thùng 2 bản ghi. Mỗi mã ghi tổng chữ số màu xám bên cạnh. Thùng 0: 76766 (32); thùng 1: 45565 (25), 76543 (25); thùng 2: 22222 (10); thùng 3: 10101 (3); thùng 4 rỗng; thùng 5: 15151 (13), 33456 (21); thùng 6: 83821 (22); thùng 7: 12121 (7), 32343 (15). Ngoặc dưới thùng 4 và 5 ghi lệch. Thùng tràn nối dưới thùng 5, viền đậm, chứa 58583 (29), 98345 (29). Tìm 22222: mũi tên vào thùng 2, nhãn 22222: 1 khối. Tìm 98345: thùng 5 và thùng tràn viền đậm, nhãn 98345: 2 khối. Lớp cuối: nhãn băm lại: 2·400 cạnh mod 8; dưới hình, 100 000 bản ghi cho một thùng kèm chuỗi tràn 9 khối nối nhau, nhãn chuỗi 9 khối."/>
+<img src="img/lec-12/static-hash-run-0.svg" alt="Băm tĩnh theo mã giảng viên: h là tổng chữ số, lấy mod 8; tám thùng 0 tới 7, mỗi thùng 2 bản ghi. Mỗi mã ghi tổng chữ số màu xám bên cạnh. Thùng 0: 76766 (32); thùng 1: 45565 (25), 76543 (25); thùng 2: 22222 (10); thùng 3: 10101 (3); thùng 4 rỗng; thùng 5: 15151 (13), 33456 (21); thùng 6: 83821 (22); thùng 7: 12121 (7), 32343 (15). Ngoặc dưới thùng 4 và 5 ghi lệch. Thùng tràn nối dưới thùng 5, viền đậm, chứa 58583 (29), 98345 (29). Tìm 22222: mũi tên vào thùng 2, nhãn 22222: 1 khối. Tìm 98345: thùng 5 và thùng tràn viền đậm, nhãn 98345: 2 khối. Lớp cuối: nhãn băm lại: đọc, ghi tệp cạnh mod 8; dưới hình, 100 000 bản ghi cho một thùng kèm chuỗi tràn 9 khối nối nhau, nhãn chuỗi 9 khối."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-12/static-hash-run-1.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-12/static-hash-run-2.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-12/static-hash-run-3.svg" alt="" aria-hidden="true"/>
@@ -574,11 +609,18 @@ CHÈN-BĂM-TĨNH(bản ghi, v)
 <h2>Độ sâu toàn cục và độ sâu cục bộ</h2>
 <p>Bảng địa chỉ thùng (bucket address table): $2^{\tC{g}}$ mục; $\tC{g}$: độ sâu toàn cục (global depth).</p>
 <p>$\tD{g_j}$: độ sâu cục bộ (local depth), độ dài tiền tố thùng $j$.</p>
+<div class="ex-grid2 ix-code2">
 <pre class="ex-code"><code class="language-plaintext" data-trim>
 TRA-BẢNG(v) ▷ h(v) dài 32 bit
-  π ← g bit đầu của h(v) ▷ lấy tiền tố
+  π ← g bit đầu của h(v)
   trả thùng của mục π
 </code></pre>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+TRA-MỞ-RỘNG(v)
+  đọc thùng TRA-BẢNG(v) và chuỗi tràn
+  xuất các bản ghi có khóa v
+</code></pre>
+</div>
 <figure class="handrun-stack">
 <img src="img/lec-12/extendable-hash-depths-run-0.svg" alt="Dải bảy khoa với bốn bit đầu như hình trước. Nhãn sau khi chèn Einstein. Bảng địa chỉ g = 2, ghi trong bộ nhớ: bốn mục 00, 01, 10, 11, viền tím. Mục 00, 01 trỏ thùng [Mozart], ngoặc bên trái hai mục ghi 2 = 2 mũ 2 − 1, ô độ sâu cục bộ 1; mục 10 trỏ thùng [Wu, Einstein], độ sâu cục bộ 2; mục 11 trỏ thùng [Srinivasan], độ sâu cục bộ 2. Bên phải thùng Mozart ghi ba điều kiện: (I1) g_j ≤ g; (I2) 2 mũ g − g_j mục liền; (I3) đúng tiền tố; Mozart: tiền tố 0. Thùng thứ hai ghi tiền tố 10, thùng thứ ba ghi tiền tố 11. Góc trên: hợp lệ: (I1)–(I3). Lớp tra Wu: hai bit đầu 10 của Finance trên dải viền đậm, mục 10 viền đậm, nhãn π = 10, mũi tên đậm tới thùng [Wu, Einstein], ô Wu viền đậm."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-12/extendable-hash-depths-run-1.svg" alt="" aria-hidden="true"/>
@@ -649,31 +691,41 @@ TÁCH-THÙNG(j)
 <p class="fragment" data-fragment-index="4">Chèn Brandt.</p>
 </div>
 <figure class="handrun-stack">
-<img src="img/lec-12/extendable-run-b-run-0.svg" alt="Dải bảy khoa với bốn bit đầu ở trên. Trạng thái sau Gold, g = 3: mục 000 tới 011 trỏ [Mozart] (g_j 1, 4 mục); 100 trỏ [Einstein, Gold] (g_j 3, 1 mục); 101 trỏ [Wu] (g_j 3); 110, 111 trỏ [Srinivasan, El Said] (g_j 2, 2 mục). Katz, Comp. Sci. 1111, nét đứt chờ bên trái mục 111. Lớp 1: ba bit đầu 111 của Comp. Sci. viền đậm, mũi tên đậm Katz tới mục 111 rồi tới thùng [Srinivasan, El Said] viền đậm, nhãn đầy. Lớp 2: bit 3 của History và Comp. Sci. viền đậm; 110 trỏ [El Said], 111 trỏ [Srinivasan], cả hai g_j 3, nhãn g_j = 3. Lớp 3: Katz vào [Srinivasan, Katz]. Lớp 4: Califieri, Singh, Crick chữ xám vào [El Said, Califieri], [Wu, Singh], [Mozart, Crick], nhãn đã chèn; Brandt nét đứt tới mục 111, thùng đầy, nhãn cùng giá trị băm và bit nào cũng trùng; thùng tràn [Brandt] nối dưới thùng 111; nhãn 8 mục, 5 thùng. Lớp 5: Kim, Elec. Eng. 0100, tới mục 010; thùng [Mozart, Crick] đầy với g_j 1; tách theo bit 2: 000, 001 trỏ [Mozart, Crick], 010, 011 trỏ [Kim], cả hai g_j 2, 2 mục; nhãn 8 mục, 6 thùng."/>
+<img src="img/lec-12/extendable-run-b-run-0.svg" alt="Dải bảy khoa với bốn bit đầu ở trên. Trạng thái sau Gold, g = 3: mục 000 tới 011 trỏ [Mozart] (g_j 1, 4 mục); 100 trỏ [Einstein, Gold] (g_j 3, 1 mục); 101 trỏ [Wu] (g_j 3); 110, 111 trỏ [Srinivasan, El Said] (g_j 2, 2 mục). Katz (Comp. Sci.), mã 1111, nét đứt chờ bên trái mục 111. Lớp 1: ba bit đầu 111 của Comp. Sci. viền đậm, mũi tên đậm Katz tới mục 111 rồi tới thùng [Srinivasan, El Said] viền đậm, nhãn đầy. Lớp 2: bit 3 của History và Comp. Sci. viền đậm; 110 trỏ [El Said], 111 trỏ [Srinivasan], cả hai g_j 3, nhãn g_j = 3; trên ô Katz thẻ chỉ tách. Lớp 3: Katz vào [Srinivasan, Katz]. Lớp 4: Califieri, Singh, Crick chữ xám vào [El Said, Califieri], [Wu, Singh], [Mozart, Crick], nhãn chèn thẳng; Brandt (Comp. Sci.) nét đứt, thẻ nối tràn, tới mục 111, thùng đầy, nhãn cùng giá trị băm và bit nào cũng trùng; thùng tràn [Brandt] nối dưới thùng 111; nhãn 8 mục, 5 thùng. Lớp 5: Kim (Elec. Eng.), mã 0100, tới mục 010; thùng [Mozart, Crick] viền đậm, nhãn đầy. Lớp 6: thẻ chỉ tách; bit 2 của Elec. Eng., Music, Biology viền đậm; 000, 001 trỏ [Mozart, Crick], 010, 011 trỏ [Kim], cả hai g_j 2, 2 mục; nhãn Mozart, Crick: ở lại; dưới ô Kim nhãn Kim: bit 2 = 1; nhãn tách lệch: thùng rỗng, thử lại; khung bit 1–3 của lớp 5 được xóa; nhãn 8 mục, 6 thùng."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-12/extendable-run-b-run-1.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-12/extendable-run-b-run-2.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-12/extendable-run-b-run-3.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="4" src="img/lec-12/extendable-run-b-run-4.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="5" src="img/lec-12/extendable-run-b-run-5.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="6" src="img/lec-12/extendable-run-b-run-6.svg" alt="" aria-hidden="true"/>
 </figure>
 </div>
 <aside class="notes"><p>Phương án sai và hiểu nhầm của chúng: "nhân đôi bảng" coi mọi thùng đầy đều làm bảng nhân đôi; "nối thùng tràn" nghĩ Srinivasan cùng khoa nên Katz vào chuỗi tràn, nhưng El Said khác giá trị băm nên thùng còn chia được; "chèn thẳng" quên thùng đầy. Califieri (History 1100), Singh (Finance 1010), Crick (Biology 0010) đều vào thùng còn chỗ. Brandt tới thùng 111 đầy; ba bản ghi Comp. Sci. cùng giá trị băm 32 bit, nên luật dừng nối thùng tràn. Kim (0100) chèn sau: [Mozart, Crick] đầy với $g_j=1&lt;3$, TÁCH-THÙNG theo bit 2, mục 010, 011 trỏ thùng mới nhận Kim; trạng thái cuối có tám mục, sáu thùng, một thùng tràn.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §3.2 (Ví dụ 12.19, đoạn năm bản ghi còn lại); Silberschatz và cộng sự 2019, tr. 1201–1202, Hình 24.15–24.16.</p></aside>
 </section>
 
 <section data-slide-id="lec12-s03-08" class="example-slide">
-<h2>Cài đặt băm mở rộng</h2>
-<table class="ex-table ix-compact">
-<thead><tr><th scope="col">Hàm</th><th scope="col">Lưu ý</th></tr></thead>
-<tbody>
-<tr><td><code>tra_bang</code></td><td>$g=0$: dùng mục 0</td></tr>
-<tr><td><code>nhan_doi_bang</code></td><td>mục $i$ thành $2i$, $2i+1$</td></tr>
-<tr><td rowspan="3"><code>tach_thung</code></td><td>nửa sau từ <code>dau + so_muc // 2</code></td></tr>
-<tr><td>bit $\beta$ là <code>chuoi[beta - 1]</code></td></tr>
-<tr><td>chuỗi tràn cũng chia theo bit $\beta$</td></tr>
-<tr><td><code>chen_mo_rong</code></td><td>luật dừng: đủ 32 bit</td></tr>
-</tbody>
-</table>
-<aside class="notes"><p>Thùng là từ điển <code>ban_ghi</code>, <code>tran</code>, <code>g_j</code>. Tiền tố là $g$ ký tự đầu của $h(v)$ viết thành chuỗi bit; $g=0$ cho chuỗi rỗng nên phải trả mục 0. Nhân đôi: mục ở vị trí $i$ thành hai mục $2i$, $2i+1$. Các mục trỏ tới $j$ bắt đầu ở <code>dau = bang.index(j)</code>, có $2^{g-g_j}$ mục; nửa sau bắt đầu từ <code>dau + so_muc // 2</code>. Bit $\beta$ là <code>chuoi[beta - 1]</code> vì chuỗi đánh chỉ số từ 0. <code>tach_thung</code> chuyển chuỗi tràn cùng bản ghi và ghi 2 thùng. <code>chen_mo_rong</code> so cả giá trị băm, không chỉ $g$ bit đầu; thiếu luật dừng thì ba bản ghi Comp. Sci. làm vòng lặp tách mãi. Mã đầy đủ ở ghi chú §3.3 và tệp <code>bam_mo_rong.py</code>.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §3.3 (<code>tra_bang</code>, <code>chen_mo_rong</code>, <code>nhan_doi_bang</code>, <code>tach_thung</code>).</p></aside>
+<h2>Cài đặt băm mở rộng: TÁCH-THÙNG</h2>
+<pre class="ex-code ix-long"><code class="language-plaintext" data-trim>
+def tach_thung(T, j, B):
+    beta = B["g_j"] + 1
+    z = T.dia.cap_khoi()           # tạo thùng mới z
+    dau = T.bang.index(j)          # mục đầu tiên trỏ tới j
+    so_muc = 2 ** (T.g - B["g_j"])
+    for pi in range(dau + so_muc // 2, dau + so_muc):
+        T.bang[pi] = z             # nửa sau trỏ tới z
+    B["g_j"] = beta                # g_j &lt;- beta, g_z &lt;- beta
+    Z = {"ban_ghi": [], "tran": None, "g_j": beta}
+    giu = []
+    for r in B["ban_ghi"]:         # chuyển bản ghi có bit beta bằng 1
+        chuoi = format(T.h(T.khoa(r)), "0%db" % T.so_bit)
+        if chuoi[beta - 1] == "1":
+            Z["ban_ghi"].append(r)
+        else:
+            giu.append(r)
+    B["ban_ghi"] = giu
+    ...
+</code></pre>
+<aside class="notes"><p>Thùng là từ điển <code>ban_ghi</code>, <code>tran</code>, <code>g_j</code>. Tiền tố là $g$ ký tự đầu của $h(v)$ viết thành chuỗi bit; $g=0$ cho chuỗi rỗng nên phải trả mục 0. Nhân đôi: mục ở vị trí $i$ thành hai mục $2i$, $2i+1$. Các mục trỏ tới $j$ bắt đầu ở <code>dau = bang.index(j)</code>, có $2^{g-g_j}$ mục; nửa sau bắt đầu từ <code>dau + so_muc // 2</code>. Bit $\beta$ là <code>chuoi[beta - 1]</code> vì chuỗi đánh chỉ số từ 0. <code>tach_thung</code> chuyển chuỗi tràn theo bản ghi khi thùng mới nhận bản ghi, rồi ghi 2 thùng. <code>chen_mo_rong</code> so cả giá trị băm, không chỉ $g$ bit đầu; thiếu luật dừng thì ba bản ghi Comp. Sci. làm vòng lặp tách mãi. Mã đầy đủ ở ghi chú §3.3 và tệp <code>bam_mo_rong.py</code>.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §3.3 (<code>tra_bang</code>, <code>chen_mo_rong</code>, <code>nhan_doi_bang</code>, <code>tach_thung</code>).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s03-09" class="example-slide">
@@ -681,13 +733,13 @@ TÁCH-THÙNG(j)
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Bất biến</th><th scope="col">chèn, dừng</th><th scope="col">NHÂN-ĐÔI-BẢNG</th><th scope="col">TÁCH-THÙNG</th></tr></thead>
 <tbody>
-<tr><td>(I1) $\tD{g_j}\le\tC{g}$</td><td rowspan="3">giữ</td><td>$\tC{g}$ tăng</td><td>$\beta\le\tC{g}$</td></tr>
-<tr><td>(I2) $2^{\tC{g}-\tD{g_j}}$ mục liền</td><td>nhân đôi</td><td>hai nửa</td></tr>
-<tr><td>(I3) đúng tiền tố</td><td>không dời</td><td>bit $\beta$</td></tr>
+<tr><td>(I1) $\tD{g_j}\le\tC{g}$</td><td>giữ</td><td>$\tC{g}$ tăng</td><td>$\beta\le\tC{g}$</td></tr>
+<tr><td>(I2) $2^{\tC{g}-\tD{g_j}}$ mục liền</td><td>giữ</td><td>mỗi mục thành hai mục liền</td><td>chia hai nửa liền</td></tr>
+<tr><td>(I3) đúng tiền tố</td><td>giữ</td><td>không dời</td><td>bit $\beta=1$ sang $z$, đúng nửa sau</td></tr>
 </tbody>
 </table>
 <p>(I3): $v$ chỉ ở thùng TRA-BẢNG($v$).</p>
-<p>Dừng: mỗi lần thử lại tăng $\tD{g_j}$, mà $\tD{g_j}\le32$.</p>
+<p>Dừng: mỗi lần thử lại tăng $\tD{g_j}\le32$.</p>
 <div class="ex-equation ix-eq">$$[\text{Mozart}],\ \tD{g_j}=1\colon\quad \underbrace{2^{1-1}=1}_{\tC{g}=1},\quad \underbrace{2^{2-1}=2}_{\tC{g}=2},\quad \underbrace{2^{3-1}=4}_{\tC{g}=3}$$</div>
 <aside class="notes"><p>Khởi tạo $g=g_j=0$, một mục. Chèn khi còn chỗ: mục $\pi$ trỏ tới $j$, nên $h(v)$ mang tiền tố của $j$. Luật dừng chỉ thêm bản ghi cùng giá trị băm vào thùng đầy, nên vế sau của (I3) giữ. NHÂN-ĐÔI-BẢNG: mỗi mục thành hai mục liền nhau, $g$ tăng, $g_k$ giữ nguyên, không bản ghi nào dời. TÁCH-THÙNG chạy khi $g_j&lt;g$, nên có ít nhất 2 mục; nửa đầu có bit $\beta$ bằng 0, giữ $j$, nửa sau sang $z$; bản ghi theo bit $\beta$; chuỗi tràn cùng giá trị băm nên đi một phía. Vế sau của (I3): thùng có chuỗi tràn thì đầy, mọi bản ghi của thùng và chuỗi cùng giá trị băm. Phi ví dụ, $g=1$: [Srinivasan] ở mục 0, [Mozart, Wu] ở mục 1; chỉ (I3) hỏng, và tra Mozart đọc mục 0, gặp [Srinivasan], báo không có.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §3.2, §3.3 (Định nghĩa 12.27, Mệnh đề 12.29 và chứng minh).</p></aside>
 </section>
@@ -697,13 +749,12 @@ TÁCH-THÙNG(j)
 <table class="ex-table ix-compact">
 <thead><tr><th scope="col">Bước</th><th scope="col">Khối</th><th scope="col">Bộ nhớ</th></tr></thead>
 <tbody>
-<tr><td>tra cứu</td><td>1; có tràn: $1+c$</td><td>—</td></tr>
+<tr><td>TRA-MỞ-RỘNG</td><td>1; có tràn: $1+c$</td><td>—</td></tr>
 <tr><td>chèn không tách</td><td>1 đọc, 1 ghi</td><td>—</td></tr>
 <tr><td>thử lại, $\le32-\tD{g_j}$ lần</td><td>1 đọc, 2 ghi</td><td>băm lại $\le f_r$ bản ghi</td></tr>
 <tr><td>NHÂN-ĐÔI-BẢNG</td><td>0</td><td>$2^{\tC{g}+1}$ mục</td></tr>
 </tbody>
 </table>
-<p>Không thùng kế: 10101, 12121, 15151 vào thùng 3, 7, 5.</p>
 <div class="ex-equation ix-eq">$$\underbrace{\tB{4}}_{(1)}+\underbrace{480\cdot\tA{0{,}1}}_{(2)}=52&gt;\underbrace{44}_{(3)}\ \text{ms}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) định vị</span> · <span class="legend-item">(2) 480 thùng liền</span> · <span class="legend-item">(3) quét bảng</span></p>
 <p><strong>Kết luận:</strong> tra điểm: băm, 4,1 ms, bảng địa chỉ trong bộ nhớ; khoảng: B+-Tree.</p>
@@ -727,10 +778,18 @@ TÁCH-THÙNG(j)
 <section id="mach-4" data-slide-id="lec12-s04-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">4.</span>Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp</h2>
-<p class="strand-lead">Bài toán 2: mỗi điều kiện trả một tập định danh; xếp tăng rồi trộn, chỉ đọc khối của phần giao.</p>
+<p class="strand-lead">Bài toán 2: mỗi điều kiện trả một tập định danh; tìm bản ghi thỏa mọi điều kiện, đọc ít khối nhất.</p>
 <p class="strand-keys">hệ&nbsp;CSDL, máy&nbsp;tìm&nbsp;kiếm · tập&nbsp;định&nbsp;danh · trộn&nbsp;hai&nbsp;con&nbsp;trỏ · giao, hợp, hiệu · bất&nbsp;biến</p>
 </div>
 <aside class="notes"><p>Mạch kế thừa từ mạch 3: B+-Tree và băm trả lời một điều kiện; bài toán thứ hai đã nêu ở mạch mở đầu với Finance và lương 80 000. Việc của mạch: rút năm tính chất của phép chọn nhiều điều kiện, viết TRỘN, chứng minh bằng bất biến hai con trỏ. Kết quả trao cho mạch 5: hai điều kiện, mỗi điều kiện khớp 5 000 bản ghi, cần tới 10 000 phép so sánh.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §4.</p></aside>
+</section>
+
+<section data-slide-id="lec12-s04-00b" class="example-slide">
+<h2>Ví dụ: lọc sau hay giao trước</h2>
+<p><strong>Câu hỏi:</strong> đọc rồi lọc, hay giao trước?</p>
+<figure class="ix-figure"><img src="img/lec-12/filter-vs-intersect-slide.svg" alt="Mười hai ô định danh 1 tới 12 chia 4 khối, mỗi khối ba ô. Hàng Comp. Sci. đánh dấu ô 1, 7, 11; hàng lương ≥ 90 000 đánh dấu ô 2, 4, 11; ô 11 viền đậm. Dưới là hai thanh thời gian cùng tỉ lệ, mỗi đoạn là một lần đọc rời 4,1 ms gồm phần định vị 4 ms màu lam và lát truyền 0,1 ms màu cam. Lọc sau: bốn đoạn L₁, khối 1, khối 3, khối 4, tổng 16,4 ms. Giao trước: ba đoạn L₁, L₂, khối 4, tổng 12,3 ms."/></figure>
+<p><strong>Kết luận:</strong> giao trước 12,3 ms $&lt;$ lọc sau 16,4 ms; hệ CSDL giao tập con trỏ rồi chỉ đọc phần giao.</p>
+<aside class="notes"><p>Mỗi danh sách định danh nằm trong một khối. Lọc sau đọc danh sách Comp. Sci. rồi ba khối bản ghi 1, 3, 4 và giữ bản ghi có lương từ 90 000: $4{,}1+3\cdot4{,}1=16{,}4$ ms. Giao trước đọc hai danh sách, giao trong bộ nhớ được $\{11\}$, rồi chỉ đọc khối 4: $2\cdot4{,}1+4{,}1=12{,}3$ ms. Hai phía đều tính cả việc đọc danh sách. Mỗi điều kiện khớp 3 trong 12 bản ghi, còn hội chỉ khớp Brandt.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §1.4, §4.1.</p></aside>
 </section>
 
 <section data-slide-id="lec12-s04-01" class="example-slide">
@@ -748,6 +807,30 @@ TÁCH-THÙNG(j)
 <aside class="notes"><p>B+-Tree trên khóa ghép ($A$, con trỏ bản ghi) trả con trỏ khớp điều kiện bằng theo thứ tự tăng; điều kiện khoảng trả theo thứ tự lương (Wu 90 000, Brandt 92 000, Einstein 95 000), nên tập $[2,11,4]$ phải xếp lại. Hội chỉ khớp Brandt: đọc bản ghi của từng điều kiện tốn 3 khối, giao trước thì chỉ đọc khối 4. Ba tính chất sau dẫn tới cấu trúc của mạch 5: định danh liên tiếp cho phép viết mỗi tập thành một dãy bit; <code>dept_name</code> có 7 giá trị, còn kho văn bản có rất nhiều từ khóa; phủ định sau "và" là phép hiệu $L_A\setminus L_B$, phủ định đứng riêng cần tập mọi định danh còn tồn tại (không Comp. Sci.: 9 bản ghi; xóa bản ghi 4 thì còn 8).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §4.1; Silberschatz và cộng sự 2019, §15.3.3, tr. 700.</p></aside>
 </section>
 
+<section data-slide-id="lec12-s04-01b" class="example-slide">
+<h2>Thuật toán: chọn hội và lọc sau</h2>
+<p>Giao tập định danh trong bộ nhớ, rồi chỉ đọc khối của phần giao.</p>
+<p><strong>Đầu vào:</strong> $\varphi_1$, $\varphi_2$, mỗi điều kiện có chỉ mục trả tập định danh.</p>
+<p><strong>Đầu ra:</strong> bản ghi thỏa $\varphi_1\wedge\varphi_2$.</p>
+<div class="ex-grid2 ix-code2">
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+CHỌN-HỘI(φ₁, φ₂)
+  L₁ ← tập định danh của φ₁
+  L₂ ← tập định danh của φ₂
+    ▷ xếp tăng
+  R ← TRỘN(L₁, L₂, ∩)
+  đọc các khối chứa bản ghi của R
+</code></pre>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+LỌC-SAU(φ₁, φ₂)
+  đọc các khối chứa bản ghi
+    của tập định danh của φ₁
+  giữ các bản ghi thỏa φ₂
+</code></pre>
+</div>
+<aside class="notes"><p>CHỌN-HỘI chỉ đọc khối chứa bản ghi của phần giao; số khối đó không vượt số khối LỌC-SAU đọc, vì phần giao nằm trong tập của $\varphi_1$. Tập định danh của điều kiện khoảng phải xếp lại trước khi gọi TRỘN. Ở ví dụ trước, CHỌN-HỘI đọc khối 4, LỌC-SAU đọc khối 1, 3, 4.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §4.2 (Thuật toán 12.32: CHỌN-HỘI, LỌC-SAU), §4.1.</p></aside>
+</section>
+
 <section data-slide-id="lec12-s04-02" class="example-slide ix-tight">
 <h2>Thuật toán: trộn hai danh sách đã xếp</h2>
 <p>Danh sách tăng: số nhỏ hơn không có ở danh sách kia; xuất theo phép toán, tiến con trỏ đó.</p>
@@ -759,10 +842,10 @@ TRỘN(L₁, L₂, ⊙)
     nếu L₁[i] = L₂[j]: ▷ có ở cả hai
       nếu ⊙ ≠ ∖: xuất L₁[i]
       i ← i + 1; j ← j + 1
-    ngược lại, L₁[i] &lt; L₂[j]: ▷ chỉ ở L₁
+    ngược lại, L₁[i] &lt; L₂[j]: ▷ chỉ L₁
       nếu ⊙ ≠ ∩: xuất L₁[i]
       i ← i + 1
-    ngược lại: ▷ chỉ ở L₂
+    ngược lại: ▷ chỉ L₂
       nếu ⊙ = ∪: xuất L₂[j]
       j ← j + 1
   nếu ⊙ ≠ ∩: xuất L₁[i..] ▷ phần còn lại
@@ -789,7 +872,7 @@ TRỘN(L₁, L₂, ⊙)
 <ol class="ix-plain"><li>$L_1=[1,7,11]$, $L_2=[2,4,11]$;</li><li>$\setminus$: Comp. Sci. và không lương từ 90 000.</li></ol>
 <p><strong>Câu hỏi:</strong> TRỘN($L_1$, $L_2$, $\setminus$) xuất gì: $\{1,7\}$, $\{2,4\}$, $\{1,2,4,7\}$ hay $\{11\}$?</p>
 <figure class="handrun-stack">
-<img src="img/lec-12/merge-run-0.svg" alt="Hai danh sách: L₁ Comp. Sci. [1, 7, 11], dưới mỗi số ghi khối 1, 3, 4; L₂ lương ≥ 90 000, đã xếp, [2, 4, 11], khối 1, 2, 4. Hai dải kết quả: ∩: cả hai và ∖: chỉ ở L₁. Năm phép so, mỗi phép một đoạn nối hai ô và một số trong vòng tròn; cột bên phải ghi: (1) 1 với 2: L₁ nhỏ hơn, i tiến; (2) 7 với 2: L₂ nhỏ hơn, j tiến; (3) 7 với 4: L₂ nhỏ hơn, j tiến; (4) 7 với 11: L₁ nhỏ hơn, i tiến; (5) 11 với 11: bằng nhau, tiến cả hai. Ô đã vượt qua tô xám, nhãn đã vượt qua nối vào ô 1; ô 2, 4 của L₂ mang nhãn chỉ ở L₂. Tam giác i trên L₁ và j dưới L₂ chỉ ô đang so ở mỗi bước. 1 và 7 vào dải ∖, 11 vào dải ∩. Cuối: i và j qua hết hai danh sách; cả hai hết; phần còn lại: rỗng; 5 = 3 + 3 − 1, nhiều nhất; mũi tên từ 11 tới ô khối 4, nhãn đọc: khối 4; chữ xám lọc sau: khối 1, 3, 4; dòng ∪: {1,2,4,7,11}."/>
+<img src="img/lec-12/merge-run-0.svg" alt="Hai danh sách: L₁ Comp. Sci. [1, 7, 11], dưới mỗi số ghi khối 1, 3, 4; L₂ lương ≥ 90 000, đã xếp, [2, 4, 11], khối 1, 2, 4. Hai dải kết quả: ∩: cả hai và ∖: chỉ ở L₁. Năm phép so, mỗi phép một đoạn nối hai ô và một số trong vòng tròn; cột bên phải ghi: (1) 1 với 2: L₁ nhỏ hơn, i tiến; (2) 7 với 2: L₂ nhỏ hơn, j tiến; (3) 7 với 4: L₂ nhỏ hơn, j tiến; (4) 7 với 11: L₁ nhỏ hơn, i tiến; (5) 11 với 11: bằng nhau, tiến cả hai. Ô đã vượt qua tô xám, nhãn đã vượt qua nối vào ô 1; dưới ô 2 và 4 của L₂ có nhãn chỉ ở L₂. Tam giác i trên L₁ và j dưới L₂ chỉ ô đang so ở mỗi bước. 1 và 7 vào dải ∖, 11 vào dải ∩. Cuối: i và j qua hết hai danh sách; cả hai hết; phần còn lại: rỗng; 5 = 3 + 3 − 1, nhiều nhất; mũi tên từ 11 tới ô khối 4, nhãn đọc: khối 4; chữ xám lọc sau: khối 1, 3, 4; dòng ∪: {1,2,4,7,11}."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-12/merge-run-1.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-12/merge-run-2.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-12/merge-run-3.svg" alt="" aria-hidden="true"/>
@@ -803,45 +886,61 @@ TRỘN(L₁, L₂, ⊙)
 
 <section data-slide-id="lec12-s04-04" class="example-slide">
 <h2>Cài đặt phép trộn</h2>
-<table class="ex-table ix-compact">
-<tbody>
-<tr><td>phép toán</td><td><code>phep</code>: <code>'giao'</code>, <code>'hop'</code>, <code>'hieu'</code></td></tr>
-<tr><td>đếm phép so</td><td><code>DemSoSanh</code>, so ba ngả</td></tr>
-<tr><td>chỉ số</td><td>mã giả từ 1, <code>tron</code> từ 0</td></tr>
-<tr><td>còn lại</td><td><code>L1[i:]</code>, <code>L2[j:]</code></td></tr>
-<tr><td>đầu vào</td><td>tăng nghiêm ngặt</td></tr>
-</tbody>
-</table>
-<aside class="notes"><p>Hàm <code>tron</code> của tệp <code>tron_danh_sach.py</code>: <code>so</code> trả $-1$, $0$, $1$; truyền <code>DemSoSanh</code> thì đếm được phép so. Python đánh chỉ số từ 0, nên điều kiện vòng lặp là <code>i &lt; len(L1)</code>. Danh sách lấy từ điều kiện khoảng phải xếp trước khi gọi <code>tron</code>; kết quả tăng nghiêm ngặt, làm đầu vào của lần trộn kế. Mỗi danh sách lưu liền nhau là giả thiết của chi phí đọc $2t_S$. Sinh viên ghép mỗi hàng với một dòng của thuật toán.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §4.3 (hàm <code>tron</code>), §4.1.</p></aside>
+<div class="ex-grid2 ix-code2">
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+def tron(L1, L2, phep, so=so_sanh):
+    i, j, kq = 0, 0, []
+    while i &lt; len(L1) and j &lt; len(L2):
+        c = so(L1[i], L2[j])
+        if c == 0:   # bằng nhau
+            if phep != "hieu":
+                kq.append(L1[i])
+            i, j = i + 1, j + 1
+        elif c &lt; 0:  # L1[i] nhỏ hơn
+            if phep != "giao":
+                kq.append(L1[i])
+            i += 1
+</code></pre>
+<pre class="ex-code"><code class="language-plaintext">        else:        # L2[j] nhỏ hơn
+            if phep == "hop":
+                kq.append(L2[j])
+            j += 1
+    if phep != "giao":  # xử lý phần còn lại
+        kq += L1[i:]
+    if phep == "hop":
+        kq += L2[j:]
+    return kq</code></pre>
+</div>
+<p>Chỉ số từ 0; <code>so</code> trả $-1$, $0$, $1$; mỗi vòng một phép so.</p>
+<aside class="notes"><p>Hàm <code>tron</code> của tệp <code>tron_danh_sach.py</code>: <code>so</code> trả $-1$, $0$, $1$; truyền <code>DemSoSanh</code> thì đếm được phép so. Python đánh chỉ số từ 0, nên điều kiện vòng lặp là <code>i &lt; len(L1)</code>. Danh sách lấy từ điều kiện khoảng phải xếp trước khi gọi <code>tron</code>; kết quả tăng nghiêm ngặt, làm đầu vào của lần trộn kế. Mỗi danh sách lưu liền nhau là giả thiết của chi phí đọc $2t_S$. Ba nhánh lược bỏ giống ba nhánh của mã giả TRỘN.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §4.3 (hàm <code>tron</code>), §4.1.</p></aside>
 </section>
 
 <section data-slide-id="lec12-s04-05" class="example-slide ix-tight">
-<h2>Tính đúng và chi phí của phép trộn</h2>
+<h2>Tính đúng: trộn hai danh sách</h2>
 <table class="ex-table ix-compact">
 <tbody>
-<tr><td>khởi tạo</td><td>$i=j=1$</td></tr>
-<tr><td>bất biến</td><td>đã xét $&lt;\min(L_1[i],L_2[j])$, xuất đúng</td></tr>
-<tr><td rowspan="2">duy trì</td><td>bằng: cả hai</td></tr>
-<tr><td>nhỏ hơn: không ở bên kia</td></tr>
-<tr><td>phép so</td><td>$\min(\lvert L_1\rvert,\lvert L_2\rvert)$ tới $\lvert L_1\rvert+\lvert L_2\rvert-1$</td></tr>
+<tr><td class="ix-nobr">khởi tạo</td><td>chưa xét số nào</td></tr>
+<tr><td class="ix-nobr">bất biến</td><td>(i) đã xét $&lt;\min(L_1[i],L_2[j])$; (ii) xuất đúng</td></tr>
+<tr><td class="ix-nobr">duy trì</td><td>$L_1[i]&lt;L_2[j]$: $L_2[..j{-}1]&lt;L_1[i]&lt;L_2[j..]$ do (i), $L_2$ tăng; lần so 4: $[2,4]&lt;7&lt;[11]$</td></tr>
+<tr><td class="ix-nobr">kết thúc</td><td>phần còn lại ở một danh sách</td></tr>
 </tbody>
 </table>
+<p>Bằng: thuộc cả hai; $L_2[j]$ nhỏ hơn: đối xứng.</p>
 <div class="ex-equation ix-eq">$$\underbrace{\tB{2t_S}}_{(1)}+\underbrace{\tA{(b_1+b_2)\,t_T}}_{(2)};\qquad b_1=b_2=1\colon\ \tB{2\cdot4}+\tA{2\cdot0{,}1}=8{,}2\ \text{ms}$$</div>
-<p class="formula-legend"><span class="legend-item">(1) <span class="term-b">định vị</span></span> · <span class="legend-item">(2) <span class="term-a">truyền</span></span> · <span class="legend-item">$b_k$: số khối của $L_k$</span></p>
-<div class="ex-equation ix-eq">$$L_1\cap L_2=\{11\}\colon\ 8{,}2+(\tB{4}+\tA{0{,}1})=12{,}3\ \text{ms}$$</div>
-<p><strong>Trực quan.</strong> Mỗi lần so tiến con trỏ.</p>
-<aside class="notes"><p>Bất biến: (i) mọi phần tử đứng trước $i$ của $L_1$ và trước $j$ của $L_2$ nhỏ hơn $\min(L_1[i],L_2[j])$; (ii) chúng đã được xuất khi và chỉ khi thuộc kết quả, theo thứ tự tăng. Duy trì: bằng nhau thì $u$ thuộc cả hai, không bị xuất lại vì tăng nghiêm ngặt; $L_1[i]$ nhỏ hơn thì phần tử của $L_2$ từ $j$ lớn hơn $u$, trước $j$ nhỏ hơn $u$, nên $u\notin L_2$; trường hợp còn lại đối xứng. Lần so 4: 7 với 11, các ô 2, 4 của $L_2$ nhỏ hơn 7 và 11 lớn hơn 7, nên $7\notin L_2$. Ít nhất $\min(\lvert L_1\rvert,\lvert L_2\rvert)$ phép so khi một danh sách hết trước; ở ví dụ, từ 3 tới 5. Khởi tạo: chưa có phần tử trước. Kết thúc: phần còn lại chỉ ở một bên. Giao $\{11\}$ nằm ở khối 4: cộng một lần đọc khối bản ghi.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §4.3 (Mệnh đề 12.33 và chứng minh).</p></aside>
+<p class="formula-legend"><span class="legend-item">(1) <span class="term-b">định vị</span></span> · <span class="legend-item">(2) <span class="term-a">truyền</span>; $b_k$: khối của $L_k$</span></p>
+<aside class="notes"><p>Bất biến: (i) mọi phần tử đứng trước $i$ của $L_1$ và trước $j$ của $L_2$ nhỏ hơn $\min(L_1[i],L_2[j])$; (ii) chúng đã được xuất khi và chỉ khi thuộc kết quả, theo thứ tự tăng. Duy trì: bằng nhau thì $u$ thuộc cả hai, không bị xuất lại vì tăng nghiêm ngặt; $L_1[i]$ nhỏ hơn thì phần tử của $L_2$ từ $j$ lớn hơn $u$, trước $j$ nhỏ hơn $u$, nên $u\notin L_2$; trường hợp còn lại đối xứng. Lần so 4: ô 2, 4 của $L_2$ nhỏ hơn 7, ô 11 lớn hơn 7, nên $7\notin L_2$. Ít nhất $\min(\lvert L_1\rvert,\lvert L_2\rvert)$ phép so khi một danh sách hết trước; ở ví dụ, từ 3 tới 5. Kết thúc: phần còn lại chỉ ở một danh sách. Mỗi danh sách lưu liền nên chỉ định vị một lần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §4.3 (Mệnh đề 12.33 và chứng minh).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s04-06" class="example-slide">
 <h2>Bài tập: giả thiết của TRỘN và phép chọn có phủ định</h2>
-<p><strong>Câu hỏi:</strong> TRỘN($[1,2,2,5]$, $[2,5]$, $\cup$) vi phạm giả thiết nào, hỏng bước nào của lập luận tính đúng?</p>
+<p><strong>Câu hỏi:</strong> TRỘN($[1,2,2,5]$, $[2,5]$, $\cup$) sai giả thiết nào, hỏng bước chứng minh nào?</p>
 <p>Quan hệ <code>branch</code>(<code>branch_name</code>, <code>branch_city</code>, <code>assets</code>), khóa chính <code>branch_name</code>; một B+-Tree trên <code>branch_city</code>, không chỉ mục nào khác.</p>
-<p><strong>Câu hỏi (Bài tập 12.16):</strong> liệt kê các cách thực hiện mỗi phép chọn:</p>
+<p><strong>Câu hỏi (Bài tập 12.16):</strong> liệt kê cách thực hiện mỗi phép chọn:</p>
 <ol class="ix-plain">
 <li>(a) $\neg(\texttt{branch\_city}&lt;\texttt{"Brooklyn"})$;</li>
 <li>(b) $\neg(\texttt{branch\_city}=\texttt{"Brooklyn"})$.</li>
 </ol>
+<p><strong>Gợi ý:</strong> $\neg\varphi$: định danh còn tồn tại trừ $L(\varphi)$.</p>
 <aside class="notes"><p>Câu thứ nhất là câu hỏi tự kiểm tra của §4.3: TRỘN xuất $[1,2,2,5]$, số 2 hai lần, vì $L_1$ không tăng nghiêm ngặt; chứng minh tính đúng dùng giả thiết này ở trường hợp bằng nhau. Bài tập 12.16: viết mỗi phủ định thành một hay hai điều kiện khoảng, rồi so quét với chỉ mục; <code>branch_city</code> không duy nhất nên cây dùng khóa ghép; lời giải ở phần bài tập củng cố.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §4.3, Bài tập 12.16; Silberschatz và cộng sự 2019, Practice Exercise 15.6(a)(b), tr. 737.</p></aside>
 </section>
 </section>
@@ -885,14 +984,12 @@ KHÔNG(X)
 </code></pre>
 <div>
 <p>$E$: bitmap tồn tại (existence bitmap), bản ghi còn có bit 1.</p>
-<p>$n_A$ giá trị: $(n_A+1)\,n_r$ bit.</p>
+<p>$n_A$ giá trị: $(n_A+1)\,n_r$ bit (+1: bitmap tồn tại).</p>
 <p><strong>Trực quan.</strong> Một phép toán xử lý $w$ bit, khớp ít hay nhiều.</p>
 <div class="ex-equation ix-eq">$$X=\underbrace{x_1\cdots x_w}_{1}\ \underbrace{x_{w+1}\cdots x_{2w}}_{2}\ \cdots\ \underbrace{\cdots x_{n_r}}_{\lceil n_r/w\rceil}$$</div>
 </div>
 </div>
-<div class="ex-equation ix-eq">$$\texttt{takes},\ w=32\colon\quad\underbrace{\lceil10\,000/32\rceil=313}_{(1)}\ll\underbrace{10\,000}_{(2)};\qquad\underbrace{\lceil10\,000/(8\cdot4096)\rceil=1}_{(3)}$$</div>
-<p class="formula-legend"><span class="legend-item">(1) AND</span> · <span class="legend-item">(2) TRỘN tối đa</span> · <span class="legend-item">(3) khối mỗi bitmap</span></p>
-<aside class="notes"><p>KHÔNG gọi VÀ với $E$ vì bản ghi bị xóa có bit 0 trong $X$, thành 1 sau phép bù. Bản ghi có giá trị rỗng không thuộc "không $a$", nên KHÔNG bỏ nó bằng phép VÀ với bù của $B_{\text{null}}$; ở Bài tập 12.4(b), $B_{\text{null}}$ đóng vai ngược lại: được gộp vào $E$. $n_A$ là số giá trị khác nhau của thuộc tính: $n_A$ bitmap giá trị và $E$. Dòng hiển thị chia bitmap thành $\lceil n_r/w\rceil$ từ máy, mỗi từ một phép toán; 313 phép là tốt nhất và cũng là xấu nhất, dù điều kiện khớp 1 hay 5 000 bản ghi. Mỗi bitmap của <code>takes</code> chiếm $\lceil10\,000/(8\cdot4096)\rceil=1$ khối (1 250 byte). Chỉ mục bitmap trên khóa của <code>takes</code> có $n_A=10^4$ giá trị, tức khoảng $10^8$ bit.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §5.1 (Thuật toán 12.35, Mệnh đề 12.36 và đoạn sau).</p></aside>
+<aside class="notes"><p>KHÔNG gọi VÀ với $E$ vì bản ghi bị xóa có bit 0 trong $X$, thành 1 sau phép bù. Bản ghi có giá trị rỗng không thuộc "không $a$", nên KHÔNG bỏ nó bằng phép VÀ với bù của $B_{\text{null}}$; ở Bài tập 12.4(b), $B_{\text{null}}$ đóng vai ngược lại: được gộp vào $E$. $n_A$ là số giá trị khác nhau của thuộc tính: $n_A$ bitmap giá trị và $E$. Dòng hiển thị chia bitmap thành $\lceil n_r/w\rceil$ từ máy, mỗi từ một phép toán. Chỉ mục bitmap trên khóa của <code>takes</code> có $n_A=10^4$ giá trị, tức khoảng $10^8$ bit.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §5.1 (Thuật toán 12.35, Mệnh đề 12.36 và đoạn sau).</p></aside>
 </section>
 
 <section data-slide-id="lec12-s05-03" class="example-slide" data-handrun="true">
@@ -910,6 +1007,22 @@ KHÔNG(X)
 <img class="fragment" data-fragment-index="6" src="img/lec-12/bitmap-run-5.svg" alt="" aria-hidden="true"/>
 </figure>
 <aside class="notes"><p>Trước lời giải, sinh viên tính hàng VÀ. HOẶC cho bản ghi 1, 4, 6, 7, 11; VÀ với hàng lương từ 80 000 cho bit 4, 6, 11, tức Einstein, Gold, Brandt, ở khối 2 và 4. Xóa bản ghi 4 đặt bit 4 về 0 ở $E$ và ở mọi bitmap có bit 4 bằng 1. Sau phép bù, ô bit 4 của bản ghi đã xóa thành 1; VÀ với $E$ đưa nó về 0; bỏ bước này thì kết quả có 9 bit 1, đếm cả bản ghi đã xóa. Kiểm: 11 bản ghi còn lại trừ 3 bản ghi Comp. Sci. là 8. Mười hai bit vừa một từ máy, nên mỗi hàng kết quả là một phép toán.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §5.1 (Ví dụ 12.23 và lời giải câu (b)).</p></aside>
+</section>
+
+<section data-slide-id="lec12-s05-03b" class="example-slide ix-tight">
+<h2>Tính đúng: phép toán trên bitmap</h2>
+<table class="ex-table ix-compact">
+<tbody>
+<tr><td class="ix-nobr">cài đặt</td><td>$w$ bit một từ; KHÔNG: bù, rồi VÀ $E$</td></tr>
+<tr><td class="ix-nobr">bất biến</td><td>sau $t$ vòng, $t$ từ đầu của $Z$ đúng</td></tr>
+<tr><td class="ix-nobr">kết thúc</td><td>$t=\lceil n_r/w\rceil$</td></tr>
+<tr><td class="ix-nobr">chi phí</td><td>$\lceil n_r/w\rceil$, mọi trường hợp</td></tr>
+<tr><td class="ix-nobr">TRỘN</td><td>theo dữ liệu, tới $\lvert L_1\rvert+\lvert L_2\rvert-1$</td></tr>
+</tbody>
+</table>
+<div class="ex-equation ix-eq">$$\texttt{takes},\ w=32\colon\quad\underbrace{\lceil10\,000/32\rceil=313}_{(1)}\ll\underbrace{10\,000}_{(2)};\qquad\underbrace{2\cdot4{,}1=8{,}2\ \text{ms}}_{(3)}$$</div>
+<p class="formula-legend"><span class="legend-item">(1) AND</span> · <span class="legend-item">(2) TRỘN tối đa</span> · <span class="legend-item">(3) đọc 2 bitmap</span></p>
+<aside class="notes"><p>Mỗi vòng của VÀ xử lý một từ máy độc lập với các từ khác, nên bất biến giữ sau mỗi vòng; khi $t=\lceil n_r/w\rceil$ mọi bit đã xét. Số phép toán không phụ thuộc dữ liệu: 313 phép là tốt nhất và cũng là xấu nhất, dù điều kiện khớp 1 hay 5 000 bản ghi. Một bitmap của <code>takes</code> chiếm 1 250 byte, $\lceil10\,000/(8\cdot4096)\rceil=1$ khối. TRỘN tốn phép so theo độ dài danh sách.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §5.1 (Thuật toán 12.35, Mệnh đề 12.36 và đoạn sau), §4.3.</p></aside>
 </section>
 
 <section data-slide-id="lec12-s05-04" class="example-slide ix-tight">
@@ -999,29 +1112,50 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 
 <section data-slide-id="lec12-s06-01" class="example-slide ix-tight">
 <h2>Vấn đề trung tâm: cấu trúc cho từng loại truy vấn</h2>
-<p><strong>Kết luận:</strong></p>
-<ul>
-<li>một khóa: B+-Tree có đệm; băm khi chỉ tra điểm;</li>
-<li>khoảng: B+-Tree khi phân cụm hay $m\le6$; khớp nhiều: quét;</li>
-<li>nhiều điều kiện: TRỘN; ít giá trị: bitmap.</li>
-</ul>
-<figure class="ix-figure ix-h380"><img src="img/lec-12/throughput-bars-slide.svg" alt="Trục dọc chung: ms mỗi truy vấn, 0 đến 60; vạch nét đứt 10 ms: 100 lượt/giây và vạch liền 44 ms: quét: 1 định vị + 400 khối, kéo qua hai ô. Ô trái, Một khóa: năm cột, mỗi cột phần định vị (xanh) và phần truyền (cam): quét 4 + 40 = 44, đọc liền; tìm nhị phân 36 + 0,9 = 36,9, tệp xếp; B+-Tree 20 + 0,5 = 20,5, đệm rỗng; B+-Tree có bộ đệm 8 + 0,2 = 8,2, đệm ba mức; băm 4 + 0,1 = 4,1, viền nét đứt, chỉ điểm; khoảng 52 ms. Hai cột cuối dưới vạch 10 ms. Ô phải, Không phân cụm, đệm rỗng: trục ngang m từ 0 tới 10; đường (4 + m) · 4,1 với ngoặc 4 nút, m lần đọc rời, 4,1 ms; điểm m = 6 ở 41 ms và m = 7 ở 45,1 ms; vùng trái giao điểm tô nhạt, chỉ mục rẻ hơn; vùng phải gạch chéo, quét rẻ hơn. Mũi tên ra ngoài khung: grade phổ biến, m = 2 000, 109 = 3 + 106 nút, lá ≤ 19 khóa, (109 + 2 000)·4,1, ≥ 8 646,9 ms. Cột phải, dưới vạch 10 ms, Nhiều điều kiện, ghi trong bộ nhớ: TRỘN: 10 000 phép so; bitmap: 313 AND; chưa kể đọc bản ghi."/></figure>
+<figure class="handrun-stack ix-tall">
+<img src="img/lec-12/throughput-bars-run-0.svg" alt="Trục dọc chung: ms mỗi truy vấn, 0 đến 60; vạch nét đứt 10 ms: 100 lượt/giây và vạch liền 44 ms: quét: 1 định vị + 400 khối, kéo qua hai ô. Ô trái, Một khóa: năm cột, mỗi cột phần định vị (xanh) và phần truyền (cam): quét 4 + 40 = 44, 1 lần đọc rời, đọc liền; tìm nhị phân 36 + 0,9 = 36,9, 9 lần, tệp xếp; B+-Tree 20 + 0,5 = 20,5, 5 lần, đệm rỗng; B+-Tree có bộ đệm 8 + 0,2 = 8,2, 2 lần, đệm ba mức; băm 4 + 0,1 = 4,1, 1 lần, viền nét đứt, chỉ điểm; phía trên cột băm ghi khoảng 52 ms, 480 thùng liền. Hai cột cuối dưới vạch 10 ms. Ô phải, Không phân cụm, đệm rỗng: trục ngang m từ 0 tới 10; đường (4 + m) · 4,1 với ngoặc 4 nút, m lần đọc rời, 4,1 ms; điểm m = 6 ở 41 ms và m = 7 ở 45,1 ms; vùng trái giao điểm tô nhạt, chỉ mục rẻ hơn; vùng phải gạch chéo, quét rẻ hơn. Mũi tên ra ngoài khung: grade phổ biến, khóa (grade, con trỏ), m = 2 000, 109 = 3 + 106 nút, n = 20: lá ≤ 19, (109 + 2 000)·4,1, ≥ 8 646,9 ms. Cột phải, dưới vạch 10 ms, Nhiều điều kiện, ghi trong bộ nhớ: TRỘN: 10 000 phép so; bitmap: 313 AND; chưa kể đọc bản ghi."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-12/throughput-bars-run-1.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="2" src="img/lec-12/throughput-bars-run-2.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="3" src="img/lec-12/throughput-bars-run-3.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="4" src="img/lec-12/throughput-bars-run-4.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="5" src="img/lec-12/throughput-bars-run-5.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="6" src="img/lec-12/throughput-bars-run-6.svg" alt="" aria-hidden="true"/>
+</figure>
+<p class="fragment" data-fragment-index="7"><strong>Kết luận:</strong> một khóa: băm, B+-Tree có đệm; khoảng không phân cụm: chỉ mục khi $m\le6$ (đệm rỗng).</p>
 <aside class="notes"><p>Câu hỏi trung tâm: bảng 400 khối nhận 100 truy vấn mỗi giây, tức 10 ms mỗi truy vấn; cấu trúc nào chỉ ra khối cần đọc cho một khóa, khoảng hay nhiều điều kiện. Ô trái: chỉ B+-Tree có bộ đệm và băm nằm dưới vạch 10 ms; băm chỉ dùng được khi chỉ mục nằm trong bộ nhớ hay hệ hỗ trợ băm trên đĩa, và chỉ cho truy vấn điểm. Ô phải: chỉ mục không phân cụm đọc 4 nút rồi mỗi bản ghi khớp một lần đọc rời, $(4+6)\cdot4{,}1=41\le44&lt;45{,}1$. Với <code>grade</code> phổ biến, $m=2\,000$: ít nhất $(109+2\,000)\cdot4{,}1=8\,646{,}9$ ms, vì lá chứa nhiều nhất 19 khóa. Ô nhiều điều kiện: bitmap trên hai thuộc tính ít giá trị, 2 khối bitmap, 313 phép AND. Cả bảng chỉ 1,6 MB, vừa bộ đệm.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, Tình huống 12.1, 12.2, §6, Nhận xét 12.21.</p></aside>
+</section>
+
+<section data-slide-id="lec12-s06-01b" class="example-slide">
+<h2>Vấn đề trung tâm: trả lời từng truy vấn</h2>
+<div class="box question-box">
+<p><strong>Câu hỏi:</strong> mỗi truy vấn có dưới 10 ms không?</p>
+</div>
+<table class="ex-table ix-compact">
+<thead><tr><th scope="col">Truy vấn</th><th scope="col">Chọn</th><th scope="col">ms</th><th scope="col">$\le10$</th></tr></thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1"><td>$\texttt{ID}=76766$</td><td>băm</td><td>4,1</td><td>✓</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>El Said tới Kim</td><td>quét 4 khối</td><td>4,4</td><td>✓</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>Finance, lương 80 000</td><td>giao trước: 3 khối</td><td>12,3</td><td>✗</td></tr>
+<tr class="fragment" data-fragment-index="4"><td><code>takes</code>: một khóa</td><td>B+-Tree, đệm ba mức</td><td>8,2</td><td>✓</td></tr>
+<tr class="fragment" data-fragment-index="5"><td><code>takes</code>: grade = 'A'</td><td>quét</td><td>44</td><td>✗</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Mỗi hàng trả lời câu hỏi mở đầu cho một truy vấn; ✓ là dưới 10 ms, ✗ là trên. Mã 76766 băm vào thùng 0: một khối. Bảng giảng viên chỉ 4 khối: quét tốn $4+4\cdot0{,}1=4{,}4$ ms, ít hơn 5 nút B+-Tree (20,5 ms), nên bảng nhỏ không cần chỉ mục. Finance $\{2,9\}$ giao lương 80 000 $\{9,12\}$ được $\{9\}$: đọc hai danh sách rồi khối 3, $3\cdot4{,}1=12{,}3$ ms; lọc sau đọc danh sách Finance rồi khối 1 và 3, cũng 12,3 ms. Khi danh sách định danh nằm sẵn trong bộ nhớ, như bitmap, giao trước chỉ còn 4,1 ms. Trên <code>takes</code>, khóa chính cần ba mức trên trong bộ đệm. Với <code>grade</code> phổ biến, $m=2\,000$: chỉ mục không phân cụm tốn ít nhất $(109+2\,000)\cdot4{,}1$ ms, quét 44 ms cũng vượt 10 ms.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, Ví dụ 12.4, 12.5, 12.11, 12.15, 12.16, Tình huống 12.2, §6.</p></aside>
 </section>
 
 <section data-slide-id="lec12-s06-02" class="example-slide">
 <h2>Bảng tổng kết</h2>
 <table class="ex-table ix-compact">
-<thead><tr><th scope="col">Truy vấn</th><th scope="col">Cấu trúc</th><th scope="col">Chi phí (<code>takes</code>)</th><th scope="col">Giả thiết</th></tr></thead>
+<thead><tr><th scope="col">Truy vấn</th><th scope="col">Cấu trúc</th><th scope="col">Chi phí</th><th scope="col">Giả thiết</th></tr></thead>
 <tbody>
-<tr><td rowspan="2">một khóa: điểm</td><td>B+-Tree</td><td>5 khối; có đệm: 2</td><td>nút trong vừa đệm</td></tr>
-<tr><td>băm</td><td>$1+c=1$ khối</td><td>băm đều, chỉ điểm</td></tr>
-<tr><td rowspan="2" class="ix-ge">khoảng</td><td rowspan="2" class="ix-ge">B+-Tree</td><td>$\le4+\lfloor8/10\rfloor+1=5$ nút ($m=8$)</td><td>phân cụm</td></tr>
-<tr class="ix-group-end"><td>$(4+m)(t_S+t_T)$</td><td>không phân cụm: $m\le6$</td></tr>
-<tr><td>nhiều điều kiện</td><td>TRỘN</td><td>$\min$ tới $\lvert L_1\rvert+\lvert L_2\rvert-1$</td><td>tăng nghiêm ngặt</td></tr>
-<tr><td>ít giá trị</td><td>bitmap</td><td>$\lceil10\,000/32\rceil=313$ AND</td><td>đánh số liền</td></tr>
-<tr class="ix-group-end"><td>từ khóa</td><td>chỉ mục đảo</td><td>$q\,t_S+\sum_ib_i\,t_T$</td><td>$64m&lt;n_r$</td></tr>
-<tr><td>khớp nhiều</td><td>quét</td><td>$t_S+400\,t_T=44$ ms</td><td>$m$ lớn</td></tr>
+<tr class="fragment" data-fragment-index="1"><td rowspan="2">một khóa: điểm</td><td>B+-Tree</td><td>$h_i+1=5$ khối; có đệm: 2</td><td>nút trong vừa đệm</td></tr>
+<tr class="fragment" data-fragment-index="1"><td>băm</td><td>$1+c=1$ khối</td><td>băm đều, chỉ điểm</td></tr>
+<tr class="fragment" data-fragment-index="2"><td rowspan="2" class="ix-ge">khoảng</td><td rowspan="2" class="ix-ge">B+-Tree</td><td>$\le4+\lfloor8/10\rfloor+1=5$ nút ($m=8$)</td><td>phân cụm</td></tr>
+<tr class="ix-group-end fragment" data-fragment-index="2"><td>$(4+m)(t_S+t_T)$</td><td>không phân cụm, một lá: $m\le6$</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>nhiều điều kiện</td><td>TRỘN</td><td>$\min$ tới $\lvert L_1\rvert+\lvert L_2\rvert-1$</td><td>tăng nghiêm ngặt</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>ít giá trị</td><td>bitmap</td><td>$\lceil10\,000/32\rceil=313$ AND</td><td>đánh số liền</td></tr>
+<tr class="ix-group-end fragment" data-fragment-index="3"><td>từ khóa</td><td>chỉ mục đảo</td><td>$q\,t_S+\sum_ib_i\,t_T$</td><td>$64m&lt;n_r$</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>khớp nhiều</td><td>quét</td><td>$t_S+400\,t_T=44$ ms</td><td>$m&gt;6$</td></tr>
 </tbody>
 </table>
 <aside class="notes"><p>Hai nhóm hàng: bài toán 1 (một khóa, khoảng) và bài toán 2 (nhiều điều kiện); quét là mốc chung. Đơn vị: khối cho truy vấn điểm, nút cho truy vấn khoảng (8 bản ghi của một sinh viên), phép so cho TRỘN, phép toán trên từ máy cho bitmap. Băm: $1+c$ khối là kỳ vọng với băm đều, xấu nhất $\lceil n_r/f_r\rceil$. Khoảng: cộng $t_S+b\,t_T$ khi phân cụm; không phân cụm thì $m\le6$ trên <code>takes</code>. Giả thiết làm lựa chọn hỏng: tệp không xếp theo khóa và $m&gt;6$; hàm băm lệch; thuộc tính nhiều giá trị, $64m&lt;n_r$. Phép chèn ghi tới $2h_i+1$ nút; băm mở rộng 1 đọc, 1 ghi khi không tách. Mọi chi phí tính cho đĩa từ và bộ đệm rỗng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §6 và tóm tắt chương; Mệnh đề 12.22, 12.25, 12.30, 12.33; Nhận xét 12.21, 12.26, 12.37.</p></aside>
@@ -1029,12 +1163,15 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 
 <section data-slide-id="lec12-s06-04" class="example-slide">
 <h2>Câu hỏi tự kiểm tra</h2>
-<p><strong>Câu hỏi</strong> (nêu kết quả đã dùng):</p>
-<ol>
-<li><code>semester</code>, <code>grade</code> ít giá trị: chọn gì, hỏng khi nào?</li>
-<li>Một sinh viên 8 bản ghi: cấu trúc nào; nếu không phân cụm?</li>
-<li>Hai danh sách $5\,000$ định danh: TRỘN hay bitmap?</li>
-</ol>
+<p><strong>Câu hỏi:</strong> trả lời và nêu kết quả đã dùng.</p>
+<table class="ex-table ix-compact">
+<thead><tr><th scope="col">Chọn cấu trúc</th><th scope="col">Lời giải</th></tr></thead>
+<tbody>
+<tr><td><code>semester</code>, <code>grade</code> ít giá trị</td><td class="fragment" data-fragment-index="1">bitmap; hỏng khi nhiều giá trị</td></tr>
+<tr><td>8 bản ghi, không phân cụm</td><td class="fragment" data-fragment-index="2">quét: $(4+8)\cdot4{,}1&gt;44$</td></tr>
+<tr><td>hai danh sách $5\,000$ định danh</td><td class="fragment" data-fragment-index="3">bitmap 313 AND; TRỘN $9\,999$</td></tr>
+</tbody>
+</table>
 <aside class="notes"><p>(1) Chỉ mục bitmap trên hai thuộc tính: 2 khối bitmap, 313 phép AND; hỏng khi thuộc tính có nhiều giá trị (Mệnh đề 12.36, Nhận xét 12.37). (2) <code>ID</code> đứng đầu khóa chính, nên các bản ghi của một sinh viên nằm liền nhau: truy vấn khoảng trên B+-Tree phân cụm, $4+\lfloor8/10\rfloor+1=5$ nút, cộng $t_S+2t_T$ (Mệnh đề 12.18(c)); không phân cụm thì $m=8&gt;6$: $(4+8)\cdot4{,}1=49{,}2&gt;44$, quét rẻ hơn (Nhận xét 12.21). (3) TRỘN tới $5\,000+5\,000-1=9\,999$ phép so (Mệnh đề 12.33); bitmap $\lceil10\,000/32\rceil=313$ phép AND, nên chọn bitmap khi thuộc tính ít giá trị.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §6, câu hỏi tự kiểm tra và lời giải; Mệnh đề 12.33.</p></aside>
 </section>
 
@@ -1067,7 +1204,7 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 <section data-slide-id="lec12-s06-06" class="example-slide">
 <h2>Tài liệu tham khảo</h2>
 <ul>
-<li>Silberschatz, A., Korth, H. F. và Sudarshan, S. (2019). <em>Database System Concepts</em>, ấn bản 7, McGraw-Hill: Chương 2, Hình 2.8; §12.3; §13.2–13.3; §13.5; §14.1–14.5; §14.6.1; §14.7; §14.9; §15.2; §15.3.2; §15.3.3; §15.5.3; Note 15.1; §24.3; §24.5; §31.5, §31.7.</li>
+<li>Silberschatz, A., Korth, H. F. và Sudarshan, S. (2019). <em>Database System Concepts</em>, ấn bản 7, McGraw-Hill: Chương 2, Hình 2.8; §12.3; §13.2–13.3; §13.5; §14.1–14.3; §14.4.4–14.4.5; §14.5; §14.6.1; §14.7; §14.9; §15.2–15.3; §15.5.3; Note 15.1; §24.3; §24.5; §31.5, §31.7.</li>
 <li>Cormen, T. H. và cộng sự (2022). <em>Introduction to Algorithms</em>, ấn bản 4, MIT Press: Chương 2, 18.</li>
 </ul>
 <p><a href="material-viewer.html?doc=materials/lec-12/lecture-note.md&amp;deck=lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html">Ghi chú bài giảng</a></p>
@@ -1131,7 +1268,7 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 <p class="fragment" data-fragment-index="3">Ghi 2 lá, 2 nút trong, gốc mới: <span class="ix-nobr">$5=2h_i+1$</span>, $h_i=2$ trước khi chèn.</p>
 </div>
 <figure class="handrun-stack">
-<img src="img/lec-12/recit-bplus-31-run-0.svg" alt="Chèn 31 vào B+-Tree bậc 4. Lá tạm 19, 23, 29, 31 viền đứt, nhãn lá tạm: 4 &gt; 3. (1) TÌM-LÁ, (2) TÁCH-LÁ: hai lá 19, 23 và 29, 31; 29 ở lá mới và ở ô lên cha, cả hai viền đậm, nhãn chép: 29 còn ở lá. (3) CHÈN-VÀO-CHA, (4) TÁCH-NÚT-TRONG: gốc tạm 5 | 11 | 19 | 29 với năm con trỏ P1 tới P5, dưới bốn khóa ghi K1 tới K4, nhãn 5 con &gt; n; hai vạch đứt hai bên ô 19, nhãn t = 3. (5) CHÈN-VÀO-CHA, gọi lại cho gốc; (6) TẠO-GỐC-MỚI, h = 2 → 3: gốc mới 19, viền đậm, nhãn chuyển: 19 rời nút; nút trong 5 | 11 trên 2, 3; 5, 7; 11, 17 và nút trong 29 trên 19, 23; 29, 31."/>
+<img src="img/lec-12/recit-bplus-31-run-0.svg" alt="Chèn 31 vào B+-Tree bậc 4. Lá tạm 19, 23, 29, 31 viền đứt, nhãn lá tạm: 4 &gt; 3. (1) TÌM-LÁ, (2) TÁCH-LÁ: hai lá 19, 23 và 29, 31; 29 ở lá mới và ở ô lên cha, cả hai viền đậm, nhãn chép: 29 còn ở lá. (3) CHÈN-VÀO-CHA, (4) TÁCH-NÚT-TRONG: gốc tạm 5 | 11 | 19 | 29 với năm con trỏ P1 tới P5, dưới bốn khóa ghi K1 tới K4, nhãn 5 con &gt; n; hai vạch đứt ngắn hai bên ô 19, chỉ cắt hàng khóa, nhãn t = 3; P1, P2, P3 màu sẫm dưới ngoặc ở lại, P4, P5 màu xanh dưới ngoặc sang 29. (5) CHÈN-VÀO-CHA, gọi lại cho gốc; (6) TẠO-GỐC-MỚI, h = 2 → 3: gốc mới 19, viền đậm, nhãn chuyển: 19 rời nút; nút trong 5 | 11 trên 2, 3; 5, 7; 11, 17 và nút trong 29 trên 19, 23; 29, 31; năm nút gốc 19, 5 | 11, 29, lá 19, 23 và lá 29, 31 mang huy hiệu ghi."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-12/recit-bplus-31-run-1.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-12/recit-bplus-31-run-2.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-12/recit-bplus-31-run-3.svg" alt="" aria-hidden="true"/>
@@ -1298,6 +1435,22 @@ K-TRONG-Q(L[1..q], k)
 <p class="formula-legend"><span class="legend-item">(1) VUN-HEAP</span> · <span class="legend-item">(2) $T$ lần LẤY-ĐỈNH</span></p>
 </div>
 <aside class="notes"><p>6 lần LẤY-ĐỈNH bằng $T$, 3 lần ĐẨY-VÀO bằng $T-q$. Bất biến giữ được vì mỗi LẤY-ĐỈNH kèm ĐẨY-VÀO phần tử kế của cùng danh sách. Đỉnh heap nhỏ nhất trong mọi phần tử còn lại, nên khi $u$ ra lần đầu, mọi danh sách chứa $u$ có $u$ trong heap, mọi bản sao của $u$ ra liền nhau và vòng trong đếm đủ. Bộ nhớ: heap giữ tối đa $q$ phần tử. Thời gian đọc $q\,t_S+\sum_ib_i\,t_T$. TRỘN-LẦN-LƯỢT tăng theo $q$, heap tăng theo $\log(q+1)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, Thuật toán 12.40, Ví dụ 12.26, Mệnh đề 12.41; tệp bài tập Bài 12, Bài tập 12.15.</p></aside>
+</section>
+
+<section data-slide-id="lec12-s07-09c" class="example-slide ix-tight">
+<h2>Tính đúng: K-TRONG-Q</h2>
+<table class="ex-table ix-compact">
+<tbody>
+<tr><td class="ix-nobr">bất biến</td><td>heap: đầu chưa lấy của mỗi danh sách</td></tr>
+<tr><td class="ix-nobr">khởi tạo</td><td>VUN-HEAP các phần tử đầu</td></tr>
+<tr><td class="ix-nobr">duy trì</td><td>lấy ở $\ell$, đẩy phần tử kế của $\ell$</td></tr>
+<tr><td class="ix-nobr">đếm đúng</td><td>phần tử $&lt;u$ đã ra: mọi bản sao $u$ trong heap</td></tr>
+<tr><td class="ix-nobr">kết thúc</td><td>heap rỗng: xét hết</td></tr>
+</tbody>
+</table>
+<div class="ex-equation ix-eq">$$O(q+T\log(q+1));\qquad q=32\colon\ \log_2 33\approx5\ &lt;\ \tfrac{q+1}{2}=16{,}5$$</div>
+<p class="formula-legend"><span class="legend-item">$\log_2 33$: heap</span> · <span class="legend-item">$\tfrac{q+1}{2}$: TRỘN-LẦN-LƯỢT</span></p>
+<aside class="notes"><p>Bất biến đúng sau VUN-HEAP. Mỗi LẤY-ĐỈNH lấy phần tử của danh sách $\ell$, ĐẨY-VÀO đưa vào phần tử kế của $\ell$, nên bất biến giữ. Đỉnh heap bé nhất trong mọi phần tử còn lại, nên định danh ra theo thứ tự không giảm; danh sách tăng nghiêm ngặt chứa $u$ đúng một lần, nên vòng trong đếm đúng số danh sách chứa $u$. Mỗi trong $T$ phần tử vào và ra heap đúng một lần, mỗi lần $O(\log(q+1))$. Ở ví dụ ba danh sách, 3 phần tử vào heap khi khởi tạo, 3 phần tử vào sau.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §5.3 (Mệnh đề 12.41 và chứng minh, Thuật toán 12.39); tệp bài tập Bài 12, lời giải Bài tập 12.15.</p></aside>
 </section>
 
 <section data-slide-id="lec12-s07-10" class="example-slide">
