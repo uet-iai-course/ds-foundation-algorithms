@@ -3,8 +3,8 @@
 Tệp này thay storyboard giai đoạn 2 (bản đồng bộ v40; bản sao ở scratchpad `storyboard-before-gd3-rewrite.md`, lịch sử trong git). Deck dựng lại theo trình tự mười bước của tác giả; điểm và vòng rà của giai đoạn 2 không chuyển sang.
 
 - **Deck:** `2627-1/lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html`; bản đầu vào để giữ mặt trang: `deck.frozen-v41.html` (scratchpad). Mã nguồn "v41 `sKK-mm`" trong tệp này là mã trang của bản đó.
-- **Nguồn nội dung (P1):** `materials/lec-12/lecture-note.md` commit `1614f75` (bản dựng lại `008bc55` cộng các sửa ĐG1, ĐG2, ĐG4, ĐG5); `materials/lec-12/exercises.md` (Bài tập 12.5–12.18, số không đổi); gói thực hành `materials/lec-12/code/` (`bplus_tree.py`, `bam_mo_rong.py`, `tron_danh_sach.py`, `dem_khoi.py`). Sách: Silberschatz, Korth, Sudarshan, *Database System Concepts*, ấn bản 7 (2019), viết tắt DSC. Mọi số hiệu khối 12.k trong tệp này lấy từ ghi chú `1614f75`, không từ bảng đánh số của kế hoạch.
-- **Quy tắc áp dụng:** `NGUYEN-TAC-HOC-PHAN.md`: NT-DSFA-13 (64 + 14 trang; trang tình huống), **NT-DSFA-14** (trình tự mười bước, bố cục mạch, listing, ví dụ chạy tay bằng fragment), VP-DSFA-9 ("cấu trúc heap"), **VP-DSFA-10** (tiếng Việt chủ đạo), GC-DSFA-9 (giả mã tiếng Việt); `NGUYEN-TAC-TRANG-CHIEU.md` NT1–NT34; P1–P11 trong `AGENTS.md`; `NGUYEN-TAC-VAN-PHONG.md` VP1–VP25.
+- **Nguồn nội dung (P1):** `materials/lec-12/lecture-note.md` commit `270c7c2` (bản dựng lại `008bc55`, các sửa ĐG1, ĐG2, ĐG4, ĐG5 của `1614f75`, và các bổ sung của vòng rà deck: ĐỌC-NÚT và số 111 nút trong (NX 12.20), TRA-MỞ-RỘNG (TL 12.28), CHỌN-HỘI, LỌC-SAU (TL 12.32), bất biến vòng VÀ và 8,2 ms đọc hai bitmap (sau MĐ 12.36), câu "bảng nhỏ không cần chỉ mục" (§6), cận $-1$ ở bảng §6); `materials/lec-12/exercises.md` (Bài tập 12.5–12.18, số không đổi); gói thực hành `materials/lec-12/code/` (`bplus_tree.py`, `bam_mo_rong.py`, `tron_danh_sach.py`, `dem_khoi.py`). Sách: Silberschatz, Korth, Sudarshan, *Database System Concepts*, ấn bản 7 (2019), viết tắt DSC. Mọi số hiệu khối 12.k trong tệp này lấy từ ghi chú (số hiệu không đổi giữa `1614f75` và `270c7c2`), không từ bảng đánh số của kế hoạch.
+- **Quy tắc áp dụng:** `NGUYEN-TAC-HOC-PHAN.md`: NT-DSFA-13 (trang tình huống), **NT-DSFA-14** (trình tự mười bước, bố cục mạch, listing, ví dụ chạy tay bằng fragment; đoạn "Số trang" với bốn mục nới trần của tác giả 2026-12-22: (a) 70 trang giảng, 15 trang recitation; (b) trang "Tính đúng: …", "Ý tưởng chứng minh: …" trần 50; (c) hiện dần ở mạch Tổng kết; (d) ghi chú trần 20 300 chữ không kể mã), VP-DSFA-9 ("cấu trúc heap"), **VP-DSFA-10** (tiếng Việt chủ đạo), GC-DSFA-9 (giả mã tiếng Việt); `NGUYEN-TAC-TRANG-CHIEU.md` NT1–NT34; P1–P11 trong `AGENTS.md`; `NGUYEN-TAC-VAN-PHONG.md` VP1–VP25.
 - **Kế hoạch gốc:** `ke-hoach-cau-truc-v2.md` mục 5 (scratchpad, điều phối viên duyệt 2026-12-22). Chỗ storyboard lệch kế hoạch ghi ở mục 12.
 - **Vai lập tệp:** tác tử viết storyboard, `no-ai-slop` chế độ Edit cho mọi dòng mặt trang và ghi chú diễn giả.
 - **Bản sửa v2 (2026-12-22), sau vòng rà 1:** áp danh sách việc V1–V33 của bản phân loại `gd3-storyboard-triage-v1.md` (scratchpad) và sáu quyết định của điều phối viên: giữ 64 + 14 trang, không tách trang; `s07-09b` có fragment, `data-handrun`; K-TRONG-Q chỉ ở recitation, tên mạch 5 giữ; mật độ trang listing theo quy tắc tạm của NT-DSFA-14; Tổng kết giữ bảng, không cây quyết định; đề xuất ghi chú ĐG1, ĐG2, ĐG4, ĐG5 coi như đã có trong ghi chú, ĐG3 bị bác. Thay đổi chính:
@@ -26,19 +26,27 @@ Tệp này thay storyboard giai đoạn 2 (bản đồng bộ v40; bản sao ở
   - mạch 7: sáu trang lời giải hiện dần (`data-handrun`); `s07-02` dải ba cây theo lời giải; `s07-02b` chép 29, chuyển 19, chuỗi ①–⑤; `s07-04`, `s07-06` số vào dòng hiển thị và bảng; `s07-07` "Kết luận:"; `s07-09` giới hạn trước listing; `s07-09b` ba ô cố định, "đếm 2"; `s07-10` cột "Tính chất được kiểm";
   - chung: mục 2 thêm nhãn "Quy ước:" và ngoại lệ màu cho $g$, $g_j$; mục 3, 4, 5, 9 theo các trang mới; số đếm đếm lại theo `deck_lint.py` (mục 10: trung vị ước 30); mục 11–15 cập nhật.
 
+- **Bản đồng bộ v4 (2026-12-22), theo deck `270c7c2`:** storyboard theo đúng deck đã đẩy sau hai chu kỳ rà deck và bốn mục nới trần của tác giả (NT-DSFA-14, "Số trang"); tệp này không còn là kế hoạch trước bản nháp mà là bản đối chiếu của deck. Thay đổi:
+  - số trang 70 + 15 (mạch 1: 11; 2: 20; 3: 13; 4: 9; 5: 9; 6: 8; recitation 15); bảy trang mới có mục riêng: `s02-17b` (cải tiến: nút trong trong bộ đệm), `s03-00b` (bài toán: tra một khóa trong 10 ms), `s04-00b` (ví dụ: lọc sau hay giao trước), `s04-01b` (CHỌN-HỘI, LỌC-SAU), `s05-03b` (tính đúng của bitmap), `s06-01b` (trả lời từng truy vấn), `s07-09c` (tính đúng của K-TRONG-Q);
+  - mục viết lại vì tiêu đề, mục đích hay đối tượng trung tâm đổi: `s02-02`, `s02-15`, `s02-16`, `s03-03`, `s03-07` (thêm Kim), `s03-08` và `s04-04` (deck có mã Python; storyboard giữ điểm cần lưu ý theo N9 đã quyết), `s04-05`, `s04-06`, `s06-01`, `s06-02`, `s06-04` (đứng trước `s06-03` như deck), `s07-05`, `s07-07` (hình chồng lớp thay bảng); `s02-11` thêm hình;
+  - mọi trang có số đo thật trên deck ("đo trên deck `270c7c2`" ở trường "Số đếm"); mục 10 theo số đo, trung vị 30;
+  - fragment ở mạch 6 (`s06-01`, `s06-01b`, `s06-02`, `s06-04`) theo NT-DSFA-14 nới (c); mục 2, 11;
+  - ngoại lệ `deck_lint.py` ở mục 11: trần 50 (`s02-14`, `s02-15`, `s03-09`, `s04-05`, `s05-03b`, `s07-09c`), bảng chi phí ≤ 60 (`s02-16`, `s03-10`), `NOTECOPY` ở `s01-04`, ba `STRUCT` của recitation sau Tổng kết, bốn `STRUCT` fragment ở mạch 6;
+  - mục 0, 1, 7, 8, 9, 12, 13, 14, 15 và đoạn đầu mỗi mạch cập nhật; ngân sách thời gian 120 + 60 phút cho 70 + 15 trang.
+
 ## 0. Tóm tắt quyết định
 
 1. **Bảy mạch theo bố cục NT-DSFA-14:** 1 Mở đầu (khung NT11 cộng bài toán, ví dụ, ứng dụng của cả hai bài toán); 2 Tìm bản ghi theo khóa trên đĩa và B+-Tree; 3 Băm tĩnh và băm mở rộng; 4 Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp; 5 Chỉ mục bitmap và chỉ mục đảo; 6 Tổng kết; 7 Bài tập trên lớp. Tên mạch 2–5 trùng tên mục `##` 2–5 của ghi chú, trừ mạch 5: ghi chú "Chỉ mục bitmap, chỉ mục đảo và trộn bằng cấu trúc heap", deck "Chỉ mục bitmap và chỉ mục đảo" (điều phối viên, 2026-12-22), vì thuật toán heap K-TRONG-Q chỉ lên deck ở lời giải Bài tập 12.15 của recitation.
-2. **Số trang: 64 + 14, đúng trần NT-DSFA-13.** Mạch 1: 11; mạch 2: 19; mạch 3: 12; mạch 4: 7; mạch 5: 8; mạch 6: 7; recitation 14. Không tách trang (điều phối viên, 2026-12-22): mọi việc của vòng rà 1 đặt vào các trang có sẵn; `s02-12` và `s03-02` rút chữ để vừa một trang (mục 10).
+2. **Số trang: 70 + 15, đúng trần đã nới của NT-DSFA-14** (tác giả 2026-12-22, mục nới (a)). Mạch 1: 11; mạch 2: 20; mạch 3: 13; mạch 4: 9; mạch 5: 9; mạch 6: 8; recitation 15. Bản v3 giữ 64 + 14; bảy trang thêm ở deck `270c7c2` sau vòng rà deck: `s02-17b`, `s03-00b`, `s04-00b`, `s04-01b`, `s05-03b`, `s06-01b`, `s07-09c`.
 3. **Bài toán, thuật toán chính, cải tiến:**
-   - bài toán 1, tìm bản ghi theo khóa: hai cách cơ sở QUÉT, TÌM-NHỊ-PHÂN-KHỐI nằm trong phần tính chất của mạch 2; thuật toán chính B+-Tree (CHỌN-CON, TÌM-LÁ, TÌM, TÌM-KHOẢNG, CHÈN, TÁCH-LÁ, CHÈN-VÀO-CHA, TÁCH-NÚT-TRONG, TẠO-GỐC-MỚI), vòng đầy đủ; cải tiến: băm tĩnh (vòng rút gọn), băm mở rộng (vòng đầy đủ, có cài đặt);
-   - bài toán 2, chọn bản ghi theo nhiều điều kiện: thuật toán chính TRỘN, vòng đầy đủ; cải tiến: phép toán trên bitmap VÀ, HOẶC, KHÔNG; chỉ mục đảo; TRỘN-LẦN-LƯỢT (đều vòng rút gọn: ý tưởng, mã giả, chi phí). K-TRONG-Q ở recitation.
+   - bài toán 1, tìm bản ghi theo khóa: hai cách cơ sở QUÉT, TÌM-NHỊ-PHÂN-KHỐI nằm trong phần tính chất của mạch 2; thuật toán chính B+-Tree (CHỌN-CON, TÌM-LÁ, TÌM, TÌM-KHOẢNG, CHÈN, TÁCH-LÁ, CHÈN-VÀO-CHA, TÁCH-NÚT-TRONG, TẠO-GỐC-MỚI), vòng đầy đủ; cải tiến: giữ nút trong trong bộ đệm (ĐỌC-NÚT, vòng rút gọn ở cuối mạch 2, `s02-17b`), băm tĩnh (vòng rút gọn, mở bằng bài toán con `s03-00b`), băm mở rộng (vòng đầy đủ, có cài đặt);
+   - bài toán 2, chọn bản ghi theo nhiều điều kiện: ví dụ lọc sau và giao trước (`s04-00b`), CHỌN-HỘI và LỌC-SAU (`s04-01b`) gọi thủ tục chính TRỘN, vòng đầy đủ; cải tiến: phép toán trên bitmap VÀ, HOẶC, KHÔNG (có trang tính đúng `s05-03b`); chỉ mục đảo; TRỘN-LẦN-LƯỢT (vòng rút gọn: ý tưởng, mã giả, chi phí). K-TRONG-Q ở recitation, có trang tính đúng `s07-09c`.
 4. **Listing (NT-DSFA-14 bước 6):** mỗi thủ tục của ghi chú có một listing trên deck, tên viết hoa trùng tên trong khối thuật toán của ghi chú và trùng tên hàm Python (`quet`, `tim_nhi_phan_khoi` trong `dem_khoi.py`; `chon_con` … `k_trong_q`; VUN-HEAP, LẤY-ĐỈNH, ĐẨY-VÀO là `vun_heap`, `lay_dinh`, `day_vao`), mỗi thủ tục định nghĩa một lần rồi chỉ gọi lại. Listing đặt trong `<pre class="ex-code"><code class="language-plaintext" data-trim>`, cỡ 24 px, không thu nhỏ; mật độ theo quy tắc tạm "Mật độ trang listing" của NT-DSFA-14: mỗi thủ tục ≤ 20 dòng, mỗi cột ≤ 14 dòng, tối đa hai cột bằng `div.ex-grid2`, chữ ngoài `<pre>` tính theo NT17. Chú thích `▷ …` cuối dòng mang đúng nhãn bước in nghiêng của ghi chú (GC29), để fragment của trang chạy tay gọi cùng tên. `deck_lint.py` không đếm chữ trong `<pre>`.
-5. **Ví dụ chạy tay (▶):** 11 trang (`s02-03`, `s02-09`, `s02-12`, `s03-02`, `s03-04`, `s03-06`, `s03-07`, `s04-03`, `s05-03`, `s05-06`, `s07-09b`), mỗi trang ngay sau listing của nó; fragment theo NT-DSFA-14 bước 6 (mục 2). Dữ liệu chỉ lấy từ ghi chú. Cùng sáu trang lời giải chạy tay của recitation (`s07-02`, `s07-02b`, `s07-03`, `s07-05`, `s07-05b`, `s07-07`), đây là các trang duy nhất có `fragment` (bước 6 của NT-DSFA-14, không phải nới P7) và mang thuộc tính `data-handrun`.
-6. **Cài đặt (bước 7):** ba trang "điểm cần lưu ý" (`s02-13`, `s03-08`, `s04-04`), lấy từ phần cài đặt §2.4, §3.3, §4.3 của ghi chú và mã gói thực hành; không mã trên mặt trang.
+5. **Ví dụ chạy tay (▶):** 11 trang (`s02-03`, `s02-09`, `s02-12`, `s03-02`, `s03-04`, `s03-06`, `s03-07`, `s04-03`, `s05-03`, `s05-06`, `s07-09b`), mỗi trang ngay sau listing của nó; fragment theo NT-DSFA-14 bước 6 (mục 2). Dữ liệu chỉ lấy từ ghi chú. Cùng sáu trang lời giải chạy tay của recitation (`s07-02`, `s07-02b`, `s07-03`, `s07-05`, `s07-05b`, `s07-07`), 17 trang này mang thuộc tính `data-handrun` (bước 6 của NT-DSFA-14, không phải nới P7). Ngoài chúng, chỉ bốn trang của mạch 6 có `fragment`, không `data-handrun`: `s06-01` (7 lượt), `s06-01b` (5), `s06-02` (3), `s06-04` (3), theo mục nới (c) của tác giả 2026-12-22.
+6. **Cài đặt (bước 7):** ba trang (`s02-13`, `s03-08`, `s04-04`), lấy từ phần cài đặt §2.4, §3.3, §4.3 của ghi chú và mã gói thực hành. Cả ba là bảng điểm cần lưu ý; mã ở ghi chú (khối thu gọn) và gói thực hành. Deck `270c7c2` có mã Python ở `s03-08`, `s04-04`; bản sửa cuối thay bằng điểm cần lưu ý (N9, điều phối viên 2026-12-22).
 7. **Ứng dụng (bước 3):** trang `s01-04b` (Tình huống 12.1) và bảng `s01-10` (năm hàng trên ba loại hệ thống, mỗi hàng một trang DSC ở ghi chú diễn giả). Không số hiệu năng ngoài nguồn.
-8. **Câu hỏi của mạch (NT33):** mạch 1 `s01-07`; mạch 2 `s02-12`; mạch 3 `s03-07`; mạch 4 `s04-03`; mạch 5 `s05-03`; mạch 6 `s06-04`; mạch 7 mỗi bài một "Câu hỏi (Bài tập 12.k):". Câu hỏi của mạch 2–5 là một bước của ví dụ chạy tay, lời giải hiện ở fragment kế (quyết định E9 của tác giả, NT33).
-9. **Bài tập cuối mạch (bước 10):** 12.2 (`s02-18`), 12.3 (`s03-11`), 12.16 (`s04-06`), 12.4 (`s05-07`) chỉ đề; 12.8 ở Tổng kết (`s06-03`) chỉ đề, lời giải tóm tắt ở ghi chú diễn giả; recitation 12.9, 12.11, 12.13, 12.15.
+8. **Câu hỏi của mạch (NT33):** mạch 1 `s01-07`; mạch 2 `s02-12`; mạch 3 `s03-07`; mạch 4 `s04-03` (cùng câu hỏi mở ví dụ ở `s04-00b`); mạch 5 `s05-03`; mạch 6 `s06-04` (cùng câu hỏi "mỗi truy vấn có dưới 10 ms không?" của `s06-01b`); mạch 7 mỗi bài một "Câu hỏi (Bài tập 12.k):". Câu hỏi của mạch 2–5 là một bước của ví dụ chạy tay, lời giải hiện ở fragment kế (quyết định E9 của tác giả, NT33).
+9. **Bài tập cuối mạch (bước 10):** 12.2 (`s02-18`), 12.3 (`s03-11`), 12.16 (`s04-06`), 12.4 (`s05-07`) chỉ đề; 12.8 ở Tổng kết (`s06-03`, sau câu hỏi tự kiểm tra) chỉ đề, lời giải tóm tắt ở ghi chú diễn giả; recitation 12.9, 12.11, 12.13, 12.15.
 10. **VP-DSFA-10:** tên tiếng Việt đứng trước, cả trong tiêu đề; tiếng Anh trong ngoặc ở lần đầu trên mặt trang (mục 3); chỉ giữ tiếng Anh cho B+-Tree, bitmap, heap và chữ viết tắt (I/O). "Bitmap Index" của v41 đổi thành "chỉ mục bitmap" ở mọi mặt trang, kể cả recitation, tiếng Anh trong ngoặc viết thường "bitmap index" như DSC; "đống" đổi thành "cấu trúc heap" (VP-DSFA-9).
 11. **Rà soát chạy lại từ đầu:** cấu trúc mọi mạch đổi, nên storyboard qua vòng rà toàn bài rồi từng mạch, deck qua vòng Claude CLI mới cho từng mạch (đếm lượt lại từ 1, tối đa ba chu kỳ), cùng bảy tiêu chí, cùng điều kiện dừng và các tiêu chí đã miễn (mạch 1: Hiểu trực quan thuật toán, Trực quan hóa, Từ lý thuyết đến thuật toán; mạch 6: Hiểu trực quan thuật toán). `--ask` thêm yêu cầu kiểm trình tự NT-DSFA-14.
 
@@ -46,21 +54,21 @@ Tệp này thay storyboard giai đoạn 2 (bản đồng bộ v40; bản sao ở
 
 | Mạch | Tên trên trang tiêu đề | Loại | Chức năng | Đầu vào | Đầu ra | Đóng góp vào câu hỏi trung tâm | Mục ghi chú, `note-topic-id` | Trang tiêu đề | Số trang | Phút | Câu hỏi của mạch / trang trả lời |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Mở đầu | giới thiệu | bìa, tiên quyết, mục tiêu, nội dung; nêu hai bài toán (đầu vào, đầu ra, mô hình chi phí), ví dụ, ứng dụng; vấn đề trung tâm | Bài 01 ($t_T$, $t_S$, khối), CTDL (tìm nhị phân, băm) | hai bài toán có số: 76766 trên 4 khối (4,4 ms và 12,3 ms), $\{2,9\}\cap\{9,12\}=\{9\}$; 100 truy vấn mỗi giây trên 400 khối | đặt câu hỏi: cấu trúc nào chỉ ra các khối cần đọc | Mở đầu, Mục tiêu, Kiến thức tiên quyết, §1.3, §1.4, Tình huống 12.1; `topic-01`, `-04`, `-05`, `-22` | — (bìa `s01-01`) | 11 | 20 | cách nào đọc xong trước (`s01-07`) / `s01-08` |
-| 2 | Tìm bản ghi theo khóa trên đĩa và B+-Tree | thuật toán | bốn tính chất của bài toán 1; QUÉT, TÌM-NHỊ-PHÂN-KHỐI làm mốc; ý tưởng, listing, chạy tay, cài đặt, bất biến, chi phí của B+-Tree; Bài tập 12.2 | mô hình chi phí, bài toán 1, VD 12.4 | tra cứu điểm, khoảng, chèn trên B+-Tree; $(h_i+1)(t_S+t_T)$, cận khoảng, $h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil$; truy vấn điểm trên `takes` 20,5 ms, 8,2 ms khi ba mức trên ở bộ đệm | trả lời nửa "một khóa, một khoảng" | §2.1–§2.4; `topic-06` … `-09` | `s02-00` | 19 | 38 | khóa nào được thêm vào gốc (`s02-12`) / `s02-12` lượt 6 |
-| 3 | Băm tĩnh và băm mở rộng | thuật toán (cải tiến) | cải tiến 1 (băm tĩnh, vòng rút gọn) và cải tiến 2 (băm mở rộng, vòng đầy đủ); giới hạn với truy vấn khoảng; Bài tập 12.3 | truy vấn điểm B+-Tree đọc $h_i+1=5$ khối | tra 1 thùng; $(1+c)$ khối; chèn trên băm mở rộng, (I1)–(I3); 52 ms cho truy vấn khoảng | trả lời "một khóa" bằng 1 khối, và vì sao B+-Tree vẫn giữ truy vấn khoảng | §3.1–§3.4; `topic-10` … `-13` | `s03-00` | 12 | 26 | CHÈN-MỞ-RỘNG làm gì với Katz (`s03-07`) / `s03-07` lượt 3 |
-| 4 | Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp | thuật toán | năm tính chất của bài toán 2; ý tưởng, listing, chạy tay, cài đặt, bất biến, chi phí của TRỘN; Bài tập 12.16 | bài toán 2, VD 12.5; chỉ mục trả tập con trỏ | giao, hợp, hiệu hai danh sách; $\le\lvert L_1\rvert+\lvert L_2\rvert$ phép so sánh; $2t_S+(b_1+b_2)t_T$ | trả lời "nhiều điều kiện": chỉ đọc khối của phần giao | §4.1–§4.3; `topic-14` … `-16` | `s04-00` | 7 | 14 | TRỘN với phép hiệu xuất gì (`s04-03`) / `s04-03` lượt 6 |
-| 5 | Chỉ mục bitmap và chỉ mục đảo | thuật toán (cải tiến) | cải tiến cho thuộc tính ít giá trị (bitmap) và cho từ khóa (chỉ mục đảo, TRỘN-LẦN-LƯỢT); Bài tập 12.4 | TRỘN tốn tới $10\,000$ phép so sánh khi mỗi điều kiện khớp $5\,000$ bản ghi | VÀ, HOẶC, KHÔNG trên từ máy, $\lceil n_r/w\rceil$; chỉ mục đảo; ít nhất $k$ trong $q$, cận $T(q+1)/2-T/q$ | trả lời "nhiều điều kiện" khi thuộc tính ít giá trị và khi điều kiện là từ khóa | §5.1–§5.3; `topic-17` … `-19` | `s05-00` | 8 | 14 | mấy bản ghi thỏa ba điều kiện bit (`s05-03`) / `s05-03` lượt 2 |
-| 6 | Tổng kết | tổng kết | trả lời câu hỏi trung tâm có điều kiện; bảng tổng kết; bài tập tổng hợp 12.8; câu hỏi tự kiểm tra; bài tập về nhà; tài liệu | đầu ra mạch 2–5 | chọn cấu trúc theo loại truy vấn và nêu giả thiết làm lựa chọn hỏng | trả lời | §6, Tình huống 12.1–12.2, Tóm tắt; `topic-20`, `-22`, `-23`, `-25` | `s06-00` | 7 | 8 | bốn câu tự kiểm tra (`s06-04`) / ghi chú diễn giả `s06-04` (NT15) |
-| 7 | Bài tập trên lớp | thực hành | chạy tay bốn cấu trúc, kiểm bất biến | mạch 2–5 | lời giải 12.9, 12.11, 12.13, 12.15 khớp `exercises.md` | luyện | `exercises.md`; `topic-24` | `s07-00` | 14 | 60 | mỗi bài một "Câu hỏi (Bài tập 12.k):" / trang lời giải kế tiếp |
+| 1 | Mở đầu | giới thiệu | bìa, tiên quyết, mục tiêu, nội dung; nêu hai bài toán (đầu vào, đầu ra, mô hình chi phí), ví dụ, ứng dụng; vấn đề trung tâm | Bài 01 ($t_T$, $t_S$, khối), CTDL (tìm nhị phân, băm) | hai bài toán có số: 76766 trên 4 khối (4,4 ms và 12,3 ms), $\{2,9\}\cap\{9,12\}=\{9\}$; 100 truy vấn mỗi giây trên 400 khối | đặt câu hỏi: cấu trúc nào chỉ ra các khối cần đọc | Mở đầu, Mục tiêu, Kiến thức tiên quyết, §1.3, §1.4, Tình huống 12.1; `topic-01`, `-04`, `-05`, `-22` | — (bìa `s01-01`) | 11 | 19 | cách nào đọc xong trước (`s01-07`) / `s01-08` |
+| 2 | Tìm bản ghi theo khóa trên đĩa và B+-Tree | thuật toán | bốn tính chất của bài toán 1; QUÉT, TÌM-NHỊ-PHÂN-KHỐI làm mốc; ý tưởng, listing, chạy tay, cài đặt, bất biến, chi phí của B+-Tree; cải tiến giữ nút trong trong bộ đệm (ĐỌC-NÚT); Bài tập 12.2 | mô hình chi phí, bài toán 1, VD 12.4 | tra cứu điểm, khoảng, chèn trên B+-Tree; $(h_i+1)(t_S+t_T)$, cận khoảng, $h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil$; truy vấn điểm trên `takes` 20,5 ms, 8,2 ms khi ba mức trên ở bộ đệm | trả lời nửa "một khóa, một khoảng" | §2.1–§2.4; `topic-06` … `-09` | `s02-00` | 20 | 36 | khóa nào được thêm vào gốc (`s02-12`) / `s02-12` lượt 6 |
+| 3 | Băm tĩnh và băm mở rộng | thuật toán (cải tiến) | bài toán con "một khóa trong 10 ms" và bốn tính chất của băm; cải tiến 1 (băm tĩnh, vòng rút gọn) và cải tiến 2 (băm mở rộng, vòng đầy đủ, cài đặt `tach_thung`); giới hạn với truy vấn khoảng; Bài tập 12.3 | truy vấn điểm B+-Tree đọc $h_i+1=5$ khối | tra 1 thùng; $(1+c)$ khối; chèn trên băm mở rộng, (I1)–(I3); 52 ms cho truy vấn khoảng | trả lời "một khóa" bằng 1 khối, và vì sao B+-Tree vẫn giữ truy vấn khoảng | §3.1–§3.4; `topic-10` … `-13` | `s03-00` | 13 | 24 | CHÈN-MỞ-RỘNG làm gì với Katz (`s03-07`) / `s03-07` lượt 3 |
+| 4 | Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp | thuật toán | ví dụ lọc sau và giao trước; năm tính chất của bài toán 2; CHỌN-HỘI, LỌC-SAU; ý tưởng, listing, chạy tay, cài đặt, bất biến, chi phí của TRỘN; Bài tập 12.16 | bài toán 2, VD 12.5; chỉ mục trả tập con trỏ | giao, hợp, hiệu hai danh sách; $\le\lvert L_1\rvert+\lvert L_2\rvert$ phép so sánh; $2t_S+(b_1+b_2)t_T$ | trả lời "nhiều điều kiện": chỉ đọc khối của phần giao | §4.1–§4.3; `topic-14` … `-16` | `s04-00` | 9 | 17 | TRỘN với phép hiệu xuất gì (`s04-03`) / `s04-03` lượt 6 |
+| 5 | Chỉ mục bitmap và chỉ mục đảo | thuật toán (cải tiến) | cải tiến cho thuộc tính ít giá trị (bitmap, có trang tính đúng) và cho từ khóa (chỉ mục đảo, TRỘN-LẦN-LƯỢT); Bài tập 12.4 | TRỘN tốn tới $10\,000$ phép so sánh khi mỗi điều kiện khớp $5\,000$ bản ghi | VÀ, HOẶC, KHÔNG trên từ máy, $\lceil n_r/w\rceil$; chỉ mục đảo; ít nhất $k$ trong $q$, cận $T(q+1)/2-T/q$ | trả lời "nhiều điều kiện" khi thuộc tính ít giá trị và khi điều kiện là từ khóa | §5.1–§5.3; `topic-17` … `-19` | `s05-00` | 9 | 15 | mấy bản ghi thỏa ba điều kiện bit (`s05-03`) / `s05-03` lượt 2 |
+| 6 | Tổng kết | tổng kết | trả lời câu hỏi trung tâm theo loại truy vấn (`s06-01`) và cho từng truy vấn (`s06-01b`); bảng tổng kết; câu hỏi tự kiểm tra; bài tập tổng hợp 12.8; bài tập về nhà; tài liệu | đầu ra mạch 2–5 | chọn cấu trúc theo loại truy vấn và nêu giả thiết làm lựa chọn hỏng | trả lời | §6, Tình huống 12.1–12.2, Tóm tắt; `topic-20`, `-22`, `-23`, `-25` | `s06-00` | 8 | 9 | mỗi truy vấn có dưới 10 ms không (`s06-01b`); ba câu tự kiểm tra (`s06-04`) / hàng hiện dần của `s06-01b`; ô lời giải hiện dần của `s06-04` |
+| 7 | Bài tập trên lớp | thực hành | chạy tay bốn cấu trúc, kiểm bất biến; tính đúng của K-TRONG-Q | mạch 2–5 | lời giải 12.9, 12.11, 12.13, 12.15 khớp `exercises.md` | luyện | `exercises.md`; `topic-24` | `s07-00` | 15 | 60 | mỗi bài một "Câu hỏi (Bài tập 12.k):" / trang lời giải kế tiếp |
 
-Phần giảng 11 + 19 + 12 + 7 + 8 + 7 = 64 trang; 20 + 38 + 26 + 14 + 14 + 8 = 120 phút. Recitation 14 trang, 60 phút (12.9: 17; 12.11: 15; 12.13: 10; 12.15: 14; trang tiêu đề và `s07-10`: 4).
+Phần giảng 11 + 20 + 13 + 9 + 9 + 8 = 70 trang; 19 + 36 + 24 + 17 + 15 + 9 = 120 phút. Recitation 15 trang, 60 phút (12.9: 16; 12.11: 14; 12.13: 10; 12.15 gồm `s07-09c`: 16; trang tiêu đề và `s07-10`: 4). Bảy trang thêm của bản v4 lấy thời gian từ các trang ▶ dài của mạch 2, 3 (38 xuống 36, 26 xuống 24 phút) và từ recitation 12.9, 12.11 (mỗi bài bớt 1 phút).
 
 Liên kết giữa các mạch (NT13), mỗi liên kết nêu kết quả kế thừa và giới hạn mở mạch sau:
 
 - **1 → 2.** Mạch 1 để lại hai con số của VD 12.4 (quét 4,4 ms; tìm nhị phân 12,3 ms vì mỗi khối một lần định vị) và mục tiêu 10 ms mỗi truy vấn của Tình huống 12.1. Mạch 2 mở bằng tính chất "định vị đắt".
-- **2 → 3.** Truy vấn điểm qua B+-Tree trên `takes` đọc $h_i+1=5$ khối, 20,5 ms khi bộ đệm rỗng, 8,2 ms khi ba mức trên ở bộ đệm (VD 12.15, NX 12.20). Mạch 3 hỏi cách đọc 1 khối.
-- **3 → 4.** Chỉ mục băm và B+-Tree trả lời một điều kiện trên một khóa; điều kiện "Finance và lương 80 000" của bài toán 2 cần kết hợp hai tập con trỏ (VD 12.5).
+- **2 → 3.** Truy vấn điểm qua B+-Tree trên `takes` đọc $h_i+1=5$ khối, 20,5 ms khi bộ đệm rỗng, 8,2 ms khi ba mức trên ở bộ đệm (VD 12.15, NX 12.20; `s02-16`, `s02-17b`). Mạch 3 mở bằng bài toán con "một khóa trong 10 ms" và hỏi cách đọc 1 khối (`s03-00b`).
+- **3 → 4.** Chỉ mục băm và B+-Tree trả lời một điều kiện trên một khóa; điều kiện "Comp. Sci. và lương từ 90 000" của bài toán 2 cần kết hợp hai tập con trỏ: giao trước 12,3 ms, lọc sau 16,4 ms (§4.1, `s04-00b`).
 - **4 → 5.** TRỘN tốn một phép so sánh cho mỗi định danh nó vượt qua: hai điều kiện, mỗi điều kiện khớp $5\,000$ bản ghi của `takes`, tốn tới $10\,000$ phép so sánh (câu cuối §4.3). Mạch 5 thay danh sách bằng hàng bit: 313 phép AND; phép so sánh và phép toán trên từ máy cùng được đếm là một phép toán (§1.4).
 - **5 → 6.** Mỗi cấu trúc rẻ cho một loại điều kiện: bitmap trên khóa của `takes` cần $10^4$ bitmap, băm đọc mọi thùng cho truy vấn khoảng (câu cuối §5). Mạch 6 chọn cấu trúc theo loại truy vấn.
 - **6 → 7.** Recitation chạy tay chèn B+-Tree, băm mở rộng, bitmap theo khoảng và trộn bằng cấu trúc heap, kiểm bất biến ở mỗi bước.
@@ -68,15 +76,16 @@ Liên kết giữa các mạch (NT13), mỗi liên kết nêu kết quả kế t
 ## 2. Quy ước chung
 
 - **Khung:** `lecture-template.html`, 1280 × 720, `<html lang="vi" data-lecture="12">`, lớp gốc `course-deck`; không `<style>`. `data-slide-id` dạng `lec12-sKK-mm`; trang tiêu đề mạch `lec12-sKK-00` với `id="mach-K"`, mạch $K$ mở ở `#/K`. Chân trang: "Giải thuật nền tảng của Khoa học dữ liệu · Học kỳ 1, 2026–2027 · Bài 12". Mã trang mới đánh lại theo mạch mới; mã trùng với v41 không có nghĩa là cùng trang (cột "Quyết định" nêu trang nguồn).
-- **Fragment (ngoại lệ P7, chỉ trên trang ▶):**
+- **Fragment (ngoại lệ P7: trang ▶ và, từ deck `270c7c2`, mạch Tổng kết):**
   - mỗi fragment là một bước, gọi theo tên thủ tục trong listing (CHỌN-CON, TÁCH-LÁ, …) hay nhãn bước in nghiêng của ghi chú (*đọc khối giữa*, *thu hẹp đoạn*, *quét lá*, …);
   - phần đổi ở bước đó được tô (viền đậm hay nền nhạt, kèm nhãn chữ, không chỉ màu);
   - fragment chỉ thêm, không ẩn hay thay phần đã hiện (không `fade-out`, không `current-visible`);
   - khi hiện hết, trang chứa đủ mọi bước (NT23), nên bản in và ảnh chụp `Reveal.slide(h, v, 99)` là bản đầy đủ;
   - hàng bảng dùng `<tr class="fragment">`; hình dùng chồng lớp: `figure.handrun-stack` chứa `<img>` lớp 0 (trạng thái đầu, `role="img"`, `alt` mô tả trạng thái cuối đủ mọi bước) và các lớp `-k.svg` trong suốt có lớp `fragment`, `alt=""`, `aria-hidden="true"`; mọi lớp cùng `viewBox`. Lớp CSS `.handrun-stack` (vị trí tương đối, lớp con tuyệt đối) thêm vào `lecture-course.css`, phạm vi `.lecture-12` nếu chưa dùng chung;
+  - ngoại lệ ngoài trang ▶ (tác giả 2026-12-22, NT-DSFA-14 mục nới (c)): mạch Tổng kết được hiện dần: `s06-01` (lớp hình theo từng cột, rồi "Kết luận:"), `s06-01b` (từng hàng truy vấn), `s06-02` (ba nhóm hàng), `s06-04` (từng ô lời giải); cùng luật chỉ thêm, không ẩn; các trang này không mang `data-handrun`;
   - trang ▶ mang `data-handrun="true"`, kể cả trang `s03-04` (một lượt TRA-BẢNG) và các trang lời giải chạy tay của recitation: `s07-09b` và `s07-02`, `s07-02b`, `s07-03`, `s07-05`, `s07-05b`, `s07-07` (quyết định điều phối 2026-12-22: fragment chạy tay ở recitation, sau listing của bài, là bước 6 của NT-DSFA-14, không phải nới P7; không phải câu hỏi cho tác giả); `deck_lint.py` nên báo `fragment` ở trang không có thuộc tính này (việc công cụ của điều phối viên, mục 14 N4);
   - phần tử đã dùng xong (khóa đã lấy ra, ô đã vượt qua) được gạch ngang hay tô xám, không ẩn.
-- **Số đếm (NT17), theo `deck_lint.py`:** từ có chữ cái, tách bằng khoảng trắng, ngoài KaTeX (số đứng riêng cũng tính ngoài bảng), cộng 1 cho mỗi `$…$`, cộng đủ âm tiết của nhãn SVG dài hơn 5 âm tiết; trong ô bảng chỉ tính từ có chữ cái, số và công thức không tính; tiêu đề, công thức hiển thị, `<pre>`, ghi chú diễn giả không tính. Trần 40 (trang chữ), 30 (trang có hình; nhắm 20), 60 (mục tiêu, nội dung, bảng tổng kết, tiêu đề "Tổng kết …", "So sánh …", tài liệu tham khảo, trang "Bài tập …" không có "Lời giải:"; công cụ nhận các loại này theo tiêu đề). Bảng chi phí NT-DSFA-7, bảng so sánh và bảng ứng dụng có tiêu đề khác cũng trần 60 nhưng công cụ báo `SYLL40`: ngoại lệ ở mục 11. Trang ▶ đếm khi mọi fragment đã hiện. Số trong mục 6 là số ước theo cách đếm này; người viết deck đo lại bằng `deck_lint.py`.
+- **Số đếm (NT17), theo `deck_lint.py`:** từ có chữ cái, tách bằng khoảng trắng, ngoài KaTeX (số đứng riêng cũng tính ngoài bảng), cộng 1 cho mỗi `$…$`, cộng đủ âm tiết của nhãn SVG dài hơn 5 âm tiết; trong ô bảng chỉ tính từ có chữ cái, số và công thức không tính; tiêu đề, công thức hiển thị, `<pre>`, ghi chú diễn giả không tính. Trần 40 (trang chữ), 30 (trang có hình; nhắm 20), 50 cho trang có tiêu đề "Tính đúng: …" hay "Ý tưởng chứng minh: …" (NT-DSFA-14 mục nới (b); nhắm vẫn 30; công cụ vẫn báo `SYLL40`), 60 (mục tiêu, nội dung, bảng tổng kết, tiêu đề "Tổng kết …", "So sánh …", tài liệu tham khảo, trang "Bài tập …" không có "Lời giải:"; công cụ nhận các loại này theo tiêu đề). Bảng chi phí NT-DSFA-7, bảng so sánh và bảng ứng dụng có tiêu đề khác cũng trần 60 nhưng công cụ báo `SYLL40`: ngoại lệ ở mục 11. Trang ▶ đếm khi mọi fragment đã hiện. Số trong mục 6 là số ước theo cách đếm này; người viết deck đo lại bằng `deck_lint.py`.
 - **Mật độ trang listing** (quy tắc tạm của điều phối viên, ghi ở NT-DSFA-14 đoạn "Mật độ trang listing" của `NGUYEN-TAC-HOC-PHAN.md`, chờ tác giả xác nhận; thay dòng "mã giả tính vào mật độ" của NT-DSFA-7): chữ trong `<pre>` không tính vào NT17; mỗi thủ tục có tên ≤ 20 dòng; mỗi trang tối đa hai cột, mỗi cột ≤ 14 dòng, không thu cỡ chữ; chữ ngoài `<pre>` (dòng dẫn, Đầu vào, Đầu ra, Bất biến, Trực quan, bảng ✓) tính bình thường. Listing dài hơn thì tách thành thủ tục con có tên trùng tên trong ghi chú; mọi listing của bài đã đạt (bảng listing ở mục 4, dòng "Mật độ trang listing" ở mỗi trang listing).
 - **Ghi chú diễn giả (NT22):** 40–150 âm tiết, tới khoảng 250 cho chứng minh và lời giải; không "chúng ta", "ta thấy", "rõ ràng"; không ghi "Bước k"; kết bằng `<p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §k (…); Silberschatz và cộng sự 2019, …</p>`. Ghi chú diễn giả không gửi cho người rà, nên ý cần cho câu hỏi của mạch nằm trên mặt trang.
 - **Văn phong mặt trang:** nhãn được phép `Đầu vào:`, `Đầu ra:`, `Mô hình:`, `Giả thiết:`, `Quy ước:` (có trong danh sách nhãn của `CLAUDE.md` học phần và trong đề 12.9, 12.11), `Kết luận:`, `Bất biến:`, `Câu hỏi:`, `Lời giải:`, `Nhắc lại:`, `Ký hiệu:`, `Trực quan.`, `Định nghĩa.`, `Thuật toán.`, `Ví dụ.`; danh sách nhãn của học phần không có "Ý tưởng", nên bước ý tưởng là một câu thường mở bằng động từ ("Đặt …", "Chia …"), trên mặt trang hay ở tiêu đề dạng câu ≤ 16 âm tiết (E1 = B: `s02-06`, `s05-01`, `s05-04`, `s05-05`); dấu thập phân phẩy; không "→" nối hai cụm chữ (NT18); không mã nội bộ (VP8); không câu từ 8 từ trở lên chép nguyên văn ghi chú (NOTECOPY).
@@ -220,7 +229,7 @@ Mạch có hình (NT29): 1 (`s01-04b`, `s01-07`, `s01-08`, `s01-09`), 2 (8 trang
 
 Mỗi trang ghi: mạch và vị trí trong trình tự NT-DSFA-14; mục đích; việc của sinh viên; đối tượng trung tâm; dữ kiện và ký hiệu kế thừa; kiến thức đầu vào; sản phẩm học tập và bằng chứng kiểm; mặt trang; hình; fragment (trang ▶); ghi chú diễn giả; quyết định (`giữ | sửa | gộp | tách | thêm | bỏ`) kèm trang nguồn v41 và lý do; số đếm dự kiến; `note-topic-id` và mục tiêu (NT34).
 
-### Mạch 1 — Mở đầu (`#/1`, 11 trang, 20 phút)
+### Mạch 1 — Mở đầu (`#/1`, 11 trang, 19 phút)
 
 Khung NT11 (bìa, tiên quyết, mục tiêu, nội dung, vấn đề trung tâm) cộng bước 1–3 của NT-DSFA-14 cho hai bài toán: bài toán 1 (`s01-06`), ví dụ (`s01-07`, `s01-08`), ứng dụng có số (`s01-04b`, Tình huống 12.1, đặt giữa "Nội dung" và "Vấn đề trung tâm" theo NT-DSFA-13(b)); bài toán 2 kèm ví dụ (`s01-09`); bảng ứng dụng của cả hai (`s01-10`). Tiêu chí miễn ở vòng rà (tác giả 2026-12-20, giữ cho mạch mở đầu đã nới): Hiểu trực quan thuật toán, Trực quan hóa, Từ lý thuyết đến thuật toán; người rà chấm "Ý đồ", "Dẫn dắt", "Liên kết ví dụ–toán" trên các trang bài toán. Nguồn DSC của bài toán và ứng dụng chỉ ở ghi chú diễn giả.
 
@@ -243,7 +252,7 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** không.
 - **Ghi chú diễn giả:** cấu trúc heap và các phép VUN-HEAP, LẤY-ĐỈNH, ĐẨY-VÀO (Thuật toán 10.14) chỉ cần ở recitation, nên nhắc ở `s07-08`; bất biến vòng lặp (Mệnh đề 05.19) nhắc ở trang có dòng "Bất biến:" đầu tiên (`s02-03`).
 - **Quyết định:** sửa nhẹ (v41 `s01-02`): ba chữ tiếng Anh lần đầu; nội dung giữ vì đủ cho mạch 1–5.
-- **Số đếm:** khoảng 30. **note-topic-id:** `lec-12-topic-01`, `-02`. **Mục tiêu:** 1.
+- **Số đếm:** khoảng 30; đo trên deck `270c7c2`: 38. **note-topic-id:** `lec-12-topic-01`, `-02`. **Mục tiêu:** 1.
 
 #### `lec12-s01-03` — Mục tiêu học tập
 
@@ -256,14 +265,14 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** không.
 - **Ghi chú diễn giả:** mỗi mục tiêu gắn mạch và bài tập theo mục 7; mục tiêu 3 gồm băm tĩnh và băm mở rộng, mục tiêu 4 kèm chi phí của mỗi cách.
 - **Quyết định:** sửa (v41 `s01-03`; vòng 1 K7): dòng 3 thêm "bảng địa chỉ thùng", dòng 4 thêm "danh sách đảo", theo mục tiêu 3, 4 của ghi chú.
-- **Số đếm:** trước 58, sau 58 ≤ 60. **note-topic-id:** Mục tiêu học tập. **Mục tiêu:** cả năm.
+- **Số đếm:** trước 58, sau 58 ≤ 60; đo trên deck `270c7c2`: 57. **note-topic-id:** Mục tiêu học tập. **Mục tiêu:** cả năm.
 
 #### `lec12-s01-04` — Nội dung
 
 - **Mặt trang:** danh sách đánh số khớp `#/N`: "Mở đầu"; "Tìm bản ghi theo khóa trên đĩa và B+-Tree"; "Băm tĩnh và băm mở rộng"; "Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp"; "Chỉ mục bitmap và chỉ mục đảo"; "Tổng kết"; "Bài tập trên lớp". "**Đọc trước:** Silberschatz, Korth, Sudarshan, *Database System Concepts*, ấn bản 7, §14.1–14.3, §14.5, §15.3, §24.3, §24.5."
 - **Hình:** không.
 - **Quyết định:** sửa (v41 `s01-04`): tên mạch mới (NT-DSFA-14, VP-DSFA-10: "Chỉ mục bitmap" thay "Bitmap Index"); thêm §15.3 (phép chọn hội) và §24.3 (bitmap) vào "Đọc trước".
-- **Số đếm:** khoảng 50 ≤ 60. **note-topic-id:** —. **Mục tiêu:** —.
+- **Số đếm:** khoảng 50 ≤ 60; đo trên deck `270c7c2`: 59. **note-topic-id:** —. **Mục tiêu:** —.
 
 #### `lec12-s01-06` — Bài toán: tìm bản ghi theo khóa trên đĩa
 
@@ -283,7 +292,7 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** không (bảng thay số thay hình).
 - **Ghi chú diễn giả:** điều kiện $A=v$ là truy vấn điểm, $lb\le A\le ub$ là truy vấn khoảng (tên và tiếng Anh lên mặt trang ở `s01-07` và `s02-09`), ví dụ khoảng El Said ≤ tên ≤ Kim (VD 12.11); kết quả là phép chọn (selection). Đọc $b$ khối liền nhau tốn một lần định vị, $b$ khối rải rác tốn $b$ lần (câu cuối Đ 12.3). $t_S$ gồm dịch đầu đọc và độ trễ quay; mô hình bỏ qua thời gian tính toán. Nguồn: ghi chú §1.2–§1.3, Đ 12.3, VD 12.3; DSC §15.2, tr. 692.
 - **Quyết định:** thêm (kế hoạch `s01-06`, công thức từ v41 `s02-03`); vòng 1 M1-1, K10; vòng 2 M1-3, M1-6, M1-10: vế "nhận thêm bản ghi" của §1.3 (đầu vào của bài toán có phép chèn, nên mạch 2 phải giữ cây khi chèn); ba dòng thay số gộp trong một khối `aligned` (không đếm); chú giải $b\le b_r$; ví dụ khoảng ở ghi chú diễn giả vì trang chạm trần; "Mô hình:" và "Trực quan." gộp ý "khối liền chung một lần định vị".
-- **Số đếm (theo `deck_lint.py`: mọi token có chữ hay số, cộng 1 mỗi `$…$`):** trước khoảng 54 (ước v2 thấp), sau khoảng 40 (trần 40; đếm lại v3, "tệp" bỏ). **note-topic-id:** `lec-12-topic-03`, `-04`. **Mục tiêu:** 1.
+- **Số đếm (theo `deck_lint.py`: mọi token có chữ hay số, cộng 1 mỗi `$…$`):** trước khoảng 54 (ước v2 thấp), sau khoảng 40 (trần 40; đếm lại v3, "tệp" bỏ); đo trên deck `270c7c2`: 39. **note-topic-id:** `lec-12-topic-03`, `-04`. **Mục tiêu:** 1.
 
 #### `lec12-s01-07` — Ví dụ: tìm mã 76766, câu hỏi
 
@@ -298,7 +307,7 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** `instructor-blocks-search-slide.svg` (giữ; đã đọc nhãn): bốn khối nằm ngang, mỗi khối ghi ba mã: khối 1 [10101, 12121, 15151], khối 2 [22222, 32343, 33456], khối 3 [45565, 58583, 76543], khối 4 [76766, 83821, 98345]; tiêu đề hình "Tìm ID = 76766", nhãn "xếp theo mã" và "4 khối · 12 bản ghi"; đường "quét" đi qua khối 1 tới khối 4 và đường "tìm nhị phân" đánh số 1, 2, 3 ở khối 2, 3, 4 (đã có trong SVG). Sửa nhẹ: thêm dấu "định vị" ở đầu đường quét và ở mỗi bước 1, 2, 3 của đường tìm nhị phân, để đếm được 1 so với 3 lần định vị. Không có số ms trên hình (lời giải ở `s01-08`).
 - **Ghi chú diễn giả:** phương án sai và hiểu nhầm: "tìm nhị phân" (chỉ đếm khối), "như nhau" (coi $t_S$ cùng cỡ $t_T$). Nguồn: ghi chú VD 12.4; DSC Hình 14.1, tr. 625.
 - **Quyết định:** sửa (v41 `s02-04`): thêm "Truy vấn điểm (point query)"; vòng 2 M1-4: mô tả hình liệt kê mã từng khối và các dấu định vị; SVG thêm dấu "định vị" (2 âm tiết); câu "Bảng giảng viên: 12 bản ghi trên 4 khối, xếp theo `ID`" thành nhãn hình, truy vấn điểm vào câu hỏi.
-- **Số đếm:** trước khoảng 36 (đếm lại theo deck_lint), sau khoảng 26 (trần 30). **note-topic-id:** `lec-12-topic-02`, `-04`. **Mục tiêu:** 1.
+- **Số đếm:** trước khoảng 36 (đếm lại theo deck_lint), sau khoảng 26 (trần 30); đo trên deck `270c7c2`: 25. **note-topic-id:** `lec-12-topic-02`, `-04`. **Mục tiêu:** 1.
 
 #### `lec12-s01-08` — Ví dụ: tìm mã 76766, lời giải
 
@@ -315,7 +324,7 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** `instructor-time-bars-slide.svg`, sửa: hai thanh ngang cùng tỉ lệ, "quét" 4,4 ms và "tìm nhị phân" 12,3 ms; mỗi thanh chia hai đoạn, định vị màu `term-b` (4 và 12 ms), truyền màu `term-a` (0,4 và 0,3 ms), nhãn chữ "định vị", "truyền" trên đoạn (NT32, không chỉ màu).
 - **Ghi chú diễn giả:** bảng vết ba vòng ($lo$, $hi$, $mid$) ở trang chạy tay `s02-03`, sau listing. Nguồn: ghi chú VD 12.4.
 - **Quyết định:** sửa (v41 `s02-05`): bỏ bảng vết (sang `s02-03`); vòng 1 G4: hình tách màu; vòng 2 M1-9: số vòng $3=\lfloor\log_24\rfloor+1$ trong dòng hiển thị; câu lý do rút gọn.
-- **Số đếm:** trước khoảng 31 (đếm lại), sau khoảng 30 (trần 30). **note-topic-id:** `lec-12-topic-04`. **Mục tiêu:** 1.
+- **Số đếm:** trước khoảng 31 (đếm lại), sau khoảng 30 (trần 30); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-04`. **Mục tiêu:** 1.
 
 #### `lec12-s01-04b` — Tình huống: hệ đăng ký môn học
 
@@ -330,7 +339,7 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** `takes-lookup-lanes-slide.svg`, sửa: bốn làn ngang cùng tỉ lệ ms mỗi truy vấn, mỗi làn một nhãn ≤ 5 âm tiết và số: "quét" 44 ms (400 khối, 1 định vị), "tìm nhị phân" 36,9 ms (9 khối), "B+-Tree, đệm rỗng" 20,5 ms (5 khối), "B+-Tree, đệm 3 mức" 8,2 ms (2 khối); vạch dọc nét đứt "10 ms"; chỉ làn cuối nằm trái vạch, viền đậm. Thứ tự làn cùng thứ tự với khối `aligned`.
 - **Ghi chú diễn giả:** 100 truy vấn: 4 400 ms (quét), 3 690 ms (tìm nhị phân), 2 050 ms (B+-Tree, bộ đệm rỗng), 820 ms (ba mức trên trong bộ đệm), chỉ cái cuối vừa một giây (Tình huống 12.1). Cả bảng chỉ khoảng 1,6 MB; khi bộ đệm giữ được cả bảng, không truy vấn nào đọc đĩa (phần Giới hạn của tình huống). Bộ đệm theo NX 12.4; mọi phép đếm của chương giả sử bộ đệm rỗng, trừ khi ghi rõ. Nguồn: ghi chú Tình huống 12.1, NX 12.4, VD 12.6; DSC §14.3, tr. 634.
 - **Quyết định:** giữ vị trí (NT-DSFA-13(b)); vòng 1 M1-2(a), M1-3, M1-4, K17; vòng 2 M1-1, M1-2: thêm làn 20,5 ms (Tình huống 12.1) để so B+-Tree có và không bộ đệm; nguồn của số 9 trong dòng hiển thị; định nghĩa bộ đệm theo NX 12.4. Mốc "tối đa 2 khối rời" không dùng (ĐG3 bị bác).
-- **Số đếm:** trước khoảng 36 (ước v2 29 thấp), sau khoảng 22 (trang có hình, trần 30; nhãn làn ≤ 5 âm tiết). **note-topic-id:** `lec-12-topic-22`. **Mục tiêu:** 1, 5.
+- **Số đếm:** trước khoảng 36 (ước v2 29 thấp), sau khoảng 22 (trang có hình, trần 30; nhãn làn ≤ 5 âm tiết); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-22`. **Mục tiêu:** 1, 5.
 
 #### `lec12-s01-09` — Bài toán: chọn bản ghi theo nhiều điều kiện
 
@@ -347,7 +356,7 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** `instructor-ids-blocks-slide.svg` (mới, cùng bố cục bốn khối của `instructor-blocks-search-slide.svg`): 12 ô đánh số 1–12 chia 4 khối ba ô, tên giảng viên dưới mỗi ô (1 Srinivasan, 2 Wu, 3 Mozart, 4 Einstein, 5 El Said, 6 Gold, 7 Katz, 8 Califieri, 9 Singh, 10 Crick, 11 Brandt, 12 Kim); hàng "Finance" tô ô 2, 9; hàng "80 000" tô ô 9, 12; ô 9 viền đậm. Hai nhãn bên phải: "riêng Finance: khối 1, 3" và "giao trước: khối 3".
 - **Ghi chú diễn giả:** định danh là số thứ tự bản ghi $1,\ldots,n_r$, hay con trỏ bản ghi; điều kiện và, hoặc, không gọi là hội, tuyển, phủ định; tài nguyên còn gồm số phép so sánh hay phép toán trên từ máy (mạch 4, 5 đếm chúng); với kho văn bản, định danh là số hiệu tài liệu, mỗi từ khóa một tập, và truy vấn "ít nhất $k$ trong $q$ từ khóa" (`s01-10`). Nguồn: ghi chú §1.4, VD 12.5; DSC §14.6.1, tr. 662.
 - **Quyết định:** thêm (kế hoạch `s01-09`); vòng 1 G9, M1-5; vòng 2 M1-5: nguồn của mỗi tập (một chỉ mục mỗi điều kiện) trên mặt trang; tên dưới ô; hai nhãn số khối cho thấy giao trước thì đọc ít khối hơn; bỏ "phép so sánh" ở "Mô hình:" để bù; v3: câu đầu vào rút gọn.
-- **Số đếm:** trước khoảng 32 (đếm lại theo deck_lint), sau khoảng 30 (trang có hình, trần 30; nhãn ≤ 5 âm tiết). **note-topic-id:** `lec-12-topic-05`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 32 (đếm lại theo deck_lint), sau khoảng 30 (trang có hình, trần 30; nhãn ≤ 5 âm tiết); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-05`. **Mục tiêu:** 4.
 
 #### `lec12-s01-10` — Ứng dụng trong hệ cơ sở dữ liệu và máy tìm kiếm
 
@@ -369,7 +378,7 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả (nguồn từng hàng):** B+-Tree dùng rộng rãi nhất trong các cấu trúc giữ hiệu quả khi chèn, xóa (DSC §14.3, tr. 634); khai báo khóa chính thì phần lớn hệ tự tạo chỉ mục để kiểm trùng khóa khi chèn (§14.7, tr. 665); phần lớn hệ không dùng chỉ mục băm cho dữ liệu trên đĩa, chủ yếu vì truy vấn khoảng, băm dùng cho chỉ mục trong bộ nhớ (§24.5, tr. 1203; ghi chú §1.3); phép chọn hội lấy tập con trỏ từ chỉ mục của từng điều kiện, giao rồi chỉ đọc bản ghi của phần giao (§15.3.3, tr. 700); chỉ mục bitmap đếm bản ghi thỏa bằng giao hàng bit rồi đếm bit 1 (§24.3, tr. 1184); máy tìm kiếm giữ danh sách tài liệu cho mỗi từ khóa, trả tài liệu chứa ít nhất $k$ trong $q$ từ khóa rồi xếp hạng (§31.5, tr. 31-13–31-14; Note 15.1, tr. 721).
 - **Quyết định:** thêm (kế hoạch `s01-10`); vòng 1 M1-8, K4; vòng 2 M1-7: hàng khóa chính tách riêng ("kiểm trùng khóa mỗi lần chèn"), ô băm "trên đĩa ít dùng vì khoảng", ô máy tìm kiếm có "ít nhất"; cột "Mạch" bị bác (chỉ đường); v3: ô "hệ cơ sở dữ liệu" gộp bốn hàng (`rowspan`), ô vai trò rút gọn, lý do (giữ khi chèn, vì truy vấn khoảng, hội điều kiện) ở ghi chú diễn giả.
-- **Số đếm:** trước khoảng 85 (đếm lại theo deck_lint: chữ trong bảng có tính), sau khoảng 58 (bảng so sánh, trần 60; ngoại lệ `SYLL40` ở mục 11). **note-topic-id:** `lec-12-topic-04`, `-05`. **Mục tiêu:** 5.
+- **Số đếm:** trước khoảng 85 (đếm lại theo deck_lint: chữ trong bảng có tính), sau khoảng 58 (bảng so sánh, trần 60; ngoại lệ `SYLL40` ở mục 11); đo trên deck `270c7c2`: 40. **note-topic-id:** `lec-12-topic-04`, `-05`. **Mục tiêu:** 5.
 
 #### `lec12-s01-05` — Vấn đề trung tâm
 
@@ -379,11 +388,11 @@ Thứ tự: `s01-01`, `s01-02`, `s01-03`, `s01-04`, `s01-06`, `s01-07`, `s01-08`
 - **Hình:** không. Bản trang chiếu của `chapter-structure.svg` (vòng 1 G1) đã thử trên giấy: hộp hai câu đếm 30, cộng nhãn hình thì vượt trần 30 của trang có hình; câu hỏi là phần NT11 bắt buộc, nên bỏ hình.
 - **Ghi chú diễn giả (câu trả lời theo mạch, chỉ ở đây):** mạch 2: B+-Tree đọc $h_i+1=5$ khối, 20,5 ms, 8,2 ms khi ba mức trên ở bộ đệm; mạch 3: băm đọc 1 thùng khi không tràn, nhưng đọc mọi thùng cho truy vấn khoảng; mạch 4: trộn hai tập định danh rồi chỉ đọc khối của phần giao; mạch 5: bitmap thay trộn bằng 313 phép AND trên `takes`, chỉ mục đảo cho từ khóa; mạch 6: chọn theo loại truy vấn và giả thiết. Nguồn: đoạn mở đầu của ghi chú.
 - **Quyết định:** sửa (v41 `s01-05`); vòng 1 M1-9, K11: tách thành hai câu ≤ 20 từ, thêm "10 ms mỗi truy vấn" (Tình huống 12.1).
-- **Số đếm:** trước 31, sau khoảng 30 (trang chữ, trần 40; câu dài nhất 16 từ). **note-topic-id:** đoạn mở đầu. **Mục tiêu:** 5.
+- **Số đếm:** trước 31, sau khoảng 30 (trang chữ, trần 40; câu dài nhất 16 từ); đo trên deck `270c7c2`: 28. **note-topic-id:** đoạn mở đầu. **Mục tiêu:** 5.
 
-### Mạch 2 — Tìm bản ghi theo khóa trên đĩa và B+-Tree (`#/2`, 19 trang, 38 phút)
+### Mạch 2 — Tìm bản ghi theo khóa trên đĩa và B+-Tree (`#/2`, 20 trang, 36 phút)
 
-Trình tự NT-DSFA-14 của bài toán 1: tính chất (bước 4) với hai cách cơ sở làm mốc: định vị đắt (`s02-01`); tệp xếp theo khóa, kèm listing QUÉT, TÌM-NHỊ-PHÂN-KHỐI và chạy tay (`s02-02`, `s02-03`); một khối chứa nhiều mục (`s02-04`); tệp thay đổi (`s02-05`). Thuật toán chính B+-Tree: ý tưởng (`s02-06`, `s02-07`), mã giả và chạy tay (`s02-08` … `s02-12`), cài đặt (`s02-13`), đánh giá theo thứ tự của ghi chú: tính đúng của phép chèn (`s02-14`), cận chiều cao (`s02-15`), chi phí truy vấn điểm và khoảng (`s02-16`, `s02-17`), bài tập (`s02-18`). Ví dụ chính của mạch (NT23) là chèn Lamport (`s02-12`); hai trang chạy tay kia là bước 6 bắt buộc của NT-DSFA-14 cho listing của chúng (mục 12, chỗ lệch 1).
+Trình tự NT-DSFA-14 của bài toán 1: tính chất (bước 4) với hai cách cơ sở làm mốc: định vị đắt (`s02-01`); tệp xếp theo khóa, kèm listing QUÉT, TÌM-NHỊ-PHÂN-KHỐI và chạy tay (`s02-02`, `s02-03`); một khối chứa nhiều mục (`s02-04`); tệp thay đổi (`s02-05`). Thuật toán chính B+-Tree: ý tưởng (`s02-06`, `s02-07`), mã giả và chạy tay (`s02-08` … `s02-12`), cài đặt (`s02-13`), đánh giá theo thứ tự của ghi chú: tính đúng của phép chèn (`s02-14`), ý tưởng chứng minh cận chiều cao (`s02-15`), chi phí truy vấn điểm và khoảng (`s02-16`, `s02-17`); cải tiến giữ nút trong trong bộ đệm, vòng rút gọn (`s02-17b`, bước 9); bài tập (`s02-18`). Ví dụ chính của mạch (NT23) là chèn Lamport (`s02-12`); hai trang chạy tay kia là bước 6 bắt buộc của NT-DSFA-14 cho listing của chúng (mục 12, chỗ lệch 1).
 
 #### `lec12-s02-00` — 2. Tìm bản ghi theo khóa trên đĩa và B+-Tree (trang tiêu đề mạch, điểm vào mạch 2)
 
@@ -410,9 +419,9 @@ Trình tự NT-DSFA-14 của bài toán 1: tính chất (bước 4) với hai c�
 - **Hình:** `io-seq-random-slide.svg` (giữ): hai thanh ngang cùng tỉ lệ, "liền nhau" 44 ms (một đoạn định vị, 400 đoạn truyền liền), "rải rác" 1 640 ms (400 cặp định vị và truyền).
 - **Ghi chú diễn giả:** một lần định vị bằng 40 lần truyền; một lần đọc rời bằng 41 lần truyền (ghi chú §2.1, tính chất "Định vị đắt"). $1\,640/44\approx37$ lần (VD 12.3); mọi phép đếm của bài giả sử bộ đệm rỗng (NX 12.4). Nguồn: ghi chú §1.2, §2.1; DSC §15.2, tr. 692.
 - **Quyết định:** sửa (v41 `s02-03`); vòng 1 G15, K6; vòng 2 M2-9, W11: nhãn "Tính chất 1" ở tiêu đề (bước 4 nhìn thấy được); cả hai tỉ số 40 và 41 trong dòng hiển thị.
-- **Số đếm:** trước khoảng 26, sau khoảng 21 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-03`, `-06`. **Mục tiêu:** 1.
+- **Số đếm:** trước khoảng 26, sau khoảng 21 (trang có hình, trần 30); đo trên deck `270c7c2`: 26. **note-topic-id:** `lec-12-topic-03`, `-06`. **Mục tiêu:** 1.
 
-#### `lec12-s02-02` — Thuật toán: quét tuyến tính và tìm nhị phân trên khối
+#### `lec12-s02-02` — Tính chất 2: tệp xếp theo khóa; quét và tìm nhị phân
 
 - **Mạch / bước:** mạch 2, bước 4 (tính chất "tệp xếp theo khóa") và bước 6 cho hai cách cơ sở (vòng rút gọn: ý tưởng, mã giả, chi phí; chạy tay và chi phí tìm nhị phân ở `s02-03`).
 - **Mục đích:** viết đủ bước hai cách cơ sở, để B+-Tree có mốc so sánh.
@@ -421,8 +430,8 @@ Trình tự NT-DSFA-14 của bài toán 1: tính chất (bước 4) với hai c�
 - **Kiến thức đầu vào:** tìm nhị phân trên mảng (CTDL); `s01-08`.
 - **Sản phẩm; bằng chứng:** sinh viên chạy được TÌM-NHỊ-PHÂN-KHỐI ở `s02-03`.
 - **Mặt trang:**
-  - "**Tính chất 2.** Tệp xếp theo khóa: một lần so loại mọi khối ở một phía."
-  - "**Đầu vào:** $b_r$ khối; điều kiện $\varphi$ hay khóa $v$. **Đầu ra:** bản ghi thỏa hay "không có"."
+  - dòng dẫn: "Một lần so loại cả một phía." (tên tính chất ở tiêu đề)
+  - "**Đầu vào:** $b_r$ khối; điều kiện $\varphi$ hay khóa $v$." "**Đầu ra:** bản ghi thỏa."
   - hai cột `<pre>` (listing như v1: QUÉT 7 dòng, TÌM-NHỊ-PHÂN-KHỐI 11 dòng, nhãn bước *đọc khối giữa*, *so với khoảng khóa*, *thu hẹp đoạn*):
 
 ```
@@ -430,7 +439,7 @@ QUÉT(φ)
   định vị khối 1
   với i ← 1..b_r:
     đọc khối i
-    xuất mọi bản ghi của khối thỏa φ
+    xuất bản ghi thỏa φ của khối
     nếu φ là A = v, A khóa chính,
         và đã xuất 1 bản ghi: dừng
 ```
@@ -443,18 +452,19 @@ TÌM-NHỊ-PHÂN-KHỐI(v)
     định vị, đọc khối mid   ▷ đọc khối giữa
     Kmin, Kmax ← khóa nhỏ nhất, lớn nhất
     nếu Kmin ≤ v ≤ Kmax:     ▷ so với khoảng khóa
-      trả bản ghi A = v của khối, hay "không có"
+      trả bản ghi A = v của khối,
+        hay "không có"
     nếu v < Kmin: hi ← mid − 1   ▷ thu hẹp đoạn
     ngược lại: lo ← mid + 1
   trả "không có"
 ```
 
-  - dưới cột trái: "QUÉT: $\tB{t_S}+b_r\,\tA{t_T}$; `takes`: 44 ms."
-- **Mật độ trang listing:** cột trái 7, cột phải 11 dòng (≤ 14); thủ tục dài nhất 11 dòng (≤ 20); chữ ngoài `<pre>` khoảng 30.
+  - dưới cột trái: "QUÉT: $\tB{t_S}+b_r\,\tA{t_T}$ (xấu nhất); `takes`: 44 ms."
+- **Mật độ trang listing:** cột trái 7, cột phải 12 dòng (≤ 14); thủ tục dài nhất 12 dòng (≤ 20); chữ ngoài `<pre>` 29.
 - **Hình:** không.
 - **Ghi chú diễn giả:** quét không dùng tính chất nào và dừng sớm chỉ khi khóa chính đã khớp; QUÉT định vị một lần rồi truyền $b_r$ khối liền (MĐ 12.7(a)); tìm nhị phân dùng tính chất thứ hai; trường hợp biên: $v$ nằm giữa khóa lớn nhất của một khối và khóa nhỏ nhất của khối kế, *thu hẹp đoạn* làm đoạn rỗng và dòng cuối trả "không có". Nguồn: ghi chú TL 12.5, 12.6, MĐ 12.7.
-- **Quyết định:** sửa (v41 `s02-05b`): giả mã dạng công thức thay bằng hai listing đủ bước (NT-DSFA-14 bước 6); hình `binary-search-rules-slide.svg` bỏ; vòng 1 M2-6: thêm chi phí QUÉT (MĐ 12.7(a)); dòng dẫn và Đầu vào rút gọn để chữ ngoài `<pre>` dưới trần. Vòng 2 M2-9: nhãn "Tính chất 2." mở trang (tiêu đề đã là "Thuật toán: …").
-- **Số đếm:** trước khoảng 30, sau khoảng 30 (trần 40; `<pre>` không tính). **note-topic-id:** `lec-12-topic-06`. **Mục tiêu:** 1.
+- **Quyết định:** sửa (v41 `s02-05b`): giả mã dạng công thức thay bằng hai listing đủ bước (NT-DSFA-14 bước 6); hình `binary-search-rules-slide.svg` bỏ; vòng 1 M2-6: thêm chi phí QUÉT (MĐ 12.7(a)); dòng dẫn và Đầu vào rút gọn để chữ ngoài `<pre>` dưới trần. Vòng 2 M2-9: nhãn "Tính chất 2." mở trang. Deck `270c7c2` (vòng rà deck mạch 2): tên tính chất lên tiêu đề ("Tính chất 2: …", cùng dạng với `s02-01`, `s02-04`, `s02-05`), nhãn trên mặt trang thành dòng dẫn; "(xấu nhất)" sau chi phí QUÉT; dòng trả của TÌM-NHỊ-PHÂN-KHỐI xuống dòng (12 dòng).
+- **Số đếm:** trước khoảng 30, sau khoảng 30 (trần 40; `<pre>` không tính); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-06`. **Mục tiêu:** 1.
 
 #### `lec12-s02-03` — Ví dụ: tìm nhị phân trên khối ▶
 
@@ -479,7 +489,7 @@ TÌM-NHỊ-PHÂN-KHỐI(v)
   5. công thức chi phí, chú giải, dòng thay số, dòng "Trực quan.".
 - **Ghi chú diễn giả:** bất biến: khởi tạo $[1,b_r]$ chứa mọi khối; duy trì: với $v<$ Kmin, mọi khóa từ khối $mid$ trở đi không nhỏ hơn Kmin $>v$, nên bỏ $[mid,hi]$ không mất khối chứa $v$, trường hợp $v>$ Kmax đối xứng; kết thúc: đoạn rỗng thì $v$ không có. Số vòng không quá $\lfloor\log_2b_r\rfloor+1$; với $b_r=400$: $2^8=256\le400<512$, nên 9. Bốn khối: tìm nhị phân chậm hơn quét $12{,}3-4{,}4=7{,}9$ ms; `takes`: nhanh hơn quét $44-36{,}9=7{,}1$ ms nhưng vẫn đọc 9 khối, mở tính chất 3. Nhắc lại: bất biến vòng lặp (Mệnh đề 05.19). Nguồn: ghi chú VD 12.4, MĐ 12.7(b), VD 12.6.
 - **Quyết định:** gộp (v41 `s02-06`, `s02-06b`, bảng vết của `s02-05`); vòng 1 M2-5, M2-16, K10; vòng 2 W4, M2-12: bất biến theo dạng "nếu $v$ có" (đúng cả khi $v$ không có); vế duy trì chuyển lên hình (khối bị bỏ xám, nhãn "không chứa v") để trang về trần; hai dòng thay số so với quét (4,4 và 44 ms). Câu "thua quét 7,9 ms, nhanh hơn 7,1 ms" nằm ở dòng thay số và ghi chú diễn giả vì trang chạm trần 30.
-- **Số đếm:** trước khoảng 34, sau khoảng 28 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-06`. **Mục tiêu:** 1.
+- **Số đếm:** trước khoảng 34, sau khoảng 28 (trang có hình, trần 30); đo trên deck `270c7c2`: 23. **note-topic-id:** `lec-12-topic-06`. **Mục tiêu:** 1.
 
 #### `lec12-s02-04` — Tính chất 3: mỗi lần đọc chọn một trong 100 nhánh
 
@@ -495,7 +505,7 @@ TÌM-NHỊ-PHÂN-KHỐI(v)
 - **Hình:** `multilevel-index-slide.svg`, sửa nhãn: ba tầng xếp dọc; tầng đáy "chỉ mục dày", "10 000 khối"; hai tầng trên là chỉ mục thưa, nhãn "thưa trên chỉ mục"; ngoặc ba tầng có hai nhãn "chỉ mục nhiều mức" và "(multilevel index)", cùng "3 mức · 12,3 ms"; nhãn "nhị phân: 14 khối" cạnh tầng đáy (tên vế trái của dòng hiển thị); khung phóng chỉ mục thưa 4 mục của bảng giảng viên, mục (45565, 3) tô, nhãn "khóa ≤ v lớn nhất", mũi tên tới khối 3 chứa 58583.
 - **Ghi chú diễn giả:** một khối 4 KB chứa 100 cặp (khóa, con trỏ) (DSC §14.2.2, tr. 628–630); chỉ mục thưa tìm mục có khóa lớn nhất không vượt $v$, đúng khi tệp xếp theo khóa của chỉ mục; phản ví dụ: chỉ mục thưa theo tên trên tệp xếp theo mã tìm Mozart trả rỗng; vì vậy chỉ mục không phân cụm phải dày (Nhận xét 12.11). Một triệu bản ghi cần 10 000 khối chỉ mục dày; tìm nhị phân trên chúng đọc $\lfloor\log_210\,000\rfloor+1=\lceil\log_210\,001\rceil=14$ khối. Cả hai số chưa tính khối dữ liệu. Nguồn: ghi chú §2.2, Đ 12.10, 12.12, VD 12.7, 12.8.
 - **Quyết định:** sửa (v41 `s03-01`); vòng 1 M2-7; vòng 2 M2-4, M2-9: cận cùng dạng $\lfloor\log_2b\rfloor+1$ với `s02-03` (giá trị 14 của ghi chú giữ); định nghĩa chỉ mục dày theo Đ 12.10; nhãn "Tính chất 3" ở tiêu đề; v3: câu "Chỉ mục nhiều mức (multilevel index): chỉ mục thưa chồng lên chỉ mục." thành hai nhãn của ngoặc ba tầng (đếm thật v2 khoảng 35 trên trần 30).
-- **Số đếm:** trước khoảng 35 (đếm lại), sau khoảng 22 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-07`. **Mục tiêu:** 2.
+- **Số đếm:** trước khoảng 35 (đếm lại), sau khoảng 22 (trang có hình, trần 30); đo trên deck `270c7c2`: 30. **note-topic-id:** `lec-12-topic-07`. **Mục tiêu:** 2.
 
 #### `lec12-s02-05` — Tính chất 4: chèn làm tệp lệch thứ tự khóa
 
@@ -511,7 +521,7 @@ TÌM-NHỊ-PHÂN-KHỐI(v)
 - **Hình:** `multilevel-overflow-slide.svg`, sửa nhãn: bốn khối như `s01-07`, khối tràn đặt cuối tệp chứa 32222; con trỏ từ bản ghi 22222 tới khối tràn; đường nét đứt dừng ở khối 2, nhãn "TÌM-NHỊ-PHÂN-KHỐI: không có"; đường nét liền tới khối tràn, nhãn "theo con trỏ: +1 khối"; mục (22222, 2) của chỉ mục thưa dẫn cùng đường; bỏ "không thấy", bỏ "12.6".
 - **Ghi chú diễn giả:** bản ghi chèn là (32222, Verdi, Music, 48 000); khối tràn đặt cuối tệp, nối bằng con trỏ từ 22222. TÌM-NHỊ-PHÂN-KHỐI như đã viết dừng ở khối 2 và báo không có; phép tìm đúng đi theo con trỏ. Sau nhiều lần chèn, thứ tự trên đĩa lệch khỏi thứ tự khóa, tra cứu và quét chậm dần; tệp và chỉ mục tĩnh phải tổ chức lại; khối chỉ mục cũng có khối tràn (DSC §14.3, tr. 634). Giới hạn thứ hai: tìm theo khoa trên tệp xếp theo `ID` không dùng được tìm nhị phân. Nguồn: ghi chú NX 12.8, §2.2 (đoạn cuối); DSC Hình 13.8, tr. 599.
 - **Quyết định:** gộp (v41 `s03-01b` và hai giới hạn của `s02-07`); vòng 1 M2-3, K3, K19; vòng 2 M2-9, M2-10: nhãn "Tính chất 4" ở tiêu đề; vế "chèn nhiều thì tệp phải sắp lại" trở lại "Kết luận:", bù bằng dòng đầu ngắn hơn. Nhãn "TÌM-NHỊ-PHÂN-KHỐI: không có" là 3 token theo `deck_lint.py`, không tính vào số đếm.
-- **Số đếm:** trước khoảng 22, sau khoảng 25 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-06`, `-07`. **Mục tiêu:** 1, 2.
+- **Số đếm:** trước khoảng 22, sau khoảng 25 (trang có hình, trần 30); đo trên deck `270c7c2`: 27. **note-topic-id:** `lec-12-topic-06`, `-07`. **Mục tiêu:** 1, 2.
 
 #### `lec12-s02-06` — Ghép bốn tính chất thành B+-Tree
 
@@ -528,7 +538,7 @@ TÌM-NHỊ-PHÂN-KHỐI(v)
 - **Hình:** `bplus-instructor-slide.svg`, sửa: cây VD 12.9 ba mức: gốc [Mozart]; nút trong [Einstein | Gold] và [Srinivasan]; năm lá [Brandt, Califieri, Crick], [Einstein, El Said], [Gold, Katz, Kim], [Mozart, Singh], [Srinivasan, Wu] nối bằng mũi tên ngang, nhãn "lá nối nhau"; mũi tên gốc xuống một con, nhãn "chọn 1 con"; một lá hai khóa, nhãn "đầy từ nửa"; nhãn "$n=4$", "mức 3", "thực tế n ≈ 100"; khung phóng [Einstein | Gold] với ba khoảng "< Einstein", "Einstein–Gold", "≥ Gold". Bỏ đường tìm Katz (đường này hiện dần ở `s02-09`).
 - **Ghi chú diễn giả:** 12 tên của bảng giảng viên; mỗi nút tối đa $n=4$ con trỏ; mọi lá ở mức 3, $h_i=3$. Đọc từng dòng: mỗi nút một khối, nên mỗi mức một lần đọc rời; khóa trong nút và chuỗi lá xếp tăng, cho truy vấn khoảng; một khối chứa khoảng 100 khóa, nên mỗi lần đọc chọn một trong 100 nhánh; nút đầy từ một nửa thay cho đầy hẳn, nên chèn không phải sắp lại cả mức; cây chỉ cao thêm khi gốc tách, nên mọi lá cùng độ sâu. Nguồn: ghi chú §2.3 (đoạn dẫn), VD 12.9, 12.14; DSC Hình 14.9, tr. 636.
 - **Quyết định:** sửa (v41 `s03-03`); vòng 1 G5, M2-2; vòng 2 M2-8, M2-9: các dòng đánh số theo tiêu đề "Tính chất k" (dòng 2 là tính chất của `s02-02`); dòng 4 "chừa nửa chỗ, đầy thì tách"; "chọn 1 con", "lá nối nhau", "thực tế n ≈ 100" là nhãn hình ≤ 5 âm tiết, không tính vào số đếm.
-- **Số đếm:** bốn tính chất là danh sách đánh số `<ol>` (số thứ tự do CSS, không đếm); trước khoảng 31, sau khoảng 30 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
+- **Số đếm:** bốn tính chất là danh sách đánh số `<ol>` (số thứ tự do CSS, không đếm); trước khoảng 31, sau khoảng 30 (trang có hình, trần 30); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
 
 #### `lec12-s02-07` — B+-Tree bậc $n$
 
@@ -542,7 +552,7 @@ TÌM-NHỊ-PHÂN-KHỐI(v)
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** kiểm trên cây VD 12.9 (lá 2–3 khóa, nút trong 2–4 con, mọi lá độ sâu 3); phi ví dụ: đổi $P_2$, $P_3$ của [Einstein | Gold] thì độ đầy và cân bằng vẫn đúng nhưng tìm Katz dừng sai ở lá [Einstein, El Said]. Khóa ở lá đôi một khác nhau; khóa trùng: khóa ghép với con trỏ bản ghi. Mọi lá ở độ sâu $h_i$; con trỏ cuối của lá trỏ tới lá kế. Nguồn: ghi chú Đ 12.13.
 - **Quyết định:** giữ (v41 `s03-02`), thêm dòng lá kế; vòng 2 M2-13: cột "$n=4$" (số trong ô không tính); v3: đếm lại theo deck_lint ra khoảng 54 (chữ trong bảng có tính), nên câu định nghĩa và dòng cuối rút gọn ("$h_i$", "đôi một", "con trỏ cuối…" xuống ghi chú diễn giả), ô cột $n=4$ chỉ còn số.
-- **Số đếm:** trước khoảng 54, sau khoảng 40 (trần 40). **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
+- **Số đếm:** trước khoảng 54, sau khoảng 40 (trần 40); đo trên deck `270c7c2`: 39. **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
 
 #### `lec12-s02-08` — Thuật toán: tìm trên B+-Tree
 
@@ -586,7 +596,7 @@ TÌM-KHOẢNG(gốc, lb, ub)
 - **Mật độ trang listing:** cột trái 13, cột phải 8 dòng (≤ 14); thủ tục dài nhất TÌM-LÁ 6 dòng (≤ 20); chữ ngoài `<pre>` khoảng 39 (trần 40).
 - **Ghi chú diễn giả:** CHỌN-CON dùng tính chất khoảng, quy ước $K_0=-\infty$, $K_p=+\infty$ cho hai con biên; nó làm đúng việc của chỉ mục thưa ở `s02-04`: khóa lớn nhất không vượt $v$ chỉ con cần đọc. TÌM-LÁ trả cả đường đi vì phép chèn cần cha; mỗi lần gọi CHỌN-CON xuống một mức, nên TÌM-LÁ đọc $h_i$ nút. Nguồn: ghi chú TL 12.14, 12.15.
 - **Quyết định:** sửa (v41 `s03-06`): bốn listing (NT-DSFA-14 bước 6); vòng 2 M2-14: câu ý tưởng nối CHỌN-CON với chỉ mục thưa; "Đầu ra" rút gọn để chữ ngoài `<pre>` về trần 40 (v2 đếm thật khoảng 47).
-- **Số đếm:** trước khoảng 47, sau khoảng 39 (chữ ngoài `<pre>`, trần 40; đếm lại v3 ra 42, câu dẫn rút gọn). **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
+- **Số đếm:** trước khoảng 47, sau khoảng 39 (chữ ngoài `<pre>`, trần 40; đếm lại v3 ra 42, câu dẫn rút gọn); đo trên deck `270c7c2`: 40. **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
 
 #### `lec12-s02-09` — Ví dụ: tìm Katz và tìm từ El Said tới Kim ▶
 
@@ -611,7 +621,7 @@ TÌM-KHOẢNG(gốc, lb, ub)
   7. *sang lá kế*: lá [Mozart, Singh], Mozart $>$ Kim, dừng; ô Mozart gạch, nhãn "d dừng"; dòng "Truy vấn khoảng: …".
 - **Ghi chú diễn giả:** đường Katz và đường El Said chung cạnh gốc ($P_1$), tách ở [Einstein | Gold]; truy vấn khoảng đọc lá thứ ba mà không quay lại nút trong, nhờ con trỏ lá kế. Nguồn: ghi chú VD 12.10, 12.11.
 - **Quyết định:** thêm (kế hoạch `s02-09`, hình từ v41 `s03-06`): NT-DSFA-14 bước 6 cho listing `s02-08`; dữ liệu VD 12.10, 12.11; vòng 2 M2-19: nhãn "a ≥ Einstein" ở lượt 4. Lượt phản ví dụ (M2-3) không thêm: ở ghi chú diễn giả `s02-07`.
-- **Số đếm:** khoảng 26 (trần 30). **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
+- **Số đếm:** khoảng 26 (trần 30); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
 
 #### `lec12-s02-10` — Thuật toán: chèn vào B+-Tree
 
@@ -649,7 +659,7 @@ CHÈN-VÀO-CHA(C, K′, C′, đường)
 - **Mật độ trang listing:** cột trái 7, cột phải 9 dòng (≤ 14); thủ tục dài nhất 9 dòng (≤ 20); chữ ngoài `<pre>` khoảng 39 (trần 40).
 - **Ghi chú diễn giả:** đường đi do TÌM-LÁ đọc nằm trong bộ đệm suốt phép chèn, nên cha không phải đọc lại; mỗi lần CHÈN-VÀO-CHA gọi lại, nút xét lên một mức, nhiều nhất $h_i-1$ lần. Nguồn: ghi chú TL 12.16.
 - **Quyết định:** sửa (v41 `s03-10`): listing thay hai dòng chữ và lưu đồ (NT-DSFA-14 bước 6); vòng 2: "tách nút (node split)" mở câu ý tưởng; "Đầu ra" rút gọn để về trần 40 (v2 đếm thật khoảng 41).
-- **Số đếm:** trước khoảng 41, sau khoảng 39 (trần 40; đếm lại v3 ra 41, "cây bậc $n$" thành "B+-Tree"). **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
+- **Số đếm:** trước khoảng 41, sau khoảng 39 (trần 40; đếm lại v3 ra 41, "cây bậc $n$" thành "B+-Tree"); đo trên deck `270c7c2`: 27. **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
 
 #### `lec12-s02-11` — Thuật toán: chèn vào B+-Tree, tách nút
 
@@ -657,7 +667,7 @@ CHÈN-VÀO-CHA(C, K′, C′, đường)
 - **Mục đích:** listing ba thủ tục con; phân biệt chép lên và chuyển lên, kèm lý do.
 - **Việc của sinh viên:** với $n=4$, tính số khóa lá cũ giữ (2) và $t$ của nút trong (3).
 - **Mặt trang:**
-  - "Tách lá: khóa đầu của lá mới chép lên cha, vẫn ở lá: lá giữ mọi khóa."
+  - "Tách lá: khóa đầu lá mới chép lên cha, vẫn ở lá: lá giữ mọi khóa."
   - "Tách nút trong: $K_t$ chuyển lên, rời nút: nút trong chỉ dẫn đường."
   - hai cột `<pre>`:
 
@@ -682,11 +692,11 @@ TẠO-GỐC-MỚI(C, K′, C′)
   ghi gốc mới
 ```
 
-- **Hình:** không (listing).
+- **Hình:** `split-copy-move-slide.svg` (mới, deck `270c7c2`), dưới hai câu dẫn: hai sơ đồ tách nút, bậc $n=4$. Trái, "tách lá": hai lá [K1, K2], [K3, K4]; cha nhận K3, viền đậm, mũi tên nét đứt từ K3 ở lá thẳng lên cha; nhãn "chép lên, vẫn ở lá". Phải, "tách nút trong": hai nút [K1, K2], [K4], giữa là ô trống nét đứt; cha nhận K3, mũi tên nét đứt từ ô trống thẳng lên; nhãn "chuyển lên, rời nút".
 - **Mật độ trang listing:** cột trái 6, cột phải 9 dòng (≤ 14); thủ tục dài nhất 6 dòng (≤ 20); chữ ngoài `<pre>` khoảng 30 (trần 40).
 - **Ghi chú diễn giả:** "ghi C, C′" khớp dòng chi phí "TÁCH-LÁ hoặc TÁCH-NÚT-TRONG: 2 lần ghi" của TL 12.16 và hàm `tach_la`, `tach_nut_trong`; $n=4$: lá cũ giữ 2 khóa, nút trong giữ 3 con trỏ. Lá phải giữ mọi khóa vì truy vấn khoảng chỉ đọc chuỗi lá; khóa ở nút trong chỉ phân khoảng, nên $K_t$ không cần lặp lại (Đ 12.13). Nguồn: ghi chú TL 12.16, Đ 12.13; DSC Hình 14.13–14.15, tr. 642–643.
-- **Quyết định:** thêm (kế hoạch `s02-11`): listing của năm thủ tục không vừa một trang ở 24 px, mỗi cột ≤ 14 dòng; vòng 2 M2-7, W13: lý do của chép lên và chuyển lên trên mặt trang; v3: hai câu rút gọn (giữ lý do) để hạ trung vị deck.
-- **Số đếm:** trước khoảng 36, sau khoảng 30 (trần 40). **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
+- **Quyết định:** thêm (kế hoạch `s02-11`): listing của năm thủ tục không vừa một trang ở 24 px, mỗi cột ≤ 14 dòng; vòng 2 M2-7, W13: lý do của chép lên và chuyển lên trên mặt trang; v3: hai câu rút gọn (giữ lý do) để hạ trung vị deck. Deck `270c7c2` (vòng rà deck mạch 2): hình chép lên và chuyển lên thêm cạnh listing (NT30), chữ không đổi.
+- **Số đếm:** trước khoảng 36, sau khoảng 30 (trần 40); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
 
 #### `lec12-s02-12` — Ví dụ: chèn Lamport ▶
 
@@ -712,7 +722,7 @@ TẠO-GỐC-MỚI(C, K′, C′)
   6. CHÈN-VÀO-CHA tại gốc: ô phải vẽ cây nhỏ hai tầng trên cùng: gốc [Gold | Mozart], ba con [Califieri | Einstein], [Kim], [Srinivasan]; nhãn "3 con: dừng"; dòng "Lời giải:".
 - **Ghi chú diễn giả:** hiểu nhầm của ba phương án sai: "Kim" lẫn khóa chép lên từ lá với khóa lên gốc; "Lamport" nghĩ khóa mới đi lên; "không khóa nào" nghĩ phép tách dừng ở cha dù cha có 5 con trỏ. TẠO-GỐC-MỚI không chạy vì gốc còn chỗ. Kiểm độ đầy: lá mới 2 khóa; nút trong 3, 2, 2 con; gốc 3 con. Phép chèn đọc 3 nút và ghi 5 nút (hai lá, hai nút trong, gốc). Nguồn: ghi chú VD 12.12, 12.13 và lời giải phần TÁCH-LÁ; DSC Hình 14.15, tr. 643.
 - **Quyết định:** gộp (v41 `s03-11` câu hỏi, `s03-12` lời giải; trạng thái đầu của v41 `s03-09` Adams thành lớp 0); vòng 1 G6, M2-4, M2-17; vòng 2 M2-11, W13: lớp 0 tô phần đổi do Adams (thay ô chữ); bố cục 60/40 với ô trạng thái; lượt 6 có cây nhỏ hai tầng; câu dẫn và lời giải rút gọn để trang về trần 30 (v2 đếm thật khoảng 40).
-- **Số đếm:** trước khoảng 40, sau khoảng 23 (trang có hình, trần 30; nhãn ≤ 5 âm tiết). **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
+- **Số đếm:** trước khoảng 40, sau khoảng 23 (trang có hình, trần 30; nhãn ≤ 5 âm tiết); đo trên deck `270c7c2`: 28. **note-topic-id:** `lec-12-topic-08`. **Mục tiêu:** 2.
 
 #### `lec12-s02-13` — Cài đặt B+-Tree
 
@@ -732,7 +742,7 @@ TẠO-GỐC-MỚI(C, K′, C′)
 - **Hình:** không.
 - **Ghi chú diễn giả:** nút có `la`, `khoa`, `con`, `ke`, đọc bằng `dia.doc_ngau_nhien`; cha là `duong[-2]`; nối lá: `C1.ke = C.ke` rồi `C.ke = C1.id`; lá giữ $\lceil n/2\rceil$ khóa, nút trong $t=\lceil(n+1)/2\rceil$, trần viết `-(-n // 2)`; mỗi lần tách ghi 2 nút, gốc mới ghi 1 nút; khóa trùng: ghép con trỏ bản ghi làm thuộc tính phân biệt (uniquifier); bộ đếm khối của `dem_khoi.py` kiểm chi phí của Mệnh đề 12.18, 12.22. Nguồn: ghi chú §2.4 (đoạn dẫn, các hàm `tach_la`, `chen_vao_cha`, `tach_nut_trong`), §2.3 (khóa ghép).
 - **Quyết định:** thêm (kế hoạch `s02-13`); vòng 1 V30: mỗi ô một tên hàm và một ý ≤ 4 từ; hàng "khóa trùng" và chi tiết mã xuống ghi chú diễn giả.
-- **Số đếm:** trước khoảng 40 (ước v1; theo cách đếm của công cụ khoảng 50), sau khoảng 30 (trần 40). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
+- **Số đếm:** trước khoảng 40 (ước v1; theo cách đếm của công cụ khoảng 50), sau khoảng 30 (trần 40); đo trên deck `270c7c2`: 30. **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
 
 #### `lec12-s02-14` — Tính đúng: chèn vào B+-Tree
 
@@ -755,48 +765,46 @@ TẠO-GỐC-MỚI(C, K′, C′)
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** bất biến đầy đủ: mọi nút khác nút đang xét thỏa định nghĩa; nút đang xét thừa nhiều nhất một khóa hay một con trỏ. Công thức chia: lá $\lceil n/2\rceil$ và $\lceil(n-1)/2\rceil$ khóa, nút trong $\lceil(n+1)/2\rceil$ và $\lceil n/2\rceil$ con; cho phép (khác gốc): lá $\lceil(n-1)/2\rceil$ tới $n-1$ khóa, nút trong $\lceil n/2\rceil$ tới $n$ con. Sau *chèn vào lá* bất biến đúng; mỗi lần tách khôi phục độ đầy ở mức đang xét và đẩy nhiều nhất một con trỏ thừa lên cha; chỉ TẠO-GỐC-MỚI làm mọi lá sâu thêm 1, nên mọi lá vẫn cùng mức. Chi phí: đường đi đã đọc nằm trong bộ đệm; không tách thì chỉ ghi lá (tốt nhất, 1 nút); mỗi mức tách ghi 2 nút, nút cuối 1, nên nhiều nhất $2h_i+1$. Lamport (VD 12.13, $h_i=3$): lá tách (2 nút), nút trong tách (2 nút), gốc nhận Gold (1 nút): $5\le2\cdot3+1$. Nguồn: ghi chú MĐ 12.17, 12.22, VD 12.13.
 - **Quyết định:** sửa (v41 `s03-13`); vòng 1 M2-10; vòng 2 M2-5, M2-20: cột "Lamport ghi" thay câu "ghi 2 lá, 2 nút trong, gốc" (số trong ô không đếm); ô TẠO-GỐC-MỚI "cùng mức" (v3: "lá sâu thêm 1" xuống ghi chú diễn giả); "Kết luận:" và "Bất biến:" rút gọn, bản đầy đủ ở ghi chú diễn giả. Trang là bảng thủ tục × tính chất cùng loại với `s03-09`: trần 60 theo NT-DSFA-7, ngoại lệ `SYLL40` ở mục 11 (v2 đếm thật khoảng 56 trên trần 40).
-- **Số đếm:** trước khoảng 62 (đếm lại v3), sau khoảng 56 (bảng tính đúng và chi phí, trần 60). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
+- **Số đếm:** trước khoảng 62 (đếm lại v3), sau khoảng 56 (bảng tính đúng và chi phí, trần 60); đo trên deck `270c7c2`: 50. **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
 
-#### `lec12-s02-15` — Cận chiều cao của B+-Tree
+#### `lec12-s02-15` — Ý tưởng chứng minh: cận chiều cao của B+-Tree
 
-- **Mạch / bước:** mạch 2, bước 8 (độ phức tạp theo $N$, ĐL 12.19); đứng ngay sau `s02-14`, trước chi phí truy vấn vì chi phí dùng cận $h_i\le4$.
-- **Mục đích:** phát biểu cận chiều cao; cho chứng minh bằng đếm cây ít khóa nhất, ba thừa số có tên; thay số $n=4$ và `takes`.
-- **Việc của sinh viên:** đọc số khóa tối thiểu 4, 8, 16 trên hình; tính cận với $n=4$, $N=12$ và với `takes`.
+- **Mạch / bước:** mạch 2, bước 8 (độ phức tạp theo $N$, ĐL 12.19); đứng ngay sau `s02-14`, trước chi phí truy vấn vì chi phí dùng cận $h_i\le4$. Trang "Ý tưởng chứng minh: …", trần 50 (NT-DSFA-14 nới (b)).
+- **Mục đích:** phát biểu cận chiều cao; cho ý tưởng chứng minh bằng đếm cây ít khóa nhất, ba thừa số có tên, và lý do của điều kiện $n\ge4$; thay số $n=4$, $N=12$ và `takes`.
+- **Việc của sinh viên:** đọc số khóa tối thiểu 4, 8, 16 trên hình; kiểm vì sao $n=3$ làm bước then chốt hỏng; tính cận với $n=4$, $N=12$ và với `takes`.
 - **Mặt trang:**
-  - "**Định lý.** Bậc $n\ge4$, $N\ge2$ khóa ở lá:"
-  - $$h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil$$
-  - $$N\ \ge\ \underbrace{2}_{(1)}\cdot\underbrace{\lceil n/2\rceil^{h_i-2}}_{(2)}\cdot\underbrace{\lceil(n-1)/2\rceil}_{(3)}\ >\ \lceil n/2\rceil^{h_i-1}\qquad(n\ge4)$$
-  - chú giải `.formula-legend`: "(1) gốc · (2) mỗi mức nút trong · (3) mỗi lá"
-  - $$\begin{aligned}n=4\colon&\ N\ge2\cdot2^{h_i-2}\cdot2=2^{h_i}\quad(h_i=2,3,4\colon\ 4,\ 8,\ 16)\\ n=4,\ N=12\colon&\ \lceil\log_212\rceil=4\ge h_i=3\\ \texttt{takes},\ n=20\colon&\ \lceil\log_{10}10\,000\rceil=4\\ n=100,\ N=10^6\colon&\ 50^3<10^6\le50^4,\ h_i\le4\end{aligned}$$
+  - "**Định lý.** Bậc $n\ge4,\ N\ge2$ khóa ở lá: $h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil$."
   - "**Trực quan.** Nút trong chia ít nhất $\lceil n/2\rceil$ nhánh."
+  - $$\begin{aligned}n\ge4\colon&\ 2\lceil(n-1)/2\rceil>\lceil n/2\rceil\\ n=3\colon&\ 2\cdot1=\lceil3/2\rceil\Rightarrow n\ge4\end{aligned}$$
+  - $$\begin{aligned}N\ &\ge\ \underbrace{2}_{(1)}\cdot\underbrace{\lceil n/2\rceil^{h_i-2}}_{(2)}\cdot\underbrace{\lceil(n-1)/2\rceil}_{(3)}\ >\ \lceil n/2\rceil^{h_i-1}\\ &\Rightarrow\ h_i-1<\log_{\lceil n/2\rceil}N\ \Rightarrow\ h_i\le\lceil\log_{\lceil n/2\rceil}N\rceil\end{aligned}$$
+  - chú giải `.formula-legend`: "(1) gốc · (2) mỗi mức nút trong · (3) mỗi lá"
+  - $$n=4,\ N=12\colon\ \lceil\log_212\rceil=4\ge h_i=3;\quad\texttt{takes},\ n=20\colon\ \lceil\log_{10}10\,000\rceil=4$$
 - **Hình:** `bplus-min-trees-slide.svg` (giữ): ba cây ít khóa nhất với $n=4$, chiều cao 2, 3, 4, cạnh nhau; mỗi cây có gốc 2 con, nút trong 2 con, lá 2 khóa; nhãn dưới mỗi cây "4 khóa", "8 khóa", "16 khóa"; ngoặc theo mức ghi "(1)", "(2)", "(3)" khớp chú giải.
-- **Ghi chú diễn giả:** chứng minh: gốc ít nhất 2 con, nút trong khác ít nhất $\delta=\lceil n/2\rceil$ con, nên có ít nhất $2\delta^{h_i-2}$ lá, mỗi lá ít nhất $\lceil(n-1)/2\rceil$ khóa; bước then chốt $2\lceil(n-1)/2\rceil>\lceil n/2\rceil$ đúng khi $n\ge4$, cho $N>\delta^{h_i-1}$, nên $h_i-1<\log_\delta N$. Với $n=3$ cận sai: cây 4 lá một khóa có $h_i=3>\lceil\log_24\rceil=2$. Dòng `takes` là chiều cao dùng ở trang chi phí kế tiếp (VD 12.15). Nguồn: ghi chú ĐL 12.19 và chứng minh, VD 12.14, 12.15.
-- **Quyết định:** gộp (v41 `s03-04` định lý, hình của v41 `s03-04b`); vòng 1 G7, M2-1, M2-11; vòng 2 M2-6, W9: dòng chứng minh có ba thừa số đánh dấu (1) gốc, (2) nút trong, (3) lá theo đúng dạng của ghi chú; dòng `takes` $\lceil\log_{10}10\,000\rceil=4$ vì trang này đứng trước trang chi phí; câu "bước then chốt" vào điều kiện $(n\ge4)$ của dòng hiển thị và ghi chú diễn giả.
-- **Số đếm:** trước khoảng 37, sau khoảng 26 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
+- **Ghi chú diễn giả:** với $n=4$: $N\ge2\cdot2^{h_i-2}\cdot2=2^{h_i}$, tức 4, 8, 16 khi $h_i=2,3,4$. Chứng minh: gốc ít nhất 2 con, nút trong khác ít nhất $\delta=\lceil n/2\rceil$ con, nên có ít nhất $2\delta^{h_i-2}$ lá, mỗi lá ít nhất $\lceil(n-1)/2\rceil$ khóa; bước then chốt $2\lceil(n-1)/2\rceil>\lceil n/2\rceil$ đúng khi $n\ge4$ (với $n=3$ hai vế bằng 2), cho $N>\delta^{h_i-1}$. Với $h_i=2$ thừa số (2) bằng 1. Với $n=3$ cận sai: cây 4 lá một khóa có $h_i=3>\lceil\log_24\rceil=2$. Dòng `takes` là chiều cao dùng ở trang chi phí kế tiếp; với $n=100$, $N=10^6$: $50^3<10^6\le50^4$, nên $h_i\le4$. Nguồn: ghi chú §2.4 (ĐL 12.19 và chứng minh, VD 12.14, 12.15).
+- **Quyết định:** gộp (v41 `s03-04` định lý, hình của v41 `s03-04b`); vòng 1 G7, M2-1, M2-11; vòng 2 M2-6, W9: dòng chứng minh có ba thừa số đánh dấu (1) gốc, (2) nút trong, (3) lá theo đúng dạng của ghi chú. Deck `270c7c2` (vòng rà deck mạch 2): tiêu đề "Ý tưởng chứng minh: …"; dòng hiển thị riêng cho điều kiện $n\ge4$ (hai vế bằng 2 khi $n=3$); dòng chứng minh viết tiếp tới $h_i\le\lceil\log N\rceil$; dòng $n=4$: $2^{h_i}$ và dòng $n=100$ xuống ghi chú diễn giả. `deck_lint.py` báo `INLINEREL` ở "$n\ge4,\ N\ge2$" (hai điều kiện của định lý, giữ).
+- **Số đếm:** trước khoảng 37, sau khoảng 26 (v3); đo trên deck `270c7c2`: 27 (trang có hình, trần 30; nằm trong danh sách trần 50). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
 
 #### `lec12-s02-16` — Chi phí: truy vấn điểm trên B+-Tree
 
-- **Mạch / bước:** mạch 2, bước 8 (tính đúng và chi phí tra cứu, MĐ 12.18(a)(b); bộ nhớ NX 12.20); đứng sau trang cận chiều cao, như thứ tự của ghi chú.
-- **Mục đích:** đếm $(h_i+1)(t_S+t_T)$ theo thủ tục; thay số Katz và `takes`; so với hai mốc và mục tiêu 10 ms; nêu bộ nhớ và giới hạn còn lại.
-- **Việc của sinh viên:** điền cột `takes`; so 20,5 ms với 36,9 ms và 44 ms, 8,2 ms với 10 ms.
+- **Mạch / bước:** mạch 2, bước 8 (chi phí tra cứu, MĐ 12.18(a)(b); bộ nhớ NX 12.20); đứng sau trang cận chiều cao, như thứ tự của ghi chú.
+- **Mục đích:** đếm $(h_i+1)(t_S+t_T)$ theo thủ tục; thay số Katz và `takes`; so với hai mốc và mục tiêu 10 ms; đếm nút của ba mức trên để mở cải tiến `s02-17b`.
+- **Việc của sinh viên:** điền cột `takes`; so 20,5 ms với 36,9 ms, 44 ms và 10 ms; kiểm $1+10+100=111$.
+- **Đối tượng trung tâm:** bảng chi phí ba hàng.
 - **Mặt trang:**
-  - "**Bất biến:** $v$ có thì nằm dưới $C$; CHỌN-CON giữ nhờ tính chất khoảng."
   - $$\text{Katz},\ h_i=3\colon\ (3+1)(\tB{4}+\tA{0{,}1})=16{,}4\ \text{ms}$$
   - bảng chi phí:
 
-    | Đại lượng | Công thức | `takes`, $n=20$ |
+    | Đại lượng | Công thức | `takes`, $n=20$ (giả định) |
     |---|---|---|
-    | khối đọc, mọi trường hợp | $h_i+1$ | $h_i\le4$: 5 |
-    | thời gian, đệm rỗng | $(h_i+1)(\tB{t_S}+\tA{t_T})$ | 20,5 ms $<36{,}9<44$ |
-    | đệm ba mức trên | $2(\tB{t_S}+\tA{t_T})$ | 8,2 ms $<10$ |
-    | bộ nhớ, $h_i=4$ | $\le1+n+n^2$ | 421 nút |
+    | khối đọc | có $v$: $h_i+1$; không có: $h_i$ | $h_i\le4$: 5 |
+    | thời gian, đệm rỗng | $(h_i+1)(\tB{t_S}+\tA{t_T})$ | 20,5 ms $<36{,}9<44$; $>10$ |
+    | nút ba mức trên, $h_i=4$ | $\le1+10+100$ | $\le111$ nút trong: vừa bộ đệm |
 
-  - "**Kết luận:** còn 2 khối khi đệm ba mức trên; đọc 1 khối cần cấu trúc khác."
-  - "**Trực quan.** Mỗi mức một khối."
+  - "**Kết luận:** đệm rỗng: 5 khối, 20,5 ms, trên mục tiêu 10 ms."
 - **Hình:** không (bảng chi phí).
-- **Ghi chú diễn giả:** mọi lá cùng mức (Đ 12.13), nên mọi truy vấn điểm đọc đúng $h_i+1$ khối: tốt nhất bằng xấu nhất. CHỌN-CON giữ bất biến nhờ tính chất khoảng; sau $h_i-1$ lần, $C$ là lá và *tìm trong lá* trả lời đúng (MĐ 12.18(a)). Hai mốc của hàng thời gian: tìm nhị phân 36,9 ms, quét 44 ms; mục tiêu 10 ms của Tình huống 12.1. Bộ nhớ: cây cao 4 có gốc, tối đa $n$ nút mức 2 và $n^2$ nút mức 3, đều là nút trong; $n=20$: $1+20+400=421$ nút, giữ được trong bộ đệm; $n=100$: $10\,101$ (NX 12.20). Nguồn: ghi chú MĐ 12.18, VD 12.15, NX 12.20.
-- **Quyết định:** sửa (v41 `s03-07`); vòng 1 G7, G21, M2-8, M2-12, M2-13; vòng 2 M2-1, M2-2, M2-16: mốc 36,9 và 44 ms và mục tiêu 10 ms thành số trong ô (không đếm); "Kết luận:" nêu giới hạn còn lại, không chỉ đường; vế giữ của bất biến; "421 nút" ở cột `takes`. Câu "Bộ đệm rỗng: TÌM-LÁ đọc …" của v2 bỏ (hàng "thời gian, đệm rỗng" mang).
-- **Số đếm:** trước khoảng 53, sau khoảng 57 (bảng chi phí, trần 60). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
+- **Ghi chú diễn giả:** mọi truy vấn điểm có $v$ đọc đúng $h_i+1$ khối, không có $v$ đọc $h_i$; mọi lá cùng mức nên số này không đổi theo $v$. CHỌN-CON giữ bất biến nhờ tính chất khoảng; sau $h_i-1$ lần, $C$ là lá và *tìm trong lá* trả lời đúng. Hai mốc của hàng thời gian: tìm nhị phân 36,9 ms, quét 44 ms; mục tiêu 10 ms của Tình huống 12.1. Bộ nhớ: mỗi lá có 10 tới 19 khóa nên có không quá 1 000 lá; mỗi nút trong khác gốc có ít nhất 10 con, nên ba mức trên có không quá $1+10+100=111$ nút. Nguồn: ghi chú §2.4 (MĐ 12.18, VD 12.15, NX 12.20).
+- **Quyết định:** sửa (v41 `s03-07`); vòng 1 G7, G21, M2-8, M2-12, M2-13; vòng 2 M2-1, M2-2, M2-16. Deck `270c7c2` (vòng rà deck mạch 2): hàng khối đọc tách "có $v$" và "không có"; hàng bộ nhớ $1+n+n^2=421$ thay bằng số nút ba mức trên theo số con tối thiểu, $\le1+10+100=111$ (ghi chú `270c7c2`, NX 12.20); hàng "đệm ba mức trên" và "8,2 ms" chuyển sang trang cải tiến `s02-17b`; dòng "Bất biến:" (đã ở `s02-14`) và "Trực quan." bỏ; "Kết luận:" nêu 20,5 ms vượt 10 ms.
+- **Số đếm:** trước khoảng 57 (v3); đo trên deck `270c7c2`: 39 (bảng chi phí, trần 60; công cụ không báo). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
 
 #### `lec12-s02-17` — Chi phí: truy vấn khoảng trên B+-Tree
 
@@ -814,7 +822,34 @@ TẠO-GỐC-MỚI(C, K′, C′)
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** nhãn a: TÌM-LÁ(El Said) đọc gốc, [Einstein | Gold], lá [Einstein, El Said] (3 nút); b: quét lá, không đọc; c: lá kế [Gold, Katz, Kim] (1 lá giữa); d: lá [Mozart, Singh], dừng (lá cuối). Đếm thật 5 nhỏ hơn cận 6 vì lá giữa chứa 3 khóa khớp, nhiều hơn mức tối thiểu 2. Không phân cụm, `takes`: 4 nút tới lá, rồi mỗi bản ghi một lần đọc rời; $m=6$: 41 ms, $m=7$: 45,1 ms. Mốc $m\le6$ giả sử khóa khớp và khóa dừng nằm trên một lá, bộ đệm rỗng (NX 12.21); Tình huống 12.2 cho trường hợp $m=2\,000$. Nguồn: ghi chú MĐ 12.18(c), NX 12.21, VD 12.11.
 - **Quyết định:** sửa (v41 `s03-08`); vòng 1 M2-9; vòng 2 W8: dòng "đếm 5 nút, cận 6 nút" tách số đếm thật khỏi cận; bỏ mã trang trên mặt trang (VP8: v2 ghi "nhãn của `s02-09`" trên chú giải); câu "Không phân cụm, `takes`: …" xuống ghi chú diễn giả, dòng hiển thị $m\le6$ gộp với dòng thay số để trang về trần.
-- **Số đếm:** trước khoảng 57, sau khoảng 40 (đếm lại v3; trang không có bảng nên giữ trần 40) (bảng chi phí, trần 60). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2, 5.
+- **Số đếm:** trước khoảng 57, sau khoảng 40 (đếm lại v3; trang không có bảng nên giữ trần 40) (bảng chi phí, trần 60); đo trên deck `270c7c2`: 40. **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2, 5.
+
+#### `lec12-s02-17b` — Cải tiến: giữ nút trong trong bộ đệm
+
+- **Mạch / bước:** mạch 2, bước 9 (cải tiến của B+-Tree cho truy vấn điểm, vòng rút gọn: ý tưởng, mã giả, chi phí; NX 12.20, VD 12.15); đứng sau hai trang chi phí, trước bài tập cuối mạch.
+- **Mục đích:** giữ các nút trong ở bộ đệm để truy vấn điểm chỉ đọc lá và khối bản ghi: 2 khối, 8,2 ms, dưới mục tiêu 10 ms; để lại giới hạn còn 2 khối cho mạch 3.
+- **Việc của sinh viên:** đếm ô đọc đĩa trên hai làn; kiểm $2\cdot4{,}1=8{,}2<10$.
+- **Đối tượng trung tâm:** thủ tục ĐỌC-NÚT và hai làn đọc rời (5 ô, 2 ô) cùng tỉ lệ.
+- **Dữ kiện kế thừa:** `s02-16`: đệm rỗng 5 khối, 20,5 ms; ba mức trên có $\le111$ nút trong.
+- **Sản phẩm; bằng chứng:** truy vấn điểm trên `takes` đọc 2 khối, 8,2 ms.
+- **Mặt trang:**
+  - dòng dẫn: "Nút trong vừa bộ đệm: chỉ đọc lá và khối bản ghi."
+  - cột trái, `<pre>` (5 dòng, tên theo đoạn trước VD 12.15 của ghi chú):
+
+```
+ĐỌC-NÚT(C)
+  nếu C ở bộ đệm: trả C
+  đọc C từ đĩa
+  nếu C là nút trong: giữ C
+  trả C
+```
+
+  - cột phải: "TÌM-LÁ gọi ĐỌC-NÚT thay cho đọc $C$." và "**Kết luận:** 2 khối thay 5, dưới 10 ms."
+- **Mật độ trang listing:** một thủ tục, 5 dòng (≤ 20); một cột (≤ 14); chữ ngoài `<pre>` 28.
+- **Hình:** `buffer-lanes-slide.svg` (mới). Trên: năm ô ngang "gốc", "mức 2", "mức 3", "lá", "bản ghi" nối bằng mũi tên; ba ô đầu nằm trong khung nét đứt màu tím, nhãn "bộ đệm: ≤ 111 nút"; hai ô cuối nhãn "đọc đĩa". Dưới: hai làn cùng tỉ lệ, mỗi ô một lần đọc rời 4,1 ms (định vị màu lam, lát truyền màu cam, như `s01-04b`): "đệm rỗng" 5 ô, 20,5 ms; "đệm 3 mức" 2 ô, 8,2 ms, viền đậm; vạch dọc nét đứt tại 10 ms.
+- **Ghi chú diễn giả:** bộ đệm giữ khối vừa đọc. Mỗi lá có 10 tới 19 khóa nên cây có không quá 1 000 lá; mỗi nút trong khác gốc có ít nhất 10 con, nên ba mức trên có không quá $1+10+100=111$ nút, khoảng 0,4 MB. Sau lần đọc đầu, truy vấn điểm chỉ còn 2 lần đọc rời: $2\cdot4{,}1=8{,}2$ ms. Nguồn: ghi chú §2.4 (NX 12.20, VD 12.15).
+- **Quyết định:** thêm (deck `270c7c2`, sau vòng rà deck mạch 2; trần 70 trang của NT-DSFA-14 nới (a)): bước 9 của bài toán 1 có một cải tiến trong chính mạch 2 trước khi sang băm; ghi chú `270c7c2` thêm ĐỌC-NÚT vào đoạn trước VD 12.15. Dòng "ba mức trên nằm trong bộ đệm" của `s02-16` v3 chuyển về đây; cột "đệm ba mức" của hình `throughput-bars` (`s06-01`) gọi lại kết quả này.
+- **Số đếm:** mới; đo trên deck `270c7c2`: 28 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2, 5.
 
 #### `lec12-s02-18` — Bài tập: độ đầy của lá khi chèn theo thứ tự
 
@@ -824,11 +859,11 @@ TẠO-GỐC-MỚI(C, K′, C′)
 - **Hình:** không.
 - **Ghi chú diễn giả:** gợi ý của ghi chú (mỗi khóa mới lớn hơn mọi khóa đã có; xét lá trái sau mỗi lần TÁCH-LÁ); lời giải: mọi lá trừ lá cuối có đúng $\lceil n/2\rceil$ khóa; kiểm với 2, 3, 5, …, 31, $n=4$ (cây của Bài tập 12.9 ở recitation). Nguồn: ghi chú Bài tập 12.2; DSC Practice Exercise 14.7, tr. 680.
 - **Quyết định:** thêm (kế hoạch `s02-18`): NT-DSFA-14 bước 10, chỉ đề.
-- **Số đếm:** khoảng 30 (đề sách, trần 60). **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
+- **Số đếm:** khoảng 30 (đề sách, trần 60); đo trên deck `270c7c2`: 39. **note-topic-id:** `lec-12-topic-09`. **Mục tiêu:** 2.
 
-### Mạch 3 — Băm tĩnh và băm mở rộng (`#/3`, 12 trang, 26 phút)
+### Mạch 3 — Băm tĩnh và băm mở rộng (`#/3`, 13 trang, 24 phút)
 
-Bước 9 của NT-DSFA-14 cho bài toán 1: hai cải tiến của B+-Tree cho truy vấn điểm, mỗi cải tiến một vòng rút gọn (ý tưởng, mã giả, chạy tay, độ phức tạp); băm mở rộng có thêm cài đặt và bất biến vì nó là cải tiến chính của mạch (mục 12, chỗ lệch 2). Băm tĩnh: `s03-01`, `s03-02`. Băm mở rộng: ý tưởng (`s03-03`, `s03-04`), mã giả (`s03-05`), chạy tay (`s03-06`, `s03-07`), cài đặt (`s03-08`), bất biến (`s03-09`), chi phí và giới hạn với truy vấn khoảng (`s03-10`), bài tập (`s03-11`). Ví dụ chính của mạch (NT23): chuỗi chèn Einstein, El Said, Gold, Katz (VD 12.19), chạy ở `s03-06`, `s03-07`.
+Bước 9 của NT-DSFA-14 cho bài toán 1: hai cải tiến của B+-Tree cho truy vấn điểm, mỗi cải tiến một vòng rút gọn (ý tưởng, mã giả, chạy tay, độ phức tạp); băm mở rộng có thêm cài đặt và bất biến vì nó là cải tiến chính của mạch (mục 12, chỗ lệch 2). Bài toán con và tính chất của băm: `s03-00b`. Băm tĩnh: `s03-01`, `s03-02`. Băm mở rộng: ý tưởng (`s03-03`, `s03-04`), mã giả (`s03-05`), chạy tay (`s03-06`, `s03-07`, tới lần chèn Kim), cài đặt `tach_thung` (`s03-08`), bất biến (`s03-09`), chi phí và giới hạn với truy vấn khoảng (`s03-10`), bài tập (`s03-11`). Ví dụ chính của mạch (NT23): chuỗi chèn Einstein, El Said, Gold, Katz (VD 12.19), chạy ở `s03-06`, `s03-07`.
 
 #### `lec12-s03-00` — 3. Băm tĩnh và băm mở rộng (trang tiêu đề mạch, điểm vào mạch 3)
 
@@ -837,6 +872,30 @@ Bước 9 của NT-DSFA-14 cho bài toán 1: hai cải tiến của B+-Tree cho 
 - **Ghi chú diễn giả:** kế thừa: B+-Tree đọc $h_i+1=5$ khối, 20,5 ms trên `takes`. Việc của mạch: một hàm băm đưa thẳng tới thùng; khi bảng lớn dần, tách thùng thay cho băm lại. Đầu ra cho mạch 4: băm không trả lời truy vấn khoảng (52 ms), và cả hai cấu trúc đều chỉ trả lời một điều kiện.
 - **Quyết định:** sửa (v41 `s04-00`): tên mạch giữ; dòng dẫn mới theo vai trò cải tiến.
 - **Số đếm:** 20 + 14. **note-topic-id:** `## 3`. **Mục tiêu:** 3.
+
+#### `lec12-s03-00b` — Bài toán: tra một khóa trong 10 ms
+
+- **Mạch / bước:** mạch 3, bước 1 và 4 của cải tiến (bài toán con và tính chất của băm), trước listing băm tĩnh `s03-01`.
+- **Mục đích:** đặt bài toán con "một khóa, $\le10$ ms" trên bảng 400 khối nhận thêm bản ghi; nêu bốn tính chất mà băm dùng hay phải trả giá: cùng khóa cùng thùng, băm đều, mất thứ tự, số thùng cố định.
+- **Việc của sinh viên:** đọc ba làn cùng tỉ lệ; nói tính chất nào cho 1 khối và tính chất nào làm băm hỏng với truy vấn khoảng.
+- **Đối tượng trung tâm:** bảng bốn tính chất có số; ba làn đọc rời (B+-Tree đệm rỗng 5 ô, đệm ba mức 2 ô, băm 1 ô).
+- **Dữ kiện kế thừa:** `s02-16`, `s02-17b`: 20,5 ms và 8,2 ms.
+- **Sản phẩm; bằng chứng:** mã 76766 ở thùng 0, 1 khối, 4,1 ms.
+- **Mặt trang:**
+  - "**Đầu vào:** bảng 400 khối nhận thêm bản ghi, khóa $A=v$; cần $\le10$ ms."
+  - bảng hai cột không tiêu đề (số và công thức trong ô không đếm):
+
+    | | |
+    |---|---|
+    | cùng khóa, cùng thùng | 76766: thùng 0 |
+    | băm đều | $20{,}8<25$ |
+    | mất thứ tự | 10101, 12121, 15151: 3, 7, 5 |
+    | số thùng cố định | mod 16: 7/12 dời |
+
+- **Hình:** `hash-vs-tree-lanes-slide.svg` (mới), cạnh bảng: ba làn ngang cùng tỉ lệ, mỗi ô một lần đọc rời 4,1 ms (định vị màu lam, lát truyền màu cam): "B+-Tree, đệm rỗng" 5 ô, 20,5 ms; "B+-Tree, đệm 3 mức" 2 ô, 8,2 ms, viền đậm; "Băm" 1 ô, 4,1 ms, viền đậm, nhãn "76766: thùng 0"; vạch dọc nét đứt tại 10 ms.
+- **Ghi chú diễn giả:** băm đọc thẳng thùng chứa khóa: `ID` $=76766$ có tổng chữ số 32, $32\bmod8=0$, nên nằm ở thùng 0, 1 khối, 4,1 ms. Băm đều: 10 000 bản ghi trên 480 thùng, trung bình 20,8, dưới sức chứa 25. Ba mã liền nhau rơi vào thùng 3, 7, 5, nên không có thùng kế tiếp theo khóa. Số thùng cố định: 100 000 bản ghi làm chuỗi tràn dài 9 khối; đổi $n_B$ từ 8 thành 16 thì 7 trong 12 mã đổi thùng, và 15151, 58583, 98345 vẫn chung thùng 13. Nguồn: ghi chú §3 (Đ 12.23, VD 12.16, 12.17, NX 12.26, 12.31).
+- **Quyết định:** thêm (deck `270c7c2`, sau vòng rà deck mạch 3; trần 70 trang): mạch cải tiến mở bằng bài toán con và tính chất (NT-DSFA-14 bước 1, 4) trước listing, như mạch 2; giới hạn "mất thứ tự" và "số thùng cố định" đặt trước để `s03-03` (băm mở rộng) và `s03-10` (truy vấn khoảng) gọi lại.
+- **Số đếm:** mới; đo trên deck `270c7c2`: 30 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-10`. **Mục tiêu:** 3, 5.
 
 #### `lec12-s03-01` — Thuật toán: băm tĩnh
 
@@ -867,7 +926,7 @@ CHÈN-BĂM-TĨNH(bản ghi, v)
 - **Mật độ trang listing:** một cột 9 dòng (≤ 14); thủ tục dài nhất 5 dòng; chữ ngoài `<pre>` khoảng 39 (trần 40).
 - **Ghi chú diễn giả:** $h$ tính trong bộ nhớ; tra cứu đọc thùng và $c$ thùng tràn. Các thùng tràn nối sau thùng thành chuỗi tràn (overflow chain). TRA-BĂM-TĨNH đọc hết chuỗi vì khóa không duy nhất có thể nằm ở nhiều khối của chuỗi; khi $A$ là khóa chính có thể dừng ở bản ghi đầu (mục 14, B1). Số thùng chọn $n_B=(n_r/f_r)(1+d)$ với hệ số dự phòng $d>0$. Nguồn: ghi chú Đ 12.23, TL 12.24, VD 12.15; DSC §24.5.
 - **Quyết định:** sửa (v41 `s04-01`): vòng rút gọn của cải tiến 1 (NT-DSFA-14); vòng 1 M3-12; vòng 2 W14, M3-18: câu ý tưởng đứng đầu, so với 5 khối của B+-Tree trên `takes`; định nghĩa rút gọn ("chuỗi tràn" xuống ghi chú diễn giả) để về trần 40 (v2 đếm thật khoảng 46).
-- **Số đếm:** trước khoảng 46, sau khoảng 40 (chữ ngoài `<pre>`, trần 40; "trên `takes`" xuống ghi chú diễn giả). **note-topic-id:** `lec-12-topic-10`. **Mục tiêu:** 3.
+- **Số đếm:** trước khoảng 46, sau khoảng 40 (chữ ngoài `<pre>`, trần 40; "trên `takes`" xuống ghi chú diễn giả); đo trên deck `270c7c2`: 38. **note-topic-id:** `lec-12-topic-10`. **Mục tiêu:** 3.
 
 #### `lec12-s03-02` — Ví dụ: băm tĩnh theo mã giảng viên ▶
 
@@ -890,24 +949,24 @@ CHÈN-BĂM-TĨNH(bản ghi, v)
   5. dòng hiển thị chi phí và thay số, chú giải, dòng tên ba trường hợp.
 - **Ghi chú diễn giả:** tổng chữ số: 10101 là 3, 12121 là 7, 15151 là 13, 22222 là 10, 32343 là 15, 33456 là 21, 45565 và 76543 là 25, 58583 và 98345 là 29, 76766 là 32, 83821 là 22. Tổng chữ số rải lệch (skew): thùng 4 rỗng, thùng 5 tràn ($c=1$); khi đó chi phí tiến về $\lceil n_r/f_r\rceil$ khối (NX 12.26). MĐ 12.25(a): phép chèn chỉ đặt bản ghi vào chuỗi của $h(v)$, nên tra cứu đúng. Dòng cuối: số thùng cố định khi tạo chỉ mục; bảng tăng lên 100 000 bản ghi mà vẫn 480 thùng thì chuỗi kỳ vọng dài 9 khối; băm lại phải đọc, ghi cả tệp. Nguồn: ghi chú VD 12.16, MĐ 12.25, VD 12.17, NX 12.26 và đoạn sau nó.
 - **Quyết định:** gộp (v41 `s04-02`; VD 12.16 mới của ghi chú); vòng 1 M3-3; vòng 2 W5, M3-6, M3-7: dòng hiển thị lượt 5 thành khối `aligned` ba dòng (chi phí; `takes` 480 thùng, 20,8; 100 000 bản ghi, 9 khối); tên ba trường hợp trên mặt trang; nhãn "lệch" trên hình; câu "h: … mỗi thùng 2 bản ghi" rút gọn để bù; v3: câu này thành ba nhãn hình ở lớp 0 (đếm thật v2 khoảng 32).
-- **Số đếm:** trước khoảng 32, sau khoảng 21 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-10`. **Mục tiêu:** 3.
+- **Số đếm:** trước khoảng 32, sau khoảng 21 (trang có hình, trần 30); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-10`. **Mục tiêu:** 3.
 
-#### `lec12-s03-03` — Ví dụ: băm mở rộng, ba lần chèn đầu
+#### `lec12-s03-03` — Thùng đầy thì thêm một bit để chia
 
-- **Mạch / bước:** mạch 3, cải tiến 2 (băm mở rộng): giới hạn của băm tĩnh và ý tưởng, trên ví dụ.
-- **Mục đích:** cho thấy băm lại cả tệp đắt; nêu ý tưởng chọn thùng bằng $g$ bit đầu và dùng thêm một bit để chia thùng tràn.
+- **Mạch / bước:** mạch 3, cải tiến 2 (băm mở rộng): bước 5, ý tưởng, trên ví dụ ba lần chèn đầu; tiêu đề dạng câu (E1 = B).
+- **Mục đích:** cho thấy băm lại cả tệp đắt (800 lần truyền) còn một lần tách rẻ (3); nêu ý tưởng chọn thùng bằng $g$ bit đầu và dùng thêm một bit khi thùng đầy.
 - **Việc của sinh viên:** đọc bit đầu của Srinivasan, Wu, Mozart trên dải bit và chia thùng.
-- **Đối tượng trung tâm:** bảng $g=1$, hai thùng.
-- **Dữ kiện kế thừa:** bảng giảng viên; số thùng cố định (`s03-02`).
+- **Đối tượng trung tâm:** ba trạng thái $g=0$, thùng đầy, $g=1$.
+- **Dữ kiện kế thừa:** bảng giảng viên; tính chất "số thùng cố định" (`s03-00b`, `s03-02`).
 - **Sản phẩm; bằng chứng:** trạng thái $g=1$: mục 0 trỏ [Mozart], mục 1 trỏ [Srinivasan, Wu].
 - **Mặt trang:**
-  - "Băm mở rộng (extendable hashing): chọn thùng bằng $g$ bit đầu; thùng tràn thì dùng thêm một bit để chia nó."
-  - $$\underbrace{2\cdot400=800}_{(1)}\ \gg\ \underbrace{1+2=3}_{(2)}$$
-  - chú giải `.formula-legend`: "(1) băm lại cả tệp · (2) một lần tách"
-- **Hình:** `extendable-hash-step1-slide.svg`, sửa: ba trạng thái từ trái sang phải: $g=0$, một thùng [Srinivasan, Wu]; Mozart tới, thùng đầy; $g=1$, mục 0 trỏ [Mozart], mục 1 trỏ [Srinivasan, Wu]. Tên bước chữ xám dưới mỗi trạng thái ("thùng đầy", "thêm 1 bit"). Dải bảy khoa với bốn bit đầu (Biology 0010, Comp. Sci. 1111, Elec. Eng. 0100, Finance 1010, History 1100, Music 0011, Physics 1001), bit đầu tách bằng khoảng trắng (`1 111`); ba bản ghi ghi "Srinivasan (Comp. Sci.)", "Wu (Finance)", "Mozart (Music)"; hai nhãn góc "khóa: dept_name", "thùng: 2 bản ghi". Dải bit dùng lại trên hình của `s03-04`, `s03-06`, `s03-07`.
-- **Ghi chú diễn giả:** băm lại cả tệp với $n_B$ mới đọc và ghi mọi khối, $2\cdot400$ lần truyền trên `takes`; một lần tách đọc 1 thùng, ghi 2 thùng (MĐ 12.30). Bảng địa chỉ chỉ nhân đôi khi cần, bằng cách chép con trỏ. Băm theo khoa, không theo mã như `s03-02`; ba giảng viên Comp. Sci. cùng giá trị băm, điều dùng ở lần chèn Brandt. Lúc đầu $g=0$, một mục; Mozart gặp thùng đầy, dùng thêm 1 bit: bit đầu 1 sang thùng mới, bit đầu 0 ở lại cùng Mozart. Nguồn: ghi chú §3.2 (đoạn dẫn), VD 12.18, MĐ 12.30; DSC Hình 24.9, tr. 1198.
-- **Quyết định:** sửa (v41 `s04-03`); vòng 1 M3-4, M3-9; vòng 2 W6, M3-8: câu ý tưởng theo câu đầu §3.2 (bước 5); dòng hiển thị 800 so với 3 thay câu "Băm lại cả tệp: đọc, ghi mọi khối"; khóa băm và sức chứa thùng thành nhãn hình (≤ 5 âm tiết) để trang về trần.
-- **Số đếm:** trước khoảng 30, sau khoảng 29 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
+  - "Băm mở rộng (extendable hashing): chọn thùng bằng $\tC{g}$ bit đầu của $h(v)$."
+  - $$\underbrace{2}_{(1)}\cdot\underbrace{400}_{(2)}=800\ \gg\ \underbrace{1}_{(3)}+\underbrace{2}_{(4)}=3$$
+  - chú giải `.formula-legend`: "(1) đọc, ghi · (2) khối · (3) đọc · (4) ghi"
+- **Hình:** `extendable-hash-step1-slide.svg`: dải bảy khoa với bốn bit đầu, bit đầu tách bằng khoảng trắng (Biology 0 010, Comp. Sci. 1 111, Elec. Eng. 0 100, Finance 1 010, History 1 100, Music 0 011, Physics 1 001); nhãn "khóa: dept_name", "h không đổi", "thùng: 2 bản ghi". Ba trạng thái từ trái sang phải: $g=0$, một mục trỏ thùng [Srinivasan (Comp. Sci.), Wu (Finance)]; Mozart (Music) tới, thùng viền đậm, nhãn "thùng đầy"; nhãn "thêm 1 bit": $g=1$, mục 0 trỏ [Mozart], mục 1 trỏ [Srinivasan, Wu], hai thùng có độ sâu cục bộ 1. Dải bit dùng lại trên hình của `s03-04`, `s03-06`, `s03-07`.
+- **Ghi chú diễn giả:** băm lại cả tệp với số thùng mới đọc và ghi mọi khối: $2\cdot400$ lần truyền trên `takes`. Một lần tách đọc 1 thùng, ghi 2 thùng. Hàm $h$ giữ nguyên; bảng địa chỉ chỉ nhân đôi khi cần, bằng cách chép con trỏ. Băm theo khoa, không theo mã như trang trước; ba giảng viên Comp. Sci. cùng giá trị băm, điều dùng ở lần chèn Brandt. Lúc đầu $g=0$, một mục; Mozart gặp thùng đầy, dùng thêm 1 bit: bit đầu 1 sang thùng mới, bit đầu 0 ở lại cùng Mozart. Nguồn: ghi chú §3.2 (đoạn dẫn, VD 12.18, MĐ 12.30); DSC Hình 24.9, tr. 1198.
+- **Quyết định:** sửa (v41 `s04-03`); vòng 1 M3-4, M3-9; vòng 2 W6, M3-8. Deck `270c7c2` (vòng rà deck mạch 3): tiêu đề "Ví dụ: …" đổi thành câu ý tưởng (trang là bước 5, ví dụ chỉ minh họa); câu dẫn còn vế "chọn thùng bằng $g$ bit đầu", vế "thêm một bit" lên tiêu đề; dòng hiển thị có bốn thừa số đánh dấu thay hai cụm; $g$ tô `\tC` (mục 2, ngoại lệ màu của mạch 3); nhãn "h không đổi" thêm vào hình.
+- **Số đếm:** trước khoảng 30, sau khoảng 29 (v3); đo trên deck `270c7c2`: 22 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
 
 #### `lec12-s03-04` — Độ sâu toàn cục và độ sâu cục bộ ▶
 
@@ -929,7 +988,7 @@ TRA-BẢNG(v)                 ▷ h(v) dài 32 bit
 - **Fragment** (1 lượt): lớp 1.
 - **Ghi chú diễn giả:** độ sâu cục bộ là số bit đầu chung của các mục trỏ tới thùng, gọi là tiền tố của thùng. Trạng thái này được chọn vì có $g_j<g$: mỗi thùng có $2^{2-1}=2$ mục. Bảng nằm trong bộ nhớ, nên TRA-BẢNG không đọc khối; $g=0$ thì bảng có một mục, chỉ số 0. Trạng thái cuối của VD 12.18 ($g=1$, hai thùng $g_j=1$, mỗi thùng một mục) cũng thỏa định nghĩa. Ba điều kiện (I1)–(I3) phát biểu ở `s03-09`, nơi chúng là bất biến của phép chèn. Nguồn: ghi chú Đ 12.27, TL 12.28, VD 12.18, 12.19.
 - **Quyết định:** sửa (v41 `s04-04`); vòng 1 M3-1, K22; vòng 2 M3-1, M3-21: nghĩa của $g_j$ ("số bit đầu chung") trở lại mặt trang; nhãn "tiền tố 0", "tiền tố 1" trên hình; nhãn "Định nghĩa." bỏ để trang về trần 30. Dòng "Trực quan." về $2^{g-g_j}$ ở `s03-05`.
-- **Số đếm:** trước khoảng 30, sau khoảng 30 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
+- **Số đếm:** trước khoảng 30, sau khoảng 30 (trang có hình, trần 30); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
 
 #### `lec12-s03-05` — Thuật toán: chèn vào bảng băm mở rộng
 
@@ -975,7 +1034,7 @@ TÁCH-THÙNG(j)
 - **Mật độ trang listing:** cột trái 12, cột phải 11 dòng (≤ 14); thủ tục dài nhất CHÈN-MỞ-RỘNG 12 dòng (≤ 20); chữ ngoài `<pre>` khoảng 38 (trần 40).
 - **Ghi chú diễn giả:** luật dừng tránh lặp vô hạn khi mọi bản ghi cùng giá trị băm: tách theo bit nào cũng không chia được chúng. Sau TÁCH-THÙNG, thùng nhận tiền tố của $v$ có độ sâu $\beta=g_j+1$; giá trị băm dài 32 bit, nên sau nhiều nhất $32-g_j$ lần thử lại, $g_j=32$ và luật dừng chạy. Thùng $j$ có $2^{g-g_j}$ mục liền nhau (I2): $g_j<g$ thì có ít nhất 2 mục, chia được mà không đổi $g$; $g_j=g$ thì chỉ một mục, phải nhân đôi trước. Nhân đôi chỉ chép con trỏ, không đọc ghi khối. "Cấu trúc hợp lệ" là cấu trúc thỏa (I1)–(I3) (`s03-09`). Nguồn: ghi chú TL 12.28 (phần "Dừng"), Đ 12.27.
 - **Quyết định:** sửa (v41 `s04-05`): listing đủ bước (NT-DSFA-14 bước 6); vòng 1 M3-2, K2; vòng 2 M3-1, M3-2: "Đầu vào: cấu trúc hợp lệ" theo TL 12.28; "Trực quan." theo số mục $2^{g-g_j}$; chú thích lý do luật dừng thành một dòng `▷` trong `<pre>` (không đếm); "Đầu vào", "Dừng" rút gọn để về trần (v2 đếm thật khoảng 50).
-- **Số đếm:** trước khoảng 50, sau khoảng 38 (chữ ngoài `<pre>`, trần 40). **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
+- **Số đếm:** trước khoảng 50, sau khoảng 38 (chữ ngoài `<pre>`, trần 40); đo trên deck `270c7c2`: 27. **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
 
 #### `lec12-s03-06` — Ví dụ: chèn Einstein, El Said, Gold ▶
 
@@ -999,52 +1058,54 @@ TÁCH-THÙNG(j)
   6. hàng D, TÁCH-THÙNG theo bit 3: mục 100 trỏ [Einstein], 101 trỏ [Wu]; *thử lại*: [Einstein, Gold].
 - **Ghi chú diễn giả:** bốn bit đầu: Physics 1001, History 1100, Finance 1010. Ở lượt 5, Gold và Einstein cùng khoa Physics, cùng giá trị băm, nhưng Wu (Finance) khác, nên luật dừng không chạy và thùng còn chia được: bit 3 của Wu (1010) là 1, của Einstein (1001) là 0. Sau lượt 5, mục 000–011 trỏ [Mozart] ($g_j=1$, $2^{3-1}=4$ mục), mục 110, 111 trỏ [Srinivasan, El Said] ($g_j=2$, 2 mục): số mục đúng $2^{g-g_j}$. Nguồn: ghi chú VD 12.19 và lời giải bước Gold; DSC tr. 1199–1201, Hình 24.11–24.14.
 - **Quyết định:** sửa (v41 `s04-06`); vòng 1 M3-7, K14, K18; vòng 2 M3-5, M3-14: bốn hàng trạng thái thay sáu (mỗi hàng đủ cao để đọc ở 1600×900), lượt 2–3 và 5–6 cùng hàng; lượt 5 kiểm luật dừng có lý do "Wu khác khoa".
-- **Số đếm:** khoảng 23 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
+- **Số đếm:** khoảng 23 (trang có hình, trần 30); đo trên deck `270c7c2`: 12. **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
 
-#### `lec12-s03-07` — Ví dụ: chèn Katz và Brandt ▶
+#### `lec12-s03-07` — Ví dụ: chèn Katz, Brandt và Kim ▶
 
 - **Mạch / bước:** mạch 3, cải tiến 2: chạy tay tiếp; câu hỏi của mạch (NT33).
-- **Mục đích:** phân biệt tách không nhân đôi ($g_j<g$) với luật dừng (cùng giá trị băm).
-- **Việc của sinh viên:** chọn phương án cho Katz; nói vì sao Brandt vào thùng tràn.
-- **Đối tượng trung tâm:** thùng của mục 110, 111 khi $g=3$.
+- **Mục đích:** phân biệt tách không nhân đôi ($g_j<g$) với luật dừng (cùng giá trị băm); chạy tới hết VD 12.19 (Kim, tách lệch rồi thử lại).
+- **Việc của sinh viên:** chọn phương án cho Katz; nói vì sao Brandt vào thùng tràn; dự đoán thùng của Kim.
+- **Đối tượng trung tâm:** thùng của mục 110, 111 khi $g=3$; thùng [Mozart, Crick] khi chèn Kim.
 - **Dữ kiện kế thừa:** trạng thái sau Gold (`s03-06`).
-- **Sản phẩm; bằng chứng:** chọn "tách thùng"; giải thích $g_j=2<3$.
-- **Mặt trang (khi hiện hết):**
-  - hiện sẵn: "Chèn Katz (Comp. Sci., 1111)."
-  - hiện sẵn: "**Câu hỏi:** CHÈN-MỞ-RỘNG làm gì?" bốn phương án một hàng: "nhân đôi bảng · tách thùng · nối thùng tràn · chèn thẳng".
-  - lượt 3: "**Lời giải:** tách thùng, vì $\tD{g_j}=2<\tC{g}=3$."
-  - lượt 4: "Chèn Brandt (Comp. Sci.)."
-- **Hình:** chồng lớp `extendable-run-b-0..4.svg`; dải bit của `s03-03`.
-  - Lớp 0: trạng thái sau Gold, như hàng D của `s03-06`: $g=3$; 000–011 → [Mozart]; 100 → [Einstein, Gold]; 101 → [Wu]; 110, 111 → [Srinivasan, El Said]; Katz chờ bên cạnh.
-  - Lớp 1: đường TRA-BẢNG(1111) tới mục 111 và thùng [Srinivasan, El Said], nhãn "đầy". Không ghi $g_j$ so với $g$ (lời giải chưa lộ).
-  - Lớp 2: thùng tách theo bit 3: mục 110 → [El Said], 111 → [Srinivasan], nhãn "$g_j=3$".
+- **Sản phẩm; bằng chứng:** chọn "tách thùng", vì $g_j=2<3$; trạng thái cuối tám mục, sáu thùng, một thùng tràn.
+- **Mặt trang (khi hiện hết):** hai cột, chữ trái, hình phải.
+  - hiện sẵn: "Chèn Katz, mã 1111."
+  - hiện sẵn: "**Câu hỏi:** CHÈN-MỞ-RỘNG làm gì: nhân đôi bảng, tách thùng, nối thùng tràn hay chèn thẳng?"
+  - lượt 3: "**Lời giải:** tách thùng, vì $\tD{g_j}<\tC{g}$: $2<3$."
+  - lượt 4: "Chèn Brandt."
+- **Hình:** chồng lớp `extendable-run-b-run-0..6.svg`; dải bit của `s03-03`.
+  - Lớp 0: trạng thái sau Gold: $g=3$; 000–011 trỏ [Mozart] ($g_j$ 1, 4 mục); 100 trỏ [Einstein, Gold]; 101 trỏ [Wu]; 110, 111 trỏ [Srinivasan, El Said] ($g_j$ 2, 2 mục); Katz nét đứt chờ bên trái mục 111.
+  - Lớp 1: bit 111 của Comp. Sci. viền đậm; mũi tên Katz tới mục 111 và thùng [Srinivasan, El Said], nhãn "đầy" (chưa lộ $g_j$ so với $g$).
+  - Lớp 2: bit 3 của History và Comp. Sci. viền đậm; 110 trỏ [El Said], 111 trỏ [Srinivasan], nhãn "$g_j=3$"; thẻ "tách" trên ô Katz.
   - Lớp 3: Katz vào [Srinivasan, Katz].
-  - Lớp 4: Califieri vào [El Said, Califieri], Singh vào [Wu, Singh], Crick vào [Mozart, Crick] (ba tên trong thùng, nhãn "đã chèn" chữ xám); Brandt tới 111, thùng đầy, ba bản ghi Comp. Sci. cùng nhãn "cùng giá trị băm" và "bit nào cũng trùng"; thùng tràn [Brandt] nối dưới 111; nhãn trạng thái "8 mục, 5 thùng".
-- **Fragment** (4 lượt): lớp 1; lớp 2; lớp 3 và dòng "Lời giải:"; lớp 4 và dòng "Chèn Brandt".
-- **Ghi chú diễn giả:** hiểu nhầm của phương án sai: "nhân đôi bảng" coi mọi thùng đầy đều làm bảng nhân đôi; "nối thùng tràn" nghĩ Srinivasan cùng khoa nên Katz vào chuỗi tràn, nhưng El Said khác giá trị băm nên thùng còn chia được; "chèn thẳng" quên thùng đầy. Califieri (History 1100), Singh (Finance 1010), Crick (Biology 0010) đều vào thùng còn chỗ. Kim (0100) chèn sau Brandt: tới [Mozart, Crick] đầy với $g_j=1<3$, TÁCH-THÙNG theo bit 2 giữ Mozart, Crick ở 000, 001, thùng mới của 010, 011 nhận Kim; trạng thái cuối: tám mục, sáu thùng, một thùng tràn. Nguồn: ghi chú VD 12.19 và đoạn "Năm bản ghi còn lại"; DSC tr. 1201–1202, Hình 24.15–24.16.
-- **Quyết định:** gộp (v41 `s04-07`, `s04-08`, `s04-08b`): câu hỏi là một bước của ví dụ (NT33, E9); vòng 1 M3-8, K20; vòng 2 M3-4, M3-20: dòng "Đã chèn: …" bỏ vì hình ghi đủ ba tên trong thùng (NT30); nhãn luật dừng tách thành hai nhãn ≤ 5 âm tiết; lớp 1 không lộ $g_j=2<3$. Nhãn số thùng "8 mục, 5 thùng" đúng lúc chèn Brandt.
-- **Số đếm:** trước khoảng 35, sau khoảng 30 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
+  - Lớp 4: Califieri, Singh, Crick chữ xám vào [El Said, Califieri], [Wu, Singh], [Mozart, Crick], nhãn "chèn thẳng"; Brandt tới 111, thùng đầy, nhãn "cùng giá trị băm", "bit nào cũng trùng"; thùng tràn [Brandt] nối dưới 111; nhãn "8 mục, 5 thùng".
+  - Lớp 5: Kim (Elec. Eng.), mã 0100, tới mục 010; thùng [Mozart, Crick] viền đậm, nhãn "đầy".
+  - Lớp 6: thẻ "tách"; bit 2 của Elec. Eng., Music, Biology viền đậm; 000, 001 trỏ [Mozart, Crick], 010, 011 trỏ [Kim], $g_j$ 2; nhãn "Mozart, Crick: ở lại", "Kim: bit 2 = 1", "tách lệch: thùng rỗng, thử lại"; nhãn "8 mục, 6 thùng".
+- **Fragment** (5 lượt, `data-handrun`): lớp 1; lớp 2, lớp 3 và dòng "Lời giải:"; lớp 4 và dòng "Chèn Brandt."; lớp 5; lớp 6.
+- **Ghi chú diễn giả:** phương án sai và hiểu nhầm của chúng: "nhân đôi bảng" coi mọi thùng đầy đều làm bảng nhân đôi; "nối thùng tràn" nghĩ Srinivasan cùng khoa nên Katz vào chuỗi tràn, nhưng El Said khác giá trị băm nên thùng còn chia được; "chèn thẳng" quên thùng đầy. Califieri (History 1100), Singh (Finance 1010), Crick (Biology 0010) đều vào thùng còn chỗ. Brandt tới thùng 111 đầy; ba bản ghi Comp. Sci. cùng giá trị băm 32 bit, nên luật dừng nối thùng tràn. Kim (0100) chèn sau: [Mozart, Crick] đầy với $g_j=1<3$, TÁCH-THÙNG theo bit 2, mục 010, 011 trỏ thùng mới nhận Kim. Nguồn: ghi chú §3.2 (VD 12.19, đoạn năm bản ghi còn lại); DSC tr. 1201–1202, Hình 24.15–24.16.
+- **Quyết định:** gộp (v41 `s04-07`, `s04-08`, `s04-08b`): câu hỏi là một bước của ví dụ (NT33, E9); vòng 1 M3-8, K20; vòng 2 M3-4, M3-20. Deck `270c7c2` (vòng rà deck mạch 3): lần chèn Kim (tách lệch, thử lại) lên hình ở lớp 5–6 thay vì chỉ ở ghi chú diễn giả, nên tiêu đề thêm "và Kim" và nhãn cuối là "8 mục, 6 thùng" (mục 12 mục 13 cập nhật); bốn phương án viết liền trong câu hỏi.
+- **Số đếm:** trước khoảng 35, sau khoảng 30 (v3); đo trên deck `270c7c2`: 29 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-11`. **Mục tiêu:** 3.
 
 #### `lec12-s03-08` — Cài đặt băm mở rộng
 
-- **Mạch / bước:** mạch 3, cải tiến 2: cài đặt.
-- **Mục đích:** nêu các chỗ dễ sai khi viết `bam_mo_rong.py`, mỗi chỗ đối chiếu được với mã của ghi chú §3.3; mã ở ghi chú (khối thu gọn) và gói thực hành.
-- **Việc của sinh viên:** ghép mỗi chỗ dễ sai với một dòng listing `s03-05`.
-- **Mặt trang:** bảng `Hàm | Chỗ dễ sai`:
+- **Mạch / bước:** mạch 3, cải tiến 2: bước 7 (cài đặt).
+- **Mục đích:** nêu bốn điểm cần lưu ý khi viết `bam_mo_rong.py`, mỗi điểm đối chiếu được với một dòng mã của ghi chú §3.3 và một bước của listing `s03-05`; mã ở ghi chú (khối thu gọn) và gói thực hành, không trên mặt trang (NT-DSFA-14 bước 7).
+- **Việc của sinh viên:** ghép mỗi điểm với một bước của listing `s03-05` (TRA-BẢNG, NHÂN-ĐÔI-BẢNG, TÁCH-THÙNG, *kiểm luật dừng*).
+- **Đối tượng trung tâm:** điểm cần lưu ý khi cài đặt, bảng `Hàm | Điểm cần lưu ý` bốn hàng.
+- **Dữ kiện kế thừa:** listing `s03-05`; chạy tay `s03-06`, `s03-07` (luật dừng ở lần chèn Brandt).
+- **Mặt trang:** bảng (mỗi ô ≤ 6 chữ, tránh `CELL6`; mã trong ô viết bằng `<code>`):
 
-  | Hàm | Chỗ dễ sai |
+  | Hàm | Điểm cần lưu ý |
   |---|---|
-  | `tra_bang` | $g=0$: mục 0 |
+  | `tra_bang` | $g=0$: tiền tố rỗng, trả mục 0 |
   | `nhan_doi_bang` | mục $i$ thành $2i$, $2i+1$ |
-  | `tach_thung` | nửa sau: `dau + so_muc // 2` |
-  | `tach_thung` | bit $\beta$: `chuoi[beta - 1]` |
-  | `tach_thung` | chuỗi tràn theo bản ghi |
-  | `chen_mo_rong` | luật dừng so đủ 32 bit |
+  | `tach_thung` | nửa sau từ `dau + so_muc // 2`; bit $\beta$: `chuoi[beta - 1]` |
+  | `chen_mo_rong` | luật dừng so cả giá trị băm |
 
 - **Hình:** không (bảng).
-- **Ghi chú diễn giả:** thùng là từ điển `ban_ghi`, `tran`, `g_j`; tiền tố là $g$ ký tự đầu của $h(v)$ viết thành chuỗi `so_bit` bit (`chuoi[:T.g]`), $g=0$ cho chuỗi rỗng nên phải trả mục 0; nhân đôi: mục ở vị trí $i$ thành hai mục $2i$, $2i+1$; các mục trỏ tới $j$ bắt đầu ở `dau = bang.index(j)`, có `so_muc` $=2^{g-g_j}$ mục, nửa sau từ `dau + so_muc // 2`; bit $\beta$ là `chuoi[beta - 1]`, vì chuỗi đánh chỉ số từ 0; `tach_thung` chuyển chuỗi tràn cùng bản ghi (`Z["tran"], B["tran"] = B["tran"], None`) và ghi 2 thùng; `chen_mo_rong` so cả giá trị băm `T.h(...) == T.h(v)`, không chỉ $g$ bit đầu; không có luật dừng, ba bản ghi Comp. Sci. làm vòng lặp tách mãi. Nguồn: ghi chú §3.3 (các hàm `tra_bang`, `chen_mo_rong`, `nhan_doi_bang`, `tach_thung`); gói thực hành `bam_mo_rong.py`.
-- **Quyết định:** thêm (kế hoạch `s03-08`); vòng 1 M3-10, K5, V30; vòng 2 M3-15: bảng `Hàm | Chỗ dễ sai`, mỗi ô đối chiếu được với một dòng mã của ghi chú §3.3; hàng `noi_thung_tran` bỏ vì hàm này chỉ có trong gói thực hành, không có trong ghi chú.
-- **Số đếm:** trước khoảng 32, sau khoảng 30 (trần 40; v3 bỏ "chỉ", "từ", "là", "đi"). **note-topic-id:** `lec-12-topic-12`. **Mục tiêu:** 3.
+- **Ghi chú diễn giả:** thùng là từ điển `ban_ghi`, `tran`, `g_j`; tiền tố là $g$ ký tự đầu của $h(v)$ viết thành chuỗi `so_bit` bit, $g=0$ cho chuỗi rỗng nên phải trả mục 0. Nhân đôi chỉ chép con trỏ: mục ở vị trí $i$ thành hai mục $2i$, $2i+1$, không đọc ghi khối nào. Các mục trỏ tới $j$ bắt đầu ở `dau = bang.index(j)`, có $2^{g-g_j}$ mục; nửa sau bắt đầu từ `dau + so_muc // 2`. Bit $\beta$ là `chuoi[beta - 1]` vì chuỗi đánh chỉ số từ 0. `tach_thung` chuyển chuỗi tràn theo bản ghi khi thùng mới nhận bản ghi, rồi ghi 2 thùng. `chen_mo_rong` so cả giá trị băm, không chỉ $g$ bit đầu; thiếu luật dừng thì ba bản ghi Comp. Sci. làm vòng lặp tách mãi. Mã đầy đủ ở ghi chú §3.3 và tệp `bam_mo_rong.py`. Nguồn: ghi chú §3.3 (đoạn dẫn; `tra_bang`, `chen_mo_rong`, `nhan_doi_bang`, `tach_thung`).
+- **Quyết định:** thêm (kế hoạch `s03-08`); vòng 1 M3-10, K5, V30; vòng 2 M3-15. Deck `270c7c2` đặt mã `tach_thung` lên mặt trang, lệch NT-DSFA-14 bước 7; điều phối viên chấp nhận N9 (2026-12-22): bản sửa cuối trở lại "điểm cần lưu ý khi cài đặt", mã ở ghi chú và gói thực hành. Bốn điểm lấy từ đoạn dẫn và chú thích mã §3.3 (`g = 0: chỉ có mục 0`, `pi'0 và pi'1`, `nửa sau trỏ tới z`, `kiểm luật dừng`); điểm chuỗi tràn đi theo bản ghi xuống ghi chú diễn giả để giữ bốn hàng.
+- **Số đếm:** deck `270c7c2` (mã): 0; dự kiến sau bản sửa khoảng 25 (trần 40). **note-topic-id:** `lec-12-topic-12`. **Mục tiêu:** 3.
 
 #### `lec12-s03-09` — Tính đúng: băm mở rộng
 
@@ -1066,7 +1127,7 @@ TÁCH-THÙNG(j)
 - **Hình:** không; bảng thay hình `extendable-hash-proof-slide.svg` (NT30).
 - **Ghi chú diễn giả (ý chứng minh theo thủ tục, MĐ 12.29):** khởi tạo $g=g_j=0$, một mục; *chèn khi còn chỗ*: mục $\pi$ trỏ tới $j$, nên $h(v)$ mang tiền tố của $j$; luật dừng chỉ thêm bản ghi cùng giá trị băm vào thùng đầy, nên vế sau của (I3) giữ; NHÂN-ĐÔI-BẢNG: mỗi mục thành hai mục liền nhau, $g$ tăng, $g_k$ giữ nguyên, không bản ghi nào di chuyển; TÁCH-THÙNG chạy khi $g_j<g$, nên có ít nhất 2 mục; nửa đầu bit $\beta$ bằng 0 giữ $j$, nửa sau sang $z$; bản ghi theo bit $\beta$; chuỗi tràn có cùng giá trị băm nên đi một phía. Kết luận: tra cứu đúng. Dòng Mozart: số mục trỏ tới [Mozart] khi $g=1,2,3$. Phi ví dụ (câu sau Đ 12.27): [Srinivasan] ở mục 0 và [Mozart, Wu] ở mục 1 chỉ hỏng (I3); tra Mozart đọc mục 0, gặp [Srinivasan], báo không có. Phản ví dụ bỏ NHÂN-ĐÔI-BẢNG ở câu hỏi của `s03-11`. Nguồn: ghi chú Đ 12.27, MĐ 12.29 và chứng minh, §3.3.
 - **Quyết định:** gộp (v41 `s04-04b`, `s04-09`); vòng 1 M3-5, G19, K16; vòng 2 M3-16, W20: vế sau của (I3) ("tràn: đầy, cùng băm") và ô TÁCH-THÙNG "tràn theo bản ghi"; cột "Phi ví dụ" với trạng thái hỏng (I3) của ghi chú; "Nhắc lại:" của v2 gộp vào dòng "Trực quan." để trang giữ trần 60.
-- **Số đếm:** trước khoảng 62 (đếm lại v3), sau khoảng 60 (bảng so sánh, trần 60). **note-topic-id:** `lec-12-topic-12`. **Mục tiêu:** 3.
+- **Số đếm:** trước khoảng 62 (đếm lại v3), sau khoảng 60 (bảng so sánh, trần 60); đo trên deck `270c7c2`: 49. **note-topic-id:** `lec-12-topic-12`. **Mục tiêu:** 3.
 
 #### `lec12-s03-10` — Chi phí: băm mở rộng và truy vấn khoảng
 
@@ -1091,7 +1152,7 @@ TÁCH-THÙNG(j)
 - **Hình:** không (bảng chi phí).
 - **Ghi chú diễn giả:** tốt nhất: chèn không tách, 1 đọc, 1 ghi; mỗi lần thử lại gồm một TÁCH-THÙNG (băm lại nhiều nhất $f_r$ bản ghi, ghi 2 thùng) và một lần đọc lại thùng; $g_j$ tăng 1 mỗi lần, nên nhiều nhất $32-g_j$ lần (dòng "Dừng" của TL 12.28). Ghi chú không phân tích trường hợp trung bình; với hàm băm đều, phần lớn lần chèn không tách. Có chuỗi tràn của luật dừng thì tra cứu đọc $1+c$ khối như băm tĩnh. Ba mã có tổng chữ số 3, 7, 13. Băm nhanh hơn B+-Tree cho truy vấn điểm ($4{,}1$ so với $20{,}5$ ms, hay $8{,}2$ ms có bộ đệm), nhưng chỉ cho một điều kiện $A=v$; truy vấn khoảng dùng B+-Tree, đi dọc chuỗi lá; mạch 4 xét nhiều điều kiện. Phần lớn hệ cơ sở dữ liệu không dùng chỉ mục băm trên đĩa vì truy vấn khoảng. Nguồn: ghi chú MĐ 12.30, TL 12.28, NX 12.31, §1.3; DSC §24.5, tr. 1203.
 - **Quyết định:** thêm (kế hoạch `s03-10`); vòng 1 M3-6; vòng 2 M3-9, M3-10, M3-12, M3-13, W7: cột "Trong bộ nhớ"; hàng tra cứu có chuỗi tràn; hàng "mỗi lần thử lại" và "số lần thử lại" (MĐ 12.30 cùng dòng "Dừng"); trường hợp trung bình ở ghi chú diễn giả; câu 52 ms nối với kết luận về chỉ mục trong bộ nhớ (không dùng nhãn "Trong hệ thật:"); ba mã chuyển vào dòng hiển thị. Không vẽ hình (W7): trang dưới trần 60 với dòng hiển thị.
-- **Số đếm:** trước khoảng 62 (đếm lại v3), sau khoảng 60 (bảng chi phí, trần 60). **note-topic-id:** `lec-12-topic-12`, `-13`. **Mục tiêu:** 3, 5.
+- **Số đếm:** trước khoảng 62 (đếm lại v3), sau khoảng 60 (bảng chi phí, trần 60); đo trên deck `270c7c2`: 48. **note-topic-id:** `lec-12-topic-12`, `-13`. **Mục tiêu:** 3, 5.
 
 #### `lec12-s03-11` — Bài tập: bảng băm tĩnh trên nhiều dải khối và luật nhân đôi
 
@@ -1102,11 +1163,11 @@ TÁCH-THÙNG(j)
 - **Hình:** không.
 - **Ghi chú diễn giả:** Bài tập 12.3, gợi ý của ghi chú: tính khối chứa thùng $j$ từ $j$ và $C$; xét cần lưu thêm gì. Lời giải: $\lceil n_B/C\rceil$ dải và một bảng dải gồm địa chỉ khối đầu, giữ trong bộ nhớ; thùng $j$ ở khối $a_{\lfloor j/C\rfloor}+(j\bmod C)$, vẫn đọc 1 khối; với $n_B=480$, $C=100$: 5 dải, thùng 237 ở khối $a_2+37$. Câu thứ hai là câu hỏi tự kiểm tra 1 của §3.3: thùng [Srinivasan, Wu] có $g_j=g=1$ và một mục; `so_muc // 2` $=0$, nên mục 1 trỏ sang thùng mới; Srinivasan (1111) sang thùng mới, Wu (1010) ở lại thùng cũ mà không mục nào trỏ tới; hai thùng có độ sâu $2>g$: (I1), (I2) hỏng, Wu không còn tra được. Nguồn: ghi chú Bài tập 12.3, §3.3; DSC Exercise 24.15, tr. 1206.
 - **Quyết định:** thêm (kế hoạch `s03-11`): NT-DSFA-14 bước 10, chỉ đề; vòng 1 M3-13, G17; vòng 2 M3-17: câu băm mở rộng nêu cách tách khi chỉ có một mục ("chuyển mục duy nhất sang thùng mới"), rút vế "bản ghi nào không còn tra được" để trang về trần 60 (v2 đếm thật khoảng 65).
-- **Số đếm:** trước khoảng 66 (đếm lại v3), sau khoảng 60 (đề sách rút gọn theo BT-DSFA-6) (đề sách, trần 60). **note-topic-id:** `lec-12-topic-10`, `-12`. **Mục tiêu:** 3.
+- **Số đếm:** trước khoảng 66 (đếm lại v3), sau khoảng 60 (đề sách rút gọn theo BT-DSFA-6) (đề sách, trần 60); đo trên deck `270c7c2`: 60. **note-topic-id:** `lec-12-topic-10`, `-12`. **Mục tiêu:** 3.
 
-### Mạch 4 — Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp (`#/4`, 7 trang, 14 phút)
+### Mạch 4 — Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp (`#/4`, 9 trang, 17 phút)
 
-Trình tự NT-DSFA-14 của bài toán 2 (bài toán, ví dụ, ứng dụng ở `s01-09`, `s01-10`): tính chất (`s04-01`), ý tưởng và mã giả TRỘN (`s04-02`), chạy tay (`s04-03`), cài đặt (`s04-04`), bất biến và chi phí (`s04-05`), bài tập (`s04-06`). Ví dụ chính (NT23): VD 12.20. Vết của TRỘN với $\cup$ lấy từ VD 12.25 (ba tài liệu) ở `s05-04`, vì ghi chú chỉ ghi vết $\cap$, $\setminus$ cho VD 12.20 (quyết định điều phối 2026-12-22, ĐG6 bác).
+Trình tự NT-DSFA-14 của bài toán 2 (bài toán, ứng dụng ở `s01-09`, `s01-10`): ví dụ có số, lọc sau hay giao trước (`s04-00b`); tính chất (`s04-01`); CHỌN-HỘI, LỌC-SAU gọi TRỘN (`s04-01b`); ý tưởng và mã giả TRỘN (`s04-02`), chạy tay (`s04-03`), cài đặt `tron` (`s04-04`), tính đúng và chi phí đọc (`s04-05`), bài tập (`s04-06`). Ví dụ chính (NT23): VD 12.20. Vết của TRỘN với $\cup$ lấy từ VD 12.25 (ba tài liệu) ở `s05-04`, vì ghi chú chỉ ghi vết $\cap$, $\setminus$ cho VD 12.20 (quyết định điều phối 2026-12-22, ĐG6 bác).
 
 #### `lec12-s04-00` — 4. Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp (trang tiêu đề mạch, điểm vào mạch 4)
 
@@ -1115,6 +1176,23 @@ Trình tự NT-DSFA-14 của bài toán 2 (bài toán, ví dụ, ứng dụng �
 - **Ghi chú diễn giả:** kế thừa: B+-Tree và băm trả lời một điều kiện; bài toán 2 và VD 12.5 (`s01-09`). Việc của mạch: rút năm tính chất của phép chọn nhiều điều kiện, viết TRỘN, chứng minh bằng bất biến hai con trỏ. Đầu ra cho mạch 5: hai điều kiện mỗi điều kiện khớp 5 000 bản ghi cần tới 10 000 phép so sánh.
 - **Quyết định:** thêm (kế hoạch `s04-00`); vòng 1 M4-1; vòng 2 M4-1: "tập định danh, xếp thành danh sách tăng", hết mâu thuẫn với $[2,11,4]$ chưa xếp ở `s04-01`; vai trò trong hệ thật không thêm (M4-2 bác, đã ở `s01-10`).
 - **Số đếm:** 19 + 13. **note-topic-id:** `## 4`. **Mục tiêu:** 4.
+
+#### `lec12-s04-00b` — Ví dụ: lọc sau hay giao trước
+
+- **Mạch / bước:** mạch 4, bước 2 (ví dụ của bài toán 2 có số, trước tính chất); dữ kiện của tính chất "mỗi điều kiện khớp nhiều, hội khớp ít" (§4.1) trên bảng giảng viên, cùng hai tập của VD 12.20.
+- **Mục đích:** so hai cách trả lời "Comp. Sci. và lương từ 90 000": đọc rồi lọc (16,4 ms) và giao tập định danh trước (12,3 ms); cho thấy hội khớp ít hơn từng điều kiện.
+- **Việc của sinh viên:** đếm đoạn trên hai thanh; chọn cách rẻ hơn.
+- **Đối tượng trung tâm:** mười hai ô định danh trong 4 khối, hai hàng điều kiện, hai thanh thời gian.
+- **Dữ kiện kế thừa:** `s01-09` (bài toán 2, VD 12.5: $\{2,9\}\cap\{9,12\}$); mỗi lần đọc rời 4,1 ms.
+- **Sản phẩm; bằng chứng:** giao trước 12,3 ms, lọc sau 16,4 ms.
+- **Mặt trang:**
+  - "**Câu hỏi:** đọc rồi lọc, hay giao trước?"
+  - hình;
+  - "**Kết luận:** giao trước 12,3 ms $<$ lọc sau 16,4 ms; hệ CSDL giao tập con trỏ rồi chỉ đọc phần giao."
+- **Hình:** `filter-vs-intersect-slide.svg` (mới): mười hai ô định danh 1–12 chia 4 khối, mỗi khối ba ô; hàng "Comp. Sci." đánh dấu 1, 7, 11; hàng "lương ≥ 90 000" đánh dấu 2, 4, 11; ô 11 viền đậm. Dưới: hai thanh cùng tỉ lệ, mỗi đoạn một lần đọc rời (định vị 4 ms màu lam, lát truyền 0,1 ms màu cam): "Lọc sau" bốn đoạn $L_1$, khối 1, khối 3, khối 4, 16,4 ms; "Giao trước" ba đoạn $L_1$, $L_2$, khối 4, 12,3 ms.
+- **Ghi chú diễn giả:** mỗi danh sách định danh nằm trong một khối. Lọc sau đọc danh sách Comp. Sci. rồi ba khối bản ghi 1, 3, 4 và giữ bản ghi có lương từ 90 000: $4{,}1+3\cdot4{,}1=16{,}4$ ms. Giao trước đọc hai danh sách, giao trong bộ nhớ được $\{11\}$, rồi chỉ đọc khối 4: $2\cdot4{,}1+4{,}1=12{,}3$ ms. Mỗi điều kiện khớp 3 trong 12 bản ghi, còn hội chỉ khớp Brandt. Nguồn: ghi chú §1.4, §4.1.
+- **Quyết định:** thêm (deck `270c7c2`, sau vòng rà deck mạch 4; trần 70 trang): mạch 4 có ví dụ bằng số ngay đầu mạch, hình hai thanh như `s01-04b`; ghi chú `270c7c2` thêm phép tính hai thanh vào tính chất "mỗi điều kiện khớp nhiều, hội khớp ít" (§4.1).
+- **Số đếm:** mới; đo trên deck `270c7c2`: 30 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-14`. **Mục tiêu:** 4.
 
 #### `lec12-s04-01` — Năm tính chất của phép chọn nhiều điều kiện
 
@@ -1137,7 +1215,43 @@ Trình tự NT-DSFA-14 của bài toán 2 (bài toán, ví dụ, ứng dụng �
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** B+-Tree trên khóa ghép ($A$, con trỏ bản ghi) trả con trỏ khớp điều kiện bằng theo thứ tự tăng; điều kiện khoảng trả theo thứ tự lương (Wu 90 000, Brandt 92 000, Einstein 95 000), nên tập $[2,11,4]$ phải xếp lại. Hội chỉ khớp Brandt: đọc bản ghi của từng điều kiện tốn 3 khối, giao trước thì chỉ đọc khối 4 (VD 12.2). Ba tính chất sau dẫn tới cấu trúc của mạch 5: định danh liên tiếp cho phép viết mỗi tập thành một dãy bit; `dept_name` có 7 giá trị, còn kho văn bản có rất nhiều từ khóa; phủ định đi sau "và" là phép hiệu $L_A\setminus L_B$, phủ định đứng riêng cần tập mọi định danh còn tồn tại (không Comp. Sci.: 9 bản ghi; xóa bản ghi 4: 8). Nguồn: ghi chú §4.1; DSC §15.3.3, tr. 700.
 - **Quyết định:** thêm (kế hoạch `s04-01`); vòng 1 M4-2 … M4-5, K4; vòng 2 M4-3, M4-4, M4-5, M4-7, M4-9: truy vấn và hai danh sách lên tiêu đề cột (thay dòng "Nhắc lại:", để trang về trần 40; v2 đếm thật khoảng 55); hàng 2 có lại "lọc sau: khối 1, 3, 4"; hàng 5 đủ hai mặt của phủ định; hàng 4 "từ khóa: rất nhiều". Hình 12 ô (M4-8) và chú "(mạch 5)" (M4-6) bác.
-- **Số đếm:** trước khoảng 55, sau khoảng 39 (trần 40; số và công thức trong ô không tính). **note-topic-id:** `lec-12-topic-14`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 55, sau khoảng 39 (trần 40; số và công thức trong ô không tính); đo trên deck `270c7c2`: 40. **note-topic-id:** `lec-12-topic-14`. **Mục tiêu:** 4.
+
+#### `lec12-s04-01b` — Thuật toán: chọn hội và lọc sau
+
+- **Mạch / bước:** mạch 4, bước 5–6 cho phép chọn hội (TL 12.32: CHỌN-HỘI, LỌC-SAU); đứng sau năm tính chất, trước listing TRỘN mà CHỌN-HỘI gọi.
+- **Mục đích:** viết hai cách của ví dụ `s04-00b` thành hai thủ tục; cho thấy CHỌN-HỘI chỉ cần một thủ tục con còn thiếu: TRỘN.
+- **Việc của sinh viên:** chỉ ra dòng của CHỌN-HỘI dùng tính chất "chỉ mục trả tập định danh" và dòng đọc ít khối hơn LỌC-SAU.
+- **Đối tượng trung tâm:** hai listing.
+- **Dữ kiện kế thừa:** `s04-00b`; năm tính chất `s04-01`.
+- **Sản phẩm; bằng chứng:** ở ví dụ `s04-00b`, CHỌN-HỘI đọc khối 4; LỌC-SAU đọc khối 1, 3, 4.
+- **Mặt trang:**
+  - dòng dẫn: "Giao tập định danh trong bộ nhớ, rồi chỉ đọc khối của phần giao."
+  - "**Đầu vào:** $\varphi_1$, $\varphi_2$, mỗi điều kiện có chỉ mục trả tập định danh."
+  - "**Đầu ra:** bản ghi thỏa $\varphi_1\wedge\varphi_2$."
+  - hai cột `<pre>`:
+
+```
+CHỌN-HỘI(φ₁, φ₂)
+  L₁ ← tập định danh của φ₁
+  L₂ ← tập định danh của φ₂
+    ▷ xếp tăng
+  R ← TRỘN(L₁, L₂, ∩)
+  đọc các khối chứa bản ghi của R
+```
+
+```
+LỌC-SAU(φ₁, φ₂)
+  đọc các khối chứa bản ghi
+    của tập định danh của φ₁
+  giữ các bản ghi thỏa φ₂
+```
+
+- **Mật độ trang listing:** cột trái 6, cột phải 4 dòng (≤ 14); thủ tục dài nhất 6 dòng (≤ 20); chữ ngoài `<pre>` 34 (trần 40).
+- **Hình:** không (listing; hình của ví dụ ở `s04-00b`).
+- **Ghi chú diễn giả:** CHỌN-HỘI chỉ đọc khối chứa bản ghi của phần giao; số khối đó không vượt số khối LỌC-SAU đọc, vì phần giao nằm trong tập của $\varphi_1$. Tập định danh của điều kiện khoảng phải xếp lại trước khi gọi TRỘN. Ở ví dụ trước, CHỌN-HỘI đọc khối 4, LỌC-SAU đọc khối 1, 3, 4. Nguồn: ghi chú §4.2 (TL 12.32: CHỌN-HỘI, LỌC-SAU), §4.1.
+- **Quyết định:** thêm (deck `270c7c2`, sau vòng rà deck mạch 4; trần 70 trang): ghi chú `270c7c2` thêm CHỌN-HỘI, LỌC-SAU vào TL 12.32; listing đặt trước TRỘN để bước ý tưởng của mạch đi từ phép chọn tới thủ tục con.
+- **Số đếm:** mới; đo trên deck `270c7c2`: 34 (chữ ngoài `<pre>`, trần 40). **note-topic-id:** `lec-12-topic-15`. **Mục tiêu:** 4.
 
 #### `lec12-s04-02` — Thuật toán: trộn hai danh sách đã xếp
 
@@ -1171,7 +1285,7 @@ TRỘN(L₁, L₂, ⊙)
 - **Mật độ trang listing:** một cột 14 dòng (≤ 14), thủ tục 14 dòng (≤ 20); chữ ngoài `<pre>` khoảng 28 (trần 40; bảng ✓ không có chữ).
 - **Ghi chú diễn giả:** tăng nghiêm ngặt nghĩa là tăng và không có hai phần tử bằng nhau. So hai phần tử đang chỉ. Lý do của câu ý tưởng: mọi phần tử chưa xét của danh sách kia không nhỏ hơn phần tử nó đang chỉ, nên số nhỏ hơn không còn gặp lại (chứng minh MĐ 12.33, phần duy trì). Mỗi lần lặp tăng ít nhất một con trỏ, nên vòng lặp dừng; phép $\cup$ xuất phần còn lại của cả hai danh sách, phép $\setminus$ chỉ của $L_1$. Nguồn: ghi chú TL 12.32, §4.2, MĐ 12.33.
 - **Quyết định:** sửa (v41 `s05-07`): listing đủ bước, ba phép toán; vòng 1 M4-7; vòng 2 M4-10, M4-11, W14: câu ý tưởng có lý do; ba chú thích `▷` gọi tên phần chung, phần chỉ ở $L_1$, phần chỉ ở $L_2$ (trong `<pre>`, không đếm); bỏ "(không trùng)" để bù; v3: vế "So hai phần tử đang chỉ" của câu ý tưởng có ở dòng `nếu`/`ngược lại` của listing, nên câu chỉ giữ lý do và việc làm.
-- **Số đếm:** trước khoảng 40 (đếm lại v3), sau khoảng 28 (trần 40). **note-topic-id:** `lec-12-topic-15`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 40 (đếm lại v3), sau khoảng 28 (trần 40); đo trên deck `270c7c2`: 40. **note-topic-id:** `lec-12-topic-15`. **Mục tiêu:** 4.
 
 #### `lec12-s04-03` — Ví dụ: trộn Comp. Sci. và lương từ 90 000 ▶
 
@@ -1195,67 +1309,69 @@ TRỘN(L₁, L₂, ⊙)
   6. cả hai hết, *xử lý phần còn lại* không xuất gì; dòng "Lời giải:".
 - **Ghi chú diễn giả:** hiểu nhầm: $\{2,4\}$ là $L_2\setminus L_1$; $\{1,2,4,7\}$ là hiệu đối xứng; $\{11\}$ là giao. Kết quả: hiệu Srinivasan, Katz; giao Brandt; cùng 5 phép so, đúng cận $\lvert L_1\rvert+\lvert L_2\rvert-1$. Lớp đoán trước: hỏi lớp nhánh của lần so ② trước khi bấm. Phép $\cup$ được chạy tay trên ba tài liệu ở trang chỉ mục đảo (VD 12.25); phần còn lại khác rỗng xuất hiện ở đó (3 của $L(\text{base})$). Nguồn: ghi chú VD 12.20, TL 12.32.
 - **Quyết định:** thêm (kế hoạch `s04-03`); vòng 1 M4-8, G10; vòng 2 M4-13 … M4-17 và quyết định điều phối 2026-12-22 (ĐG6 bác): dải $\cup$ và lượt 7 (VD 12.5) bỏ vì ghi chú không có vết $\cup$ cho hai danh sách này (NT3); vết $\cup$ của ghi chú (VD 12.25) ở `s05-04`; nhãn ①–⑤ kèm tên nhánh; nhãn "lương ≥ 90 000, đã xếp".
-- **Số đếm:** trước khoảng 30, sau khoảng 20 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-15`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 30, sau khoảng 20 (trang có hình, trần 30); đo trên deck `270c7c2`: 30. **note-topic-id:** `lec-12-topic-15`. **Mục tiêu:** 4.
 
 #### `lec12-s04-04` — Cài đặt phép trộn
 
 - **Mạch / bước:** mạch 4, bước 7.
-- **Mục đích:** nêu các điểm cần lưu ý khi viết `tron_danh_sach.py`.
+- **Mục đích:** nêu bốn điểm cần lưu ý khi viết `tron_danh_sach.py`, lấy từ đoạn dẫn của ghi chú §4.3 và tính chất §4.1; mã ở ghi chú (khối thu gọn) và gói thực hành, không trên mặt trang (NT-DSFA-14 bước 7).
 - **Việc của sinh viên:** ghép mỗi điểm với một dòng của listing `s04-02`.
-- **Mặt trang:** bảng `Điểm | Lưu ý`:
+- **Đối tượng trung tâm:** điểm cần lưu ý khi cài đặt, bảng `Điểm | Lưu ý` bốn hàng.
+- **Dữ kiện kế thừa:** listing TRỘN `s04-02`; giả thiết tăng nghiêm ngặt.
+- **Mặt trang:** bảng (mỗi ô ≤ 6 chữ):
 
   | Điểm | Lưu ý |
   |---|---|
-  | ba phép toán | tham số `phep` |
-  | đếm phép so | `DemSoSanh` |
+  | ba phép toán | tham số `phep`: `'giao'`, `'hop'`, `'hieu'` |
+  | đếm phép so | truyền `DemSoSanh` vào `so` |
   | phần còn lại | `L1[i:]`, `L2[j:]` |
   | đầu vào | tăng nghiêm ngặt; khoảng: xếp trước |
 
 - **Hình:** không (bảng).
-- **Ghi chú diễn giả:** `phep` nhận `'giao'`, `'hop'` hoặc `'hieu'`; `so` trả $-1$, $0$, $1$; truyền `DemSoSanh` thì đếm được phép so. Python đánh chỉ số từ 0, nên điều kiện vòng lặp là `i < len(L1)`; danh sách lấy từ điều kiện khoảng phải xếp trước khi gọi `tron`; kết quả tăng nghiêm ngặt, làm đầu vào của lần trộn kế. Đầu vào có phần tử trùng vi phạm giả thiết (câu hỏi ở trang bài tập). Mỗi danh sách lưu liền nhau là giả thiết của MĐ 12.33, cho $2t_S$. Nguồn: ghi chú §4.3 (đoạn dẫn, hàm `tron`), §4.1, MĐ 12.33.
-- **Quyết định:** thêm (kế hoạch `s04-04`); vòng 1 M4-9, K5, V30; vòng 2 M4-18, M4-19, M4-20: tiêu đề cột `Điểm | Lưu ý`; hai hàng tham số gộp; hàng "đầu vào" có "điều kiện khoảng: xếp trước" (§4.1) và không lộ kết quả của câu hỏi ở `s04-06`; v3: đếm lại ra khoảng 39, hàng "danh sách liền nhau: 1 định vị" xuống ghi chú diễn giả (giả thiết của MĐ 12.33, nhắc ở `s04-05`), ô rút gọn.
-- **Số đếm:** trước khoảng 39, sau khoảng 30 (trần 40). **note-topic-id:** `lec-12-topic-16`. **Mục tiêu:** 4.
+- **Ghi chú diễn giả:** hàm `tron` của tệp `tron_danh_sach.py`: `so` trả $-1$, $0$, $1$; truyền `DemSoSanh` thì đếm được phép so. Python đánh chỉ số từ 0, nên điều kiện vòng lặp là `i < len(L1)`. Danh sách lấy từ điều kiện khoảng phải xếp trước khi gọi `tron`; kết quả tăng nghiêm ngặt, làm đầu vào của lần trộn kế. Mỗi danh sách lưu liền nhau là giả thiết của chi phí đọc $2t_S$. Nguồn: ghi chú §4.3 (đoạn dẫn, hàm `tron`), §4.1.
+- **Quyết định:** thêm (kế hoạch `s04-04`); vòng 1 M4-9, K5, V30; vòng 2 M4-18 … M4-20. Deck `270c7c2` đặt mã `tron` (21 dòng, hai cột) lên mặt trang, lệch NT-DSFA-14 bước 7; điều phối viên chấp nhận N9 (2026-12-22): bản sửa cuối trở lại bảng điểm cần lưu ý của v3, mã ở ghi chú và gói thực hành; dòng "Chỉ số từ 0; `so` trả $-1$, $0$, $1$" của deck xuống ghi chú diễn giả.
+- **Số đếm:** deck `270c7c2` (mã): 14; dự kiến sau bản sửa khoảng 22 (trần 40). **note-topic-id:** `lec-12-topic-16`. **Mục tiêu:** 4.
 
-#### `lec12-s04-05` — Tính đúng và chi phí của phép trộn
+#### `lec12-s04-05` — Tính đúng: trộn hai danh sách
 
-- **Mạch / bước:** mạch 4, bước 8 (bất biến và cách giữ, độ phức tạp, bộ nhớ; MĐ 12.33).
-- **Mục đích:** phát biểu bất biến hai con trỏ với khởi tạo, cả hai trường hợp của duy trì, kết thúc; nêu số phép so ít nhất, nhiều nhất, chi phí đọc và bộ nhớ, thay số VD 12.20.
-- **Việc của sinh viên:** kiểm bất biến ở lần so ④ trên hình chạy tay (ô xám 1, 2, 4 nhỏ hơn 7; $7\notin L_2$); kiểm $3+3-1=5$.
-- **Đối tượng trung tâm:** bảng đánh giá (bảng chi phí của NT-DSFA-7, trần 60).
+- **Mạch / bước:** mạch 4, bước 8 (bất biến và cách giữ, chi phí đọc; MĐ 12.33). Trang "Tính đúng: …", trần 50 (NT-DSFA-14 nới (b)).
+- **Mục đích:** phát biểu bất biến hai con trỏ với khởi tạo, duy trì (lý do của trường hợp nhỏ hơn, kiểm trên lần so 4 của VD 12.20), kết thúc; chi phí đọc $2t_S+(b_1+b_2)t_T$ thay số.
+- **Việc của sinh viên:** kiểm bất biến ở lần so 4 trên hình chạy tay `s04-03` ($[2,4]<7<[11]$, nên $7\notin L_2$).
+- **Đối tượng trung tâm:** bảng đánh giá bốn hàng và dòng chi phí đọc.
 - **Mặt trang:**
-  - bảng hai cột, không hàng tiêu đề:
+  - bảng hai cột không tiêu đề:
 
     | | |
     |---|---|
-    | bất biến | đã vượt qua $<\min(L_1[i],L_2[j])$, đã xuất đúng ($1,2,4<7$) |
-    | khởi tạo | rỗng |
-    | duy trì | bằng: thuộc cả hai; nhỏ hơn: không thuộc bên kia ($7\notin L_2$) |
-    | kết thúc | phần còn lại không thuộc bên kia |
-    | phép so | $\min(\lvert L_1\rvert,\lvert L_2\rvert)$ tới $\lvert L_1\rvert+\lvert L_2\rvert-1$; $3+3-1=5$ |
-    | bộ nhớ | hai chỉ số |
+    | khởi tạo | chưa xét số nào |
+    | bất biến | (i) đã xét $<\min(L_1[i],L_2[j])$; (ii) xuất đúng |
+    | duy trì | $L_1[i]<L_2[j]$: $L_2[..j{-}1]<L_1[i]<L_2[j..]$ do (i), $L_2$ tăng; lần so 4: $[2,4]<7<[11]$ |
+    | kết thúc | phần còn lại ở một danh sách |
 
+  - "Bằng: thuộc cả hai; $L_2[j]$ nhỏ hơn: đối xứng."
   - $$\underbrace{\tB{2t_S}}_{(1)}+\underbrace{\tA{(b_1+b_2)\,t_T}}_{(2)};\qquad b_1=b_2=1\colon\ \tB{2\cdot4}+\tA{2\cdot0{,}1}=8{,}2\ \text{ms}$$
-  - chú giải `.formula-legend`: "(1) hai định vị · (2) truyền hai danh sách"
-  - "**Trực quan.** Mỗi phép so tiến ít nhất một con trỏ."
-- **Hình:** không; phần đã vượt qua tô xám trên hình chạy tay `s04-03` (hình của mạch, NT29).
-- **Ghi chú diễn giả:** (i) mọi phần tử đứng trước $i$ của $L_1$ và trước $j$ của $L_2$ nhỏ hơn $\min(L_1[i],L_2[j])$; (ii) chúng đã được xuất khi và chỉ khi thuộc kết quả, mỗi giá trị một lần, theo thứ tự tăng. Khởi tạo: chưa phần tử nào bị vượt qua. Duy trì: *bằng nhau*: $u$ thuộc cả hai, không lặp lại vì tăng nghiêm ngặt; *$L_1[i]$ nhỏ hơn*: phần tử của $L_2$ từ $j$ lớn hơn $u$, trước $j$ nhỏ hơn $u$ theo (i), nên $u\notin L_2$; trường hợp còn lại đối xứng. Lần so ④: 7 với 11, các ô 2, 4 của $L_2$ nhỏ hơn 7 và 11 lớn hơn 7, nên $7\notin L_2$, xuất 7 với $\setminus$. Ở VD 12.20, mỗi danh sách ba định danh nằm trong một khối, nên $b_1=b_2=1$ và 8,2 ms là thời gian đọc hai danh sách. Ghi chú không phân tích trường hợp trung bình. Trên `takes`, hai điều kiện mỗi điều kiện khớp 5 000 bản ghi cho tới 10 000 phép so, đầu vào của mạch 5. Nguồn: ghi chú MĐ 12.33 (ĐG2 đã nhận) và chứng minh, đoạn cuối §4.3.
-- **Quyết định:** sửa (v41 `s05-08`); vòng 1 M4-10, M4-12 (ĐG2), M4-13; vòng 2 M4-21, M4-22, M4-25, W12: hàng duy trì có cả hai trường hợp; số của lần so ④ trong ô (công thức trong ô không đếm) thay cột ví dụ; "Trực quan."; chú giải nói 8,2 ms là thời gian đọc hai danh sách. Lý do $b_1=b_2=1$ (M4-24) và dòng 10 000 phép so (M4-27, nay ở câu dẫn `s05-00`) xuống ghi chú diễn giả: trang chạm trần 60 (v2 đếm thật khoảng 78).
-- **Số đếm:** trước khoảng 78, sau khoảng 59 (bảng chi phí, trần 60; v3 đếm lại ra 65 rồi rút "khởi tạo: rỗng", "bên kia"). **note-topic-id:** `lec-12-topic-16`. **Mục tiêu:** 4.
+  - chú giải `.formula-legend`: "(1) định vị · (2) truyền; $b_k$: khối của $L_k$"
+- **Hình:** không; phần đã xét tô xám trên hình chạy tay `s04-03` (hình của mạch, NT29).
+- **Ghi chú diễn giả:** bất biến: (i) mọi phần tử đứng trước $i$ của $L_1$ và trước $j$ của $L_2$ nhỏ hơn $\min(L_1[i],L_2[j])$; (ii) chúng đã được xuất khi và chỉ khi thuộc kết quả, theo thứ tự tăng. Duy trì: bằng nhau thì $u$ thuộc cả hai, không bị xuất lại vì tăng nghiêm ngặt; $L_1[i]$ nhỏ hơn thì phần tử của $L_2$ từ $j$ lớn hơn $u$, trước $j$ nhỏ hơn $u$, nên $u\notin L_2$; trường hợp còn lại đối xứng. Lần so 4: ô 2, 4 của $L_2$ nhỏ hơn 7, ô 11 lớn hơn 7, nên $7\notin L_2$. Ít nhất $\min(\lvert L_1\rvert,\lvert L_2\rvert)$ phép so khi một danh sách hết trước; ở ví dụ, từ 3 tới 5. Kết thúc: phần còn lại chỉ ở một danh sách. Mỗi danh sách lưu liền nên chỉ định vị một lần. Nguồn: ghi chú §4.3 (MĐ 12.33 và chứng minh).
+- **Quyết định:** sửa (v41 `s05-08`); vòng 1 M4-10, M4-12 (ĐG2), M4-13; vòng 2 M4-21, M4-22, M4-25, W12. Deck `270c7c2` (vòng rà deck mạch 4; trần 50 cho trang tính đúng): tiêu đề "Tính đúng: …" thay "Tính đúng và chi phí …"; hàng duy trì viết đủ lý do bằng hai đoạn của $L_2$ quanh $L_1[i]$; hàng "phép so" ($\min$ tới $\lvert L_1\rvert+\lvert L_2\rvert-1$) và hàng "bộ nhớ" xuống ghi chú diễn giả (số phép so có ở `s05-03b`, `s06-02`, `s06-04`); "Trực quan." bỏ. `deck_lint.py` báo `SYLL40` (48, dưới 50) và `CELL6` ở ô kết thúc.
+- **Số đếm:** trước khoảng 59 (v3); đo trên deck `270c7c2`: 48 (trần 50). **note-topic-id:** `lec-12-topic-16`. **Mục tiêu:** 4.
 
-#### `lec12-s04-06` — Bài tập: phép chọn có phủ định
+#### `lec12-s04-06` — Bài tập: giả thiết của TRỘN và phép chọn có phủ định
 
 - **Mạch / bước:** mạch 4, bước 10.
 - **Mặt trang:**
-  - "**Câu hỏi:** chạy TRỘN($[1,2,2,5]$, $[2,5]$, $\cup$); kết quả vi phạm giả thiết nào?"
-  - "Quan hệ `branch`(`branch_name`, `branch_city`, `assets`), khóa chính `branch_name`; một B+-Tree trên `branch_city`, không chỉ mục nào khác." "**Câu hỏi (Bài tập 12.16):** liệt kê các cách thực hiện mỗi phép chọn:" "(a) $\neg(\texttt{branch\_city}<\text{"Brooklyn"})$;" "(b) $\neg(\texttt{branch\_city}=\text{"Brooklyn"})$, là hợp hai khoảng."
+  - "**Câu hỏi:** TRỘN($[1,2,2,5]$, $[2,5]$, $\cup$) sai giả thiết nào, hỏng bước chứng minh nào?"
+  - "Quan hệ `branch`(`branch_name`, `branch_city`, `assets`), khóa chính `branch_name`; một B+-Tree trên `branch_city`, không chỉ mục nào khác."
+  - "**Câu hỏi (Bài tập 12.16):** liệt kê cách thực hiện mỗi phép chọn: (a) $\neg(\texttt{branch\_city}<\texttt{"Brooklyn"})$; (b) $\neg(\texttt{branch\_city}=\texttt{"Brooklyn"})$."
+  - "Gợi ý: $\neg\varphi$: định danh còn tồn tại trừ $L(\varphi)$."
 - **Hình:** không.
-- **Ghi chú diễn giả:** câu thứ nhất là câu hỏi tự kiểm tra 1 của §4.3: TRỘN xuất $[1,2,2,5]$, 2 hai lần, vì $L_1$ không tăng nghiêm ngặt; chứng minh MĐ 12.33 dùng giả thiết này ở trường hợp *bằng nhau*. Bài tập 12.16: viết mỗi phủ định thành một hay hai điều kiện khoảng, rồi so quét (MĐ 12.7(a)) với chỉ mục (MĐ 12.18(c)); `branch_city` không duy nhất nên cây dùng khóa ghép; lời giải ở `exercises.md`. Nguồn: ghi chú §4.3; Bài tập 12.16; DSC Practice Exercise 15.6(a)(b), tr. 737.
-- **Quyết định:** thêm (kế hoạch `s04-06`): NT-DSFA-14 bước 10; vòng 1 M4-15; vòng 2 M4-29: câu chạy TRỘN (thuật toán chính) đứng trước Bài tập 12.16.
-- **Số đếm:** khoảng 53 (đề sách, trần 60). **note-topic-id:** `lec-12-topic-16`. **Mục tiêu:** 4, 5.
+- **Ghi chú diễn giả:** câu thứ nhất là câu hỏi tự kiểm tra của §4.3: TRỘN xuất $[1,2,2,5]$, số 2 hai lần, vì $L_1$ không tăng nghiêm ngặt; chứng minh tính đúng dùng giả thiết này ở trường hợp bằng nhau. Bài tập 12.16: viết mỗi phủ định thành một hay hai điều kiện khoảng, rồi so quét với chỉ mục; `branch_city` không duy nhất nên cây dùng khóa ghép; lời giải ở `exercises.md`. Nguồn: ghi chú §4.3, Bài tập 12.16; DSC Practice Exercise 15.6(a)(b), tr. 737.
+- **Quyết định:** thêm (kế hoạch `s04-06`): NT-DSFA-14 bước 10; vòng 1 M4-15; vòng 2 M4-29. Deck `270c7c2` (vòng rà deck mạch 4): câu TRỘN hỏi cả bước chứng minh bị hỏng (nối với `s04-05`), nên tiêu đề thêm "giả thiết của TRỘN"; "là hợp hai khoảng" của (b) thay bằng dòng "Gợi ý:" theo bitmap tồn tại (§5.1); "Brooklyn" trong `\texttt{}` (không có chữ Việt trong `\text{}`).
+- **Số đếm:** trước khoảng 53 (v3); đo trên deck `270c7c2`: 60 (đề sách, trần 60). **note-topic-id:** `lec-12-topic-16`. **Mục tiêu:** 4, 5.
 
-### Mạch 5 — Chỉ mục bitmap và chỉ mục đảo (`#/5`, 8 trang, 14 phút)
+### Mạch 5 — Chỉ mục bitmap và chỉ mục đảo (`#/5`, 9 trang, 15 phút)
 
-Bước 9 của NT-DSFA-14 cho bài toán 2: hai cải tiến của TRỘN, mỗi cải tiến một vòng rút gọn (ý tưởng, mã giả, chạy tay, độ phức tạp). Chỉ mục bitmap: `s05-01` … `s05-03`. Chỉ mục đảo: `s05-04`, cùng truy vấn ít nhất $k$ trong $q$ từ khóa bằng TRỘN-LẦN-LƯỢT (`s05-05`, `s05-06`); K-TRONG-Q bằng cấu trúc heap ở recitation (Bài tập 12.15, `s07-08` … `s07-10`). Bài tập: `s05-07`. Ví dụ chính (NT23): VD 12.23.
+Bước 9 của NT-DSFA-14 cho bài toán 2: hai cải tiến của TRỘN, mỗi cải tiến một vòng rút gọn (ý tưởng, mã giả, chạy tay, độ phức tạp). Chỉ mục bitmap: `s05-01` … `s05-03`, tính đúng và chi phí `s05-03b`. Chỉ mục đảo: `s05-04`, cùng truy vấn ít nhất $k$ trong $q$ từ khóa bằng TRỘN-LẦN-LƯỢT (`s05-05`, `s05-06`); K-TRONG-Q bằng cấu trúc heap ở recitation (Bài tập 12.15, `s07-08` … `s07-10`). Bài tập: `s05-07`. Ví dụ chính (NT23): VD 12.23.
 
 #### `lec12-s05-00` — 5. Chỉ mục bitmap và chỉ mục đảo (trang tiêu đề mạch, điểm vào mạch 5)
 
@@ -1279,7 +1395,7 @@ Bước 9 của NT-DSFA-14 cho bài toán 2: hai cải tiến của TRỘN, mỗ
 - **Hình:** `bitmap-grid-slide.svg` (mới, từ hình ghi chú `bitmap-ops.svg`): lưới 12 cột, đầu cột là số 1–12 và tên giảng viên (Srinivasan … Kim). Phần trái, ba hàng có tên và tập bên cạnh: "Finance {2, 9}" `010000001000`; "= 80 000 {9, 12}" `000000001001`; "AND" `000000001000`; ô 9 viền đậm, nhãn "Singh · khối 3". Phần phải, nhãn "theo khoảng lương": hai hàng "< 80 000" `101010110100` và "≥ 80 000" `010101001011`, nhãn "mỗi cột một bit 1".
 - **Ghi chú diễn giả:** viết mỗi tập định danh thành một hàng $n_r$ bit, phép giao thành AND từng bit; trên `takes`, giao hai tập 5 000 định danh thành 313 phép AND trên từ máy 32 bit (`s05-02`). Từ số thứ tự tính được số khối và vị trí trong khối: bản ghi 9 ở khối 3. Bảy bitmap khoa và hai bitmap theo hai khoảng lương của VD 12.22: mỗi vị trí có đúng một bit 1 trong mỗi nhóm; bitmap theo khoảng dùng ở Bài tập 12.13 (recitation). Phi ví dụ: một bit cho mỗi khối cho Comp. Sci. AND lương từ 80 000 = `1011`, ba khối, thay cho chỉ Brandt. Nguồn: ghi chú VD 12.21, Đ 12.34, VD 12.22, §5 (đoạn dẫn); DSC §14.9, §24.3.
 - **Quyết định:** sửa (v41 `s05-01`); vòng 1 M5-1, M5-2, M5-3; vòng 2 M5-3, M5-4, M5-9: dòng "Nhắc lại:" ghi $5\,000+5\,000$ (phân biệt với $n_r$); hình có tập cạnh mỗi hàng, "= 80 000", "theo khoảng lương", "Singh · khối 3"; câu dự đoán chuyển về trang này (không còn ở trang listing, nơi đáp án đứng cạnh).
-- **Số đếm:** trước khoảng 29, sau khoảng 28 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 29, sau khoảng 28 (trang có hình, trần 30); đo trên deck `270c7c2`: 29. **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
 
 #### `lec12-s05-02` — Thuật toán: phép toán trên bitmap
 
@@ -1311,7 +1427,7 @@ KHÔNG(X)
 - **Mật độ trang listing:** một cột 11 dòng (≤ 14); thủ tục dài nhất KHÔNG 6 dòng; chữ ngoài `<pre>` khoảng 39 (trần 40).
 - **Ghi chú diễn giả:** KHÔNG gọi VÀ với $E$ vì bản ghi bị xóa có bit 0 trong $X$, thành 1 sau phép bù; bản ghi có giá trị rỗng không thuộc "không $a$", nên bỏ bằng $\overline{B_{\text{null}}}$. $n_A$ là số giá trị khác nhau của thuộc tính; $(n_A+1)\,n_r$: $n_A$ bitmap giá trị và $E$ (MĐ 12.36(a)). Dòng hiển thị chia bitmap thành $\lceil n_r/w\rceil$ từ máy, mỗi từ một phép toán (Định nghĩa 08.3); 313 phép không đổi dù điều kiện khớp 1 hay 5 000 bản ghi, trong khi TRỘN tốn tới 10 000 phép so. Một bitmap của `takes` 1 250 byte, vừa một khối. Nguồn: ghi chú TL 12.35, MĐ 12.36.
 - **Quyết định:** gộp (v41 `s05-04`, `s05-05`); vòng 1 M5-4; vòng 2 M5-5 … M5-8: quy tắc $64m<n_r$ và dòng $64\cdot5\,000$ chuyển sang `s05-04`, nơi chúng mở đường cho chỉ mục đảo; định nghĩa $n_A$ ở ghi chú diễn giả, ký hiệu trên mặt trang có "$n_A$ giá trị"; dòng hiển thị chia từ máy và $313\ll10\,000$; "không phụ thuộc số bản ghi khớp"; hai chú thích `▷` cho $E$ và $B_{\text{null}}$ (trong `<pre>`); câu dự đoán chuyển sang `s05-01` (M5-9).
-- **Số đếm:** trước khoảng 40, sau khoảng 39 (chữ ngoài `<pre>`, trần 40; đếm lại v3). **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 40, sau khoảng 39 (chữ ngoài `<pre>`, trần 40; đếm lại v3); đo trên deck `270c7c2`: 34. **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
 
 #### `lec12-s05-03` — Ví dụ: ba truy vấn bitmap ▶
 
@@ -1336,7 +1452,33 @@ KHÔNG(X)
   5. hàng VÀ với $E$: `011011011101`, 8 ô tô; nhãn "bỏ VÀ với E: 9"; dòng "8.".
 - **Ghi chú diễn giả:** ô bit 4 ở lượt 4 là bản ghi đã xóa, thành 1 sau phép bù; VÀ với $E$ đưa nó về 0. Bỏ bước này thì kết quả có 9 bit 1, đếm cả bản ghi đã xóa. Kiểm: 11 bản ghi còn lại trừ 3 bản ghi Comp. Sci. là 8. Mười hai bit vừa một từ máy, nên mỗi hàng kết quả là một phép toán. Nguồn: ghi chú VD 12.23 và lời giải câu (b).
 - **Quyết định:** gộp (v41 `s05-02`, `s05-03`): câu hỏi là bước (b) của ví dụ (E9); vòng 1 M5-5, K14; vòng 2 M5-10: nhãn "12 bit: 1 từ máy", "1 phép"; câu (c) và dòng cuối rút gọn, "bỏ VÀ với E: 9" thành nhãn hình để trang về trần 30 (v2 đếm thật khoảng 35).
-- **Số đếm:** trước khoảng 35, sau khoảng 28 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 35, sau khoảng 28 (trang có hình, trần 30); đo trên deck `270c7c2`: 30. **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
+
+#### `lec12-s05-03b` — Tính đúng: phép toán trên bitmap
+
+- **Mạch / bước:** mạch 5, bước 8 cho bitmap (bất biến, kết thúc, chi phí; TL 12.35, MĐ 12.36); trang "Tính đúng: …", trần 50 (NT-DSFA-14 nới (b)).
+- **Mục đích:** nêu bất biến của vòng VÀ và chi phí $\lceil n_r/w\rceil$ không phụ thuộc dữ liệu; so với TRỘN, chi phí theo độ dài danh sách.
+- **Việc của sinh viên:** tính $\lceil10\,000/32\rceil$; nói vì sao chi phí tốt nhất bằng xấu nhất.
+- **Đối tượng trung tâm:** bảng đánh giá năm hàng và dòng thay số trên `takes`.
+- **Dữ kiện kế thừa:** listing `s05-02`, chạy tay `s05-03`; cận TRỘN của `s04-05`.
+- **Sản phẩm; bằng chứng:** 313 phép AND so với tới 10 000 phép so; đọc hai bitmap 8,2 ms.
+- **Mặt trang:**
+  - bảng hai cột không tiêu đề:
+
+    | | |
+    |---|---|
+    | cài đặt | $w$ bit một từ; KHÔNG: bù, rồi VÀ $E$ |
+    | bất biến | sau $t$ vòng, $t$ từ đầu của $Z$ đúng |
+    | kết thúc | $t=\lceil n_r/w\rceil$ |
+    | chi phí | $\lceil n_r/w\rceil$, mọi trường hợp |
+    | TRỘN | theo dữ liệu, tới $\lvert L_1\rvert+\lvert L_2\rvert-1$ |
+
+  - $$\texttt{takes},\ w=32\colon\quad\underbrace{\lceil10\,000/32\rceil=313}_{(1)}\ll\underbrace{10\,000}_{(2)};\qquad\underbrace{2\cdot4{,}1=8{,}2\ \text{ms}}_{(3)}$$
+  - chú giải `.formula-legend`: "(1) AND · (2) TRỘN tối đa · (3) đọc 2 bitmap"
+- **Hình:** không (bảng đánh giá; hình của mạch ở `s05-01`, `s05-03`).
+- **Ghi chú diễn giả:** mỗi vòng của VÀ xử lý một từ máy độc lập với các từ khác, nên bất biến giữ sau mỗi vòng; khi $t=\lceil n_r/w\rceil$ mọi bit đã xét. Số phép toán không phụ thuộc dữ liệu: 313 phép là tốt nhất và cũng là xấu nhất, dù điều kiện khớp 1 hay 5 000 bản ghi. Một bitmap của `takes` chiếm 1 250 byte, $\lceil10\,000/(8\cdot4096)\rceil=1$ khối. TRỘN tốn phép so theo độ dài danh sách. Nguồn: ghi chú §5.1 (TL 12.35, MĐ 12.36 và đoạn sau), §4.3.
+- **Quyết định:** thêm (deck `270c7c2`, sau vòng rà deck mạch 5; trần 70 trang, trần 50 cho trang tính đúng): cải tiến bitmap có bước 8 riêng; ghi chú `270c7c2` thêm bất biến vòng VÀ và 8,2 ms đọc hai bitmap vào đoạn sau MĐ 12.36. `deck_lint.py` báo `CELL6` ở ô "cài đặt" (7 chữ).
+- **Số đếm:** mới; đo trên deck `270c7c2`: 39 (trần 50). **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
 
 #### `lec12-s05-04` — Lưu cho mỗi từ khóa một danh sách đảo
 
@@ -1359,7 +1501,7 @@ data AND NOT clean  TRỘN([1, 2], [1, 3], ∖) = [2]
 - **Hình:** `inverted-index-slide.svg` (mới). Trái: ba thẻ tài liệu "1: data clean", "2: data base", "3: clean base". Giữa: mũi tên ngược, nhãn "đọc ngược". Phải: cột từ khóa data, clean, base, mỗi từ một mũi tên tới hộp danh sách $[1,2]$, $[1,3]$, $[2,3]$, nhãn "tăng dần". Dưới: hai thanh cùng tỉ lệ cho một từ có trong $10^3$ của $10^6$ tài liệu: "bitmap: $10^6$ bit" và "danh sách: 64 000 bit".
 - **Ghi chú diễn giả:** dòng thứ nhất của dòng hiển thị trả lời câu dự đoán của `s05-01`: 5 000 bản ghi khớp thì bitmap gọn hơn (NX 12.37); dòng thứ hai: từ khóa hiếm thì danh sách gọn hơn (§5.2). Ba tài liệu theo DSC Bài tập 10.13, tr. 515. Vết của lời gọi $\cup$: 1 nhỏ hơn 2, xuất 1; 2 bằng 2, xuất 2; $L_1$ hết, phần còn lại xuất 3 (lời giải câu data OR base của VD 12.25). Mỗi từ khóa tra trong một từ điển, ví dụ B+-Tree theo từ khóa; mỗi truy vấn hai từ đọc hai danh sách, $2t_S+(b_1+b_2)\,t_T$. Phi ví dụ: $L(\text{data})=[2,1]$ làm phép giao với $[1,3]$ trả rỗng. Nguồn: ghi chú NX 12.37, §5.2, VD 12.24, Đ 12.38, VD 12.25, MĐ 12.33.
 - **Quyết định:** sửa (v41 `s05-06`); vòng 1 G11, M5-6; vòng 2 M5-5, M5-12 … M5-15, W16 và quyết định điều phối 2026-12-22 (ĐG6 bác): tiêu đề thành câu ý tưởng; hình có ba thẻ tài liệu và nhãn "đọc ngược"; quy tắc $64m<n_r$ với hai chiều; ba truy vấn thành ba lời gọi TRỘN trong `<pre>`, lời gọi $\cup$ theo VD 12.25 là nguồn của phép hợp trên deck; dòng "$\le\lvert L_1\rvert+\lvert L_2\rvert$ phép so" bỏ (đã ở trang đánh giá TRỘN).
-- **Số đếm:** trước khoảng 28, sau khoảng 30 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-18`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 28, sau khoảng 30 (trang có hình, trần 30); đo trên deck `270c7c2`: 28. **note-topic-id:** `lec-12-topic-18`. **Mục tiêu:** 4.
 
 #### `lec12-s05-05` — Ít nhất $k$ trong $q$ từ khóa: cộng dồn số lần bằng TRỘN
 
@@ -1387,7 +1529,7 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 - **Mật độ trang listing:** một cột 8 dòng; chữ ngoài `<pre>` khoảng 39 (trần 40).
 - **Ghi chú diễn giả:** với $k=q$ truy vấn là VÀ của $q$ từ khóa, có thể trả quá ít tài liệu; với $k=1$ là HOẶC, quá nhiều; máy tìm kiếm trả tài liệu chứa ít nhất $k$ trong $q$ từ rồi xếp hạng (`s01-10`). Ba chú thích là ba nhánh của TRỘN với $\cup$ (`s04-02`), thêm việc cộng số lần. Bất biến cho bước *xuất* đúng. Nguồn: ghi chú §5.3 (đoạn dẫn, ĐG5 đã nhận), TL 12.39 và câu sau nó; DSC §31.5; Note 15.1, tr. 721.
 - **Quyết định:** gộp (v41 `s05-09`, `s05-10`); K-TRONG-Q giữ ở recitation (điều phối 2026-12-22); vòng 1 M5-2, M5-7; vòng 2 M5-16, M5-17, M5-18: ba nhánh thành ba chú thích, thêm "chỉ ở D: giữ số lần" (cột 8 dòng); $T$ định nghĩa ở "Đầu vào:"; câu lý do của bài toán (ĐG5) không kèm nhãn "Máy tìm kiếm:" để giữ trần.
-- **Số đếm:** trước khoảng 26, sau khoảng 39 (chữ ngoài `<pre>`, trần 40). **note-topic-id:** `lec-12-topic-19`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 26, sau khoảng 39 (chữ ngoài `<pre>`, trần 40); đo trên deck `270c7c2`: 40. **note-topic-id:** `lec-12-topic-19`. **Mục tiêu:** 4.
 
 #### `lec12-s05-06` — Ví dụ: ba từ khóa, $k=2$ ▶
 
@@ -1412,7 +1554,7 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
   5. dòng chi phí, dòng thay số, chú giải, "Trực quan.".
 - **Ghi chú diễn giả:** lần trộn với clean: 1 bằng 1, 2 nhỏ hơn 3, rồi phần còn lại 3 vào $D$; với base: 1 nhỏ hơn 2, 2 bằng 2, 3 bằng 3. Ba định danh đều có số lần 2, nên $k=3$ không trả gì và $k=1$ trả cả ba. Cận $iT/q$ giả sử các danh sách cùng dài $T/q$: lần thứ $i$, $D$ có tối đa $(i-1)T/q$ định danh; ở ví dụ, $4$ và $6$ là cận của hai lần trộn, $2$ và $3$ là số đếm thật. Với $k=q$, giao lần lượt bắt đầu từ danh sách ngắn nhất giữ danh sách trung gian ngắn; chi phí lớn chỉ khi $k<q$. Nguồn: ghi chú §5.3 (đoạn sau TL 12.39), câu hỏi tự kiểm tra 2 của §5.
 - **Quyết định:** thêm (kế hoạch `s05-06`); vòng 1 G12, M5-8, K15; vòng 2 M5-19 … M5-22: hình có chấm đếm và cung so sánh ①② và ①②③, nhãn "phần còn lại"; dòng $4+6=10\ge2+3=5$ thay bậc thang; chú giải ghi $D$ tới $(i-1)T/q$; câu giới hạn của ghi chú giữ, vế "so với $T$" (kết quả của K-TRONG-Q) không thêm.
-- **Số đếm:** trước khoảng 31, sau khoảng 29 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-19`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 31, sau khoảng 29 (trang có hình, trần 30); đo trên deck `270c7c2`: 27. **note-topic-id:** `lec-12-topic-19`. **Mục tiêu:** 4.
 
 #### `lec12-s05-07` — Bài tập: tính bitmap tồn tại
 
@@ -1421,11 +1563,11 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 - **Hình:** không.
 - **Ghi chú diễn giả:** gợi ý: mỗi bản ghi tồn tại có đúng một giá trị, hoặc giá trị rỗng, trên $A$. Lời giải: $E=B_{a_1}\vee\cdots\vee B_{a_{n_A}}\vee B_{\text{null}}$; kiểm: OR bảy bitmap khoa = `111111111111`. Nguồn: ghi chú Bài tập 12.4; DSC Exercise 14.24, tr. 683.
 - **Quyết định:** thêm (kế hoạch `s05-07`): NT-DSFA-14 bước 10; vòng 1 M5-9: câu dẫn theo đề của ghi chú ("ví dụ vị trí của bản ghi đã xóa"); câu trỏ sang 12.15 không thêm.
-- **Số đếm:** trước khoảng 70 (đếm lại v3), sau khoảng 57 (đề sách rút gọn theo BT-DSFA-6, trần 60). **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
+- **Số đếm:** trước khoảng 70 (đếm lại v3), sau khoảng 57 (đề sách rút gọn theo BT-DSFA-6, trần 60); đo trên deck `270c7c2`: 59. **note-topic-id:** `lec-12-topic-17`. **Mục tiêu:** 4.
 
-### Mạch 6 — Tổng kết (`#/6`, 7 trang, 8 phút)
+### Mạch 6 — Tổng kết (`#/6`, 8 trang, 9 phút)
 
-Khung NT15: trang tiêu đề, "Vấn đề trung tâm" trả lời có điều kiện, bảng tổng kết, bài tập cuối mạch cho mục tiêu 5, câu hỏi tự kiểm tra, bài tập về nhà, tài liệu tham khảo. Không có khái niệm mới. Tiêu chí miễn ở vòng rà: Hiểu trực quan thuật toán (tác giả 2026-12-20).
+Khung NT15: trang tiêu đề, "Vấn đề trung tâm" trả lời có điều kiện theo loại truy vấn (`s06-01`) và cho từng truy vấn (`s06-01b`), bảng tổng kết, câu hỏi tự kiểm tra, bài tập cuối mạch cho mục tiêu 5, bài tập về nhà, tài liệu tham khảo; thứ tự trên deck: `s06-00`, `s06-01`, `s06-01b`, `s06-02`, `s06-04`, `s06-03`, `s06-05`, `s06-06`. Không có khái niệm mới. Bốn trang `s06-01`, `s06-01b`, `s06-02`, `s06-04` hiện dần (mục nới (c) của NT-DSFA-14, tác giả 2026-12-22), không mang `data-handrun`. Tiêu chí miễn ở vòng rà: Hiểu trực quan thuật toán (tác giả 2026-12-20).
 
 #### `lec12-s06-00` — 6. Tổng kết (trang tiêu đề mạch, điểm vào mạch 6)
 
@@ -1435,42 +1577,98 @@ Khung NT15: trang tiêu đề, "Vấn đề trung tâm" trả lời có điều 
 - **Quyết định:** sửa (v41 `s06-00`): bỏ "mục tiêu 2 khối rời", "hòa vốn 10 khối rời" khỏi từ khóa (không có trong ghi chú); vòng 1 M6-1: từ khóa "loại truy vấn · giả thiết · quét 44 ms".
 - **Số đếm:** 21 + 9. **note-topic-id:** `## 6`. **Mục tiêu:** 5.
 
-#### `lec12-s06-01` — Vấn đề trung tâm
+#### `lec12-s06-01` — Vấn đề trung tâm: cấu trúc cho từng loại truy vấn
 
-- **Mạch / bước:** mạch 6; trả lời câu hỏi trung tâm của `s01-05` cho cả hai bài toán, và nêu trường hợp chỉ mục thua quét.
-- **Việc của sinh viên:** đọc năm thanh và ô phải; nói giả thiết của thanh dưới vạch 10 ms và giá trị $m$ làm chỉ mục không phân cụm thua quét.
-- **Đối tượng trung tâm:** năm thanh thời gian đĩa mỗi truy vấn điểm; đường chi phí chỉ mục không phân cụm theo $m$ cắt vạch quét 44 ms.
+- **Mạch / bước:** mạch 6; trả lời câu hỏi trung tâm của `s01-05` theo loại truy vấn (một khóa, khoảng, nhiều điều kiện), và nêu trường hợp chỉ mục thua quét.
+- **Việc của sinh viên:** trước mỗi cột, nói thời gian và giả thiết của nó; nói giá trị $m$ làm chỉ mục không phân cụm thua quét.
+- **Đối tượng trung tâm:** năm cột ms mỗi truy vấn điểm trên cùng trục với vạch 10 ms và vạch quét 44 ms; đường $(4+m)\cdot4{,}1$ cắt vạch 44 ms.
+- **Mặt trang (khi hiện hết):**
+  - hình chiếm gần cả trang;
+  - lượt 7: "**Kết luận:** một khóa: băm, B+-Tree có đệm; khoảng không phân cụm: chỉ mục khi $m\le6$ (đệm rỗng)."
+- **Hình:** chồng lớp `throughput-bars-run-0..6.svg` (vẽ lại; `throughput-bars-slide.svg` của v3 không còn dùng trên deck). Trục dọc chung "ms mỗi truy vấn", 0–60; vạch nét đứt "10 ms: 100 lượt/giây"; vạch liền "44 ms" nhãn "quét: 1 định vị + 400 khối", kéo qua hai ô.
+  - Lớp 0: ô trái "Một khóa", cột quét 4 + 40 = 44, "1 lần", "đọc liền"; mỗi cột chia phần định vị (lam) và phần truyền (cam).
+  - Lớp 1: cột tìm nhị phân 36,9, "9 lần", "tệp xếp".
+  - Lớp 2: cột B+-Tree 20,5, "5 lần", "đệm rỗng".
+  - Lớp 3: cột B+-Tree có bộ đệm 8,2, "2 lần", "đệm ba mức".
+  - Lớp 4: cột băm 4,1, "1 lần", "chỉ điểm", viền nét đứt; trên cột ghi "khoảng 52 ms", "480 thùng liền".
+  - Lớp 5: ô phải "Không phân cụm, đệm rỗng": trục $m$ 0–10 ("m: số bản ghi khớp"), đường $(4+m)\cdot4{,}1$ với ngoặc "4 nút", "m lần đọc rời", "4,1 ms"; điểm 41 ($m=6$) và 45,1 ($m=7$); vùng "chỉ mục rẻ hơn" tô nhạt, vùng "quét rẻ hơn" gạch chéo. Cột phải dưới vạch 10 ms "Nhiều điều kiện", "trong bộ nhớ": "TRỘN: 10 000 phép so", "bitmap: 313 AND", "chưa kể đọc bản ghi".
+  - Lớp 6: mũi tên ra ngoài khung: "grade phổ biến", "khóa (grade, con trỏ)", "m = 2 000", "109 = 3 + 106 nút", "n = 20: lá ≤ 19", "(109 + 2 000)·4,1", "≥ 8 646,9 ms".
+- **Fragment** (7 lượt, NT-DSFA-14 nới (c)): lớp 1 tới lớp 6, rồi dòng "Kết luận:". Lớp sau chỉ thêm; khi hiện hết, hình đủ mọi cột.
+- **Ghi chú diễn giả:** câu hỏi trung tâm: bảng 400 khối nhận 100 truy vấn mỗi giây, tức 10 ms mỗi truy vấn; cấu trúc nào chỉ ra khối cần đọc cho một khóa, khoảng hay nhiều điều kiện. Ô trái: chỉ B+-Tree có bộ đệm và băm nằm dưới vạch 10 ms; băm chỉ dùng được khi chỉ mục nằm trong bộ nhớ hay hệ hỗ trợ băm trên đĩa, và chỉ cho truy vấn điểm. Ô phải: chỉ mục không phân cụm đọc 4 nút rồi mỗi bản ghi khớp một lần đọc rời, $(4+6)\cdot4{,}1=41\le44<45{,}1$. Với grade phổ biến, $m=2\,000$: ít nhất $(109+2\,000)\cdot4{,}1=8\,646{,}9$ ms, vì lá chứa nhiều nhất 19 khóa. Ô nhiều điều kiện: bitmap trên hai thuộc tính ít giá trị, 2 khối bitmap, 313 phép AND. Cả bảng chỉ 1,6 MB, vừa bộ đệm. Nguồn: ghi chú Tình huống 12.1, 12.2, §6, NX 12.21.
+- **Quyết định:** sửa (v41 `s06-03b`); vòng 1 M6-2, G14; vòng 2 M6-1 … M6-7, W10. Deck `270c7c2` (vòng rà deck mạch 6; hiện dần ở Tổng kết, NT-DSFA-14 nới (c)): tiêu đề thêm "cấu trúc cho từng loại truy vấn" (trang thứ hai `s06-01b` trả lời từng truy vấn); thanh ngang thành cột chung trục với ô phải, vạch 44 ms kéo qua hai ô; mỗi cột hiện một lượt; số 52 ms của băm với truy vấn khoảng lên hình; ô "nhiều điều kiện" thành cột riêng; dòng "Nhắc lại:" bỏ (câu hỏi ở ghi chú diễn giả và ở `s06-01b`); "Kết luận:" nêu băm và $m\le6$ (đệm rỗng).
+- **Số đếm:** trước khoảng 30 (v3); đo trên deck `270c7c2`: 18 (trang có hình, trần 30). **note-topic-id:** `lec-12-topic-22`. **Mục tiêu:** 5.
+
+#### `lec12-s06-01b` — Vấn đề trung tâm: trả lời từng truy vấn
+
+- **Mạch / bước:** mạch 6; trả lời câu hỏi trung tâm cho từng truy vấn của mạch 1 và Tình huống 12.1–12.2, sau trang trả lời theo loại truy vấn `s06-01`.
+- **Mục đích:** với năm truy vấn cụ thể, chọn cấu trúc, ghi thời gian và đánh dấu truy vấn đạt hay vượt 10 ms; cho thấy bảng nhỏ không cần chỉ mục và trường hợp mọi cấu trúc đều vượt 10 ms.
+- **Việc của sinh viên:** trước mỗi hàng, nói cấu trúc được chọn và đoán ✓ hay ✗.
+- **Đối tượng trung tâm:** bảng `Truy vấn | Chọn | ms | ≤ 10`, năm hàng hiện dần.
+- **Dữ kiện kế thừa:** VD 12.4, 12.5, 12.11, 12.15, 12.16; Tình huống 12.1, 12.2; `s02-17b`, `s03-00b`, `s04-00b`.
+- **Sản phẩm; bằng chứng:** ba truy vấn dưới 10 ms, hai truy vấn trên.
 - **Mặt trang:**
-  - "**Nhắc lại:** cấu trúc nào cho một khóa, khoảng, nhiều điều kiện?" (câu hỏi trung tâm của `s01-05`, rút gọn; số 10 ms ở vạch của hình)
-  - "**Kết luận:** một khóa: B+-Tree có bộ đệm; nhiều điều kiện: bitmap; khớp nhiều, không phân cụm: quét."
-- **Hình:** `throughput-bars-slide.svg`, vẽ lại, hai ô.
-  - Ô trái, tiêu đề "ms mỗi truy vấn": năm thanh ngang cùng thang, theo thứ tự quét 44, tìm nhị phân 36,9, B+-Tree 20,5, B+-Tree có bộ đệm 8,2, băm 4,1; vạch dọc đứt nét tại 10 ms, nhãn "10 ms: mục tiêu"; thanh "B+-Tree có bộ đệm" và "băm" nằm dưới vạch, viền đậm. Cạnh mỗi thanh cặp "khối · định vị": 400 · 1, 9 · 9, 5 · 5, 2 · 2, 1 · 1; dưới tên mỗi thanh một giả thiết: "đọc liền", "tệp xếp", "đệm rỗng", "đệm ba mức", "chỉ điểm, băm đều". Dưới ô trái, sau đường kẻ: nhãn "nhiều điều kiện" và "bitmap: 2 khối · 313 AND".
-  - Ô phải, tiêu đề "khoảng, không phân cụm": trục ngang $m$ từ 0 tới 10 (số bản ghi khớp), trục dọc ms; đường thẳng $(4+m)\cdot4{,}1$ có ngoặc chia ba phần "4 nút", "$m$ lần đọc rời", "4,1 ms"; vạch ngang 44 ms, nhãn "1 định vị + 400 khối"; điểm $m=6$ (41 ms) và $m=7$ (45,1 ms) có số; vùng bên trái giao điểm tô nhạt, nhãn "chỉ mục rẻ hơn"; vùng bên phải gạch chéo, nhãn "quét rẻ hơn". Mũi tên ra ngoài trục, ba nhãn xếp chồng "m = 2 000:", "109 nút +", "2 000 lần đọc rời", và "≥ 8 646,9 ms" (mỗi nhãn ≤ 5 âm tiết).
-- **Ghi chú diễn giả:** câu hỏi trung tâm (`s01-05`): bảng 400 khối nhận 100 truy vấn mỗi giây, tức 10 ms mỗi truy vấn; cấu trúc nào chỉ ra khối cần đọc cho một khóa, khoảng hay nhiều điều kiện. Ô trái: 44 ms (Tình huống 12.1), 36,9 ms (VD 12.6), 20,5 và 8,2 ms (VD 12.15, NX 12.20), 4,1 ms (VD 12.17); nhân 100 được 4 400, 3 690, 2 050, 820, 410 ms của một giây. Băm chỉ là lựa chọn khi chỉ mục nằm trong bộ nhớ hay hệ hỗ trợ băm trên đĩa, và chỉ cho truy vấn điểm. Cả bảng chỉ 1,6 MB: bộ đệm giữ được cả bảng thì không truy vấn nào đọc đĩa. Bài toán 2 trên `takes`: chỉ mục bitmap trên hai thuộc tính ít giá trị, 2 khối bitmap, 313 phép toán cho phép AND (§6, câu hỏi tự kiểm tra (c)); TRỘN hợp với từ khóa và danh sách ngắn. Ô phải: chỉ mục không phân cụm đọc 4 nút rồi mỗi bản ghi khớp một lần đọc rời, $(4+6)\cdot4{,}1=41\le44<45{,}1=(4+7)\cdot4{,}1$ (NX 12.21). Tình huống 12.2: $m=2\,000$, chỉ mục đọc 109 tới 205 nút, nên ít nhất $(109+2\,000)\cdot4{,}1=8\,646{,}9$ ms; điểm này không nằm trên đường $(4+m)\cdot4{,}1$ vì số nút đọc tăng theo $m$. Quét chỉ mục bitmap của PostgreSQL đưa phần đọc bản ghi về khoảng 44 ms nhưng phần chỉ mục vẫn 446,9 tới 840,5 ms. Nguồn: ghi chú Tình huống 12.1, 12.2, §6, NX 12.21; DSC §15.3.2, tr. 698–699.
-- **Quyết định:** sửa (v41 `s06-03b`); vòng 1 M6-2, G14; vòng 2 M6-1 … M6-7, W10: cặp của quét sửa thành "400 · 1"; ô trái theo ms mỗi truy vấn với vạch 10 ms và năm giả thiết; ô phải có ngoặc ba thành phần, nhãn vạch 44, hai vùng có nhãn chữ, điểm $m=6$, $m=7$, nhãn "109 nút + 2 000 lần đọc rời"; "Nhắc lại:" theo câu hỏi trung tâm; ý bài toán 2 theo §6(c) (bitmap, 2 khối, 313 AND) thay TRỘN 8,2 ms của bảng giảng viên; "không phân cụm" ở ý thứ ba. Các số đứng trên hình (nhãn ≤ 5 âm tiết, không đếm) để trang giữ trần 30. Dòng PostgreSQL không lên mặt trang (M6-8 bác).
-- **Số đếm:** trước khoảng 38 (đếm lại theo deck_lint), sau khoảng 30 (12 + 18; nhãn hình ≤ 5 âm tiết không đếm). **note-topic-id:** `lec-12-topic-22`. **Mục tiêu:** 5.
+  - hộp câu hỏi: "**Câu hỏi:** mỗi truy vấn có dưới 10 ms không?"
+  - bảng:
+
+    | Truy vấn | Chọn | ms | $\le10$ |
+    |---|---|---|---|
+    | $\texttt{ID}=76766$ | băm | 4,1 | ✓ |
+    | El Said tới Kim | quét 4 khối | 4,4 | ✓ |
+    | Finance, lương 80 000 | giao trước: 3 khối | 12,3 | ✗ |
+    | `takes`: một khóa | B+-Tree, đệm ba mức | 8,2 | ✓ |
+    | `takes`: grade = 'A' | quét | 44 | ✗ |
+
+- **Hình:** không (bảng).
+- **Fragment** (5 lượt, NT-DSFA-14 nới (c)): mỗi lượt một hàng (`<tr class="fragment">`); khi hiện hết, trang đủ năm hàng.
+- **Ghi chú diễn giả:** mỗi hàng trả lời câu hỏi mở đầu cho một truy vấn; ✓ là dưới 10 ms, ✗ là trên. Mã 76766 băm vào thùng 0: một khối. Bảng giảng viên chỉ 4 khối: quét tốn $4+4\cdot0{,}1=4{,}4$ ms, ít hơn 5 nút B+-Tree (20,5 ms), nên bảng nhỏ không cần chỉ mục. Finance $\{2,9\}$ giao lương 80 000 $\{9,12\}$ được $\{9\}$: đọc hai danh sách rồi khối 3, $3\cdot4{,}1=12{,}3$ ms; lọc sau đọc danh sách Finance rồi khối 1 và 3, cũng 12,3 ms. Khi danh sách định danh nằm sẵn trong bộ nhớ, như bitmap, giao trước chỉ còn 4,1 ms. Trên `takes`, khóa chính cần ba mức trên trong bộ đệm. Với grade phổ biến, $m=2\,000$: chỉ mục không phân cụm tốn ít nhất $(109+2\,000)\cdot4{,}1$ ms, quét 44 ms cũng vượt 10 ms. Nguồn: ghi chú VD 12.4, 12.5, 12.11, 12.15, 12.16, Tình huống 12.2, §6.
+- **Quyết định:** thêm (deck `270c7c2`, sau vòng rà deck mạch 6; trần 70 trang và hiện dần ở Tổng kết, NT-DSFA-14 nới (a), (c)): câu hỏi trung tâm trả lời bằng từng truy vấn có số, không chỉ theo loại; ghi chú `270c7c2` thêm câu "bảng nhỏ không cần chỉ mục" vào §6.
+- **Số đếm:** mới; đo trên deck `270c7c2`: 37 (trần 40). **note-topic-id:** `lec-12-topic-22`. **Mục tiêu:** 1, 5.
 
 #### `lec12-s06-02` — Bảng tổng kết
 
 - **Mạch / bước:** mạch 6, bảng tổng kết (NT15).
-- **Mục đích:** gom mỗi loại truy vấn với cấu trúc, chi phí, giả thiết không được bỏ và số trên `takes`, theo bảng §6 của ghi chú; hàng nhóm theo hai bài toán.
-- **Việc của sinh viên:** chọn hàng cho hai truy vấn của câu hỏi tự kiểm tra (`s06-04`, câu 1 và 2).
-- **Mặt trang:** bảng năm cột, không cột nhóm; đường kẻ đậm sau hàng 3 (hết bài toán 1: một khóa, khoảng) và sau hàng 6 (hết bài toán 2: nhiều điều kiện); ô "điểm" gộp hai hàng; số và công thức trong ô không đếm:
+- **Mục đích:** gom mỗi loại truy vấn với cấu trúc, chi phí có số trên `takes` hay bảng giảng viên, và giả thiết không được bỏ, theo bảng §6 của ghi chú; hàng nhóm theo hai bài toán.
+- **Việc của sinh viên:** trước mỗi nhóm hàng, nói cấu trúc và giả thiết; chọn hàng cho các câu của `s06-04`.
+- **Mặt trang:** bảng bốn cột; đường kẻ đậm sau nhóm "khoảng" (hết bài toán 1) và sau hàng "từ khóa" (hết bài toán 2); ô "một khóa: điểm", "khoảng", "B+-Tree" gộp hai hàng; số và công thức trong ô không đếm:
 
-  | Truy vấn | Cấu trúc | Chi phí | Giả thiết | `takes` |
-  |---|---|---|---|---|
-  | điểm | B+-Tree | $h_i+1$ | — | 5 khối |
-  | | băm | $1+c$ | băm đều; trong bộ nhớ | 1 khối |
-  | khoảng | B+-Tree | $\le h_i+\lfloor m/\lceil(n-1)/2\rceil\rfloor+1$ | phân cụm, hay $m\le6$ | 5 nút |
-  | nhiều điều kiện | TRỘN | $\le\lvert L_1\rvert+\lvert L_2\rvert$ | xếp theo định danh | 10 000 phép so |
-  | ít giá trị | bitmap | $\lceil n_r/w\rceil$ | số liên tiếp | 313 phép AND |
-  | từ khóa | chỉ mục đảo | $q$ lần tra $+\,q\,t_S+\sum_ib_i\,t_T$ | liền nhau, xếp | — |
-  | khớp nhiều | quét | $t_S+b_r\,t_T$ | $m$ lớn | 44 ms |
+  | Truy vấn | Cấu trúc | Chi phí | Giả thiết |
+  |---|---|---|---|
+  | một khóa: điểm | B+-Tree | $h_i+1=5$ khối; có đệm: 2 | nút trong vừa đệm |
+  | | băm | $1+c=1$ khối | băm đều, chỉ điểm |
+  | khoảng | B+-Tree | $\le4+\lfloor8/10\rfloor+1=5$ nút ($m=8$) | phân cụm |
+  | | | $(4+m)(t_S+t_T)$ | không phân cụm, một lá: $m\le6$ |
+  | nhiều điều kiện | TRỘN | $\min$ tới $\lvert L_1\rvert+\lvert L_2\rvert-1$ | tăng nghiêm ngặt |
+  | ít giá trị | bitmap | $\lceil10\,000/32\rceil=313$ AND | đánh số liền |
+  | từ khóa | chỉ mục đảo | $q\,t_S+\sum_ib_i\,t_T$ | $64m<n_r$ |
+  | khớp nhiều | quét | $t_S+400\,t_T=44$ ms | $m>6$ |
 
 - **Hình:** không (bảng tổng kết).
-- **Ghi chú diễn giả:** hai nhóm hàng: bài toán 1 (một khóa, khoảng) và bài toán 2 (nhiều điều kiện); quét là mốc chung. Đơn vị: khối cho truy vấn điểm, nút cho truy vấn khoảng (8 bản ghi của một sinh viên: $4+\lfloor8/10\rfloor+1=5$ nút, §6(b)), phép so sánh cho TRỘN, phép toán trên từ máy cho bitmap, ms cho quét. Băm: $1+c$ khối là kỳ vọng với băm đều, xấu nhất $\lceil n_r/f_r\rceil$ (MĐ 12.25); chỉ mục băm dùng khi nó nằm trong bộ nhớ hoặc hệ hỗ trợ băm trên đĩa. Dấu $\le$ ở hàng khoảng và TRỘN: cận trên. Khoảng: cộng $t_S+b\,t_T$ khi phân cụm; không phân cụm thì $m\le6$ trên `takes` (NX 12.21). Bitmap: ít giá trị khác nhau, bản ghi đánh số liên tiếp. Từ khóa: $q$ lần tra từ điển; danh sách lưu liền nhau, xếp theo định danh. Giả thiết làm lựa chọn hỏng: tệp không xếp theo khóa và $m>6$; hàm băm lệch (NX 12.26); thuộc tính nhiều giá trị, $64m<n_r$ (NX 12.37). Phép chèn: ghi $\le2h_i+1$ nút (MĐ 12.22), băm mở rộng 1 đọc 1 ghi khi không tách (MĐ 12.30). Mọi chi phí tính cho đĩa từ và bộ đệm rỗng. Nguồn: ghi chú §6, tóm tắt chương.
-- **Quyết định:** gộp (v41 `s06-01`, `s06-02`); vòng 1 M6-3, M6-4, NT3; vòng 2 M6-9 … M6-14: nhóm theo bài toán bằng đường kẻ đậm (cột nhóm không thêm: bảng đã chạm trần 60); hàng băm tách khỏi B+-Tree với giả thiết riêng; đơn vị trong cột `takes`; $m\le6$ sang cột giả thiết; "≤" ở hàng khoảng; "kỳ vọng" và dòng "Ký hiệu:" xuống ghi chú diễn giả (không vừa trần); "Việc của sinh viên" trỏ đúng hai câu của `s06-04`.
-- **Số đếm:** trước khoảng 61, sau khoảng 60 (bảng tổng kết, trần 60). **note-topic-id:** `lec-12-topic-20`. **Mục tiêu:** 5.
+- **Fragment** (3 lượt, NT-DSFA-14 nới (c)): hai hàng "một khóa: điểm"; hai hàng "khoảng"; bốn hàng còn lại (bài toán 2 và quét).
+- **Ghi chú diễn giả:** hai nhóm hàng: bài toán 1 (một khóa, khoảng) và bài toán 2 (nhiều điều kiện); quét là mốc chung. Đơn vị: khối cho truy vấn điểm, nút cho truy vấn khoảng (8 bản ghi của một sinh viên), phép so cho TRỘN, phép toán trên từ máy cho bitmap. Băm: $1+c$ khối là kỳ vọng với băm đều, xấu nhất $\lceil n_r/f_r\rceil$. Khoảng: cộng $t_S+b\,t_T$ khi phân cụm; không phân cụm thì $m\le6$ trên `takes`. Giả thiết làm lựa chọn hỏng: tệp không xếp theo khóa và $m>6$; hàm băm lệch; thuộc tính nhiều giá trị, $64m<n_r$. Phép chèn ghi tới $2h_i+1$ nút; băm mở rộng 1 đọc, 1 ghi khi không tách. Mọi chi phí tính cho đĩa từ và bộ đệm rỗng. Nguồn: ghi chú §6 và tóm tắt chương; MĐ 12.22, 12.25, 12.30, 12.33; NX 12.21, 12.26, 12.37.
+- **Quyết định:** gộp (v41 `s06-01`, `s06-02`); vòng 1 M6-3, M6-4, NT3; vòng 2 M6-9 … M6-14. Deck `270c7c2` (vòng rà deck mạch 6; hiện dần ở Tổng kết): cột `takes` bỏ, số đưa vào cột "Chi phí" (5 khối, 2 khi có đệm, 5 nút, 313 AND, 44 ms); TRỘN ghi $\min$ tới $\lvert L_1\rvert+\lvert L_2\rvert-1$ theo MĐ 12.33 và bảng §6 của ghi chú `270c7c2`; hàng khoảng tách phân cụm và không phân cụm; hàng chỉ mục đảo ghi giả thiết $64m<n_r$; ba nhóm hàng hiện dần.
+- **Số đếm:** trước khoảng 60 (v3); đo trên deck `270c7c2`: 60 (bảng tổng kết, trần 60). **note-topic-id:** `lec-12-topic-20`. **Mục tiêu:** 5.
+
+#### `lec12-s06-04` — Câu hỏi tự kiểm tra
+
+- **Mạch / bước:** mạch 6, câu hỏi tự kiểm tra (NT15: 2–4 câu); câu hỏi của mạch 6 (NT33). Trên deck, trang này đứng trước `s06-03`.
+- **Mục đích:** ba câu chọn cấu trúc trên `takes`, lời giải hiện dần trong ô cạnh mỗi câu.
+- **Việc của sinh viên:** trả lời từng câu trước khi ô lời giải hiện; nêu kết quả đã dùng.
+- **Đối tượng trung tâm:** bảng `Chọn cấu trúc | Lời giải`, ba hàng.
+- **Mặt trang (khi hiện hết):**
+  - "**Câu hỏi:** trả lời và nêu kết quả đã dùng."
+  - bảng:
+
+    | Chọn cấu trúc | Lời giải |
+    |---|---|
+    | `semester`, `grade` ít giá trị | bitmap; hỏng khi nhiều giá trị |
+    | 8 bản ghi, không phân cụm | quét: $(4+8)\cdot4{,}1>44$ |
+    | hai danh sách $5\,000$ định danh | bitmap 313 AND; TRỘN $9\,999$ |
+
+- **Hình:** không.
+- **Fragment** (3 lượt, NT-DSFA-14 nới (c)): mỗi lượt một ô "Lời giải".
+- **Ghi chú diễn giả (kết quả đã dùng):** (1) chỉ mục bitmap trên hai thuộc tính: 2 khối bitmap, 313 phép AND; hỏng khi thuộc tính có nhiều giá trị (MĐ 12.36, NX 12.37). (2) `ID` đứng đầu khóa chính, nên các bản ghi của một sinh viên nằm liền nhau: truy vấn khoảng trên B+-Tree phân cụm, $4+\lfloor8/10\rfloor+1=5$ nút, cộng $t_S+2t_T$ (MĐ 12.18(c)); không phân cụm thì $m=8>6$: $(4+8)\cdot4{,}1=49{,}2>44$, quét rẻ hơn (NX 12.21). (3) TRỘN tới $5\,000+5\,000-1=9\,999$ phép so (MĐ 12.33); bitmap $\lceil10\,000/32\rceil=313$ phép AND, nên chọn bitmap khi thuộc tính ít giá trị. Nguồn: ghi chú §6, câu hỏi tự kiểm tra và lời giải; MĐ 12.33.
+- **Quyết định:** sửa (v41 `s06-06`); vòng 1 M6-7; vòng 2 M6-16 … M6-19. Deck `270c7c2` (vòng rà deck mạch 6; hiện dần ở Tổng kết): ba câu thành bảng hai cột, lời giải ngắn hiện dần trên mặt trang thay vì chỉ ở ghi chú diễn giả; câu 2 hỏi trường hợp không phân cụm (lời giải: quét); câu 3 đổi từ "$\lvert L_1\rvert=\lvert L_2\rvert=3$: mấy phép so" sang so TRỘN với bitmap trên hai danh sách $5\,000$ định danh (MĐ 12.33 và 12.36).
+- **Số đếm:** trước khoảng 37 (v3); đo trên deck `270c7c2`: 40 (trần 40). **note-topic-id:** `lec-12-topic-23`. **Mục tiêu:** 2, 4, 5.
 
 #### `lec12-s06-03` — Bài tập: chỉ mục trên mọi thuộc tính
 
@@ -1481,18 +1679,7 @@ Khung NT15: trang tiêu đề, "Vấn đề trung tâm" trả lời có điều 
 - **Hình:** không.
 - **Ghi chú diễn giả (lời giải tóm tắt):** gợi ý: xét việc phải làm với mỗi chỉ mục khi chèn, xóa, sửa bản ghi. $k$ B+-Tree cao $h_i$: mỗi lần chèn ít nhất $k(h_i+1)$ lần truy cập khối, tới $2h_i+1=9$ nút ghi mỗi chỉ mục khi tách lan tới gốc (MĐ 12.22); `instructor` có $k=15$ tập thuộc tính hay 64 khóa có thứ tự; $k-1$ chỉ mục không phân cụm phải dày: ít nhất $(k-1)n_r$ mục; lợi ích giảm dần vì chỉ mục không phân cụm khớp nhiều bản ghi còn chậm hơn quét. Kiểm: $15\cdot4=60$ lần, 246 ms, so với 8,2 ms. Lời giải đủ ở `exercises.md`. Nguồn: Bài tập 12.8; DSC Practice Exercise 14.1, tr. 679.
 - **Quyết định:** thêm (kế hoạch `s06-03`): chỉ đề; vòng 1 M6-6; vòng 2 M6-15: dòng "Nhắc lại:" có số trên `takes`, $2\cdot4+1=9$ (gọi lại MĐ 12.22, không phải nội dung mới, NT15).
-- **Số đếm:** trước khoảng 46, sau khoảng 54 (đề sách, trần 60). **note-topic-id:** `lec-12-topic-20`. **Mục tiêu:** 5.
-
-#### `lec12-s06-04` — Câu hỏi tự kiểm tra
-
-- **Mặt trang:** dòng mở "**Câu hỏi:** trả lời, nêu kết quả đã dùng." và ba câu (NT15: 2–4 câu):
-  1. "`semester`, `grade` (vài giá trị): cấu trúc nào?"
-  2. "8 bản ghi của một sinh viên: cấu trúc nào, mấy nút?"
-  3. "$\lvert L_1\rvert=\lvert L_2\rvert=3$: TRỘN so ít nhất, nhiều nhất mấy lần?"
-- **Hình:** không.
-- **Ghi chú diễn giả (lời giải, mỗi câu nêu kết quả đã dùng):** câu 1 và 2 theo câu hỏi tự kiểm tra §6 của ghi chú, trên bảng đăng ký học. (1) Chỉ mục bitmap trên hai thuộc tính: 2 khối bitmap, 313 phép toán cho phép AND; hỏng khi thuộc tính có nhiều giá trị (MĐ 12.36, NX 12.37). (2) `ID` đứng đầu khóa chính, nên các bản ghi của một sinh viên nằm liền nhau: truy vấn khoảng trên B+-Tree phân cụm, $4+\lfloor8/10\rfloor+1=5$ nút, cộng $t_S+2t_T$; hỏng khi chỉ mục không phân cụm và sinh viên có hơn 6 bản ghi (MĐ 12.18(c), NX 12.21). (3) Ít nhất 3, nhiều nhất $3+3-1=5$ (MĐ 12.33); ví dụ: $[1,2,3]$ với $[4,5,6]$ tốn 3 phép so, $[1,3,5]$ với $[2,4,6]$ tốn 5. Câu về KHÔNG và $E$ và câu băm mở rộng ($g=3$, $g_j=1$: $2^{3-1}=4$ mục) của bản v2 bỏ để trang dưới trần 40 (đếm lại v3 với bốn câu: 47); mục tiêu 3 được kiểm ở `s03-11` và Bài tập 12.11 trên lớp.
-- **Quyết định:** sửa (v41 `s06-06`); vòng 1 M6-7; vòng 2 M6-16 … M6-19 và quyết định điều phối 2026-12-22 (ĐG6 bác): câu 1 là §6(c), câu 2 là §6(b) dạng chọn cấu trúc (không cho sẵn B+-Tree); câu 3 dùng phương án thay của triage (MĐ 12.33: 3 và 5) vì ghi chú không có vết $\cup$ của hai danh sách này; dòng mở bắt buộc trở lại mặt trang; câu tìm nhị phân (trùng nhãn "9 · 9" của hình), câu KHÔNG và câu băm mở rộng bỏ.
-- **Số đếm:** trước khoảng 45, sau khoảng 37 (trần 40). **note-topic-id:** `lec-12-topic-23`. **Mục tiêu:** 2, 4, 5.
+- **Số đếm:** trước khoảng 46, sau khoảng 54 (đề sách, trần 60); đo trên deck `270c7c2`: 58. **note-topic-id:** `lec-12-topic-20`. **Mục tiêu:** 5.
 
 #### `lec12-s06-05` — Bài tập về nhà
 
@@ -1511,17 +1698,17 @@ Khung NT15: trang tiêu đề, "Vấn đề trung tâm" trả lời có điều 
 - **Hình:** không.
 - **Ghi chú diễn giả:** cột "Trên lớp" là các bài có trên trang chiếu: 12.2, 12.3, 12.16, 12.4, 12.8 ở cuối mạch, 12.9, 12.11, 12.13, 12.15 ở recitation. Nguồn: `exercises.md`, bảng mục tiêu và bài tập.
 - **Quyết định:** sửa (v41 `s06-07`): tên mục theo ghi chú; 12.16 về Mục 4; vòng 2 M6-20: mọi bài có trên trang chiếu được đánh dấu (NT15); v3 đặt dấu này thành cột "Trên lớp", vì chín lần "(trên lớp)" đưa bảng lên khoảng 69 trên trần 60.
-- **Số đếm:** trước khoảng 45 (v2 ước), sau khoảng 53 (trần 60). **note-topic-id:** `lec-12-topic-24`. **Mục tiêu:** cả năm.
+- **Số đếm:** trước khoảng 45 (v2 ước), sau khoảng 53 (trần 60); đo trên deck `270c7c2`: 53. **note-topic-id:** `lec-12-topic-24`. **Mục tiêu:** cả năm.
 #### `lec12-s06-06` — Tài liệu tham khảo
 
 - **Mặt trang:** Silberschatz, Korth, Sudarshan (2019), *Database System Concepts*, ấn bản 7: §12.3; §13.2–13.3; §13.5; §14.1–14.5; §14.6.1; §14.7; §14.9; §15.2; §15.3.2; §15.3.3; §15.5.3; Note 15.1; §24.3; §24.5; Chương 31 §31.5. Cormen và cộng sự (2022), *Introduction to Algorithms*, ấn bản 4: Chương 2, 18. Liên kết ghi chú. "Bài 13: sắp xếp ngoài bộ nhớ và phép kết nối."
 - **Hình:** không.
 - **Quyết định:** sửa (v41 `s06-08`): thêm §14.7, Chương 31; vòng 1 M6-8; vòng 2 M6-21: §15.3.2 ghi riêng; thêm §14.6.1 và Note 15.1 (phần tài liệu của ghi chú).
-- **Số đếm:** khoảng 52 (trang tham khảo, trần 60). **note-topic-id:** `lec-12-topic-25`. **Mục tiêu:** —.
+- **Số đếm:** khoảng 52 (trang tham khảo, trần 60); đo trên deck `270c7c2`: 59. **note-topic-id:** `lec-12-topic-25`. **Mục tiêu:** —.
 
-### Mạch 7 — Bài tập trên lớp (`#/7`, 14 trang, 60 phút)
+### Mạch 7 — Bài tập trên lớp (`#/7`, 15 trang, 60 phút)
 
-Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 12.13, 12.15; tác giả cho phép 14 trang). Sửa: tên thủ tục trong "Nhắc lại:" và trong cột bước khớp listing của mạch 2–5; VP-DSFA-9 ("cấu trúc heap" thay "đống"); VP-DSFA-10 ("chỉ mục bitmap" thay "Bitmap Index" trong tiêu đề); K-TRONG-Q có listing (`s07-09`) và chạy tay hiện dần (`s07-09b`). Các trang lời giải chạy tay listing của mạch 2–5 (`s07-02`, `s07-02b`, `s07-03`, `s07-05`, `s07-05b`, `s07-07`) cũng hiện dần theo bước của lời giải, với `data-handrun` (quyết định điều phối 2026-12-22: fragment chạy tay ở recitation sau listing được phép; đây là bước 6 của NT-DSFA-14, không phải nới P7, không phải câu hỏi cho tác giả). Mỗi trang đề ghi số bài sách ở ghi chú diễn giả. Ghi chú diễn giả không chứa hướng dẫn chấm (NT-DSFA-12). Bản v2 ghi "Mặt trang" cho mọi trang (vòng 1 V20b), theo mặt trang v41 đã sửa.
+Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 12.13, 12.15; tác giả cho phép 14 trang). Sửa: tên thủ tục trong "Nhắc lại:" và trong cột bước khớp listing của mạch 2–5; VP-DSFA-9 ("cấu trúc heap" thay "đống"); VP-DSFA-10 ("chỉ mục bitmap" thay "Bitmap Index" trong tiêu đề); K-TRONG-Q có listing (`s07-09`), chạy tay hiện dần (`s07-09b`) và trang tính đúng (`s07-09c`, trần 50; mục nới (a), (b) của tác giả 2026-12-22: recitation 15 trang). Các trang lời giải chạy tay listing của mạch 2–5 (`s07-02`, `s07-02b`, `s07-03`, `s07-05`, `s07-05b`, `s07-07`) cũng hiện dần theo bước của lời giải, với `data-handrun` (quyết định điều phối 2026-12-22: fragment chạy tay ở recitation sau listing được phép; đây là bước 6 của NT-DSFA-14, không phải nới P7, không phải câu hỏi cho tác giả). Mỗi trang đề ghi số bài sách ở ghi chú diễn giả. Ghi chú diễn giả không chứa hướng dẫn chấm (NT-DSFA-12). Bản v2 ghi "Mặt trang" cho mọi trang (vòng 1 V20b), theo mặt trang v41 đã sửa.
 
 #### `lec12-s07-00` — 7. Bài tập trên lớp (trang tiêu đề mạch)
 
@@ -1537,7 +1724,7 @@ Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 
 - **Hình:** không.
 - **Ghi chú diễn giả:** đề 12.9; DSC Practice Exercise 14.3(a), 14.4(a)–(c), tr. 679–680. Quy ước 3 | 2 là $t=\lceil(n+1)/2\rceil=3$ của TÁCH-NÚT-TRONG.
 - **Quyết định:** giữ (v41 `s07-01`).
-- **Số đếm:** ≈ 45 (đề sách, trần 60).
+- **Số đếm:** ≈ 45 (đề sách, trần 60); đo trên deck `270c7c2`: 60.
 
 #### `lec12-s07-02` — Bài tập: dựng B+-Tree bậc 4, chèn mười khóa
 
@@ -1553,7 +1740,7 @@ Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 
 - **Fragment** (3 lượt): mỗi lượt hiện một hàng của bảng cùng cây tương ứng (hàng 23 đi với cây "sau 29", sau khi 29 vào lá [19, 23]).
 - **Ghi chú diễn giả:** 2, 3, 5 vào lá gốc; 7 làm lá tạm có 4 khóa, TÁCH-LÁ và TẠO-GỐC-MỚI cho gốc [5]; 11 và 19 vào lá cuối không tách; 29 vào lá [19, 23]. Cây sau 29 có gốc đủ 4 con, nên khóa 31 làm gốc tách (trang sau). Nguồn: `exercises.md`, lời giải 12.9(a).
 - **Quyết định:** sửa (v41 `s07-02`); vòng 2 M7-7, M7-18 (quyết định điều phối: fragment được phép): hình thành dải ba cây theo đúng các trạng thái của lời giải (nhãn "sau 29", không "sau 23"); cây cuối và hàng 31 sang `s07-02b`.
-- **Số đếm:** trước ≈ 29 (deck), sau khoảng 26 (hình, trần 30; số trong bảng không đếm). **Mục tiêu:** 2.
+- **Số đếm:** trước ≈ 29 (deck), sau khoảng 26 (hình, trần 30; số trong bảng không đếm); đo trên deck `270c7c2`: 9. **Mục tiêu:** 2.
 
 #### `lec12-s07-02b` — Bài tập: dựng B+-Tree bậc 4, chèn 31
 
@@ -1567,7 +1754,7 @@ Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 
 - **Fragment** (3 lượt): giai đoạn 1 cùng ①②; giai đoạn 2 cùng ③④; giai đoạn 3 cùng ⑤ và dòng hiển thị.
 - **Ghi chú diễn giả:** lá giữ mọi khóa, nên 29 vừa ở lá vừa ở cha (chép); nút trong chỉ giữ mốc, nên 19 rời nút trong khi lên gốc (chuyển). Đây là trang duy nhất của bài có TẠO-GỐC-MỚI chạy ở mức nút trong.
 - **Quyết định:** sửa (v41 `s07-02b`); vòng 2 M7-8: tô chép 29 và chuyển 19 bằng viền đậm có nhãn chữ; chuỗi lời gọi ①–⑤; cây cuối từ `s07-02` sang đây.
-- **Số đếm:** trước ≈ 29 (deck), sau khoảng 24 (hình, trần 30; nhãn ≤ 5 âm tiết). **Mục tiêu:** 2.
+- **Số đếm:** trước ≈ 29 (deck), sau khoảng 24 (hình, trần 30; nhãn ≤ 5 âm tiết); đo trên deck `270c7c2`: 29. **Mục tiêu:** 2.
 
 #### `lec12-s07-03` — Bài tập: dựng B+-Tree bậc 4, chèn 9, 10, 8
 
@@ -1577,7 +1764,7 @@ Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 
 - **Fragment** (3 lượt): (b); (c) cùng lá mới và "chép 9"; (d) cùng khóa 8.
 - **Ghi chú diễn giả:** lá [5, 7, 9] đầy khi chèn 10: lá tạm 4 khóa, lá cũ giữ $\lceil4/2\rceil=2$; cha có 4 con, bằng $n$, nên dừng. Lá [5, 7, 9] tách thành [5, 7] và [9, 10]; cha [5 | 9 | 11]. TÌM-LÁ cho 8: $8<19$, rồi $5\le8<9$, lá [5, 7].
 - **Quyết định:** sửa (v41 `s07-03`); vòng 1 M7-13; vòng 2 M7-9: tô lá mới [9, 10] và nhãn "chép 9"; v3: số đếm theo deck_lint của mặt trang v2 là 42 (mỗi số trong ngoặc vuông là một từ), nên nội dung lá sau tách chỉ ở hình.
-- **Số đếm:** trước khoảng 42 (mặt trang v2), sau khoảng 24 (hình, trần 30). **Mục tiêu:** 2.
+- **Số đếm:** trước khoảng 42 (mặt trang v2), sau khoảng 24 (hình, trần 30); đo trên deck `270c7c2`: 24. **Mục tiêu:** 2.
 
 #### `lec12-s07-04` — Bài tập: băm mở rộng cho mười khóa
 
@@ -1585,27 +1772,20 @@ Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 
 - **Hình:** không.
 - **Ghi chú diễn giả:** đề 12.11; DSC Exercise 24.6, tr. 1205. Luật dừng của bài: $g_j=3$, hay mọi bản ghi của thùng cùng giá trị băm, thì nối thùng tràn (điều kiện này ghi trên mặt trang lời giải `s07-05`). Ở bài này giá trị băm dài 3 bit, nên luật dừng chạy khi $g_j=3$, thay cho 32 ở `s03-05`.
 - **Quyết định:** giữ đề (v41 `s07-04`); vòng 1 M7-3: dòng "Quy ước:" đặt *kiểm luật dừng* trước nhân đôi và tách, theo thứ tự của listing `s03-05`; ghi đủ $h$, sức chứa 3, bit đầu; v3: mười khóa vào dòng hiển thị (v2 đếm thật khoảng 83), điều kiện luật dừng sang dòng (b) của lời giải.
-- **Số đếm:** trước khoảng 83, sau khoảng 53 (đề sách, trần 60).
+- **Số đếm:** trước khoảng 83, sau khoảng 53 (đề sách, trần 60); đo trên deck `270c7c2`: 57.
 
 #### `lec12-s07-05` — Bài tập: băm mở rộng cho mười khóa, lời giải (1)
 
-- **Thuộc tính trang:** `data-handrun="true"`; fragment theo hàng của bảng (b).
+- **Thuộc tính trang:** `data-handrun="true"`; fragment theo lớp hình.
 - **Mặt trang:**
   - "**Lời giải:** (a)" bảng hai hàng: hàng $x$: 2, 3, 5, 7, 11, 17, 19, 23, 29, 31; hàng $h(x)$: 010, 011, 101, 111, 011, 001, 011, 111, 101, 111.
-  - "(b) Luật dừng không chạy ($g_j<3$, giá trị băm khác nhau)."
-  - bảng `Chèn | Thùng đầy | g | Mục, nội dung, g_j` (cột "Thùng đầy" ghi $g_j=g$: nhân đôi rồi tách):
-
-    | Chèn | Thùng đầy | $g$ | Mục, nội dung, $g_j$ |
-    |---|---|---|---|
-    | 7 | [2, 3, 5], $g_j=g=0$ | 1 | A(0) [2, 3] 1; B(1) [5, 7] 1 |
-    | 17 | A [2, 3, 11], $g_A=g=1$ | 2 | A rỗng; thử lại: 17 vào A. A(00) [17] 2; C(01) [2, 3, 11] 2; B(10, 11) [5, 7] 1 |
-    | 19 | C [2, 3, 11], $g_C=g=2$ | 3 | A(000, 001) [17] 2; C(010) [2] 3; D(011) [3, 11, 19] 3; B(100–111) [5, 7] 1 |
-
-- **Hình:** không (bảng).
-- **Fragment** (3 lượt): mỗi lượt một hàng của bảng (b).
+  - "(b) Luật dừng không chạy: $g_j<3$, và không thùng đầy nào có mọi giá trị băm trùng nhau."
+  - $$g_j=g\colon\quad2^{g-g_j}=2^0=1$$
+- **Hình:** chồng lớp `recit-hash-19-run-0..3.svg` (mới; thay bảng `Chèn | Thùng đầy | g | Mục, nội dung, g_j` của v3): ba bảng địa chỉ thùng, mỗi thùng 3 ô, bit đang xét gạch dưới và đậm, khóa vừa chèn viền đậm. Chèn 7: $g=1$; mục 0 trỏ A [2, 3], mục 1 trỏ B [5, 7], cả hai $g_j=1$; nhãn "nhân đôi, tách bit 1". Chèn 17: $g=2$; 00 trỏ A [17], 01 trỏ C [2, 3, 11], 10, 11 trỏ B [5, 7]; nhãn "tách lệch: A rỗng", "thử lại: 17 vào A". Chèn 19: $g=3$; 000, 001 trỏ A [17]; 010 trỏ C [2]; 011 trỏ D [3, 11, 19]; 100–111 trỏ B [5, 7]; nhãn "nhân đôi, tách bit 3".
+- **Fragment** (3 lượt): mỗi lượt một bảng địa chỉ (chèn 7, 17, 19).
 - **Ghi chú diễn giả:** chèn 17: TÁCH-THÙNG theo bit 2 đưa cả 2, 3, 11 (bit 2 bằng 1) sang C, A rỗng, *thử lại* đặt 17 vào A. Chèn 19: C có 3 và 11 cùng giá trị băm 011 nhưng 2 khác, nên luật dừng không chạy.
-- **Quyết định:** sửa (v41 `s07-05`); vòng 1 M7-3; vòng 2 M7-10: ô của hàng 17 ghi "A rỗng; thử lại: 17 vào A"; v3: dòng (b) giữ điều kiện luật dừng (chuyển từ đề `s07-04`), vế "$g_j=g$: NHÂN-ĐÔI-BẢNG rồi TÁCH-THÙNG" đọc ở cột "Thùng đầy".
-- **Số đếm:** trước ≈ 30 (deck), sau khoảng 38 (trang chữ có bảng, trần 40; đếm lại v3). **Mục tiêu:** 3.
+- **Quyết định:** sửa (v41 `s07-05`); vòng 1 M7-3; vòng 2 M7-10. Deck `270c7c2` (vòng rà deck mạch 7): bảng trạng thái thành hình chồng lớp (mục 12 mục 22: nội dung thùng ở hình, không lặp trên chữ); dòng hiển thị $2^{g-g_j}=1$ ghi vì sao thùng đầy với $g_j=g$ phải nhân đôi.
+- **Số đếm:** trước khoảng 38 (v3); đo trên deck `270c7c2`: 21 (trang có hình, trần 30). **Mục tiêu:** 3.
 
 #### `lec12-s07-05b` — Bài tập: băm mở rộng cho mười khóa, lời giải (2)
 
@@ -1615,7 +1795,7 @@ Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 
 - **Fragment** (3 lượt): chèn 23; chèn 29 cùng hai mũi tên đứt và nhãn "4 mục còn 2"; chèn 31 và dòng (c).
 - **Ghi chú diễn giả:** TÁCH-THÙNG theo bit 2: 5 (101) ở B, 7 và 23 (111) sang E; *thử lại* đặt 29 vào B. Tổng số mục trỏ tới các thùng bằng $2^g$, đúng (I2).
 - **Quyết định:** sửa (v41 `s07-05b`); vòng 2 M7-12: mũi tên đứt 110, 111, nhãn "4 mục còn 2", công thức $2^{g-g_B}$ trong dòng hiển thị.
-- **Số đếm:** trước ≈ 29 (deck), sau khoảng 28 (hình, trần 30; v3 đếm lại ra 36 rồi để nội dung thùng ở hình). **Mục tiêu:** 3.
+- **Số đếm:** trước ≈ 29 (deck), sau khoảng 28 (hình, trần 30; v3 đếm lại ra 36 rồi để nội dung thùng ở hình); đo trên deck `270c7c2`: 29. **Mục tiêu:** 3.
 
 #### `lec12-s07-06` — Bài tập: chỉ mục bitmap trên lương theo bốn khoảng
 
@@ -1633,20 +1813,19 @@ Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** đề 12.13; DSC Practice Exercise 14.13, tr. 681. Bitmap theo khoảng như hai khoảng lương của `s05-01`.
 - **Quyết định:** sửa (v41 `s07-06`): tiêu đề và câu (a) theo VP-DSFA-10; v3: lương và bốn khoảng thành hai bảng nhỏ (v2 đếm thật khoảng 76, mỗi số một từ).
-- **Số đếm:** trước khoảng 76, sau khoảng 55 (đề sách, trần 60).
+- **Số đếm:** trước khoảng 76, sau khoảng 55 (đề sách, trần 60); đo trên deck `270c7c2`: 55.
 
 #### `lec12-s07-07` — Bài tập: chỉ mục bitmap trên lương theo bốn khoảng, lời giải
 
-- **Thuộc tính trang:** `data-handrun="true"`; fragment: bốn bitmap khoảng, rồi hàng Finance và VÀ, rồi phần kiểm và chi phí.
-- **Mặt trang:**
-  - "**Lời giải:**" bảng `Bitmap | Bit`: S1 | `001000000000`; S2 | `000000000000`; S3 | `100010010000`; S4 | `010101101111`; Finance | `010000001000`; VÀ(Finance, S4) | `010000001000`.
-  - "S4 gồm cả lương dưới 80 (bản ghi 7, 10), nên phải kiểm bản ghi 2, 9: cả hai thỏa."
-  - "Bitmap trong bộ nhớ; đọc rời hai khối:" $$2\,(\tB{4}+\tA{0{,}1})=8{,}2\ \text{ms}\ >\ \tB{4}+4\cdot\tA{0{,}1}=4{,}4\ \text{ms}$$
-  - "**Kết luận:** bảng 4 khối thì quét rẻ hơn."
-- **Hình:** không (bảng).
+- **Thuộc tính trang:** `data-handrun="true"`; fragment: bốn bitmap khoảng, hàng Finance và VÀ, phần kiểm và chi phí.
+- **Mặt trang (khi hiện hết):**
+  - hình;
+  - lượt 3: "S4 chứa trọn “từ 80”: VÀ cho ứng viên; kiểm lương 2, 9: cả hai thỏa." "Đọc rời khối 1, 3:" $$2\,(\tB{4}+\tA{0{,}1})=8{,}2\ \text{ms}\ >\ \tB{4}+4\cdot\tA{0{,}1}=4{,}4\ \text{ms}$$ "**Kết luận:** quét 4 khối rẻ hơn."
+- **Hình:** chồng lớp `recit-bitmap-run-0..3.svg` (mới; thay bảng `Bitmap | Bit` của v3): lưới 12 cột bản ghi, vạch đậm chia khối 1–4; hàng "Lương (nghìn)": 65, 90, 40, 95, 60, 87, 75, 62, 80, 72, 92, 80. Lớp 1: S1 `001000000000`, S2 `000000000000`, S3 `100010010000`, S4 `010101101111` (từ 70). Lớp 2: Finance `010000001000` và VÀ `010000001000`. Lớp 3: ô 7, 10 của S4 gạch dưới, nhãn "7, 10: dưới 80"; cột 2 và 9 viền đậm, nhãn "2, 9: kiểm lương".
+- **Fragment** (3 lượt): lớp 1; lớp 2; lớp 3 cùng khối chữ.
 - **Ghi chú diễn giả:** mỗi cột có đúng một bit 1 trong bốn bitmap khoảng. Bitmap nằm trong bộ nhớ, nên phép VÀ không đọc khối nào. Bản ghi 2 ở khối 1, bản ghi 9 ở khối 3; hai khối rời, mỗi khối một lần định vị (VD 12.4); quét bảng 4 khối liền nhau tốn $4+4\cdot0{,}1=4{,}4$ ms (VD 12.2). Với 400 khối của `takes`, phép so đổi chiều.
-- **Quyết định:** sửa (v41 `s07-07`); vòng 2 M7-5: giả thiết "bitmap trong bộ nhớ" và "**Kết luận:**" trên mặt trang; hai chi phí vào dòng hiển thị để giữ trần 40.
-- **Số đếm:** trước ≈ 40 (deck), sau khoảng 40 (trần 40; chuỗi bit trong mã đếm 1 từ mỗi chuỗi). **Mục tiêu:** 4.
+- **Quyết định:** sửa (v41 `s07-07`); vòng 2 M7-5. Deck `270c7c2` (vòng rà deck mạch 7): bảng bit thành lưới hình chồng lớp có hàng lương và vạch khối; câu "S4 gồm cả lương dưới 80" thành nhãn hình; chữ và chi phí hiện ở lượt cuối.
+- **Số đếm:** trước khoảng 40 (v3); đo trên deck `270c7c2`: 28 (trang có hình, trần 30). **Mục tiêu:** 4.
 
 #### `lec12-s07-08` — Bài tập: tài liệu chứa ít nhất $k$ trong $q$ từ khóa
 
@@ -1657,7 +1836,7 @@ Giữ mã trang, thứ tự và lời giải của v41 (bốn bài 12.9, 12.11, 
 - **Hình:** không.
 - **Ghi chú diễn giả:** đề 12.15; DSC Exercise 15.13, tr. 738. Ba tài liệu như `s05-04`. $T$ là tổng độ dài các danh sách. VUN-HEAP dựng heap từ $q$ phần tử; LẤY-ĐỈNH lấy phần tử nhỏ nhất; ĐẨY-VÀO thêm một phần tử.
 - **Quyết định:** sửa (v41 `s07-08`); VP-DSFA-9; vòng 1 M7-6; vòng 2 M7-14: $T$ định nghĩa bằng tổng độ dài trong dòng hiển thị; vế đầu ra "tìm tài liệu chứa ít nhất $k$ trong $q$ từ khóa" trong câu hỏi; việc của ba phép nằm ở tên thủ tục, lời giải thích xuống ghi chú diễn giả để giữ trần 60.
-- **Số đếm:** trước ≈ 58 (deck), sau khoảng 59 (đề sách, trần 60). **Mục tiêu:** 4.
+- **Số đếm:** trước ≈ 58 (deck), sau khoảng 59 (đề sách, trần 60); đo trên deck `270c7c2`: 60. **Mục tiêu:** 4.
 
 #### `lec12-s07-09` — Bài tập: tài liệu chứa ít nhất $k$ trong $q$ từ khóa, lời giải (1)
 
@@ -1684,7 +1863,7 @@ K-TRONG-Q(L[1..q], k)
 - **Mật độ trang listing:** một cột 11 dòng (≤ 14); chữ ngoài `<pre>` khoảng 39 (trần 40).
 - **Ghi chú diễn giả:** dòng đầu là giới hạn của TRỘN-LẦN-LƯỢT: mỗi định danh của $L(x_1)$ bị so ở cả $q-1$ lần trộn (§5.3); $16{,}5\,T$ là $T(q+1)/2-T/q$ với $q=32$ (`s05-06`). Điều kiện "H khác rỗng" ở vòng trong cần cho lần lấy định danh cuối: sau LẤY-ĐỈNH cuối, heap rỗng và không còn đỉnh để so. Chi phí $O(q)+O(T\log(q+1))$ ở trang sau.
 - **Quyết định:** sửa (v41 `s07-09`); vòng 1 M7-8; vòng 2 M7-1: dòng giới hạn đặt trước listing, theo câu của ghi chú §5.3, bỏ $O(\cdot)$ (chi phí của K-TRONG-Q ở `s07-09b`); câu lời giải thêm "mỗi định danh qua heap đúng một lần" (§5.3).
-- **Số đếm:** trước ≈ 40 (deck), sau khoảng 39 (chữ ngoài `<pre>`, trần 40). **Mục tiêu:** 4.
+- **Số đếm:** trước ≈ 40 (deck), sau khoảng 39 (chữ ngoài `<pre>`, trần 40); đo trên deck `270c7c2`: 40. **Mục tiêu:** 4.
 
 #### `lec12-s07-09b` — Bài tập: tài liệu chứa ít nhất $k$ trong $q$ từ khóa, lời giải (2) ▶
 
@@ -1705,7 +1884,33 @@ K-TRONG-Q(L[1..q], k)
   5. dòng "Bất biến:", công thức và chú giải.
 - **Ghi chú diễn giả:** 6 lần LẤY-ĐỈNH bằng $T$, 3 lần ĐẨY-VÀO bằng $T-q$. Đỉnh heap nhỏ nhất trong mọi phần tử còn lại, nên khi $u$ ra lần đầu, mọi danh sách chứa $u$ có $u$ trong heap, mọi bản sao của $u$ ra liền nhau và vòng trong đếm đủ (MĐ 12.41). Bộ nhớ: heap giữ tối đa $q$ phần tử. Thời gian đọc $q\,t_S+\sum_ib_i\,t_T$. Nguồn: ghi chú TL 12.40, VD 12.26, MĐ 12.41; Bài tập 12.15.
 - **Quyết định:** sửa (v41 `s07-09b`); vòng 1 M7-10 … M7-12, K12; vòng 2 M7-3, M7-4, M7-19, M7-20: ba ô cố định; tên đủ data, clean, base (dòng dữ liệu hiện sẵn lên hình); dải dòng ra theo nhóm với "đếm 2"; bất biến có vế duy trì; "6 LẤY-ĐỈNH, 3 ĐẨY-VÀO" thành nhãn hình; "mọi bản sao của $u$ ra liền nhau" thành nhãn "ra liền nhau" và câu ở ghi chú diễn giả; dòng bộ nhớ ở ghi chú diễn giả (trang đã ở trần 30).
-- **Số đếm:** trước ≈ 30 (deck), sau khoảng 30 (hình, trần 30). **Mục tiêu:** 4.
+- **Số đếm:** trước ≈ 30 (deck), sau khoảng 30 (hình, trần 30); đo trên deck `270c7c2`: 27. **Mục tiêu:** 4.
+
+#### `lec12-s07-09c` — Tính đúng: K-TRONG-Q
+
+- **Mạch / bước:** recitation, Bài tập 12.15, bước 8 của K-TRONG-Q (bất biến, chi phí; MĐ 12.41); trang "Tính đúng: …", trần 50 (NT-DSFA-14 nới (b)).
+- **Mục đích:** nêu bất biến của cấu trúc heap với khởi tạo, duy trì, đếm đúng, kết thúc; so chi phí $O(q+T\log(q+1))$ với TRỘN-LẦN-LƯỢT khi $q=32$.
+- **Việc của sinh viên:** kiểm bất biến trên vết `s07-09b`; tính $\log_233\approx5$ và $(q+1)/2=16{,}5$.
+- **Đối tượng trung tâm:** bảng đánh giá năm hàng và dòng so chi phí.
+- **Dữ kiện kế thừa:** listing `s07-09`, chạy tay `s07-09b`; cận TRỘN-LẦN-LƯỢT `s05-05`.
+- **Sản phẩm; bằng chứng:** khoảng 5 so với 16,5 phép so mỗi phần tử.
+- **Mặt trang:**
+  - bảng hai cột không tiêu đề:
+
+    | | |
+    |---|---|
+    | bất biến | heap: đầu chưa lấy của mỗi danh sách |
+    | khởi tạo | VUN-HEAP các phần tử đầu |
+    | duy trì | lấy ở $\ell$, đẩy phần tử kế của $\ell$ |
+    | đếm đúng | phần tử $<u$ đã ra: mọi bản sao $u$ trong heap |
+    | kết thúc | heap rỗng: xét hết |
+
+  - $$O(q+T\log(q+1));\qquad q=32\colon\ \log_2 33\approx5\ <\ \tfrac{q+1}{2}=16{,}5$$
+  - chú giải `.formula-legend`: "$\log_2 33$: heap · $\tfrac{q+1}{2}$: TRỘN-LẦN-LƯỢT"
+- **Hình:** không (bảng đánh giá; hình của bài ở `s07-09b`).
+- **Ghi chú diễn giả:** bất biến đúng sau VUN-HEAP. Mỗi LẤY-ĐỈNH lấy phần tử của danh sách $\ell$, ĐẨY-VÀO đưa vào phần tử kế của $\ell$, nên bất biến giữ. Đỉnh heap bé nhất trong mọi phần tử còn lại, nên định danh ra theo thứ tự không giảm; danh sách tăng nghiêm ngặt chứa $u$ đúng một lần, nên vòng trong đếm đúng số danh sách chứa $u$. Mỗi trong $T$ phần tử vào và ra heap đúng một lần, mỗi lần $O(\log(q+1))$. Ở ví dụ ba danh sách, 3 phần tử vào heap khi khởi tạo, 3 phần tử vào sau. Nguồn: ghi chú §5.3 (MĐ 12.41 và chứng minh, TL 12.39); `exercises.md`, lời giải Bài tập 12.15.
+- **Quyết định:** thêm (deck `270c7c2`, sau vòng rà deck mạch 7; trần 15 trang recitation, trần 50 cho trang tính đúng): K-TRONG-Q chỉ lên deck ở recitation (mục 12 mục 10), nên bước 8 của nó cũng ở đây. `deck_lint.py` báo `SYLL40` (47, dưới trần 50 đã nới) và `CELL6` ở ba ô.
+- **Số đếm:** mới; đo trên deck `270c7c2`: 47 (trần 50). **Mục tiêu:** 4.
 
 #### `lec12-s07-10` — Tổng kết bốn bài tập: bất biến được kiểm
 
@@ -1722,19 +1927,19 @@ K-TRONG-Q(L[1..q], k)
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** tính chất của 12.9 là phần "cân bằng" của Đ 12.13; của 12.11 là (I2); của 12.13 là định nghĩa bitmap theo khoảng; của 12.15 là bất biến của MĐ 12.41.
 - **Quyết định:** sửa (v41 `s07-10`); vòng 2 M7-15: cột "Bất biến" đổi tên "Tính chất được kiểm" (cột gồm cả định nghĩa bitmap theo khoảng, không chỉ bất biến).
-- **Số đếm:** trước khoảng 64 (đếm lại v3), sau khoảng 60 (tiêu đề "Tổng kết …", trần 60). **Mục tiêu:** 2, 3, 4.
+- **Số đếm:** trước khoảng 64 (đếm lại v3), sau khoảng 60 (tiêu đề "Tổng kết …", trần 60); đo trên deck `270c7c2`: 60. **Mục tiêu:** 2, 3, 4.
 
 ## 7. Bảng `Mục tiêu | Trang deck | Bài tập` (NT34)
 
 | Mục tiêu (`s01-03`) | Trang deck | Bài tập cuối mạch, trên lớp | Bài tập về nhà |
 |---|---|---|---|
-| 1. Tính thời gian quét, tìm nhị phân theo lần truyền, định vị | `s01-02`, `s01-06`, `s01-07`, `s01-08`, `s01-04b`, `s02-01`, `s02-02`, `s02-03`, `s02-05`, `s06-01` | — | 12.1, 12.14, 12.16 |
-| 2. Tra cứu điểm, khoảng, chèn trên B+-Tree; chứng minh cận chiều cao | `s02-04` … `s02-18`, `s06-04` | 12.2 (`s02-18`); 12.9 (`s07-01` … `s07-03`) | 12.5, 12.10, 12.14, 12.16, 12.17 |
-| 3. Chèn trên băm; chứng minh bất biến bảng địa chỉ thùng | `s03-01` … `s03-11` | 12.3 và câu băm mở rộng (`s03-11`); 12.11 (`s07-04` … `s07-05b`) | 12.6, 12.7, 12.12 |
-| 4. Tính giao, hợp, hiệu bằng trộn, bitmap, danh sách đảo | `s01-09`, `s04-01` … `s04-06`, `s05-01` … `s05-07`, `s06-04` | 12.16 và câu TRỘN (`s04-06`), 12.4 (`s05-07`); 12.13, 12.15 (`s07-06` … `s07-10`) | 12.18 |
-| 5. Chọn cấu trúc theo truy vấn, nêu giả thiết làm nó hỏng | `s01-10`, `s01-05`, `s02-17`, `s03-10`, `s06-01`, `s06-02`, `s06-03`, `s06-04` (câu 1, 2) | 12.8 (`s06-03`) | 12.16, 12.17 |
+| 1. Tính thời gian quét, tìm nhị phân theo lần truyền, định vị | `s01-02`, `s01-06`, `s01-07`, `s01-08`, `s01-04b`, `s02-01`, `s02-02`, `s02-03`, `s02-05`, `s06-01`, `s06-01b` | — | 12.1, 12.14, 12.16 |
+| 2. Tra cứu điểm, khoảng, chèn trên B+-Tree; chứng minh cận chiều cao | `s02-04` … `s02-18` (gồm `s02-17b`), `s06-04` | 12.2 (`s02-18`); 12.9 (`s07-01` … `s07-03`) | 12.5, 12.10, 12.14, 12.16, 12.17 |
+| 3. Chèn trên băm; chứng minh bất biến bảng địa chỉ thùng | `s03-00b`, `s03-01` … `s03-11` | 12.3 và câu băm mở rộng (`s03-11`); 12.11 (`s07-04` … `s07-05b`) | 12.6, 12.7, 12.12 |
+| 4. Tính giao, hợp, hiệu bằng trộn, bitmap, danh sách đảo | `s01-09`, `s04-00b`, `s04-01`, `s04-01b`, `s04-02` … `s04-06`, `s05-01` … `s05-07` (gồm `s05-03b`), `s06-04` | 12.16 và câu TRỘN (`s04-06`), 12.4 (`s05-07`); 12.13, 12.15 (`s07-06` … `s07-10`, gồm `s07-09c`) | 12.18 |
+| 5. Chọn cấu trúc theo truy vấn, nêu giả thiết làm nó hỏng | `s01-10`, `s01-05`, `s02-17`, `s02-17b`, `s03-00b`, `s03-10`, `s06-01`, `s06-01b`, `s06-02`, `s06-04`, `s06-03` | 12.8 (`s06-03`) | 12.16, 12.17 |
 
-Mọi trang nội dung phục vụ ít nhất một mục tiêu (cột "Mục tiêu" của mục 6); trang bìa, nội dung, tài liệu tham khảo là khung NT11, NT15. Không có trang nào chỉ phục vụ nội dung ngoài mục tiêu, nên không trang nào chuyển xuống ghi chú diễn giả theo NT34. Dòng 3, 4 của `s01-03` sửa theo mục tiêu 3, 4 của ghi chú (vòng 1 K7).
+Mọi trang nội dung phục vụ ít nhất một mục tiêu (cột "Mục tiêu" của mục 6); trang bìa, nội dung, tài liệu tham khảo là khung NT11, NT15. Bảy trang thêm của bản v4 đều có mục tiêu: `s02-17b` (2, 5), `s03-00b` (3, 5), `s04-00b` (4), `s04-01b` (4), `s05-03b` (4), `s06-01b` (1, 5), `s07-09c` (4). Không có trang nào chỉ phục vụ nội dung ngoài mục tiêu, nên không trang nào chuyển xuống ghi chú diễn giả theo NT34. Năm dòng mục tiêu trên `s01-03` không đổi so với v3.
 
 ## 8. Câu hỏi của các mạch (NT33)
 
@@ -1743,16 +1948,18 @@ Mọi trang nội dung phục vụ ít nhất một mục tiêu (cột "Mục ti
 | 1 | `s01-07` | cách nào đọc xong trước? | tìm nhị phân · quét tuyến tính · như nhau | chỉ đếm khối; coi $t_S$ cùng cỡ $t_T$ | `s01-08`: quét, 4,4 so với 12,3 ms |
 | 2 | `s02-12` ▶ | khóa nào được thêm vào gốc? | Kim · Gold · Lamport · không khóa nào | lẫn chép lên với chuyển lên; khóa mới đi lên; dừng ở cha 5 con | lượt 6: Gold |
 | 3 | `s03-07` ▶ | CHÈN-MỞ-RỘNG làm gì? (chèn Katz) | nhân đôi bảng · tách thùng · nối thùng tràn · chèn thẳng | thùng đầy luôn nhân đôi; cùng khoa thì tràn; quên thùng đầy | lượt 3: tách thùng, $g_j=2<g=3$ |
+| 4 | `s04-00b` | đọc rồi lọc, hay giao trước? | lọc sau · giao trước | đọc bản ghi của từng điều kiện rồi lọc | "Kết luận:" trên cùng trang: 12,3 < 16,4 ms |
 | 4 | `s04-03` ▶ | TRỘN($L_1$, $L_2$, $\setminus$) xuất gì? | $\{1,7\}$ · $\{2,4\}$ · $\{1,2,4,7\}$ · $\{11\}$ | $L_2\setminus L_1$; hiệu đối xứng; giao | lượt 6: $\{1,7\}$ |
 | 5 | `s05-03` ▶ | Comp. Sci. hoặc Physics, và lương từ 80 000: mấy bản ghi? | một số | quên VÀ sau HOẶC | lượt 2: 3 (tên trên hình) |
-| 6 | `s06-04` | ba câu tự kiểm tra, mở bằng "trả lời, nêu kết quả đã dùng": chọn cấu trúc cho §6(c), §6(b); số phép so của TRỘN khi $\lvert L_1\rvert=\lvert L_2\rvert=3$ | cấu trúc kèm giả thiết; 3 và 5 | cho sẵn cấu trúc thay vì để chọn; cận $\lvert L_1\rvert+\lvert L_2\rvert$ không trừ 1 | ghi chú diễn giả (NT15) |
+| 6 | `s06-01b` | mỗi truy vấn có dưới 10 ms không? | ✓ hay ✗ cho năm truy vấn | chỉ mục luôn thắng quét; mọi truy vấn đạt 10 ms | hàng hiện dần: ✓ 4,1; ✓ 4,4; ✗ 12,3; ✓ 8,2; ✗ 44 ms |
+| 6 | `s06-04` | ba câu chọn cấu trúc, mở bằng "trả lời và nêu kết quả đã dùng": `semester`, `grade` ít giá trị; 8 bản ghi, không phân cụm; hai danh sách $5\,000$ định danh | cấu trúc kèm giả thiết; bitmap 313 AND so với TRỘN $9\,999$ phép so | cho sẵn cấu trúc thay vì để chọn; chỉ mục không phân cụm luôn thắng quét | ô "Lời giải" hiện dần trên mặt trang (NT-DSFA-14 mục nới (c)) |
 | 7 | mỗi trang đề | "Câu hỏi (Bài tập 12.k):" | theo đề sách | — | trang "lời giải" kế tiếp |
 
-Câu hỏi của mạch 2–5 là một bước của ví dụ chạy tay; đề hiện sẵn, lời giải hiện ở fragment kế (E9, NT33). Câu hỏi của mạch 4 chỉ dùng phép hiệu: ghi chú ghi vết $\cap$, $\setminus$ cho VD 12.20, vết $\cup$ lấy từ VD 12.25 ở `s05-04` (ĐG6 bác). Câu hỏi của mạch 2 và 3 đứng ở trang chạy tay thứ ba và thứ hai của mạch, không ở trang nội dung đầu (mục 12, chỗ lệch 1). Bảng mạch (mục 1) có cột "Câu hỏi của mạch / trang trả lời".
+Câu hỏi của mạch 2–5 là một bước của ví dụ chạy tay; đề hiện sẵn, lời giải hiện ở fragment kế (E9, NT33). Câu hỏi của `s04-00b` mở ví dụ đầu mạch 4, lời giải ở dòng "Kết luận:" cùng trang. Câu hỏi của mạch 6 trả lời trên mặt trang bằng fragment (mục nới (c)), không chỉ ở ghi chú diễn giả như v3. Câu hỏi của mạch 4 chỉ dùng phép hiệu: ghi chú ghi vết $\cap$, $\setminus$ cho VD 12.20, vết $\cup$ lấy từ VD 12.25 ở `s05-04` (ĐG6 bác). Câu hỏi của mạch 2 và 3 đứng ở trang chạy tay thứ ba và thứ hai của mạch, không ở trang nội dung đầu (mục 12, chỗ lệch 1). Bảng mạch (mục 1) có cột "Câu hỏi của mạch / trang trả lời".
 
 ## 9. Các con số đã tính lại
 
-Mọi số dưới đây đã tính lại từ dữ kiện của ghi chú `1614f75` (đã gồm ĐG1, ĐG2, ĐG4, ĐG5) và `exercises.md`; người rà độ chính xác kiểm lại trên deck.
+Mọi số dưới đây đã tính lại từ dữ kiện của ghi chú (`1614f75`, đã gồm ĐG1, ĐG2, ĐG4, ĐG5; các dòng của bản v4 theo ghi chú `270c7c2`) và `exercises.md`; người rà độ chính xác kiểm lại trên deck.
 
 | Trang | Phép tính | Kết quả | Khối ghi chú |
 |---|---|---|---|
@@ -1767,86 +1974,101 @@ Mọi số dưới đây đã tính lại từ dữ kiện của ghi chú `1614f
 | `s02-09` | $4\cdot4{,}1$ | 16,4 ms | VD 12.10 |
 | `s02-12`, `s02-14` | $\lceil5/2\rceil$; ghi $2+2+1$; $2\cdot3+1$ | $t=3$; $5\le7$ | VD 12.13, MĐ 12.22 |
 | `s02-14` | $n=4$: chia $\lceil4/2\rceil,\lceil3/2\rceil$; $\lceil5/2\rceil,\lceil4/2\rceil$; cho phép lá 2–3 khóa, nút trong 2–4 con | 2, 2; 3, 2 | MĐ 12.17, Đ 12.13 |
-| `s02-16` | $\lceil\log_{10}10^4\rceil$; $5\cdot4{,}1$; $2\cdot4{,}1$; $1+20+20^2$; $1+100+100^2$ | 4; 20,5; 8,2 ms; 421; 10 101 | VD 12.15, NX 12.20 |
+| `s02-16` | $\lceil\log_{10}10^4\rceil$; $5\cdot4{,}1$; $1+10+100$ (lá 10–19 khóa, $\le1\,000$ lá, nút trong ít nhất 10 con) | 4; 20,5 ms; $\le111$ nút trong | VD 12.15, NX 12.20 (`270c7c2`) |
+| `s02-17b` | $2\cdot4{,}1$; $1+10+100$ | 8,2 ms $<10$; 111 nút, khoảng 0,4 MB | NX 12.20, VD 12.15 |
 | `s02-17` | nhãn a, c, d: $3+1+1$; $3+\lfloor4/2\rfloor+1$; $(4+m)4{,}1\le44$ | 5; 6; $m\le6$ (41; 45,1 ms) | MĐ 12.18, NX 12.21 |
 | `s02-15` | $n=4$: $2\cdot2^{h_i-2}\cdot2$; $h_i=2,3,4$; $\lceil\log_212\rceil$; $50^3<10^6\le50^4$ | $2^{h_i}$: 4, 8, 16; 4; $h_i\le4$ | ĐL 12.19, VD 12.14 |
+| `s03-00b` | tổng chữ số của 76766, $32\bmod8$; $10\,000/480$; thùng của 10101, 12121, 15151; mod 16 trên 12 mã | thùng 0, 4,1 ms; 20,8 < 25; 3, 7, 5; 7 trong 12 mã dời | Đ 12.23, VD 12.16, 12.17, NX 12.26, 12.31 |
 | `s03-02` | tổng chữ số mod 8 của 12 mã; $400\cdot1{,}2$; $10\,000/480$; $100\,000/480$; $\lceil208{,}3/25\rceil$ | 15151: $13\bmod8=5$; 480; 20,8; 208,3; 9 | VD 12.16, 12.17, đoạn sau NX 12.26 |
 | `s03-03` | $2\cdot400$; $1+2$ | 800 ≫ 3 | §3.2, câu đầu |
 | `s03-06` | số mục trỏ tới [Mozart] sau lượt 5 | $2^{3-1}=4$ | VD 12.19 |
 | `s03-09` | $2^{1-1},2^{2-1},2^{3-1}$ | 1, 2, 4 | Đ 12.27 |
 | `s03-10` | $4+480\cdot0{,}1$; số lần thử lại | 52 ms > 44 ms; $\le32-g_j$ | NX 12.31, MĐ 12.30 |
+| `s04-00b` | $4{,}1+3\cdot4{,}1$; $2\cdot4{,}1+4{,}1$; $\{1,7,11\}\cap\{2,4,11\}$ | 16,4; 12,3 ms; $\{11\}$ (Brandt) | §4.1 (`270c7c2`) |
 | `s04-03` | số phép so; $\setminus$; $\cap$ | 5; $\{1,7\}$; $\{11\}$ | VD 12.20 |
-| `s04-05` | $3+3-1$; $\min(3,3)$; $2\cdot4+2\cdot0{,}1$; $5\,000+5\,000$ | 5; 3; 8,2 ms; 10 000 | MĐ 12.33 (ĐG2), §4.3 |
+| `s04-05` | $2\cdot4+2\cdot0{,}1$; phép so ít nhất, nhiều nhất (ghi chú diễn giả) $\min(3,3)$, $3+3-1$ | 8,2 ms; 3; 5 | MĐ 12.33 (ĐG2), §4.3 |
 | `s05-01` | `010000001000` AND `000000001001` | `000000001000` | VD 12.21 |
 | `s05-02` | $\lceil10\,000/32\rceil$; $10\,000/8$ | 313; 1 250 byte | MĐ 12.36 |
 | `s05-03` | OR; AND; bù; AND $E$ | `100101100010`; `000101000010` (3); `011111011101` (9); `011011011101` (8) | VD 12.23 |
+| `s05-03b` | $\lceil10\,000/32\rceil$; $2\cdot4{,}1$; $\lceil10\,000/(8\cdot4096)\rceil$ | 313; 8,2 ms; 1 khối | MĐ 12.36 và đoạn sau (`270c7c2`) |
 | `s05-04` | $64\cdot5\,000$; $10^3\cdot64$; TRỘN với $\cap$, $\cup$, $\setminus$ trên $[1,2]$, $[1,3]$, $[2,3]$ | $320\,000>10^4$; $64\,000<10^6$; $[1]$, $[1,2,3]$, $[2]$ | NX 12.37, §5.2, VD 12.25 |
 | `s05-06` | $6\cdot4/2-6/3$; $2\cdot6/3+3\cdot6/3$; phép so thật $2+3$; $33/2-1/32$ | 10; $4+6=10$; 5; $\approx16{,}5$ | §5.3 |
 | `s06-01` | thanh ms mỗi truy vấn 44; 36,9; 20,5; 8,2; 4,1; $(4+6)4{,}1$; $(4+7)4{,}1$ | 41; 45,1 ms | Tình huống 12.1, VD 12.6, 12.15, 12.17, NX 12.20, 12.21 |
 | `s06-01` | $3+\lceil2\,000/19\rceil$; $(109+2\,000)\cdot4{,}1$ | 109 nút; 8 646,9 ms (nhãn "109 nút + 2 000 lần đọc rời", không nằm trên đường $(4+m)\cdot4{,}1$) | Tình huống 12.2 |
-| `s06-04` | $4+\lfloor8/10\rfloor+1$; $\min(3,3)$, $3+3-1$ | 5 nút; 3 và 5 phép so | câu hỏi tự kiểm tra §6, MĐ 12.33 |
+| `s06-01` | cột băm với truy vấn khoảng $4+480\cdot0{,}1$ | 52 ms | NX 12.31 |
+| `s06-01b` | $4+4\cdot0{,}1$; $5\cdot4{,}1$; $3\cdot4{,}1$; $\{2,9\}\cap\{9,12\}$ | 4,4; 20,5; 12,3 ms; $\{9\}$ | VD 12.4, 12.5, 12.11, §6 (`270c7c2`) |
+| `s06-04` | $(4+8)\cdot4{,}1$; $5\,000+5\,000-1$; $\lceil10\,000/32\rceil$ | 49,2 > 44 ms; 9 999 phép so; 313 AND | câu hỏi tự kiểm tra §6, MĐ 12.33, 12.36, NX 12.21 |
 | `s06-03` (ghi chú diễn giả) | $15\cdot4$; $60\cdot4{,}1$ | 60; 246 ms | Bài tập 12.8 |
 | `s07-05` | $x\bmod8$ cho 10 khóa | 010, 011, 101, 111, 011, 001, 011, 111, 101, 111 | Bài tập 12.11 |
 | `s07-05b` | $2^{3-1}\to2^{3-2}$; $2+1+1+2+2$ | 4 → 2 mục; $8=2^3$ | Bài tập 12.11 |
 | `s07-07` | VÀ(Finance, S4); $2(4+0{,}1)$; $4+4\cdot0{,}1$ | `010000001000`; 8,2 ms > 4,4 ms | Bài tập 12.13 |
 | `s07-09b` | LẤY-ĐỈNH; ĐẨY-VÀO | $T=6$; $T-q=3$ | Bài tập 12.15, MĐ 12.41 |
+| `s07-09c` | $\log_233$; $(32+1)/2$ | $\approx5$; 16,5 | MĐ 12.41, §5.3 |
 
 Số của v41 không còn dùng vì ghi chú `008bc55` không có: ngưỡng 330 khối, chuỗi chia đôi $400\to\cdots\to1$, $20^2\cdot19=7\,600$, $g\ge12$ và bảng 32 KB, hòa vốn 10 khối rời, $k\le2$ khối rời và $410\,k$, $m\le5$ khi đọc lá kế, $b_{\mathrm B}>204$; mốc "tối đa 2 lần đọc rời" (ĐG3 bị bác).
 
 ## 10. Ngân sách trang và mật độ
 
-Số đếm v3 đếm lại từng trang theo đúng cách của `deck_lint.py` (mục 2): mỗi token có chữ hay số ngoài KaTeX là một từ (số trong ngoặc vuông như "[5, 7]" là hai từ), mỗi `$…$` cộng 1, chữ trong ô bảng có tính (số và công thức trong ô không tính), nhãn SVG ≤ 5 âm tiết không tính. Ước của v2 thấp ở nhiều trang (`s01-06` 54, `s02-07` 54, `s02-08` 47, `s04-05` 78, `s07-03` 42, `s07-04` 83, `s07-06` 76, `s06-05` 69); v3 hạ chúng bằng nhãn hình, dòng hiển thị, ô bảng chứa số và ghi chú diễn giả, không đổi chữ thành ký hiệu, không thu cỡ chữ. Mỗi trang sửa ghi "trước, sau" ở trường "Số đếm".
+Số đếm v4 là số đo của `deck_lint.py` trên deck `270c7c2` (mục 2: mỗi token có chữ hay số ngoài KaTeX là một từ, mỗi `$…$` cộng 1, trong ô bảng chỉ tính từ có chữ cái, nhãn SVG ≤ 5 âm tiết không tính, `<pre>` không tính). Mỗi mục trang ghi số này sau số ước của v3 ("đo trên deck `270c7c2`"). Ước v3 cao hơn số đo ở nhiều trang có bảng (`s03-08`, `s04-04` nay là mã; `s04-05` 59 thành 48; `s06-01` 30 thành 18), thấp hơn ở `s04-06` (53 thành 60) và `s06-03` (54 thành 58).
 
-| Mạch | Trang | Trang có hình | Trung vị ước (trừ trang tiêu đề mạch) | Trang sát trần |
-|---|---|---|---|---|
-| 1 | 11 | 4 | 30 | `s01-06` 40/40, `s01-08` 30/30, `s01-09` 30/30, `s01-03` 58/60, `s01-10` 58/60 |
-| 2 | 19 | 8 | 30 | `s02-06` 30/30, `s02-07` 40/40, `s02-08` 39/40, `s02-10` 39/40, `s02-17` 40/40, `s02-14` 56/60, `s02-16` 57/60 |
-| 3 | 12 | 5 | 30 | `s03-04` 30/30, `s03-07` 30/30, `s03-01` 40/40, `s03-05` 38/40, `s03-09` 60/60, `s03-10` 60/60, `s03-11` 60/60 |
-| 4 | 7 | 1 | 34,5 | `s04-01` 39/40, `s04-05` 59/60 |
-| 5 | 8 | 4 | 30 | `s05-04` 30/30, `s05-02` 39/40, `s05-05` 39/40, `s05-07` 57/60 |
-| 6 | 7 | 1 | 52,5 | `s06-01` 30/30, `s06-02` 60/60, `s06-04` 37/40 |
-| 7 | 14 | 5 | 39 | `s07-09b` 30/30, `s07-07` 40/40, `s07-09` 39/40, `s07-08` 59/60, `s07-10` 60/60 |
+| Mạch | Trang | Trang có hình | Trung vị đo (trừ trang tiêu đề mạch) | Trang > 30 | Trang ≥ 38 |
+|---|---|---|---|---|---|
+| 1 | 11 | 4 | 33,5 | 5 | `s01-02` 38, `s01-06` 39, `s01-10` 40/40, `s01-03` 57/60, `s01-04` 59/60 |
+| 2 | 20 | 10 | 29 | 6 | `s02-07` 39, `s02-16` 39, `s02-18` 39, `s02-08` 40/40, `s02-17` 40/40, `s02-14` 50/50 |
+| 3 | 13 | 6 | 29 | 4 | `s03-01` 38, `s03-10` 48/60, `s03-09` 49/50, `s03-11` 60/60 |
+| 4 | 9 | 2 | 37 | 5 | `s04-01` 40/40, `s04-02` 40/40, `s04-05` 48/50, `s04-06` 60/60 |
+| 5 | 9 | 4 | 32 | 4 | `s05-03b` 39/50, `s05-05` 40/40, `s05-07` 59/60 |
+| 6 | 8 | 1 | 53 | 6 | `s06-04` 40/40, `s06-05` 53/60, `s06-03` 58/60, `s06-06` 59/60, `s06-02` 60/60 |
+| 7 | 15 | 7 | 34,5 | 7 | `s07-09` 40/40, `s07-09c` 47/50, `s07-06` 55/60, `s07-04` 57/60, `s07-01` 60/60, `s07-08` 60/60, `s07-10` 60/60 |
 
-**Trung vị (NT17, `DECKMED30`):** `deck_lint.py` tính trên mọi trang trừ bìa và trang tiêu đề mạch, kể cả recitation: 71 trang, 37 trang ước ≤ 30, trung vị ước 30. Phần giảng riêng: 58 trang, trung vị 30. Trang có hình: 28, trung vị 27. Lề chỉ một trang: v3 hạ `s02-04`, `s02-11`, `s03-02`, `s03-08`, `s04-02`, `s04-04`, `s07-03`, `s07-05b` xuống ≤ 30 để đạt mức này. Người dựng deck đo bằng `deck_lint.py` ngay sau bản nháp; nếu trung vị vượt 30, hạ trước hết các trang chữ 31–40 không có hình theo thứ tự `s06-04` 37, `s03-05` 38, `s07-05` 38 (chuyển câu giải thích sang ghi chú diễn giả), không thêm chữ vào trang ≤ 30.
+**Trung vị (NT17, `DECKMED30`):** `deck_lint.py` tính trên mọi trang trừ bìa và trang tiêu đề mạch, kể cả recitation: 78 trang, 41 trang ≤ 30, 37 trang > 30, trung vị 30 (đạt, không còn lề: thêm một trang > 30 làm trung vị vượt). Phần giảng riêng: 64 trang, trung vị 30. Trang có hình: 34, trung vị 28,5. Trang mới nào sau này cũng phải ≤ 30, hoặc kèm một trang khác hạ xuống ≤ 30.
 
-**Mật độ trang listing** (quy tắc tạm, mục 2): mười một trang listing đều đạt (bảng ở mục 4): cột dài nhất 14 dòng (`s04-02`), thủ tục dài nhất 14 dòng (TRỘN); chữ ngoài `<pre>` ≤ 40 ở mọi trang; không trang nào thu cỡ chữ.
+**Mật độ trang listing** (quy tắc tạm, mục 2): các trang listing giả mã đều đạt: cột dài nhất 14 dòng (`s04-02`), thủ tục dài nhất 14 dòng (TRỘN); `s02-02` 12 dòng (TÌM-NHỊ-PHÂN-KHỐI), `s02-17b` 5 dòng (ĐỌC-NÚT), `s04-01b` 6 và 4 dòng. Hai trang cài đặt `s03-08`, `s04-04` có mã Python trên deck `270c7c2` (`tron` 21 dòng); bản sửa cuối thay bằng bảng điểm cần lưu ý (N9), nên không còn trang mã. Hai bảng dự kiến khoảng 25 và 22 chữ, đều ≤ 30, nên trung vị deck không tăng. Chữ ngoài `<pre>` ≤ 40 ở mọi trang listing; không trang nào thu cỡ chữ.
 
-**Số trang:** 64 + 14, không tách trang (điều phối viên, 2026-12-22). `s02-12` dùng bố cục hai ô (cây 60 %, trạng thái 40 %); `s03-02` để hàm băm và sức chứa thùng ở nhãn hình, ba trường hợp chi phí ở dòng hiển thị.
+**Số trang và thời gian:** 70 + 15 trang, đúng trần đã nới (NT-DSFA-14 mục nới (a)). Phần giảng 120 phút: mạch 1 19, mạch 2 36, mạch 3 24, mạch 4 17, mạch 5 15, mạch 6 9; trung bình khoảng 1,7 phút mỗi trang, trang ▶ khoảng 3 phút, trang khung (bìa, tiêu đề mạch, nội dung, tài liệu) dưới 1 phút. Recitation 60 phút: 12.9 16, 12.11 14, 12.13 10, 12.15 cùng `s07-09c` 16, trang tiêu đề và `s07-10` 4.
 
-## 11. Ngoại lệ `deck_lint.py` dự kiến (NT28)
+## 11. Ngoại lệ `deck_lint.py` (NT28), đo trên deck `270c7c2`
 
-- `fragment` trên mười một trang ▶ và sáu trang lời giải chạy tay của recitation (`s07-02`, `s07-02b`, `s07-03`, `s07-05`, `s07-05b`, `s07-07`), tất cả mang `data-handrun="true"`: bước 6 của NT-DSFA-14 (quyết định điều phối 2026-12-22: fragment chạy tay ở recitation sau listing được phép). Công cụ hiện báo mọi `fragment`; cần cấu hình bỏ qua trang có `data-handrun` (mục 14 N4).
-- `SYLL40` ở bảng trần 60 mà công cụ không nhận theo tiêu đề: bảng chi phí NT-DSFA-7 (`s02-16` truy vấn điểm, `s03-10`, `s04-05` bảng đánh giá), bảng thủ tục × tính chất (`s02-14` chèn, `s03-09` băm mở rộng; cùng loại bảng so sánh), bảng ứng dụng (`s01-10`). `s02-17` (truy vấn khoảng) không có bảng nên giữ trần 40. `s04-01` không còn trong danh sách (về trần 40).
-- Listing: chữ trong `<pre>` không được đếm (dòng 312 của `deck_lint.py`); quy tắc tạm "Mật độ trang listing" (mục 2) cần công cụ kiểm số dòng mỗi cột ≤ 14 và mỗi thủ tục ≤ 20 (mục 14 N8).
-- `SVGLABEL5`: không dự kiến. Công cụ tách nhãn theo khoảng trắng, nên "TÌM-NHỊ-PHÂN-KHỐI: không có" (`s02-05`) là 3 từ; mọi nhãn mới của v3 ≤ 5 từ (nhãn dài ở `s06-01` tách thành ba nhãn).
-- `STRUCT` "bìa không có ID LNN-1-01" (P7 dùng `lec12-s01-01`); `STRUCT` "mạch cuối không tên Tổng kết", "trang cuối không tên Tài liệu tham khảo" (recitation sau Tổng kết, NT-DSFA-10); số mạch 7 khi đếm recitation.
-- `NOTECOPY` ở `s01-04` nếu tên mạch trùng tên mục `##` của ghi chú (tên mạch, không phải câu chép, NT4).
-- `NOTES150` ở trang tính đúng và lời giải có ghi chú diễn giả dưới 250 âm tiết.
+`deck_lint.py --course ds-foundation-algorithms` trên deck `270c7c2`: 20 mục, không mục chặn bàn giao, 7 nghiêm trọng, 13 trung bình (bỏ qua `SVGMISSING` khi chạy ngoài thư mục khóa học). Mọi mục dưới đây là ngoại lệ có căn cứ; không mục nào cần sửa deck.
+
+- **Trần 50, trang "Tính đúng: …" và "Ý tưởng chứng minh: …"** (NT-DSFA-14 mục nới (b), tác giả 2026-12-22; công cụ vẫn đếm trần 40 và báo `SYLL40`): `s02-14` 50, `s02-15` 27 (trang có hình, dưới 30; trong danh sách vì tiêu đề), `s03-09` 49, `s04-05` 48, `s05-03b` 39, `s07-09c` 47. Bốn trang báo `SYLL40`: `s02-14`, `s03-09`, `s04-05`, `s07-09c`, cả bốn ≤ 50.
+- **Bảng chi phí NT-DSFA-7, trần 60** (công cụ không nhận theo tiêu đề): `s02-16` 39 (không báo), `s03-10` 48 (báo `SYLL40`).
+- **`NOTECOPY` ở `s01-04` (hai mục):** "Tìm bản ghi theo khóa trên đĩa và B+-Tree", "Chọn bản ghi theo nhiều điều kiện và trộn danh sách đã xếp" là tên mạch trùng tên mục `##` của ghi chú (NT4 nhắm câu chép, không nhắm tên mục).
+- **`STRUCT` của recitation sau Tổng kết (ba mục; NT-DSFA-10):** "bìa không có ID LNN-1-01" (P7 dùng `lec12-s01-01`); "mạch cuối không tên Tổng kết" (mạch 7 là "Bài tập trên lớp"); "trang cuối không tên Tài liệu tham khảo" (`s07-10`).
+- **`STRUCT` "có fragment ngoài trang chạy tay" ở mạch 6 (bốn mục):** `s06-01`, `s06-01b`, `s06-02`, `s06-04`; hiện dần ở mạch Tổng kết theo NT-DSFA-14 mục nới (c) (tác giả 2026-12-22). Mười bảy trang có `data-handrun` không bị báo.
+- **`CELL6` (năm mục, ô bảng trên 6 chữ):** `s04-05` ô kết thúc; `s05-03b` ô cài đặt; `s07-09c` ba ô (bất biến, duy trì, đếm đúng). Bảng đánh giá hai cột, mỗi ô là một mệnh đề của chứng minh; tách ô làm bảng dài hơn trần.
+- **`INLINEREL` ở `s02-15`:** "$n\ge4,\ N\ge2$" là hai giả thiết của định lý trong một công thức nội dòng; giữ.
+- **Không báo, ghi để theo dõi:** `NOTES150` không báo. Hàm `tron` 21 dòng của `s04-04` trên deck `270c7c2` hết khi bản sửa cuối thay mã bằng điểm cần lưu ý (N9).
 
 ## 12. Chỗ lệch có chủ đích
 
 1. **Một ví dụ mỗi mạch (NT23) và chạy tay mỗi listing (NT-DSFA-14):** mạch 2 có ba trang chạy tay (TÌM-NHỊ-PHÂN-KHỐI, TÌM và TÌM-KHOẢNG, CHÈN), mạch 3 có ba (băm tĩnh, TRA-BẢNG, chuỗi chèn). Quy tắc học phần đứng trên tệp chung; ví dụ chính của mạch (in đủ mọi bước để tự tính lại) là: mạch 2 chèn Lamport, mạch 3 chuỗi Einstein–Katz, mạch 4 VD 12.20, mạch 5 VD 12.23. Các trang chạy tay khác cũng in đủ bước. Câu hỏi của mạch 2, 3 đặt ở trang chạy tay của ví dụ chính, không ở trang nội dung đầu của mạch (mục 14 N7).
 2. **Băm mở rộng có vòng đầy đủ** (cài đặt `s03-08`, bất biến `s03-09`) dù là cải tiến: ghi chú có §3.3 riêng cho cài đặt và tính đúng, và mục tiêu 3 đòi chứng minh bất biến.
 3. **Năm tính chất ở `s04-01`:** kế hoạch ghi bốn (Q1–Q4); ghi chú §4.1 có năm.
-4. **Một bảng tổng kết (`s06-02`)** thay hai bảng bắt buộc của `CLAUDE.md` (bảng `Kết quả | Giả thiết | Công thức` và bảng `Thuật toán | Đầu vào | Bảo đảm | Chi phí`): năm cột `Truy vấn | Cấu trúc | Chi phí | Giả thiết | takes` theo đúng các hàng của bảng §6 ghi chú; tiết kiệm một trang cho ngân sách 64. Không thêm cây quyết định (điều phối 2026-12-22).
+4. **Một bảng tổng kết (`s06-02`)** thay hai bảng bắt buộc của `CLAUDE.md` (bảng `Kết quả | Giả thiết | Công thức` và bảng `Thuật toán | Đầu vào | Bảo đảm | Chi phí`): bốn cột `Truy vấn | Cấu trúc | Chi phí | Giả thiết` theo đúng các hàng của bảng §6 ghi chú, số trên `takes` nằm trong cột "Chi phí" (deck `270c7c2` bỏ cột `takes` của v3). Không thêm cây quyết định (điều phối 2026-12-22).
 5. **Bỏ số không có trong ghi chú** (mục 9, đoạn cuối).
 6. **Bảng vết của VD 12.4 chuyển từ `s01-08` sang `s02-03`,** nay mang trên hình hiện dần (bảng vết kèm hình vượt trần 30).
 7. **Bài tập 12.8 (`s06-03`) chỉ đề:** trang Tổng kết không đưa nội dung mới (NT15), lời giải ở ghi chú diễn giả và `exercises.md`.
-8. **Hình của mạch 4 ở trang chạy tay `s04-03`;** `s04-05` là bảng đánh giá không hình, vì bất biến ba phần cùng chi phí và bộ nhớ không vừa trần 30 của trang có hình.
+8. **Hình của mạch 4 ở `s04-00b` và trang chạy tay `s04-03`;** `s04-05` là bảng đánh giá không hình, vì bất biến và chi phí không vừa trần 30 của trang có hình; số phép so và bộ nhớ ở ghi chú diễn giả của `s04-05`.
 9. **`s01-10` sáu hàng**, ô "hệ cơ sở dữ liệu" gộp bốn hàng (`rowspan`) để vừa trần 60; lý do của từng vai trò ở ghi chú diễn giả.
 10. **K-TRONG-Q chỉ ở recitation** (Bài tập 12.15), dù là thuật toán của ghi chú §5.3: giữ ngân sách 64 và tên mạch 5 (điều phối 2026-12-22).
 11. **Kế hoạch H8:** thứ tự (a) HOẶC, (b) VÀ, (c) KHÔNG theo VD 12.23, sửa ánh xạ sai của kế hoạch.
 12. **Dòng "Trực quan." về $g_j<g$ và $g_j=g$ ở `s03-05`,** không ở `s03-04` như bản phân loại vòng 1 (M3-1): `s03-04` đã ở trần 30 với định nghĩa ba thuật ngữ; dòng này đứng cạnh nhánh `nếu gⱼ = g` của listing.
-13. **Nhãn "8 mục, 5 thùng" ở `s03-07`,** không "8 mục, 6 thùng" (M3-8): lúc chèn Brandt có 5 thùng; thùng thứ sáu xuất hiện khi chèn Kim, chỉ ở ghi chú diễn giả.
+13. **Hai nhãn số thùng ở `s03-07`:** "8 mục, 5 thùng" ở lớp 4 (lúc chèn Brandt, M3-8), "8 mục, 6 thùng" ở lớp 6 sau lần chèn Kim; deck `270c7c2` đưa Kim lên hình, v3 chỉ có Kim ở ghi chú diễn giả.
 14. **Không hình bậc thang ở `s05-06`** (G12, M5-8, điều kiện "nếu ≤ 30"): trang đã ở trần 30, và $D$ của ví dụ dài 2, 3, 3.
 15. **Không hình `chapter-structure` ở `s01-05`** (G1, điều kiện "bỏ nếu > 30").
 16. **Câu ý tưởng ở tiêu đề dạng câu** (`s02-06`, `s05-01`, `s05-04`, `s05-05`; E1 = B), vì nhãn "Ý tưởng" không có trong danh sách nhãn và trang có hình đã sát trần.
-17. **`s06-04` ba câu** (NT15 cho 2–4): câu §6(c), câu §6(b) dạng chọn cấu trúc, câu số phép so của TRỘN. Câu "B+-Tree bậc 6, 20 khóa", câu tìm nhị phân, câu KHÔNG và câu băm mở rộng bỏ để trang dưới trần 40 với dòng mở bắt buộc; mục tiêu 3 được kiểm ở `s03-11` và Bài tập 12.11.
+17. **`s06-04` ba câu** (NT15 cho 2–4), bảng `Chọn cấu trúc | Lời giải` với lời giải ngắn hiện dần (deck `270c7c2`): câu §6(c), câu §6(b) ở trường hợp không phân cụm, câu so TRỘN với bitmap trên hai danh sách $5\,000$ định danh (thay câu "$\lvert L_1\rvert=\lvert L_2\rvert=3$" của v3). Câu "B+-Tree bậc 6, 20 khóa", câu tìm nhị phân, câu KHÔNG và câu băm mở rộng bỏ để trang dưới trần 40 với dòng mở bắt buộc; mục tiêu 3 được kiểm ở `s03-11` và Bài tập 12.11.
 18. **Không vết $\cup$ ở `s04-03`** (ĐG6 bác, quyết định điều phối 2026-12-22): ghi chú chỉ ghi vết $\cap$, $\setminus$ cho VD 12.20, nên dải $\cup$ và lượt 7 (VD 12.5) bỏ; vết $\cup$ trên deck là lời gọi TRỘN của VD 12.25 ở `s05-04` (1 nhỏ hơn 2, 2 bằng 2, phần còn lại 3). Câu 3 của `s06-04` dùng phương án thay của bản phân loại (MĐ 12.33: 3 và 5).
-19. **`s06-02` không cột nhóm** (M6-9): hai bài toán phân bằng đường kẻ đậm; cột nhóm đưa bảng quá trần 60.
+19. **`s06-02` không cột nhóm** (M6-9): hai bài toán phân bằng đường kẻ đậm và ba nhóm hàng hiện dần; cột nhóm đưa bảng quá trần 60.
 20. **`s06-05` cột "Trên lớp"** thay chín dấu "(trên lớp)" sau từng số bài: cùng thông tin NT15 đòi, dưới trần 60.
 21. **Điều kiện luật dừng của Bài tập 12.11 ở dòng (b) của lời giải `s07-05`,** không ở đề `s07-04`: đề với mười khóa và điều kiện đầy đủ vượt trần 60; dòng "Quy ước:" của đề vẫn đặt *kiểm luật dừng* trước nhân đôi và tách.
-22. **Nội dung lá và thùng sau tách ở hình** (`s07-03`, `s07-05b`), không lặp trên chữ: mỗi số trong ngoặc vuông là một từ của `deck_lint.py`.
+22. **Nội dung lá, thùng và bitmap ở hình** (`s07-03`, `s07-05`, `s07-05b`, `s07-07`), không lặp trên chữ: mỗi số trong ngoặc vuông là một từ của `deck_lint.py`. Deck `270c7c2` đổi bảng trạng thái của `s07-05` và bảng bit của `s07-07` thành hình chồng lớp.
+23. **Bảy trang thêm so với v3** (deck `270c7c2`, trần 70 + 15 đã nới): mỗi trang lấp một bước NT-DSFA-14 mà vòng rà deck thấy thiếu: cải tiến của B+-Tree (`s02-17b`, bước 9), bài toán con của băm (`s03-00b`, bước 1, 4), ví dụ có số của bài toán 2 (`s04-00b`, bước 2), thủ tục gọi TRỘN (`s04-01b`, bước 5–6), bước 8 của bitmap (`s05-03b`) và của K-TRONG-Q (`s07-09c`), câu trả lời cho từng truy vấn (`s06-01b`).
+24. **Trần 50 cho trang tính đúng và ý tưởng chứng minh** (`s02-14`, `s02-15`, `s03-09`, `s04-05`, `s05-03b`, `s07-09c`), bảng chi phí ≤ 60 (`s02-16`, `s03-10`): mục nới (b) và NT-DSFA-7; mục 11.
+25. **Fragment ở mạch Tổng kết** (`s06-01`, `s06-01b`, `s06-02`, `s06-04`): mục nới (c); trang khung NT15 khác (`s06-03`, `s06-05`, `s06-06`) không hiện dần.
+26. **Mã Python trên mặt trang ở bước 7** (`s03-08` `tach_thung`, `s04-04` `tron`) của deck `270c7c2`, lệch NT-DSFA-14 bước 7. Đã quyết (N9, điều phối viên 2026-12-22): bản sửa cuối trở lại bảng "điểm cần lưu ý khi cài đặt", mỗi trang bốn điểm từ phần cài đặt §3.3, §4.3 của ghi chú; mã ở ghi chú và gói thực hành. Storyboard ghi bản đích.
+27. **`s06-04` đứng trước `s06-03` trên deck:** câu hỏi tự kiểm tra ngay sau bảng tổng kết, bài tập tổng hợp 12.8 sau; mã trang giữ.
 
 ## 13. Đề xuất sửa ghi chú (NT3)
 
@@ -1854,7 +2076,7 @@ Số đếm v3 đếm lại từng trang theo đúng cách của `deck_lint.py` 
 2. **Đoạn sau Nhận xét 12.26 (giữ từ đề xuất ghi chú 2 cũ):** "mỗi thùng chứa kỳ vọng 208,3 bản ghi, tức chuỗi dài 9 khối" ghép tải kỳ vọng với độ dài chuỗi; đề xuất "chuỗi dài kỳ vọng khoảng $\lceil208{,}3/25\rceil=9$ khối khi băm đều".
 3. **Tình huống 12.1 (mới, nhẹ):** thanh 3 690 ms (tìm nhị phân) và 410 ms (băm không tràn) của hình `throughput-bars` là $100\cdot36{,}9$ và $100\cdot4{,}1$; ghi chú chỉ có ba dòng 4 400, 2 050, 820. Đề xuất thêm hai dòng vào Tình huống 12.1, hoặc bỏ hai thanh khỏi hình nếu tác giả muốn hình chỉ mang số của ghi chú. Làn 36,9 ms của `s01-04b` cũng thuộc đề xuất này.
 
-4. **Đoạn §5.2 (dòng 1542) và tóm tắt chương (dòng 1732), quan sát mới v3, nhẹ:** "so nhiều nhất $\lvert L_1\rvert+\lvert L_2\rvert$ lần (Mệnh đề 12.33)" và "tối đa $\lvert L_1\rvert+\lvert L_2\rvert$ phép so sánh (Mệnh đề 12.33)" đúng như một cận nhưng lệch con số $\lvert L_1\rvert+\lvert L_2\rvert-1$ của chính Mệnh đề 12.33 (dòng 1344) và bảng chi phí (dòng 1286). Đề xuất thêm "$-1$" ở hai chỗ, hoặc ghi "$\le$". Deck dùng $-1$ ở `s04-05`, `s06-04` và "$\le\lvert L_1\rvert+\lvert L_2\rvert$" ở bảng tổng kết `s06-02` (theo bảng §6, dòng 1667).
+4. **Đoạn §5.2 (dòng 1546 của `270c7c2`) và tóm tắt chương (dòng 1738), quan sát v3, nhẹ, còn mở:** "so nhiều nhất $\lvert L_1\rvert+\lvert L_2\rvert$ lần (Mệnh đề 12.33)" và "tối đa $\lvert L_1\rvert+\lvert L_2\rvert$ phép so sánh (Mệnh đề 12.33)" đúng như một cận nhưng lệch con số $\lvert L_1\rvert+\lvert L_2\rvert-1$ của chính Mệnh đề 12.33 (dòng 1344) và bảng chi phí (dòng 1286). Đề xuất thêm "$-1$" ở hai chỗ, hoặc ghi "$\le$". Bảng §6 của ghi chú `270c7c2` đã có $-1$. Deck dùng $-1$ ở `s05-03b`, `s06-02`, `s06-04` và ghi chú diễn giả `s04-05`.
 
 **Đề xuất của vòng rà 1 (bản phân loại §11):**
 
@@ -1881,7 +2103,13 @@ Số đếm v3 đếm lại từng trang theo đúng cách của `deck_lint.py` 
 - **R28 (gồm R16, R21).** Recitation: sợi chỉ "đọc đĩa" ở `s07-00`, `s07-10`; dữ liệu ngoài đề (NT24) ở câu (c) của 12.13 và $q=100$.
 - **A11/A7.** Các đề xuất vướng NT26, NT-DSFA-12, NT25 và trần hình 30 (FIG30) của giai đoạn 2, chưa có quyết định.
 
-**Mới:**
+**Mới (v4, theo deck `270c7c2`):**
+
+- **N9 (đã quyết, điều phối viên 2026-12-22).** `s03-08`, `s04-04` trở lại bảng điểm cần lưu ý ở bản sửa cuối (mục 12 mục 26).
+- **N10 (đóng theo N9).** Hàm `tron` 21 dòng không còn trên mặt trang.
+- **N11. Trung vị deck đúng 30, không còn lề** (mục 10): trang thêm sau này phải ≤ 30.
+
+**Mới (v1–v3):**
 
 - **N2. Miễn tiêu chí cho mạch 1 lớn hơn:** mạch 1 nay có hai bài toán, ví dụ và bảng ứng dụng (11 trang); ba tiêu chí đã miễn cho khung NT11 vẫn áp dụng, nhưng người rà có thể chấm "Liên kết ví dụ–toán" trên `s01-06` … `s01-09`.
 - **N3. Bài tập 12.8 chỉ đề** ở `s06-03` (mục 12 mục 7).
@@ -1890,6 +2118,8 @@ Số đếm v3 đếm lại từng trang theo đúng cách của `deck_lint.py` 
 - **N7. Câu hỏi của mạch 2, 3 ở trang chạy tay** và nhiều trang chạy tay trong một mạch (mục 12 mục 1).
 - **N8. Xác nhận quy tắc tạm "Mật độ trang listing"** (NT-DSFA-14; mục 2) và kiểm số dòng listing trong `deck_lint.py`.
 - **K8. K-TRONG-Q chỉ ở recitation; tên mạch 5 "Chỉ mục bitmap và chỉ mục đảo" khác `## 5` của ghi chú.** Điều phối viên đã quyết giữ như vậy (2026-12-22); ghi lại để tác giả xem khi duyệt.
+
+**Đã quyết sau vòng rà deck (tác giả, 2026-12-22):** bốn mục nới trần cho Bài 12, ghi ở NT-DSFA-14 "Số trang": (a) 70 trang giảng, 15 trang recitation; (b) trang "Tính đúng: …", "Ý tưởng chứng minh: …" trần 50; (c) hiện dần ở mạch Tổng kết; (d) ghi chú trần 20 300 chữ không kể mã. N1 (giữ 64 trang) và "fragment chỉ ở trang ▶" của v3 hết hiệu lực theo (a), (c); N4 còn phần công cụ: `deck_lint.py` nên bỏ qua fragment ở mạch Tổng kết.
 
 **Đã quyết ở vòng rà 2 (điều phối viên, 2026-12-22):** fragment cho các trang lời giải chạy tay của recitation sau listing (M7-18): được phép, không phải câu hỏi cho tác giả (mục 2, mục 11); ĐG6 bác, vết $\cup$ lấy từ VD 12.25 (mục 12 mục 18); giới hạn 20 000 từ của ghi chú tính không kể mã (GC-DSFA-16), đã đóng; vòng rà toàn bài nhận mọi mục trang không kèm ghi chú diễn giả, nên trường "Mặt trang" và "Hình" của mọi trang được viết đủ để kể lại bài từ chúng.
 
@@ -1902,3 +2132,5 @@ Số đếm v3 đếm lại từng trang theo đúng cách của `deck_lint.py` 
 - **2026-12-22, giai đoạn 3:** viết lại toàn bộ theo NT-DSFA-14, VP-DSFA-10 và ghi chú `008bc55`, trên kế hoạch `ke-hoach-cau-truc-v2.md` mục 5: bảy mạch (11, 19, 12, 7, 8, 7 trang giảng; 14 trang recitation); 11 nhóm listing; 10 trang chạy tay có fragment; 3 trang cài đặt; bảng ứng dụng; bản đồ mục tiêu; mục 14 rút gọn. Bản giai đoạn 2 ở scratchpad `storyboard-before-gd3-rewrite.md` và trong git.
 - **2026-12-22, v2 sau vòng rà 1:** áp V1–V33 của `gd3-storyboard-triage-v1.md` và sáu quyết định của điều phối viên (đầu tệp). Số trang giữ 64 + 14; trang ▶ 11 (thêm `s03-04`); `s02-17` đứng trước `s02-15`; hình mới `instructor-ids-blocks`, `merge-run`, `bitmap-grid`, `inverted-index`, `extendable-hash-depths-run`; hình bỏ `extendable-hash-proof`, `merge-invariant`; mặt trang đủ cho mười bốn trang recitation; số đếm ước lại theo `deck_lint.py`; chỗ lệch mới 12–17 ở mục 12. Bản v1 ở scratchpad `storyboard.frozen-gd3-v1.md`.
 - **2026-12-22, v3 sau vòng rà 2:** áp danh sách việc V1–V16 của `gd3-storyboard-triage-v2.md` (§10) và các mục vòng 1 người rà còn thấy thiếu (§9), cùng bốn quyết định của điều phối viên (đầu tệp). Số trang giữ 64 + 14; mã `s02-15`, `s02-16`, `s02-17` đánh lại theo thứ tự trình bày (cận chiều cao, điểm, khoảng); hình mới hay vẽ lại `recit-bplus-a-strip`, `throughput-bars` (ms mỗi truy vấn và ô theo $m$), `inverted-index` (thẻ tài liệu); `merge-run` còn 0..6, không dải $\cup$; sáu trang lời giải recitation có fragment; mọi trang có trường "Hình"; số đếm đếm lại theo `deck_lint.py`, trung vị ước 30 (37 trong 71 trang ≤ 30); chỗ lệch mới 18–22 ở mục 12; quan sát ghi chú 4 ở mục 13. Bản v2 ở scratchpad `sbv2/storyboard-v2.md`.
+- **2026-12-22, v4 đồng bộ với deck `270c7c2`:** storyboard theo deck đã đẩy sau hai chu kỳ rà deck và bốn mục nới trần của tác giả: 70 + 15 trang (11, 20, 13, 9, 9, 8; 15); mục mới cho `s02-17b`, `s03-00b`, `s04-00b`, `s04-01b`, `s05-03b`, `s06-01b`, `s07-09c`; viết lại `s02-15`, `s02-16`, `s03-03`, `s03-07`, `s03-08`, `s04-04`, `s04-05`, `s04-06`, `s06-01`, `s06-02`, `s06-04`, `s07-05`, `s07-07`; sửa `s02-02`, `s02-11`; `s06-04` đứng trước `s06-03`; số đo `deck_lint.py` cho mọi trang (trung vị 30, 41 trong 78 trang ≤ 30); fragment ở mạch 6; ngoại lệ đo được ở mục 11; chỗ lệch 23–27 ở mục 12; N9–N11 ở mục 14; thời gian 120 + 60 phút. Nguồn nội dung theo ghi chú `270c7c2`. Bản v3 ở scratchpad `sbv4/storyboard-before.md` và trong git.
+- **2026-12-22, v4.1 (N9):** `s03-08`, `s04-04` viết lại theo NT-DSFA-14 bước 7: đối tượng trung tâm là điểm cần lưu ý khi cài đặt, mỗi trang bốn điểm từ §3.3, §4.3 của ghi chú; mã ở ghi chú và gói thực hành; mục 0, 10, 11, 12, 14 theo.

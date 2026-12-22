@@ -802,3 +802,4 @@
 .reveal.course-deck.lecture-joins .jn-figure.jn-h310 img { max-height: 310px; }
 .reveal.course-deck.lecture-joins .jn-figure.jn-h430 img { max-height: 430px; }
 .reveal.course-deck.lecture-index-search .example-slide pre.ex-code.ix-long code { line-height: 1.25; }
+.reveal.course-deck.lecture-index-search table.ex-table td.ix-gray { color: #526070; }
