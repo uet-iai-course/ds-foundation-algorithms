@@ -607,18 +607,18 @@ def kiem_on_cuoi_chuong():
 
 
 # ---------------------------------------------------------------------------
-# Các bài MMDS dùng gói (theo dàn ý của tệp bài tập)
+# Tệp bài tập: các bài dùng gói và các bài có số
 # ---------------------------------------------------------------------------
 
-def kiem_bai_mmds():
-    # MMDS 3.4.1: (r, b) = (3, 10) tại s = 0.1, ..., 0.9
+def kiem_tep_bai_tap():
+    # Bài tập 06.15 (MMDS 3.4.1): (r, b) = (3, 10) tại s = 0.1, ..., 0.9
     assert [round(P(k / 10, 10, 3), 4) for k in range(1, 10)] == \
         [0.0100, 0.0772, 0.2394, 0.4839, 0.7369, 0.9123, 0.9850, 0.9992, 1.0000]
-    # MMDS 3.4.2: s_1/2 so với (1/b)^(1/r) cho (r, b) = (3, 10), (6, 20), (5, 50)
+    # Bài tập 06.16 (MMDS 3.4.2): s_1/2 so với (1/b)^(1/r) cho (r, b) = (3, 10), (6, 20), (5, 50)
     assert [(round(nguong_mot_nua(b, r), 4), round(xap_xi_nguong(b, r), 4))
             for r, b in [(3, 10), (6, 20), (5, 50)]] == \
         [(0.4061, 0.4642), (0.5694, 0.6070), (0.4244, 0.4573)]
-    # MMDS 3.7.2, 3.7.3
+    # Bài tập 06.19, 06.25 (MMDS 3.7.2, 3.7.3)
     V = [(1, 1, 1, -1), (1, 1, -1, 1), (1, -1, 1, 1), (-1, 1, 1, 1)]
     ba = [(2, 3, 4, 5), (-2, 3, -4, 5), (2, -3, 4, -5)]
     assert [chu_ky_dau(v, V) for v in ba] == [[1, 1, 1, 1], [-1, 1, -1, 1], [1, -1, 1, -1]]
@@ -633,7 +633,7 @@ def kiem_bai_mmds():
     # số pháp tuyến cho tích bằng 0 ở ít nhất một véc-tơ của cặp: 4, 4, 2
     assert [sum(1 for v in V16 if 0 in (tich_vo_huong(v, ba[i]), tich_vo_huong(v, ba[k])))
             for i, k in cap] == [4, 4, 2]
-    # MMDS 3.7.5 (a–c): ba điểm, biên cố định
+    # Bài tập 06.20 (MMDS 3.7.5 a–c): ba điểm, biên cố định
     diem = ba_diem()
     for a, thung, ung_vien in [(1, [(1, 0, 4), (2, 2, 3), (3, 4, 2)], {(0, 1)}),
                                (2, [(0, 0, 2), (1, 1, 1), (1, 2, 1)], {(0, 1), (0, 2), (1, 2)})]:
@@ -641,15 +641,75 @@ def kiem_bai_mmds():
         cac_truc = [lambda p, i=i: thung_bien_co_dinh(p, i, a) for i in range(3)]
         uv, _, _ = tao_ung_vien_theo_ho(diem, ho_tu_danh_sach(cac_truc), 3, 1, d_hamming, 0)
         assert uv == ung_vien
-    # MMDS 3.8.2: vân tay với 2 048 hàm
+    # Bài tập 06.28 (MMDS 3.8.2): vân tay với 2 048 hàm
     pF, pT = 0.2 ** 6, 0.2 ** 3 * 0.8 ** 3
     assert round(1 - (1 - pF) ** 2048, 4) == 0.1228 and round((1 - pT) ** 2048, 6) == 0.000224
     assert round((1 - (1 - pF) ** 1024) ** 2, 6) == 0.004024
     assert round(1 - (1 - (1 - pT) ** 1024) ** 2, 5) == 0.02968
-    bao("Bài MMDS dùng gói: 3.4.1 (chín giá trị P với (r, b) = (3, 10)), 3.4.2 (ba cặp s_1/2, xấp xỉ), "
-        "3.7.2 (chữ ký; 90, 90, 180 so với 74.97, 105.03, 180 độ), 3.7.3 (67.5, 112.5, 157.5; 4, 4, 2 "
-        "pháp tuyến cho tích bằng 0 theo cặp), 3.7.5 a–c (thùng và ứng viên với a = 1, 2), "
-        "3.8.2 (0.1228, 0.000224, 0.004024, 0.02968)")
+    # Bài tập 06.12
+    S_, T_ = {1, 2, 3, 4}, {2, 3, 4, 5}
+    assert d_jaccard(S_, T_) == F(2, 5) and d_jaccard({1, 2, 3}, {4, 5, 6}) == 1
+    assert P(F(3, 5), 2, 2) == F(369, 625) == F(9, 25) * 2 - F(9, 25) ** 2      # Mệnh đề 06.24
+    assert math.isclose(xac_suat_sau_ghep(0.6, 2, 2), 0.5904) and P(F(0), 2, 2) == 0
+    # Bài tập 06.17: bốn chuỗi phép ghép tại p = 0.8 và 0.4
+    chuoi = {"a": lambda p: ghep_it_nhat_mot(ghep_dong_thoi(p, 2), 3),
+             "b": lambda p: ghep_dong_thoi(ghep_it_nhat_mot(p, 3), 2),
+             "c": lambda p: ghep_dong_thoi(ghep_it_nhat_mot(ghep_dong_thoi(p, 2), 2), 2),
+             "d": lambda p: ghep_dong_thoi(ghep_it_nhat_mot(ghep_dong_thoi(ghep_it_nhat_mot(p, 2), 2), 2), 2)}
+    bang = {"a": (0.9533, 0.4073, 0.546), "b": (0.9841, 0.6147, 0.369),
+            "c": (0.7576, 0.0867, 0.671), "d": (0.9877, 0.4244, 0.563)}
+    for ten, (u, v, hieu) in bang.items():
+        f = chuoi[ten]
+        assert (round(f(0.8), 4), round(f(0.4), 4), round(f(0.8) - f(0.4), 3)) == (u, v, hieu), ten
+        assert f(0) == 0 and f(1) == 1
+    assert math.isclose(chuoi["a"](0.5), 37 / 64) and math.isclose(chuoi["b"](0.5), 49 / 64)
+    assert round(chuoi["a"](0.8), 6) == 0.953344
+    # Bài tập 06.29: b tốt nhất cho tổng dương giả và bỏ sót
+    pF, pT = 0.000064, 0.004096
+    psi = lambda b: 1 - (1 - pF) ** b + (1 - pT) ** b
+    b_tot = min(range(1, 5000), key=psi)
+    assert b_tot == 1030 and round(math.log(64) / math.log((1 - pF) / (1 - pT)), 2) == 1029.32
+    assert round(psi(1030), 7) == 0.0783844 and round(1 - (1 - pF) ** 1030, 6) == 0.063796
+    assert round((1 - pT) ** 1030, 6) == 0.014588 and round(psi(1024), 7) == 0.0783885
+    assert 0 < psi(1024) - psi(1030) < 5e-6 and round(math.log(64) / (pT - pF)) == 1031
+    # Bài tập 06.30 (thực hành)
+    cac_s = [k / 10 for k in range(1, 10)]
+    in_a = {(3, 10): [0.009955, 0.077181, 0.239449, 0.483871, 0.736924, 0.912267, 0.985015, 0.999234,
+                      0.999998],
+            (6, 20): [2e-05, 0.001279, 0.014479, 0.078809, 0.270187, 0.615415, 0.918186, 0.997712, 1.0],
+            (5, 50): [0.0005, 0.015875, 0.11454, 0.402284, 0.795551, 0.982534, 0.999899, 1.0, 1.0]}
+    for (r, b), dong in in_a.items():
+        assert [round(v, 6) for v in duong_xac_suat(b, r, cac_s)] == dong
+        assert abs(duong_xac_suat(b, r, [nguong_mot_nua(b, r)])[0] - 0.5) < 1e-12
+    in_bc = {(3, 10): (0.406088, 0.464159, (10, 3)), (6, 20): (0.569353, 0.606962, (20, 6)),
+             (5, 50): (0.424394, 0.457305, (50, 5))}
+    for (r, b), (u, v, cau_hinh) in in_bc.items():
+        assert (round(nguong_mot_nua(b, r), 6), round(xap_xi_nguong(b, r), 6)) == (u, v)
+        assert chon_so_dai(b * r, xap_xi_nguong(b, r)) == cau_hinh
+    for n, (b, r), thu_hai, s2, lech1, lech2 in [(30, (10, 3), (6, 5), 0.6420, 0.0581, 0.1779),
+                                                 (120, (20, 6), (15, 8), 0.6790, 0.0376, 0.0720),
+                                                 (250, (50, 5), (25, 10), 0.6977, 0.0329, 0.2404)]:
+        t = xap_xi_nguong(b, r)
+        lech = sorted((abs(nguong_mot_nua(*br) - t), br) for br in chon_tham_so.cac_cau_hinh(n))
+        assert lech[0][1] == (b, r) and lech[1][1] == thu_hai
+        assert (round(lech[0][0], 4), round(nguong_mot_nua(*thu_hai), 4), round(lech[1][0], 4)) \
+            == (lech1, s2, lech2)
+    # Bài tập 06.31 (thực hành)
+    hien = lambda s: "".join("+" if bit > 0 else "-" for bit in s)
+    sx, sy, sz = (chu_ky_dau(w, V16) for w in ba)
+    assert [hien(s) for s in (sx, sy, sz)] == ["+++-+-+-+++-+---", "+-++--+-+-+++-+-", "-+-+++-+-+--++-+"]
+    chu_ky_dau_am = lambda w, V: [1 if sum(vi * wi for vi, wi in zip(v, w)) > 0 else -1 for v in V]
+    tx, ty, tz = (chu_ky_dau_am(w, V16) for w in ba)
+    assert [hien(s) for s in (tx, ty, tz)] == ["+++-+---+-+-+---", "+-+---+-+-++--+-", "-+--++-+-+---+-+"]
+    assert [sum(a != e for a, e in zip(s, t2)) for s, t2 in ((sx, tx), (sy, ty), (sz, tz))] == [2, 2, 2]
+    for (a1, e1), (a2, e2) in [((sx, sy), (tx, ty)), ((sx, sz), (tx, tz)), ((sy, sz), (ty, tz))]:
+        assert uoc_luong_goc(a1, e1) == uoc_luong_goc(a2, e2)
+    bao("Tệp bài tập: 06.15 (chín giá trị P với (r, b) = (3, 10)), 06.16 (ba cặp s_1/2, xấp xỉ), "
+        "06.19 (chữ ký; 90, 90, 180 so với 74.97, 105.03, 180 độ), 06.25 (67.5, 112.5, 157.5; 4, 4, 2 "
+        "pháp tuyến cho tích bằng 0 theo cặp), 06.20 (thùng và ứng viên với a = 1, 2), "
+        "06.28 (0.1228, 0.000224, 0.004024, 0.02968), 06.12 (369/625), 06.17 (bảng bốn chuỗi, 37/64, 49/64), "
+        "06.29 (b = 1 030, 0.0783844), thực hành 06.30 (bảng in, (10,3), (20,6), (50,5)) "
+        "và 06.31 (ba chữ ký, hai vị trí đổi mỗi chữ ký, góc không đổi)")
 
 
 # ---------------------------------------------------------------------------
@@ -689,6 +749,6 @@ if __name__ == "__main__":
     kiem_doc_them()
     kiem_tinh_huong()
     kiem_on_cuoi_chuong()
-    kiem_bai_mmds()
+    kiem_tep_bai_tap()
     kiem_mo_phong()
     print("Mọi phép kiểm của Bài 06 đều đạt.")

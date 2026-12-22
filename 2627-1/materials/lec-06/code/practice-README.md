@@ -18,7 +18,7 @@ Mã do học phần viết, chạy lại các thuật toán và mọi ví dụ c
 | `ho_nhay_cam.py` | Tạo ứng viên theo họ, hai phép ghép; các độ đo $L_q$, góc, Hamming, Jaccard; họ MinHash rút từ hoán vị; họ rút lần lượt từ một danh sách hàm; hai thứ tự ghép trên bảng 0/1; bộ tham số sau ghép; khoảng cách chỉnh sửa và dãy con chung dài nhất | Mục 4, Đọc thêm |
 | `ba_ho.py` | Họ chọn tọa độ, chữ ký dấu, ước lượng góc, họ chiếu có dịch; bản đếm phép nhân; pháp tuyến tọa độ $\pm1$ và tích vô hướng chỉ cộng, trừ; xác suất chung thùng chính xác theo độ dịch; xác suất chung thùng trong mặt phẳng bằng tích phân số | Mục 5, Tình huống 06.3 |
 | `mo_phong.py` | Tần suất trên nhiều lần rút ngẫu nhiên đặt cạnh xác suất của ghi chú: $P_{2,2}(2/3)$, xác suất cùng dấu, chung thùng với $\rho=a/2$ và $\rho=2a$, họ chọn tọa độ ghép đồng thời bậc 2 | Mục 2, 4, 5 |
-| `check_practice.py` | Kiểm tra tự chạy: so thân hàm với khối mã của ghi chú, tái tạo mọi con số, bảng và vết của ghi chú, các bài tập cuối mục, câu hỏi tự kiểm tra, tình huống, câu hỏi ôn cuối chương và các bài MMDS dùng gói | mọi mục |
+| `check_practice.py` | Kiểm tra tự chạy: so thân hàm với khối mã của ghi chú, tái tạo mọi con số, bảng và vết của ghi chú, các bài tập cuối mục, câu hỏi tự kiểm tra, tình huống, câu hỏi ôn cuối chương và các bài có số của tệp bài tập | mọi mục |
 
 Mười bảy hàm của mười khối mã trong ghi chú được chép nguyên văn: `khoa_dai`, `lap_thung`, `phat_cap`, `xac_minh`, `phan_dai_va_xac_minh` (Mục 2.2); `nguong_mot_nua`, `chon_so_dai`, `duong_xac_suat` (Mục 3.2); `rut_ham`, `khoa_ho`, `tao_ung_vien_theo_ho`, `ghep_dong_thoi`, `ghep_it_nhat_mot` (Mục 4.3); `ho_chon_toa_do` (Mục 5.1); `chu_ky_dau`, `uoc_luong_goc` (Mục 5.2); `ho_chieu_co_dich` (Mục 5.3). Các hàm còn lại là phần thêm của gói.
 
@@ -68,12 +68,12 @@ python3 mo_phong.py            # tần suất so với xác suất
 - Mục 5: Ví dụ 06.14 và Mệnh đề 06.28 trên mọi cặp véc-tơ 5 bit; Ví dụ 06.15 (chữ ký $(+,+,-)$, $(+,-,+)$, $120^\circ$, 12 phép nhân); Ví dụ 06.16; Bổ đề 06.33 tính chính xác theo độ dịch; Định lý 06.34 bằng tích phân theo góc; Bài tập 06.7–06.10; câu hỏi tự kiểm tra.
 - Đọc thêm: Ví dụ 06.17 và Mệnh đề 06.38 trên 300 cặp chuỗi ngẫu nhiên.
 - Tình huống 06.1, 06.2, 06.3 ($45^\circ$ với 16 pháp tuyến $\pm1$) và câu hỏi ôn cuối chương.
-- Bài MMDS dùng gói: 3.4.1, 3.4.2, 3.7.2, 3.7.3, 3.7.5 (a–c), 3.8.2.
+- Tệp bài tập: Bài tập 06.12, 06.15–06.17, 06.19, 06.20, 06.25, 06.28, 06.29 và hai bài thực hành 06.30 (bảng in ra, $(10,3)$, $(20,6)$, $(50,5)$), 06.31 (ba chữ ký, hai vị trí đổi mỗi chữ ký khi $\operatorname{sign}(0)=-1$).
 - Mô phỏng: năm cặp tần suất và xác suất.
 
 ## Nhiệm vụ thực hành
 
 Hai bài thực hành của tệp bài tập Bài 06 chạy gói này từ thư mục `code`:
 
-1. MMDS Bài 3.4.1 và 3.4.2: tính $P_{b,r}(s)$ bằng `duong_xac_suat`, ngưỡng một nửa bằng `nguong_mot_nua` và cấu hình bằng `chon_so_dai`; so với lời giải tay.
-2. MMDS Bài 3.7.3: chữ ký dấu với mười sáu pháp tuyến $\pm1$ bằng `phap_tuyen_pm1`, `chu_ky_dau` và `uoc_luong_goc`; đổi quy ước $\operatorname{sign}(0)$ và đếm lại.
+1. Bài tập 06.30 (MMDS Bài 3.4.1 và 3.4.2): với ba cấu hình $(r,b)=(3,10)$, $(6,20)$, $(5,50)$, tính lại bảng $P_{b,r}(s)$ của Bài tập 06.15 bằng `duong_xac_suat`, hai cột $s_{1/2}$ và $(1/b)^{1/r}$ của Bài tập 06.16 bằng `nguong_mot_nua` và `xap_xi_nguong`, rồi chạy `chon_so_dai(b * r, xap_xi_nguong(b, r))`. Lời gọi cuối trả lại đúng cấu hình ban đầu: $(10,3)$, $(20,6)$, $(50,5)$.
+2. Bài tập 06.31 (MMDS Bài 3.7.3): tính ba chữ ký dấu với mười sáu pháp tuyến $\pm1$ bằng `phap_tuyen_pm1(4)`, `chu_ky_dau` và `uoc_luong_goc` (góc ước lượng $67{,}5^\circ$, $112{,}5^\circ$, $157{,}5^\circ$), rồi đổi quy ước thành $\operatorname{sign}(0)=-1$. Mỗi chữ ký đổi đúng hai vị trí, số vị trí khác dấu của mỗi cặp và ba góc ước lượng không đổi.

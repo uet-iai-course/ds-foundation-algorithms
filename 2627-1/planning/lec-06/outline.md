@@ -555,9 +555,9 @@ Khối mã trong ghi chú (gập, mỗi khối ≤ 30 dòng, chép nguyên văn 
 | 06.2 | 06.3 (b) | 2 | $P_{2,2}$, $P_{4,1}$ tại $s=1/4$, $2/3$ | $31/256$, $56/81$; $175/256$, $80/81$ [tính lại ✓] | M2 |
 | 06.3 | 06.3 (a) | 3 | chọn $(20,5)$ hay $(10,10)$ khi ưu tiên tránh bỏ sót ở $0{,}8$ hay tránh ứng viên ở $0{,}3$ | bỏ sót $0{,}000356$ so với $0{,}321140$; ứng viên $0{,}047494$ so với $0{,}000059$ [tính lại ✓] | M3 |
 | 06.4 | mới (học phần dựng, dữ kiện Mục 3.3) | 3 | kho một triệu tài liệu với $(10,10)$ dưới cùng giả thiết $s\le0{,}1$ ngoài $N$ cặp gần: số ứng viên giả kỳ vọng và xác suất bỏ sót tại $0{,}8$ | $P_{10,10}(0{,}1)\approx1{,}0\cdot10^{-9}$, $\approx500$ ứng viên giả; bỏ sót $0{,}3211$ [tính lại ✓] | M2 |
-| 06.5 | 06.5 (a, b, d) | 4 | cosin và góc của $(1,2,-1)$, $(2,1,1)$; Hamming so với vị trí; góc $(1,1,0)$, $(1,0,0)$ | $1/2$ và $60^\circ$; $45^\circ$ [tính lại ✓] | M4 |
+| 06.5 | 06.5 (a, b, d) | 4 | cosin và góc của $(1,2,-1)$, $(2,1,1)$; Hamming so với vị trí; góc $(1,1,0)$, $(1,0,0)$ | $1/2$ và $60^\circ$; $45^\circ$ [tính lại ✓] | M6 |
 | 06.6 | 06.6, 06.7 | 4 | bảo đảm của họ $(0{,}3;0{,}6;0{,}7;0{,}4)$ tại $0{,}2$, $0{,}5$, $0{,}8$; ghép đồng thời 2 rồi ít nhất một 2 | $\ge0{,}7$; không cận; $\le0{,}4$; $(0{,}3;0{,}6;0{,}7399;0{,}2944)$ [tính lại ✓] | M4 |
-| 06.7 | 06.8 | 5 | $11001$, $10011$, họ chọn tọa độ, ghép đồng thời 2 | $3/5$, $9/25$ [tính lại ✓] | M6 |
+| 06.7 | 06.8 | 5 | $11001$, $10011$, họ chọn tọa độ, ghép đồng thời 2 | $3/5$, $9/25$ [tính lại ✓] | M4, M6 |
 | 06.8 | 06.9 | 5 | $(1,0)$, $(-1,1)$: xác suất cùng dấu, điều kiện dùng công thức | $\theta=3\pi/4$, $1/4$ [tính lại ✓] | M5 |
 | 06.9 | 06.10 | 5 | họ chiếu có dịch $a=2$: $\ell=0{,}5$; $0<\ell<a$; cặp cách $5$ | $0{,}75$; không chắc chung thùng; $\le1/3$ vì $5\ge2a$ (nhãn "Bước 2" trong lời giải cũ đổi thành "phần cặp xa của chứng minh Định lý 06.34") [tính lại ✓] | M6 |
 | 06.10 | 06.11 | 5 | $10^6$ véc-tơ, $D=1000$, $m=200$ hàm siêu phẳng: phép nhân, số lưu pháp tuyến, bit chữ ký | $2\cdot10^{11}$; $2\cdot10^5$; $2\cdot10^8$ bit [tính lại ✓] | M2, M6 |
@@ -568,9 +568,9 @@ Bài tập cũ 06.1 thành câu hỏi tự kiểm tra Mục 1; 06.12–06.14 cũ
 
 | Số mới | Cũ | Mức | Bài MMDS (mục, trang in, đã kiểm trong PDF) | Mục, mục tiêu | Lời giải để kiểm |
 |---|---|---|---|---|---|
-| 06.11 | 06.16 | nhận biết | 3.5.2, §3.5.7, tr.102 | 4.1; M4 | $L_1=10$, $L_2=\sqrt{34}\approx5{,}831$ [tính lại ✓] |
+| 06.11 | 06.16 | nhận biết | 3.5.2, §3.5.7, tr.102 | 4.1; M6 | $L_1=10$, $L_2=\sqrt{34}\approx5{,}831$ [tính lại ✓] |
 | 06.12 | 06.15 | nhận biết | 3.5.4, tr.102 | 4.1; M4 | $2/5$; $1$ [tính lại ✓] |
-| 06.13 | 06.17 | nhận biết | 3.5.5, tr.102 | 4.1; M4 | $-1/2$ ($120^\circ$); $1$ ($0^\circ$); $-13/41$ ($\approx108{,}49^\circ$); $1/2$ ($60^\circ$) [tính lại ✓] |
+| 06.13 | 06.17 | nhận biết | 3.5.5, tr.102 | 4.1; M5 | $-1/2$ ($120^\circ$); $1$ ($0^\circ$); $-13/41$ ($\approx108{,}49^\circ$); $1/2$ ($60^\circ$) [tính lại ✓] |
 | 06.14 | mới | nhận biết | 3.5.10, tr.103 | 4.1, 5.1; M6 | $4,3,3,3,5,2$ theo thứ tự sáu cặp [tính lại ✓] |
 | 06.15 | 06.20 | tính toán | 3.4.1, §3.4.4, tr.96 | 2.3; M2 | **(trên lớp)**; ví dụ $(r,b)=(3,10)$: $0{,}0100;\ 0{,}0772;\ 0{,}2394;\ 0{,}4839;\ 0{,}7369;\ 0{,}9123;\ 0{,}9850;\ 0{,}9992;\ 1{,}0000$ [tính lại ✓] |
 | 06.16 | 06.21 | tính toán | 3.4.2 (!), tr.96 | 3.1; M3 | **(trên lớp)**; $s_{1/2}$ so với $(1/b)^{1/r}$: $0{,}4061/0{,}4642$; $0{,}5694/0{,}6070$; $0{,}4244/0{,}4573$ [tính lại ✓] |
@@ -578,13 +578,13 @@ Bài tập cũ 06.1 thành câu hỏi tự kiểm tra Mục 1; 06.12–06.14 cũ
 | 06.18 | 06.23 | tính toán | 3.7.1, §3.7.6, tr.113 | 5.1; M6 | vị trí trùng: $\{3,4\},\{1,3,5\},\{1,5,6\},\{2,3,6\},\{2\},\{1,2,4,5\}$ [tính lại ✓] |
 | 06.19 | 06.24 | tính toán | 3.7.2, tr.113–114 | 5.2; M5 | **(trên lớp)**; chữ ký $(+,+,+,+)$, $(-,+,-,+)$, $(+,-,+,-)$; ước lượng $90^\circ,90^\circ,180^\circ$; thật $74{,}97^\circ,105{,}03^\circ,180^\circ$ [tính lại ✓] |
 | 06.20 | 06.25 | tính toán | 3.7.5 (a–c), tr.114 | 5.3; M6 | **(trên lớp)**; $a=1$: trục 1 $(1,0,4)$, trục 2 $(2,2,3)$, trục 3 $(3,4,2)$, ứng viên $\{(1,2)\}$; $a=2$: $(0,0,2)$, $(1,1,1)$, $(1,2,1)$, ứng viên cả ba cặp [tính lại ✓] |
-| 06.21 | 06.19 | chứng minh | 3.5.1 (!), tr.101–102 | 4.1; M4 | max: không; $\lvert x-y\rvert$: có; tổng: không |
-| 06.22 | mới | chứng minh | 3.5.6 (!), tr.102 | 4.1; M4 | tích vô hướng của hai véc-tơ 0/1 không âm nên góc $\le90^\circ$ (véc-tơ khác 0) |
-| 06.23 | 06.18 | tính toán | 3.5.7, tr.102 | đọc thêm | đánh dấu "Đọc thêm"; dãy con chung $4,5,3$, khoảng cách $4,5,6$ [tính lại ✓] |
-| 06.24 | mới | vận dụng | 3.4.4 (!), tr.96 | 2.2; M1 | MapReduce: Map phát $((j,z_{j,c}),c)$, Reduce phát cặp của một thùng; công việc hai: gom theo cột $i$ các $j>i$; dẫn Định nghĩa 02.8, 02.9, Thuật toán 02.11 [B02 mới] |
-| 06.25 | 06.29 | vận dụng | 3.7.3, tr.114 | 5.2; M5, M6 | 16 pháp tuyến: $67{,}5^\circ$, $112{,}5^\circ$, $157{,}5^\circ$ so với $74{,}97^\circ$, $105{,}03^\circ$, $180^\circ$ ($\operatorname{sign}(0)=+1$; 4, 4, 2 pháp tuyến cho tích bằng 0) [tính lại ✓] |
+| 06.21 | 06.19 | chứng minh | 3.5.1 (!), tr.101–102 | 1.2, 4.1; M6 | max: không; $\lvert x-y\rvert$: có; tổng: không |
+| 06.22 | mới | chứng minh | 3.5.6 (!), tr.102 | 4.1, 5.2; M5 | tích vô hướng của hai véc-tơ 0/1 không âm nên góc $\le90^\circ$ (véc-tơ khác 0) |
+| 06.23 | 06.18 | tính toán | 3.5.7, tr.102 | đọc thêm; không mục tiêu | đánh dấu "đọc thêm" trong tiêu đề; dãy con chung $4,5,3$, khoảng cách $4,5,6$ [tính lại ✓] |
+| 06.24 | mới | vận dụng | 3.4.4 (!), tr.96 | 2.2; M1 | MapReduce: Map phát $((j,z_{j,c}),c)$, Reduce phát cặp của một thùng; công việc hai: gom theo cột $i$ các $j>i$; dòng "**Nhắc lại:**" dẫn Định nghĩa 02.8, 02.9, 02.10 (không dẫn Thuật toán 02.11) [B02 mới] |
+| 06.25 | 06.29 | vận dụng | 3.7.3, tr.114 | 5.2; M5 | 16 pháp tuyến: $67{,}5^\circ$, $112{,}5^\circ$, $157{,}5^\circ$ so với $74{,}97^\circ$, $105{,}03^\circ$, $180^\circ$ ($\operatorname{sign}(0)=+1$; 4, 4, 2 pháp tuyến cho tích bằng 0) [tính lại ✓] |
 | 06.26 | 06.26 | vận dụng | 3.7.5 (d) (!), tr.114 | 5.3; M6 | theo lời giải cũ đã rà |
-| 06.27 | 06.27 | vận dụng | 3.8.1, §3.8.7, tr.121 | Tình huống 06.1; M2 | $\mathbb E\lvert\Delta\rvert=3{,}3$; $f=(3{,}3-2)/(3{,}3-0{,}1)=13/32$ [tính lại ✓] |
+| 06.27 | 06.27 | vận dụng | 3.8.1, §3.8.7, tr.121 | Tình huống 06.1; không gán mục tiêu (hàng "Tình huống áp dụng") | $\mathbb E\lvert\Delta\rvert=3{,}3$; $f=(3{,}3-2)/(3{,}3-0{,}1)=13/32$ [tính lại ✓] |
 | 06.28 | 06.28 | vận dụng | 3.8.2, tr.121 | Tình huống 06.2; M4 | **(trên lớp)**; OR 2048: dương giả $0{,}1228$, bỏ sót $0{,}000224$; AND hai nhóm: $0{,}004024$, $0{,}02968$ [tính lại ✓] |
 | 06.29 | 06.30 | vận dụng | 3.8.5 (!), tr.122 | Tình huống 06.2; M4 | $n=1030$, tổng $\approx0{,}07838$ [tính lại ✓] |
 | 06.30 | mới | Thực hành | 3.4.1–3.4.2, tr.96, chạy bằng `duong_xac_suat`, `nguong_mot_nua`, `chon_so_dai` | 3; M2, M3 | so với lời giải tay 06.15–06.16 |
@@ -592,20 +592,24 @@ Bài tập cũ 06.1 thành câu hỏi tự kiểm tra Mục 1; 06.12–06.14 cũ
 
 Không dùng: 3.4.3 (!) (cần xấp xỉ của MMDS §1.3.5, ngoài học phần); 3.5.3 (!!); 3.5.8–3.5.9 (!) (phép thay và đổi chỗ, ngoài đọc thêm); 3.6.2 (điểm bất động: thân bài không định nghĩa); 3.6.3 (!), 3.6.4 (!!) (độ dốc cực đại, ngoài mục tiêu); 3.7.4 (!, !!); 3.8.3 (cùng dạng 3.8.2 và 3.8.5); 3.8.4 (cùng số liệu Tình huống 06.2). Bài trộn (BT9): 06.24 dùng lại Bài 02; câu hỏi ôn cuối chương nối Ví dụ 05.2 với Mục 3.3.
 
-### 11.3 Mục tiêu → bài tập (BT-DSFA-7)
+### 11.3 Mục tiêu → bài tập (BT-DSFA-7; chép đúng bảng "Mục tiêu và bài tập" của `exercises.md`)
 
-| Mục tiêu | Bài |
-|---|---|
-| M1 vết phân dải và xác minh | 06.1, 06.24 |
-| M2 xác suất, số ứng viên, chi phí | 06.1, 06.2, 06.4, 06.10, 06.15, 06.27, 06.30 |
-| M3 chọn số dải và số hàng | 06.3, 06.16, 06.30 |
-| M4 bộ tham số sau ghép | 06.5, 06.6, 06.11–06.13, 06.17, 06.21, 06.22, 06.28, 06.29 |
-| M5 xác suất cùng dấu | 06.8, 06.19, 06.25, 06.31 |
-| M6 chọn họ theo độ đo | 06.7, 06.9, 06.10, 06.14, 06.18, 06.20, 06.25, 06.26 |
+| Mục tiêu học tập của ghi chú | Bài tập trong ghi chú | Bài tập trong `exercises.md` |
+|---|---|---|
+| M1. Lập vết phân dải chữ ký và xác minh ứng viên (Mục 2) | 06.1 | 06.24 |
+| M2. Tính xác suất, số ứng viên và chi phí (Mục 2, 3) | 06.1, 06.2, 06.4, 06.10 | 06.15, 06.30 |
+| M3. Chọn số dải và số hàng theo ngưỡng (Mục 3) | 06.3 | 06.16, 06.30 |
+| M4. Tính bộ tham số của họ sau phép ghép (Mục 4) | 06.6, 06.7 | 06.12, 06.17, 06.28, 06.29 |
+| M5. Chứng minh xác suất cùng dấu theo góc giữa hai véc-tơ (Mục 5) | 06.8 | 06.13, 06.19, 06.22, 06.25, 06.31 (bài tính theo Định lý 06.30; MMDS không có bài chứng minh định lý, phần chứng minh dựa vào chứng minh trong ghi chú và câu hỏi tự kiểm tra Mục 5, BT9) |
+| M6. Chọn họ băm theo độ đo của dữ liệu (Mục 5) | 06.5, 06.7, 06.9, 06.10 | 06.11, 06.14, 06.18, 06.20, 06.21, 06.26 |
+| Tình huống áp dụng: đối sánh hồ sơ (Tình huống 06.1) | — | 06.27 |
+| Đọc thêm: khoảng cách chỉnh sửa | — | 06.23 |
+
+Gán theo nội dung bài, không theo mục (báo cáo bài tập 2026-12-23): 06.11, 06.21 sang M6 (nhận ra và tính độ đo trước khi chọn họ); 06.13, 06.22 sang M5; 06.25 chỉ M5; 06.27 không gán mục tiêu.
 
 ### 11.4 Recitation (13 trang, BT-DSFA-11; bài lấy từ `exercises.md`)
 
-Trang tiêu đề; MMDS 3.4.1–3.4.2 = Bài tập 06.15–06.16 (đề; bảng ba cấu hình; ngưỡng một nửa so với xấp xỉ: 3 trang); MMDS 3.6.1 = Bài tập 06.17 (đề; bốn công thức và giá trị tại $p=0{,}8$, $0{,}4$: 2 trang); MMDS 3.7.2 = Bài tập 06.19 (đề; tích vô hướng và chữ ký; góc ước lượng so với thật: 3 trang); MMDS 3.7.5 (a–c) = Bài tập 06.20 (đề; bảng thùng hai giá trị $a$: 2 trang); MMDS 3.8.2 = Bài tập 06.28 (1 trang); trang "Bài tập về nhà". $1+3+2+3+2+1+1=13$. So với bản cũ (3.4.1, 3.4.2, 3.6.1, 3.7.1, 3.7.2, 3.7.5 a–c, 3.8.2): bỏ 3.7.1 (đơn giản, để tự học) để giữ trần 14.
+Trang tiêu đề; MMDS 3.4.1–3.4.2 = Bài tập 06.15–06.16 (đề; bảng ba cấu hình; ngưỡng một nửa so với xấp xỉ: 3 trang); MMDS 3.6.1 = Bài tập 06.17 (đề; bốn công thức và giá trị tại $p=0{,}8$, $0{,}4$: 2 trang); MMDS 3.7.2 = Bài tập 06.19 (đề; tích vô hướng và chữ ký; góc ước lượng so với thật: 3 trang); MMDS 3.7.5 (a–c) = Bài tập 06.20 (đề; bảng thùng hai giá trị $a$: 2 trang); MMDS 3.8.2 = Bài tập 06.28 (đề và bảng hai cách ghép: 1 trang); trang "Bài tập về nhà" (bảng `Mục | Bài tập`, sáu bài trên lớp ghi "(trên lớp)"). $1+3+2+3+2+1+1=13$. So với bản cũ (3.4.1, 3.4.2, 3.6.1, 3.7.1, 3.7.2, 3.7.5 a–c, 3.8.2): bỏ 3.7.1 (Bài tập 06.18, để tự học) để giữ trần 14. Danh sách bài trên lớp khớp đoạn mở `exercises.md`: 06.15, 06.16, 06.17, 06.19, 06.20, 06.28.
 
 ## 12. Câu hỏi mở cho điều phối viên (mỗi câu có phương án đề xuất)
 
