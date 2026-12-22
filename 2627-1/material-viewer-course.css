@@ -116,3 +116,97 @@ body:has(#source-link[href$="materials/lec-05/lecture-note.md"]) .material-toc o
     content: none;
   }
 }
+
+/* Khối mã Python thu gọn (NT-DSFA-14): mỗi hàm cấp ngoài cùng chỉ hiện dòng tiêu đề, bấm để mở thân hàm. */
+.markdown-body .code-fold-group {
+  margin: 0.8em 0 1em;
+  padding: 16px 16px 16px 30px;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: #18222d;
+  color: #f7f7f7;
+}
+
+.markdown-body .code-fold-group pre {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+
+.markdown-body .code-fold-group code {
+  display: block;
+  padding: 0;
+  white-space: pre;
+  background: transparent;
+  color: inherit;
+}
+
+.markdown-body .code-fold-plain + .code-fold,
+.markdown-body .code-fold + .code-fold,
+.markdown-body .code-fold + .code-fold-plain {
+  margin-top: 1em;
+}
+
+.markdown-body .code-fold > summary {
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 4px;
+}
+
+.markdown-body .code-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.markdown-body .code-fold > summary::before {
+  content: "▸";
+  position: absolute;
+  left: -20px;
+  top: 0;
+  color: #f0b48a;
+  font-weight: 750;
+}
+
+.markdown-body .code-fold[open] > summary::before {
+  content: "▾";
+}
+
+.markdown-body .code-fold:not([open]) > summary > code::after {
+  content: " …";
+  color: #9fb0c0;
+}
+
+.markdown-body .code-fold > summary:hover,
+.markdown-body .code-fold > summary:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.markdown-body .code-fold > summary:focus-visible {
+  outline: 2px solid #f0b48a;
+  outline-offset: 2px;
+}
+
+@media print {
+  /* Mọi thân hàm mở khi in (beforeprint mở <details>; quy tắc này là lớp dự phòng). */
+  .markdown-body .code-fold::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+
+  .markdown-body .code-fold > summary::before,
+  .markdown-body .code-fold[open] > summary::before,
+  .markdown-body .code-fold:not([open]) > summary > code::after {
+    content: none;
+  }
+
+  .markdown-body .code-fold-group {
+    padding-left: 16px;
+    overflow: visible;
+  }
+
+  .markdown-body .code-fold-group code {
+    white-space: pre-wrap;
+  }
+}
