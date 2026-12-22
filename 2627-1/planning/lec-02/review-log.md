@@ -664,3 +664,30 @@ Người dùng duyệt các đề nghị sửa ghi chú ngày 2026-11-13.
 | kiểm lại độ chính xác, mạch, no-ai-slop Detect (chỉ đọc) | general-purpose | opus (Opus 5.5) | high | đạt |
 
 Điều phối viên đối chiếu từng thay đổi với tệp nguồn (nhãn SVG, bảng ký hiệu, số bài recitation trong deck). Kiểm trình xem ở 1600×900 và 390×844: không lỗi console, không yêu cầu hỏng, 0 `.katex-error`, ảnh tải đủ; `git diff --check` sạch. Chấp nhận.
+
+## Dựng lại theo NT-DSFA-16 (từ 2026-12-23)
+
+Người dùng 2026-12-23: "Lần lượt làm lại các bài 2-10 (ghi chú, bài tập, bài giảng) theo các nguyên tắc mới nhất về thứ tự, văn phong, nội dung, tự động làm theo các đề xuất và kinh nghiệm đối với bài 12,13, không cần hỏi lại tôi". Quy định: NT-DSFA-16, NT-DSFA-14, GC-DSFA-16, VP-DSFA-10. Các phần trên của tệp là lịch sử của bản cũ.
+
+| Ngày | Vai trò | Loại tác tử | Mô hình | Effort | Tệp | Kết quả, quyết định |
+|---|---|---|---|---|---|---|
+| 2026-12-23 | Lập kế hoạch (I.1 + I.2 gộp) | general-purpose (mới) | opus | high | `outline.md` (ghi đè; bản cũ trong git) | giao |
+| 2026-12-23 | Điều phối viên | — | opus | high | `outline.md` (552 dòng) | chấp nhận dàn ý: ba bài toán (đếm từ; nhân ma trận–véc-tơ; nhân hai ma trận), tám mạch, ≈ 15 500 chữ, ≈ 69 + 10 trang; Q1–Q8 theo phương án đề xuất của người lập kế hoạch (Q1: số hiệu cũ được bài sau dẫn sẽ cập nhật khi các bài đó dựng lại; Bài 12–13 ở lượt dẫn chéo cuối đợt) |
+| 2026-12-23 | Viết ghi chú (I.4) | general-purpose (mới) | opus | high | `materials/lec-02/lecture-note.md`, `img/lec-02/` | giao |
+| 2026-12-23 | Viết ghi chú (I.4) | general-purpose | opus | high | `lecture-note.md` | xong: 1 796 dòng; wc -w 21 725, mã 1 483, chữ 20 242 (vượt trần 20 000: biên tập phải cắt về ≈ 16 500); 7/7 khối tự kiểm tra; 6 hình mới, 6 hình sinh lại; đóng băng v1 sha1 bf9f2b79 |
+| 2026-12-23 | Rà sinh viên, chính xác, chuyên gia, sư phạm (no-ai-slop Detect), mạch (I.5), chỉ đọc | general-purpose (mới) ×5 | opus | high | scratchpad `lec02/ra-v1-*.md` | giao; mỗi vai có mục "Đề xuất cắt" |
+| 2026-12-23 | Viết gói mã (bước 7) | general-purpose (mới) | opus | high | `materials/lec-02/code/` | giao |
+| 2026-12-23 | Rà sinh viên | general-purpose | opus | high | `ra-v1-sinh-vien.md` | 1/0/6/11 (chặn: độ dài 20 242 > 20 000); 29/29 câu hỏi trả lời đúng; chấp nhận toàn bộ, kể cả nhóm C (chuyển Bài tập 02.2 sang `exercises.md`, gộp Ví dụ 02.14 vào 02.17) |
+| 2026-12-23 | Rà độ chính xác | general-purpose | opus | high | `ra-v1-chinh-xac.md` | 0/0/3/9; 8 khối mã chạy đúng; so sánh hai công việc/một công việc: theo MMDS §2.6.7 tr. 73 (so $H$, Map của công việc 2 chạy tại nút Reduce của công việc 1), nêu giả thiết trên trang và một dòng $C$ đủ; bỏ Combine khỏi mã công việc 2 |
+| 2026-12-23 | Rà chuyên gia | general-purpose | opus | high | `ra-v1-chuyen-gia.md` | 0/1/6/5; số DG04 đúng; nghiêm trọng: câu Combine dẫn sai MMDS §2.2.4 — chấp nhận; HDFS 128 MB; ứng dụng DG04 §6, Spark BlockMatrix |
+| 2026-12-23 | Rà sư phạm (no-ai-slop Detect) | general-purpose | opus | high | `ra-v1-su-pham.md` | 0/1/12/19; chấp nhận toàn bộ; bỏ mục Luồng công việc và Spark |
+| 2026-12-23 | Rà mạch | general-purpose | opus | high | `ra-v1-mach.md` | 0/1/6/10; nghiêm trọng: Định nghĩa 02.16 phải tính theo máy (Bài 03 dùng $W/P$) — chấp nhận; Định nghĩa 02.2 chứa $I,H,C$; 14 số Bài 03 dẫn: 10 đúng nội dung, 4 cần sửa sau biên tập |
+| 2026-12-23 | Gói mã | general-purpose | opus | high | `materials/lec-02/code/` (8 tệp) | check_practice đạt; 29 hàm khớp theo AST; 1 lệch nhẹ (dòng 561/1768) chuyển biên tập; README tên `practice-README.md` |
+| 2026-12-23 | Điều phối viên | — | opus | high | scratchpad `lec02/quyet-dinh-gop-v1.md` | 18 quyết định; độ dài đích ≤ 16 800; giao biên tập cho chính người viết (SendMessage) |
+| 2026-12-23 | Biên tập (I.6, no-ai-slop Edit) | general-purpose (người viết, SendMessage) | opus | high | `lecture-note.md` (v2 sha1 c21758d9) | áp dụng 18 quyết định; chữ 16 786 (≤ 16 800), mã 1 531; đổi số: Ví dụ 02.10 mới chèn, 02.10–02.13 → 02.11–02.14, 02.14 gộp vào 02.17; Bài tập 02.2 (MMDS 2.2.1) → `exercises.md` (02.6), 02.3–02.6 → 02.2–02.5; Tình huống 02.2 cắt, 02.3 → 02.2; Đn/TT/MĐ/HQ/NX giữ số |
+| 2026-12-23 | Kiểm lại chính xác, mạch (I.6); đồng bộ gói mã | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-*.md`, `code/` | giao |
+| 2026-12-23 | Kiểm lại chính xác (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-chinh-xac.md` | 12/12 phát hiện v1 sửa đúng; mới 0/0/1/5 (độ dễ đọc ký hiệu đổi tên: ν, κ, p, Π_t, η/ζ; câu Combine dòng 641) — chấp nhận, giao sửa |
+| 2026-12-23 | Kiểm lại mạch (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-mach.md` | 0/0/1/6; số hiệu liên tục; Bài 03 dẫn 02.x: 15/16 đúng, dòng 954 phải 02.20 (đã báo người viết Bài 03, sửa trong da4dbec) — chấp nhận |
+| 2026-12-23 | Người viết, sửa nhỏ cuối (SendMessage) | general-purpose | opus | high | `lecture-note.md` (sha1 d50b0bfd) | ν→c, Π_t→J_t, η/ζ→s_ω/t_ω, t_u→T_u; giữ κ ("đọc là kappa"), p (P có hàng riêng trong bảng ký hiệu); Mục 2 có đoạn mở, kết Mục 3, 5 có số; chữ 16 793 |
+| 2026-12-23 | Đồng bộ gói mã (v3) | general-purpose (SendMessage) | opus | high | `code/` | 29/29 hàm trùng AST; `check_practice.py` đạt |
+| 2026-12-23 | Điều phối viên: kiểm cuối | — | opus | high | viewer 1600/390/in, note_checks, gói mã | 0 katex-error, 0 yêu cầu hỏng, không tràn (390: 387), 12 hình, 64 khối gập; 15 cụm lặp của note_checks là thuật ngữ, không câu khuôn; `code.zip`; `index.html` thẻ Bài 2: tên "MapReduce", mô tả ba bài toán, thêm gói mã Python. Chấp nhận — commit |
