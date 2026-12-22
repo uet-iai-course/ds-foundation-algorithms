@@ -69,9 +69,22 @@ python3 hits.py                        # Ví dụ 04.13 bằng phân số; số 
 - Mục 5: bảng của Ví dụ 04.12; $\sum_ir_is_i=0$ trên 25 đồ thị ngẫu nhiên; các số của Nhận xét 04.22; Bài tập 04.4; $s_{\mathrm Y}=22/243$ và $s=1/15$ ở A, C khi $T=\{\mathrm B,\mathrm D,\mathrm Y\}$; chi phí $2{,}50\cdot10^{12}$, $4{,}99\cdot10^{12}$, $3{,}79\cdot10^{12}$.
 - Mục 6: bảng của Ví dụ 04.13, $\Delta=1$ rồi $23/174$, 7 vòng ở bản số thực; $h^t=N\big((LL^{\mathsf T})^t\mathbf 1\big)$; $\lambda_1=(5+\sqrt{21})/2$, $h^*$, $a^*$ của Ví dụ 04.14; sai số $0{,}167$, $0{,}056$, $0{,}023$ và tỷ số $0{,}42$; các véc-tơ riêng của $\nu=2,1,0$; Ví dụ 04.15; Bài tập 04.5; câu hỏi tự kiểm tra (bỏ $\mathrm C\to\mathrm E$, thêm $\mathrm E\to\mathrm A$, $h^2$ từ $(LL^{\mathsf T})^2\mathbf 1$).
 - Đọc thêm: $\kappa\approx0{,}4174$, $\eta\approx0{,}7242$, 9 vòng; thành phần vuông góc sau 9 vòng khoảng $1{,}1\cdot10^{-4}$.
-- Tình huống 04.1–04.3 và câu hỏi ôn cuối chương; các bài MMDS 5.4.1 và 5.5.2 của tệp bài tập.
+- Tình huống 04.1–04.3 và câu hỏi ôn cuối chương.
+- Bài tập 04.6–04.9 của `exercises.md`: $y=67/1015$, $p=279/1015$ (04.6); $y=317/1421$, $p=279/1421$, các hệ số $460/171$ và $17/57$ (04.7); $y=335/2843$, $p=279/2843$ (04.8); $h^t=(1,2^{-t},\dots,2^{-t},0)$ và $a^t=(1,1,2^{-(t-1)},\dots,2^{-(t-1)})$ trên chuỗi có khuyên (04.9).
+- Bài tập 04.10, 04.11: các số của mục sau.
 
-## Nhiệm vụ thực hành
+## Bài tập thực hành
 
-1. Viết thân hàm `luot_trung_tam` trong `hits_sinh_vien.py` theo mã giả LƯỢT-TRUNG-TÂM của Thuật toán 04.24, rồi chạy `python3 check_practice.py --sinh-vien`. Chương trình so hàm của bạn với hàm của `hits.py` trên bốn đồ thị và chạy HITS với hàm đó.
-2. Gọi `khoi_luong_rac(G, T, 0.8, 1e-12, 1000, 1.0)` trên `do_thi_bay_trang()` với $T=\{\mathrm B,\mathrm D\}$ và với $T=\{\mathrm C\}$. Xếp các trang theo khối lượng rác giảm dần trong mỗi trường hợp, rồi giải thích sự khác nhau bằng giả thiết cách ly gần đúng (Mục 4.2, Tình huống 04.3).
+Hai bài thực hành của `exercises.md` dùng gói này; chạy từ thư mục `code`.
+
+**Bài tập 04.10** (viết lượt trung tâm và chạy HITS).
+
+- (a) Viết thân hàm `luot_trung_tam` trong `hits_sinh_vien.py` theo LƯỢT-TRUNG-TÂM của Thuật toán 04.24, rồi chạy `python3 check_practice.py --sinh-vien`. Chương trình so hàm của bạn với hàm của `hits.py` trên bốn đồ thị, chạy HITS với hàm đó và in `luot_trung_tam đạt; HITS trên đồ thị bốn trang dừng sau 10 vòng với tau = 0.001`.
+- (b) `hits(do_thi_bon_trang(), 1e-3, 100, 1.0)` trả 10 vòng, $h$ in thành `A=1.0000, B=0.3928, C=0.1033, D=0.7105` và $a$ thành `A=0.2907, B=1.0000, C=1.0000, D=0.8148`; với năm chữ số, hiệu lớn nhất với giới hạn của Bài tập 04.5 là $0{,}39275-0{,}39194=0{,}00081$ ở B của $h$ và $0{,}29074-0{,}28917=0{,}00157$ ở A của $a$.
+- (c) `hits(chuoi_co_khuyen(n), 1e-3, 100, 1.0)` với $n=1,\dots,5$ dừng sau 1, 2, 10, 10, 10 vòng; với $n\ge3$, các trang giữa có $h=2^{-10}\approx0{,}0010$ và $a=2^{-9}\approx0{,}0020$.
+
+**Bài tập 04.11** (khối lượng rác bằng gói mã), với `khoi_luong_rac(G, T, 0.8, 1e-12, 1000, 1.0)`.
+
+- (a) Đồ thị bốn trang, $T=\{\mathrm B\}$: `A=0.162, B=-0.582, C=0.302, D=0.050`, đúng các phân số của Bài tập 04.4 tới ba chữ số.
+- (b) Đồ thị bảy trang, hai chữ số: với $T=\{\mathrm B,\mathrm D\}$, `A=-0.40, B=-1.47, C=-0.40, D=-1.47, Y=0.53, P1=0.62, P2=0.62`; với $T=\{\mathrm C\}$, `A=-0.20, B=0.41, C=-1.73, D=0.41, Y=0.09, P1=0.26, P2=0.26`.
+- (c) Với $T=\{\mathrm C\}$, $x_\rho=74/725$ và $y_\rho=74/261$; tổng $\sum_ir^*_is_i$ bằng 0.

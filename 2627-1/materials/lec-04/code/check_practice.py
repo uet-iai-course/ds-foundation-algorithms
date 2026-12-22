@@ -819,37 +819,121 @@ def kiem_tinh_huong():
 
 
 def kiem_bai_tap_cung_co():
-    """Các bài MMDS 5.4.1, 5.5.2 dự kiến cho exercises.md (dàn ý, mục 11.2)."""
+    """Bài tập 04.6–04.9 của exercises.md (MMDS 5.4.1, 5.5.2)."""
     G7 = do_thi_bay_trang()
-    b = F(1, 35)
+    b, n, m = F(1, 35), 7, 2
     def bien_the(canh_ho_tro):
         H = {p: list(q) for p, q in G7.items()}
         for p in ("P1", "P2"):
             H[p] = canh_ho_tro(p)
         r = giai_pagerank(H, B45)
         return r, B45 * r["C"] / 2
-    # (a) trang hỗ trợ trỏ về chính nó: y = x + b
+    # Bài tập 04.6 (MMDS 5.4.1(a)): trang hỗ trợ chỉ trỏ tới chính nó; y = x + b
     r, x = bien_the(lambda p: [p])
-    assert r["Y"] == F(67, 1015) == x + b
-    # (b) trang hỗ trợ là nút cụt
-    r, x = bien_the(lambda p: [])
-    n, m = 7, 2
-    assert r["Y"] == F(335, 2843)
-    assert r["Y"] == ((x + b) * (n - B45 * m) + B45 * m * b) / (n - B45 * m - B45 ** 2)
-    # (c) trang hỗ trợ trỏ về chính nó và về trang đích
+    assert r["C"] == F(19, 203) and x == F(38, 1015)
+    assert r["Y"] == F(67, 1015) == x + b and round(67 / 1015, 3) == 0.066
+    assert r["P1"] == F(279, 1015) == (B45 * r["Y"] / m + b) / (1 - B45) and round(279 / 1015, 3) == 0.275
+    # Bài tập 04.7 (MMDS 5.4.1(c)): khuyên và liên kết về trang đích
     r, x = bien_the(lambda p: [p, "Y"])
-    assert r["Y"] == F(317, 1421)
+    assert x == F(38, 1015) and r["Y"] == F(317, 1421) and round(317 / 1421, 3) == 0.223
     assert r["Y"] == ((2 - B45) * (x + b) + B45 * m * b) / ((1 - B45) * (2 + B45))
-    # MMDS 5.5.2: chuỗi của Hình 5.9
-    for n in (2, 3, 5):
-        h, a, _ = hits(chuoi_co_khuyen(n), F(1, 10 ** 6), 200)
-        h_sao = {i: (1 if i == 1 else 0) for i in range(1, n + 1)}
-        a_sao = {i: (1 if i <= 2 else 0) for i in range(1, n + 1)}
-        assert gan(h, h_sao, 1e-5) and gan(a, a_sao, 1e-5)
-    h, a, _ = hits(chuoi_co_khuyen(1), 0, 3)
-    assert h == {1: 1} and a == {1: 1}
-    bao("Bài tập củng cố (dàn ý): MMDS 5.4.1 y = 67/1015, 335/2843, 317/1421 khớp công thức đóng; "
-        "MMDS 5.5.2 h* = (1, 0, ..., 0), a* = (1, 1, 0, ..., 0) với n = 2, 3, 5")
+    assert ((2 - B45) / ((1 - B45) * (2 + B45)), B45 / (2 + B45), (2 - B45) / (2 + B45)) == (F(15, 7), F(2, 7), F(3, 7))
+    assert F(15, 7) * x + F(2, 7) * F(2, 7) + F(3, 7) * F(1, 7) == F(114, 1421) + F(4, 49) + F(3, 49)
+    assert r["P1"] == F(279, 1421) == F(5, 6) * (B45 * r["Y"] + F(2, 35)) and round(279 / 1421, 3) == 0.196
+    b85 = F(17, 20)
+    assert (2 - b85) / ((1 - b85) * (2 + b85)) == F(460, 171) and b85 / (2 + b85) == F(17, 57)
+    assert (round(460 / 171, 2), round(17 / 57, 2)) == (2.69, 0.30)
+    # Bài tập 04.8 (MMDS 5.4.1(b)): trang hỗ trợ là nút cụt
+    r, x = bien_the(lambda p: [])
+    assert (r["C"], x, r["Y"], r["P1"]) == (F(475, 2843), F(190, 2843), F(335, 2843), F(279, 2843))
+    assert (n - B45 * m, n - B45 * m - B45 ** 2) == (F(27, 5), F(119, 25)) and round(335 / 2843, 3) == 0.118
+    assert r["Y"] == ((x + b) * (n - B45 * m) + B45 * m * b) / (n - B45 * m - B45 ** 2)
+    assert r["Y"] == (F(27, 5) * x + F(1, 5)) * F(25, 119)
+    assert F(2, 5) * r["Y"] + F(8, 35) * r["P1"] + b == r["P1"]
+    nn, mm = 10 ** 9, 10 ** 6
+    mau = nn - b85 * mm - b85 ** 2
+    assert mau == F(9991499992775, 10 ** 4)
+    assert round(float(b85 ** 2 / mau) * 1e10, 1) == 7.2 and round(float((1 - b85) / mau) * 1e10, 1) == 1.5
+    # Bài tập 04.9 (MMDS 5.5.2): chuỗi có khuyên
+    L = ma_tran_ke(chuoi_co_khuyen(6))
+    assert [[sum(L[i][k] * L[j][k] for k in range(6)) for j in range(6)] for i in range(6)] == \
+        [[(2, 1, 1, 1, 1, 0)[i] if i == j else 0 for j in range(6)] for i in range(6)]
+    for so in range(3, 7):
+        Gc = chuoi_co_khuyen(so)
+        for t in range(1, 8):
+            h, a, _ = hits(Gc, 0, t)
+            assert list(h.values()) == [1] + [F(1, 2 ** t)] * (so - 2) + [0]
+            assert list(a.values()) == [1, 1] + [F(1, 2 ** (t - 1))] * (so - 2)
+    assert hits(chuoi_co_khuyen(2), 0, 3)[:2] == ({1: 1, 2: 0}, {1: 1, 2: 1})
+    assert hits(chuoi_co_khuyen(1), 0, 3)[:2] == ({1: 1}, {1: 1})
+    bao("Bài tập 04.6–04.9: y = 67/1015, 317/1421, 335/2843 và p = 279/1015, 279/1421, 279/2843; "
+        "460/171, 17/57; chuỗi có khuyên h^t = (1, 2^-t, ..., 2^-t, 0), a^t = (1, 1, 2^-(t-1), ...)")
+
+
+def kiem_thuc_hanh():
+    """Bài tập 04.10, 04.11 của exercises.md (mục Thực hành)."""
+    from ham_bai_03 import in_diem
+    # Bài tập 04.10 (b): đồ thị bốn trang, 10 vòng
+    G4 = do_thi_bon_trang()
+    h, a, so_vong = hits(G4, 1e-3, 100, 1.0)
+    assert so_vong == 10
+    assert in_diem(h, 4) == "A=1.0000, B=0.3928, C=0.1033, D=0.7105"
+    assert in_diem(a, 4) == "A=0.2907, B=1.0000, C=1.0000, D=0.8148"
+    h_sao, _, _ = hits(G4, 1e-15, 1000, 1.0)
+    _, a_sao, _ = hits(G4, 1e-15, 1000, 1.0)
+    hieu_h = {i: abs(h[i] - h_sao[i]) for i in G4}
+    hieu_a = {i: abs(a[i] - a_sao[i]) for i in G4}
+    assert max(hieu_h, key=hieu_h.get) == "B" and max(hieu_a, key=hieu_a.get) == "A"
+    assert in_diem({"B": h["B"]}, 5) == "B=0.39275" and in_diem({"B": h_sao["B"]}, 5) == "B=0.39194"
+    assert in_diem({"A": a["A"]}, 5) == "A=0.29074" and in_diem({"A": a_sao["A"]}, 5) == "A=0.28917"
+    assert round(0.39275 - 0.39194, 5) == round(hieu_h["B"], 5) == 0.00081
+    assert round(0.29074 - 0.28917, 5) == round(hieu_a["A"], 5) == 0.00157 and hieu_a["A"] > 1e-3
+    assert in_diem(h_sao, 4) == "A=1.0000, B=0.3919, C=0.1028, D=0.7108"
+    assert in_diem(a_sao, 4) == "A=0.2892, B=1.0000, C=1.0000, D=0.8136"
+    assert hits(G4, 0, 2)[:2] == (vec(1, F(8, 15), F(1, 5), F(2, 3)), vec(F(3, 5), 1, 1, 1))
+    assert hits(chuoi_co_khuyen(4), 0, 3)[:2] == ({1: 1, 2: F(1, 8), 3: F(1, 8), 4: 0}, {1: 1, 2: 1, 3: F(1, 4), 4: F(1, 4)})
+    # Bài tập 04.10 (c): chuỗi có khuyên, n = 1, ..., 5
+    for so, so_vong_mong in ((1, 1), (2, 2), (3, 10), (4, 10), (5, 10)):
+        h, a, so_vong = hits(chuoi_co_khuyen(so), 1e-3, 100, 1.0)
+        assert so_vong == so_vong_mong
+        if so >= 3:
+            assert all(round(h[i], 4) == 0.0010 and round(a[i + 1], 4) == 0.0020 for i in range(2, so))
+            assert h[1] == a[1] == a[2] == 1 and h[so] == 0
+    assert hits(chuoi_co_khuyen(2), 1e-3, 100, 1.0)[:2] == ({1: 1.0, 2: 0.0}, {1: 1.0, 2: 1.0})
+    assert 2 ** -9 > 1e-3 >= 2 ** -10 and round(2 ** -9, 5) == 0.00195 and round(2 ** -10, 5) == 0.00098
+    # Bài tập 04.11 (a): bốn trang, T = {B}
+    s = khoi_luong_rac(G4, {"B"}, 0.8, 1e-12, 1000, 1.0)
+    assert in_diem(s, 3) == "A=0.162, B=-0.582, C=0.302, D=0.050"
+    s_dung = vec(F(17, 105), F(-387, 665), F(201, 665), F(33, 665))
+    sai = max(abs(s[i] - float(s_dung[i])) for i in G4)
+    assert 1e-14 < sai < 1e-12
+    # Bài tập 04.11 (b): bảy trang, T = {B, D} và T = {C}
+    G7 = do_thi_bay_trang()
+    thu_tu = {}
+    for T, mong in (({"B", "D"}, (-0.40, -1.47, -0.40, -1.47, 0.53, 0.62, 0.62)),
+                    ({"C"}, (-0.20, 0.41, -1.73, 0.41, 0.09, 0.26, 0.26))):
+        s = khoi_luong_rac(G7, T, 0.8, 1e-12, 1000, 1.0)
+        assert in_diem(s, 2) == ", ".join(f"{i}={x:.2f}" for i, x in zip(BAY, mong))
+        thu_tu[frozenset(T)] = sorted(G7, key=lambda i: -s[i])
+    assert thu_tu[frozenset("BD")][:3] in (["P1", "P2", "Y"], ["P2", "P1", "Y"])
+    assert set(thu_tu[frozenset("BD")][3:5]) == {"A", "C"} and set(thu_tu[frozenset("BD")][5:]) == {"B", "D"}
+    assert set(thu_tu[frozenset("C")][:2]) == {"B", "D"} and set(thu_tu[frozenset("C")][2:4]) == {"P1", "P2"}
+    assert thu_tu[frozenset("C")][4:] == ["Y", "A", "C"]
+    # Bài tập 04.11 (c)
+    r = giai_pagerank(G7, B45)
+    rhoC = giai_theo_chu_de(G7, B45, phan_phoi_deu(G7, {"C"}, F(1)))
+    assert B45 * rhoC["C"] / 2 == F(74, 725) and F(74, 725) * F(25, 9) == F(74, 261) == rhoC["Y"]
+    assert rhoC["B"] == rhoC["D"] == F(8, 145) and round(8 / 145, 3) == 0.055 and r["B"] == F(19, 203)
+    sC = {i: 1 - rhoC[i] / r[i] for i in G7}
+    so_hang = [r[i] * sC[i] for i in G7]
+    assert so_hang == [F(-3, 145), F(39, 1015), F(-164, 1015), F(39, 1015), F(7, 261), F(359, 9135), F(359, 9135)]
+    assert F(39, 1015) * 2 == F(78, 1015) and F(359, 9135) * 2 == F(718, 9135)
+    assert (F(78, 1015) * 9135, F(7, 261) * 9135, F(718, 9135) * 9135) == (702, 245, 718)
+    assert (F(3, 145) * 9135, F(164, 1015) * 9135) == (189, 1476) and 702 + 245 + 718 == 189 + 1476 == 1665
+    assert sum(so_hang) == 0
+    bao("Bài tập 04.10: 10 vòng, h = (1.0000, 0.3928, 0.1033, 0.7105), a = (0.2907, 1.0000, 1.0000, 0.8148), "
+        "hiệu 0.00081 và 0.00157; chuỗi n = 1, ..., 5: 1, 2, 10, 10, 10 vòng; Bài tập 04.11: "
+        "(0.162, -0.582, 0.302, 0.050), hai thứ tự trên đồ thị bảy trang, x_rho = 74/725, tổng 1665 - 1665 = 0")
 
 
 def kiem_sinh_vien():
@@ -895,4 +979,5 @@ if __name__ == "__main__":
     kiem_doc_them()
     kiem_tinh_huong()
     kiem_bai_tap_cung_co()
+    kiem_thuc_hanh()
     print("Mọi phép kiểm của Bài 04 đều đạt.")
