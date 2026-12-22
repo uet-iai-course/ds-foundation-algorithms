@@ -491,15 +491,15 @@ class TestBitmap(unittest.TestCase):
 
 
 class TestTron(unittest.TestCase):
-    """Trộn danh sách đảo trên ba tài liệu; ít nhất k trong q; Bài tập 12.15."""
+    """Trộn danh sách đảo trên bốn tài liệu; ít nhất k trong q; Bài tập 12.15."""
 
-    DATA, CLEAN, BASE = [1, 2], [1, 3], [2, 3]
+    DATA, CLEAN, BASE = [1, 2], [1, 3], [2, 4]
 
     def test_ba_truy_van(self):
         so = td.DemSoSanh()
         self.assertEqual(td.tron(self.DATA, self.CLEAN, "giao", so), [1])
         self.assertLessEqual(so.so_lan, 4)
-        self.assertEqual(td.tron(self.DATA, self.BASE, "hop"), [1, 2, 3])
+        self.assertEqual(td.tron(self.DATA, self.BASE, "hop"), [1, 2, 4])
         self.assertEqual(td.tron(self.DATA, self.CLEAN, "hieu"), [2])
 
     def test_thoi_gian_doc_hai_danh_sach(self):
@@ -528,12 +528,13 @@ class TestTron(unittest.TestCase):
     def test_k_trong_q_bang_heap(self):
         vet = []
         kq = td.k_trong_q([self.DATA, self.CLEAN, self.BASE], 2, vet)
-        self.assertEqual(kq, [1, 2, 3])
+        self.assertEqual(kq, [1, 2])
         # Chỉ số danh sách: 0 = data, 1 = clean, 2 = base.
         self.assertEqual(vet, [
             ([(1, 0), (1, 1), (2, 2)], [(1, 0), (1, 1)], 2, True),
             ([(2, 0), (2, 2), (3, 1)], [(2, 0), (2, 2)], 2, True),
-            ([(3, 1), (3, 2)], [(3, 1), (3, 2)], 2, True),
+            ([(3, 1), (4, 2)], [(3, 1)], 1, False),
+            ([(4, 2)], [(4, 2)], 1, False),
         ])
         self.assertEqual(sum(len(lay) for _, lay, _, _ in vet), 6)     # T lần lấy đỉnh
 
@@ -541,7 +542,7 @@ class TestTron(unittest.TestCase):
         Ls = [self.DATA, self.CLEAN, self.BASE]
         self.assertEqual(td.k_trong_q(Ls, 3), [])
         self.assertEqual(td.tron_lan_luot(Ls, 3), [])
-        self.assertEqual(td.tron_lan_luot(Ls, 2), [1, 2, 3])
+        self.assertEqual(td.tron_lan_luot(Ls, 2), [1, 2])
         q, T = 3, 6
         so = td.DemSoSanh()
         td.tron_lan_luot(Ls, 2, so)

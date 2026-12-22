@@ -1,6 +1,6 @@
 # Bài tập Bài 12 — Chỉ mục và tìm kiếm trên dữ liệu ngoài bộ nhớ
 
-Các bài tập củng cố 12.5–12.18 dưới đây lấy từ bài tập cuối các Chương 10, 13, 14, 15 và 24 của Silberschatz, Korth và Sudarshan, *Database System Concepts*, ấn bản 7 (2019), kèm gợi ý và lời giải. Mọi số hiệu Định nghĩa, Định lý, Mệnh đề, Nhận xét, Thuật toán, Ví dụ và Tình huống 12.k là của [ghi chú Bài 12](material-viewer.html?doc=materials/lec-12/lecture-note.md&deck=lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html), nơi Bài tập 12.1–12.4 đứng ngay sau các mục; ký hiệu dùng như trong bảng ký hiệu của ghi chú. Bài tập 12.10 và 12.14 dùng cây dựng ở Bài tập 12.9, Bài tập 12.12 dùng cấu trúc dựng ở Bài tập 12.11, Bài tập 12.8 dùng kết luận của Bài tập 12.5. Bài tập 12.13 dùng bảng giảng viên của Ví dụ 12.1, Bài tập 12.18 dùng ba tài liệu của Ví dụ 12.24. Bốn bài 12.9, 12.11, 12.13 và 12.15 là bài tập trên lớp (recitation) của [bộ trang chiếu Bài 12](lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html). Bài tập xếp theo ba mức.
+Các bài tập củng cố 12.5–12.18 dưới đây lấy từ bài tập cuối các Chương 10, 13, 14, 15 và 24 của Silberschatz, Korth và Sudarshan, *Database System Concepts*, ấn bản 7 (2019), kèm gợi ý và lời giải. Mọi số hiệu Định nghĩa, Định lý, Mệnh đề, Nhận xét, Thuật toán, Ví dụ và Tình huống 12.k là của [ghi chú Bài 12](material-viewer.html?doc=materials/lec-12/lecture-note.md&deck=lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html), nơi Bài tập 12.1–12.4 đứng ngay sau các mục; ký hiệu dùng như trong bảng ký hiệu của ghi chú. Bài tập 12.10 và 12.14 dùng cây dựng ở Bài tập 12.9, Bài tập 12.12 dùng cấu trúc dựng ở Bài tập 12.11, Bài tập 12.8 dùng kết luận của Bài tập 12.5. Bài tập 12.13 dùng bảng giảng viên của Ví dụ 12.1. Bốn bài 12.9, 12.11, 12.13 và 12.15 là bài tập trên lớp (recitation) của [bộ trang chiếu Bài 12](lecture-12-chi-muc-va-tim-kiem-tren-du-lieu-ngoai-bo-nho.html). Bài tập xếp theo ba mức.
 
 ## Mục tiêu và bài tập
 
@@ -509,7 +509,16 @@ Lời giải của sách là Thuật toán 12.39 (TRỘN-LẦN-LƯỢT): giữ m
 - số phép so sánh: cấu trúc heap tốn $O(T\log(q+1))$, Thuật toán 12.39 tốn tới $T(q+1)/2-T/q$; với các danh sách cùng dài, tỉ số hai chi phí không phụ thuộc $T$. Khi $q$ lớn, $(q+1)/2$ vượt xa $\log_2(q+1)$ nên heap tốn ít phép so sánh hơn. Khi $q$ nhỏ, hai cách cùng cỡ $T$; mỗi lần vun xuống trên heap so sánh hai lần ở mỗi tầng, nên Thuật toán 12.39 có thể tốn ít phép so sánh hơn;
 - bộ nhớ: heap giữ $q$ phần tử, còn $C$ dài tới $T$ cặp. Khi $C$ không vừa bộ nhớ, mỗi lần trộn phải đọc và ghi lại $C$ trên đĩa, tức $q-1$ lượt qua $C$, trong khi Thuật toán 12.40 đọc mỗi danh sách đúng một lượt.
 
-**Kiểm tra lại.** Với ba danh sách của Ví dụ 12.26 và $k=3$: Ví dụ 12.26 cho mỗi định danh 1, 2, 3 giá trị đếm 2, nhỏ hơn 3, nên thuật toán trả tập rỗng. Đọc thẳng ba tài liệu: "data clean", "data base", "clean base", mỗi tài liệu chứa đúng hai trong ba từ, nên không tài liệu nào chứa cả ba, khớp.
+Đếm cụ thể số phép so sánh hai định danh, cùng đơn vị với cận của Thuật toán 12.39. Heap có tối đa $q$ phần tử, cao $\lfloor\log_2q\rfloor$. LẤY-ĐỈNH vun xuống, tốn tối đa $2\lfloor\log_2q\rfloor$ phép so sánh; ĐẨY-VÀO vun lên, tốn tối đa $\lfloor\log_2q\rfloor$; có $T$ lần LẤY-ĐỈNH và $T-q$ lần ĐẨY-VÀO. Bước *lấy ra* so đỉnh với $u$ tối đa $c_u+1$ lần cho định danh $u$ có mặt trong $c_u$ danh sách, tổng tối đa $2T$. Bản thay đỉnh gộp LẤY-ĐỈNH và ĐẨY-VÀO kế tiếp từ cùng danh sách: đặt phần tử kế vào đỉnh rồi vun xuống một lần. Bảng chưa kể VUN-HEAP (tối đa $2q$ phép so sánh):
+
+| $q$ | $\lfloor\log_2q\rfloor$ | Thuật toán 12.39 | Heap, tối đa | Heap thay đỉnh, tối đa |
+|---|---|---|---|---|
+| 32 | 5 | $33T/2-T/32\approx16{,}5T$ | $10T+5T+2T=17T$ | $10T+2T=12T$ |
+| $1\,000$ | 9 | $1\,001T/2-T/1\,000\approx500T$ | $18T+9T+2T=29T$ | $18T+2T=20T$ |
+
+Với $q=32$, cận của heap thường ngang cận của Thuật toán 12.39, chỉ bản thay đỉnh có cận nhỏ hơn; với $q=1\,000$, cận của heap nhỏ hơn khoảng 17 lần.
+
+**Kiểm tra lại.** Với ba danh sách của Ví dụ 12.26 và $k=3$: Ví dụ 12.26 cho định danh 1, 2 giá trị đếm 2 và định danh 3, 4 giá trị đếm 1, đều nhỏ hơn 3, nên thuật toán trả tập rỗng. Đọc thẳng bốn tài liệu "data clean", "data base", "clean", "base": mỗi tài liệu chứa nhiều nhất hai trong ba từ, khớp. Với $k=1$, thuật toán trả $\{1,2,3,4\}$, đúng kết quả của data OR clean OR base.
 :::
 
 ## Mức vận dụng
@@ -628,5 +637,5 @@ Map phát một cặp cho mỗi lần xuất hiện của từ, nên một từ 
 
 Nhóm theo khóa cho ba danh sách, sai khác một hoán vị: data → [1, 2]; clean → [1, 3]; base → [2, 3]. Reduce phát (data, "1, 2"), (clean, "1, 3"), (base, "2, 3").
 
-**Kiểm tra lại.** Sáu cặp trung gian ứng với sáu lần xuất hiện của từ trong ba tài liệu. Ba danh sách đầu ra trùng ba danh sách của đề và của Ví dụ 12.24; tổng độ dài $2+2+2=6$ bằng số cặp trung gian, vì không tài liệu nào chứa một từ hai lần.
+**Kiểm tra lại.** Sáu cặp trung gian ứng với sáu lần xuất hiện của từ trong ba tài liệu. Ba danh sách đầu ra trùng ba danh sách của đề; tổng độ dài $2+2+2=6$ bằng số cặp trung gian, vì không tài liệu nào chứa một từ hai lần.
 :::

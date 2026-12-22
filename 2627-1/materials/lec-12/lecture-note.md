@@ -213,7 +213,7 @@ Trong hệ quản trị cơ sở dữ liệu quan hệ:
 
 - B+-Tree là cấu trúc chỉ mục dùng rộng rãi nhất trong các cấu trúc giữ được hiệu quả khi tệp được chèn và xóa (Silberschatz và cộng sự 2019, §14.3, tr. 634);
 - khi một quan hệ khai báo khóa chính, phần lớn hệ tự tạo chỉ mục trên khóa chính và tra khóa mới trong chỉ mục đó ở mỗi lần chèn để kiểm khóa không trùng (§14.7, tr. 665);
-- phần lớn hệ không dùng chỉ mục băm cho dữ liệu trên đĩa, chủ yếu vì truy vấn khoảng, và dùng nó cho chỉ mục trong bộ nhớ (§24.5, tr. 1203).
+- phần lớn hệ không dùng chỉ mục băm cho dữ liệu trên đĩa, chủ yếu vì truy vấn khoảng, và dùng nó cho chỉ mục trong bộ nhớ, như chỉ mục tạm của phép nối băm (hash join) (§24.5, tr. 1203).
 
 <!-- note-topic-id: lec-12-topic-05 -->
 ### 1.4 Chọn bản ghi theo nhiều điều kiện
@@ -1204,6 +1204,8 @@ Quy nạp theo số lần chèn, NHÂN-ĐÔI-BẢNG và TÁCH-THÙNG đã thực
 Mỗi ý là một dòng của phần chi phí trong Thuật toán 12.28: thùng đầy chứa nhiều nhất $f_r$ bản ghi, và NHÂN-ĐÔI-BẢNG chỉ chép con trỏ. $\square$
 :::
 
+$f_r+1$ bản ghi có giá trị băm khác nhau nhưng chung $k$ bit đầu nằm ở ít nhất hai thùng có tiền tố dài hơn $k$ bit, nên $g\ge k+1$: bảng địa chỉ có ít nhất $2^{k+1}$ mục dù tệp chỉ có vài thùng.
+
 <!-- note-topic-id: lec-12-topic-13 -->
 ### 3.4 Chỉ mục băm và truy vấn khoảng
 
@@ -1370,6 +1372,8 @@ Bất biến của vòng so sánh: (i) mọi phần tử đứng trước vị t
 1. So 1 với 2: xuất 1, tăng $i$. So 2 với 2: bằng nhau, xuất 2, tăng cả hai. So 2 với 5: xuất 2, tăng $i$. So 5 với 5: xuất 5. Kết quả $[1,2,2,5]$ xuất 2 hai lần và không tăng nghiêm ngặt. Chứng minh dùng tính tăng nghiêm ngặt ở trường hợp *bằng nhau*: $u$ không xuất hiện lại ở vị trí sau, điều mà $L_1$ ở đây vi phạm.
 :::
 
+Với $\lvert L_1\rvert=2$, $\lvert L_2\rvert=5\,000$, tìm nhị phân từng định danh của $L_1$ trong $L_2$ tốn tới $2(\lfloor\log_25\,000\rfloor+1)=26$ phép so sánh, thay cho tới $5\,001$ của TRỘN.
+
 TRỘN tốn một phép so sánh cho mỗi định danh nó vượt qua. Trên bảng đăng ký học, nếu hai điều kiện trên thuộc tính ít giá trị mỗi điều kiện khớp $5\,000$ trong $10\,000$ bản ghi, TRỘN cần tới $10\,000$ phép so sánh.
 
 ## 5. Chỉ mục bitmap, chỉ mục đảo và trộn bằng cấu trúc heap
@@ -1496,15 +1500,17 @@ Với bảng đăng ký học ($n_r=10\,000$, $w=32$), một phép AND tốn $\l
 Một danh sách số thứ tự bản ghi, mỗi số 64 bit, gọn hơn bitmap khi số bản ghi khớp $m$ thỏa $64m<n_r$, tức ít hơn $1/64$ số bản ghi. Vì vậy chỉ mục bitmap hợp với thuộc tính ít giá trị, mỗi giá trị khớp nhiều bản ghi.
 :::
 
+Hai danh sách $5\,000$ định danh 64 bit chiếm $2\cdot10$ khối, đọc tốn $2(4+10\cdot0{,}1)=10$ ms, hơn $8{,}2$ ms của hai bitmap; TRỘN hai danh sách $m$ định danh tốn tới $2m-1$ phép so sánh, ít hơn 313 phép toán của AND khi $m\le156$.
+
 <!-- note-topic-id: lec-12-topic-18 -->
 ### 5.2 Chỉ mục đảo
 
 Trong một kho $10^6$ tài liệu, một từ khóa có mặt trong $10^3$ tài liệu có bitmap dài $10^6$ bit, còn danh sách định danh của nó chỉ dài $10^3\cdot64=64\,000$ bit. Chỉ mục đảo vì vậy giữ cho mỗi từ khóa danh sách định danh xếp tăng, và trả lời truy vấn AND, OR bằng TRỘN.
 
-::: example Ví dụ 12.24 (Ba tài liệu)
-**Dữ kiện.** Tài liệu 1 là "data clean", tài liệu 2 là "data base", tài liệu 3 là "clean base" (Silberschatz và cộng sự 2019, Bài tập 10.13, tr. 515).
+::: example Ví dụ 12.24 (Bốn tài liệu)
+**Dữ kiện.** Tài liệu 1 là "data clean", tài liệu 2 là "data base", tài liệu 3 là "clean", tài liệu 4 là "base" (dựa trên Silberschatz và cộng sự 2019, Bài tập 10.13, tr. 515).
 
-**Danh sách theo từ.** data: $[1,2]$; clean: $[1,3]$; base: $[2,3]$.
+**Danh sách theo từ.** data: $[1,2]$; clean: $[1,3]$; base: $[2,4]$.
 :::
 
 ::: definition Định nghĩa 12.38 (Chỉ mục đảo)
@@ -1513,8 +1519,8 @@ Cho một kho tài liệu có định danh là số nguyên. **Chỉ mục đả
 
 Ba danh sách của Ví dụ 12.24 thỏa định nghĩa, và các truy vấn AND, OR, AND NOT là TRỘN với phép $\cap$, $\cup$, $\setminus$. Ghi $L(\text{data})=[2,1]$ thì chỉ điều kiện "tăng nghiêm ngặt" hỏng, và TRỘN với phép $\cap$ và $[1,3]$ so 2 với 1, 2 với 3, 1 với 3 rồi hết danh sách: kết quả rỗng thay cho $\{1\}$. Mỗi từ khóa được tra trong một từ điển, ở đây là một B+-Tree theo từ khóa có mục trỏ tới vị trí danh sách trên đĩa.
 
-::: example Ví dụ 12.25 (Ba truy vấn trên ba tài liệu)
-**Dữ kiện.** $L_1=L(\text{data})=[1,2]$, $L_2=L(\text{clean})=[1,3]$, $L(\text{base})=[2,3]$.
+::: example Ví dụ 12.25 (Ba truy vấn trên bốn tài liệu)
+**Dữ kiện.** $L_1=L(\text{data})=[1,2]$, $L_2=L(\text{clean})=[1,3]$, $L(\text{base})=[2,4]$.
 
 **data AND clean: TRỘN với $\cap$.**
 
@@ -1532,15 +1538,15 @@ Kết quả $\{1\}$.
 :::
 
 ::: solution Lời giải câu data OR base
-Với $L_1=[1,2]$, $L_2=L(\text{base})=[2,3]$:
+Với $L_1=[1,2]$, $L_2=L(\text{base})=[2,4]$:
 
 | $i$ | $j$ | $L_1[i]$ | $L_2[j]$ | Bước | Xuất |
 |---|---|---|---|---|---|
 | 1 | 1 | 1 | 2 | $L_1[i]$ nhỏ hơn, tăng $i$ | 1 |
 | 2 | 1 | 2 | 2 | bằng nhau, tăng cả hai | 2 |
-| 3 | 2 | hết | 3 | xử lý phần còn lại | 3 |
+| 3 | 2 | hết | 4 | xử lý phần còn lại | 4 |
 
-Kết quả $\{1,2,3\}$.
+Kết quả $\{1,2,4\}$.
 :::
 
 Mỗi truy vấn hai từ khóa đọc hai danh sách, $2t_S+(b_1+b_2)\,t_T$, và so nhiều nhất $\lvert L_1\rvert+\lvert L_2\rvert$ lần (Mệnh đề 12.33).
@@ -1575,7 +1581,7 @@ Truy vấn "tài liệu chứa ít nhất $k$ trong $q$ từ khóa" cần trộn
 | xuất | 1 | $\lvert D\rvert\le T$ định danh | $\le T$ |
 :::
 
-Trên ba danh sách của Ví dụ 12.24 với $k=2$: $D=[(1,1),(2,1)]$ từ $L(\text{data})$; trộn với $L(\text{clean})=[1,3]$ được $[(1,2),(2,1),(3,1)]$; trộn với $L(\text{base})=[2,3]$ được $[(1,2),(2,2),(3,2)]$; cả ba định danh có số lần $2\ge k$, kết quả $\{1,2,3\}$.
+Trên ba danh sách của Ví dụ 12.24 với $k=2$: $D=[(1,1),(2,1)]$ từ $L(\text{data})$; trộn với $L(\text{clean})=[1,3]$ được $[(1,2),(2,1),(3,1)]$; trộn với $L(\text{base})=[2,4]$ được $[(1,2),(2,2),(3,1),(4,1)]$; chỉ định danh 1, 2 có số lần $2\ge k$, kết quả $\{1,2\}$.
 
 Sau lần trộn thứ $i$, số lần của mỗi định danh $u$ trong $D$ bằng số danh sách trong $L(x_1),\ldots,L(x_i)$ chứa $u$, nên bước *xuất* trả đúng kết quả. Với các danh sách cùng dài $T/q$, trước lần trộn thứ $i$ danh sách đếm dài tối đa $(i-1)T/q$, nên lần đó tốn tối đa $iT/q$ phép so sánh, và
 $$
@@ -1612,15 +1618,16 @@ Mỗi định danh của $L(x_1)$ bị so ở mọi lần trộn, cả $q-1$ l�
 :::
 
 ::: example Ví dụ 12.26 (Ba từ khóa, $k=2$)
-**Dữ kiện.** $L(\text{data})=[1,2]$, $L(\text{clean})=[1,3]$, $L(\text{base})=[2,3]$; $q=3$, $k=2$.
+**Dữ kiện.** $L(\text{data})=[1,2]$, $L(\text{clean})=[1,3]$, $L(\text{base})=[2,4]$; $q=3$, $k=2$.
 
 | Heap (định danh, danh sách) | LẤY-ĐỈNH; ĐẨY-VÀO | Đếm | Xuất |
 |---|---|---|---|
 | (1, data), (1, clean), (2, base) | 1 từ data, đẩy 2; 1 từ clean, đẩy 3 | 2 | 1 |
-| (2, data), (2, base), (3, clean) | 2 từ data, hết; 2 từ base, đẩy 3 | 2 | 2 |
-| (3, clean), (3, base) | 3 từ clean, hết; 3 từ base, hết | 2 | 3 |
+| (2, data), (2, base), (3, clean) | 2 từ data, hết; 2 từ base, đẩy 4 | 2 | 2 |
+| (3, clean), (4, base) | 3 từ clean, hết | 1 | — |
+| (4, base) | 4 từ base, hết | 1 | — |
 
-Kết quả $\{1,2,3\}$.
+Kết quả $\{1,2\}$.
 :::
 
 ![Heap nhỏ nhất giữ phần tử đầu của ba danh sách data, clean, base; hai phần tử bằng 1 được lấy ra cùng nhau, bộ đếm ghi 2.](img/lec-12/kofq-heap.svg)
@@ -1654,7 +1661,7 @@ Tệp `tron_danh_sach.py` của gói thực hành cài các thủ tục của M�
 
 ::: solution Lời giải câu hỏi tự kiểm tra
 1. Khi không xóa bản ghi nào, $E$ = `111111111111`. Bù Comp. Sci. là `011111011101`; AND với $E$ không đổi; bù $B_{\text{null}}$ là `111011111111`; AND được `011011011101`, 8 bản ghi. Không có bước AND với $\overline{B_{\text{null}}}$, bản ghi 4 với khoa rỗng sẽ bị trả, thành 9 bản ghi.
-2. Trộn $D=[1,2]$ với $[1,3]$: so 1 với 1, rồi 2 với 3, hết $D$; 2 phép so sánh. Trộn $D=[1,2,3]$ với $[2,3]$: so 1 với 2, 2 với 2, 3 với 3; 3 phép so sánh. Tổng 5, dưới cận $T(q+1)/2-T/q=6\cdot4/2-6/3=10$ với $T=6$, $q=3$.
+2. Trộn $D=[1,2]$ với $[1,3]$: so 1 với 1, rồi 2 với 3, hết $D$; 2 phép so sánh. Trộn $D=[1,2,3]$ với $[2,4]$: so 1 với 2, 2 với 2, 3 với 4; 3 phép so sánh. Tổng 5, dưới cận $T(q+1)/2-T/q=6\cdot4/2-6/3=10$ với $T=6$, $q=3$.
 :::
 
 Mỗi cấu trúc trên chỉ rẻ cho một loại điều kiện: chỉ mục bitmap trên khóa của bảng đăng ký học cần $10^4$ bitmap, mỗi bitmap $10^4$ bit, còn chỉ mục băm đọc mọi thùng cho một truy vấn khoảng.
@@ -1673,7 +1680,7 @@ Bảng đăng ký học nhận ba loại truy vấn: theo khóa chính, theo `ID
 | từ khóa | chỉ mục đảo | $q$ lần tra từ điển, cộng $q\,t_S+\sum_ib_i\,t_T$ | danh sách lưu liền nhau, xếp theo định danh |
 | khớp phần lớn quan hệ | quét tuyến tính | $t_S+b_r\,t_T$ | số bản ghi khớp lớn |
 
-Trên bảng giảng viên 4 khối, quét tốn $4{,}4$ ms (Ví dụ 12.4), ít hơn 5 nút B+-Tree của truy vấn El Said tới Kim (Ví dụ 12.11), $5\cdot4{,}1=20{,}5$ ms chưa kể khối bản ghi: bảng nhỏ không cần chỉ mục.
+CHỌN-CẤU-TRÚC tính thời gian đọc khối (Định nghĩa 12.3) của cấu trúc ở dòng ứng với loại truy vấn, rồi chọn quét khi thời gian đó không nhỏ hơn $t_S+b_r\,t_T$. Trên bảng giảng viên 4 khối, quét tốn $4{,}4$ ms (Ví dụ 12.4), ít hơn 5 nút B+-Tree của truy vấn El Said tới Kim (Ví dụ 12.11), $5\cdot4{,}1=20{,}5$ ms chưa kể khối bản ghi: bảng nhỏ không cần chỉ mục.
 
 ![Mô hình chi phí đọc khối dẫn tới bốn cấu trúc, mỗi nhánh ghi loại truy vấn và chi phí; ô quét tuyến tính ghi 44 ms cho bảng 400 khối.](img/lec-12/structure-costs.svg)
 

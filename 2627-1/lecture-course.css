@@ -806,3 +806,5 @@
 .reveal.course-deck.lecture-joins .example-slide pre.ex-code code { padding: 2px 8px 2px 4px; }
 .reveal.course-deck.lecture-index-search .example-slide pre.ex-code.ix-long code { line-height: 1.25; }
 .reveal.course-deck.lecture-index-search table.ex-table td.ix-gray { color: #526070; }
+.reveal.course-deck.lecture-index-search .ix-split .ix-figure.ix-short img { max-height: 250px; }
+.reveal.course-deck.lecture-index-search .ix-split.ix-split-wl { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }

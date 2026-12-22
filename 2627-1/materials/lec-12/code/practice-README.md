@@ -67,7 +67,7 @@ python3 bam_mo_rong.py             # chèn mười khóa của Bài tập 12.11,
 - Băm tĩnh theo mã: tìm 22222 đọc 1 khối, tìm 98345 đọc 2 khối; đọc mọi 480 thùng liền nhau 52 ms.
 - Băm mở rộng theo khoa: các trạng thái sau Srinivasan, Wu, Mozart, rồi Einstein, El Said, Gold, Katz, và trạng thái cuối có $g=3$, sáu thùng, Brandt ở thùng tràn.
 - Bitmap: Finance AND lương 80 000 cho bản ghi 9; ba truy vấn cho các bản ghi 1, 4, 6, 7, 11, rồi 3 bản ghi, rồi 8 bản ghi.
-- Ít nhất 2 trong 3 từ khóa: {1, 2, 3}; ít nhất 3 trong 3: tập rỗng.
+- Ít nhất 2 trong 3 từ khóa: {1, 2}; ít nhất 3 trong 3: tập rỗng.
 
 ## Phép kiểm ngẫu nhiên
 

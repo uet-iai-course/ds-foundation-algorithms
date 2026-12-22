@@ -1,4 +1,6 @@
-# Bài 12, giai đoạn 3: đề xuất chờ tác giả (sau sáu vòng chấm độc lập, 2026-12-22)
+# Bài 12, giai đoạn 3: đề xuất cho tác giả (2026-12-22)
+
+T1–T14 đã được tác giả duyệt và thực hiện (nhật ký yêu cầu hàng 64; T11 bỏ vì không có nguồn). Các mục A1–A8 ở cuối tệp đang chờ.
 
 **Bối cảnh.** Sau sáu vòng chấm độc lập (Claude CLI thay Codex), chưa mạch nào đạt điều kiện dừng là mọi tiêu chí ≥ 9. Điểm vòng 6 (Ý / Hiểu / Dẫn / Trực quan / Liên kết / Cân bằng / Từ LT):
 
@@ -42,3 +44,23 @@ Dưới đây là các đề xuất người chấm xin qua nhiều vòng mà qu
 
 - Xác nhận quy tắc tạm "Mật độ trang listing" (NT-DSFA-14): chữ trong khối mã giả giới hạn theo dòng, không tính vào NT17.
 - Phân biệt chỉ mục chính (primary) và chỉ mục phân cụm (clustering) trong ghi chú: người soạn bác ở vòng rà ghi chú, chờ tác giả.
+
+## Sau đợt T1–T14 (vòng chấm 7, 2026-12-22)
+
+Điểm vòng 7 tăng ở mọi mạch trừ M2 (giữ nguyên). Mạch thấp nhất vẫn là M6, ở tiêu chí Cân bằng trực giác–chứng minh (6,5). Các mục dưới đây không làm được trong trần hiện tại, hoặc cần tác giả quyết định.
+
+| # | Đề xuất | Mạch đã xin (vòng) | Quy tắc hoặc trần phải đổi | Chi phí |
+|---|---|---|---|---|
+| A1 | **Mã trên trang chiếu.** Người chấm M2, M3, M4 coi việc bỏ mã ở bước cài đặt (quyết định N9: bảng "điểm cần lưu ý", mã để ở ghi chú và gói thực hành) là chỗ lùi. M4 vòng 7 ghi "làm ngược hướng". Họ đề nghị 8–10 dòng mã kèm cột "dễ sai". Đề nghị tác giả chốt: giữ N9, hay cho phép một đoạn mã ngắn ở trang cài đặt của thuật toán chính | M2 (3–7), M3 (6–7), M4 (7) | NT-DSFA-14 bước 7 | 0 trang; mật độ trang listing (quy tắc tạm chưa xác nhận) |
+| A2 | M6: trang `s06-01b` thành bảng so sánh có cột bảng (4 khối / 400 khối) và cột "≤ 10 ms" tách khỏi "Chọn", để nói ra bài học "bảng nhỏ thì quét"; `s06-01a` thêm mã giả CHỌN-CẤU-TRÚC cạnh cây | M6 (6–7) | Xếp `s06-01b` vào loại trang so sánh, trần 60 thay cho 40 (NT17 đã cho 60 với trang so sánh) | 0 trang |
+| A3 | M7: trang "Cải tiến: thay đỉnh" (ý tưởng, mã giả, chi phí $2\lfloor\log_2q\rfloor+2$); `s07-09c` hiện dần theo hàng, thêm hàng "xuất theo thứ tự tăng" và hình "biên" | M7 (2–7) | Trần recitation 16 → 17; P7 cho trang tính đúng của recitation | +1 trang; khoảng 30 chữ bài tập |
+| A4 | M4: thuật toán phụ "tìm nhị phân từng định danh" ở `s04-05b` có câu ý tưởng và mã giả (vòng rút gọn); hiện dần ở `s04-00b` và `s04-05` | M4 (6–7) | Trần 75 → 76, hoặc cho `s04-05b` trần 40 khi có hình; P7 cho mạch 4 | +1 trang hoặc ngoại lệ trần |
+| A5 | M5: `s05-01` có đủ bài toán, ứng dụng (phân tích dữ liệu, §24.3, tr. 1184) và tính chất "mỗi cột một bit 1"; thêm ĐẾM (đếm bit 1) và bộ nhớ ở trang đánh giá | M5 (1–7; `s05-01` chưa đổi qua nhiều vòng) | Trần 75 → 76 (tách `s05-01`); khoảng +15 chữ ghi chú cho ĐẾM | +1 trang |
+| A6 | M1: thứ tự cuối mạch ("Vấn đề trung tâm" trước bài tập 12.1, để bài tập đứng cuối như NT-DSFA-14); câu tự kiểm trên lớp ($b_r$ nhỏ nhất để tìm nhị phân thắng quét là 330; "Finance hoặc lương 80 000": khối 1, 3, 4) | M1 (7) | NT11 đặt "Vấn đề trung tâm" ở cuối mạch mở đầu; đổi thứ tự cần tác giả. Câu tự kiểm cần +1 trang hoặc trần 60 → 70 cho `s01-11` | 0 hoặc +1 trang |
+| A7 | M2: lý do chọn bậc $n=20$. Ghi chú không có, người chấm vẫn xin (vòng 3–7). Nếu muốn, tác giả cho một giả thiết kích thước mục (khóa và con trỏ) để suy ra $n$ từ khối 4 KB | M2 (3–7) | Trần ghi chú (khoảng +20 chữ) | 0 trang |
+| A8 | Băm lại cả tệp ở `s03-03` và ghi chú dòng 1004 ghi "$2\cdot400$". Bảng băm tĩnh của `takes` có 480 thùng, nên chính xác hơn là "≥ $2\cdot400$" hoặc dùng 480. Sửa ghi chú trước rồi deck theo (NT3) | M3 (7) | không (sửa nhỏ ghi chú, cần duyệt) | +1 chữ ghi chú |
+
+**Nếu chỉ duyệt một ít:**
+- A1 quyết định hướng cho ba mạch.
+- A2 không tốn trang và nhắm đúng chỗ thấp nhất (M6).
+- A3 và A5 gỡ các mục người chấm M7, M5 đã xin nhiều vòng.
