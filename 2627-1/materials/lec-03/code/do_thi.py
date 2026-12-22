@@ -38,7 +38,7 @@ def hinh_5_7():
 
 
 def nhom_va_dich_chung(N):
-    """Nhóm N trang liên kết đôi một và trang X là đích chung (Bài tập 03.2)."""
+    """Nhóm N trang liên kết đôi một và trang X là đích chung (Bài tập 03.2; MMDS Hình 5.8)."""
     nhom = [f"p{k}" for k in range(1, N + 1)]
     G = {p: [q for q in nhom if q != p] + ["X"] for p in nhom}
     G["X"] = []

@@ -444,8 +444,8 @@ def kiem_muc_5():
     # bản ghi của A trong M_11 ghi bậc 1 (số đích trong khối): cặp gửi B thành 1/4, B nhận 7/20
     khoi_sai = dict(khoi)
     khoi_sai[(1, 1)] = [("A", 1, ["B"]), ("B", 2, ["A"])]
-    cap_sai = [p for J in (1, 2) for p in map_khoi(1, J, khoi_sai[(1, J)],
-                                                   {j: r[j] for j in doan[J - 1]}, doan[0])]
+    cap_sai = [p for b in (1, 2) for p in map_khoi(1, b, khoi_sai[(1, b)],
+                                                   {j: r[j] for j in doan[b - 1]}, doan[0])]
     assert ("B", F(1, 4)) in cap_sai
     z_B = sum(x for i, x in cap_sai if i == "B")
     assert z_B == F(3, 8) and B45 * z_B + F(1, 20) == F(7, 20)
@@ -501,7 +501,7 @@ def kiem_muc_5():
     assert DemByte.s_khoi(khoi_c)[0] == 6 and sum(len(dd) for dd in Gc.values()) == 7
     # Bài tập 03.4: chuỗi n trang chia k đoạn liền nhau
     def doan_lien(n, k):
-        return [list(range((J - 1) * n // k + 1, J * n // k + 1)) for J in range(1, k + 1)]
+        return [list(range((b - 1) * n // k + 1, b * n // k + 1)) for b in range(1, k + 1)]
     khoi4 = chia_khoi(chuoi(4), doan_lien(4, 2))
     assert khoi4 == {(1, 1): [(1, 2, [1, 2])], (1, 2): [], (2, 1): [(2, 1, [3])], (2, 2): [(3, 1, [4])]}
     assert DemByte.s_khoi(khoi4) == (3, 40)
@@ -510,7 +510,7 @@ def kiem_muc_5():
             if n % k:
                 continue
             kh = chia_khoi(chuoi(n), doan_lien(n, k))
-            assert all(I in (J, J + 1) for (I, J), M in kh.items() if M)
+            assert all(a in (b, b + 1) for (a, b), M in kh.items() if M)
             assert sum(1 for M in kh.values() if M) <= 2 * k - 1
             R, S = DemByte.s_khoi(kh)
             if n // k >= 2:

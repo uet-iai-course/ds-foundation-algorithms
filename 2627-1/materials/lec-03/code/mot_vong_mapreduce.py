@@ -69,50 +69,50 @@ def mot_vong_mapreduce(G, r, beta, cac_tac_vu, combine=True):
 # ---------------------------------------------------------------------------
 
 def chia_khoi(G, cac_doan):
-    """Biểu diễn của k^2 khối M_IJ (Định nghĩa 03.25).
+    """Biểu diễn của k^2 khối M_ab (Định nghĩa 03.25).
 
     cac_doan: danh sách k đoạn trang V_1, ..., V_k, rời nhau, hợp bằng mọi trang.
-    Trả từ điển (I, J) -> danh sách bản ghi (j, d_j, [các đích của j trong V_I]),
-    I, J đánh số từ 1; d_j là bậc ra trên toàn đồ thị; khối rỗng có danh sách rỗng.
+    Trả từ điển (a, b) -> danh sách bản ghi (j, d_j, [các đích của j trong V_a]),
+    a, b đánh số từ 1; d_j là bậc ra trên toàn đồ thị; khối rỗng có danh sách rỗng.
     """
-    doan_cua = {i: I for I, V in enumerate(cac_doan, start=1) for i in V}
+    doan_cua = {i: a for a, V in enumerate(cac_doan, start=1) for i in V}
     k = len(cac_doan)
-    khoi = {(I, J): [] for I in range(1, k + 1) for J in range(1, k + 1)}
+    khoi = {(a, b): [] for a in range(1, k + 1) for b in range(1, k + 1)}
     for j, dich in G.items():
-        J = doan_cua[j]
-        for I in range(1, k + 1):
-            dich_I = [i for i in dich if doan_cua[i] == I]
-            if dich_I:
-                khoi[(I, J)].append((j, len(dich), dich_I))
+        b = doan_cua[j]
+        for a in range(1, k + 1):
+            dich_a = [i for i in dich if doan_cua[i] == a]
+            if dich_a:
+                khoi[(a, b)].append((j, len(dich), dich_a))
     return khoi
 
 
-def map_khoi(I, J, M_IJ, r_J, V_I):
-    """MAP-KHỐI: cặp khởi tạo khi I = J, rồi một cặp (i, r_j / d_j) cho mỗi đích."""
-    cap = [(i, 0) for i in V_I] if I == J else []      # phát cặp khởi tạo
-    for j, d_j, dich in M_IJ:
+def map_khoi(a, b, M_ab, r_b, V_a):
+    """MAP-KHỐI: cặp khởi tạo khi a = b, rồi một cặp (i, r_j / d_j) cho mỗi đích."""
+    cap = [(i, 0) for i in V_a] if a == b else []      # phát cặp khởi tạo
+    for j, d_j, dich in M_ab:
         for i in dich:                                  # phát cặp
-            cap.append((i, r_J[j] / d_j))
+            cap.append((i, r_b[j] / d_j))
     return cap
 
 
 def mot_vong_theo_khoi(G, r, beta, cac_doan, combine=True, vet=None):
-    """MỘT-VÒNG-THEO-KHỐI: k^2 tác vụ Map, tác vụ (I, J) nhận M_IJ và r_J.
+    """MỘT-VÒNG-THEO-KHỐI: k^2 tác vụ Map, tác vụ (a, b) nhận M_ab và r_b.
 
     Trả (điểm mới, số cặp tới Reduce). vet (nếu có) nhận, cho mỗi tác vụ,
-    bộ ((I, J), các cặp gửi tới Reduce).
+    bộ ((a, b), các cặp gửi tới Reduce).
     """
     n = len(G)
     c = ((1 - beta) + beta * tong_nut_cut(G, r)) * Fraction(1, n)   # tổng nút cụt
     khoi = chia_khoi(G, cac_doan)
     nhom, so_cap = {}, 0
-    for (I, J), M_IJ in khoi.items():
-        r_J = {j: r[j] for j in cac_doan[J - 1]}
-        cap = map_khoi(I, J, M_IJ, r_J, cac_doan[I - 1])
+    for (a, b), M_ab in khoi.items():
+        r_b = {j: r[j] for j in cac_doan[b - 1]}
+        cap = map_khoi(a, b, M_ab, r_b, cac_doan[a - 1])
         if combine:
             cap = combine_cong(cap)                     # gộp
         if vet is not None:
-            vet.append(((I, J), cap))
+            vet.append(((a, b), cap))
         so_cap += len(cap)
         for i, x in cap:
             nhom.setdefault(i, []).append(x)
@@ -121,27 +121,27 @@ def mot_vong_theo_khoi(G, r, beta, cac_doan, combine=True, vet=None):
 
 
 def mot_vong_theo_hang_khoi(G, r, beta, cac_doan, vet=None):
-    """MỘT-VÒNG-THEO-HÀNG-KHỐI: một tác vụ cho mỗi hàng khối I.
+    """MỘT-VÒNG-THEO-HÀNG-KHỐI: một tác vụ cho mỗi hàng khối a.
 
-    Tác vụ giữ z_I, đọc lần lượt r_1, ..., r_k và cộng mọi phần điểm tới V_I.
-    Trả (điểm mới, số cặp tới Reduce). vet (nếu có) nhận (I, J, bản sao z_I)
-    sau khi đọc xong khối M_IJ.
+    Tác vụ giữ z_a, đọc lần lượt r_1, ..., r_k và cộng mọi phần điểm tới V_a.
+    Trả (điểm mới, số cặp tới Reduce). vet (nếu có) nhận (a, b, bản sao z_a)
+    sau khi đọc xong khối M_ab.
     """
     n = len(G)
     c = ((1 - beta) + beta * tong_nut_cut(G, r)) * Fraction(1, n)   # tổng nút cụt
     khoi = chia_khoi(G, cac_doan)
     k = len(cac_doan)
     moi, so_cap = {}, 0
-    for I in range(1, k + 1):
-        z = {i: 0 for i in cac_doan[I - 1]}
-        for J in range(1, k + 1):                       # gộp
-            r_J = {j: r[j] for j in cac_doan[J - 1]}
-            for j, d_j, dich in khoi[(I, J)]:
+    for a in range(1, k + 1):
+        z = {i: 0 for i in cac_doan[a - 1]}
+        for b in range(1, k + 1):                       # gộp
+            r_b = {j: r[j] for j in cac_doan[b - 1]}
+            for j, d_j, dich in khoi[(a, b)]:
                 for i in dich:
-                    z[i] += r_J[j] / d_j
+                    z[i] += r_b[j] / d_j
             if vet is not None:
-                vet.append((I, J, dict(z)))
-        for i in cac_doan[I - 1]:                       # hoàn tất
+                vet.append((a, b, dict(z)))
+        for i in cac_doan[a - 1]:                       # hoàn tất
             moi[i] = beta * z[i] + c
             so_cap += 1
     return moi, so_cap
@@ -191,29 +191,29 @@ class DemByte:
 
     @classmethod
     def theo_khoi(cls, G, r, beta, cac_doan, combine=True):
-        """Byte của Thuật toán 03.26: k^2 tác vụ, tác vụ (I, J) đọc M_IJ và r_J."""
+        """Byte của Thuật toán 03.26: k^2 tác vụ, tác vụ (a, b) đọc M_ab và r_b."""
         khoi = chia_khoi(G, cac_doan)
         R, S = cls.s_khoi(khoi)
         _, so_cap = mot_vong_theo_khoi(G, r, beta, cac_doan, combine)
-        I = S + sum(cls.DIEM * len(cac_doan[J - 1]) for (_, J) in khoi)
-        bo_nho = {(I_, J): cls.DIEM * (len(cac_doan[J - 1]) + len(cac_doan[I_ - 1]))
-                  for (I_, J) in khoi}
-        so_canh = {ij: sum(len(dich) for _, _, dich in M) for ij, M in khoi.items()}
+        I = S + sum(cls.DIEM * len(cac_doan[b - 1]) for (_, b) in khoi)
+        bo_nho = {(a, b): cls.DIEM * (len(cac_doan[b - 1]) + len(cac_doan[a - 1]))
+                  for (a, b) in khoi}
+        so_canh = {ab: sum(len(dich) for _, _, dich in M) for ab, M in khoi.items()}
         return {"R": R, "S_blocks": S, "I": I, "H": cls.CAP * so_cap, "q": so_cap,
                 "B_task": bo_nho, "so_canh": so_canh}
 
     @classmethod
     def theo_hang_khoi(cls, G, r, beta, cac_doan):
-        """Byte của Thuật toán 03.28: k tác vụ, tác vụ I đọc M_I1..M_Ik và r_1..r_k."""
+        """Byte của Thuật toán 03.28: k tác vụ, tác vụ a đọc M_a1..M_ak và r_1..r_k."""
         khoi = chia_khoi(G, cac_doan)
         k = len(cac_doan)
         R, S = cls.s_khoi(khoi)
         _, so_cap = mot_vong_theo_hang_khoi(G, r, beta, cac_doan)
         I = S + k * sum(cls.DIEM * len(V) for V in cac_doan)
         lon_nhat = max(len(V) for V in cac_doan)
-        bo_nho = {I_: cls.DIEM * (len(cac_doan[I_ - 1]) + lon_nhat) for I_ in range(1, k + 1)}
-        so_canh = {I_: sum(len(dich) for J in range(1, k + 1) for _, _, dich in khoi[(I_, J)])
-                   for I_ in range(1, k + 1)}
+        bo_nho = {a: cls.DIEM * (len(cac_doan[a - 1]) + lon_nhat) for a in range(1, k + 1)}
+        so_canh = {a: sum(len(dich) for b in range(1, k + 1) for _, _, dich in khoi[(a, b)])
+                   for a in range(1, k + 1)}
         return {"R": R, "S_blocks": S, "I": I, "H": cls.CAP * so_cap, "q": so_cap,
                 "B_task": bo_nho, "so_canh": so_canh}
 
