@@ -295,19 +295,21 @@ Khung NT11 (bìa, tiên quyết, mục tiêu, nội dung, vấn đề trung tâm
 - **Đối tượng trung tâm:** $b\,t_T+S\,t_S$ với hai bộ số.
 - **Dữ kiện kế thừa:** `s01-07`; $t_T$, $t_S$ (`s01-02`).
 - **Sản phẩm; bằng chứng:** hai dòng thay số đúng; giải thích được hệ số khoảng 932.
-- **Mặt trang (v7b, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "**Lời giải:** $10\,000$: mỗi con trỏ một lần định vị."
   - "**Trực quan.** Khối liền: một lần định vị."
   - $$\underbrace{\tA{b\,t_T}}_{(1)}+\underbrace{\tB{S\,t_S}}_{(2)}$$
   - chú giải `.formula-legend`: "(1) truyền · (2) định vị"
+  - $$10\,000\,(t_S+t_T)=41\,000\ \text{ms}$$
   - "qua chỉ mục: $\tA{10\,000\cdot0{,}1}+\tB{10\,000\cdot4}=41\,000\ \text{ms}$"
   - "quét: $\tA{400\cdot0{,}1}+\tB{1\cdot4}=44\ \text{ms}$"
 - **Hình:** `sap-qua-chi-muc-thoi-gian-slide.svg` (sửa, v4): trục tuyến tính; thanh "qua chỉ mục" chồng hai phần "định vị 40 000" (`term-b`) và "truyền 1 000" (`term-a`); thanh "quét, chưa sắp" vẽ tối thiểu 2 px, nhãn "44 ms"; nhãn "932 lần" giữa hai thanh.
 - **Ghi chú diễn giả:** hàng "một lượt quét" đọc bảng chưa sắp theo thứ tự lưu. Mỗi con trỏ dẫn tới một khối ở vị trí mới, nên mỗi bản ghi một lần định vị. Đọc theo chỉ mục chậm hơn một lượt quét $41\,000/44\approx932$ lần. Nếu bảng lưu phân cụm theo `ID`, đọc theo thứ tự lá là một lượt quét 44 ms (câu tự kiểm tra 1 của §1). Bài toán đòi đầu ra theo thứ tự trên khối liền nhau; chỉ mục chỉ cho thứ tự logic. Nguồn: ghi chú VD 13.2; DSC §15.4, tr. 701.
 - **Sửa v6:** D1-7, D1-8, D1-9: Lời giải thêm "mỗi bản ghi một lần định vị"; bảng hai hàng thay bằng hai dòng thay số giữ `\tA`, `\tB` (điều phối viên duyệt); "ms" vào trong công thức, nhãn "quét:", "Trực quan." rút gọn để giữ trần 30; hình H2; ghi chú diễn giả thêm câu "mốc dưới".
 - **Sửa v7:** Lời giải nêu lý do: mỗi con trỏ tới một khối mới.
+- **Sửa v8:** F1-1: thêm $10\,000\,(t_S+t_T)=41\,000$ ms dưới công thức chi phí ở cột phải (bản đủ có ·4,1 tràn cột, bỏ bước giữa).
 - **Quyết định:** thêm; công thức NT31 đặt ở đây vì dòng thay số là chính lời giải.
-- **Số đếm:** 29 (`deck_lint`, v7b, trước 30; trần 30). **note-topic-id:** `lec-13-topic-03`. **Mục tiêu:** 1.
+- **Số đếm:** 29 (`deck_lint`, v8, trước 29; trần 30). **note-topic-id:** `lec-13-topic-03`. **Mục tiêu:** 1.
 
 #### `lec13-s01-09` — Bài toán: kết nối hai quan hệ
 
@@ -336,7 +338,7 @@ Khung NT11 (bìa, tiên quyết, mục tiêu, nội dung, vấn đề trung tâm
 - **Đối tượng trung tâm:** VÒNG-LẶP-LỒNG và bảng chi phí ba hàng.
 - **Dữ kiện kế thừa:** hai bảng mẫu (`s01-05`); $t_T$, $t_S$ (`s01-02`).
 - **Sản phẩm; bằng chứng:** hai dòng chi phí đúng; giải thích vì sao đổi vai giảm truyền nhưng tăng định vị.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v9, khớp deck):**
   - "**Giả thiết:** xấu nhất, $M=3$."
 
 ```
@@ -345,7 +347,8 @@ VÒNG-LẶP-LỒNG(r, s, θ)  ▷ kết nối vòng lặp lồng (nested-loop jo
     với mỗi tᵣ trong khối:           ▷ r: quan hệ ngoài (outer relation)
       định vị về đầu s; đọc từng khối ▷ (3), (1)
       với mỗi tₛ của s:              ▷ s: quan hệ trong (inner relation)
-        nếu θ(tᵣ, tₛ): thêm tᵣ·tₛ vào khối ra  ▷ mỗi cặp xét một lần
+        nếu θ(tᵣ, tₛ): thêm tᵣ·tₛ vào khối ra
+          ▷ θ tùy ý: xét mọi cặp, mỗi cặp một lần
 ```
 
   - $$\underbrace{n_r\,b_s}_{(1)}+\underbrace{b_r}_{(2)}\qquad\underbrace{n_r}_{(3)}+\underbrace{b_r}_{(4)}$$
@@ -355,8 +358,9 @@ VÒNG-LẶP-LỒNG(r, s, θ)  ▷ kết nối vòng lặp lồng (nested-loop jo
 - **Mật độ trang listing:** một cột 5 dòng; chữ ngoài `<pre>` khoảng 38.
 - **Sửa v6:** D1-12, D1-13: Giả thiết "xấu nhất, $M=3$"; hàng "tốt nhất: $s$ vừa bộ nhớ"; lớp `jn-nowrap` (cột số không xuống dòng); cột ms chỉ ghi kết quả, phép cộng xuống ghi chú diễn giả để bảng vừa cột phải không ngắt số; ghi chú diễn giả thêm câu xấu nhất / tốt nhất.
 - **Sửa v7:** Listing mới có lý do ở chú thích `▷`: (1)–(4) của công thức chi phí, quan hệ ngoài/trong, mỗi cặp xét một lần.
+- **Sửa v9:** G1-1: chú thích "▷ θ tùy ý: xét mọi cặp, mỗi cặp một lần" ở dòng riêng (dòng cuối đã chạm bề rộng 1224).
 - **Quyết định:** thêm; listing và bảng chung một trang vì listing chỉ 5 dòng. v5 (R1-2): công thức đủ hai phần, bốn nhãn; ô ms tách truyền + định vị; hàng tốt nhất trở lại; thuật ngữ vào chú thích `▷` của listing; tiêu đề không tiếng Anh. v4: công thức có nhãn (NT31) và dòng giả thiết trở lại mặt trang, ý tưởng lên tiêu đề; hàng "tốt nhất: $s$ vừa bộ nhớ" (500, 2, 58 ms) xuống ghi chú diễn giả để giữ trần.
-- **Số đếm:** 36 (`deck_lint`, v7, trước 36; trần 40). **note-topic-id:** `lec-13-topic-04`. **Mục tiêu:** 3, 4.
+- **Số đếm:** 36 (`deck_lint`, v9, trước 36; trần 40). **note-topic-id:** `lec-13-topic-04`. **Mục tiêu:** 3, 4.
 
 #### `lec13-s01-11` — Ứng dụng của sắp xếp ngoài và kết nối
 
@@ -364,14 +368,16 @@ VÒNG-LẶP-LỒNG(r, s, θ)  ▷ kết nối vòng lặp lồng (nested-loop jo
 - **Mục đích:** cho thấy hai phép toán chạy trong hệ thống thật, mỗi hàng một nguồn.
 - **Việc của sinh viên:** đọc bảng; nêu một truy vấn SQL cần sắp và một truy vấn cần kết nối.
 - **Đối tượng trung tâm:** bảng `Hệ thống | Sắp xếp ngoài | Kết nối`.
-- **Mặt trang (v7, khớp deck):**
-  - bảng `Hệ thống | Cần | Thuật toán`: PostgreSQL | `ORDER BY` vượt bộ nhớ | sắp ngoài; Hadoop | trước Reduce | sắp ngoài; bộ thực thi truy vấn | mọi phép kết nối | chọn theo chi phí
+- **Mặt trang (v9, khớp deck):**
+  - bảng `Hệ thống | Cần | Thuật toán`: PostgreSQL | ORDER BY vượt bộ nhớ | sắp ngoài; Hadoop | trước Reduce | sắp ngoài; bộ thực thi truy vấn | mọi phép kết nối | chọn theo chi phí
   - "**Kết luận:** đọc khối liền nhau, ít lần."
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** Hai cách thô trả giá theo từng bản ghi; cách nhanh đọc mỗi khối ít lần, theo dãy khối liền nhau. Hệ quản trị cơ sở dữ liệu dùng sắp xếp ngoài cho `ORDER BY`, `DISTINCT`, `GROUP BY` và nạp hàng loạt B+-Tree. Bộ thực thi truy vấn chọn cho mỗi phép kết nối một thuật toán theo chi phí ước lượng bằng số lần truyền và số lần định vị. PostgreSQL 19 có vòng lặp lồng, trộn, băm; `work_mem` mặc định 4 MB. MySQL từ 8.0.20 dùng kết nối băm thay kết nối vòng lặp lồng theo khối. Spark SQL 4.3.0 gửi bảng dưới 10 MB tới mọi máy và băm tại chỗ. MapReduce lấy thuộc tính chung làm khóa. Nguồn từng hàng: DSC §15.1–15.2, tr. 690–692; §15.4, tr. 701; §15.6, tr. 719–723; §14.4.4, tr. 653–654; tài liệu PostgreSQL 19, §19.4.1, §51.5.1, mã nguồn `tuplesort.c`; tài liệu MySQL 8.0, §10.2.1.7 và "Hash Join Optimization"; tài liệu Spark SQL 4.3.0, "Performance Tuning"; Leskovec và cộng sự 2020, §2.2, tr. 25; §2.3.7, tr. 37; tài liệu Hadoop MapReduce.
 - **Sửa v7:** Hàng Hadoop thay MySQL; câu MySQL 8.0.18/8.0.20 vào ghi chú diễn giả; nguồn thêm Hadoop.
+- **Sửa v8:** F1-6: `ORDER&nbsp;BY`.
+- **Sửa v9:** G1-2: ORDER BY chữ thường, bỏ `<code>`.
 - **Quyết định:** thêm; v5 (R1-3): hàng bộ thực thi truy vấn (ghi chú dòng 205) thay hàng Spark SQL, hàng MapReduce xuống ghi chú diễn giả, thêm dòng Kết luận, để trang ≤ 40; hai danh sách ứng dụng của ghi chú (§1.2, §1.3) gộp một bảng như Bài 12 `s01-10`, để mạch 1 còn 11 trang (mục 12).
-- **Số đếm:** 39 (`deck_lint`, v7, trước 39; trần 40). **note-topic-id:** `lec-13-topic-03`, `-04`. **Mục tiêu:** 5.
+- **Số đếm:** 39 (`deck_lint`, v9, trước 39; trần 40). **note-topic-id:** `lec-13-topic-03`, `-04`. **Mục tiêu:** 5.
 
 ### Mạch 2 — Sắp xếp quan hệ lớn hơn bộ nhớ: sắp xếp–trộn ngoài bộ nhớ (`#/2`, 13 trang, 25 phút)
 
@@ -408,14 +414,15 @@ Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán s�
 - **Đối tượng trung tâm:** bảng `Tính chất | Hệ quả` bốn hàng.
 - **Dữ kiện kế thừa:** 44 ms và 1 640 ms (Bài 12, VD 12.3; `s01-08`).
 - **Sản phẩm; bằng chứng:** ở `s02-04` chỉ đúng dòng listing dùng mỗi tính chất.
-- **Mặt trang (v7, khớp deck):**
-  - bảng không hàng tiêu đề: khối liền rẻ hơn | 400 khối liền: 44 ms; rải rác: $400\cdot4{,}1=1\,640$ ms; sắp được $M$ khối | đoạn đầu: sắp trong bộ nhớ; trộn chỉ cần đầu dãy | một khối mỗi dãy; trộn $K$ đoạn: số đoạn chia cho $K$ | số lượt cỡ $\log_K D$, $D$: số đoạn đầu
+- **Mặt trang (v8, khớp deck):**
+  - bảng không hàng tiêu đề: khối liền rẻ hơn | 400 khối liền: 44 ms; rải rác: $400\cdot(t_S+t_T)=400\cdot4{,}1=1\,640$ ms; sắp được $M$ khối | đoạn đầu: sắp trong bộ nhớ; trộn chỉ cần đầu dãy | một khối mỗi dãy; trộn $K$ đoạn: số đoạn chia cho $K$ | số lượt cỡ $\log_K D$, $D$: số đoạn đầu
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** tính chất 1: khối liền nhau rẻ hơn khối rải rác; tính chất 2: sắp $M$ khối trong bộ nhớ không tốn I/O; tính chất 3: trộn $K$ dãy đã sắp chỉ cần bản ghi đầu của mỗi dãy, nên mỗi dãy một khối bộ nhớ; tính chất 4: mỗi lần trộn $K$ dãy thành một. Tính chất 1 cho lý do đọc theo khối liền nhau thay cho theo chỉ mục; tính chất 2 cho bước *tạo đoạn*; tính chất 3 cho bộ nhớ của TRỘN-NHIỀU-ĐƯỜNG (một khối đệm mỗi đoạn); tính chất 4 cho số lượt. Tính chất 3 là ý của Mệnh đề 12.41: một cấu trúc heap giữ phần tử nhỏ nhất chưa lấy của mỗi danh sách. Nguồn: ghi chú §2.1.
 - **Sửa v6:** D2-3: hàng 1 ghi phép tính $400\cdot4{,}1=1\,640$; hàng 4 "số đoạn chia cho $K$", "$D$: số đoạn đầu".
 - **Sửa v7:** Ô "đoạn đầu: sắp trong bộ nhớ".
+- **Sửa v8:** F2-1: ô rải rác ghi $400\cdot(t_S+t_T)=400\cdot4{,}1$.
 - **Quyết định:** thêm.
-- **Số đếm:** 40 (`deck_lint`, v7, trước 37; trần 40). **note-topic-id:** `lec-13-topic-05`. **Mục tiêu:** 1.
+- **Số đếm:** 40 (`deck_lint`, v8, trước 40; trần 40). **note-topic-id:** `lec-13-topic-05`. **Mục tiêu:** 1.
 
 #### `lec13-s02-03` — Tạo đoạn $M$ khối, rồi trộn $M-1$ đoạn một lúc
 
@@ -426,17 +433,18 @@ Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán s�
 - **Dữ kiện kế thừa:** bốn tính chất (`s02-02`); $b_r=400$.
 - **Kiến thức đầu vào:** sắp xếp trộn (CTDL).
 - **Sản phẩm; bằng chứng:** $D=134$, $p=8$ (v4 bỏ dòng $D=4$, $p=2$: lộ lời giải câu hỏi `s02-05`, NT33).
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - $$\tC{p}=\bigl\lceil\log_{M-1}\underbrace{D}_{(1)}\bigr\rceil,\qquad D=\lceil b_r/M\rceil$$
-  - chú giải `.formula-legend`: "(1) số đoạn ban đầu"
+  - chú giải `.formula-legend`: "(1) số đoạn ban đầu · $p$: số lượt trộn, kể cả lượt cuối"
   - $$b_r=400,\ M=3:\quad D=134,\ \tC p=8$$
-  - "**Trực quan.** Như sắp xếp trộn trong bộ nhớ, theo khối: mỗi lượt chia số đoạn cho $M-1$."
+  - "**Trực quan.** Như sắp xếp trộn: mỗi lượt chia số đoạn cho $M-1$."
 - **Hình:** `bo-nho-tron-slide.svg`: $M-1$ khối vào nối với các đoạn trên đĩa, một khối ra nối với đoạn mới; ngoặc "K = M − 1".
 - **Ghi chú diễn giả:** sắp xếp trộn trong bộ nhớ bắt đầu từ đoạn một phần tử và trộn hai đoạn một lúc; ở đây đoạn đầu dài $M$ khối vì $M$ khối sắp được trong bộ nhớ, đoạn nằm trên đĩa, và bộ nhớ có $M-1$ khối vào cộng một khối ra. Bổ đề 13.7: sau lượt $j$ còn $\lceil D/K^j\rceil$ đoạn, chứng minh bằng quy nạp với $\lceil\lceil x\rceil/K\rceil=\lceil x/K\rceil$. $2^7=128<134\le256=2^8$ nên $p=8$. Nguồn: ghi chú §2.2, BĐ 13.7, MĐ 13.6 (hình bộ nhớ).
 - **Sửa v6:** D2-4: mặt trang giữ nguyên; hình H4 (thang 134 → 1, 8 lượt); `alt` theo `<desc>`.
 - **Sửa v7:** Hình `bo-nho-tron-slide.svg` (1200×440) lên lớp `jn-h310`, chữ trong hình ≈ 22 px ở 1600×900; câu "Như sắp xếp trộn…" gộp vào dòng Trực quan để có chỗ.
+- **Sửa v8:** F2-3: chú giải thêm "$p$: số lượt trộn, kể cả lượt cuối"; dòng Trực quan rút "Như sắp xếp trộn: …" để giữ trần 30; hình H30 vẽ lại, `alt` theo `<desc>`.
 - **Quyết định:** thêm; tên tiếng Anh "external sort–merge" lên mặt trang ở `s02-04` để trang này dưới trần 30.
-- **Số đếm:** 23 (`deck_lint`, v7, trước 26; trần 30). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
+- **Số đếm:** 26 (`deck_lint`, v8, trước 23; trần 30). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
 
 #### `lec13-s02-04` — Thuật toán: sắp xếp–trộn ngoài bộ nhớ
 
@@ -445,7 +453,7 @@ Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán s�
 - **Việc của sinh viên:** đọc listing; chỉ ra dòng dùng tính chất 2 (sắp trong bộ nhớ) và dòng dùng tính chất 4 (vòng lặp lượt).
 - **Đối tượng trung tâm:** SẮP-XẾP-NGOÀI, TẠO-ĐOẠN, MỘT-LƯỢT-TRỘN.
 - **Sản phẩm; bằng chứng:** chạy được ba nhãn *tạo đoạn*, *lượt trộn j*, *lượt cuối* ở `s02-05`.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "Sắp xếp–trộn ngoài bộ nhớ (external sort–merge); **Đầu vào:** $r$, $M\ge3$; **Đầu ra:** $r$ theo $A$."
 
 ```
@@ -454,8 +462,8 @@ SẮP-XẾP-NGOÀI(r, M)
   K ← M − 1; L ← TẠO-ĐOẠN(r, M) ▷ tạo đoạn
   trong khi L có hơn K đoạn:
     L ← MỘT-LƯỢT-TRỘN(L, K)   ▷ lượt trộn j
-  TRỘN-NHIỀU-ĐƯỜNG(L)         ▷ lượt cuối
-    chuyển thẳng ra, không ghi đĩa
+  TRỘN-NHIỀU-ĐƯỜNG(L)         ▷ lượt cuối:
+    ▷ chuyển thẳng ra, không ghi đĩa
 
 TẠO-ĐOẠN(r, M)
   L ← dãy rỗng
@@ -472,6 +480,7 @@ MỘT-LƯỢT-TRỘN(L, K)
   với mỗi nhóm K đoạn liền nhau của L
       (nhóm cuối có thể ít hơn K):
     đoạn mới ← TRỘN-NHIỀU-ĐƯỜNG(nhóm)
+      ▷ nhỏ nhất trong các đầu đoạn
     thêm đoạn mới vào L′
   trả L′
 ```
@@ -480,8 +489,9 @@ MỘT-LƯỢT-TRỘN(L, K)
 - **Ghi chú diễn giả:** $r$ nằm trên $b_r$ khối liền nhau. Trường hợp biên: $b_r\le M$ cho một đoạn, một lần sắp trong bộ nhớ là xong. Lượt cuối không ghi ra đĩa: bản ghi chuyển thẳng cho phép toán kế, khớp đầu ra của bài toán. Dừng: mỗi lượt đưa $D$ đoạn về $\lceil D/K\rceil<D$ đoạn vì $K\ge2$. Nhóm cuối của MỘT-LƯỢT-TRỘN có thể ít hơn $K$ đoạn. Nguồn: ghi chú TL 13.8; DSC §15.4.1, tr. 702–703.
 - **Sửa v6:** Vòng chân trang: dòng tên thuật toán gộp với dòng Đầu vào/Đầu ra (một đoạn, tránh PARA2).
 - **Sửa v7:** Thêm trường hợp $b_r\le M$; hai dòng TẠO-ĐOẠN gộp để giữ 14 dòng.
+- **Sửa v8:** F2-8: dòng lượt cuối thành chú thích `▷`; thêm "▷ nhỏ nhất trong các đầu đoạn" dưới lời gọi TRỘN-NHIỀU-ĐƯỜNG; lề trong khung mã (CSS).
 - **Quyết định:** thêm; TRỘN-NHIỀU-ĐƯỜNG tách sang `s02-06` để mỗi cột ≤ 14 dòng; v3 đặt chạy tay các lượt (`s02-05`) ngay sau listing này, trước TRỘN-NHIỀU-ĐƯỜNG (NT-DSFA-14).
-- **Số đếm:** 16 (`deck_lint`, v7, trước 16; trần 40). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
+- **Số đếm:** 16 (`deck_lint`, v8, trước 16; trần 40). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
 
 #### `lec13-s02-05` — Ví dụ: sắp mười hai bản ghi, các lượt ▶
 
@@ -491,7 +501,7 @@ MỘT-LƯỢT-TRỘN(L, K)
 - **Đối tượng trung tâm:** dãy $L$ sau *tạo đoạn*, sau lượt 1, sau lượt cuối.
 - **Dữ kiện kế thừa:** mười hai bản ghi (`s02-01`); listing (`s02-04`); công thức $p=\lceil\log_{M-1}D\rceil$ (`s02-03`); $D=4$, $p=2$ tính lại trên mười hai bản ghi.
 - **Sản phẩm; bằng chứng:** bốn đoạn, hai đoạn, dãy đã sắp; trả lời đúng 2 lượt.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "$M=3$, mỗi khối một bản ghi."
   - "**Câu hỏi:** bốn đoạn, $K=2$: mấy lượt trộn kể cả lượt cuối, 1, 2 hay 3?"
   - "**Lời giải:** 2 lượt, $\tC p=\lceil\log_24\rceil$."
@@ -504,8 +514,9 @@ MỘT-LƯỢT-TRỘN(L, K)
 - **Ghi chú diễn giả:** phương án sai: 1 (nghĩ một lần trộn nhận mọi đoạn, quên $K=M-1=2$), 3 (đếm số lần trộn $D-1=3$ thay cho số lượt). Lượt 1 có hai lần trộn hai đường; còn 2 đoạn, không còn hơn $K$, nên lượt cuối trộn chúng mà không ghi ra đĩa. Số đoạn giảm $4\to2\to1$ như Bổ đề 13.7. Nguồn: ghi chú VD 13.5; DSC Hình 15.4, tr. 703.
 - **Sửa v6:** D2-6: hình H5 (nhãn phần cộng thêm của bộ đếm); `alt` theo `<desc>`.
 - **Sửa v7:** `alt` theo `<desc>` của hình mới.
+- **Sửa v8:** H31: `alt` theo `<desc>` mới.
 - **Quyết định:** thêm; câu hỏi của mạch 2 là một bước của chạy tay (E9, NT33) thay câu "$M=3$ cần mấy lượt" của `outline.md` §14, vì câu đó là phép thay số ở `s02-03`, `s02-11` (mục 12).
-- **Số đếm:** 27 (`deck_lint`, v7, trước 27; trần 30). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
+- **Số đếm:** 27 (`deck_lint`, v8, trước 27; trần 30). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
 
 #### `lec13-s02-06` — Thuật toán: trộn nhiều đường
 
@@ -515,24 +526,23 @@ MỘT-LƯỢT-TRỘN(L, K)
 - **Đối tượng trung tâm:** TRỘN-NHIỀU-ĐƯỜNG và heap.
 - **Kiến thức đầu vào:** VUN-HEAP, LẤY-ĐỈNH, ĐẨY-VÀO (`s01-02`).
 - **Sản phẩm; bằng chứng:** nêu đúng mệnh đề "mỗi khối đầu vào đọc đúng một lần".
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
 
 ```
 TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q])
+  ▷ đoạn đã sắp ⇒ nhỏ nhất ở một đầu đoạn
   với i ← 1..q: đọc khối đầu của Lᵢ
-                         ▷ nạp khối đầu
   H ← VUN-HEAP(bản ghi đầu của mỗi Lᵢ)
   trong khi H khác rỗng:
-    (t, i) ← LẤY-ĐỈNH(H)
-      ▷ nhỏ nhất còn lại; O(log(q+1))
+    (t, i) ← LẤY-ĐỈNH(H)  ▷ O(log(q+1))
     thêm t vào khối ra
-    khối ra đầy: ghi ra đĩa,
-      hay chuyển thẳng ra ở lượt cuối
+    khối ra đầy: ghi ra đĩa (lượt cuối: chuyển thẳng)
     nếu khối đệm của Lᵢ hết, Lᵢ còn khối:
       đọc khối kế của Lᵢ  ▷ nạp khối kế tiếp
     nếu Lᵢ còn bản ghi:
       ĐẨY-VÀO(H, bản ghi kế của Lᵢ)
   ghi khối ra cuối nếu còn bản ghi
+  ▷ bộ nhớ q + 1 khối; mỗi khối đọc một lần
 ```
 
   - "**Mệnh đề.** $q$ đoạn, $q+1$ khối bộ nhớ:"
@@ -541,8 +551,9 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q])
 - **Mật độ trang listing:** một cột 12 dòng; chữ ngoài `<pre>` khoảng 37.
 - **Ghi chú diễn giả:** heap luôn giữ bản ghi nhỏ nhất chưa lấy của mỗi đoạn còn bản ghi; khi đỉnh thuộc đoạn $i$ được lấy, bản ghi kế của đoạn $i$ được đẩy vào, và vì đoạn $i$ đã sắp, đó là bản ghi nhỏ nhất còn lại của đoạn $i$. Mỗi phần còn lại đã sắp, nên đỉnh heap nhỏ nhất trong mọi bản ghi chưa lấy. Mỗi lần LẤY-ĐỈNH bớt một bản ghi chưa xuất, nên vòng lặp dừng. Nguồn: ghi chú TL 13.8, MĐ 13.6 và chứng minh.
 - **Sửa v7:** Chú thích LẤY-ĐỈNH nêu lý do và chi phí $O(\log(q+1))$.
+- **Sửa v8:** F2-7: chú thích ý tưởng ở dòng 2, chú thích bộ nhớ ở dòng cuối; gộp dòng LẤY-ĐỈNH và dòng lượt cuối để giữ 14 dòng.
 - **Quyết định:** thêm; dòng "(t, i) ← LẤY-ĐỈNH(H)" viết rõ đoạn $L_i$ của bản ghi lấy ra, như phần tử heap (khóa, chỉ số đoạn, bản ghi) của gói.
-- **Số đếm:** 32 (`deck_lint`, v7, trước 32; trần 40). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
+- **Số đếm:** 32 (`deck_lint`, v8, trước 32; trần 40). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
 
 #### `lec13-s02-07` — Ví dụ: sắp mười hai bản ghi, trộn nhóm đầu ▶
 
@@ -552,15 +563,17 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q])
 - **Đối tượng trung tâm:** bảng vết sáu hàng.
 - **Dữ kiện kế thừa:** hai đoạn đầu của `s02-05` lượt 1; listing `s02-06`.
 - **Sản phẩm; bằng chứng:** sáu hàng đúng; nói được vì sao khối của đoạn 2 chỉ được đọc khi b14 ra.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
+  - $$L_1=[\mathrm{a19},\mathrm{d31},\mathrm{g24}],\quad L_2=[\mathrm{b14},\mathrm{c33},\mathrm{e16}]$$
   - bảng `Heap | Lấy, ghi | Nạp`: — | — | a19 (1), b14 (2); a19 (1), b14 (2) | a19 (1) | d31 (1); b14 (2), d31 (1) | b14 (2) | c33 (2); c33 (2), d31 (1) | c33 (2) | e16 (2); d31 (1), e16 (2) | d31 (1) | g24 (1); e16 (2), g24 (1) | e16 (2) | —; g24 (1) | g24 (1) | —
-  - "Đọc 6, ghi 6: 12 định vị."
+  - "Đọc 6, ghi 6 xen kẽ: 12 định vị, mô hình xấu nhất."
 - **Hình:** không (bảng vết).
 - **Fragment** (6 lượt): mỗi lượt một hàng `<tr class="fragment">`, theo nhãn *lấy bản ghi nhỏ nhất* rồi *nạp khối kế tiếp*; ô "Lấy ra" của hàng mới viền đậm.
 - **Ghi chú diễn giả:** Hàng 5: đoạn 2 hết; hàng 6: đoạn 1 hết. Cột "Lấy ra" đọc từ trên xuống là đoạn mới [a19, b14, c33, d31, e16, g24]. Mỗi khối một bản ghi, nên mỗi lần lấy một bản ghi làm khối đệm của đoạn đó hết và *nạp khối kế tiếp* đọc đúng một khối; tổng cộng mỗi khối đọc một lần. Nhóm sau trộn [d21, m3, r16] với [a14, d7, p2] thành [a14, d7, d21, m3, p2, r16]. Nguồn: ghi chú VD 13.5, bảng vết.
 - **Sửa v7:** Tiêu đề cột "Lấy, ghi"; ô "hết" thành "—"; dòng cuối "Đọc 6, ghi 6: 12 định vị".
+- **Sửa v8:** F2-5: dòng cuối "Đọc 6, ghi 6 xen kẽ: 12 định vị, mô hình xấu nhất."; caption thành công thức hiển thị $L_1$, $L_2$.
 - **Quyết định:** thêm; bỏ cột "Đoạn mới đến lúc này" của ghi chú (lặp lại cột "Lấy ra") để bảng dưới trần 40.
-- **Số đếm:** 40 (`deck_lint`, v7, trước 40; trần 40). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
+- **Số đếm:** 40 (`deck_lint`, v8, trước 40; trần 40). **note-topic-id:** `lec-13-topic-06`. **Mục tiêu:** 1.
 
 #### `lec13-s02-08` — Cài đặt sắp xếp–trộn ngoài bộ nhớ
 
@@ -586,13 +599,15 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q])
 - **Đối tượng trung tâm:** bất biến của dãy $L$.
 - **Kiến thức đầu vào:** MĐ 13.6 (`s02-06`), BĐ 13.7 (`s02-03`); bất biến vòng lặp (Mệnh đề 05.19).
 - **Sản phẩm; bằng chứng:** nêu đủ ba vế; chỉ ra vế dùng MĐ 13.6.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "**Bất biến:** các đoạn của $L$ đã sắp, rời nhau, phủ $r$."
   - bảng không hàng tiêu đề: khởi tạo | *tạo đoạn* | sắp từng $M$ khối; duy trì | *lượt j* | đoạn mới sắp, đủ bản ghi; kết thúc | *lượt cuối* | $K\ge2$: số đoạn giảm; còn 1: $r$ theo $A$
+  - $$K\ge2:\ \lceil D/K\rceil<D;\qquad M=2:\ K=1,\ \lceil D/1\rceil=D$$
 - **Ghi chú diễn giả (khoảng 180 âm tiết):** duy trì dùng Mệnh đề 13.6. "phân hoạch" nghĩa là mỗi bản ghi nằm trong đúng một đoạn. Duy trì: Mệnh đề 13.6 cho đoạn mới đã sắp và chứa đúng các bản ghi của nhóm; các nhóm rời nhau, nên các đoạn mới vẫn rời nhau và phủ $r$. Kết thúc: Bổ đề 13.7 cho $\lceil D/K^{p-1}\rceil$ đoạn sau $p-1$ lượt, không quá $K$ và hơn một khi $b_r>M$; *lượt cuối* là một lần TRỘN-NHIỀU-ĐƯỜNG nên dãy ra đã sắp, mỗi bản ghi một lần. Dừng sau $p=\lceil\log_{M-1}D\rceil$ lượt. Trên mười hai bản ghi: bốn đoạn, hai đoạn, một dãy. Nguồn: ghi chú MĐ 13.9 và chứng minh.
 - **Sửa v7:** "lượt j"; ô kết thúc nêu vì sao số đoạn giảm.
+- **Sửa v8:** F2-12: công thức hiển thị dừng và phi ví dụ $M=2$.
 - **Quyết định:** thêm; `NOTES150` dự kiến (mục 11).
-- **Số đếm:** 38 (`deck_lint`, v7, trước 39; trần 40). **note-topic-id:** `lec-13-topic-08`. **Mục tiêu:** 1.
+- **Số đếm:** 38 (`deck_lint`, v8, trước 38; trần 40). **note-topic-id:** `lec-13-topic-08`. **Mục tiêu:** 1.
 
 #### `lec13-s02-10` — Chi phí: sắp xếp–trộn ngoài bộ nhớ
 
@@ -621,15 +636,18 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q])
 - **Đối tượng trung tâm:** bảng hai hàng.
 - **Dữ kiện kế thừa:** $b_r=400$; bảng `s02-10`; 41 000 ms (`s01-08`).
 - **Sản phẩm; bằng chứng:** 25 752 và 1 848 ms; ngưỡng $M\ge21$.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v9, khớp deck):**
   - bảng `Cách | $D$ | $K$ | $p$ | Truyền | Định vị | ms`: qua chỉ mục | — | — | — | 10 000 | 10 000 | 41 000; $M=3$ | 134 | 2 | 8 | 6 800 | 6 268 | 25 752; $M=25$ | 16 | 24 | 1 | 1 200 | 432 | 1 848
+  - $$T=0{,}1\,b+4\,S;\qquad 20\cdot19=380<400\le420=21\cdot20$$
   - "Định vị chiếm 97% khi $M=3$."
   - "**Nhận xét.** Không phụ thuộc thứ tự đầu vào; một lượt khi $b_r\le M(M-1)$: $M\ge21$."
 - **Hình:** `sap-xep-thoi-gian-slide.svg` (mới, v5; biến thể của `sap-qua-chi-muc-thoi-gian-slide.svg` `s01-08`, cùng trục tuyến tính): ba thanh chồng "định vị" (`term-b`) và "truyền" (`term-a`): "qua chỉ mục" $40\,000+1\,000$; "M = 3" $25\,072+680$, nhãn "p = 8"; "M = 25" $1\,728+120$, nhãn "p = 1".
 - **Ghi chú diễn giả:** Với $M=3$, định vị chiếm $25\,072/25\,752\approx97\%$. Qua chỉ mục tốn 41 000 ms; một lượt khi $b_r\le M(M-1)$. So với 41 000 ms qua chỉ mục, sắp xếp–trộn nhanh hơn 1,6 lần khi $M=3$ và 22 lần khi $M=25$. Hàng $M=3$: $400\cdot17=6\,800$; $268+6\,000=6\,268$; $680+25\,072=25\,752$. Hàng $M=25$: $D=16\le K=24$ nên một lượt; $120+1\,728=1\,848$. $M=20$ cho $20\cdot19=380<400$, nên vẫn 2 lượt (Tình huống 13.1: 5 160 ms so với 1 880 ms khi $M=21$). Nguồn: ghi chú VD 13.6, NX 13.11, Tình huống 13.1.
 - **Sửa v7:** Nhận xét nêu điều kiện một lượt $b_r\le M(M-1)$: $M\ge21$.
+- **Sửa v8:** F2-14: công thức $T=0{,}1\,b+4\,S$ và phép thử $M\ge21$.
+- **Sửa v9:** G2-1: hình lớp `jn-h230` (lớp có sẵn; trước `jn-short`).
 - **Quyết định:** thêm; v5 (R2-4): hình ba thanh, cột đầu "Cách", dòng 97%.
-- **Số đếm:** 28 (`deck_lint`, v7, trước 26; trần 30). **note-topic-id:** `lec-13-topic-08`. **Mục tiêu:** 1.
+- **Số đếm:** 28 (`deck_lint`, v9, trước 28; trần 30). **note-topic-id:** `lec-13-topic-08`. **Mục tiêu:** 1.
 
 #### `lec13-s02-12` — Bài tập: các đoạn qua từng lượt
 
@@ -660,16 +678,17 @@ Hai cải tiến của sắp xếp–trộn, mỗi cái một vòng ngắn của
 - **Đối tượng trung tâm:** bộ nhớ chia thành lô $b_b$ khối; $K=\lfloor M/b_b\rfloor-1$.
 - **Dữ kiện kế thừa:** 1 848 ms, 432 lần định vị (`s02-11`); hình bộ nhớ `s02-03`.
 - **Sản phẩm; bằng chứng:** $K=24$ và $K=4$.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "Mỗi lần nạp một lô $b_b$ khối đệm (buffer block) liền nhau: một lần định vị."
   - "Định vị mỗi lượt chia cho $b_b$; $K$ giảm nên $p$ có thể tăng."
-  - $$\begin{aligned}K&=\lfloor M/b_b\rfloor-1\\ b_b=1\colon\ K&=24\ge D=16,\ p=1\\ b_b=5\colon\ K&=4<16,\ p=2\end{aligned}$$
+  - $$\begin{aligned}K&=\lfloor M/b_b\rfloor-1\\ b_b=1\colon\ K&=24\ge D=16,\ p=1\\ b_b=5\colon\ K&=4<16,\ p=\lceil\log_4 16\rceil=2\end{aligned}$$
 - **Hình:** `bo-nho-lo-slide.svg` (mới, từ `bo-nho-lo.svg`): mỗi đoạn nối với một lô $b_b$ khối, khối ra $b_b$ khối, "đoạn mới"; nhãn "$b_b$" trên mỗi lô (thay "b"), "K: 24 → 4" cạnh số đường ($M=25$, $b_b=1$ và $b_b=5$); "400 lô/lượt" ($b_b=1$), "80 lô/lượt" ($b_b=5$) cạnh dải đoạn (v5); mọi nhãn ≤ 5 âm tiết.
 - **Ghi chú diễn giả:** khối ra cũng gồm $b_b$ khối. Với $b_b=5$ còn 4 đường thay cho 24. Cùng bộ nhớ $M$, mỗi đoạn và khối ra chiếm $b_b$ khối, nên chỉ còn $\lfloor M/b_b\rfloor-1$ đoạn trộn được cùng lúc; số lượt $\lceil\log_K(b_r/M)\rceil$ có thể tăng. Đổi lại, một lần định vị phục vụ $b_b$ khối. Phép đổi này có lợi khi lượt không tăng hay khi định vị chiếm phần lớn thời gian. Nguồn: ghi chú §3.1; DSC §15.4.2, tr. 703–704.
 - **Sửa v6:** D3-2, D3-3, D3-25: bỏ dòng 1 728/1 848 ms xuống ghi chú diễn giả; thêm dòng tính chất đánh đổi (không nhãn: "Tính chất:" không thuộc danh sách nhãn); hình H6 ("p: 1 → 2"); ghi chú diễn giả thêm câu PostgreSQL `tuplesort.c`.
 - **Sửa v7:** "chia cho $b_b$".
+- **Sửa v8:** F3-6: $p=\lceil\log_4 16\rceil=2$.
 - **Quyết định:** thêm; $K$ là công thức phụ (không có dòng "Trực quan."), hình `bo-nho-lo-slide.svg` mang ý của hai số hạng; công thức trung tâm của cải tiến là MĐ 13.13 ở `s03-02`.
-- **Số đếm:** 30 (`deck_lint`, v7, trước 30; trần 30). **note-topic-id:** `lec-13-topic-09`. **Mục tiêu:** 2.
+- **Số đếm:** 30 (`deck_lint`, v8, trước 30; trần 30). **note-topic-id:** `lec-13-topic-09`. **Mục tiêu:** 2.
 
 #### `lec13-s03-02` — Thuật toán: trộn nhiều đường theo lô
 
@@ -679,11 +698,11 @@ Hai cải tiến của sắp xếp–trộn, mỗi cái một vòng ngắn của
 - **Đối tượng trung tâm:** ĐỌC-LÔ; MĐ 13.13.
 - **Dữ kiện kế thừa:** listing `s02-06`; bảng chi phí `s02-10`.
 - **Sản phẩm; bằng chứng:** $272$ lần định vị, $1\,288$ ms.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v9, khớp deck):**
 
 ```
 ĐỌC-LÔ(Lᵢ)
-  định vị tới khối kế tiếp của Lᵢ
+  định vị tới khối kế của Lᵢ
   đọc tối đa b<sub>b</sub> khối liền nhau
 
 SẮP-XẾP-NGOÀI(r, M; b<sub>b</sub>):
@@ -697,7 +716,7 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q]; b<sub>b</sub>)
   H ← VUN-HEAP(bản ghi đầu của mỗi Lᵢ)
   trong khi H khác rỗng:
     (t, i) ← LẤY-ĐỈNH(H)
-    thêm t vào lô ra
+<strong>    thêm t vào lô ra</strong>
 <strong>    lô ra đủ b<sub>b</sub> khối: ghi liền</strong>
 <strong>    nếu lô của Lᵢ hết, Lᵢ còn khối:</strong>
 <strong>      ĐỌC-LÔ(Lᵢ)  ▷ nạp lô kế</strong>
@@ -707,13 +726,15 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q]; b<sub>b</sub>)
 ```
 
   - "**Giả thiết:** $b_b$ chia hết độ dài đoạn."
-  - "**Trực quan.** Mỗi lô một lần định vị."
+  - "Chữ đậm: khác trộn nhiều đường từng khối."
 - **Mật độ trang listing:** cột trái 5, cột phải 12 dòng (v7); chữ ngoài `<pre>` 16.
 - **Ghi chú diễn giả:** $b_b=1$ cho lại Thuật toán 13.8. Số lần truyền vẫn là $b_r(2p+1)$, không đổi vì mỗi khối vẫn được đọc và ghi đúng một lần mỗi lượt; bước tạo đoạn giữ $2\lceil b_r/M\rceil$ lần định vị. Với $b_b=5$: $K=4$, $p=\lceil\log_416\rceil=2$, $400\cdot5=2\,000$ lần truyền. Khi độ dài đoạn không chia hết cho $b_b$, lô cuối của mỗi đoạn ngắn hơn và tốn thêm lần định vị (câu tự kiểm tra 1 của §3: $b_b=3$ cho 434 theo công thức, gói đếm 446). Nguồn: ghi chú TL 13.12, MĐ 13.13, VD 13.7.
 - **Sửa v6:** D0-6, D3-6: dòng `ĐỌC-LÔ(Lᵢ) ▷ nạp khối kế tiếp; …`; chú giải thêm "$2p-1$: $p-1$ lượt đọc, ghi; lượt cuối chỉ đọc", ba mục xuống dòng; dòng thay số có $b=400\cdot5=2\,000$, ba dòng `aligned` đặt dưới công thức ở cột phải; lớp `jn-split-r2` (cột phải rộng hơn) để dòng thay số không cuộn ngang; Giả thiết viết "$b_b$ chia hết độ dài đoạn".
 - **Sửa v7:** Listing đầy đủ TRỘN-NHIỀU-ĐƯỜNG, dòng đổi in đậm, lý do ở chú thích `▷`; công thức $S$ chuyển sang `s03-03`; lưới `jn-code-left`.
+- **Sửa v8:** F3-3: in đậm "thêm t vào lô ra"; dòng Trực quan thay bằng "Chữ đậm: khác trộn nhiều đường từng khối."; lề trong khung mã.
+- **Sửa v9:** G3-3: "định vị tới khối kế của Lᵢ".
 - **Quyết định:** thêm. v4 (N3-2, N3-3, N0-6, N0-2): listing ghi đủ các dòng đổi, dòng giữ nguyên thay bằng "…", thêm dòng gọi của SẮP-XẾP-NGOÀI; dòng thay số có 2 000 lần truyền; bỏ màu. Dòng thay số giữ $b_b=5$ thay cho $b_b=2$ mà bảng phân loại đề xuất, vì $b_b=2$ là câu hỏi của `s03-03` (NT33).
-- **Số đếm:** 16 (`deck_lint`, v7, trước 32; trần 40). **note-topic-id:** `lec-13-topic-09`. **Mục tiêu:** 2.
+- **Số đếm:** 16 (`deck_lint`, v9, trước 16; trần 40). **note-topic-id:** `lec-13-topic-09`. **Mục tiêu:** 2.
 
 #### `lec13-s03-03` — Ví dụ: chọn $b_b$ khi $M=25$, câu hỏi
 
@@ -723,17 +744,19 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q]; b<sub>b</sub>)
 - **Đối tượng trung tâm:** $b_b=1$ so với $b_b=2$ trên bảng đăng ký học.
 - **Dữ kiện kế thừa:** $b_r=400$, $M=25$, $D=16$, 1 848 ms (`s02-11`); công thức `s03-02`.
 - **Sản phẩm; bằng chứng:** câu trả lời có lý do, kiểm ở `s03-04`.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "Bảng đăng ký học, $M=25$, $D=16$ đoạn."
   - $$b_b=1:\ K=24,\ p=1,\ 1\,848\ \text{ms}$$
-  - $$S=\underbrace{2\lceil b_r/M\rceil}_{(1)}+\underbrace{\lceil b_r/b_b\rceil}_{(2)}(2p-1)$$
-  - chú giải `.formula-legend`: "(1) tạo đoạn · (2) lô mỗi lượt"
+  - $$S=\underbrace{2\lceil b_r/M\rceil}_{(1)}+\underbrace{\lceil b_r/b_b\rceil(2p-1)}_{(2)}$$
+  - chú giải `.formula-legend`: "(1) tạo đoạn · (2) mỗi lô: $2p-1$ lần"
+  - $$\begin{aligned}&b=b_r(2p+1);\quad b_b=1:\ S=32+400\cdot1=432\\ &T=1\,200\cdot0{,}1+432\cdot4=1\,848\ \text{ms}\end{aligned}$$
   - "**Câu hỏi:** $b_b=2$ thì thời gian sắp giảm gần nửa, không đổi hay tăng?"
 - **Hình:** không.
 - **Ghi chú diễn giả:** gợi ý nói nếu lớp cần: so $K$ với $D$. Phương án sai: "giảm gần một nửa" (chỉ thấy mỗi lô một lần định vị, quên $K$ giảm); "không đổi" (nghĩ mỗi khối vẫn đọc ghi một lần mỗi lượt nên chi phí như cũ, quên số lượt có thể tăng). Nguồn: ghi chú VD 13.7.
 - **Sửa v7:** Thêm $b_b=1$: $K=24$, $p=1$, 1 848 ms và công thức $S$ có nhãn (1), (2).
+- **Sửa v8:** F3-1: ngoặc (2) bao cả $(2p-1)$, chú giải "(2) mỗi lô: $2p-1$ lần"; dòng kiểm $b_b=1$ hai dòng `aligned` (không cuộn ở 390).
 - **Quyết định:** thêm; câu hỏi của mạch 3 theo `outline.md` §14, số theo ghi chú (2 768 ms, mục 12).
-- **Số đếm:** 28 (`deck_lint`, v7, trước 27; trần 40). **note-topic-id:** `lec-13-topic-09`. **Mục tiêu:** 2.
+- **Số đếm:** 29 (`deck_lint`, v8, trước 28; trần 40). **note-topic-id:** `lec-13-topic-09`. **Mục tiêu:** 2.
 
 #### `lec13-s03-04` — Ví dụ: chọn $b_b$ khi $M=25$, lời giải
 
@@ -742,16 +765,17 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q]; b<sub>b</sub>)
 - **Việc của sinh viên:** đọc biểu đồ; chỉ ra cột thấp nhất và vì sao.
 - **Đối tượng trung tâm:** thời gian theo $b_b=1,2,4,5,6,8$.
 - **Sản phẩm; bằng chứng:** $2\,768>1\,848$; $b_b=5$ cho $1\,288$ ms.
-- **Mặt trang (v7, khớp deck):**
-  - "**Lời giải:** tăng: $K=11$, dưới $D=16$, thêm một lượt; $2\,768$ (đếm) so với $1\,848$ ms."
+- **Mặt trang (v8, khớp deck):**
+  - "**Lời giải:** tăng: $K=11$, dưới $D=16$, thêm một lượt; $2\,768$ (số đếm) so với $1\,848$ ms."
   - "$b_b=5$: lớn nhất còn 2 lượt; 272 lần định vị, $1\,288$ ms."
-  - $$b=400\cdot5=2\,000,\qquad S=32+80\cdot3=272$$
+  - $$b=400(2\cdot2+1)=2\,000,\qquad S=32+80\cdot3=272$$
 - **Hình:** `thoi-gian-theo-bb-slide.svg`: sáu cột (1 848, 2 768, 1 600, 1 288, 1 832, 2 008 ms), mỗi cột hai phần định vị (`term-b`) và truyền (`term-a`) kèm nhãn chữ, "p = …" trên đầu cột; cột $b_b=2$ viền đậm "thêm 1 lượt"; các cột $b_b=2,4,6,8$ thêm nhãn "số đếm" (đoạn 25 khối không chia hết cho $b_b$).
 - **Ghi chú diễn giả:** công thức Mệnh đề 13.13 cho $b_b=2$: 632 lần định vị, 2 728 ms; gói đếm 642 lần định vị, 2 768 ms, vì đoạn 25 khối không chia hết cho 2. $M=3$: $b_b\ge2$ cho $K<2$, vẫn 8 lượt. $K=\lfloor25/2\rfloor-1=11$. Trong các $b_b$ cùng $p=2$, $b_b=5$ nhanh nhất. Với $b_b=2,4,6,8$, đoạn 25 khối không chia hết cho $b_b$, nên số lần định vị là số đếm của gói (642, 350, 388, 412), không theo công thức. $b_b=2$: $2\,000$ lần truyền, $642$ lần định vị, $200+2\,568=2\,768$ ms. Từ $b_b=6$, $K=3$ cho 3 lượt và thời gian lại tăng. Với $M=3$, $\lfloor3/b_b\rfloor-1<2$ khi $b_b\ge2$; số đoạn $D$ chỉ giảm khi mỗi đoạn dài hơn $M$ khối, việc của chọn thay thế. Nguồn: ghi chú VD 13.7 và câu sau hình.
 - **Sửa v6:** D0-7, D3-11: dòng 2 "$b_b=5$: lớn nhất còn 2 lượt; …"; "(đếm)" cạnh 2 768 (rà độ chính xác); hình H7, `alt` theo `<desc>` ($p=\ldots,3,4$; vạch đứt; nền nhóm); ghi chú diễn giả thêm "$p=2$ cần $K\ge4$, tức $b_b\le5$".
 - **Sửa v7:** Thêm dòng $b=400\cdot5=2\,000$, $S=32+80\cdot3=272$; hình lớp `jn-h430` để không chạm chân trang.
+- **Sửa v8:** F3-2: $b=400(2\cdot2+1)$; "(số đếm)".
 - **Quyết định:** thêm; lời giải tách khỏi câu hỏi để hình không lộ đáp án trước (mạch 3 thêm một trang so với `outline.md` §14, mục 12).
-- **Số đếm:** 27 (`deck_lint`, v7, trước 27; trần 30). **note-topic-id:** `lec-13-topic-09`. **Mục tiêu:** 2.
+- **Số đếm:** 28 (`deck_lint`, v8, trước 27; trần 30). **note-topic-id:** `lec-13-topic-09`. **Mục tiêu:** 2.
 
 #### `lec13-s03-05` — Thuật toán: chọn thay thế
 
@@ -761,14 +785,19 @@ TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q]; b<sub>b</sub>)
 - **Đối tượng trung tâm:** CHỌN-THAY-THẾ.
 - **Dữ kiện kế thừa:** VUN-HEAP, LẤY-ĐỈNH, ĐẨY-VÀO (`s01-02`); giới hạn $D$ (`s03-04`).
 - **Sản phẩm; bằng chứng:** chạy được ở `s03-06`.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v9, khớp deck):**
+  - "TẠO-ĐOẠN, $M=3$: 134 đoạn, 8 lượt."
+  - "Chọn thay thế (replacement selection): heap giữ $m=Mf_r$ bản ghi."
+  - "Bản ghi đọc vào không nhỏ hơn bản ghi vừa xuất thì nối vào đoạn hiện tại."
+  - $$p=\Bigl\lceil\log_{\underbrace{K}_{(1)}}\underbrace{D}_{(2)}\Bigr\rceil$$
+  - chú giải `.formula-legend`: "(1) lô · (2) chọn thay thế"
 
 ```
 CHỌN-THAY-THẾ(r, m)
   H ← VUN-HEAP(m bản ghi đầu); E ← ∅
   mở đoạn 1
   trong khi H khác rỗng:
-    x ← LẤY-ĐỈNH(H); ghi x vào cuối đoạn ▷ xuất
+    x ← LẤY-ĐỈNH(H); ghi x vào đoạn ▷ xuất
     nếu r còn bản ghi: đọc bản ghi kế y
       nếu y.A ≥ x.A: ĐẨY-VÀO(H, y)
                  ▷ nhận vào đoạn hiện tại
@@ -780,17 +809,14 @@ CHỌN-THAY-THẾ(r, m)
 SẮP-XẾP-NGOÀI: CHỌN-THAY-THẾ thay TẠO-ĐOẠN
 ```
 
-  - "Chọn thay thế (replacement selection): heap giữ $m=Mf_r$ bản ghi."
-  - "Bản ghi đọc vào không nhỏ hơn bản ghi vừa xuất thì nối vào đoạn hiện tại."
-  - "TẠO-ĐOẠN, $M=3$: 134 đoạn, 8 lượt."
-  - $$p=\Bigl\lceil\log_{\underbrace{K}_{(1)}}\underbrace{D}_{(2)}\Bigr\rceil$$
-  - chú giải `.formula-legend`: "(1) lô · (2) chọn thay thế"
 - **Mật độ trang listing:** một cột 12 dòng; chữ ngoài `<pre>` khoảng 38.
 - **Ghi chú diễn giả:** TẠO-ĐOẠN cho đoạn dài $M$ khối. Bản ghi đọc vào nhỏ hơn bản ghi vừa xuất thì để dành cho đoạn sau. Đầu ra là các đoạn đã sắp, tính chất ở trang tính đúng. Heap và ngăn để dành $E$ cùng nằm trong $m$ chỗ bản ghi; bỏ qua khối đệm vào và khối ra khi đếm bộ nhớ. Đoạn hiện tại chỉ dừng khi heap không còn bản ghi nào dùng được, nên có thể dài hơn $M$ khối. Chi phí: đọc $r$ một lần, ghi các đoạn một lần, khoảng $2b_r$ lần truyền, nhiều nhất $2b_r+D$; $O(n_r\log m)$ phép toán trên heap. Nguồn: ghi chú §3.2, TL 13.14; Knuth 1998, §5.4.1.
 - **Sửa v6:** D3-13, D3-15: dòng định nghĩa thêm tính chất nối vào đoạn hiện tại (tách hai dòng, LINE20); listing "đóng đoạn cuối; trả các đoạn".
 - **Sửa v7:** Cột phải xếp lại: định nghĩa, ý tưởng, TẠO-ĐOẠN, công thức $p$.
+- **Sửa v8:** F3-5: đổi cột (chữ trái, mã phải, lớp `jn-code-right`); dòng TẠO-ĐOẠN lên đầu.
+- **Sửa v9:** G3-3: "ghi x vào đoạn ▷ xuất".
 - **Quyết định:** thêm; câu ý tưởng và listing chung một trang (vòng ngắn).
-- **Số đếm:** 39 (`deck_lint`, v7, trước 39; trần 40). **note-topic-id:** `lec-13-topic-10`. **Mục tiêu:** 2.
+- **Số đếm:** 39 (`deck_lint`, v9, trước 39; trần 40). **note-topic-id:** `lec-13-topic-10`. **Mục tiêu:** 2.
 
 #### `lec13-s03-06` — Ví dụ: chọn thay thế trên mười hai bản ghi, đoạn 1 ▶
 
@@ -833,15 +859,16 @@ SẮP-XẾP-NGOÀI: CHỌN-THAY-THẾ thay TẠO-ĐOẠN
 - **Việc của sinh viên:** kiểm bất biến trên hàng 2 của `s03-06`; kiểm $\lvert H\rvert+\lvert E\rvert=3$.
 - **Đối tượng trung tâm:** bất biến của $H$ và phép đếm chỗ.
 - **Sản phẩm; bằng chứng:** nêu đúng vì sao bước *nhận vào đoạn hiện tại* giữ bất biến.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v9, khớp deck):**
   - "**Bất biến:** $H$ không nhỏ hơn bản ghi cuối của đoạn."
-  - bảng không hàng tiêu đề: (a) đoạn đã sắp | *xuất* nhỏ nhất; *nhận* khi $y.A\ge x.A$; (b) đoạn không cuối: $\ge m$ bản ghi | mở với $\lvert H\rvert=m$; chỉ rời $H$ khi *xuất*; (c) đầu vào đã sắp | $E$ luôn rỗng
+  - bảng không hàng tiêu đề: (a) đoạn đã sắp | *xuất* nhỏ nhất; *nhận* khi $y.A\ge x.A$; (b) đoạn không cuối: $\ge m$ bản ghi; $D\le\lceil n_r/m\rceil$ | $\lvert H\rvert+\lvert E\rvert=m\Rightarrow\lvert H\rvert=m$ khi mở; chỉ rời $H$ khi *xuất*; (c) đầu vào đã sắp | $E$ luôn rỗng
 - **Hình:** không.
 - **Ghi chú diễn giả (khoảng 170 âm tiết):** Bất biến đầy đủ: mọi bản ghi trong $H$ không nhỏ hơn bản ghi cuối của đoạn hiện tại; *mở đoạn mới* giữ bất biến vì đoạn mới rỗng. (c): đầu vào đã sắp thì bước *để dành* không xảy ra. Chi phí: $O(n_r\log m)$ phép so; đọc, ghi mỗi khối một lần. Độ dài đo bằng số bản ghi. (a) khi mở đoạn, đoạn rỗng nên bất biến đúng; *xuất* lấy $x$ nhỏ nhất trong $H$, nên phần còn lại không nhỏ hơn $x$, bản ghi cuối mới; *nhận vào đoạn hiện tại* chỉ đẩy $y$ với $y.A\ge x.A$. (b) mỗi lần *xuất* khi đầu vào còn bản ghi đi kèm một lần đọc, nên $\lvert H\rvert+\lvert E\rvert=m$; một đoạn mở khi đầu vào còn bản ghi bắt đầu với $m$ bản ghi trong $H$ và xuất hết chúng; vì vậy số đoạn không quá $\lceil n_r/m\rceil$, không quá số đoạn của TẠO-ĐOẠN. Mệnh đề 13.15(c): đầu vào đã sắp cho một đoạn, vì bản ghi đọc vào không nhỏ hơn bản ghi vừa xuất, nên không bao giờ *để dành*. Nguồn: ghi chú MĐ 13.15 và chứng minh.
 - **Sửa v6:** D3-19: mặt trang giữ nguyên; ghi chú diễn giả viết (a) theo khung khởi tạo, duy trì, kết thúc; câu (b) đã có.
 - **Sửa v7:** Ba ô cột phải nêu lý do của từng bước bất biến.
+- **Sửa v9:** G3-1: ô (b) "đoạn không cuối: $\ge m$ bản ghi; $D\le\lceil n_r/m\rceil$" và "$\lvert H\rvert+\lvert E\rvert=m\Rightarrow\lvert H\rvert=m$ khi mở; chỉ rời $H$ khi xuất".
 - **Quyết định:** thêm; `NOTES150` dự kiến (mục 11).
-- **Số đếm:** 39 (`deck_lint`, v7, trước 39; trần 40). **note-topic-id:** `lec-13-topic-10`. **Mục tiêu:** 2.
+- **Số đếm:** 39 (`deck_lint`, v9, trước 39; trần 40). **note-topic-id:** `lec-13-topic-10`. **Mục tiêu:** 2.
 
 #### `lec13-s03-09` — Đoạn dài trung bình $2M$ khối
 
@@ -851,15 +878,16 @@ SẮP-XẾP-NGOÀI: CHỌN-THAY-THẾ thay TẠO-ĐOẠN
 - **Đối tượng trung tâm:** đường tròn, xe ủi, lớp tuyết.
 - **Dữ kiện kế thừa:** đoạn 6 = $2m$ của `s03-06`; $M=3$, 8 lượt (`s03-04`).
 - **Sản phẩm; bằng chứng:** số đoạn khoảng $b_r/(2M)$; $M=3$: 67 đoạn, 7 lượt thay cho 8 (mặt trang, v3).
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "**Nhận xét.** Khóa ngẫu nhiên: đoạn trung bình $2M$ khối (Knuth 1998)."
   - "$M=3$, đoạn $2M$: 67 đoạn, 7 lượt; 6 000 thay cho 6 800 lần truyền."
 - **Hình:** `xe-ui-tuyet-slide.svg` (mục 5, sửa v5): đường tròn, xe ủi, nhãn chú giải ánh xạ "xe: vừa xuất", "trước xe: đoạn này", "sau xe: để dành"; bên dưới dải duỗi thẳng một vòng: nêm tuyết nhãn "tuyết: m", hình chữ nhật viền đứt nhãn "mỗi vòng: 2m" (nêm chiếm nửa hình chữ nhật, nên một vòng đẩy ra $2m$).
 - **Ghi chú diễn giả:** tuyết rơi đều lên đường tròn; xe chạy vòng với tốc độ đều. Tuyết rơi trước xe được dọn trong vòng này, như bản ghi nhận vào đoạn hiện tại; tuyết rơi sau xe chờ vòng sau, như bản ghi để dành. Khi ổn định, độ dày tại một điểm tỉ lệ với thời gian từ lúc xe đi qua, nên lớp tuyết trên đường là tam giác, bằng nửa lượng rơi trong một vòng; lớp tuyết ứng với $m$ bản ghi trong bộ nhớ, nên mỗi vòng dọn khoảng $2m$. PostgreSQL 9.6 và 10 dùng chọn thay thế cho đoạn đầu qua `replacement_sort_tuples`; bản 11 bỏ (NX 13.17). Nguồn: ghi chú NX 13.16, NX 13.17, câu cuối §3; Knuth 1998, §5.4.1.
 - **Sửa v6:** D3-21, D3-25: hình H9 (nhãn tĩnh trục khóa, dày 0, dày nhất, nêm: nửa vòng); `alt` theo `<desc>`; ghi chú diễn giả thêm câu `replacement_sort_tuples`.
 - **Sửa v7:** `alt` theo `<desc>` của hình mới.
+- **Sửa v8:** H32: `alt` theo `<desc>` mới.
 - **Quyết định:** thêm; theo quyết định của người dùng: phát biểu, dẫn Knuth, trực quan, không chứng minh; dòng $M=3$ trên mặt trang (v3); Bài tập 13.3 chỉ ở bảng "Bài tập về nhà" `s06-06` (v3); câu "Trực quan." ở ghi chú diễn giả, hình mang trực giác (NT30), để trang dưới trần hình.
-- **Số đếm:** 27 (`deck_lint`, v7, trước 27; trần 30). **note-topic-id:** `lec-13-topic-10`. **Mục tiêu:** 2.
+- **Số đếm:** 27 (`deck_lint`, v8, trước 27; trần 30). **note-topic-id:** `lec-13-topic-10`. **Mục tiêu:** 2.
 
 #### `lec13-s03-10` — Bài tập 13.3 và 13.6: chọn thay thế, khối đệm
 
@@ -887,21 +915,23 @@ Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán k�
 - **Ghi chú diễn giả (khoảng 75 âm tiết):** bài toán sắp xếp đã xong với 1 288 ms. Bài toán kết nối còn cách làm thô của mạch 1: vòng lặp lồng quét bảng đăng ký học 5 000 lần, 220 410 ms. Kết nối theo khối đúng với mọi điều kiện, quét quan hệ trong một lần cho mỗi nhóm khối; mạch 5 dùng con số 4 810 ms của nó làm mốc.
 - **Quyết định:** thêm. **Số đếm:** 0. **note-topic-id:** `lec-13-topic-11`. **Mục tiêu:** 3.
 
-#### `lec13-s04-01` — Ba tính chất của bài toán kết nối
+#### `lec13-s04-01` — Hai tính chất của bài toán kết nối
 
 - **Mạch / bước:** mạch 4, bước 4.
 - **Mục đích:** nêu ba tính chất; tính chất 2 dẫn tới kết nối theo khối, tính chất 3 dẫn tới các cải tiến của mạch 5.
 - **Việc của sinh viên:** nói tính chất nào đúng cho mọi $\theta$, tính chất nào chỉ cho kết nối bằng.
 - **Đối tượng trung tâm:** bảng `Tính chất | Hệ quả` ba hàng.
 - **Sản phẩm; bằng chứng:** ở `s04-03`, chỉ ra tính chất 2 trong ý tưởng.
-- **Mặt trang (v6, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "**Nhắc lại:** $r\bowtie_\theta s$, bộ nhớ $M$ khối."
-  - bảng không hàng tiêu đề: $\theta$ tùy ý | xét mọi cặp; $\theta(t_r,t_s)$ chỉ xét hai bản ghi | khối $s$ ghép cả nhóm $r$ đã nạp; kết nối bằng (equi-join) $r.A=s.A$ | chỉ cặp cùng $g(A)$ khớp, $g$ tùy ý
+  - "Vòng lặp lồng, $M=3$: quét $s$ 5 000 lần, 220 410 ms."
+  - bảng không hàng tiêu đề: $\theta$ tùy ý | xét mọi cặp; $\theta(t_r,t_s)$ chỉ xét hai bản ghi | khối $s$ ghép cả nhóm $r$ đã nạp
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** tính chất 1: không chỉ mục hay thứ tự nào trả lời được một $\theta$ tùy ý, nên một cặp chỉ loại được sau khi xét chính nó. Tính chất 2: $\theta$ không phụ thuộc vị trí, nên một khối của $s$ ghép được với mọi bản ghi của $r$ đang ở bộ nhớ. Ví dụ của tính chất 1: $\theta$ là một hàm $f(t_r,t_s)$ do người dùng viết. Tính chất 2 viết thành Mệnh đề 13.18 (trang kế); tính chất 3 viết thành Mệnh đề 13.19: với hàm $g$ bất kỳ trên miền của $A$, kết nối bằng là hợp rời của các $r_i\bowtie s_i$ với $r_i$, $s_i$ gồm bản ghi có $g(A)=i$; mạch 5 dùng nó với $g(v)=v$ (chỉ mục) và $g=h$ (băm). Nguồn: ghi chú §4.1, MĐ 13.19.
 - **Sửa v6:** D4-1: hàng 2 "khối $s$ ghép cả nhóm $r$ đã nạp" (giữ ô ≤ 6 chữ, CELL6); hàng 3 thêm "$g$ tùy ý".
+- **Sửa v8:** F4-1: bỏ hàng $g(A)$; thêm dòng vòng lặp lồng 5 000 lần, 220 410 ms; tiêu đề "Hai tính chất…"; ghi chú diễn giả sửa câu Tính chất 3.
 - **Quyết định:** thêm; MĐ 13.19 lên mặt trang ở hàng ba của bảng ("chỉ cặp cùng $g(A)$ khớp"), dùng lại qua HQ 13.30 ở `s05-10`.
-- **Số đếm:** 33 (`deck_lint`, v6, trước 29; trần 40). **note-topic-id:** `lec-13-topic-11`. **Mục tiêu:** 3.
+- **Số đếm:** 35 (`deck_lint`, v8, trước 33; trần 40). **note-topic-id:** `lec-13-topic-11`. **Mục tiêu:** 3.
 
 #### `lec13-s04-02` — Phân rã theo nhóm khối
 
@@ -931,16 +961,18 @@ Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán k�
 - **Đối tượng trung tâm:** bộ nhớ $M$ khối: $M-2$ cho nhóm của $r$, 1 cho $s$, 1 ra.
 - **Dữ kiện kế thừa:** 220 410 ms (`s01-10`); tính chất 2 (`s04-01`).
 - **Sản phẩm; bằng chứng:** nói được số lần quét $s$ là $\lceil b_r/(M-2)\rceil$ thay cho $n_r$.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "Vòng lặp lồng, $M=3$: quét $s$ 5 000 lần."
   - "Kết nối theo khối (block nested-loop join): mỗi nhóm $M-2$ khối quét $s$ một lần."
   - $$\tD\ell=\Bigl\lceil\frac{b_r}{M-2}\Bigr\rceil,\qquad M=3:\ \tD\ell=100,\quad M=20:\ \tD\ell=6$$
+  - $$5\,000\xrightarrow{\ \div50\ }100\xrightarrow{\ \div18\ }6$$
 - **Hình:** `bo-nho-theo-khoi-slide.svg` (mục 5): hai hàng cùng tỉ lệ, vòng lặp lồng: một khối $r$ vẽ 50 ô bản ghi, một ô tô đậm nhãn "1 bản ghi", và "quét s: 5 000 lần" (v5); kết nối theo khối với cùng $M=3$: "nhóm: 1 khối", "đệm s", "ra" và "quét s: 100 lần" (v4, cùng $M$ với hàng trên).
 - **Ghi chú diễn giả:** vòng lặp lồng tốn 220 410 ms. Bộ nhớ chia $M-2$ khối cho nhóm của $r$, một khối cho $s$, một khối ra. Tương tự vòng lặp lồng, nhưng mỗi lần quét $s$ phục vụ cả một nhóm $M-2$ khối của $r$ thay cho một bản ghi. Theo Mệnh đề 13.18, ghép mỗi nhóm với mọi khối của $s$ là đủ. Với $M=20$, bộ nhớ giữ 18 khối, tức 900 bản ghi sinh viên cùng lúc. Gọi tắt là kết nối theo khối. Nguồn: ghi chú §4.2, câu mở §4.
 - **Sửa v6:** D4-5: hình H11 (ngoặc $(M-2)+1+1=M$); `alt` theo `<desc>`.
 - **Sửa v7:** Thêm $M=20$: $\ell=6$.
+- **Sửa v8:** F4-3: công thức $5\,000\to100\to6$; hình lớp `jn-h310` (điều phối viên kiểm chữ ≥ 18 px).
 - **Quyết định:** thêm.
-- **Số đếm:** 24 (`deck_lint`, v7, trước 24; trần 30). **note-topic-id:** `lec-13-topic-12`. **Mục tiêu:** 3.
+- **Số đếm:** 24 (`deck_lint`, v8, trước 24; trần 30). **note-topic-id:** `lec-13-topic-12`. **Mục tiêu:** 3.
 
 #### `lec13-s04-04` — Thuật toán: kết nối theo khối
 
@@ -949,7 +981,7 @@ Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán k�
 - **Việc của sinh viên:** chỉ ra dòng định vị của mỗi nhóm và của mỗi lần quét $s$.
 - **Đối tượng trung tâm:** KẾT-NỐI-THEO-KHỐI, NẠP-NHÓM, GHÉP-KHỐI.
 - **Sản phẩm; bằng chứng:** chạy được ở `s04-05`; đếm được $2\ell$ lần định vị ở `s04-08`.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "**Đầu vào:** $r$ (ngoài), $s$ (trong), $\theta$, $M\ge3$; **Đầu ra:** $r\bowtie_\theta s$."
 
 ```
@@ -984,8 +1016,9 @@ GHÉP-KHỐI(B, C)
 - **Sửa v6:** D4-6: `NẠP-NHÓM(r)` không tham số $j$; "▷ quét s" cuối dòng `với k ← 1..bₛ:`.
 - **Sửa v6c:** `deck-acc-v3.md` điểm 2: `NẠP-NHÓM(r, j)` ở lời gọi và tiêu đề thủ tục, như Thuật toán 13.20 (đảo lại D4-6 của v6); không trang chạy tay nào khác gọi tên này.
 - **Sửa v7:** D4-6 (điều phối viên): giữ `NẠP-NHÓM(r, j)`; dòng cuối "chuyển khối ra cuối nếu còn bản ghi".
+- **Sửa v8:** F4-4: bác phần bỏ $j$ (điều phối viên, NT3); chỉ thêm lề trong khung mã.
 - **Quyết định:** thêm; tiêu đề dùng tên gọi tắt của ghi chú.
-- **Số đếm:** 21 (`deck_lint`, v7, trước 21; trần 40). **note-topic-id:** `lec-13-topic-12`. **Mục tiêu:** 3.
+- **Số đếm:** 21 (`deck_lint`, v8, trước 21; trần 40). **note-topic-id:** `lec-13-topic-12`. **Mục tiêu:** 3.
 
 #### `lec13-s04-05` — Ví dụ: kết nối theo khối trên hai quan hệ nhỏ ▶
 
@@ -1031,15 +1064,17 @@ GHÉP-KHỐI(B, C)
 - **Đối tượng trung tâm:** bất biến theo $j$.
 - **Kiến thức đầu vào:** MĐ 13.18 (`s04-02`).
 - **Sản phẩm; bằng chứng:** chỉ ra vế duy trì cần "mỗi nhóm gặp mọi khối của $s$".
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v9, khớp deck):**
   - "**Bất biến:** sau nhóm $j$, đã xuất $(B_1\cup\cdots\cup B_j)\bowtie_\theta s$."
   - bảng không hàng tiêu đề: khởi tạo | $j=0$: rỗng; duy trì | mọi $k$: hàng $j$ hợp thành $B_j\bowtie_\theta s$; kết thúc | $B_1\cup\cdots\cup B_{\ell}=r$
-  - "Phi ví dụ (quét $s$ một lần): nhóm 1 gặp $C_1$; nhóm 2 gặp $C_2$, $C_3$: mất d8N, d13N."
+  - "Phi ví dụ: đọc $s$ một lượt, chia cho hai nhóm."
 - **Ghi chú diễn giả (khoảng 160 âm tiết):** Kết thúc: mỗi bản ghi ghép xuất đúng một lần. Phi ví dụ: d8N, d13N là bản ghi ghép (d, 8, N), (d, 13, N). Vế duy trì dùng Mệnh đề 13.18. Đầu ra chứa mỗi bản ghi đúng một lần. Duy trì: hợp các $B_j\bowtie_\theta C_k$ theo $k$ là $B_j\bowtie_\theta s$ chỉ khi $k$ chạy qua mọi khối của $s$, và rời với phần của các nhóm trước, nên không bản ghi nào xuất hai lần. Phi ví dụ: quét $s$ đúng một lần và chia khối của $s$ cho các nhóm theo thứ tự (nhóm 1 chỉ gặp $C_1$, nhóm 2 gặp $C_2$, $C_3$) vi phạm điều kiện "mỗi nhóm gặp mọi khối của $s$" và bỏ sót (d, 8, N), (d, 13, N) ở ô (1, $C_2$). Không bước nào dùng dạng của $\theta$. Nguồn: ghi chú MĐ 13.21 và chứng minh; phi ví dụ sau VD 13.9.
 - **Sửa v6:** D4-10: ô duy trì dẫn lại phân rã.
 - **Sửa v7:** Phi ví dụ nêu cặp bị mất (d8N, d13N).
+- **Sửa v8:** F4-7: hình mới `phi-vi-du-theo-khoi.svg` (H33, lớp `jn-h230`), dòng "Phi ví dụ: quét $s$ một lần cho cả hai nhóm."
+- **Sửa v9:** G4-2: "Phi ví dụ: đọc $s$ một lượt, chia cho hai nhóm." (nhãn "bất biến vỡ" là việc của người vẽ hình, chưa làm).
 - **Quyết định:** thêm; v3 đưa phi ví dụ của ghi chú lên mặt trang: nó cho thấy vì sao mỗi nhóm phải quét lại toàn bộ $s$; `NOTES150` dự kiến.
-- **Số đếm:** 38 (`deck_lint`, v7, trước 37; trần 40). **note-topic-id:** `lec-13-topic-14`. **Mục tiêu:** 3.
+- **Số đếm:** 30 (`deck_lint`, v9, trước 30; trần 30). **note-topic-id:** `lec-13-topic-14`. **Mục tiêu:** 3.
 
 #### `lec13-s04-08` — Chi phí: kết nối theo khối
 
@@ -1049,16 +1084,17 @@ GHÉP-KHỐI(B, C)
 - **Đối tượng trung tâm:** $\ell\,b_s+b_r$ và $2\ell$.
 - **Dữ kiện kế thừa:** 10 và 4 (`s04-05`, v5 không lặp lại trên trang này); 220 410 ms (`s01-10`).
 - **Sản phẩm; bằng chứng:** 40 100, 200, 4 810 ms; so với 220 410 ms và 58 ms.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - $$\underbrace{\tD\ell\,b_s}_{(1)}+\underbrace{b_r}_{(2)}\qquad\qquad 2\tD\ell$$
   - chú giải `.formula-legend`: "truyền: (1) *quét s*, (2) *nạp nhóm* · định vị: $\tD\ell$ nạp, $\tD\ell$ quét"
-  - bảng `Cách (sinh viên ngoài) | Truyền | Định vị | ms`: vòng lặp lồng | $2\,000\,100$ | $5\,100$ | $220\,410$; theo khối, $M=3$ | $100\cdot400+100=40\,100$ | $200$ | $4\,810$; $b_r\le M-2$ ($M\ge102$) | $500$ | $2$ | $58$
+  - bảng `Cách (sinh viên ngoài) | Truyền | Định vị | ms`: vòng lặp lồng | $2\,000\,100$ | $5\,100$ | $220\,410$; theo khối, $M=3$ | $100\cdot400+100=40\,100$ | $200$ | $4\,810$; tốt nhất: $b_r\le M-2$ ($M\ge102$) | $500$ | $2$ | $58$
   - "**Trực quan.** Một lần quét $s$ cho cả $M-2$ khối của $r$."
 - **Ghi chú diễn giả:** mô hình: $r$, $s$ trên khối liền nhau, không tính lần ghi kết quả. Mỗi nhóm một lần định vị để nạp và một lần để bắt đầu quét $s$; *nạp nhóm j* đọc tối đa $M-2$ khối, tổng $b_r$. Khi $b_r\le M-2$, $\ell=1$: $b_r+b_s$ lần truyền và 2 lần định vị, ít nhất có thể vì mỗi khối phải được đọc ít nhất một lần. Thời gian hai bảng mẫu, $M=3$: $4\,010+800=4\,810$ ms, nhanh hơn vòng lặp lồng khoảng 46 lần vì bảng đăng ký học được quét 100 lần thay cho 5 000 lần. Bộ đệm kết nối `join_buffer_size` của MySQL trước 8.0.20 đóng vai $M-2$ khối (NX 13.24). Nguồn: ghi chú MĐ 13.22, VD 13.10, NX 13.24; DSC §15.5.2, tr. 706.
 - **Sửa v6:** D4-12: tiêu đề cột "Cách (sinh viên ngoài)"; "Trực quan." nói cơ chế $M-2$.
 - **Sửa v7:** Hàng $b_r\le M-2$ ($M\ge102$).
+- **Sửa v8:** F4-8: "tốt nhất: $b_r\le M-2$".
 - **Quyết định:** thêm; v5 (R4-1): hàng vòng lặp lồng cùng cách xếp (sinh viên ngoài), hàng tốt nhất có ms ($M\ge102$), chú giải tách $2\ell$, bỏ hàng quan hệ nhỏ.
-- **Số đếm:** 38 (`deck_lint`, v7, trước 38; trần 40). **note-topic-id:** `lec-13-topic-14`. **Mục tiêu:** 3, 4.
+- **Số đếm:** 40 (`deck_lint`, v8, trước 38; trần 40). **note-topic-id:** `lec-13-topic-14`. **Mục tiêu:** 3, 4.
 
 #### `lec13-s04-09` — Ví dụ: chọn quan hệ ngoài, câu hỏi
 
@@ -1084,18 +1120,21 @@ GHÉP-KHỐI(B, C)
 - **Việc của sinh viên:** đọc bảng; nêu giả thiết của quy tắc.
 - **Đối tượng trung tâm:** bảng `$M$ | Quan hệ ngoài | $\ell$ | Lần truyền | Lần định vị | ms`.
 - **Sản phẩm; bằng chứng:** 4 810 so với 7 240 ms; 298 so với 454 ms.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - bảng `$M$ | Ngoài | $\ell$ | Truyền | Định vị | ms`: 3 | sinh viên | 100 | 40 100 | 200 | 4 810; 3 | đăng ký học | 400 | 40 400 | 800 | 7 240; 20 | sinh viên | 6 | 2 500 | 12 | 298; 20 | đăng ký học | 23 | 2 700 | 46 | 454
   - "**Lời giải:** sinh viên; truyền gần bằng, định vị 200, 800."
+  - $$\ell\,b_s:\ 100\cdot400=400\cdot100=40\,000$$
   - "**Hệ quả.** $b_r\le b_s$ và $M-2$ chia hết $b_r$: $r$ làm ngoài."
   - "**Chứng minh.**"
   - $$\frac{b_rb_s}{M-2}+b_r\ \le\ \Bigl\lceil\frac{b_s}{M-2}\Bigr\rceil b_r+b_s,\qquad \frac{2b_r}{M-2}\le2\Bigl\lceil\frac{b_s}{M-2}\Bigr\rceil$$
+  - $$\lceil x\rceil\ge x,\quad b_r\le b_s$$
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** $M=3$: lần truyền gần bằng nhau, $40\,100$ và $40\,400$; $M=20$: $2\,500$, 12 lần định vị so với $2\,700$, 46. Hệ quả 13.23 cũng đúng khi $b_r\le M-2$. So với vòng lặp lồng (220 410 ms), $M=3$ nhanh hơn khoảng 46 lần. Với $M=3$, mỗi nhóm một khối, nên số lần quét quan hệ trong bằng số khối của quan hệ ngoài: 400 lần quét 100 khối thay cho 100 lần quét 400 khối. Không có giả thiết chia hết, quy tắc có thể sai: $b_r=19$, $b_s=36$, $M=20$: đặt $r$ ngoài cần 2 nhóm, $2\cdot36+19=91$ lần truyền; đặt $s$ ngoài cũng 2 nhóm, $2\cdot19+36=74$. Với $M=20$, 2 500 lần truyền là con số của Tình huống 01.2. Nguồn: ghi chú HQ 13.23, VD 13.10.
 - **Sửa v6:** D4-13: Lời giải rút gọn; Hệ quả phát biểu lại; "Chứng minh." một dòng hiển thị; ghi chú diễn giả thêm câu giải nghĩa hai vế.
 - **Sửa v7:** Lời giải nêu lý do: truyền gần bằng, định vị 200 và 800.
+- **Sửa v8:** F4-11: hai công thức hiển thị $\ell\,b_s$ và $\lceil x\rceil\ge x$, $b_r\le b_s$.
 - **Quyết định:** thêm.
-- **Số đếm:** 39 (`deck_lint`, v7, trước 36; trần 40). **note-topic-id:** `lec-13-topic-14`. **Mục tiêu:** 3, 5.
+- **Số đếm:** 39 (`deck_lint`, v8, trước 39; trần 40). **note-topic-id:** `lec-13-topic-14`. **Mục tiêu:** 3, 5.
 
 #### `lec13-s04-11` — Bài tập: kết nối với bộ nhớ không giới hạn
 
@@ -1113,11 +1152,12 @@ Bốn cải tiến của kết nối theo khối theo thứ tự của người 
 
 #### `lec13-s05-00` — Kết nối dùng chỉ mục, trộn, băm và băm lai (trang tiêu đề mạch, điểm vào mạch 5)
 
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "Ba cách tìm cặp khớp không quét lại quan hệ trong; mỗi cách cần một điều kiện."
-  - "tra chỉ mục · nhóm cùng giá trị · phân hoạch băm · quan hệ dựng · giữ phân hoạch 0"
+  - "chỉ mục trả lời θ · hai bảng đã sắp · so bằng, hàm băm · quan hệ dựng · giữ phân hoạch 0"
 - **Ghi chú diễn giả (khoảng 80 âm tiết):** với $M=3$, kết nối theo khối đọc 40 100 khối, 4 810 ms, để lấy 10 000 bản ghi ghép, vì mỗi lượt đăng ký khớp đúng một sinh viên. Bốn cách sau tìm các cặp khớp mà không quét lại quan hệ trong: tra chỉ mục, sắp cả hai quan hệ, phân hoạch bằng hàm băm; mỗi cách cần một điều kiện. Mạch 6 đặt cả năm thuật toán lên cùng hai bảng.
 - **Sửa v7:** Lời dẫn mạch nêu điều kiện chung của ba cách.
+- **Sửa v8:** F5-1: dòng từ khóa nêu điều kiện của từng cách.
 - **Quyết định:** thêm. **Số đếm:** 0. **note-topic-id:** `lec-13-topic-15`. **Mục tiêu:** 4.
 
 #### `lec13-s05-01` — Tra chỉ mục thay cho quét lại quan hệ trong
@@ -1209,13 +1249,14 @@ KẾT-NỐI-DÙNG-CHỈ-MỤC(r, s)
 - **Đối tượng trung tâm:** hai cột đã sắp, nhóm cùng giá trị.
 - **Dữ kiện kế thừa:** TRỘN (`s01-02`); sắp xếp–trộn (mạch 2); 100 lần quét (`s04-10`).
 - **Sản phẩm; bằng chứng:** nói được vì sao mỗi quan hệ chỉ đọc một lần.
-- **Mặt trang:**
-  - "Theo khối, $M=3$: bảng đăng ký học bị quét 100 lần."
+- **Mặt trang (v8, khớp deck):**
+  - "Theo khối, $M=3$: bảng đăng ký học bị quét 100 lần, $4\,810$ ms."
   - "Kết nối trộn (merge join): một lượt như TRỘN qua $r$, $s$ đã sắp."
 - **Hình:** `ket-noi-tron-slide.svg` (mục 5): nhóm $G_s$ = {dN}, $u_r$ ở d8, $u_s$ ở mB với nhãn "sau nhóm", đường "ghép nhóm" d8–dN, d13–dN; hàng a, b nhãn "đã ghép"; cL xám, nhãn "không ghép".
 - **Ghi chú diễn giả:** hai quan hệ đã sắp theo $A$; lượt đi song song qua cả hai. Kết nối dùng chỉ mục trả ít nhất một lần định vị cho mỗi bản ghi ngoài, 123,41 s ở `s05-04`. Nếu cả hai quan hệ đã sắp theo $A$, các bản ghi cùng giá trị nằm liền nhau; lượt song song đi qua các giá trị theo thứ tự tăng, tại mỗi giá trị ghép nhóm của $r$ với nhóm của $s$. Quan hệ chưa sắp được sắp trước bằng sắp xếp–trộn của mạch 2. Nguồn: ghi chú §5.2; DSC §15.5.4, tr. 708–709.
+- **Sửa v8:** F5-3: thêm $4\,810$ ms.
 - **Quyết định:** thêm.
-- **Số đếm:** khoảng 25 (trần 30). **note-topic-id:** `lec-13-topic-16`. **Mục tiêu:** 4.
+- **Số đếm:** 27 (`deck_lint`, v8, trước 25; trần 30). **note-topic-id:** `lec-13-topic-16`. **Mục tiêu:** 4.
 
 #### `lec13-s05-06` — Thuật toán: kết nối trộn
 
@@ -1318,17 +1359,18 @@ GHÉP-NHÓM(r, uᵣ, Gₛ, v)
 - **Đối tượng trung tâm:** bảng năm phần và hàng tổng, $M=3$.
 - **Dữ kiện kế thừa:** 6 800 và 6 268 (`s02-11`); Định lý 13.10.
 - **Sản phẩm; bằng chứng:** 9 100, 8 436, 34 654 ms.
-- **Mặt trang:**
-  - "**Mô hình:** $b_b=1$."
-  - $$\underbrace{b_r+b_s}_{(1)},\qquad \underbrace{\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil}_{(2)}$$
+- **Mặt trang (v8, khớp deck):**
+  - "**Mô hình:** $b_b=1$; $r$: đăng ký học."
+  - $$\underbrace{b_r+b_s}_{(1)},\qquad \underbrace{\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil}_{(2)}\qquad b_r=400,\ b_s=100$$
   - chú giải `.formula-legend`: "đã sắp: (1) lần truyền · (2) lần định vị"
-  - "Đã sắp:" rồi công thức hiển thị $$500\cdot0{,}1+500\cdot4=2\,050\ \text{ms}$$
-  - bảng `Chưa sắp, $M=3$ | Truyền | Định vị`: "sắp, ghi $r$" | 7 200 | 6 668; "sắp, ghi $s$" | 1 400 | 1 268; "trộn" | 500 | 500; "Tổng, $34\,654$ ms" | $9\,100$ | $8\,436$.
-  - "**Trực quan.** Chưa sắp: phần sắp chiếm 8 600 trong 9 100 lần truyền."
+  - $$500\cdot0{,}1+500\cdot4=2\,050\ \text{ms}$$
+  - bảng `Chưa sắp, $M=3$ | Truyền | Định vị`: sắp, ghi $r$ | 7 200 | 6 668; sắp, ghi $s$ | 1 400 | 1 268; trộn | 500 | 500; Tổng, $34\,654$ ms | 9 100 | 8 436
+  - "**Trực quan.** Sắp chiếm 8 600 trong 9 100 lần truyền."
 - **Ghi chú diễn giả:** $r$ là bảng đăng ký học, $s$ là bảng sinh viên, nên mỗi nhóm $G_s$ một bản ghi. Đã sắp: $b_r+b_s$ lần truyền, cùng số lần định vị, $50+2\,000=2\,050$ ms, nhanh hơn kết nối theo khối (4 810 ms với $M=3$). Chưa sắp: cộng chi phí sắp và ghi bản đã sắp. Bảng sinh viên với $M=3$: $D=34$, $p=6$; $1\,300$ lần truyền, $2\cdot34+100\cdot11=1\,168$ lần định vị. Tổng $910+33\,744=34\,654$ ms. $M=25$: 6 410 ms. Trộn thẳng: khi tổng số đoạn của hai phép sắp trước lượt cuối không quá $M-1$, lượt cuối đưa bản ghi thẳng vào kết nối trộn, bớt $2(b_r+b_s)$ lần truyền; $M=25$: $16+4=20\le24$, còn 1 500 lần truyền, 2 310 ms (Yu 2021, trang chiếu 22–23). Nguồn: ghi chú MĐ 13.28, VD 13.14.
 - **Sửa v6:** D5-15: ghi chú diễn giả thêm $7\,200=6\,800+400$, $1\,400=1\,300+100$ (kiểm: $D=34$, $p=6$, $100\cdot13=1\,300$).
+- **Sửa v8:** F5-4: "$r$: đăng ký học".
 - **Quyết định:** thêm; bảng thành phần thay công thức có nhãn (NT31).
-- **Số đếm:** 35 (`deck_lint`, v6, trước 35; trần 40). **note-topic-id:** `lec-13-topic-16`. **Mục tiêu:** 4.
+- **Số đếm:** 39 (`deck_lint`, v8, trước 35; trần 40). **note-topic-id:** `lec-13-topic-16`. **Mục tiêu:** 4.
 
 #### `lec13-s05-10` — Phân hoạch băm
 
@@ -1338,18 +1380,19 @@ GHÉP-NHÓM(r, uᵣ, Gₛ, v)
 - **Đối tượng trung tâm:** ba cặp $(s_i, r_i)$.
 - **Dữ kiện kế thừa:** 8 600 trong 9 100 lần truyền dành cho việc sắp (`s05-09`); MĐ 13.19 (hàng ba của bảng `s04-01`).
 - **Sản phẩm; bằng chứng:** $s_1$ = {aA, dN, mB}, $r_1$ = {a3, d8, d13, m5}.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "Trộn, $M=3$: sắp tốn 8 600 lần truyền."
   - "**Định nghĩa.** Phân hoạch băm (hash partitioning): $r_i$ gồm $t\in r$ có $h(t.A)=i$; $s_i$: cùng $h$."
   - $$r\bowtie_{r.A=s.A}s=\bigcup_{i=0}^{n_h-1}\underbrace{\bigl(r_i\bowtie_{r.A=s.A}s_i\bigr)}_{(1)}$$
-  - $$t_r.A=t_s.A\ \Rightarrow\ h(t_r.A)=h(t_s.A)$$
+  - $$t_r.A=t_s.A\ \Rightarrow\ h(t_r.A)=h(t_s.A);\quad i\ne j:\ r_i\cap r_j=\varnothing=s_i\cap s_j$$
   - chú giải `.formula-legend`: "(1) chỉ cặp cùng $i$"
 - **Hình:** `phan-hoach-bam-slide.svg`: ba cặp $s_i$, $r_i$ với nhãn "h = 0", "h = 1", "h = 2"; nhãn "cùng h" trên mũi tên phân hoạch; nhãn "h: chữ cái mod 3" trên đầu hình; trong ô chữ cái của bản ghi: $s_0$, $r_0$: c, f; $s_1$, $r_1$: a, d, m; $s_2$, $r_2$: b, q; mũi tên "dựng rồi dò", không mũi tên chéo; v4 bỏ nhãn "vừa bộ nhớ" (lộ lời giải câu hỏi `s05-12`, NT33).
 - **Ghi chú diễn giả:** kết nối trộn trên hai bảng chưa sắp, $M=3$, tốn 9 100 lần truyền, 8 600 trong số đó để sắp và ghi. Công thức chỉ ghép cặp có cùng chỉ số $i$. Hình dùng $h$ = thứ tự chữ cái mod 3. Kết nối bằng chỉ cần các bản ghi cùng giá trị gặp nhau, không cần thứ tự giữa các giá trị: Mệnh đề 13.19 với $g=h$. $h(a)=1$, $h(b)=2$, $h(c)=0$, $h(d)=1$, $h(f)=0$, $h(m)=13\bmod3=1$, $h(q)=17\bmod3=2$. Phi ví dụ: phân hoạch $s$ bằng $h_2$ = thứ tự mod 2 vi phạm "cùng hàm $h$": bG vào $s_0$, b1 vào $r_2$, mất (b, 1, G), (d, 8, N), (d, 13, N). Chiều ngược của hệ quả không đúng: a, d, m cùng ở $s_1$ nhưng khác giá trị. Nguồn: ghi chú Đ 13.29, HQ 13.30; DSC §15.5.5, tr. 710–711.
 - **Sửa v6:** D5-13, D5-25: hình H14 ("a = 1, d = 4", "cùng A, cùng h"); `alt` theo `<desc>`.
 - **Sửa v7:** Thêm $t_r.A=t_s.A\Rightarrow h(t_r.A)=h(t_s.A)$; hình lớp `jn-h230`.
+- **Sửa v8:** F5-6: thêm $i\ne j:\ r_i\cap r_j=\varnothing=s_i\cap s_j$ cùng dòng kéo theo.
 - **Quyết định:** thêm; "quan hệ dựng", "quan hệ dò" lên mặt trang ở `s05-11` để trang này dưới trần.
-- **Số đếm:** 28 (`deck_lint`, v7, trước 28; trần 30). **note-topic-id:** `lec-13-topic-17`. **Mục tiêu:** 4.
+- **Số đếm:** 28 (`deck_lint`, v8, trước 28; trần 30). **note-topic-id:** `lec-13-topic-17`. **Mục tiêu:** 4.
 
 #### `lec13-s05-11` — Thuật toán: kết nối băm
 
@@ -1358,9 +1401,9 @@ GHÉP-NHÓM(r, uᵣ, Gₛ, v)
 - **Việc của sinh viên:** chỉ ra quan hệ nào nằm trọn trong bộ nhớ ở bước *dựng*.
 - **Đối tượng trung tâm:** KẾT-NỐI-BĂM, PHÂN-HOẠCH, DỰNG, DÒ.
 - **Sản phẩm; bằng chứng:** chạy được ở `s05-12`.
-- **Mặt trang (v7, khớp deck):**
-  - "Kết nối băm (hash join): quan hệ dựng (build input) $s$, quan hệ dò (probe input) $r$."
-  - "**Giả thiết:** $(n_h+1)\,b_b\le M$; không tràn."
+- **Mặt trang (v8, khớp deck):**
+  - "Kết nối băm (hash join): quan hệ dựng (build input) $s$ (bảng nhỏ hơn), quan hệ dò (probe input) $r$."
+  - "**Giả thiết:** $(n_h+1)\,b_b\le M$; không tràn: mỗi $s_i$ vừa bộ nhớ."
 
 ```
 KẾT-NỐI-BĂM(r, s)
@@ -1387,7 +1430,7 @@ DỰNG(sᵢ)
   trả W
 
 DÒ(rᵢ, Wᵢ)
-  đọc rᵢ; với mỗi tᵣ:
+  đọc rᵢ từng khối; với mỗi tᵣ:
     mỗi tₛ ở thùng h′(tᵣ.A) của Wᵢ:
       nếu tₛ.A = tᵣ.A: xuất tᵣ·tₛ
 ```
@@ -1396,8 +1439,9 @@ DÒ(rᵢ, Wᵢ)
 - **Ghi chú diễn giả:** $h'$ khác $h$ vì mọi bản ghi của $s_i$ có cùng $h(A)=i$: bảng băm dùng lại $h$ dồn cả phân hoạch vào một thùng. DÒ so chính giá trị $A$, vì một phân hoạch chứa nhiều giá trị. Dừng: PHÂN-HOẠCH đọc mỗi quan hệ một lần; vòng dựng, dò chạy đúng $n_h$ lần. Gói thực hành dùng từ điển Python làm bảng băm. Nguồn: ghi chú TL 13.31; `ket_noi.py`.
 - **Sửa v6:** D5-10: chú thích `▷ h′ ≠ h: mọi bản ghi của sᵢ cùng h` ở dòng riêng.
 - **Sửa v7:** Giả thiết $(n_h+1)\,b_b\le M$; bảo đảm đúng đưa vào chú thích `▷` (hợp, dò).
+- **Sửa v8:** F5-7: Giả thiết định nghĩa "không tràn"; "(bảng nhỏ hơn)"; DÒ "đọc rᵢ từng khối".
 - **Quyết định:** thêm.
-- **Số đếm:** 22 (`deck_lint`, v7, trước 28; trần 40). **note-topic-id:** `lec-13-topic-17`. **Mục tiêu:** 4.
+- **Số đếm:** 30 (`deck_lint`, v8, trước 22; trần 40). **note-topic-id:** `lec-13-topic-17`. **Mục tiêu:** 4.
 
 #### `lec13-s05-12` — Ví dụ: kết nối băm hai quan hệ nhỏ ▶
 
@@ -1407,15 +1451,16 @@ DÒ(rᵢ, Wᵢ)
 - **Đối tượng trung tâm:** $W_0$, $W_1$, $W_2$ và các lần dò.
 - **Dữ kiện kế thừa:** ba cặp phân hoạch (`s05-10`); listing `s05-11`.
 - **Sản phẩm; bằng chứng:** chọn $s_i$ có lý do; năm bản ghi.
-- **Mặt trang (khi hiện hết):**
-  - "**Câu hỏi:** phân hoạch nào phải vừa bộ nhớ? $r_i$ · $s_i$ · cả hai"
+- **Mặt trang (v8, khớp deck):**
+  - "**Câu hỏi:** phân hoạch nào phải vừa bộ nhớ: $r_i$, $s_i$ hay cả hai?"
   - "**Lời giải:** $s_i$ (cùng bảng băm) phải vừa bộ nhớ; DÒ đọc $r_i$ từng khối."
 - **Hình:** chồng lớp `phan-hoach-bam-run-0..3.svg` (mục 5): lớp 0: ba cặp như `s05-10`, nhãn "dựng" trên mỗi $s_i$, "dò" trên mỗi $r_i$ (v4), hộp "bộ nhớ" chưa chia ngăn (v5: không lộ lời giải); lớp 1: hộp bộ nhớ hiện hai ngăn "$W_i$" và "đệm dò", $W_0$ = {cL} trong ngăn $W_i$, $r_i$ đi qua ngăn "đệm dò" từng khối, f7 dò, nhãn "không khớp"; lớp 2: $W_1$ = {aA, dN, mB}, a3, d8, d13, m5 dò, bốn bản ghi xuất, nhãn "a3: chỉ khớp aA"; lớp 3: $W_2$ = {bG}, b1 xuất (b, 1, G), q6 "không khớp".
 - **Fragment** (4 lượt): (1) lớp 1, *dựng* $W_0$, *dò* $r_0$; (2) dòng "**Lời giải:**"; (3) lớp 2; (4) lớp 3.
 - **Ghi chú diễn giả:** $n_h=3$. DỰNG giữ cả $s_i$ trong bảng băm. Phương án sai: $r_i$ (nghĩ quan hệ dò lớn hơn nên nặng hơn); "cả hai" (nghĩ DÒ cũng nạp trọn $r_i$). Trong $W_1$, a3 chỉ ghép aA dù dN, mB cùng phân hoạch, vì DÒ so chính giá trị $A$. Kết quả năm bản ghi như mạch 1. Vì vậy quan hệ nhỏ hơn nên làm quan hệ dựng. Nguồn: ghi chú VD 13.15, MĐ 13.32 (giả thiết).
 - **Sửa v6:** D5-24: hình H15; `alt` theo `<desc>`.
+- **Sửa v8:** F5-8: lời giải ở lượt bấm cuối (fragment 4); hình H34, `alt` theo `<desc>`; ghi chú diễn giả sửa thứ tự lượt.
 - **Quyết định:** thêm; câu hỏi của mạch 5 theo `outline.md` §14, đặt như một bước của chạy tay (E9); bảng vết của ghi chú vượt trần chữ (bản ghi trong ô được đếm), nên vẽ thành hình chồng lớp (NT30).
-- **Số đếm:** 29 (`deck_lint`, v6, trước 29; trần 30). **note-topic-id:** `lec-13-topic-17`. **Mục tiêu:** 4.
+- **Số đếm:** 29 (`deck_lint`, v8, trước 29; trần 30). **note-topic-id:** `lec-13-topic-17`. **Mục tiêu:** 4.
 
 #### `lec13-s05-13` — Chi phí: kết nối băm
 
@@ -1425,18 +1470,19 @@ DÒ(rᵢ, Wᵢ)
 - **Đối tượng trung tâm:** $\le3(b_r+b_s)+4n_h$ lần truyền.
 - **Dữ kiện kế thừa:** listing `s05-11`.
 - **Sản phẩm; bằng chứng:** 1 520 lần truyền, 356 lần định vị, 1 576 ms.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "**Mô hình:** băm đều, không tràn, bỏ qua khối đệm dò."
   - $$n_h\ge\lceil b_s/M\rceil,\quad \bigl(\lceil b_s/M\rceil+1\bigr)\,b_b\le M\ \Rightarrow\ M^2\ge b_s b_b+M b_b$$
   - bảng `Phần | Truyền | Định vị`: (1) *phân hoạch*, đọc | $b_r+b_s$ | $\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil$; (2) *phân hoạch*, ghi | $\le b_r+b_s+2n_h$ | $\le\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil+2n_h$; (3) *dựng*, *dò* | $\le b_r+b_s+2n_h$ | $2n_h$; Tổng | $\le3(b_r+b_s)+4n_h$ | $\le2(\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil)+4n_h$
-  - $$\begin{aligned}&b_r=400,\ b_s=100,\ M=20,\ n_h=5,\ b_b=3:\\ &500+510+510=1\,520,\qquad 2(134+34)+20=356\end{aligned}$$
+  - $$\begin{aligned}&b_r=400,\ b_s=100,\ M=20,\ n_h=5,\ b_b=3:\\ &500+510+510=1\,520,\qquad 2(134+34)+20=356\\ &M\gtrsim\sqrt{b_s b_b}=\sqrt{300}\approx17{,}3\le20\end{aligned}$$
   - "**Trực quan.** Mỗi khối: đọc, ghi, đọc lại."
 - **Ghi chú diễn giả:** một lượt phân hoạch đủ khi $M$ cỡ $\sqrt{b_s b_b}$. $n_h=\lceil b_s/M\rceil$; điều kiện một lượt: $\lceil b_s/M\rceil+1\le\lfloor M/b_b\rfloor$. $M=20$: $152+1\,424=1\,576$ ms. Tính đúng: hai quan hệ chia bằng cùng $h$, nên theo hệ quả ở `s05-10`, $r\bowtie s$ là hợp rời các $r_i\bowtie s_i$; DỰNG đưa mọi bản ghi của $s_i$ vào $W_i$, DÒ xuất đúng $r_i\bowtie s_i$. Số hạng $2n_h$ là khối chưa đầy cuối mỗi phân hoạch. Khi mọi phân hoạch gồm khối đầy và chia hết cho $b_b$, số lần truyền đúng bằng $3(b_r+b_s)$ (MĐ 13.32(d)). $M=20$: lô vào và năm lô ra cần $6b_b\le20$, nên $b_b=\lfloor20/6\rfloor=3$; điều kiện $5+1\le6$. Nguồn: ghi chú MĐ 13.32, VD 13.16; DSC §15.5.5, tr. 712–713.
 - **Sửa v6:** D5-8, D5-9: dòng Mô hình có $n_h$, $(n_h+1)b_b\le M$, $M$ cỡ $\sqrt{b_sb_b}$; ghi chú diễn giả thêm điều kiện $M^2\ge b_sb_b+Mb_b$, $\sqrt{300}\approx17{,}3$ và giả thiết bỏ qua bảng băm, khối đệm dò.
 - **Sửa v6c:** `deck-acc-v3.md` điểm 3: Mô hình ghi $n_h\ge\lceil b_s/M\rceil$ như Mệnh đề 13.32; ghi chú diễn giả giữ $n_h=\lceil b_s/M\rceil=5$ là giá trị chọn trong ví dụ.
 - **Sửa v7:** Mô hình rút gọn; điều kiện bộ nhớ thành công thức hiển thị $M^2\ge b_sb_b+Mb_b$.
+- **Sửa v8:** F5-11: thêm dòng $M\gtrsim\sqrt{300}\approx17{,}3\le20$.
 - **Quyết định:** thêm; số theo cận trên của ghi chú (1 576 ms, mục 12).
-- **Số đếm:** 32 (`deck_lint`, v7, trước 33; trần 40). **note-topic-id:** `lec-13-topic-17`. **Mục tiêu:** 4.
+- **Số đếm:** 32 (`deck_lint`, v8, trước 32; trần 40). **note-topic-id:** `lec-13-topic-17`. **Mục tiêu:** 4.
 
 #### `lec13-s05-14` — Ví dụ: kết nối băm trên hai bảng mẫu
 
@@ -1446,17 +1492,18 @@ DÒ(rᵢ, Wᵢ)
 - **Đối tượng trung tâm:** bảng ba hàng.
 - **Dữ kiện kế thừa:** 298 ms (`s04-10`); công thức `s05-13`.
 - **Sản phẩm; bằng chứng:** 1 576 so với 298 ms; 24 650 ms ($M=3$); dữ liệu gấp 100 lần, $M=400$: 42 082 so với 105 208 ms (VD 13.18, v4).
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - "Phân hoạch đệ quy (recursive partitioning): mỗi lượt chia mỗi phần thành $\lfloor M/b_b\rfloor-1$ phần."
   - "Tràn bảng băm (hash-table overflow): $s_i$ lệch, quá lớn; chia tiếp bằng hàm băm khác."
   - bảng `Cách | $M$ | $n_h$ | $b_b$ | Truyền | Định vị | ms`: băm | 20 | 5 | 3 | ≤ 1 520 | ≤ 356 | ≤ 1 576; theo khối | 20 | — | — | 2 500 | 12 | 298; băm, đệ quy | 3 | — | 1 | 6 500 | 6 000 | 24 650; theo khối | 3 | — | — | 40 100 | 200 | 4 810; băm, gấp 100 | 400 | 25 | 15 | ≤ 150 100 | ≤ 6 768 | ≤ 42 082; theo khối | 400 | — | — | 1 050 000 | 52 | 105 208
-  - $$M=3:\ q=\lceil\log_2(100/3)\rceil=6,\quad 2\cdot500\cdot6+500=6\,500$$
+  - $$\begin{aligned}&M=3:\ q=\lceil\log_2(100/3)\rceil=6\\ &2\cdot500\cdot6+500=6\,500,\quad 2\cdot500\cdot6=6\,000\end{aligned}$$
   - "**Diễn giải:** $M=20$: băm thua ở định vị; gấp 100: băm nhanh 2,5 lần."
 - **Ghi chú diễn giả:** Hàng $M=3$: phân hoạch đệ quy 6 lượt; mỗi lượt chia mỗi phần thành $\lfloor M/b_b\rfloor-1=2$ phần, $\lceil\log_2(100/3)\rceil=6$ lượt, $2\cdot500\cdot6+500=6\,500$ lần truyền, $6\,000$ lần định vị. Hàng $M=25$ ($n_h=4$, $b_b=5$, 1 015,6 ms) ở `s05-17`. Gấp 100 lần (VD 13.18): $b_r=40\,000$, $b_s=10\,000$, $M=400$; theo khối $\ell=26$: $1\,050\,000$ lần truyền, 52 lần định vị, $105\,208$ ms; băm $n_h=25$, $b_b=15$: nhiều nhất $150\,100$ lần truyền, $6\,768$ lần định vị, $42\,082$ ms. Kết nối băm đọc ghi mỗi khối ba lần; kết nối theo khối quét quan hệ trong $\ell$ lần, nên băm ít lần truyền hơn khi $\ell$ lớn hơn nhiều 3, còn thời gian phụ thuộc thêm lần định vị. Tràn: chia tiếp $s_i$ quá lớn, hay thêm khoảng 20% phân hoạch (hệ số dự phòng, fudge factor); nhiều bản ghi cùng giá trị thì cả hai cách thất bại (Tình huống 13.2). Nguồn: ghi chú VD 13.16, VD 13.18, NX 13.33, Tình huống 13.2; DSC §15.5.5.2–15.5.5.3, tr. 714–715.
 - **Sửa v6:** D5-11, D7-4 (điều phối viên duyệt đổi tiêu đề, trần 60): tiêu đề "So sánh: …"; cột "Cách"; dòng phân hoạch đệ quy; dòng tràn rút gọn ("$s_i$ lệch, quá lớn; chia tiếp bằng hàm băm khác"), câu đầy đủ và hệ số dự phòng ở ghi chú diễn giả; hàng "theo khối" của $M=400$ bỏ "gấp 100" (hàng ngay trên ghi) để giữ trần 60; ghi chú diễn giả gọi tên hai quan hệ như VD 13.18 (rà độ chính xác, điểm 6).
 - **Sửa v7:** Hai định nghĩa lên trên bảng; thêm dòng $M=3$: $q=6$, $6\,500$.
+- **Sửa v8:** F5-12: thêm $2\cdot500\cdot6=6\,000$; công thức hai dòng `aligned` (không cuộn ở 390).
 - **Quyết định:** thêm; NX 13.33 thành hai dòng ở đây thay cho một trang riêng (mạch 5 bớt một trang so với `outline.md` R6, mục 12).
-- **Số đếm:** 60 (`deck_lint`, v7, trước 60; trần 60). **note-topic-id:** `lec-13-topic-17`, `lec-13-topic-19`. **Mục tiêu:** 4, 5.
+- **Số đếm:** 60 (`deck_lint`, v8, trước 60; trần 60). **note-topic-id:** `lec-13-topic-17`, `lec-13-topic-19`. **Mục tiêu:** 4, 5.
 
 #### `lec13-s05-15` — Giữ $s_0$ trong bộ nhớ còn trống
 
@@ -1482,29 +1529,30 @@ DÒ(rᵢ, Wᵢ)
 - **Việc của sinh viên:** thay $b_{r_0}=80$, $b_{s_0}=20$.
 - **Đối tượng trung tâm:** PHÂN-HOẠCH-LAI; MĐ 13.35(b).
 - **Sản phẩm; bằng chứng:** 1 300 lần truyền.
-- **Mặt trang (v6, khớp deck):**
+- **Mặt trang (v8b, khớp deck):**
 
 ```
 PHÂN-HOẠCH-LAI(s)
   như PHÂN-HOẠCH, nhưng t có h(t.A) = 0: chèn vào bảng băm W₀   ▷ giữ s₀
-PHÂN-HOẠCH-LAI(r, W₀)
+PHÂN-HOẠCH-LAI(r)
   như PHÂN-HOẠCH, nhưng tᵣ có h(tᵣ.A) = 0: tra W₀, xuất tᵣ·tₛ   ▷ dò r₀
 KẾT-NỐI-BĂM với PHÂN-HOẠCH-LAI:
   W₀, s₁, …, s[nₕ−1] ← PHÂN-HOẠCH-LAI(s)
-  r₁, …, r[nₕ−1] ← PHÂN-HOẠCH-LAI(r, W₀)
+  r₁, …, r[nₕ−1] ← PHÂN-HOẠCH-LAI(r)
   với i ← 1..nₕ − 1: Wᵢ ← DỰNG(sᵢ); DÒ(rᵢ, Wᵢ)
 ```
 
   - "**Giả thiết:** $s_0$ cùng bảng băm vừa ${M-n_h\,b_b}$ khối."
-  - "**Trực quan.** Phân hoạch 0 không ra đĩa."
+  - "**Trực quan.** Phân hoạch 0 không ra đĩa: bớt phần $b_{s_0}/b_s$ của lượt ghi, đọc lại."
   - $$3(b_r+b_s)-\underbrace{2(b_{r_0}+b_{s_0})}_{(1)}$$
-  - chú giải `.formula-legend`: "lần truyền; (1) $r_0$, $s_0$ không ghi ra, không đọc lại"
+  - chú giải `.formula-legend`: "lần truyền; (1) $r_0$, $s_0$"
   - $$b_{r_0}=400/5=80,\ b_{s_0}=100/5=20:\qquad 1\,500-2(80+20)=1\,300$$
 - **Mật độ trang listing:** một cột 8 dòng; chữ ngoài `<pre>` khoảng 28.
 - **Ghi chú diễn giả:** trên hai quan hệ nhỏ với $h$ của `s05-12`, $s_0$ = {cL} ở lại bộ nhớ, f7 dò ngay và không khớp; hai cặp phân hoạch 1, 2 cho năm bản ghi như trước. Tính đúng: khi đọc $r$, mọi bản ghi của $s_0$ đã ở $W_0$, nên phần $r_0\bowtie s_0$ được xuất đủ; các cặp $i\ge1$ như kết nối băm. Số lần định vị (MĐ 13.35(c)): $\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil+\lceil(b_r-b_{r_0})/b_b\rceil+\lceil(b_s-b_{s_0})/b_b\rceil+2(n_h-1)$. Nguồn: ghi chú TL 13.34, MĐ 13.35.
 - **Sửa v6:** D5-4: thân chính bốn dòng, giữ tên Thuật toán 13.34; hai thủ tục PHÂN-HOẠCH-LAI viết mỗi cái hai dòng để trang không chạm chân trang; Giả thiết và Trực quan ở cột trái của `jn-split`.
+- **Sửa v8:** F5-14, F5-15: Trực quan nêu phần bớt; tên `KẾT-NỐI-BĂM-LAI`, `PHÂN-HOẠCH-GIỮ`, `PHÂN-HOẠCH-DÒ`; chú giải rút còn "(1) $r_0$, $s_0$" để giữ trung vị deck 30.
 - **Quyết định:** thêm; không có trang chạy tay riêng (mô tả chạy tay ở ghi chú diễn giả). v5 (R5-3): listing theo Thuật toán 13.34 của ghi chú: hai lời gọi PHÂN-HOẠCH-LAI, rồi KẾT-NỐI-BĂM với PHÂN-HOẠCH thay bằng PHÂN-HOẠCH-LAI.
-- **Số đếm:** 28 (`deck_lint`, v6, trước 28; trần 40). **note-topic-id:** `lec-13-topic-18`. **Mục tiêu:** 4.
+- **Số đếm:** 30 (`deck_lint`, v8b, trước 28; trần 40). **note-topic-id:** `lec-13-topic-18`. **Mục tiêu:** 4.
 
 #### `lec13-s05-17` — Ví dụ: kết nối băm lai, $M=25$
 
@@ -1513,16 +1561,17 @@ KẾT-NỐI-BĂM với PHÂN-HOẠCH-LAI:
 - **Việc của sinh viên:** giải thích vì sao trên hai bảng mẫu băm lai không phải cách nhanh nhất.
 - **Đối tượng trung tâm:** bảng bốn hàng.
 - **Sản phẩm; bằng chứng:** 3 762 so với 4 190 ms; 1 015,6 và 250 ms.
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - bảng ` | Truyền | Định vị | ms`: băm, $b_b=1$ | 1 500 | 1 010 | 4 190; băm lai, $b_b=1$ | 1 300 | 908 | 3 762; băm, $n_h=4$, $b_b=5$ | ≤ 1 516 | ≤ 216 | ≤ 1 015,6; theo khối | 2 100 | 10 | 250
   - $$908=(400+100)+(320+80)+2\cdot4$$
-  - "**Diễn giải:** lô 5 lợi hơn giữ $s_0$."
+  - "**Diễn giải:** lô 5 bớt 794 định vị, giữ $s_0$ bớt 102."
   - "**Câu hỏi (Bài tập 13.5):** $M=45$, $b_b=1$, $b_{s_0}=40$; bốn phân hoạch khác 15 khối: kiểm tra $M$ đủ."
 - **Ghi chú diễn giả:** Băm lai bớt 13,3% lần truyền (1 300 so với 1 500), nhưng định vị vẫn chiếm gần hết thời gian. Câu hỏi theo Bài tập 13.5(a): bốn phân hoạch còn lại mỗi phân hoạch 15 khối. Băm lai đáng dùng khi $M$ lớn hơn nhiều $\sqrt{b_s b_b}$. Bài tập 13.5 lặp lại phép tính với $M=45$. Lần định vị của băm lai: $400+100$ để đọc, $320+80$ để ghi các phân hoạch 1 tới 4, $2\cdot4$ cho *dựng*, *dò*: 908; thời gian $130+3\,632=3\,762$ ms. Nếu băm lai cũng dùng lô $b_b=5$, ngưỡng $\sqrt{100\cdot5}\approx22{,}4$, gần $M=25$, nên lợi ích nhỏ. Theo khối $M=25$: $\lceil100/23\rceil=5$ nhóm, $5\cdot400+100=2\,100$ lần truyền, 10 lần định vị. Bài tập 13.5: (a) $40+4+1=45\le M$, đủ; (b) $1\,100$ lần truyền (giảm 26,7%), (c) 808 lần định vị, 3 342 ms. Đề đầy đủ ở bảng bài tập về nhà. Nguồn: ghi chú VD 13.17, Bài tập 13.5.
 - **Sửa v6:** Rà độ chính xác (điểm 4): nhãn hàng "băm, $n_h=4$, $b_b=5$".
 - **Sửa v7:** Thêm $908=(400+100)+(320+80)+2\cdot4$; Diễn giải "lô 5 lợi hơn giữ $s_0$".
+- **Sửa v8:** F5-16: Diễn giải "lô 5 bớt 794 định vị, giữ $s_0$ bớt 102".
 - **Quyết định:** thêm; Bài tập 13.5 một dòng thay cho trang đề riêng.
-- **Số đếm:** 36 (`deck_lint`, v7, trước 40; trần 40). **note-topic-id:** `lec-13-topic-18`. **Mục tiêu:** 4, 5.
+- **Số đếm:** 40 (`deck_lint`, v8, trước 36; trần 40). **note-topic-id:** `lec-13-topic-18`. **Mục tiêu:** 4, 5.
 
 ### Mạch 6 — Tổng kết (`#/6`, 7 trang, 10 phút)
 
@@ -1530,12 +1579,14 @@ Khung NT15: hai bảng tổng kết (`s06-01`, `s06-02` theo P4), "Vấn đề t
 
 #### `lec13-s06-00` — Tổng kết (trang tiêu đề mạch, điểm vào mạch 6)
 
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v9, khớp deck):**
   - "Chọn thuật toán sắp xếp và kết nối theo kích thước, bộ nhớ, chỉ mục và điều kiện kết nối."
-  - "θ khác so bằng hay ℓ nhỏ: theo khối · ngoài vài bản ghi: chỉ mục · đã sắp: trộn · so bằng, ℓ lớn, đủ bộ nhớ: băm"
+  - "θ khác so bằng, ℓ nhỏ hay băm đệ quy: theo khối · ngoài vài bản ghi: chỉ mục · đã sắp: trộn · so bằng, ℓ ≫ 3, lô lớn, một lượt: băm"
 - **Ghi chú diễn giả (khoảng 60 âm tiết):** mạch 2–5 cho một thuật toán sắp xếp với hai cải tiến và năm thuật toán kết nối, mỗi cái kèm giả thiết. Tổng kết đặt các kết quả cạnh nhau, trả lời vấn đề trung tâm có điều kiện, rồi giao bài tập.
 - **Sửa v6:** D6-2: dòng từ khóa thay bằng quy tắc chọn rút gọn (tóm tắt ghi chú, Bảng 2).
 - **Sửa v7:** Bốn khóa chọn thuật toán ở dòng mạch.
+- **Sửa v8:** F6-11: "so bằng, ℓ ≫ 3, đủ bộ nhớ: băm".
+- **Sửa v9:** G6-3: dòng từ khóa khớp `s06-04`.
 - **Quyết định:** thêm. **Số đếm:** 0. **note-topic-id:** `lec-13-topic-22`. **Mục tiêu:** 5.
 
 #### `lec13-s06-01` — Bảng tổng kết
@@ -1557,13 +1608,14 @@ Khung NT15: hai bảng tổng kết (`s06-01`, `s06-02` theo P4), "Vấn đề t
 - **Mạch / bước:** mạch 6, bảng P4 `Thuật toán | Đầu vào | Bảo đảm | Chi phí` cho năm thuật toán kết nối (Bảng 2 của ghi chú).
 - **Mục đích:** đặt năm thuật toán kết nối cạnh nhau theo đòi hỏi và chi phí.
 - **Việc của sinh viên:** đọc cột Đầu vào để loại thuật toán không dùng được, rồi so cột Chi phí (dùng ở câu 3 của `s06-05`: bộ đệm rỗng thì dùng chỉ mục tốn 73,8 ms, hơn 44 ms của một lượt quét).
-- **Mặt trang (v6, khớp deck):**
-  - bảng `Thuật toán | Đầu vào | Bảo đảm | Chi phí (truyền)`: vòng lặp lồng | mọi $\theta$ | đúng | $n_r\,b_s+b_r$; theo khối | mọi $\theta$; $M\ge3$ | đúng | $\lceil b_r/(M-2)\rceil\,b_s+b_r$; dùng chỉ mục | chỉ mục trả lời được $\theta$ | đúng | $b_r(t_T+t_S)+n_r\,c_s$ (ms); trộn | so bằng; đã sắp; $G_s$ vừa | đúng; sắp theo $A$ | $b_r+b_s$ cộng chi phí sắp; băm, băm lai | so bằng; một lượt phân hoạch khi $M$ cỡ $\sqrt{b_s b_b}$ | đúng | $\le3(b_r+b_s)+4n_h$; lai bớt $2(b_{r_0}+b_{s_0})$
+- **Mặt trang (v8b, khớp deck):**
+  - bảng `Thuật toán | Đầu vào | Bảo đảm | Chi phí: truyền · định vị`: vòng lặp lồng | mọi $\theta$ | đúng | $n_r\,b_s+b_r$; $n_r+b_r$; theo khối | mọi $\theta$; $M\ge3$ | đúng | $\lceil b_r/(M-2)\rceil\,b_s+b_r$; $2\ell$; dùng chỉ mục | chỉ mục trả lời được $\theta$ | đúng | $b_r(t_T+t_S)+n_r\,c_s$ (ms); trộn | so bằng; đã sắp; $G_s$ vừa | đúng; sắp theo $A$ | $b_r+b_s$ cộng chi phí sắp; $\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil$ (đã sắp); băm, băm lai | so bằng; một lượt phân hoạch khi $M$ cỡ $\sqrt{b_s b_b}$ | đúng | $\le3(b_r+b_s)+4n_h$; $\le2(\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil)+4n_h$; lai bớt $2(b_{r_0}+b_{s_0})$
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** chỉ mục phải trả lời được $\theta$; kết nối trộn cần mỗi $G_s$ vừa bộ nhớ; băm lai cần $s_0$ vừa phần bộ nhớ dư. Một số hệ chọn giữa dùng chỉ mục và băm lúc chạy, sau khi đếm bản ghi của quan hệ ngoài; SQL Server từ 2017 có phép kết nối thích ứng (adaptive join) (NX 13.37; DSC tr. 717; tài liệu SQL Server, "Joins"). Nguồn: ghi chú Bảng 2.
 - **Sửa v6:** D6-7: ô đầu vào hàng băm "một lượt phân hoạch khi $M$ cỡ $\sqrt{b_s b_b}$".
+- **Sửa v8:** F6-6: cột "Chi phí: truyền · định vị", thêm định vị mỗi hàng; giữ cột Bảo đảm.
 - **Quyết định:** thêm; P4 cho bài nhiều thuật toán.
-- **Số đếm:** 55 (`deck_lint`, v6, trước 50; trần 60). **note-topic-id:** `lec-13-topic-19`. **Mục tiêu:** 4, 5.
+- **Số đếm:** 59 (`deck_lint`, v8b, trước 55; trần 60). **note-topic-id:** `lec-13-topic-19`. **Mục tiêu:** 4, 5.
 
 #### `lec13-s06-03` — Vấn đề trung tâm: sắp, ghép tốn bao nhiêu lần đọc ghi đĩa
 
@@ -1571,18 +1623,20 @@ Khung NT15: hai bảng tổng kết (`s06-01`, `s06-02` theo P4), "Vấn đề t
 - **Mục đích:** trả lời "đọc ghi đĩa bao nhiêu lần" bằng số trên hai bảng mẫu và trên hai quan hệ gấp 100 lần.
 - **Việc của sinh viên:** đọc hình; nêu vì sao thuật toán thắng đổi theo kích thước.
 - **Dữ kiện kế thừa:** 41 000 ms (`s01-08`); 141 640, 220 410 ms (`s01-10`); Bảng 1 của ghi chú.
-- **Mặt trang (v7, khớp deck):**
-  - "$M=3$: theo khối $40\,100$ truyền, 200 định vị; băm đệ quy $6\,500$, $6\,000$."
+- **Mặt trang (v9, khớp deck):**
+  - "$M=3$: theo khối $40\,100\cdot0{,}1+200\cdot4=4\,810$ ms; / băm đệ quy $6\,500\cdot0{,}1+6\,000\cdot4=24\,650$ ms."
   - "Bảng mẫu: theo khối thắng ở $M=3$, 25; gấp 100, $M=400$: băm nhanh 2,5 lần."
 - **Hình:** `chon-ket-noi-slide.svg` (mới, v4, sửa v5 theo R6-1; mục 5): dải trên là thang sắp, bốn thanh ngang cùng tỉ lệ: "qua chỉ mục" 41 000 ms; "M = 3" 25 752 ms, nhãn "17 lần"; "M = 25" 1 848 ms, nhãn "3 lần"; "lô 5" 1 288 ms, nhãn "5 lần"; dưới là ba ô khớp câu hỏi "3 hay 25 khối" của `s01-05`, mỗi ô hai thanh chồng "truyền" (`term-a`) và "định vị" (`term-b`), tổng ms trên đầu thanh, trục tuyến tính riêng từng ô, thanh thắng viền đậm nhãn "thắng": ô "bảng mẫu, M = 3": theo khối 4 010 + 800 = 4 810, nhãn "quét s: 100 lần"; băm 650 + 24 000 = 24 650, nhãn "13 lần"; ô "bảng mẫu, M = 25": theo khối 210 + 40 = 250, nhãn "quét s: 5 lần"; băm, $b_b=5$: 151,6 + 864 = 1 015,6, nhãn "3 lần"; ô "gấp 100, M = 400": theo khối 105 000 + 208 = 105 208, nhãn "quét s: 26 lần"; băm 15 010 + 27 072 = 42 082, nhãn "3 lần", "lô 15". Không vẽ cây quyết định (chờ tác giả, mục 14).
 - **Ghi chú diễn giả:** Số lần đọc ghi mỗi khối: sắp xếp–trộn $2p+1$ (17 với $M=3$, 3 với $M=25$, 5 với lô $b_b=5$); băm 3, hay 13 khi phải phân hoạch đệ quy ($M=3$); theo khối đọc $r$ một lần và quét $s$ $\ell$ lần. Trên bảng mẫu, theo khối thắng ở $M=3$ và $M=25$ vì bảng sinh viên chỉ 100 khối, nên $\ell$ nhỏ; băm thua ở lần định vị. Với quan hệ $10\,000$ và $40\,000$ khối (VD 13.18): $M=200$, theo khối 205 408 ms, băm 149 164 ms; $M=400$, $\ell=26$, theo khối 105 208 ms, băm 42 082 ms, nhanh hơn 2,5 lần. Theo khối quét quan hệ lớn $\ell$ lần, $\ell$ tỉ lệ với $10\,000/M$; băm đọc ghi mỗi khối ba lần, không phụ thuộc $M$. Cột "Chọn khi" của Bảng 2: theo khối khi $\theta$ không là phép so bằng hay quan hệ nhỏ hơn vừa vài nhóm $M-2$ khối; dùng chỉ mục khi quan hệ ngoài còn ít bản ghi; trộn khi hai quan hệ đã sắp hay kết quả cần sắp; băm cho hai quan hệ lớn, chưa sắp, không chỉ mục. Nguồn: ghi chú §6, Bảng 1, VD 13.18.
 - **Sửa v6:** D6-9, D6-10: dòng 1 ghi số truyền và định vị của hai cách ở $M=3$; hình H17; `alt` theo `<desc>`.
 - **Sửa v7:** Dòng đầu nêu số liệu $M=3$; `alt` theo `<desc>`.
+- **Sửa v8:** H35: `alt` theo `<desc>`; ghi chú diễn giả thay "vì ℓ nhỏ" bằng lý do đệ quy ($M<11$), bỏ câu trùng `s06-04` (NOTES150).
+- **Sửa v9:** G6-1: dòng 1 đổi ra ms bằng hai công thức nội dòng, ngắt `<br/>` (bản hiển thị có ngoặc tràn chân trang và tràn ngang ở 390; trần hình giữ nguyên).
 - **Quyết định:** thêm.
-- **Số đếm:** 28 (`deck_lint`, v7, trước 29; trần 30). **note-topic-id:** `lec-13-topic-19`. **Mục tiêu:** 5.
+- **Số đếm:** 25 (`deck_lint`, v9, trước 28; trần 30). **note-topic-id:** `lec-13-topic-19`. **Mục tiêu:** 5.
 
 
-#### `lec13-s06-04` — So sánh: điều kiện chọn bốn thuật toán kết nối
+#### `lec13-s06-04` — Tổng kết: điều kiện chọn bốn thuật toán kết nối
 
 - **Mạch / bước:** mạch 6, tổng kết; bảng so sánh điều kiện chọn thuật toán (v6c; v6 là lưu đồ; điều phối viên 2026-12-22, trả lời D6-1 = N6-7 = R6-4 theo phương án (b)).
 - **Mục đích:** đặt cạnh nhau điều kiện "Đòi hỏi" và "Chọn khi" của Bảng 2; không khái niệm mới (NT15).
@@ -1590,16 +1644,18 @@ Khung NT15: hai bảng tổng kết (`s06-01`, `s06-02` theo P4), "Vấn đề t
 - **Đối tượng trung tâm:** bảng bốn hàng `Thuật toán | Đòi hỏi | Chọn khi` (Bảng 2 của ghi chú), không thứ tự ưu tiên.
 - **Dữ kiện kế thừa:** `s05-01` … `s05-17`, `s06-02`; Bảng 1, Bảng 2, VD 13.18 của ghi chú.
 - **Sản phẩm; bằng chứng:** chọn đúng thuật toán cho câu 3 của `s06-05` (theo khối, 44 ms so với 73,8 ms).
-- **Mặt trang (v7b, khớp deck):**
-  - bảng `Thuật toán | Đòi hỏi | Chọn khi`: theo khối | $M\ge3$ | $\theta$ khác so bằng; $\ell$ nhỏ; dùng chỉ mục | chỉ mục trả lời được $\theta$ | bảng mẫu: $n_r\le1$ (đệm rỗng), $n_r\le3$ (nút trong); trộn | so bằng; mỗi $G_s$ vừa bộ nhớ | hai quan hệ đã sắp; băm, băm lai | so bằng; $M\gtrsim\sqrt{b_s b_b}$; phân hoạch không lệch | chưa sắp, không chỉ mục, $\ell$ lớn
+- **Mặt trang (v9, khớp deck):**
+  - bảng `Thuật toán | Đòi hỏi | Chọn khi`: theo khối | $M\ge3$ | $\theta$ khác so bằng, hay $\ell$ nhỏ, hay băm phải đệ quy (bảng mẫu, $M=3$); dùng chỉ mục | chỉ mục trả lời được $\theta$ | $n_r\,c_s\le44$ ms: $n_r\le1$ (đệm rỗng), $n_r\le3$ (nút trong); trộn | so bằng; mỗi $G_s$ vừa bộ nhớ | hai quan hệ đã sắp; băm, băm lai | so bằng; một lượt: $M\gtrsim\sqrt{b_s b_b}$; không lệch | chưa sắp, không chỉ mục; $\ell\gg3$, $b_b$ lớn
 - **Hình:** không; bảng `.ex-table`.
 - **Ghi chú diễn giả:** cột "Đòi hỏi" và "Chọn khi" của Bảng 2; $r$ là quan hệ ngoài, quan hệ nhỏ hơn; theo khối nhận mọi $\theta$; dùng chỉ mục kể cả phép so khoảng trên B+-Tree; băm cần phân hoạch không lệch. Hai điều kiện có thể cùng thỏa, khi đó so chi phí: hai bảng mẫu đã sắp, $M=20$: theo khối 298 ms, trộn 2 050 ms; theo khối thắng ở cả ba mức bộ nhớ (Bảng 1); gấp 100 lần, $M=400$: băm nhanh hơn 2,5 lần (VD 13.18).
 - **Đối chiếu ghi chú:** mỗi ô lấy từ Bảng 2: cột "Đòi hỏi" (dùng chỉ mục, trộn, băm; theo khối $M\ge3$) và "Chọn khi" (theo khối: $\theta$ không là phép so bằng, quan hệ nhỏ hơn vừa vài nhóm $M-2$ khối; dùng chỉ mục: quan hệ ngoài còn ít bản ghi; trộn: hai quan hệ đã sắp; băm: hai quan hệ lớn, chưa sắp, không chỉ mục). Hàng vòng lặp lồng của Bảng 2 không đưa lên vì là cách làm thô của mạch 1.
 - **Sửa v6:** Trang mới (điều phối viên, D6-1): lưu đồ chọn thuật toán kết nối dạng bảng, thay chỗ Bài tập 13.6 đã dời về `s03-10`.
 - **Sửa v6c:** `deck-acc-v3.md` điểm 1 (điều phối viên chọn bảng không thứ tự, NT3): bỏ cột "Kiểm tra lần lượt" và câu "dừng ở hàng đầu tiên thỏa"; bảng `Thuật toán | Đòi hỏi | Chọn khi` theo Bảng 2 của ghi chú, không thứ tự ưu tiên; thêm "chỉ mục trả lời được $\theta$" (dùng chỉ mục) và "mỗi $G_s$ vừa bộ nhớ" (trộn); bỏ hàng "còn lại"; tiêu đề "So sánh: …" để dùng trần 60. Lý do bỏ thứ tự: bản v6 đặt trộn trước theo khối, nhưng hai bảng mẫu đã sắp với $M=20$ hay $25$ cho theo khối 298 hay 250 ms, trộn 2 050 ms; ghi chú diễn giả nêu ví dụ này.
 - **Sửa v7:** Ô "Chọn khi" nêu điều kiện: theo khối "$\theta$ khác so bằng; $\ell$ nhỏ", chỉ mục $n_r\le1$/$n_r\le3$, băm "chưa sắp, không chỉ mục, $\ell$ lớn" (CELL6).
+- **Sửa v8:** F6-1, F6-2: "θ khác so bằng, hay ℓ nhỏ, hay băm phải đệ quy"; băm "chưa sắp, không chỉ mục; ℓ ≫ 3". Tiêu đề "Tổng kết: …" (trần 60, miễn CELL6 như bảng tổng kết) vì ô theo khối 9 chữ.
+- **Sửa v9:** G6-2: chỉ mục "$n_r\,c_s\le44$ ms: …"; băm Đòi hỏi "so bằng; một lượt: $M\gtrsim\sqrt{b_sb_b}$; không lệch"; Chọn khi "$\ell\gg3$, $b_b$ lớn" (điều phối viên, lời giải 13.9). Giữ "(bảng mẫu, $M=3$)" ở ô theo khối theo `deck-acc-v5.md`; bỏ "(một lần quét $s$)" vào ghi chú diễn giả để giữ 60. Ghi chú diễn giả thêm lý do lô lớn (13.9, $M=29$: 4 820 so với ≥ 19 090 ms).
 - **Quyết định:** thêm (điều phối viên, v6).
-- **Số đếm:** 53 (`deck_lint`, v7b, trước 52; trần 60). **note-topic-id:** `lec-13-topic-19`. **Mục tiêu:** 5.
+- **Số đếm:** 60 (`deck_lint`, v9, trước 60; trần 60). **note-topic-id:** `lec-13-topic-19`. **Mục tiêu:** 5.
 
 #### `lec13-s06-05` — Câu hỏi tự kiểm tra
 
@@ -1674,16 +1730,17 @@ Recitation sau Tổng kết (NT-DSFA-10), viết theo `exercises.md` v3 đọc l
 - **Mạch / bước:** mạch 7, lời giải Bài tập 13.7 (a) với $b_b=100$ và (b).
 - **Mục đích:** tính lại với $K=99$; so hai cách; trả lời (b).
 - **Việc của sinh viên:** tính $p$; so thời gian hai cách trên hình.
-- **Mặt trang (v7, khớp deck):**
-  - $$\begin{aligned}K&=\lfloor10^4/100\rfloor-1=99,\quad p=2\quad(99<1\,000\le9\,801=99^2)\\ b&=b_r(2p+1)=5\cdot10^7\\ S&=\underbrace{2D}_{(1)}+\underbrace{\lceil b_r/b_b\rceil}_{(2)}(2p-1)=302\,000\\ T&=5\cdot10^6+302\,000\cdot5=6\,510\,000\ \text{ms}\end{aligned}$$
-  - chú giải `.formula-legend`: "(1) tạo đoạn · (2) lô mỗi lượt"
+- **Mặt trang (v8, khớp deck):**
+  - $$\begin{aligned}K&=\lfloor10^4/100\rfloor-1=99,\quad p=2\quad(99<1\,000\le9\,801=99^2)\\ b&=b_r(2p+1)=5\cdot10^7\\ S&=\underbrace{2D}_{(1)}+\underbrace{\lceil b_r/b_b\rceil(2p-1)}_{(2)}=302\,000\\ T&=5\cdot10^6+302\,000\cdot5=6\,510\,000\ \text{ms}\end{aligned}$$
+  - chú giải `.formula-legend`: "(1) tạo đoạn · (2) mỗi lô: $2p-1$ lần"
   - "**Lời giải:** (a) $6\,510$ s, nhanh hơn $b_b=1$ khoảng $8{,}1$ lần; (b) $p=1$ và $p=2$."
 - **Hình:** `sap-40gb-slide.svg` (mục 5): hai thanh cùng tỉ lệ, phần định vị và phần truyền.
 - **Ghi chú diễn giả:** lời giải: mỗi đoạn $10^4$ khối, chia hết cho 100, nên Mệnh đề 13.13 áp dụng được. Thêm một lượt tốn thêm $2\cdot10^7$ lần truyền (2 000 s) nhưng bớt gần $9{,}7\cdot10^6$ lần định vị (khoảng 48 500 s). Nhầm lẫn: giữ $p=1$ cho $b_b=100$ vì nhìn $K=99$ lớn; $99<1\,000$ nên cần lượt thứ hai. Nguồn: `exercises.md` Bài tập 13.7 (a), (b).
 - **Sửa v6:** D7-10 và vòng chân trang: hình H18 ("+2 000 s", "−48 500 s"); `alt` theo `<desc>`; dòng $K$, $p$ gộp một dòng `aligned`.
 - **Sửa v7:** $9\,801=99^2$; $S$ có nhãn (1), (2) và chú giải; hình lớp `jn-h185`.
+- **Sửa v8:** F7-5: ngoặc (2) bao $(2p-1)$, chú giải "(2) mỗi lô: $2p-1$ lần"; hình lớp `jn-h175`.
 - **Quyết định:** thêm; (b) gộp vào dòng lời giải vì số lượt đã tính ở hai trang (a).
-- **Số đếm:** 22 (`deck_lint`, v7, trước 15; trần 30). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 1, 2.
+- **Số đếm:** 23 (`deck_lint`, v8, trước 22; trần 30). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 1, 2.
 
 #### `lec13-s07-04` — Bài tập: cùng phép sắp trên bộ nhớ flash
 
@@ -1735,49 +1792,54 @@ Recitation sau Tổng kết (NT-DSFA-10), viết theo `exercises.md` v3 đọc l
 - **Mạch / bước:** mạch 7, lời giải 13.9 (a).
 - **Mục đích:** viết chi phí theo $M$ cho hai cách đặt quan hệ ngoài; cho thấy Hệ quả 13.23 cần giả thiết chia hết.
 - **Việc của sinh viên:** kiểm từng dòng lời giải: thay $M=8$ vào hai biểu thức (lời giải trên mặt trang là thiết kế của recitation, mục 12).
-- **Mặt trang (v7, khớp deck):**
-  - "**Lời giải:**"
+- **Mặt trang (v9, khớp deck):**
+  - $$b_1=20\,000/25=800,\quad b_2=45\,000/30=1\,500$$
   - bảng `Ngoài | $\tD\ell$ | Truyền | Định vị`: $r_1$ | $\lceil800/(M-2)\rceil$ | $1\,500\,\tD{\ell_1}+800$ | $2\tD{\ell_1}$; $r_2$ | $\lceil1\,500/(M-2)\rceil$ | $800\,\tD{\ell_2}+1\,500$ | $2\tD{\ell_2}$
-  - "$M=8$: $\tD{\ell_1}=134$ cho $201\,800$; $\tD{\ell_2}=250$ cho $201\,500$, ít hơn."
-  - "Số hạng chính đều gần $1\,200\,000/(M-2)$: phần làm tròn quyết định."
+  - "**Lời giải:** $M=8$: $\tD{\ell_1}=134$ cho $201\,800$; $\tD{\ell_2}=250$ cho $201\,500$, ít hơn."
+  - $$1\,500\,\tD{\ell_1}+800\ \approx\ 800\,\tD{\ell_2}+1\,500\ \approx\ 1\,200\,000/(M-2)$$
+  - "Hệ quả 13.23: $r_1$ ngoài không tốn hơn khi $M-2$ chia hết 800."
 - **Hình:** `nhom-13-9a-slide.svg` (mới, v4; mục 5): hai dải cùng tỉ lệ chia thành nhóm 6 khối ($M=8$); dải $r_1$ 800 khối, nhãn "134 nhóm", nhóm cuối viền đậm, nhãn "2 khối"; dải $r_2$ 1 500 khối, nhãn "250 nhóm", mọi nhóm đủ; nhãn $\ell_1$, $\ell_2$ màu `term-d` như $\tD\ell$ trong bảng; nhãn "quét r₂: 134 lần" trên dải $r_1$, "quét r₁: 250 lần" trên dải $r_2$; khung phóng to đuôi dải $r_1$ cho nhóm cuối 2 khối (v5).
 - **Ghi chú diễn giả:** lời giải: số hạng chính bằng nhau, nên phần làm tròn quyết định. Hệ quả 13.23 chỉ bảo đảm $r_1$ ngoài không tốn hơn khi $M-2$ chia hết 800; $M=8$ cho $M-2=6$, không chia hết. Số lần định vị luôn ít hơn khi $r_1$ ngoài: $2\ell_1<2\ell_2$. Nhầm lẫn: áp Hệ quả 13.23 mà quên giả thiết. Nguồn: `exercises.md` Bài tập 13.9 (a).
 - **Sửa v7:** Thêm "Số hạng chính đều gần $1\,200\,000/(M-2)$: phần làm tròn quyết định."; hình lớp `jn-h300`.
+- **Sửa v8:** F7-6: công thức $b_1$, $b_2$; hình lớp `jn-h230`; `alt` theo `<desc>` mới.
+- **Sửa v9:** G7-1: công thức $1\,500\,\ell_1+800\approx800\,\ell_2+1\,500\approx1\,200\,000/(M-2)$ và dòng Hệ quả 13.23; nhãn "Lời giải:" chuyển vào dòng $M=8$ để vừa khung.
 - **Quyết định:** thêm.
-- **Số đếm:** 26 (`deck_lint`, v7, trước 15; trần 30). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 3.
+- **Số đếm:** 28 (`deck_lint`, v9, trước 26; trần 30). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 3.
 
 #### `lec13-s07-08` — Bài tập: ba chiến lược kết nối, câu (b)
 
 - **Mạch / bước:** mạch 7, lời giải 13.9 (b).
 - **Mục đích:** cộng chi phí sắp, ghi, trộn theo $p_1$, $p_2$.
 - **Việc của sinh viên:** cộng hai cột; thay $M=30$.
-- **Mặt trang (v6, khớp deck):**
+- **Mặt trang (v8, khớp deck):**
   - $$p_1=\Bigl\lceil\log_{M-1}\frac{800}{M}\Bigr\rceil,\qquad p_2=\Bigl\lceil\log_{M-1}\frac{1\,500}{M}\Bigr\rceil$$
   - "**Lời giải:**"
   - bảng `Phần | Truyền | Định vị`: sắp $r_1$ | $1\,600p_1+800$ | $2\lceil800/M\rceil+1\,600p_1-800$; ghi $r_1$ đã sắp | $800$ | $800$; sắp $r_2$ | $3\,000p_2+1\,500$ | $2\lceil1\,500/M\rceil+3\,000p_2-1\,500$; ghi $r_2$ đã sắp | $1\,500$ | $1\,500$; trộn | $2\,300$ | $2\,300$; Tổng | $1\,600p_1+3\,000p_2+6\,900$ | $2\lceil800/M\rceil+2\lceil1\,500/M\rceil+1\,600p_1+3\,000p_2+2\,300$
-  - "Kiểm $M=30$: $p_1=1$, $p_2=2$: 14 500 lần truyền, 10 054 lần định vị."
+  - "Sắp bỏ lần ghi cuối; trộn đọc lại $r_1$, $r_2$ đã ghi."
+  - $$M=30:\ p_1=1,\ p_2=2;\quad b=14\,500,\ S=10\,054$$
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** kiểm với $M=30$: $p_1=1$, $p_2=2$, 14 500 lần truyền, 10 054 lần định vị (bảng ở `s07-13`). Lời giải: vì $M<800$, cả hai quan hệ lớn hơn bộ nhớ. Theo Mệnh đề 13.28(c), mỗi quan hệ tốn chi phí sắp của Định lý 13.10 cộng một lần ghi bản đã sắp; bước trộn đọc mỗi khối một lần, mỗi khối một lần định vị khi $b_b=1$. Tổng: $1\,600p_1+3\,000p_2+6\,900$ lần truyền. $M=30$: $29\ge800/30\approx26{,}7$ nên $p_1=1$; $29<50\le841$ nên $p_2=2$; $41\,666$ ms. Nhầm lẫn: quên lần ghi bản đã sắp trước bước trộn. Nguồn: `exercises.md` Bài tập 13.9 (b).
 - **Sửa v6:** D7-14: ô tổng định vị theo `exercises.md` dòng 156 (kiểm $M=30$: 10 054).
+- **Sửa v8:** F7-11: dòng "Sắp bỏ lần ghi cuối; …"; dòng kiểm $M=30$ thành công thức hiển thị để giữ ≤ 40.
 - **Quyết định:** thêm.
-- **Số đếm:** 29 (`deck_lint`, v6, trước 29; trần 40). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 4.
+- **Số đếm:** 28 (`deck_lint`, v8, trước 29; trần 40). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 4.
 
 #### `lec13-s07-09` — Bài tập: ba chiến lược kết nối, câu (c)
 
 - **Mạch / bước:** mạch 7, lời giải 13.9 (c).
 - **Mục đích:** tìm ngưỡng $M\ge29$; viết chi phí hai miền của $M$.
 - **Việc của sinh viên:** kiểm điều kiện tại $M=28$ và $M=29$.
-- **Mặt trang (v7, khớp deck):**
-  - "$r_1$ dựng: $n_h=\lceil800/M\rceil$; một lượt khi $n_h+1\le M$."
-  - "**Lời giải:** $M=28$: $29+1>28$; $M=29$: $28+1\le29$; không đệ quy khi và chỉ khi $M\ge29$."
+- **Mặt trang (v8, khớp deck):**
+  - "**Lời giải:** $r_1$ dựng, $n_h=\lceil800/M\rceil$; một lượt khi và chỉ khi $n_h+1\le M$, tức $M\ge29$."
   - bảng `$M$ | Truyền | Định vị`: $M\ge29$ | $\le6\,900+4\lceil800/M\rceil$ | $\le4\,600+4\lceil800/M\rceil$; $3\le M\le28$ | $4\,600q+2\,300$ | $4\,600q$
-  - $$\begin{aligned}&q=\lceil\log_{M-1}(800/M)\rceil;\ \ M=10:\ q=\lceil\log_9 80\rceil=2\ \ (9<80\le81)\\ &M>29:\ \lceil800/M\rceil+1\le29<M;\quad 6\,900=3\cdot2\,300\end{aligned}$$
+  - $$\begin{aligned}&q=\lceil\log_{M-1}(800/M)\rceil;\ \ M=10:\ q=\lceil\log_9 80\rceil=2\ \ (9<80\le81)\\ &M\le28:\ \lceil800/M\rceil+1\ge30>M\\ &M\ge29:\ \lceil800/M\rceil+1\le29\le M;\quad 6\,900=3\cdot2\,300\end{aligned}$$
 - **Ghi chú diễn giả:** $M=10$: $q=2$. Lời giải: với $M>29$, $\lceil800/M\rceil\le28$ nên điều kiện vẫn thỏa. Miền $M\ge29$ theo Mệnh đề 13.32(b)(c); miền $M\le28$ theo Nhận xét 13.33, mỗi lượt đọc và ghi cả hai quan hệ, bỏ khối chưa đầy và lần định vị của bước dựng, dò. $M=10$: $9<80\le81$ nên $q=2$: $11\,500$ lần truyền, $9\,200$ lần định vị. Nhầm lẫn: dùng điều kiện $n_h\le M$ mà quên khối vào. Nguồn: `exercises.md` Bài tập 13.9 (c).
 - **Hình:** `nguong-bo-nho-slide.svg` (mới, v4; mục 5): hai hàng ô cùng tỉ lệ; hàng "M = 28": 29 ô "ra" và 1 ô "vào" vượt khung 28 ô, 2 ô thừa tô đỏ, nhãn "thiếu 2"; hàng "M = 29": 28 ô "ra" và 1 ô "vào" vừa khung, nhãn "vừa".
 - **Sửa v6:** Vòng chân trang: phép thử $M=28$, $M=29$ vào dòng Lời giải; dòng $q$ thành văn bản thường.
 - **Sửa v7:** Thêm $M>29$ và $M=10$: $q=2$ ($9<80\le81$) thành công thức ba dòng `aligned`; hình `jn-h185` trên bảng.
+- **Sửa v8:** F7-3: dòng $M\le28$; hai dòng chữ gộp thành một Lời giải ("một lượt khi và chỉ khi $n_h+1\le M$, tức $M\ge29$"), dòng $M\ge29$ thay $M>29$; hình lớp `jn-h175`; `alt` theo `<desc>` mới.
 - **Quyết định:** thêm.
-- **Số đếm:** 24 (`deck_lint`, v7, trước 30; trần 30). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 4.
+- **Số đếm:** 17 (`deck_lint`, v8, trước 24; trần 30). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 4.
 
 #### `lec13-s07-10` — Bài tập: ba chiến lược kết nối, câu (d)
 
@@ -1798,15 +1860,16 @@ Recitation sau Tổng kết (NT-DSFA-10), viết theo `exercises.md` v3 đọc l
 - **Mạch / bước:** mạch 7, lời giải 13.9 (d), phần số lần truyền (đề ở `s07-10`).
 - **Mục đích:** tìm ngưỡng $M\ge202$ bằng cách so hai miền.
 - **Việc của sinh viên:** so hai chiến lược ở mỗi miền của $M$.
-- **Mặt trang (v7, khớp deck):**
-  - bảng `Miền | Theo khối | Băm`: $M\le28$ | $\ge47\,300$ ($\ell_1\ge31$) | $\le43\,700$ ($q\le9$); $29\le M\le201$ | $\ge8\,300$ ($\ell_1\ge5$) | $\le7\,012$ ($M=29$); $M\ge202$ | $\le6\,800$ ($\ell_1\le4$) | $\ge6\,900$ (đọc, ghi, đọc lại)
+- **Mặt trang (v8, khớp deck):**
+  - bảng `Miền | Theo khối | Băm`: $M\le28$ | $\ge47\,300$ ($\ell_1\ge31$) | $\le43\,700$ ($q\le9$); $29\le M\le201$ | $\ge8\,300$ ($\ell_1\ge5$) | $\le7\,012$ ($6\,900+4\cdot28$); $M\ge202$ | $\le6\,800$ ($\ell_1\le4$) | $\ge6\,900$ (đọc, ghi, đọc lại)
   - "**Lời giải:** băm ít hơn khi $M\le201$, theo khối khi $M\ge202$."
 - **Hình:** `mien-m-slide.svg` (mới, v4; mục 5): trục $M$ từ 3 tới 799, ba đoạn 3–28, 29–201, ≥ 202; nhãn "băm ít hơn" trên hai đoạn đầu, "theo khối" trên đoạn cuối; vạch "29" và "202".
 - **Ghi chú diễn giả:** lời giải: $\ell_1\le4$ khi và chỉ khi $800/(M-2)\le4$, tức $M\ge202$. $M=201$: $\ell_1=\lceil800/199\rceil=5$ cho $8\,300$, băm $n_h=4$ cho $6\,916$. $M=202$: $\ell_1=4$ cho $6\,800$. Giá trị $q=9$ ở $M=3$ là lớn nhất của miền $M\le28$. Nhầm lẫn: so tại một giá trị $M$ rồi kết luận cho mọi $M$. Nguồn: `exercises.md` Bài tập 13.9 (d).
 - **Sửa v6:** D7-16: cột Băm "$\le7\,012$" ($29\le M\le201$), "$\ge6\,900$" ($M\ge202$); ghi chú diễn giả thêm câu cận trên, cận dưới.
 - **Sửa v7:** "$\le7\,012$ ($M=29$)", "$\ge6\,900$ (đọc, ghi, đọc lại)".
+- **Sửa v8:** F7-4: "$\le7\,012$ ($6\,900+4\cdot28$)".
 - **Quyết định:** thêm; v3: đề câu (d) ở trang riêng `s07-10`.
-- **Số đếm:** 19 (`deck_lint`, v7, trước 15; trần 30). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 5.
+- **Số đếm:** 19 (`deck_lint`, v8, trước 19; trần 30). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 5.
 
 #### `lec13-s07-12` — Bài tập: ba chiến lược kết nối, câu (d) theo thời gian
 
@@ -1831,16 +1894,20 @@ Recitation sau Tổng kết (NT-DSFA-10), viết theo `exercises.md` v3 đọc l
 - **Mạch / bước:** mạch 7, kiểm tra lại Bài tập 13.9 bằng một giá trị $M$; kết luận chung của mạch.
 - **Mục đích:** thế $M=30$ vào ba câu; nối kết luận của 13.7, 13.8, 13.9.
 - **Việc của sinh viên:** đối chiếu với kết quả gói mã (Bài tập 13.14).
-- **Mặt trang (v7, khớp deck):**
+- **Mặt trang (v8b, khớp deck):**
   - "**Lời giải:**"
   - bảng `$M=30$ | Truyền | Định vị | ms`: (a) $r_1$, $\ell_1=29$ | 44 300 | 58 | 4 662; (a) $r_2$, $\ell_2=54$ | 44 700 | 108 | 4 902; (b) trộn | 14 500 | 10 054 | 41 666; (c) băm, $n_h=27$ | ≤ 7 008 | ≤ 4 708 | ≤ 19 532,8
-  - "**Kết luận:** đếm lần truyền chọn sai trên đĩa từ ($t_S\ge40\,t_T$), đúng trên flash ($t_S=2\,t_T$, Bài tập 13.8)."
+  - $$T_h\ \ge\ 6\,900\cdot0{,}1+4\,600\cdot4=19\,090\ >\ 4\,662\ \text{ms}$$
+  - chú giải `.formula-legend`: "$T_h$: thời gian băm"
+  - "**Kết luận ($M=30$):** băm ít lần truyền nhất ($\le7\,008$ so với $14\,500$), theo khối nhanh nhất."
+  - "Trên đĩa từ, đếm lần truyền chọn sai."
 - **Hình:** không (bảng).
 - **Ghi chú diễn giả:** Kết luận trên mặt trang gộp 13.7, 13.9 (đĩa từ) và 13.8 (flash). Kết luận riêng của Bài tập 13.9 theo `exercises.md`: theo số lần truyền, băm ít hơn khi $M\le201$; theo thời gian, theo khối nhanh hơn ở mọi $M$, vì băm tốn nhiều lần định vị. Với $M=30$: theo khối, $r_1$ ngoài, nhanh nhất (4 662 ms). Đoạn cuối câu (d): $M=100$, lô $b_b=11$, băm $2\,501{,}2$ ms, theo khối $1\,502$ ms. Lời giải: (c) $n_h=\lceil800/30\rceil=27$, $28\le30$; $6\,900+108=7\,008$ lần truyền, $4\,600+108=4\,708$ lần định vị. Với $M=100$: $n_h=8$, $(8+1)\cdot11=99\le100$; băm nhiều nhất $6\,932$ lần truyền, $452$ lần định vị; theo khối $\ell_1=\lceil800/98\rceil=9$: $14\,300$ lần truyền, $18$ lần định vị. $r_1$ chỉ có 800 khối, nên trên hai quan hệ này kết nối theo khối vẫn nhanh hơn. Thời gian hàng $r_2$ ngoài: $4\,470+432=4\,902$ ms. Nguồn: `exercises.md` Bài tập 13.9, "Kiểm tra lại" và đoạn cuối câu (d).
 - **Sửa v6:** D7-19: ghi chú diễn giả thêm tỉ số $t_S/t_T$ của ba bài.
 - **Sửa v7:** Kết luận nêu điều kiện $t_S\ge40\,t_T$ và flash $t_S=2\,t_T$.
+- **Sửa v8:** F7-1: dòng $4\,662-19\,532{,}8=37\,292\cdot0{,}1-4\,650\cdot4=-14\,870{,}8$ ms (tính lại từ bảng); Kết luận giới hạn $M=30$, bỏ câu flash; ghi chú diễn giả sửa câu đầu.
 - **Quyết định:** thêm.
-- **Số đếm:** 30 (`deck_lint`, v7, trước 26; trần 40). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 3, 4, 5.
+- **Số đếm:** 40 (`deck_lint`, v8b, trước 30; trần 40). **note-topic-id:** `lec-13-topic-23`. **Mục tiêu:** 3, 4, 5.
 
 ## 7. Bản đồ mục tiêu (NT34)
 
@@ -2063,3 +2130,7 @@ Quyết định v5 (điều phối viên 2026-12-22, khi duyệt phân loại v�
 | 2026-12-22 | v6c | Bốn sửa của `deck-acc-v3.md` (điều phối viên chấp nhận): `s06-04` thành bảng so sánh `Thuật toán | Đòi hỏi | Chọn khi` theo Bảng 2, không thứ tự ưu tiên (52 ≤ 60); `s04-04` `NẠP-NHÓM(r, j)`; `s05-13` $n_h\ge\lceil b_s/M\rceil$; `s06-06` ghi 13.7–13.9 làm trên lớp. Mục các trang đó và mục 12.24 cập nhật. |
 | 2026-12-22 | v7 | Lượt biên tập 2 theo `deck-triage-v2.md` §2, §5: lý do lên mặt trang (công thức hiển thị, chú thích `▷` trong listing, nhãn hình), 52 trang sửa; hình H19–H29 vẽ lại, `alt` theo `<desc>`; D4-6 giữ `NẠP-NHÓM(r, j)` (Thuật toán 13.20); lớp chiều cao hình `jn-h185`…`jn-h430` trong `.lecture-joins`; `s02-03` hình lên `jn-h310` (chữ ≈ 22 px). Trung vị mật độ 30, 39/79 trang trên 30. Các mục "chờ tác giả" ở §14 giữ nguyên. |
 | 2026-12-22 | v7b | Bốn sửa của `deck-acc-v4.md`: `s01-08` Lời giải "mỗi con trỏ một lần định vị" (hình có 2 và 6 cùng một khối); `s02-07` ghi chú diễn giả gọi cột "Lấy, ghi"; `s03-10` ghi chú diễn giả thêm "(công thức; số đếm 1 832 ms như hình ở trang khối đệm)", mặt trang giữ dạng bài tập (NT-DSFA-14 bước 10); `s06-04` ngưỡng $n_r$ ghi "bảng mẫu", ô Đòi hỏi của băm thêm "phân hoạch không lệch" (Bảng 2), $M\gtrsim\sqrt{b_sb_b}$ thay "cỡ … trở lên" để qua CELL6; 53 ≤ 60. |
+| 2026-12-22 | v8 | Vòng 3, chu kỳ 2 theo `deck-triage-v3.md` §5: 42 trang sửa (F1-…F7-), hình H30–H35 vẽ lại, `alt` theo `<desc>`. Quyết định điều phối viên: F4-4 giữ `NẠP-NHÓM(r, j)` (lần hai); F7-1 tính lại $-14\,870{,}8$ ms từ bảng `s07-13`, kết luận chỉ $M=30$; mạch 6 theo ghi chú (dòng 1524, câu sau Bảng 1), không đưa $\ell^*$; định vị vào ô Chi phí `s06-02`. Lệch: `s06-04` tiêu đề "Tổng kết: …" (CELL6); `s01-08` bỏ bước $\cdot4{,}1$; `s02-06` gộp dòng giữ 14 dòng; `s05-16` chú giải rút; `s07-08` dòng kiểm thành công thức; `s07-09` gộp hai dòng chữ. CSS: `jn-h175`, `jn-code-right`, lề trong `code` của listing. Trung vị 30, 39/79 trang trên 30. Mục chờ tác giả (F1-10, F3-7, F5-20, F6-4, F6-5, F7-8) giữ nguyên. |
+| 2026-12-22 | v8b | Sáu sửa của `deck-acc-v5.md`: `s07-13` công thức thành cận dưới $T_h\ge6\,900\cdot0{,}1+4\,600\cdot4=19\,090>4\,662$ ms (Bài tập 13.9 (d)), chú giải "$T_h$: thời gian băm", Kết luận hai vế ($\le7\,008$ so với $14\,500$; theo khối nhanh nhất), tách dòng "Trên đĩa từ, …" (LINE20), bỏ "($t_S=40\,t_T$)" để giữ 40; ghi chú diễn giả "nhiều nhất", hiệu $-14\,428$ ms. `s06-04` "(bảng mẫu, $M=3$)", ghi chú diễn giả: trường hợp chung băm đệ quy vẫn có thể thắng (60 ≤ 60). `s05-16` trả tên PHÂN-HOẠCH-LAI($s$), PHÂN-HOẠCH-LAI($r$), "KẾT-NỐI-BĂM với PHÂN-HOẠCH-LAI" (Thuật toán 13.34). `s06-02` "(đã sắp)". `s07-03` `alt` theo `<desc>`. `s04-01` ghi chú diễn giả chỉ $g=h$. |
+| 2026-12-22 | v9 | Vòng 4, cuối chu kỳ 2, theo `deck-triage-v4.md` §2: 11 trang (G1-1, G1-2, G2-1, G3-1, G3-3, G6-1…G6-3, G7-1, G4-2 phần chữ). G4-1 bác lần ba (điều phối viên: giữ `NẠP-NHÓM(r, j)`, hỏi tác giả). G3-2 và nhãn "bất biến vỡ" của G4-2 sửa SVG, chuyển người vẽ hình. Không sửa CSS, không đổi trần hình trừ `s02-11` (`jn-short` → `jn-h230`, lớp có sẵn). Trung vị 30, 39/79. |
+| 2026-12-22 | v9b | Ba sửa của `deck-acc-v6.md`: `s06-00` dòng khóa bỏ vế "băm đệ quy" (bốn cụm: "θ khác so bằng hay ℓ nhỏ: theo khối · …"); `s06-04` ô chỉ mục "$n_r\,c_s\le$ một lần quét $s$ (bảng mẫu: $44$ ms)", ngưỡng $n_r\le1$/$\le3$ chuyển vào ghi chú diễn giả, câu đầu ghi chú diễn giả rút (NOTES150), 60 ≤ 60; `s02-11` `alt` theo `<desc>` mới của `sap-xep-thoi-gian-slide.svg` (trang duy nhất dùng hình này). |

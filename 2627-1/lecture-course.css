@@ -796,10 +796,13 @@
 .reveal.course-deck.lecture-joins .ex-grid2.jn-code2 pre.ex-code { padding: 10px; }
 .reveal.course-deck.lecture-joins .ex-grid2.jn-code2 pre.ex-code code { white-space: pre; }
 .reveal.course-deck.lecture-joins .ex-table.jn-nowrap td:not(:first-child) { white-space: nowrap; }
+.reveal.course-deck.lecture-joins .jn-figure.jn-h175 img { max-height: 175px; }
 .reveal.course-deck.lecture-joins .jn-figure.jn-h185 img { max-height: 185px; }
 .reveal.course-deck.lecture-joins .jn-figure.jn-h230 img { max-height: 230px; }
 .reveal.course-deck.lecture-joins .jn-figure.jn-h300 img { max-height: 300px; }
 .reveal.course-deck.lecture-joins .jn-figure.jn-h310 img { max-height: 310px; }
 .reveal.course-deck.lecture-joins .jn-figure.jn-h430 img { max-height: 430px; }
+.reveal.course-deck.lecture-joins .ex-grid2.jn-code2.jn-code-right { grid-template-columns: minmax(0, 1fr) max-content; }
+.reveal.course-deck.lecture-joins .example-slide pre.ex-code code { padding: 2px 8px 2px 4px; }
 .reveal.course-deck.lecture-index-search .example-slide pre.ex-code.ix-long code { line-height: 1.25; }
 .reveal.course-deck.lecture-index-search table.ex-table td.ix-gray { color: #526070; }
