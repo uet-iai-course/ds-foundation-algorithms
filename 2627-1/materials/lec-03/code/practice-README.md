@@ -1,52 +1,69 @@
-# Thực hành PageRank — Lecture 03
+# Thực hành 03 — PageRank: mô hình và tính toán
+
+Mã do học phần viết, chạy lại các thuật toán và mọi ví dụ có số của ghi chú Bài 03. Các đồ thị lấy từ Leskovec, Rajaraman và Ullman, *Mining of Massive Datasets*, ấn bản 3 (MMDS), Chương 5: đồ thị bốn trang (Hình 5.1), biến thể C cụt (Hình 5.3), biến thể bẫy C (Hình 5.6), hai mức nút cụt (Hình 5.4), Hình 5.7, chuỗi trang (Hình 5.9); đồ thị đường ba trang và nhóm trang của Bài tập 03.2 do ghi chú dựng.
 
 ## Môi trường
 
-- Python 3 (chỉ thư viện chuẩn: `argparse`, `json`, `math`, `sys`).
-- Không cần pip, không cần Docker, không cần Hadoop.
-- Chạy trên một máy để kiểm công thức; đây không phải đo hiệu năng.
+- Python 3.10 trở lên, chỉ thư viện chuẩn (`fractions`, `itertools`, `math`, `random`, `sys`).
+- Không cần cài thêm gói, không cần mạng, không cần cụm máy: MapReduce được mô phỏng trên một máy.
 
-## Dữ liệu
+## Bản đồ tệp
 
-Ba biến thể theo MMDS, nút nhãn chuỗi A, B, C, D:
-
-| Variant | Danh sách kề | Nguồn |
+| Tệp | Nội dung | Mục của ghi chú |
 |---|---|---|
-| `base` | A:[B,C,D], B:[A,D], C:[A], D:[B,C] | Hình 5.1 |
-| `dead` | như base nhưng C:[] (xóa C→A, C là nút cụt) | Hình 5.3 |
-| `trap` | như base nhưng C:[C] (bẫy một nút) | Hình 5.6 |
+| `do_thi.py` | Các đồ thị của ghi chú, mỗi đồ thị là từ điển trang → danh sách đích | mọi mục |
+| `lap_luy_thua.py` | Phép lặp lũy thừa, bù nút cụt, PageRank có bước dịch chuyển; bộ đếm phép toán `DemPhepToan`, `SoDem` | Mục 2, 3 |
+| `mot_vong_mapreduce.py` | Một vòng MapReduce trên danh sách liên kết ra, chia $k^2$ khối, gộp theo hàng khối; bộ đếm byte `DemByte` | Mục 4, 5 |
+| `diem_co_dinh.py` | Điểm cố định chính xác bằng khử Gauss trên phân số, công thức không bù, loại nút cụt đệ quy | Mục 3.3, Đọc thêm |
+| `check_practice.py` | Kiểm tra tự chạy: tái tạo mọi con số, bảng và vết của ghi chú, các Bài tập 03.1–03.5 và câu hỏi tự kiểm tra | mọi mục |
 
-Toàn bộ nút được giữ, kể cả nút không có liên kết vào hoặc không có liên kết ra. Hàm pagerank gộp cạnh trùng trong bản sao và giữ nguyên dữ liệu đầu vào. Hàm step nhận danh sách đã gộp.
+Mười một hàm của các khối mã trong ghi chú (`mot_vong`, `do_thay_doi`, `lap_luy_thua`, `tong_nut_cut`, `mot_vong_bu`, `mot_vong_dich_chuyen`, `pagerank`, `map_lien_ket`, `combine_cong`, `reduce_hoan_tat`, `mot_vong_mapreduce`) được chép nguyên văn; các hàm còn lại là phần thêm của gói.
+
+## Tên thủ tục trong mã giả và tên hàm
+
+| Thủ tục | Hàm | Tệp |
+|---|---|---|
+| LẶP-LŨY-THỪA, MỘT-VÒNG, ĐỘ-THAY-ĐỔI | `lap_luy_thua`, `mot_vong`, `do_thay_doi` | `lap_luy_thua.py` |
+| TỔNG-NÚT-CỤT, MỘT-VÒNG-BÙ | `tong_nut_cut`, `mot_vong_bu` | `lap_luy_thua.py` |
+| PAGERANK, MỘT-VÒNG-DỊCH-CHUYỂN | `pagerank`, `mot_vong_dich_chuyen` | `lap_luy_thua.py` |
+| MỘT-VÒNG-MAPREDUCE, MAP-LIÊN-KẾT, REDUCE-HOÀN-TẤT; Combine cộng | `mot_vong_mapreduce`, `map_lien_ket`, `reduce_hoan_tat`, `combine_cong` | `mot_vong_mapreduce.py` |
+| MỘT-VÒNG-THEO-KHỐI, MAP-KHỐI; biểu diễn khối | `mot_vong_theo_khoi`, `map_khoi`, `chia_khoi` | `mot_vong_mapreduce.py` |
+| MỘT-VÒNG-THEO-HÀNG-KHỐI | `mot_vong_theo_hang_khoi` | `mot_vong_mapreduce.py` |
+| LOẠI-NÚT-CỤT | `loai_nut_cut` | `diem_co_dinh.py` |
+
+## Quy ước
+
+- Tham số `mot` của `lap_luy_thua` và `pagerank` chọn kiểu số: `Fraction(1)` (mặc định) cho số học chính xác, `1.0` cho số thực dấu phẩy động. Truyền $\beta$ dưới dạng `Fraction(4, 5)` khi muốn kết quả chính xác.
+- Bộ đếm phép toán: bọc điểm, $\beta$ và số một bằng `SoDem(giá trị, DemPhepToan())`; mỗi phép cộng, trừ, nhân, chia, trị tuyệt đối được ghi theo tên hàm đang chạy, nên thân các hàm của ghi chú không đổi.
+- Mô hình byte (Mệnh đề 03.19, 03.24): 8 byte mỗi điểm, 4 byte mỗi mã trang hay bậc ra, 12 byte mỗi cặp trung gian; mã nguồn của một bản ghi trong danh sách liên kết ra suy từ thứ tự bản ghi, còn bản ghi khối ghi cả mã nguồn và bậc. Bộ nhớ một tác vụ không kể bộ đệm $B_{\text{buf}}$.
+- Trong `DemByte.theo_khoi`, cả $k^2$ tác vụ đều đọc đoạn $r_J$, kể cả tác vụ của khối rỗng, như công thức $I=S_{\text{blocks}}+8kn$.
+- Các đoạn trang truyền vào dưới dạng danh sách $k$ danh sách trang, rời nhau và phủ mọi trang.
 
 ## Lệnh chạy
 
-Từ thư mục `2627-1` bên trong kho:
+Từ thư mục `2627-1/materials/lec-03/code`:
 
 ```bash
-python3 materials/lec-03/code/pagerank.py --variant base --beta 0.8 --tol 1e-8 --max-iter 100
+python3 check_practice.py          # mọi phép kiểm, in kết quả từng mục
+python3 check_practice.py -q       # chỉ in dòng kết luận
+python3 lap_luy_thua.py            # Ví dụ 03.6 bằng phân số; số vòng của PageRank trên bốn đồ thị
+python3 mot_vong_mapreduce.py      # Ví dụ 03.13-03.16: điểm, số cặp, I, H, bộ nhớ, số cạnh mỗi tác vụ
+python3 mot_vong_mapreduce.py 4    # như trên, chia bốn trang thành k = 4 đoạn
 ```
-
-Đổi `--variant` thành `dead` hoặc `trap` để chạy hai biến thể kia. Chương trình in JSON gồm `rank`, `converged`, `iterations`, `delta`, `rank_sum`.
 
 ## Kết quả mong đợi
 
-Với `base`, `beta=0.8`: điểm hội tụ là
+`check_practice.py` in một dòng cho mỗi mục rồi dòng `Mọi phép kiểm của Bài 03 đều đạt.` Các số được kiểm:
 
-- A = 9/28 ≈ 0.321428571
-- B = C = D = 19/84 ≈ 0.226190476
+- Mục 1: $d=(3,2,1,2)$; một vòng từ $u$ cho $(3/8,5/24,5/24,5/24)$; ghi thẳng vào $r$ theo thứ tự A, B, C, D cho tổng $9/8$; $8\cdot10^{18}$ và $1{,}6\cdot10^{10}$ byte.
+- Mục 2: ma trận $M_0$ của Ví dụ 03.5; ghi thẳng theo thứ tự D, C, B, A cho tổng $83/96$; $\Delta_t=2^{-(t+2)}$; dừng sau 9 vòng với $\tau=10^{-3}$, $r^9_{\mathrm A}=683/2048$, sai số $1/3072$; mỗi vòng $m=8$ phép cộng qua cạnh và $n=4$ phép trừ; tổng $19/48$ ở biến thể C cụt, $205/288$ ở bẫy C, $\Delta_t=2/3$ trên đồ thị đường; Bài tập 03.1.
+- Mục 3: bù nút cụt $3/16$, $13/64$, $51/256$ và giới hạn $(1/5,4/15,4/15,4/15)$; $7/20$, $13/60$; $\tau=0{,}1$ trả $(r^2,2)$; bảng ba đồ thị của Ví dụ 03.10; số vòng của bản số thực với $\beta=0{,}8$, $\tau=10^{-8}$: 20 (bốn trang), 12 (C cụt), 34 (bẫy C), 81 (đường); 21 vòng với $\tau=2{,}5\cdot10^{-9}$; tính co và cận sai số trên 40 đồ thị ngẫu nhiên; $r^*=(9/28,19/84,19/84,19/84)$, $4/175\le8/25$; 86, 118, 138 vòng; Bài tập 03.2.
+- Mục 4: $S_{\text{dense}}=128$, $S_{\text{adj}}=48$ byte; các cặp của Ví dụ 03.13 trước và sau Combine; 8 cặp (12 khi không có Combine); $I=112$, $H=144$ và $96$ byte; bốn tác vụ cho $I=176$, $H=144$; Combine áp cả hàm hoàn tất cho tổng $6/5$.
+- Mục 5: bốn khối của Ví dụ 03.15, $R=7$, $S_{\text{blocks}}=88$, $I=152$, $H=96$ byte; số cạnh mỗi khối 2, 2, 3, 1; $T_{\text{map}}=3c_e$ trên bốn máy, $4c_e$ trên hai máy; $k=5$; hàng khối cho $H=48$ byte và hai cặp $(\mathrm C,13/60)$, $(\mathrm D,13/60)$ của tác vụ hàng khối 2; Bài tập 03.3, 03.4.
+- Đọc thêm: thứ tự xóa $(\mathrm E,\mathrm C)$ và điểm khôi phục của Ví dụ 03.17; Bài tập 03.5; $\sigma=18/37$ của Mệnh đề 03.32.
+- Tình huống và câu hỏi ôn cuối chương: $\tau\approx1{,}76\cdot10^{-9}$, 118 vòng, $r^2=(41/300,53/300,51/100,53/300)$ trên bẫy C, $1{,}66\cdot10^{12}$ byte.
 
-Lần chạy kiểm chứng với các tham số trên: 20 vòng, `converged=true`, `delta` xấp xỉ `5.4975583e-9`, `rank_sum=1.0`. Sai khác làm tròn nhỏ có thể xuất hiện giữa môi trường chạy.
+## Nhiệm vụ thực hành
 
-## Cách kiểm
-
-1. **Tổng và dấu:** tổng các giá trị `rank` xấp xỉ 1, mọi giá trị không âm (dùng dung sai, không so sánh float bằng `==`).
-2. **Một bước trên `base`**: từ `r0` đều 1/4, `beta=0.8`, gọi `step(adj, r0, 0.8)`. Kết quả đúng là A = 7/20, B = C = D = 13/60 (khớp bảng một vòng ở phần 3 bài giảng).
-3. **Một bước trên `dead`**: xóa C→A, cùng `r0` đều, `beta=0.8`. Kết quả đúng là A = 1/5, B = C = D = 4/15 (khớp bảng nút cụt ở phần 3).
-4. Dung sai so sánh: `abs(got - want) <= 1e-12` cho các kiểm một bước.
-
-## Ghi chú bổ sung
-
-- **Toàn bộ nút cụt:** nếu mọi nút không có liên kết ra, `delta = 1` và phần chung là `((1-beta) + beta)/n = 1/n`: mỗi vòng trả lại phân phối đều, không lỗi chia không.
-- **Một nút có vòng lặp lên chính nó:** nút A với `A: ["A"]` vẫn hoạt động bình thường; `d_A = 1`, A giữ lại toàn bộ phần theo liên kết của mình.
-- `tol` là ngưỡng độ thay đổi giữa hai vòng liên tiếp, không phải chặn sai số so với nghiệm.
-- Các kiểm trên là kiểm chứng chương trình, không thay thế bài tập recitation về nguồn.
+1. Chạy `pagerank` trên `do_thi_duong_ba_trang()` với $\beta=1$ và với $\beta=0{,}8$, cùng $\tau=10^{-8}$, $K=100$ và `mot=1.0`. Ghi số vòng của mỗi lần chạy và giải thích hiệu số bằng Ví dụ 03.7 và Định lý 03.15.
+2. Chạy `python3 mot_vong_mapreduce.py k` với $k=1,2,4$. Ghi $I$, $H$ và bộ nhớ lớn nhất của một tác vụ cho cách chia $k^2$ khối và cách theo hàng khối, rồi so với Mệnh đề 03.27 và 03.29.

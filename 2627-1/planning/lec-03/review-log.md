@@ -886,3 +886,35 @@ Người dùng duyệt các đề nghị sửa ghi chú ngày 2026-11-13.
 | kiểm lại độ chính xác, mạch, no-ai-slop Detect (chỉ đọc) | general-purpose | opus (Opus 5.5) | high | đạt, một mục trung bình ở note:1542 |
 
 Điều phối viên đối chiếu từng thay đổi với tệp nguồn (nhãn SVG, bảng ký hiệu, số bài recitation trong deck). Kiểm lại yêu cầu sửa note:1542 (dấu phẩy động, Hệ quả 03.16 chỉ đúng trên số học chính xác); tác tử sửa đã sửa, điều phối viên chấp nhận. Kiểm trình xem ở 1600×900 và 390×844: không lỗi console, không yêu cầu hỏng, 0 `.katex-error`, ảnh tải đủ; `git diff --check` sạch. Chấp nhận.
+
+## Dựng lại theo NT-DSFA-16 (từ 2026-12-23)
+
+Người dùng 2026-12-23: "Lần lượt làm lại các bài 2-10 (ghi chú, bài tập, bài giảng) theo các nguyên tắc mới nhất về thứ tự, văn phong, nội dung, tự động làm theo các đề xuất và kinh nghiệm đối với bài 12,13, không cần hỏi lại tôi". Quy định: NT-DSFA-16, NT-DSFA-14, GC-DSFA-16, VP-DSFA-10. Các phần trên của tệp là lịch sử của bản cũ.
+
+| Ngày | Vai trò | Loại tác tử | Mô hình | Effort | Tệp | Kết quả, quyết định |
+|---|---|---|---|---|---|---|
+| 2026-12-23 | Lập kế hoạch (I.1 + I.2 gộp) | general-purpose (mới) | opus | high | `outline.md` (ghi đè; bản cũ trong git) | giao |
+| 2026-12-23 | Điều phối viên | — | opus | high | `outline.md` (592 dòng) | chấp nhận dàn ý: hai bài toán (xếp hạng trang; một vòng tính trên 10^9 trang), sáu mạch, ≈ 15 900 chữ, ≈ 70 + 12 trang; Q1–Q8 theo phương án đề xuất; lỗi nguồn MMDS tr. 179 (thiếu điều kiện không tuần hoàn) ghi nhận |
+| 2026-12-23 | Viết ghi chú (I.4) | general-purpose (mới) | opus | high | `materials/lec-03/lecture-note.md`, `img/lec-03/` | giao |
+| 2026-12-23 | Viết ghi chú (I.4) | general-purpose | opus | high | `lecture-note.md` | xong: 1 500 dòng, wc -w 17 450 (note_checks prose 13 682), 5/5 khối tự kiểm tra; hình mới `note-duong-ba-trang.svg`, `note-mapreduce-hai-tac-vu.svg`; đóng băng v1 sha1 e8172dd5 |
+| 2026-12-23 | Rà sinh viên (I.5), chỉ đọc | general-purpose (mới) | opus | high | scratchpad `lec03/ra-v1-sinh-vien.md` | giao |
+| 2026-12-23 | Rà độ chính xác (I.5), chỉ đọc | general-purpose (mới) | opus | high | scratchpad `lec03/ra-v1-chinh-xac.md` | giao |
+| 2026-12-23 | Rà chuyên gia (I.5), chỉ đọc | general-purpose (mới) | opus | high | scratchpad `lec03/ra-v1-chuyen-gia.md` | giao |
+| 2026-12-23 | Rà sư phạm, văn phong (I.5, no-ai-slop Detect), chỉ đọc | general-purpose (mới) | opus | high | scratchpad `lec03/ra-v1-su-pham.md` | giao |
+| 2026-12-23 | Rà mạch (I.5), chỉ đọc | general-purpose (mới) | opus | high | scratchpad `lec03/ra-v1-mach.md` | giao |
+| 2026-12-23 | Viết gói mã (bước 7) | general-purpose (mới) | opus | high | `materials/lec-03/code/` | giao |
+| 2026-12-23 | Rà sinh viên | general-purpose | opus | high | `ra-v1-sinh-vien.md` | 0/0/5/13; mọi số khớp; chấp nhận toàn bộ |
+| 2026-12-23 | Rà độ chính xác | general-purpose | opus | high | `ra-v1-chinh-xac.md` | 0/0/2/8; mọi số tính lại khớp, ba khối mã chạy đúng; chấp nhận toàn bộ. Lệch nguồn: MMDS Bài tập 5.1.3 dùng công thức không bù (13/25 trước chuẩn hóa), ghi chú dùng Định nghĩa 03.11 có bù, cùng 5/26, 3/13 sau chuẩn hóa — giữ, lời giải nêu cả hai |
+| 2026-12-23 | Rà chuyên gia | general-purpose | opus | high | `ra-v1-chuyen-gia.md` | 0/0/4/9; Neo4j mặc định đúng; chấp nhận toàn bộ; thêm điều kiện đủ hội tụ dẫn Blum–Hopcroft–Kannan Ch. 4. Lệch nguồn: MMDS tr. 179 thiếu điều kiện không tuần hoàn (phản ví dụ đường ba trang) |
+| 2026-12-23 | Rà sư phạm (no-ai-slop Detect) | general-purpose | opus | high | `ra-v1-su-pham.md` | 0/0/10/13; 13 cụm lặp không phải câu khuôn; ≈ 22 trích dẫn thừa; chấp nhận toàn bộ |
+| 2026-12-23 | Rà mạch | general-purpose | opus | high | `ra-v1-mach.md` | 0/1/8/7; nghiêm trọng: Mục 1 thiếu mở bằng kết quả Bài 02 và hình cấu trúc chương (GC-DSFA-3) — chấp nhận; chuyển tính chất bài toán 1 sang đầu Mục 2 — chấp nhận |
+| 2026-12-23 | Gói mã | general-purpose | opus | high | `materials/lec-03/code/` (6 tệp, bỏ `pagerank.py`) | check_practice đạt; 11 hàm khớp ghi chú theo AST; 2 lệch (Fraction ở mot_vong_bu; tham số MAP-LIÊN-KẾT) chuyển biên tập; `index.html:143` trỏ `pagerank.py` — điều phối viên sửa khi cập nhật chỉ mục |
+| 2026-12-23 | Điều phối viên | — | opus | high | scratchpad `lec03/quyet-dinh-gop-v1.md` | gộp 19 quyết định; giao biên tập cho chính người viết (SendMessage) |
+| 2026-12-23 | Biên tập (I.6, no-ai-slop Edit) | general-purpose (người viết, SendMessage) | opus | high | `lecture-note.md` (v2 sha1 bb1cf0ad) | áp dụng quyết định 1–19; hình `note-cau-truc-bai-03.svg`; đổi số: Ví dụ 03.4↔03.5, Thuật toán 03.13→03.12, Mệnh đề 03.12→03.13; chữ 17 458 (trên mức nhắm 16 000, dưới trần 20 000: chấp nhận vì phần thêm bắt buộc của GC-DSFA-3 và điều kiện hội tụ). Không áp dụng: bài tập riêng cho Mục 4 (Mục 4 có câu hỏi tự kiểm tra; BT-DSFA-7 phủ ở `exercises.md`), câu chỉ tới Định lý 03.15 trong Định nghĩa 03.11 (VP20) — chấp nhận lý do. Dàn ý §4.1, §4.2, §13 lệch bản ghi chú cuối: ghi chú là chuẩn; "trại thư rác" trong dàn ý đổi thành "cụm thao túng" |
+| 2026-12-23 | Kiểm lại (I.6): chính xác, mạch | general-purpose (SendMessage, cùng tác tử rà v1) | opus | high | scratchpad `lec03/kiem-lai-v2-*.md` | giao |
+| 2026-12-23 | Kiểm lại chính xác (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-chinh-xac.md` | 0/0/0/3; 10 phát hiện v1 sửa đúng; điều kiện đủ hội tụ khớp BHK; khối mã chạy đúng; chấp nhận 3 điểm nhẹ |
+| 2026-12-23 | Kiểm lại mạch (I.6) | general-purpose (SendMessage) | opus | high | `kiem-lai-v2-mach.md` | 0/0/1/4; phát hiện mạch v1 đã sửa; bảng v1→v2: Ví dụ 03.4↔03.5, Mệnh đề 03.12→03.13, Thuật toán 03.13→03.12 (chuyển cho Bài 04); chấp nhận |
+| 2026-12-23 | Gói mã đồng bộ v2 | general-purpose (SendMessage) | opus | high | `materials/lec-03/code/` | 11/11 hàm khớp v2; check_practice đạt, 0 lệch |
+| 2026-12-23 | Biên tập lượt cuối | general-purpose (người viết, SendMessage) | opus | high | `lecture-note.md` | giao 4 điểm nhẹ; chờ số hiệu Bài 02 chốt để cập nhật chỗ dẫn 02.x |
+| 2026-12-23 | Người viết, lượt sửa nhỏ cuối + cập nhật dẫn Bài 02 (SendMessage) | general-purpose | opus | high | `lecture-note.md` | dẫn Thuật toán 02.20 (công việc có Combine), tiên quyết thêm $C=I+H$ và thời gian pha theo máy; ánh xạ Định nghĩa 03.8 đổi $g\to f$ ($g$ là số nhóm ở Bài 02); chữ 17 478 (trên mức nhắm, dưới trần; chấp nhận) |
+| 2026-12-23 | Điều phối viên: kiểm cuối | — | opus | high | viewer 1600/390/in, note_checks, `check_practice.py` | 0 katex-error, 0 yêu cầu hỏng, không tràn ngang (390: 375 ≤ 390), 18 hình; mọi phép kiểm gói mã đạt; `index.html` trỏ `materials/lec-03/code.zip` (thay `pagerank.py` đã xoá); chấp nhận ghi chú và gói mã — commit |
