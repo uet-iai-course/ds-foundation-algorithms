@@ -255,14 +255,14 @@ Trang tính đúng ≤ 50 (NT-DSFA-16): dự kiến 8 (08.10, 08.14, 08.17, 08.1
 
 | # | Mục tiêu (ghi chú) | Dạng ngắn (trang chiếu) | Mục | Bài tập |
 |---|---|---|---|---|
-| M1 | Đặc tả một thuật toán dòng một lượt bằng trạng thái, phép cập nhật và chi phí theo phần tử (Mục 1) | Đặc tả thuật toán dòng một lượt | 1 | 08.1 |
-| M2 | Chứng minh lấy mẫu từng bộ làm lệch tỷ lệ lặp, còn mẫu theo khóa giữ trọn mỗi khóa với cùng một xác suất (Mục 2) | Chứng minh tính đúng của mẫu theo khóa | 2 | 08.2, 08.3, 08.8 |
+| M1 | Đặc tả một thuật toán dòng một lượt bằng trạng thái, phép cập nhật và chi phí theo phần tử (Mục 1) | Đặc tả thuật toán dòng một lượt | 1 | 08.1, 08.10, 08.11 |
+| M2 | Chứng minh lấy mẫu từng bộ làm lệch tỷ lệ lặp, còn mẫu theo khóa giữ trọn mỗi khóa với cùng một xác suất (Mục 2) | Chứng minh tính đúng của mẫu theo khóa | 2 | 08.2, 08.3, 08.15 |
 | M3 | Duy trì mẫu theo khóa dưới ngân sách cố định bằng ngưỡng giảm dần (Mục 3) | Giữ mẫu theo khóa dưới ngân sách | 3 | 08.5 |
-| M4 | Chứng minh lấy mẫu hồ chứa giữ mỗi phần tử với cùng một xác suất (Mục 3) | Chứng minh xác suất $s/r$ của hồ chứa | 3 | 08.4, 08.9, 08.10, 08.11, 08.12 |
-| M5 | Xây, kiểm tra bộ lọc Bloom và chứng minh nó không có âm giả (Mục 4) | Xây bộ lọc Bloom không âm giả | 4 | 08.6, 08.14 |
-| M6 | Tính xác suất dương giả, chọn số hàm băm và định cỡ mảng bit (Mục 4, 5) | Chọn số hàm băm và số bit | 5 | 08.7, 08.13, 08.15 |
+| M4 | Chứng minh lấy mẫu hồ chứa giữ mỗi phần tử với cùng một xác suất (Mục 3) | Chứng minh xác suất $s/r$ của hồ chứa | 3 | 08.4, 08.8, 08.9, 08.10, 08.11, 08.16 |
+| M5 | Xây, kiểm tra bộ lọc Bloom và chứng minh nó không có âm giả (Mục 4) | Xây bộ lọc Bloom không âm giả | 4 | 08.6 (chỉ bài của ghi chú) |
+| M6 | Tính xác suất dương giả, chọn số hàm băm và định cỡ mảng bit (Mục 4, 5) | Chọn số hàm băm và số bit | 5 | 08.7, 08.12, 08.13, 08.14, 08.17, 08.18 |
 
-(Số bài tập theo §11; 08.1–08.7 cuối mục trong ghi chú, 08.8–08.15 ở `exercises.md`.)
+(Số bài tập theo §11; 08.1–08.7 cuối mục trong ghi chú, 08.8–08.18 ở `exercises.md`; cập nhật 2026-12-23 theo tệp bài tập mới. M3 không có bài giáo trình (MMDS §4.2.5 chỉ có bài 4.2.1, BHK §6.6 không có bài lấy mẫu theo khóa), dựa vào Bài tập 08.5 của ghi chú. M5 (xây, kiểm tra bộ lọc, không âm giả) cũng không có bài giáo trình (MMDS §4.3.4 chỉ có ba bài về xác suất dương giả và số hàm băm), dựa vào Bài tập 08.6 của ghi chú (gỡ 159 làm 585 bị loại); BT-DSFA-1 chỉ cho bài giáo trình trong `exercises.md`.)
 
 ### 6.2 Khái niệm trọng tâm (GC18; ví dụ và phản ví dụ đặt cạnh, GC9–GC10)
 
@@ -475,24 +475,27 @@ Cách kiểm: `cd 2627-1/materials/lec-08/code && ../../../../../.venv/bin/pytho
 | 08.6 (mới) | 4 | Mảng 11 bit của Ví dụ 08.12: gỡ 159 bằng cách xóa bit 7 và 0; truy vấn 585 và 29 | mảng `00100100010`; 585 bị loại (âm giả); 29 bị loại [tính lại ✓]; nêu giả thiết của Định lý 08.25 bị vi phạm |
 | 08.7 | 5 | Danh sách tăng gấp đôi, giữ $n$ ($\beta=4$) | $p(6)\approx0{,}2198$; $k^*\approx2{,}77$; $p(2)\approx0{,}1548$, $p(3)\approx0{,}1469$ → $k=3$ [tính lại ✓] |
 
-### 11.2 `exercises.md` (chỉ bài giáo trình; BT-DSFA-1; giữ lời giải cũ đã duyệt, đổi số và đổi ký hiệu theo §6.4)
+### 11.2 `exercises.md` (chỉ bài giáo trình; BT-DSFA-1; số hiệu tăng theo mức như mẫu Bài 13; cập nhật 2026-12-23 theo tệp bài tập mới)
 
-| Mới | Cũ | Nguồn (trang đã kiểm trong PDF) | Mục, mục tiêu | Kiểm |
-|---|---|---|---|---|
-| 08.8 | 08.13 | MMDS Ex 4.2.1 tr. 138 (lược đồ Grades, chọn khóa cho ba câu hỏi) | 2, M2 | — |
-| 08.9 | 08.8 | BHK Ex 6.1 tr. 204 (câu 1: một ký hiệu đều, bộ nhớ; câu 2: xác suất tỷ lệ $a_i^2$) | 3, M4 | dòng $1,2,2$: $1/9,4/9,4/9$ (lời giải cũ; người viết tính lại khi sửa) |
-| 08.10 | 08.7 | BHK Ex 6.2 tr. 204 (chọn từ tỷ lệ số lần xuất hiện = hồ chứa $s=1$) | 3, M4 | — |
-| 08.11 | 08.6 | BHK Ex 6.3 tr. 204 (chọn hàng qua phần tử) | 3, M4 | — |
-| 08.12 | 08.9 | BHK Ex 6.4 tr. 204 ($t$ mẫu độc lập tỷ lệ $a_i$, bộ nhớ) | 3, M4 | — |
-| 08.13 | 08.10 | MMDS Ex 4.3.1 tr. 141 ($k=3,4$) | 4–5, M6 | $0{,}030579$; $0{,}023969$ [tính lại ✓] |
-| 08.14 | 08.11 | MMDS Ex 4.3.2 tr. 141 (bộ lọc chia mảng) | 4, M5 | $n=64$, $m=8$, $k=4$: $q^k\approx0{,}024556$ < $p_{FP}\approx0{,}025354$ < chia mảng $0{,}026450$ [tính lại ✓] |
-| 08.15 | 08.12 | MMDS Ex 4.3.3 tr. 142 (số hàm băm tối ưu) | 5, M6 | $\beta=10$: $k^*\approx6{,}931$, $p(6)\approx0{,}008436$, $p(7)\approx0{,}008194$ [tính lại ✓]; lời giải áp dụng Định lý 08.28 và Hệ quả 08.29 với số mới (tránh trùng chứng minh) |
+| Mới | Số ở dàn ý trước | Cũ (`exercises.md` 2026-11) | Mức | Nguồn (MMDS chỉ số bài và §; BHK trang in 204) | Mục, mục tiêu |
+|---|---|---|---|---|---|
+| 08.8 | 08.11 | 08.6 | nhận biết | BHK §6.6, bài 6.3, tr. 204 (chọn hàng qua phần tử) | 3, M4 |
+| 08.9 | 08.10 | 08.7 | nhận biết | BHK §6.6, bài 6.2, tr. 204 (dùng 08.8) | 3, M4 |
+| 08.10 | 08.9 | 08.8 | tính toán, chứng minh | BHK §6.6, bài 6.1 câu 2, tr. 204 (câu 1 bỏ: trùng trường hợp $s=1$ của Thuật toán 08.16 và lời giải 08.9) | 1, 3, M1, M4 |
+| 08.11 | 08.12 | 08.9 | tính toán, chứng minh | BHK §6.6, bài 6.4, tr. 204 (dùng 08.10(b)) | 1, 3, M1, M4 |
+| 08.12 | 08.13 | 08.10 | tính toán | MMDS §4.3.4, bài 4.3.1 ($k=3,4$; hai cận của Mệnh đề 08.27) | 4–5, M6 |
+| 08.13 | 08.15 | 08.12 | tính toán, chứng minh | MMDS §4.3.4, bài 4.3.3 (số hàm băm tối ưu; kiểm lại dùng 08.12) | 5, M6 |
+| 08.14 | 08.14 | 08.11 | vận dụng | MMDS §4.3.4, bài 4.3.2 (bộ lọc chia mảng; dữ kiện $n=8$, $m=2$, $k=2$ của Ví dụ 08.14) | 4, M6 |
+| 08.15 | 08.8 | 08.13 | vận dụng | MMDS §4.2.5, bài 4.2.1 (lược đồ Grades, chọn khóa) | 2, M2 |
+| 08.16 | — | — | thực hành | BHK bài 6.2 trên dòng bảy phần tử của Ví dụ 08.9 (`ho_chua`) | 3, M4 |
+| 08.17 | — | — | thực hành | MMDS bài 4.3.1 và 4.3.3 trên ví dụ lọc thư (`chon_k`) | 5, M6 |
+| 08.18 | — | — | thực hành | MMDS bài 4.3.2 với $n=8$ và $n=16$, $m=2$, $k=2$ | 4, M6 |
 
-Phủ (BT-DSFA-7): mỗi mục 1–5 và mỗi mục tiêu M1–M6 có ít nhất một bài tính hoặc chứng minh (bảng §6.1).
+Số kiểm lại và chỗ chỉnh bài sách (BT-DSFA-6): xem báo cáo người viết bài tập, ghi vào `review-log.md`. Phủ (BT-DSFA-7): mỗi mục 1–5 và mỗi mục tiêu M1–M6 có ít nhất một bài tính hoặc chứng minh (bảng §6.1); M3 và M5 chỉ có bài trong ghi chú (08.5, 08.6), vì giáo trình không có bài tương ứng.
 
-### 11.3 Recitation (60 phút, 12 trang: trang tiêu đề + 5 bài)
+### 11.3 Recitation (60 phút, 11 trang: trang tiêu đề + 5 bài)
 
-08.8 (MMDS Ex 4.2.1, 2 trang), 08.9 (BHK Ex 6.1, 3 trang), 08.10 (BHK Ex 6.2, 2 trang), 08.13 (MMDS Ex 4.3.1, 2 trang), 08.14 (MMDS Ex 4.3.2, 2 trang). Số bài, mục, trang ghi trong storyboard và ghi chú người nói.
+08.15 (MMDS bài 4.2.1, §4.2.5; 2 trang), 08.10 (BHK bài 6.1 câu 2, §6.6, tr. 204; 2 trang, câu 1 đã bỏ), 08.9 (BHK bài 6.2, §6.6, tr. 204; 2 trang), 08.12 (MMDS bài 4.3.1, §4.3.4; 2 trang), 08.14 (MMDS bài 4.3.2, §4.3.4; 2 trang). Cùng năm bài như bản trước, chỉ đổi số. Số bài, mục, trang ghi trong storyboard và ghi chú người nói.
 
 ## 12. Câu hỏi mở cho điều phối viên (không gửi tác giả)
 

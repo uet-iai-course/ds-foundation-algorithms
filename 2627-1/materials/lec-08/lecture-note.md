@@ -1627,7 +1627,7 @@ Mảng đã xây không gỡ được khóa và không đổi được cỡ: g�
 <!-- note-topic-id: lec-08-topic-29 -->
 ## Bài tập củng cố
 
-Bài tập 08.8–08.15 nằm trong [tệp bài tập Bài 08](material-viewer.html?doc=materials/lec-08/exercises.md&deck=lecture-08-dong-du-lieu-mo-hinh-lay-mau-va-loc.html), cùng gợi ý và lời giải.
+Bài tập 08.8–08.18 nằm trong [tệp bài tập Bài 08](material-viewer.html?doc=materials/lec-08/exercises.md&deck=lecture-08-dong-du-lieu-mo-hinh-lay-mau-va-loc.html), cùng gợi ý và lời giải.
 
 <!-- note-topic-id: lec-08-topic-30 -->
 ## Hướng dẫn đọc thêm và tài liệu tham khảo

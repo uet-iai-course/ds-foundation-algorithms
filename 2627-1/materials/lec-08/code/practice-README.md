@@ -20,7 +20,7 @@ Mã do học phần viết, chạy lại các thuật toán và mọi ví dụ c
 | `ho_chua.py` | NẠP-HỒ, RÚT-VỊ-TRÍ, HỒ-CHỨA, `BoSinhCoDinh`; vết Ví dụ 08.10; liệt kê mọi dãy số rút; số lần ghi kỳ vọng và hai cận; bản có bộ đếm; mô phỏng có hạt giống | Mục 3.2–3.4 |
 | `bloom.py` | BĂM-K, ĐẶT-BIT, XÂY-BLOOM, ĐỌC-BIT, KIỂM-TRA-BLOOM, `h1_le`, `h2_chan`; mảng sau từng khóa; gỡ khóa bằng cách xóa bit; bản có bộ đếm | Mục 4.3, 4.4 |
 | `chon_k.py` | `p_xap_xi`, CHỌN-K, ĐỊNH-CỠ-BLOOM; mật độ $q$; cận trên của Mệnh đề 08.27(c); $p_{FP}$ đúng bằng quy hoạch động và bằng liệt kê; mô phỏng có hạt giống | Mục 4.4, 5 |
-| `check_practice.py` | kiểm tra tự chạy: so thân hàm với khối mã của ghi chú, chạy lại các khối mã, tái tạo mọi con số, bảng và vết của ghi chú, các bài tập cuối mục, câu hỏi tự kiểm tra, tình huống và câu hỏi ôn cuối chương | mọi mục |
+| `check_practice.py` | kiểm tra tự chạy: so thân hàm với khối mã của ghi chú, chạy lại các khối mã, tái tạo mọi con số, bảng và vết của ghi chú, các bài tập cuối mục, câu hỏi tự kiểm tra, tình huống, câu hỏi ôn cuối chương và ba bài thực hành của tệp bài tập | mọi mục |
 
 Hai mươi ba hàm và lớp `BoSinhCoDinh` của bảy khối mã trong ghi chú được chép nguyên văn: `khoi_tao`, `cap_nhat`, `tra_loi`, `gia_tri_lon_nhat` (Mục 1.2); `trich_khoa`, `so_nguong`, `lay_mau_theo_khoa`, `h_omega` (Mục 2.3); `ha_nguong`, `lay_mau_nguong_giam` (Mục 3.1); `nap_ho`, `rut_vi_tri`, `ho_chua`, `BoSinhCoDinh` (Mục 3.3); `bam_k`, `dat_bit`, `xay_bloom`, `doc_bit`, `kiem_tra_bloom`, `h1_le`, `h2_chan` (Mục 4.3); `p_xap_xi`, `chon_k`, `dinh_co_bloom` (Mục 5.3). Các hàm còn lại là phần thêm của gói.
 
@@ -73,5 +73,16 @@ python3 chon_k.py                                  # bảng p(k); Ví dụ 08.16
 - Mục 4: phép đếm $1{,}3\cdot10^{11}$; Ví dụ 08.12, 08.13; Định lý 08.25 trên bộ lọc ngẫu nhiên và ba ví dụ vi phạm giả thiết; Ví dụ 08.14; Bổ đề 08.26 và Mệnh đề 08.27 (a)–(c) trên các mảng nhỏ; Ví dụ 08.15, 08.16 ($0{,}1768\le0{,}1897\le0{,}1951$); Bài tập 08.6; câu hỏi tự kiểm tra.
 - Mục 5: bảng $p(k)$; Định lý 08.28; CHỌN-K và ĐỊNH-CỠ-BLOOM so với tìm vét cạn; Ví dụ 08.17, 08.18; Nhận xét 08.30, 08.33; Bài tập 08.7; câu hỏi tự kiểm tra.
 - Tình huống 08.1–08.3 và câu hỏi ôn cuối chương 4.
+- Tệp bài tập: ba bài thực hành 08.16 (5 040 kết cục; tần suất với `random.Random(8)`), 08.17 (mười hàng; `6 6`), 08.18 ($49/256$, $225/4096$; hai dòng ba số).
 
 Cận dưới và cận trên in trong ghi chú được kiểm theo chiều làm tròn: cận dưới không lớn hơn, cận trên không nhỏ hơn giá trị tính lại.
+
+## Nhiệm vụ thực hành
+
+Ba bài thực hành của tệp bài tập Bài 08 chạy gói này từ thư mục `code`. Bài tập 08.18 yêu cầu người học tự viết hai hàm `p_chia`, `p_chia_liet_ke`; gói không có hai hàm này, chỉ `check_practice.py` có bản của lời giải để kiểm số.
+
+| Bài tập | Tệp, hàm | Việc | Kết quả mong đợi |
+|---|---|---|---|
+| 08.16 | `du_lieu.dong_bay_phan_tu`, `ho_chua.liet_ke_ho_chua`, `ho_chua.ho_chua` | liệt kê mọi dãy số rút với $s=1$ trên vị trí 1 đến 7; chạy `ho_chua(dong, 1, rng)` $70\,000$ lần với `rng = random.Random(8)` | $5\,040$ kết cục; `c` $2/7$, năm từ còn lại $1/7$; tần suất `{'a': 0.1405, 'c': 0.2868, 'k': 0.1419, 'x': 0.1444, 'y': 0.1431, 'z': 0.1433}` |
+| 08.17 | `chon_k.p_mu`, `chon_k.mat_do_q`, `chon_k.can_tren`, `chon_k.chon_k` | $p(k)$, $q^k$ và cận trên của Mệnh đề 08.27(c) với $n=8\cdot10^9$, $m=10^9$, $k=1,\ldots,10$; $k$ cho $p(k)$ nhỏ nhất | bảng mười dòng, hàng 6: `0.021577 0.021577 0.021611`; `6 6` |
+| 08.18 | người học viết `p_chia`, `p_chia_liet_ke`; `chon_k.mat_do_q`, `chon_k.p_fp_chinh_xac` | $p_{\text{chia}}$ bằng công thức và bằng liệt kê; $q^k$, $p_{FP}$, $p_{\text{chia}}$ với $(n,m,k)=(8,2,2)$ và $(16,2,2)$ | $49/256$ và $225/4096$; `8 0.171246 0.177765 0.191406`, `16 0.051767 0.052873 0.054932` |

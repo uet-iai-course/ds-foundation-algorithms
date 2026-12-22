@@ -608,6 +608,72 @@ def kiem_tinh_huong_va_on_tap():
         "n = 7·10^6, k = 5)")
 
 
+# ---------------------------------------------------------------------------
+# Tệp bài tập: ba bài thực hành 08.16–08.18
+# ---------------------------------------------------------------------------
+
+def p_chia(n, m, k):
+    """Lời giải Bài tập 08.18(a): [1 - (1 - k/n)^m]^k dạng Fraction."""
+    return (1 - (1 - F(k, n)) ** m) ** k
+
+
+def p_chia_liet_ke(n, m, k):
+    """Lời giải Bài tập 08.18(a): liệt kê m phi tiêu cho mỗi mảng con n/k bit và k vị trí truy vấn."""
+    L = n // k
+    lot = tong = 0
+    for phi_tieu in itertools.product(range(L), repeat=k * m):
+        mang = [set(phi_tieu[i * m:(i + 1) * m]) for i in range(k)]
+        for y in itertools.product(range(L), repeat=k):
+            lot += all(y[i] in mang[i] for i in range(k))
+            tong += 1
+    return F(lot, tong)
+
+
+def kiem_tep_bai_tap():
+    # Bài tập 08.16
+    dong = dong_bay_phan_tu()
+    so, pp, _ = liet_ke_ho_chua(1, 7)
+    xac_suat = {}
+    for A, p in pp.items():
+        tu = dong[min(A) - 1]
+        xac_suat[tu] = xac_suat.get(tu, 0) + p
+    assert so == 5040 == 2 * 3 * 4 * 5 * 6 * 7
+    assert xac_suat == {'a': F(1, 7), 'c': F(2, 7), 'k': F(1, 7), 'x': F(1, 7), 'y': F(1, 7), 'z': F(1, 7)}
+    rng, lan, dem = random.Random(8), 70_000, {}
+    for _ in range(lan):
+        tu = chay_ho_chua(dong, 1, rng)[0]
+        dem[tu] = dem.get(tu, 0) + 1
+    tan_suat = {tu: round(c / lan, 4) for tu, c in sorted(dem.items())}
+    assert tan_suat == {'a': 0.1405, 'c': 0.2868, 'k': 0.1419, 'x': 0.1444, 'y': 0.1431, 'z': 0.1433}
+    assert all(abs(c / lan - xac_suat[tu]) < 2 * math.sqrt(xac_suat[tu] * (1 - xac_suat[tu]) / lan)
+               for tu, c in dem.items())
+    assert tron(math.sqrt(F(1, 7) * F(6, 7) / lan)) == 0.0013 and tron(math.sqrt(F(2, 7) * F(5, 7) / lan)) == 0.0017
+    # Bài tập 08.17
+    hang = {k: (f"{p_mu(k, N_LOC, M_LOC):.6f}", f"{mat_do_q(N_LOC, M_LOC, k) ** k:.6f}",
+                f"{can_tren(N_LOC, M_LOC, k):.6f}") for k in range(1, 11)}
+    assert [hang[k] for k in (3, 4, 5, 6, 7)] == [
+        ("0.030579", "0.030579", "0.030596"), ("0.023969", "0.023969", "0.023991"),
+        ("0.021679", "0.021679", "0.021707"), ("0.021577", "0.021577", "0.021611"),
+        ("0.022930", "0.022930", "0.022969")]
+    assert all(a == b for a, b, _ in hang.values())
+    assert min(range(1, 11), key=lambda k: p_mu(k, N_LOC, M_LOC)) == 6 == chon_k(N_LOC / M_LOC)
+    assert f"{6 / (2 * math.sqrt(N_LOC)):.1e}" == "3.4e-05"
+    # Bài tập 08.18
+    in_ra = []
+    for n, m, k in ((8, 2, 2), (16, 2, 2)):
+        assert p_chia_liet_ke(n, m, k) == p_chia(n, m, k)
+        ba_so = (mat_do_q(n, m, k) ** k, float(p_fp_chinh_xac(n, m, k)), float(p_chia(n, m, k)))
+        assert ba_so[0] < ba_so[1] < ba_so[2]
+        in_ra.append(f"{n} " + " ".join(f"{round(x, 6)}" for x in ba_so))
+    assert in_ra == ["8 0.171246 0.177765 0.191406", "16 0.051767 0.052873 0.054932"]
+    assert p_chia(8, 2, 2) == F(49, 256) and p_chia(16, 2, 2) == F(225, 4096) == F(15, 64) ** 2
+    assert p_fp_chinh_xac(8, 2, 2) == F(5825, 32768)
+    bao("Tệp bài tập: 08.16 (5 040 kết cục; c 2/7, năm từ còn lại 1/7; tần suất với Random(8) khớp tới "
+        "bốn chữ số, trong hai độ lệch chuẩn), 08.17 (mười hàng; hàng 6: 0.021577 0.021577 0.021611; "
+        "6 6), 08.18 (49/256, 225/4096 bằng liệt kê; 8 0.171246 0.177765 0.191406; "
+        "16 0.051767 0.052873 0.054932; 5825/32768)")
+
+
 if __name__ == "__main__":
     duong_dan = THU_MUC.parent / "lecture-note.md"
     if "--ghi-chu" in sys.argv:
@@ -620,6 +686,7 @@ if __name__ == "__main__":
     kiem_muc_4()
     kiem_muc_5()
     kiem_tinh_huong_va_on_tap()
+    kiem_tep_bai_tap()
     for noi_dung in CAC_CHO_LECH:
         print("Chỗ lệch:", noi_dung)
     print("Mọi phép kiểm của Bài 08 đều đạt.")
