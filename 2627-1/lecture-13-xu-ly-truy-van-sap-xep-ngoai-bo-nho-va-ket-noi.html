@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="vi" data-lecture="13">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Bài 13: Xử lý truy vấn: sắp xếp ngoài bộ nhớ và kết nối</title>
+  <meta name="description" content="Sắp xếp–trộn ngoài bộ nhớ, khối đệm cho mỗi đoạn và chọn thay thế; kết nối vòng lặp lồng theo khối, kết nối dùng chỉ mục, kết nối trộn, kết nối băm và kết nối băm lai; chi phí theo lần truyền khối và lần định vị. Theo Silberschatz, Korth, Sudarshan, Database System Concepts, ấn bản 7."/>
+  <link rel="stylesheet" href="revealjs/dist/reset.css"/>
+  <link rel="stylesheet" href="revealjs/dist/reveal.css"/>
+  <link rel="stylesheet" href="revealjs/dist/theme/white.css"/>
+  <link rel="stylesheet" href="lecture-style.css"/>
+  <link rel="stylesheet" href="lecture-course.css"/>
+  <link rel="stylesheet" href="plugin/highlight/monokai.css"/>
+</head>
+<body>
+<div class="reveal course-deck lecture-joins"><div class="slides">
+
+<!-- Mạch 1: Mở đầu -->
+<section aria-label="Mở đầu">
+<section data-slide-id="lec13-s01-01" class="title-slide">
+<h1 class="lecture-title">Xử lý truy vấn: sắp xếp ngoài bộ nhớ và kết nối</h1>
+<p class="slide-detail">Bài 13</p>
+<p class="supporting-text">Sắp xếp và ghép hai bảng lớn hơn bộ nhớ chỉ cần đọc mỗi khối vài lần.</p>
+<p class="course-name">Giải thuật nền tảng của Khoa học dữ liệu</p>
+<p class="term-name">Học kỳ 1 · Năm học 2026–2027</p>
+<p class="institution-name">Trường Đại học Công nghệ · Đại học Quốc gia Hà Nội</p>
+<aside class="notes"><p>Thời gian do lần định vị quyết định: đọc một dãy khối liền nhau tốn một lần định vị, đọc khối rải rác tốn một lần mỗi khối. Bài có hai bài toán: sắp một bảng lớn hơn bộ nhớ, và ghép hai bảng theo một điều kiện. "Vài lần" có điều kiện: bộ nhớ không quá nhỏ, cỡ $M\ge\sqrt{b}$. Sắp xếp–trộn đọc ghi mỗi khối $2p+1$ lần, một lượt trộn khi $M$ cỡ $\sqrt{b_r}$; với $M=3$, bảng đăng ký học bị đọc ghi 17 lần. Kết nối băm đọc ghi mỗi khối ba lần khi $M$ cỡ $\sqrt{b_s b_b}$; kết nối theo khối quét quan hệ trong $\lceil b_r/(M-2)\rceil$ lần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, phần mở đầu, Tóm tắt chương.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-02" class="example-slide">
+<h2>Tiên quyết và quy ước</h2>
+<p><strong>Nhắc lại:</strong> $b$ lần truyền khối (block transfer), $S$ lần định vị (seek):</p>
+<div class="ex-equation">$$b\,t_T+S\,t_S,\qquad t_T=0{,}1\ \text{ms},\quad t_S=4\ \text{ms}=40\,t_T$$</div>
+<p><strong>Nhắc lại:</strong> B+-Tree; khối ở bộ đệm không tốn I/O; cấu trúc heap nhỏ nhất (min-heap); TRỘN hai dãy.</p>
+<p><strong>Ký hiệu:</strong> $r$: $n_r$ bản ghi, $b_r=\lceil n_r/f_r\rceil$ khối.</p>
+<aside class="notes"><p>$f_r$ là số bản ghi mỗi khối. Heap có ba phép VUN-HEAP, LẤY-ĐỈNH, ĐẨY-VÀO. Bảng sinh viên có $5\,000/50=100$ khối, bảng đăng ký học $10\,000/25=400$ khối. B+-Tree trên <code>ID</code> của bảng đăng ký học cao $h_i=4$; một truy vấn điểm với bộ đệm rỗng tốn 20,5 ms. Trên heap $q$ phần tử, VUN-HEAP tốn $O(q)$, LẤY-ĐỈNH và ĐẨY-VÀO tốn $O(\log(q+1))$. TRỘN gộp hai dãy đã sắp trong một lượt. Các trang có dòng "Bất biến:" dùng bất biến vòng lặp (Mệnh đề 05.19).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Kiến thức tiên quyết, Ví dụ 13.1; Silberschatz và cộng sự 2019, §15.5, tr. 704.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-03" class="example-slide">
+<h2>Mục tiêu học tập</h2>
+<ol>
+<li>Tính chi phí sắp xếp–trộn ngoài bộ nhớ</li>
+<li>Chọn số khối đệm, giải thích chọn thay thế</li>
+<li>Chứng minh đúng, tính chi phí kết nối theo khối</li>
+<li>Tính chi phí các thuật toán kết nối</li>
+<li>Chọn thuật toán kết nối theo kích thước, bộ nhớ, chỉ mục</li>
+</ol>
+<aside class="notes"><p>Mục tiêu 1 ứng với mạch 2 và Bài tập 13.2, 13.7. Mục tiêu 2 ứng với mạch 3 và Bài tập 13.3, 13.6, 13.8. Mục tiêu 3 ứng với mạch 4 và Bài tập 13.4, 13.9(a). Mục tiêu 4 ứng với mạch 5 và Bài tập 13.5, 13.9. Mục tiêu 5 ứng với mạch Tổng kết và Bài tập 13.9(d), 13.14.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mục tiêu học tập; tệp bài tập Bài 13, bảng Mục tiêu và bài tập.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-04" class="agenda-slide">
+<h2>Nội dung</h2>
+<ol>
+<li><a href="#/1">Mở đầu</a></li>
+<li><a href="#/2">Sắp xếp quan hệ lớn hơn bộ nhớ: sắp xếp–trộn ngoài bộ nhớ</a></li>
+<li><a href="#/3">Khối đệm cho mỗi đoạn và chọn thay thế</a></li>
+<li><a href="#/4">Kết nối hai quan hệ: kết nối vòng lặp lồng theo khối</a></li>
+<li><a href="#/5">Kết nối dùng chỉ mục, trộn, băm và băm lai</a></li>
+<li><a href="#/6">Tổng kết</a></li>
+<li><a href="#/7">Bài tập trên lớp</a></li>
+</ol>
+<aside class="notes"><p>Mạch 2 và 3 giải bài toán sắp xếp: sắp xếp–trộn là thuật toán chính, khối đệm và chọn thay thế là hai cải tiến. Mạch 4 và 5 giải bài toán kết nối: kết nối theo khối là thuật toán chính, dùng chỉ mục, trộn, băm và băm lai là bốn cải tiến. Đọc trước: Silberschatz, Korth, Sudarshan, <em>Database System Concepts</em>, ấn bản 7, §15.1–15.6.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Hướng dẫn đọc thêm.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-05" class="example-slide">
+<h2>Vấn đề trung tâm</h2>
+<div class="box question-box">
+<p><strong>Câu hỏi:</strong> bộ nhớ $M=3$ hay 25 khối: sắp một bảng, ghép hai bảng theo <code>ID</code> tốn mấy lần truyền, định vị?</p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Bảng</th><th scope="col">Bản ghi</th><th scope="col">Mỗi khối ($f_r$)</th><th scope="col">Khối ($b_r$)</th></tr></thead>
+<tbody>
+<tr><td>sinh viên (<code>student</code>)</td><td>5 000</td><td>50</td><td>100</td></tr>
+<tr><td>đăng ký học (<code>takes</code>)</td><td>10 000</td><td>25</td><td>400</td></tr>
+</tbody>
+</table>
+</div>
+<aside class="notes"><p>Hai bảng lưu theo thứ tự chèn. Câu trả lời theo mạch. Mạch 2: sắp xếp–trộn đọc ghi mỗi khối $2p+1$ lần, 25 752 ms với $M=3$, 1 848 ms với $M=25$. Mạch 3: lô $b_b=5$ còn 1 288 ms. Mạch 4: kết nối theo khối quét bảng đăng ký học $\lceil100/(M-2)\rceil$ lần, 4 810 ms với $M=3$, 298 ms với $M=20$. Mạch 5: chỉ mục, thứ tự hay phép so bằng cho cách nhanh hơn trong từng trường hợp. Tổng kết: chọn theo kích thước, bộ nhớ, chỉ mục.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, phần mở đầu, §1.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-06" class="example-slide">
+<h2>Bài toán: sắp xếp ngoài bộ nhớ</h2>
+<p><strong>Đầu vào:</strong> $r$: $b_r$ khối; bộ nhớ $M&lt;b_r$.</p>
+<p><strong>Đầu ra:</strong> $r$ theo $A$ không giảm; sắp xếp ngoài bộ nhớ (external sorting).</p>
+<p><strong>Mô hình:</strong> khối liền: một lần định vị.</p>
+<figure class="jn-figure"><img src="img/lec-13/sap-xep-vao-ra-slide.svg" role="img" alt="Hai hàng mười hai ô, mỗi ô một bản ghi, cũng là một khối. Hàng đầu vào: g24, a19, d31, c33, b14, e16, r16, d21, m3, p2, d7, a14; khung nét đứt bao ba ô đầu, nhãn bộ nhớ: M = 3, tức bộ nhớ chỉ giữ ba trong mười hai khối. Mũi tên sắp theo A xuống hàng đầu ra: a14, a19, b14, c33, d7, d21, d31, e16, g24, m3, p2, r16; nhãn trên hàng đầu ra: A: chữ, rồi số. Mũi tên cuối hàng đầu ra ghi chuyển thẳng, dưới đó không ghi đĩa."/></figure>
+<aside class="notes"><p>$M$ là bộ nhớ của phép toán: số khối được cấp, kể cả khối vào và khối ra; phần còn lại phải ghi ra đĩa. Với $M=3$, phép toán giữ $3/400=0{,}75\%$ bảng đăng ký học; với $M=25$, giữ $6{,}25\%$. Mô hình đếm một lần định vị cho mỗi lần đọc hay ghi rời một khối, hay một dãy khối liền nhau. Lần ghi kết quả cuối không tính, vì kết quả chuyển thẳng cho phép toán kế. Khóa $A$ của mười hai bản ghi là cặp (chữ cái, số), so chữ cái trước: a14 đứng trước a19, d7 trước d21. Ở lượt cuối, bản ghi ra được chuyển thẳng cho phép toán kế tiếp, không ghi xuống đĩa.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Định nghĩa 13.1, 13.2; Silberschatz và cộng sự 2019, §15.4, tr. 701.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-07" class="example-slide">
+<h2>Ví dụ: sắp bảng đăng ký học qua chỉ mục, câu hỏi</h2>
+<p><code>ID</code> có B+-Tree không phân cụm (nonclustering index).</p>
+<p>400 khối theo thứ tự chèn.</p>
+<p><strong>Câu hỏi:</strong> đọc theo thứ tự lá: mấy lần định vị, 4, 400 hay $10\,000$?</p>
+<figure class="jn-figure jn-h380"><img src="img/lec-13/sap-qua-chi-muc-slide.svg" role="img" alt="B+-Tree cao 4 trên ID của bảng đăng ký học: gốc, hai tầng trong và hàng lá; nhãn lá: ở bộ đệm. Tám ô con trỏ ở hàng lá đánh số 1 tới 8 theo thứ tự lá (ID tăng dần), mũi tên thứ tự lá. Mỗi con trỏ một mũi tên xuống một khối trong dải 400 khối lưu theo thứ tự chèn; các khối đích nằm rải rác, các mũi tên cắt chéo nhau; nhãn khối rải rác. Con trỏ thứ 2 và thứ 6, không kề nhau, trỏ vào cùng một khối, khối đó viền đậm, ghi 2, 6."/></figure>
+<aside class="notes"><p>Bảng có 10 000 bản ghi; các nút lá đã ở bộ đệm; đi qua các lá từ trái sang phải cho các con trỏ theo <code>ID</code> tăng dần. Phương án 4 lẫn số lần định vị với chiều cao $h_i$ của cây. Phương án 400 coi các bản ghi cùng khối được đọc liền nhau, như khi tệp phân cụm theo <code>ID</code>. Với chỉ mục không phân cụm, hai con trỏ kề nhau thường trỏ tới hai khối khác nhau.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §1.2, Ví dụ 13.2.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-08" class="example-slide">
+<h2>Ví dụ: sắp bảng đăng ký học qua chỉ mục, lời giải</h2>
+<div class="jn-split">
+<div>
+<p><strong>Lời giải:</strong> $10\,000$: mỗi con trỏ một lần định vị.</p>
+<p><strong>Trực quan.</strong> Khối liền: một lần định vị.</p>
+</div>
+<div>
+<div class="ex-equation">$$\underbrace{\tA{b\,t_T}}_{(1)}+\underbrace{\tB{S\,t_S}}_{(2)}$$</div>
+<p class="formula-legend"><span class="legend-item">(1) truyền</span> · <span class="legend-item">(2) định vị</span></p>
+</div>
+</div>
+<p>qua chỉ mục: $\tA{10\,000\cdot0{,}1}+\tB{10\,000\cdot4}=41\,000\ \text{ms}$</p>
+<p>quét: $\tA{400\cdot0{,}1}+\tB{1\cdot4}=44\ \text{ms}$</p>
+<figure class="jn-figure"><img src="img/lec-13/sap-qua-chi-muc-thoi-gian-slide.svg" role="img" alt="Hai thanh ngang trên cùng trục tuyến tính từ 0 tới 40 000 ms. Thanh qua chỉ mục dài 41 000 ms, gồm phần định vị màu xanh lam, ghi 10 000 × 4 ms = 40 000 ms, và phần truyền 1 000 ms màu đỏ gạch có gạch chéo ở cuối. Thanh quét, chưa sắp chỉ 44 ms, vẽ thành vạch mảnh 2 đơn vị, nhãn 44 ms, mốc dưới. Dưới thanh qua chỉ mục ghi mỗi khối: 25 lần; giữa hai thanh ghi chậm 932 lần."/></figure>
+<aside class="notes"><p>Hàng "quét, chưa sắp" đọc bảng theo thứ tự lưu, chưa cho thứ tự <code>ID</code>. Mỗi con trỏ của chỉ mục dẫn tới một khối ở vị trí mới, nên mỗi bản ghi tốn một lần định vị. Đọc theo chỉ mục chậm hơn một lượt quét $41\,000/44\approx932$ lần. Nếu bảng lưu phân cụm theo <code>ID</code>, đọc theo thứ tự lá chỉ là một lượt quét 44 ms. Bài toán đòi thứ tự trên khối liền nhau; chỉ mục không phân cụm chỉ cho thứ tự logic. Hàng quét là mốc dưới: một lượt đọc liền cả bảng, chưa cho thứ tự <code>ID</code>.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.2; Silberschatz và cộng sự 2019, §15.4, tr. 701.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-09" class="example-slide">
+<h2>Bài toán: kết nối hai quan hệ</h2>
+<p><strong>Đầu vào:</strong> $r$, $s$, điều kiện $\theta$ trên mỗi cặp, bộ nhớ $M$.</p>
+<p><strong>Đầu ra:</strong> kết nối (join) $r\bowtie_\theta s$: mọi $t_r\cdot t_s$ thỏa $\theta$.</p>
+<p>Kết nối tự nhiên (natural join): $r.A=s.A$.</p>
+<figure class="jn-figure jn-h380"><img src="img/lec-13/ket-noi-hai-quan-he-slide.svg" role="img" alt="Hai cột: r(A, B) gồm a3, b1, d8, d13, f7, m5, q6; s(A, C) gồm aA, bG, cL, dN, mB; xét 35 cặp. Năm đường nối hai bản ghi cùng giá trị A, nhãn 5 cặp khớp: a3–aA, b1–bG, d8–dN, d13–dN, m5–mB. Trên đường nối đầu tiên ghi a3 · aA = a3A, dưới đó bản ghi ghép. Cột kết quả bên phải: a3A, b1G, d8N, d13N, m5B. Ba bản ghi f7, q6 và cL viền đứt màu xám, nhãn không ghép."/></figure>
+<aside class="notes"><p>$\theta$ là điều kiện kết nối; $t_r\cdot t_s$ là bản ghi ghép. Kết nối bằng có $\theta$ dạng $r.A=s.A$; kết nối tự nhiên là kết nối bằng trên mọi thuộc tính chung, mỗi thuộc tính chung giữ một lần. Năm bản ghi ghép: (a, 3, A), (b, 1, G), (d, 8, N), (d, 13, N), (m, 5, B). Chi phí đo như bài toán sắp xếp, không tính lần ghi kết quả. Bài 01 gọi phép toán này là phép nối.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Định nghĩa 13.3, Ví dụ 13.3; Silberschatz và cộng sự 2019, Hình 15.8, tr. 710.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-10" class="example-slide">
+<h2>Thuật toán: vòng lặp lồng, mỗi $t_r$ quét cả $s$</h2>
+<p><strong>Giả thiết:</strong> xấu nhất, $M=3$.</p>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+VÒNG-LẶP-LỒNG(r, s, θ)  ▷ kết nối vòng lặp lồng (nested-loop join)
+  với mỗi khối của r: định vị, đọc   ▷ (4), (2)
+    với mỗi tᵣ trong khối:           ▷ r: quan hệ ngoài (outer relation)
+      định vị về đầu s; đọc từng khối ▷ (3), (1)
+      với mỗi tₛ của s:              ▷ s: quan hệ trong (inner relation)
+        nếu θ(tᵣ, tₛ): thêm tᵣ·tₛ vào khối ra  ▷ mỗi cặp xét một lần
+</code></pre>
+<div class="jn-split">
+<div>
+<div class="ex-equation">$$\underbrace{n_r\,b_s}_{(1)}+\underbrace{b_r}_{(2)}\qquad\underbrace{n_r}_{(3)}+\underbrace{b_r}_{(4)}$$</div>
+<p class="formula-legend"><span class="legend-item">truyền: (1) quét $s$ · (2) đọc $r$</span><br/><span class="legend-item">định vị: (3) mỗi lần quét · (4) về $r$</span></p>
+</div>
+<table class="ex-table jn-compact jn-nowrap">
+<thead><tr><th scope="col">Ngoài</th><th scope="col">Truyền</th><th scope="col">Định vị</th><th scope="col">ms</th></tr></thead>
+<tbody>
+<tr><td>sinh viên</td><td>2 000 100</td><td>5 100</td><td>220 410</td></tr>
+<tr><td>đăng ký học</td><td>1 000 400</td><td>10 400</td><td>141 640</td></tr>
+<tr><td>tốt nhất: $s$ vừa bộ nhớ</td><td>500</td><td>2</td><td>58</td></tr>
+</tbody>
+</table>
+</div>
+<aside class="notes"><p>Hai bảng mẫu ghép theo $\theta$: <code>takes.ID = student.ID</code>. Mỗi $t_r$ quét cả $s$, nên thuật toán xét mọi cặp. Đây là chi phí xấu nhất (Thuật toán 13.4): mỗi lần quét $s$ tốn một lần định vị, mỗi khối của $r$ cũng vậy vì đầu đọc vừa rời khỏi $s$. Khi quan hệ trong vừa bộ nhớ, mỗi quan hệ chỉ đọc một lần: 500 lần truyền, 2 lần định vị. Đặt bảng đăng ký học ngoài giảm $n_r b_s$ từ $2\cdot10^6$ xuống $10^6$ nhưng tăng $n_r+b_r$. Cột ms: $200\,010+20\,400=220\,410$; $100\,040+41\,600=141\,640$; $50+8=58$. Cách tốt hơn vẫn chậm hơn trường hợp tốt nhất khoảng 2 442 lần. Xấu nhất: $M=3$, một khối cho $r$, một khối cho $s$, một khối ra. Tốt nhất: $s$ vừa bộ nhớ, đọc $s$ một lần rồi giữ lại; mỗi quan hệ đọc liền một lần, $b_r+b_s=500$ lần truyền, 2 lần định vị.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.4, Ví dụ 13.4; Silberschatz và cộng sự 2019, §15.5.1, tr. 704–705.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s01-11" class="example-slide">
+<h2>Ứng dụng của sắp xếp ngoài và kết nối</h2>
+<table class="ex-table">
+<thead><tr><th scope="col">Hệ thống</th><th scope="col">Cần</th><th scope="col">Thuật toán</th></tr></thead>
+<tbody>
+<tr><td>PostgreSQL</td><td><code>ORDER BY</code> vượt bộ nhớ</td><td>sắp ngoài</td></tr>
+<tr><td>Hadoop</td><td>trước Reduce</td><td>sắp ngoài</td></tr>
+<tr><td>bộ thực thi truy vấn</td><td>mọi phép kết nối</td><td>chọn theo chi phí</td></tr>
+</tbody>
+</table>
+<p><strong>Kết luận:</strong> đọc khối liền nhau, ít lần.</p>
+<aside class="notes"><p>Hai cách thô trả giá theo từng bản ghi; cách nhanh đọc mỗi khối ít lần, theo dãy khối liền nhau. Sắp xếp ngoài phục vụ <code>ORDER BY</code>, <code>DISTINCT</code>, <code>GROUP BY</code> và nạp hàng loạt B+-Tree. Bộ thực thi truy vấn chọn thuật toán kết nối theo chi phí ước lượng. PostgreSQL có vòng lặp lồng, trộn, băm; <code>work_mem</code> mặc định 4 MB. MySQL từ 8.0.18 có kết nối băm cho phép so bằng, từ 8.0.20 dùng kết nối băm thay kết nối theo khối. Hadoop MapReduce ghi các đoạn đã sắp ra đĩa rồi trộn trước bước Reduce. MapReduce kết nối bằng cách lấy thuộc tính chung làm khóa.</p><p class="note-source"><strong>Nguồn:</strong> Silberschatz và cộng sự 2019, §15.1–15.2, §15.4, §15.6; tài liệu PostgreSQL 19, §19.4.1, <code>tuplesort.c</code>; tài liệu MySQL 8.0, §10.2.1.7; tài liệu Spark SQL 4.3.0; tài liệu Hadoop MapReduce; Leskovec và cộng sự 2020, §2.2, §2.3.7.</p></aside>
+</section>
+</section>
+
+<!-- Mạch 2: Sắp xếp quan hệ lớn hơn bộ nhớ: sắp xếp–trộn ngoài bộ nhớ -->
+<section aria-label="Sắp xếp quan hệ lớn hơn bộ nhớ: sắp xếp–trộn ngoài bộ nhớ">
+<section id="mach-2" data-slide-id="lec13-s02-00" class="strand-title">
+<div class="strand-title-body">
+<h2><span class="strand-number">2.</span>Sắp xếp quan hệ lớn hơn bộ nhớ: sắp xếp–trộn ngoài bộ nhớ</h2>
+<p class="strand-lead">Sắp một bảng lớn hơn bộ nhớ bằng các đoạn đã sắp và vài lượt trộn, đếm được mọi lần đọc ghi.</p>
+<p class="strand-keys">đoạn&nbsp;đã&nbsp;sắp · trộn&nbsp;nhiều&nbsp;đường · lượt&nbsp;trộn · bất&nbsp;biến · chi&nbsp;phí</p>
+</div>
+<aside class="notes"><p>Mạch mở đầu để lại con số: sắp bảng đăng ký học qua chỉ mục tốn 41 000 ms, vì mỗi bản ghi một lần định vị. Sắp xếp–trộn ngoài bộ nhớ chỉ đọc khối liền nhau hay xen kẽ theo đoạn; ở đây chứng minh nó đúng và đếm chi phí. Mạch 3 dùng hai con số của nó: 1 848 ms khi $M=25$ và 8 lượt khi $M=3$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §2.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-01" class="example-slide">
+<h2>Đoạn đã sắp và trộn $K$ đường</h2>
+<p><strong>Nhắc lại:</strong> $r$ có $b_r$ khối, $M&lt;b_r$; sắp theo $A$.</p>
+<table class="ex-table">
+<tbody>
+<tr><td>đoạn đã sắp (run)</td><td>sắp theo $A$, khối liền</td><td>[a19, d31, g24]</td></tr>
+<tr><td>trộn $K$ đường ($K$-way merge)</td><td>$K$ đoạn thành 1</td><td>2 đoạn thành 1</td></tr>
+<tr><td>lượt trộn (merge pass)</td><td>trộn mọi nhóm $K$ đoạn</td><td>4 đoạn thành 2</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Cột phải dùng mười hai bản ghi chữ–số, mỗi khối một bản ghi. Trộn hai đường [a19, d31, g24] và [b14, c33, e16] cho [a19, b14, c33, d31, e16, g24]. Nhóm cuối của một lượt có thể ít hơn $K$ đoạn. Phi ví dụ: trộn hai nhóm chưa sắp [g24, a19, d31] và [c33, b14, e16] cho c33, b14, e16, g24, a19, d31, sai thứ tự, vì phép trộn chỉ so bản ghi đầu của mỗi dãy; điều kiện "mỗi đoạn đã sắp" bị vi phạm.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Định nghĩa 13.5, ví dụ và phi ví dụ sau đó; Silberschatz và cộng sự 2019, §15.4.1, tr. 702.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-02" class="example-slide">
+<h2>Bốn tính chất của bài toán sắp xếp ngoài</h2>
+<table class="ex-table">
+<tbody>
+<tr><td>khối liền rẻ hơn</td><td>400 khối liền: 44 ms; rải rác: $400\cdot4{,}1=1\,640$ ms</td></tr>
+<tr><td>sắp được $M$ khối</td><td>đoạn đầu: sắp trong bộ nhớ</td></tr>
+<tr><td>trộn chỉ cần đầu dãy</td><td>một khối mỗi dãy</td></tr>
+<tr><td>trộn $K$ đoạn: số đoạn chia cho $K$</td><td>số lượt cỡ $\log_K D$, $D$: số đoạn đầu</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Tính chất 1 là lý do đọc theo khối liền nhau thay cho theo chỉ mục. Tính chất 2 cho bước <em>tạo đoạn</em>: sắp $M$ khối trong bộ nhớ không tốn I/O. Tính chất 3 cho bộ nhớ của TRỘN-NHIỀU-ĐƯỜNG, một khối đệm mỗi đoạn; đây là ý của Mệnh đề 12.41: cấu trúc heap giữ phần tử nhỏ nhất chưa lấy của mỗi danh sách. Tính chất 4 cho số lượt, với $D$ là số đoạn ban đầu.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §2.1; Bài 12, Ví dụ 12.3.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-03" class="example-slide">
+<h2>Tạo đoạn $M$ khối, rồi trộn $M-1$ đoạn một lúc</h2>
+<div class="ex-equation">$$\tC{p}=\bigl\lceil\log_{M-1}\underbrace{D}_{(1)}\bigr\rceil,\qquad D=\lceil b_r/M\rceil$$</div>
+<p class="formula-legend"><span class="legend-item">(1) số đoạn ban đầu</span></p>
+<div class="ex-equation">$$b_r=400,\ M=3:\quad D=134,\ \tC p=8$$</div>
+<p><strong>Trực quan.</strong> Như sắp xếp trộn trong bộ nhớ, theo khối: mỗi lượt chia số đoạn cho $M-1$.</p>
+<figure class="jn-figure jn-h310"><img src="img/lec-13/bo-nho-tron-slide.svg" role="img" alt="Trên: bên trái, trên đĩa: đoạn 1, …, đoạn K. Mỗi đoạn có mũi tên tới một khối vào trong khung nét đứt Bộ nhớ M khối. Ngoặc bao K khối vào, nhãn K = M − 1, dẫn tới một khối ra; khối ra ghi vào đoạn mới trên đĩa bên phải. Dưới: hai dải số đoạn cùng cỡ ô. M = 3, K = 2: chín ô 134, 67, 34, 17, 9, 5, 3, 2, 1, giữa hai ô liền nhau một mũi tên ÷2; ngoặc dưới cả dải ghi 8 lượt. M = 25, K = 24: ô 16, mũi tên ÷24, ô 1; ngoặc ghi 1 lượt."/></figure>
+<aside class="notes"><p>Sắp xếp trộn trong bộ nhớ bắt đầu từ đoạn một phần tử và trộn hai đoạn một lúc. Ở đây đoạn đầu dài $M$ khối vì $M$ khối sắp được trong bộ nhớ; đoạn nằm trên đĩa; bộ nhớ có $M-1$ khối vào cộng một khối ra. Bổ đề 13.7: sau lượt $j$ còn $\lceil D/K^j\rceil$ đoạn, chứng minh bằng quy nạp với $\lceil\lceil x\rceil/K\rceil=\lceil x/K\rceil$. Với $D=134$: $2^7=128&lt;134\le256=2^8$, nên $p=8$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §2.2, Bổ đề 13.7, Mệnh đề 13.6.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-04" class="example-slide">
+<h2>Thuật toán: sắp xếp–trộn ngoài bộ nhớ</h2>
+<p>Sắp xếp–trộn ngoài bộ nhớ (external sort–merge); <strong>Đầu vào:</strong> $r$, $M\ge3$; <strong>Đầu ra:</strong> $r$ theo $A$.</p>
+<div class="ex-grid2 jn-code2">
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+SẮP-XẾP-NGOÀI(r, M)
+  nếu bᵣ ≤ M: sắp r trong bộ nhớ; dừng
+  K ← M − 1; L ← TẠO-ĐOẠN(r, M) ▷ tạo đoạn
+  trong khi L có hơn K đoạn:
+    L ← MỘT-LƯỢT-TRỘN(L, K)   ▷ lượt trộn j
+  TRỘN-NHIỀU-ĐƯỜNG(L)         ▷ lượt cuối
+    chuyển thẳng ra, không ghi đĩa
+
+TẠO-ĐOẠN(r, M)
+  L ← dãy rỗng
+  lặp tới khi đọc hết r:
+    đọc M khối kế tiếp (hay phần còn lại)
+    sắp theo A; ghi liền: đoạn mới vào L
+  trả L
+</code></pre>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+MỘT-LƯỢT-TRỘN(L, K)
+  L′ ← dãy rỗng
+  với mỗi nhóm K đoạn liền nhau của L
+      (nhóm cuối có thể ít hơn K):
+    đoạn mới ← TRỘN-NHIỀU-ĐƯỜNG(nhóm)
+    thêm đoạn mới vào L′
+  trả L′
+</code></pre>
+</div>
+<aside class="notes"><p>$r$ nằm trên $b_r$ khối liền nhau. Trường hợp biên: $b_r\le M$ cho một đoạn, một lần sắp trong bộ nhớ là xong. Lượt cuối không ghi ra đĩa: bản ghi chuyển thẳng cho phép toán kế, khớp đầu ra của bài toán. Thuật toán dừng: mỗi lượt đưa $D$ đoạn về $\lceil D/K\rceil&lt;D$ đoạn vì $K\ge2$. Tính chất 2 dùng ở dòng sắp trong TẠO-ĐOẠN, tính chất 4 ở vòng lặp lượt.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.8; Silberschatz và cộng sự 2019, §15.4.1, tr. 702–703.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-05" class="example-slide" data-handrun="true">
+<h2>Ví dụ: sắp mười hai bản ghi, các lượt</h2>
+<p>$M=3$, mỗi khối một bản ghi.</p>
+<p><strong>Câu hỏi:</strong> bốn đoạn, $K=2$: mấy lượt trộn kể cả lượt cuối, 1, 2 hay 3?</p>
+<figure class="jn-stack jn-tall">
+<img src="img/lec-13/sap-xep-12-run-0.svg" role="img" alt="Bốn hàng, mỗi ô một bản ghi, cũng là một khối; M = 3. Đầu vào: g24, a19, d31, c33, b14, e16, r16, d21, m3, p2, d7, a14. Tạo đoạn, D = 4, nhãn sắp 3 khối: [a19, d31, g24], [b14, c33, e16] nền xám nhạt, [d21, m3, r16], [a14, d7, p2] nền trắng; bộ đếm truyền · định vị 24 · 8. Lượt 1, D = 2, nhãn trộn 2 đường: [a19, b14, c33, d31, e16, g24] nền xám nhạt, [a14, d7, d21, m3, p2, r16] nền trắng, cùng nền với hai đoạn đã trộn thành nó; bộ đếm 48 · 32. Lượt cuối, D = 1, nhãn chuyển thẳng ra: a14, a19, b14, c33, d7, d21, d31, e16, g24, m3, p2, r16; bộ đếm 60 · 44. Dưới mỗi bộ đếm ghi phần cộng thêm: +24 · +8, +24 · +24, +12 · +12; cạnh +24 · +24 ghi đầu đọc nhảy."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-13/sap-xep-12-run-1.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="2" src="img/lec-13/sap-xep-12-run-2.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="3" src="img/lec-13/sap-xep-12-run-3.svg" alt="" aria-hidden="true"/>
+</figure>
+<p class="fragment" data-fragment-index="4"><strong>Lời giải:</strong> 2 lượt, $\tC p=\lceil\log_24\rceil$.</p>
+<aside class="notes"><p>Bốn lượt bấm theo nhãn bước: <em>tạo đoạn</em>, <em>lượt trộn 1</em>, <em>lượt cuối</em>, rồi lời giải. Phương án 1 quên $K=M-1=2$, nghĩ một lần trộn nhận mọi đoạn. Phương án 3 đếm số lần trộn $D-1=3$ thay cho số lượt. Lượt 1 có hai lần trộn hai đường; còn 2 đoạn, không hơn $K$, nên lượt cuối trộn chúng mà không ghi ra đĩa. Số đoạn giảm 4, 2, 1 như Bổ đề 13.7.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.5; Silberschatz và cộng sự 2019, Hình 15.4, tr. 703.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-06" class="example-slide">
+<h2>Thuật toán: trộn nhiều đường</h2>
+<div class="ex-grid2 jn-code2 jn-code-left">
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q])
+  với i ← 1..q: đọc khối đầu của Lᵢ
+                         ▷ nạp khối đầu
+  H ← VUN-HEAP(bản ghi đầu của mỗi Lᵢ)
+  trong khi H khác rỗng:
+    (t, i) ← LẤY-ĐỈNH(H)
+      ▷ nhỏ nhất còn lại; O(log(q+1))
+    thêm t vào khối ra
+    khối ra đầy: ghi ra đĩa,
+      hay chuyển thẳng ra ở lượt cuối
+    nếu khối đệm của Lᵢ hết, Lᵢ còn khối:
+      đọc khối kế của Lᵢ  ▷ nạp khối kế tiếp
+    nếu Lᵢ còn bản ghi:
+      ĐẨY-VÀO(H, bản ghi kế của Lᵢ)
+  ghi khối ra cuối nếu còn bản ghi
+</code></pre>
+<div>
+<p><strong>Mệnh đề.</strong> $q$ đoạn, $q+1$ khối bộ nhớ:</p>
+<ul>
+<li>đầu ra không giảm: heap giữ bản ghi nhỏ nhất chưa lấy mỗi đoạn;</li>
+<li>mỗi khối đọc một lần, khi khối trước đã hết.</li>
+</ul>
+</div>
+</div>
+<aside class="notes"><p>Khi đỉnh thuộc đoạn $i$ được lấy, bản ghi kế của đoạn $i$ được đẩy vào; vì đoạn $i$ đã sắp, đó là bản ghi nhỏ nhất còn lại của đoạn $i$. Phần còn lại của mỗi đoạn đã sắp, nên đỉnh heap nhỏ nhất trong mọi bản ghi chưa lấy. Mỗi lần LẤY-ĐỈNH bớt một bản ghi chưa xuất, nên vòng lặp dừng. Phần tử heap giữ cả chỉ số đoạn $i$ để biết nạp tiếp từ đoạn nào.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.8, Mệnh đề 13.6 và chứng minh.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-07" class="example-slide" data-handrun="true">
+<h2>Ví dụ: sắp mười hai bản ghi, trộn nhóm đầu</h2>
+<table class="ex-table jn-compact">
+<caption>(1) [a19, d31, g24]; (2) [b14, c33, e16]</caption>
+<thead><tr><th scope="col">Heap</th><th scope="col">Lấy, ghi</th><th scope="col">Nạp</th></tr></thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1"><td>—</td><td>—</td><td class="jn-cell-box">a19 (1), b14 (2)</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>a19 (1), b14 (2)</td><td class="jn-cell-box">a19 (1)</td><td>d31 (1)</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>b14 (2), d31 (1)</td><td class="jn-cell-box">b14 (2)</td><td>c33 (2)</td></tr>
+<tr class="fragment" data-fragment-index="4"><td>c33 (2), d31 (1)</td><td class="jn-cell-box">c33 (2)</td><td>e16 (2)</td></tr>
+<tr class="fragment" data-fragment-index="5"><td>d31 (1), e16 (2)</td><td class="jn-cell-box">d31 (1)</td><td>g24 (1)</td></tr>
+<tr class="fragment" data-fragment-index="6"><td>e16 (2), g24 (1)</td><td class="jn-cell-box">e16 (2)</td><td>—</td></tr>
+<tr class="fragment" data-fragment-index="7"><td>g24 (1)</td><td class="jn-cell-box">g24 (1)</td><td>—</td></tr>
+</tbody>
+</table>
+<p class="fragment" data-fragment-index="7">Đọc 6, ghi 6: 12 định vị.</p>
+<aside class="notes"><p>Hàng đầu là <em>nạp khối đầu</em>; mỗi hàng sau là một lần <em>lấy bản ghi nhỏ nhất</em> rồi <em>nạp khối kế tiếp</em>. Số trong ngoặc là đoạn của bản ghi. Hàng thứ sáu: đoạn 2 hết; hàng cuối: đoạn 1 hết. Cột "Lấy, ghi" đọc từ trên xuống là đoạn mới [a19, b14, c33, d31, e16, g24]. Mỗi khối một bản ghi, nên mỗi lần lấy làm khối đệm của đoạn đó hết, và nạp khối kế tiếp đọc đúng một khối. Nhóm sau trộn [d21, m3, r16] với [a14, d7, p2] thành [a14, d7, d21, m3, p2, r16].</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.5, bảng vết.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-08" class="example-slide">
+<h2>Cài đặt sắp xếp–trộn ngoài bộ nhớ</h2>
+<ul>
+<li>Khóa trùng: heap giữ (khóa, đoạn, bản ghi).</li>
+
+<li>Đọc, ghi một khối: một lần định vị.</li>
+<li>$b_r\le M$: sắp một lần.</li>
+<li>Lượt cuối: chuyển thẳng, không ghi đĩa.</li>
+</ul>
+<aside class="notes"><p>Lượt cuối chuyển thẳng ra, không ghi đĩa. Mỗi khối một lần định vị, kể cả khối nằm ngay sau khối trước. Trên mười hai bản ghi, gói thực hành đếm 60 lần truyền và 44 lần định vị. Python <code>heapq</code> so bộ theo thứ tự thành phần; bộ chỉ có (khóa, bản ghi) thì hai khóa bằng nhau buộc so hai bản ghi, có thể lỗi khi bản ghi không so được, nên chỉ số đoạn đứng giữa. Gói thực hành đếm một lần định vị cho mỗi lần đọc hay ghi một khối của lượt trộn, kể cả khi khối nằm ngay sau khối trước, đúng mô hình đếm của mạch mở đầu. Chạy <code>sap_xep_ngoai.py</code> trên mười hai bản ghi rồi đối chiếu với bảng chi phí ở trang sau.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §2.3; gói thực hành <code>dem_khoi.py</code>, <code>sap_xep_ngoai.py</code>.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-09" class="example-slide">
+<h2>Tính đúng: sắp xếp–trộn ngoài bộ nhớ</h2>
+<p><strong>Bất biến:</strong> các đoạn của $L$ đã sắp, rời nhau, phủ $r$.</p>
+<table class="ex-table">
+<tbody>
+<tr><td>khởi tạo</td><td><em>tạo đoạn</em></td><td>sắp từng $M$ khối</td></tr>
+<tr><td>duy trì</td><td><em>lượt j</em></td><td>đoạn mới sắp, đủ bản ghi</td></tr>
+<tr><td>kết thúc</td><td><em>lượt cuối</em></td><td>$K\ge2$: số đoạn giảm; còn 1: $r$ theo $A$</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>"Phủ $r$, rời nhau" nghĩa là mỗi bản ghi nằm trong đúng một đoạn. Khởi tạo: mỗi đoạn là $M$ khối liền nhau đã sắp trong bộ nhớ. Duy trì: Mệnh đề 13.6 cho đoạn mới đã sắp và chứa đúng các bản ghi của nhóm; các nhóm rời nhau, nên các đoạn mới vẫn rời nhau và phủ $r$. Kết thúc: Bổ đề 13.7 cho $\lceil D/K^{p-1}\rceil$ đoạn sau $p-1$ lượt, không quá $K$ và hơn một khi $b_r&gt;M$; <em>lượt cuối</em> là một lần TRỘN-NHIỀU-ĐƯỜNG nên dãy ra đã sắp, mỗi bản ghi một lần. Thuật toán dừng sau $p=\lceil\log_{M-1}D\rceil$ lượt. Trên mười hai bản ghi: bốn đoạn, hai đoạn, một dãy.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.9 và chứng minh.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-10" class="example-slide">
+<h2>Chi phí: sắp xếp–trộn ngoài bộ nhớ</h2>
+<p><strong>Mô hình:</strong> $b_r&gt;M$; một khối đệm mỗi đoạn.</p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Phần</th><th scope="col">Lần</th><th scope="col">Truyền</th><th scope="col">Định vị</th></tr></thead>
+<tbody>
+<tr><td>(1) <em>tạo đoạn</em>, khối liền</td><td>$1$</td><td>$2b_r$</td><td>$2\lceil b_r/M\rceil$</td></tr>
+<tr><td>(2) <em>lượt trộn j</em>, xen kẽ</td><td>$p-1$</td><td>$2b_r$</td><td>$2b_r$</td></tr>
+<tr><td>(3) <em>lượt cuối</em>, chỉ đọc</td><td>$1$</td><td>$b_r$</td><td>$b_r$</td></tr>
+<tr><td>Tổng</td><td></td><td>$b_r(2p+1)$</td><td>$2\lceil b_r/M\rceil+b_r(2p-1)$</td></tr>
+</tbody>
+</table>
+<div class="ex-equation">$$b_r=12,\ p=2:\qquad 12\cdot5=60,\qquad 2\cdot4+12\cdot3=44$$</div>
+<p><strong>Trực quan.</strong> Đọc, ghi xen kẽ: mỗi khối một lần định vị.</p>
+<aside class="notes"><p><em>Tạo đoạn</em> đọc liền một mạch và ghi liền một mạch mỗi đoạn $M$ khối, nên mỗi đoạn tốn hai lần định vị. Lượt trộn đọc xen kẽ giữa các đoạn và ghi xen kẽ với các lần đọc, nên mỗi khối đọc vào, mỗi khối ghi ra tốn một lần định vị. Không tính lần ghi kết quả cuối. Lượt cuối chỉ đọc: bản ghi chuyển thẳng cho phép toán kế, nên lượt này tốn $b_r$ lần truyền. $p=\lceil\log_{M-1}(b_r/M)\rceil$ bằng $\lceil\log_{M-1}\lceil b_r/M\rceil\rceil$ vì $(M-1)^p$ là số nguyên. Chi phí không phụ thuộc thứ tự đầu vào. Mười hai bản ghi cho 60 lần truyền, 44 lần định vị, khớp số đếm của gói.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Định lý 13.10 và chứng minh; Silberschatz và cộng sự 2019, §15.4.2, tr. 703–704.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-11" class="example-slide">
+<h2>Ví dụ: chi phí sắp bảng đăng ký học</h2>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Cách</th><th scope="col">$D$</th><th scope="col">$K$</th><th scope="col">$p$</th><th scope="col">Truyền</th><th scope="col">Định vị</th><th scope="col">ms</th></tr></thead>
+<tbody>
+<tr><td>qua chỉ mục</td><td>—</td><td>—</td><td>—</td><td>10 000</td><td>10 000</td><td>41 000</td></tr>
+<tr><td>$M=3$</td><td>134</td><td>2</td><td>8</td><td>6 800</td><td>6 268</td><td>25 752</td></tr>
+<tr><td>$M=25$</td><td>16</td><td>24</td><td>1</td><td>1 200</td><td>432</td><td>1 848</td></tr>
+</tbody>
+</table>
+<figure class="jn-figure jn-short"><img src="img/lec-13/sap-xep-thoi-gian-slide.svg" role="img" alt="Ba thanh ngang cùng trục thời gian tuyến tính, mỗi thanh gồm phần định vị và phần truyền. Qua chỉ mục: 40 000 + 1 000 = 41 000 ms. M = 3: 25 072 + 680 = 25 752 ms, nhãn p = 8. M = 25: 1 728 + 120 = 1 848 ms, nhãn p = 1."/></figure>
+<p>Định vị chiếm 97% khi $M=3$.</p>
+<p><strong>Nhận xét.</strong> Không phụ thuộc thứ tự đầu vào; một lượt khi $b_r\le M(M-1)$: $M\ge21$.</p>
+<aside class="notes"><p>Hàng $M=3$: $400\cdot17=6\,800$ lần truyền; $268+6\,000=6\,268$ lần định vị; $680+25\,072=25\,752$ ms, định vị chiếm $25\,072/25\,752\approx97\%$. Hàng $M=25$: $D=16\le K=24$ nên một lượt; $120+1\,728=1\,848$ ms. So với 41 000 ms qua chỉ mục, sắp xếp–trộn nhanh hơn 1,6 lần khi $M=3$ và 22 lần khi $M=25$. Một lượt khi $b_r\le M(M-1)$: $M=20$ cho $380&lt;400$, vẫn 2 lượt, 5 160 ms; $M=21$ cho 1 880 ms (Tình huống 13.1).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.6, Nhận xét 13.11, Tình huống 13.1.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s02-12" class="example-slide">
+<h2>Bài tập: các đoạn qua từng lượt</h2>
+<p><strong>Câu hỏi (Bài tập 13.2):</strong> mỗi khối một bản ghi, bộ nhớ ba khối.</p>
+<p>Viết các đoạn sau mỗi lượt, sắp theo thuộc tính thứ nhất.</p>
+<table class="ex-table jn-compact">
+<tbody>
+<tr><td>(kangaroo, 17)</td><td>(wallaby, 21)</td><td>(emu, 1)</td><td>(wombat, 13)</td><td>(platypus, 3)</td><td>(lion, 8)</td></tr>
+<tr><td>(warthog, 4)</td><td>(zebra, 11)</td><td>(meerkat, 6)</td><td>(hyena, 9)</td><td>(hornbill, 2)</td><td>(baboon, 12)</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Gợi ý: $K=M-1=2$; viết bốn đoạn của <em>tạo đoạn</em> trước. Lời giải tóm tắt: bốn đoạn [emu, kangaroo, wallaby], [lion, platypus, wombat], [meerkat, warthog, zebra], [baboon, hornbill, hyena]; lượt 1 cho hai đoạn sáu tên; lượt 2 cho dãy theo thứ tự chữ cái. Sách trộn ba đường nên lượt 1 cho đoạn 9 và 3 bản ghi; cả hai cách cần 2 lượt.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Bài tập 13.2; Silberschatz và cộng sự 2019, Practice Exercise 15.1, tr. 736.</p></aside>
+</section>
+</section>
+
+<!-- Mạch 3: Khối đệm cho mỗi đoạn và chọn thay thế -->
+<section aria-label="Khối đệm cho mỗi đoạn và chọn thay thế">
+<section id="mach-3" data-slide-id="lec13-s03-00" class="strand-title">
+<div class="strand-title-body">
+<h2><span class="strand-number">3.</span>Khối đệm cho mỗi đoạn và chọn thay thế</h2>
+<p class="strand-lead">Bớt lần định vị bằng lô khối liền nhau, bớt số đoạn bằng chọn thay thế.</p>
+<p class="strand-keys">lô&nbsp;khối&nbsp;liền&nbsp;nhau · số&nbsp;đường&nbsp;trộn · chọn&nbsp;thay&nbsp;thế · để&nbsp;dành · xe&nbsp;ủi&nbsp;tuyết</p>
+</div>
+<aside class="notes"><p>Mạch 2 để lại hai giới hạn. Với $M=25$, 1 728 trong 1 848 ms là thời gian định vị. Với $M=3$, phép sắp cần 8 lượt. Khối đệm đổi lần định vị lấy số đường trộn; chọn thay thế làm đoạn dài hơn $M$ khối. Mạch 4 chuyển sang bài toán kết nối.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §3.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-01" class="example-slide">
+<h2>Một lần định vị đọc cả lô $b_b$ khối</h2>
+<p>Mỗi lần nạp một lô $b_b$ khối đệm (buffer block) liền nhau: một lần định vị.</p>
+<p>Định vị mỗi lượt chia cho $b_b$; $K$ giảm nên $p$ có thể tăng.</p>
+<div class="ex-equation">$$\begin{aligned}K&amp;=\lfloor M/b_b\rfloor-1\\ b_b=1\colon\ K&amp;=24\ge D=16,\ p=1\\ b_b=5\colon\ K&amp;=4&lt;16,\ p=2\end{aligned}$$</div>
+<figure class="jn-figure jn-short"><img src="img/lec-13/bo-nho-lo-slide.svg" role="img" alt="Bộ nhớ 25 khối, vẽ hai lần cùng tỉ lệ. Hàng b_b = 1: 24 khối vào, mỗi khối nối với một đoạn trên đĩa, từ đoạn 1 tới đoạn K, và một khối ra ghi đoạn mới; nhãn 400 lô/lượt. Hàng b_b = 5: năm lô năm khối, mỗi lô nhãn b_b; bốn lô vào nối với đoạn 1, đoạn 2, đoạn 3, đoạn K, một lô ra ghi đoạn mới; nhãn 80 lô/lượt. Giữa hai hàng ghi K: 24 → 4, dưới đó p: 1 → 2."/></figure>
+<aside class="notes"><p>$M=25$: định vị chiếm $1\,728$ trong $1\,848$ ms. Khối ra cũng gồm $b_b$ khối. Cùng bộ nhớ $M$, mỗi đoạn và khối ra chiếm $b_b$ khối, nên chỉ còn $\lfloor M/b_b\rfloor-1$ đoạn trộn được cùng lúc, và số lượt $\lceil\log_K(b_r/M)\rceil$ có thể tăng. Đổi lại, một lần định vị phục vụ $b_b$ khối. Với $b_b=5$ còn 4 đường thay cho 24, nên 16 đoạn cần hai lượt. Phép đổi có lợi khi số lượt không tăng, hay khi định vị chiếm phần lớn thời gian. Trong PostgreSQL, khi trộn, <code>tuplesort.c</code> đọc trước liền một mạch cho mỗi đoạn một phần <code>work_mem</code>, đúng vai của $b_b$ (Nhận xét 13.17).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §3.1; Silberschatz và cộng sự 2019, §15.4.2, tr. 703–704.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-02" class="example-slide">
+<h2>Thuật toán: trộn nhiều đường theo lô</h2>
+<div class="ex-grid2 jn-code2 jn-code-left">
+<pre class="ex-code"><code class="hljs nohighlight" data-noescape data-trim>
+ĐỌC-LÔ(Lᵢ)
+  định vị tới khối kế tiếp của Lᵢ
+  đọc tối đa b<sub>b</sub> khối liền nhau
+
+SẮP-XẾP-NGOÀI(r, M; b<sub>b</sub>):
+  như cũ, với K ← ⌊M/b<sub>b</sub>⌋ − 1
+</code></pre>
+<pre class="ex-code"><code class="hljs nohighlight" data-noescape data-trim>
+TRỘN-NHIỀU-ĐƯỜNG(L₁, …, L[q]; b<sub>b</sub>)
+<strong>  với i ← 1..q: ĐỌC-LÔ(Lᵢ)  ▷ nạp lô đầu</strong>
+  H ← VUN-HEAP(bản ghi đầu của mỗi Lᵢ)
+  trong khi H khác rỗng:
+    (t, i) ← LẤY-ĐỈNH(H)
+    thêm t vào lô ra
+<strong>    lô ra đủ b<sub>b</sub> khối: ghi liền</strong>
+<strong>    nếu lô của Lᵢ hết, Lᵢ còn khối:</strong>
+<strong>      ĐỌC-LÔ(Lᵢ)  ▷ nạp lô kế</strong>
+    nếu Lᵢ còn bản ghi:
+      ĐẨY-VÀO(H, bản ghi kế của Lᵢ)
+<strong>  ghi lô ra cuối nếu còn bản ghi</strong>
+</code></pre>
+</div>
+<p><strong>Giả thiết:</strong> $b_b$ chia hết độ dài đoạn.</p>
+<p><strong>Trực quan.</strong> Mỗi lô một lần định vị.</p>
+<aside class="notes"><p>Dòng "…" giữ nguyên Thuật toán 13.8. $b_b=1$ cho lại thuật toán cũ. Số lượt $p=\lceil\log_K(b_r/M)\rceil$ với $K=\lfloor M/b_b\rfloor-1$. Số lần truyền vẫn là $b_r(2p+1)$, vì mỗi khối vẫn được đọc và ghi đúng một lần mỗi lượt; bước tạo đoạn giữ $2\lceil b_r/M\rceil$ lần định vị. Với $b_b=5$: $K=4$, $p=\lceil\log_416\rceil=2$, $400\cdot5=2\,000$ lần truyền. Khi độ dài đoạn không chia hết cho $b_b$, lô cuối của mỗi đoạn ngắn hơn và tốn thêm lần định vị: $b_b=3$ cho 434 theo công thức, gói đếm 446.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.12, Mệnh đề 13.13, Ví dụ 13.7.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-03" class="example-slide">
+<h2>Ví dụ: chọn $b_b$ khi $M=25$, câu hỏi</h2>
+<p>Bảng đăng ký học, $M=25$, $D=16$ đoạn.</p>
+<div class="ex-equation">$$b_b=1:\ K=24,\ p=1,\ 1\,848\ \text{ms}$$</div>
+<div class="ex-equation">$$S=\underbrace{2\lceil b_r/M\rceil}_{(1)}+\underbrace{\lceil b_r/b_b\rceil}_{(2)}(2p-1)$$</div>
+<p class="formula-legend"><span class="legend-item">(1) tạo đoạn</span> · <span class="legend-item">(2) lô mỗi lượt</span></p>
+<p><strong>Câu hỏi:</strong> $b_b=2$ thì thời gian sắp giảm gần nửa, không đổi hay tăng?</p>
+<aside class="notes"><p>Gợi ý nói nếu lớp cần: so $K$ với $D$. Phương án "giảm gần một nửa" chỉ thấy mỗi lô một lần định vị, quên $K$ giảm. Phương án "không đổi" nghĩ mỗi khối vẫn đọc ghi một lần mỗi lượt nên chi phí như cũ, quên số lượt có thể tăng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.7.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-04" class="example-slide">
+<h2>Ví dụ: chọn $b_b$ khi $M=25$, lời giải</h2>
+<p><strong>Lời giải:</strong> tăng: $K=11$, dưới $D=16$, thêm một lượt; $2\,768$ (đếm) so với $1\,848$ ms.</p>
+<p>$b_b=5$: lớn nhất còn 2 lượt; 272 lần định vị, $1\,288$ ms.</p>
+<div class="ex-equation">$$b=400\cdot5=2\,000,\qquad S=32+80\cdot3=272$$</div>
+<figure class="jn-figure jn-h430"><img src="img/lec-13/thoi-gian-theo-bb-slide.svg" role="img" alt="Biểu đồ cột thời gian sắp bảng đăng ký học với M = 25 theo b_b, trục tuyến tính 0 tới 3 000 ms. Mỗi cột gồm phần định vị màu xanh lam ở đáy và phần truyền màu đỏ gạch có gạch chéo ở trên; trên đầu cột ghi p = 1, 2, 2, 2, 2, 3, 4. b_b = 1: 1 848 ms; b_b = 2: 2 768 ms; b_b = 3: 1 984 ms (định vị 1 784, truyền 200); b_b = 4: 1 600 ms; b_b = 5: 1 288 ms, thấp nhất, viền đậm, nhãn lớn nhất; b_b = 6: 1 832 ms; b_b = 8: 2 008 ms. Nền nhạt chia ba nhóm cột: p = 1 (b_b = 1), p = 2 (b_b = 2, 3, 4, 5), p ≥ 3 (b_b = 6, 8). Vạch đứt ngang ở 1 848 ms, nhãn b_b = 1. Các cột b_b = 2, 3, 4, 6, 8 ghi số đếm; chú giải: đếm: lô cuối ngắn."/></figure>
+<aside class="notes"><p>$K=\lfloor25/2\rfloor-1=11$. Với $b_b=2$: $2\,000$ lần truyền, 642 lần định vị, $200+2\,568=2\,768$ ms; công thức cho 632 lần định vị và 2 728 ms, gói đếm nhiều hơn vì đoạn 25 khối không chia hết cho 2. Với $b_b=2,4,6,8$, số lần định vị là số đếm của gói (642, 350, 388, 412). Trong các $b_b$ cùng $p=2$, $b_b=5$ nhanh nhất: $p=2$ cần $K\ge4$, tức $b_b\le5$. Từ $b_b=6$, $K=3$ cho 3 lượt và thời gian lại tăng. Với $M=3$, $\lfloor3/b_b\rfloor-1&lt;2$ khi $b_b\ge2$: số đoạn chỉ giảm khi mỗi đoạn dài hơn $M$ khối, việc của chọn thay thế.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.7.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-05" class="example-slide">
+<h2>Thuật toán: chọn thay thế</h2>
+<div class="ex-grid2 jn-code2 jn-code-left">
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+CHỌN-THAY-THẾ(r, m)
+  H ← VUN-HEAP(m bản ghi đầu); E ← ∅
+  mở đoạn 1
+  trong khi H khác rỗng:
+    x ← LẤY-ĐỈNH(H); ghi x vào cuối đoạn ▷ xuất
+    nếu r còn bản ghi: đọc bản ghi kế y
+      nếu y.A ≥ x.A: ĐẨY-VÀO(H, y)
+                 ▷ nhận vào đoạn hiện tại
+      ngược lại: thêm y vào E    ▷ để dành
+    nếu H rỗng và E khác rỗng: ▷ mở đoạn mới
+      đóng đoạn; H ← VUN-HEAP(E); E ← ∅
+      mở đoạn mới
+  đóng đoạn cuối; trả các đoạn
+SẮP-XẾP-NGOÀI: CHỌN-THAY-THẾ thay TẠO-ĐOẠN
+</code></pre>
+<div>
+<p>Chọn thay thế (replacement selection): heap giữ $m=Mf_r$ bản ghi.</p>
+<p>Bản ghi đọc vào không nhỏ hơn bản ghi vừa xuất thì nối vào đoạn hiện tại.</p>
+<p>TẠO-ĐOẠN, $M=3$: 134 đoạn, 8 lượt.</p>
+<div class="ex-equation">$$p=\Bigl\lceil\log_{\underbrace{K}_{(1)}}\underbrace{D}_{(2)}\Bigr\rceil$$</div>
+<p class="formula-legend"><span class="legend-item">(1) lô</span> · <span class="legend-item">(2) chọn thay thế</span></p>
+</div>
+</div>
+<aside class="notes"><p>Lô tăng $K$ nhưng không bớt số đoạn $D$; với $M=3$, lô không dùng được. Chọn thay thế làm đoạn dài hơn $m$, nên bớt $D$. Bản ghi đọc vào nhỏ hơn bản ghi vừa xuất thì để dành cho đoạn sau, vì đưa nó vào đoạn hiện tại sẽ phá thứ tự. Heap và ngăn để dành $E$ cùng nằm trong $m$ chỗ bản ghi; khối đệm vào và khối ra không tính. Đoạn hiện tại chỉ dừng khi heap hết bản ghi dùng được, nên có thể dài hơn $M$ khối.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §3.2, Thuật toán 13.14; Knuth 1998, §5.4.1.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-06" class="example-slide" data-handrun="true">
+<h2>Ví dụ: chọn thay thế trên mười hai bản ghi, đoạn 1</h2>
+<p>Heap giữ $m=3$ bản ghi; khóa là cặp (chữ cái, số).</p>
+<figure class="jn-stack jn-tall">
+<img src="img/lec-13/chon-thay-the-run-a-0.svg" role="img" alt="Trạng thái đầu: H = {a19, d31, g24}, đầu vào còn c33, b14, e16, r16, d21, m3, p2, d7, a14, E rỗng. Sáu hàng trạng thái, mỗi hàng một lần xuất, bản ghi xuất viền đậm: xuất a19, c33 nhận vào H; xuất c33, b14 để dành vào E; xuất d31, e16 nhận; xuất e16, r16 nhận; xuất g24, d21 để dành; xuất r16, m3 để dành, H rỗng. Cuối mỗi hàng một dải ba ô: ô trắng H, ô xám E, chung m = 3 chỗ. Hàng dưới: đoạn đã xuất a19, c33, d31, e16, g24, r16; mũi tên nhãn cuối chỉ r16, bản ghi vừa xuất."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-13/chon-thay-the-run-a-1.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="2" src="img/lec-13/chon-thay-the-run-a-2.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="3" src="img/lec-13/chon-thay-the-run-a-3.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="4" src="img/lec-13/chon-thay-the-run-a-4.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="5" src="img/lec-13/chon-thay-the-run-a-5.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="6" src="img/lec-13/chon-thay-the-run-a-6.svg" alt="" aria-hidden="true"/>
+</figure>
+<p class="fragment" data-fragment-index="6">Đoạn 1 dài 6 bản ghi, gấp đôi $m=3$.</p>
+<aside class="notes"><p>Mỗi lượt bấm là một lần <em>xuất</em>, kèm <em>nhận vào đoạn hiện tại</em> hay <em>để dành</em>; sinh viên đoán trước khi bấm. b14 nhỏ hơn c33 vừa xuất nên không vào được đoạn 1 mà không phá thứ tự; e16 lớn hơn d31 vì so chữ cái trước, nên được nhận. Sau lần xuất thứ sáu, $\lvert H\rvert+\lvert E\rvert=0+3=3=m$: ba chỗ đều là bản ghi để dành, và bước <em>mở đoạn mới</em> chạy.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.8, bảng vết hàng 1–6.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-07" class="example-slide" data-handrun="true">
+<h2>Ví dụ: chọn thay thế trên mười hai bản ghi, đoạn 2 và 3</h2>
+<figure class="jn-stack jn-tall">
+<img src="img/lec-13/chon-thay-the-run-b-0.svg" role="img" alt="Hàng đầu là trạng thái cuối của đoạn 1: H rỗng, E = {b14, d21, m3}. Sáu hàng tiếp: mở đoạn mới, H ← E, xuất b14, p2 nhận; xuất d21, d7 để dành; xuất m3, a14 để dành; xuất p2, hết đầu vào; mở đoạn mới, H ← E, xuất a14; xuất d7. Vạch mảnh ngăn hàng 6 với 7 và hàng 10 với 11. Cuối mỗi hàng một dải ba ô: ô trắng H, ô xám E. Hàng dưới: ba đoạn viền đậm [a19, c33, d31, e16, g24, r16], [b14, d21, m3, p2], [a14, d7], dài 6, 4, 2; mũi tên nhãn cuối chỉ d7, bản ghi vừa xuất."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-13/chon-thay-the-run-b-1.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="2" src="img/lec-13/chon-thay-the-run-b-2.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="3" src="img/lec-13/chon-thay-the-run-b-3.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="4" src="img/lec-13/chon-thay-the-run-b-4.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="5" src="img/lec-13/chon-thay-the-run-b-5.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="6" src="img/lec-13/chon-thay-the-run-b-6.svg" alt="" aria-hidden="true"/>
+</figure>
+<p class="fragment" data-fragment-index="6">Ba đoạn dài 6, 4, 2; TẠO-ĐOẠN: 4 đoạn dài 3; $K=2$: vẫn $\lceil\log_23\rceil=2$ lượt.</p>
+<p class="fragment" data-fragment-index="6">Đọc, ghi mỗi khối một lần; heap: $O(n_r\log m)$ phép so.</p>
+<aside class="notes"><p>Đoạn 2 mở khi đầu vào còn bản ghi, nên bắt đầu với $\lvert H\rvert=3$ và dài ít nhất 3. Đoạn 3 mở sau khi đầu vào đã hết, nên là đoạn cuối, được phép ngắn hơn $m$. Trên mười hai bản ghi số lượt chưa giảm; với $M=3$ trên bảng đăng ký học ngẫu nhiên, đoạn trung bình 6 khối cho khoảng 67 đoạn và 7 lượt thay cho 8. Bài tập 13.3 chạy cùng thủ tục với $m=3$ trên dữ liệu của Bài tập 13.2.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.8, câu cuối §3, Bài tập 13.3.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-08" class="example-slide">
+<h2>Tính đúng: chọn thay thế</h2>
+<p><strong>Bất biến:</strong> $H$ không nhỏ hơn bản ghi cuối của đoạn.</p>
+<table class="ex-table">
+<tbody>
+<tr><td>(a) đoạn đã sắp</td><td><em>xuất</em> nhỏ nhất; <em>nhận</em> khi $y.A\ge x.A$</td></tr>
+<tr><td>(b) đoạn không cuối: $\ge m$ bản ghi</td><td>mở với $\lvert H\rvert=m$; chỉ rời $H$ khi <em>xuất</em></td></tr>
+<tr><td>(c) đầu vào đã sắp</td><td>$E$ luôn rỗng</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Bất biến đầy đủ: mọi bản ghi trong $H$ không nhỏ hơn bản ghi cuối của đoạn hiện tại. (a) Khởi tạo: đoạn mới rỗng. Duy trì: xuất lấy nhỏ nhất của $H$, nên phần còn lại không nhỏ hơn $x$, bản ghi cuối mới; nhận chỉ khi $y.A\ge x.A$. Kết thúc: $H$ rỗng thì đóng đoạn. (b) Mỗi lần xuất khi đầu vào còn bản ghi đi kèm một lần đọc, nên $\lvert H\rvert+\lvert E\rvert=m$; đoạn mở khi đầu vào còn bản ghi bắt đầu với $m$ bản ghi trong $H$ và xuất hết chúng. Vì vậy số đoạn không quá $\lceil n_r/m\rceil$, không quá số đoạn của TẠO-ĐOẠN. (c) Đầu vào đã sắp thì bản ghi đọc vào không nhỏ hơn bản ghi vừa xuất, nên không bao giờ để dành. Độ dài đo bằng số bản ghi.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.15 và chứng minh.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s03-09" class="example-slide">
+<h2>Đoạn dài trung bình $2M$ khối</h2>
+<p><strong>Nhận xét.</strong> Khóa ngẫu nhiên: đoạn trung bình $2M$ khối (Knuth 1998).</p>
+<p>$M=3$, đoạn $2M$: 67 đoạn, 7 lượt; 6 000 thay cho 6 800 lần truyền.</p>
+<figure class="jn-figure jn-h380"><img src="img/lec-13/xe-ui-tuyet-slide.svg" role="img" alt="Bên trái: đường tròn, xe ủi màu đậm ở đỉnh chạy theo chiều kim đồng hồ. Lớp tuyết hình nêm bám ngoài đường, mỏng ngay sau xe và dày dần tới ngay trước xe. Nhãn: xe: vừa xuất; trước xe: đoạn này (lớp dày, dọn trong vòng này); sau xe: để dành (lớp mỏng, chờ vòng sau). Bên phải: dải duỗi thẳng một vòng, hình chữ nhật viền đứt nhãn mỗi vòng dọn 2m, trong đó tam giác tuyết nhãn tuyết: m và nêm = nửa chữ nhật chiếm đúng nửa hình chữ nhật. Lớp tuyết ghi tuyết: bản ghi ở H; dưới đường tròn ghi một vòng: một đoạn. Trong đường tròn ghi trục khóa; nhãn dày 0 chỉ lớp tuyết ngay sau xe, nhãn dày nhất chỉ lớp ngay trước xe."/></figure>
+<aside class="notes"><p>Tuyết rơi đều lên đường tròn, xe chạy vòng với tốc độ đều. Tuyết rơi trước xe được dọn trong vòng này, như bản ghi nhận vào đoạn hiện tại; tuyết rơi sau xe chờ vòng sau, như bản ghi để dành. Khi ổn định, độ dày tại một điểm tỉ lệ với thời gian từ lúc xe đi qua, nên lớp tuyết là tam giác, bằng nửa lượng rơi trong một vòng. Lớp tuyết ứng với $m$ bản ghi trong bộ nhớ, nên mỗi vòng dọn khoảng $2m$. PostgreSQL 9.6 và 10 có tham số <code>replacement_sort_tuples</code> để tạo đoạn đầu bằng chọn thay thế; PostgreSQL 11 bỏ tham số này và tạo đoạn bằng sắp xếp trong bộ nhớ (Nhận xét 13.17).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Nhận xét 13.16, 13.17; Knuth 1998, §5.4.1.</p></aside>
+</section>
+<section data-slide-id="lec13-s03-10" class="example-slide">
+<h2>Bài tập 13.3 và 13.6: chọn thay thế, khối đệm</h2>
+<p><strong>Câu hỏi (Bài tập 13.3):</strong> heap ba bản ghi, chọn thay thế trên dữ liệu của Bài tập 13.2.</p>
+<p>(a) Các đoạn; (b) số đoạn, số lượt trộn hai đường so với Bài tập 13.2.</p>
+<p><strong>Câu hỏi (Bài tập 13.6):</strong> tăng $b_b$, giữ $M$: (a) truyền, định vị một lượt trộn; (b) số đường, số lượt; (c) chọn $b_b$.</p>
+<aside class="notes"><p>Bài tập 13.3, đề đầy đủ: chạy chọn thay thế với heap ba bản ghi trên mười hai bản ghi của Bài tập 13.2, theo đúng thứ tự cho trong đề, khóa là thuộc tính thứ nhất. Lời giải: ba đoạn dài 7, 3, 2; TẠO-ĐOẠN cho 4 đoạn; trộn hai đường vẫn cần 2 lượt. Bài tập 13.6: (a) lượt không phải lượt cuối tốn $2b_r$ lần truyền, $2\lceil b_r/b_b\rceil$ lần định vị; (b) $K=\lfloor M/b_b\rfloor-1$ giảm, $p$ có thể tăng, mỗi lượt thêm tốn $2b_r$ lần truyền; (c) với mỗi $p$, lấy $b_b$ lớn nhất có $K^p\ge\lceil b_r/M\rceil$, tính thời gian, lấy giá trị nhỏ nhất. Với $b_r=400$, $M=25$: $b_b=1$ cho 1 848 ms, $b_b=5$ cho 1 288 ms, $b_b=6$ cho 1 748 ms (công thức; số đếm 1 832 ms như hình ở trang khối đệm), nên chọn $b_b=5$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Bài tập 13.3; bài tập Bài 13, Bài tập 13.6; Silberschatz và cộng sự 2019, Practice Exercise 15.1, 15.9, tr. 736–738.</p></aside>
+</section>
+</section>
+
+<!-- Mạch 4: Kết nối hai quan hệ: kết nối vòng lặp lồng theo khối -->
+<section aria-label="Kết nối hai quan hệ: kết nối vòng lặp lồng theo khối">
+<section id="mach-4" data-slide-id="lec13-s04-00" class="strand-title">
+<div class="strand-title-body">
+<h2><span class="strand-number">4.</span>Kết nối hai quan hệ: kết nối vòng lặp lồng theo khối</h2>
+<p class="strand-lead">Ghép hai bảng với mọi điều kiện, mỗi nhóm khối của quan hệ ngoài quét quan hệ trong một lần.</p>
+<p class="strand-keys">phân&nbsp;rã&nbsp;theo&nbsp;nhóm&nbsp;khối · nhóm&nbsp;M&nbsp;−&nbsp;2&nbsp;khối · bất&nbsp;biến · chọn&nbsp;quan&nbsp;hệ&nbsp;ngoài</p>
+</div>
+<aside class="notes"><p>Bài toán sắp xếp đã xong với 1 288 ms. Bài toán kết nối còn cách làm thô của mạch mở đầu: vòng lặp lồng quét bảng đăng ký học 5 000 lần, 220 410 ms. Kết nối theo khối đúng với mọi điều kiện, quét quan hệ trong một lần cho mỗi nhóm khối; mạch 5 dùng con số 4 810 ms của nó làm mốc.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §4.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-01" class="example-slide">
+<h2>Ba tính chất của bài toán kết nối</h2>
+<p><strong>Nhắc lại:</strong> $r\bowtie_\theta s$, bộ nhớ $M$ khối.</p>
+<table class="ex-table">
+<tbody>
+<tr><td>$\theta$ tùy ý</td><td>xét mọi cặp</td></tr>
+<tr><td>$\theta(t_r,t_s)$ chỉ xét hai bản ghi</td><td>khối $s$ ghép cả nhóm $r$ đã nạp</td></tr>
+<tr><td>kết nối bằng (equi-join) $r.A=s.A$</td><td>chỉ cặp cùng $g(A)$ khớp, $g$ tùy ý</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Tính chất 1: không chỉ mục hay thứ tự nào trả lời được một $\theta$ tùy ý, chẳng hạn một hàm $f(t_r,t_s)$ do người dùng viết, nên một cặp chỉ loại được sau khi xét chính nó. Tính chất 2: $\theta$ không phụ thuộc vị trí, nên một khối của $s$ ghép được với mọi bản ghi của $r$ đang ở bộ nhớ; đó là Mệnh đề 13.18 ở trang kế. Tính chất 3 là Mệnh đề 13.19: với hàm $g$ bất kỳ trên miền của $A$, kết nối bằng là hợp rời của các $r_i\bowtie s_i$, với $r_i$, $s_i$ gồm bản ghi có $g(A)=i$; mạch 5 dùng nó với $g(v)=v$ (chỉ mục) và $g=h$ (băm).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §4.1, Mệnh đề 13.19.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-02" class="example-slide">
+<h2>Phân rã theo nhóm khối</h2>
+<div class="jn-split">
+<div>
+<p><strong>Mệnh đề.</strong></p>
+<div class="ex-equation">$$r\bowtie_\theta s=\bigcup\nolimits_{j}\bigcup\nolimits_{k}\underbrace{B_j\bowtie_\theta C_k}_{(1)}$$</div>
+<p class="formula-legend"><span class="legend-item">(1) nhóm $B_j$, khối $C_k$</span></p>
+<p>35 cặp, 5 cặp khớp.</p>
+<p><strong>Trực quan.</strong> Nhóm rời nhau phủ $r$, khối rời nhau phủ $s$: mỗi cặp ở đúng một ô.</p>
+</div>
+<figure class="jn-figure"><img src="img/lec-13/phan-ra-nhom-khoi-slide.svg" role="img" alt="Lưới chấm 7 hàng × 5 cột: hàng là bản ghi của r (a3, b1, d8, d13, f7, m5, q6), cột là bản ghi của s (aA, bG, cL, dN, mB). Lưới chia sáu ô theo nhóm B_1 = {a3, b1, d8, d13}, B_2 = {f7, m5, q6} (M = 4, nhóm hai khối) và khối C_1 = {aA, bG}, C_2 = {cL, dN}, C_3 = {mB}. Vạch mảnh nét đứt trong mỗi nhóm chia khối: B_1 = [a3, b1][d8, d13], B_2 = [f7, m5][q6]; cạnh B_1 ghi nhóm: 2 khối. Số cặp trong ô: 8, 8, 4 ở hàng B_1; 6, 6, 3 ở hàng B_2; tổng 35. Năm chấm đậm là cặp khớp: a3–aA, b1–bG, d8–dN, d13–dN, m5–mB; mỗi cặp nằm trong đúng một ô."/></figure>
+</div>
+<aside class="notes"><p>Các khối của $r$ chia thành $\ell$ nhóm rời nhau $B_1,\ldots,B_\ell$, các khối của $s$ là $C_1,\ldots,C_{b_s}$. Với $M=4$: $\ell=2$ nhóm, $b_s=3$ khối, nên $2\cdot3=6$ ô; $7\cdot5=35$ cặp. Mỗi $t_r$ nằm trong đúng một nhóm, mỗi $t_s$ trong đúng một khối, nên mỗi cặp thuộc đúng một tích $B_j\times C_k$, và các tập trong hợp đôi một rời nhau. Mệnh đề không cần $\theta$ là phép so bằng, nên kết nối theo khối dùng được với mọi $\theta$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.18 và chứng minh.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-03" class="example-slide">
+<h2>Một lần quét $s$ phục vụ cả nhóm $M-2$ khối của $r$</h2>
+<p>Vòng lặp lồng, $M=3$: quét $s$ 5 000 lần.</p>
+<p>Kết nối theo khối (block nested-loop join): mỗi nhóm $M-2$ khối quét $s$ một lần.</p>
+<div class="ex-equation">$$\tD\ell=\Bigl\lceil\frac{b_r}{M-2}\Bigr\rceil,\qquad M=3:\ \tD\ell=100,\quad M=20:\ \tD\ell=6$$</div>
+<figure class="jn-figure jn-h380"><img src="img/lec-13/bo-nho-theo-khoi-slide.svg" role="img" alt="Hai hàng vẽ cùng tỉ lệ, mỗi hàng là bộ nhớ M = 3 khối trong khung nét đứt. Hàng vòng lặp lồng: khối của r gồm 50 ô bản ghi, một ô tô đậm nhãn 1 bản ghi; khối ra; khối đệm s; từ s: 400 khối trên đĩa có mũi tên vào đệm s, nhãn quét s: 5 000 lần. Hàng theo khối: cả khối của r viền đậm, nhãn nhóm: 1 khối; khối ra; khối đệm s; nhãn quét s: 100 lần, màu xanh mòng két. Ngoặc dưới ba ô bộ nhớ của hàng dưới ghi (M − 2) + 1 + 1 = M."/></figure>
+<aside class="notes"><p>Vòng lặp lồng tốn 220 410 ms. Bộ nhớ chia $M-2$ khối cho nhóm của $r$, một khối cho $s$, một khối ra. Tương tự vòng lặp lồng, nhưng mỗi lần quét $s$ phục vụ cả một nhóm $M-2$ khối của $r$ thay cho một bản ghi. Theo Mệnh đề 13.18, ghép mỗi nhóm với mọi khối của $s$ là đủ. Với $M=20$, bộ nhớ giữ 18 khối, tức 900 bản ghi sinh viên cùng lúc. Gọi tắt là kết nối theo khối.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §4.2.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-04" class="example-slide">
+<h2>Thuật toán: kết nối theo khối</h2>
+<p><strong>Đầu vào:</strong> $r$ (ngoài), $s$ (trong), $\theta$, $M\ge3$; <strong>Đầu ra:</strong> $r\bowtie_\theta s$.</p>
+<div class="ex-grid2 jn-code2">
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+KẾT-NỐI-THEO-KHỐI(r, s, θ, M)
+  ℓ ← ⌈bᵣ/(M − 2)⌉
+  với j ← 1..ℓ:
+    Bⱼ ← NẠP-NHÓM(r, j) ▷ nạp nhóm j
+    định vị tới khối đầu của s
+    với k ← 1..bₛ:          ▷ quét s
+      đọc khối Cₖ vào đệm của s
+      GHÉP-KHỐI(Bⱼ, Cₖ)    ▷ ghép khối
+  chuyển khối ra cuối nếu còn bản ghi
+</code></pre>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+NẠP-NHÓM(r, j)
+  định vị tới khối kế tiếp của r
+  đọc tối đa M − 2 khối liền nhau
+  trả các bản ghi đã đọc
+
+GHÉP-KHỐI(B, C)
+  với mỗi tᵣ ∈ B, mỗi tₛ ∈ C:
+    nếu θ(tᵣ, tₛ):
+      thêm tᵣ·tₛ vào khối ra
+      khối ra đầy: chuyển đi
+</code></pre>
+</div>
+<p><strong>Trường hợp biên:</strong> $b_r\le M-2$: một nhóm, quét $s$ một lần.</p>
+<aside class="notes"><p>$r$ và $s$ nằm trên các khối liền nhau. Khối ra đầy thì chuyển cho phép toán kế. Dừng: vòng ngoài chạy đúng $\ell$ lần, vòng trong đúng $b_s$ lần. GHÉP-KHỐI là vòng lặp lồng trong bộ nhớ, không tốn I/O. Với $M=3$, mỗi nhóm một khối: mỗi lần quét $s$ phục vụ một khối của quan hệ ngoài, vẫn tốt hơn một bản ghi.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.20; Silberschatz và cộng sự 2019, §15.5.2, tr. 705–706.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-05" class="example-slide" data-handrun="true">
+<h2>Ví dụ: kết nối theo khối trên hai quan hệ nhỏ</h2>
+<p>Mỗi khối 2 bản ghi, $M=4$: nhóm 2 khối, $\tD\ell=2$; $b_r=4$, $b_s=3$.</p>
+<figure class="jn-stack jn-tall">
+<img src="img/lec-13/luoi-theo-khoi-run-0.svg" role="img" alt="Lưới hai hàng, ba cột. Hàng: nhóm 1 của r (a3, b1, d8, d13), nhóm 2 (f7, m5, q6). Cột: khối C_1 (aA, bG), C_2 (cL, dN), C_3 (mB) của s. Thuật toán điền từng ô theo hàng: nhóm 1–C_1 xuất a3A, b1G; nhóm 1–C_2 xuất d8N, d13N; nhóm 1–C_3 trống; nhóm 2–C_1, C_2 trống; nhóm 2–C_3 xuất m5B. Dưới mỗi hàng mũi tên quét s. Bộ đếm truyền · định vị sau sáu ô: 3 · 2, 4 · 2, 5 · 2, 8 · 4, 9 · 4, 10 · 4; cạnh bộ đếm nhãn bước tách lần truyền và lần định vị: +2 · +1 nạp, +1 · +1 về C_1; +1 · +0: C_2 liền; +1 · +0. Cột trái vẽ mỗi nhóm thành hai ô khối: [a3, b1][d8, d13] và [f7, m5][q6]. Dưới lưới, dải bộ nhớ bốn ô: hai ô nhóm j (a3, b1 | d8, d13 rồi f7, m5 | q6), ô đệm s chứa khối C_k đang ghép, ô ra chứa bản ghi vừa xuất; ở trạng thái cuối: nhóm 2, đệm s: C_3 (mB), ra m5B."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-13/luoi-theo-khoi-run-1.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="2" src="img/lec-13/luoi-theo-khoi-run-2.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="3" src="img/lec-13/luoi-theo-khoi-run-3.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="4" src="img/lec-13/luoi-theo-khoi-run-4.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="5" src="img/lec-13/luoi-theo-khoi-run-5.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="6" src="img/lec-13/luoi-theo-khoi-run-6.svg" alt="" aria-hidden="true"/>
+</figure>
+<p class="fragment" data-fragment-index="7">$2\cdot3+4=10$ lần truyền; $2\cdot2=4$ lần định vị.</p>
+<aside class="notes"><p>Lượt 1: <em>nạp nhóm 1</em>, <em>quét s</em>, <em>ghép khối</em> với $C_1$; lượt 2–3: $C_2$, $C_3$; lượt 4: <em>nạp nhóm 2</em> rồi $C_1$; lượt 5–6: $C_2$, $C_3$. Bộ đếm (truyền, định vị) sau từng lần đọc: (1, 1), (2, 1) khi nạp nhóm 1; (3, 2), (4, 2), (5, 2) khi quét $s$; (6, 3), (7, 3) khi nạp nhóm 2; (8, 4), (9, 4), (10, 4). $r$ chia thành [a3, b1], [d8, d13], [f7, m5], [q6], nên $b_r=4$, $\ell=\lceil4/2\rceil=2$. Năm bản ghi xuất khớp kết quả ở mạch mở đầu.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.9; Silberschatz và cộng sự 2019, Hình 15.8, tr. 710.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-06" class="example-slide">
+<h2>Cài đặt kết nối theo khối</h2>
+<ul>
+<li>Nhóm cuối có thể dưới $M-2$ khối.</li>
+<li>Mỗi nhóm định vị về $C_1$ rồi quét trọn $s$: $2\ell$ lần định vị.</li>
+<li>MySQL trước 8.0.20: <code>join_buffer_size</code> là nhóm $M-2$ khối.</li>
+<li>Khối ra đầy: chuyển cho phép toán kế, không tính.</li>
+</ul>
+<aside class="notes"><p>Trong gói thực hành, <code>bang</code> là <code>theta</code> của kết nối bằng trên thành phần đầu; <code>vet</code> ghi bộ (nhóm, khối của $s$, bản ghi xuất). <code>ket_noi_theo_khoi</code> gọi <code>dia.dinh_vi(tep_s[0])</code> trước mỗi lần quét $s$; số lần định vị đếm được là $2\ell$: $\ell$ lần nạp nhóm và $\ell$ lần quét $s$, khớp Mệnh đề 13.22. Bản ghi ghép của kết nối tự nhiên giữ thuộc tính chung một lần. Chạy trên hai quan hệ nhỏ với $M=4$ cho 10 lần truyền, 4 lần định vị.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §4.3, Nhận xét 13.24; gói thực hành <code>ket_noi.py</code>.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-07" class="example-slide">
+<h2>Tính đúng: kết nối theo khối</h2>
+<p><strong>Bất biến:</strong> sau nhóm $j$, đã xuất $(B_1\cup\cdots\cup B_j)\bowtie_\theta s$.</p>
+<table class="ex-table">
+<tbody>
+<tr><td>khởi tạo</td><td>$j=0$: rỗng</td></tr>
+<tr><td>duy trì</td><td>mọi $k$: hàng $j$ hợp thành $B_j\bowtie_\theta s$</td></tr>
+<tr><td>kết thúc</td><td>$B_1\cup\cdots\cup B_{\ell}=r$</td></tr>
+</tbody>
+</table>
+<p>Phi ví dụ (quét $s$ một lần): nhóm 1 gặp $C_1$; nhóm 2 gặp $C_2$, $C_3$: mất d8N, d13N.</p>
+<aside class="notes"><p>Đầu ra chứa mỗi bản ghi ghép đúng một lần. Duy trì: hợp các $B_j\bowtie_\theta C_k$ theo $k$ là $B_j\bowtie_\theta s$ chỉ khi $k$ chạy qua mọi khối của $s$; phần này rời với phần của các nhóm trước theo Mệnh đề 13.18, nên không bản ghi nào xuất hai lần. Phi ví dụ quét $s$ đúng một lần và chia khối của $s$ cho các nhóm theo thứ tự; nó vi phạm điều kiện mỗi nhóm gặp mọi khối của $s$ và bỏ sót (d, 8, N), (d, 13, N) ở ô (1, $C_2$). Không bước nào dùng dạng của $\theta$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.21 và chứng minh; phi ví dụ sau Ví dụ 13.9.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-08" class="example-slide">
+<h2>Chi phí: kết nối theo khối</h2>
+<div class="ex-equation">$$\underbrace{\tD\ell\,b_s}_{(1)}+\underbrace{b_r}_{(2)}\qquad\qquad 2\tD\ell$$</div>
+<p class="formula-legend"><span class="legend-item">truyền: (1) <em>quét s</em>, (2) <em>nạp nhóm</em></span> · <span class="legend-item">định vị: $\tD\ell$ nạp, $\tD\ell$ quét</span></p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Cách (sinh viên ngoài)</th><th scope="col">Truyền</th><th scope="col">Định vị</th><th scope="col">ms</th></tr></thead>
+<tbody>
+<tr><td>vòng lặp lồng</td><td>$2\,000\,100$</td><td>$5\,100$</td><td>$220\,410$</td></tr>
+<tr><td>theo khối, $M=3$</td><td>$100\cdot400+100=40\,100$</td><td>$200$</td><td>$4\,810$</td></tr>
+<tr><td>$b_r\le M-2$ ($M\ge102$)</td><td>$500$</td><td>$2$</td><td>$58$</td></tr>
+</tbody>
+</table>
+<p><strong>Trực quan.</strong> Một lần quét $s$ cho cả $M-2$ khối của $r$.</p>
+<aside class="notes"><p>Mô hình: $r$, $s$ trên khối liền nhau, không tính lần ghi kết quả. Mỗi nhóm một lần định vị để nạp và một lần để bắt đầu quét $s$; <em>nạp nhóm</em> đọc tối đa $M-2$ khối, tổng $b_r$. Khi $b_r\le M-2$, $\ell=1$: $b_r+b_s$ lần truyền và 2 lần định vị, ít nhất có thể vì mỗi khối phải được đọc ít nhất một lần. Hai bảng mẫu, $M=3$: $4\,010+800=4\,810$ ms, nhanh hơn vòng lặp lồng khoảng 46 lần vì bảng đăng ký học được quét 100 lần thay cho 5 000 lần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.22, Ví dụ 13.10, Nhận xét 13.24; Silberschatz và cộng sự 2019, §15.5.2, tr. 706.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-09" class="example-slide">
+<h2>Ví dụ: chọn quan hệ ngoài, câu hỏi</h2>
+<p>$M=3$: sinh viên 100 khối, đăng ký học 400 khối.</p>
+<p>Vòng lặp lồng: sinh viên ngoài 220 410 ms, đăng ký học 141 640 ms.</p>
+<div class="box question-box">
+<p><strong>Câu hỏi:</strong> theo khối, ngoài nào nhanh hơn: sinh viên, đăng ký học, như nhau?</p>
+</div>
+<aside class="notes"><p>Với $M=3$, mỗi nhóm một khối. Gợi ý nói nếu lớp cần: so cả lần truyền lẫn lần định vị. Phương án "như nhau" đến từ số lần truyền gần bằng nhau ($40\,100$ và $40\,400$). Phương án "bảng đăng ký học" mang sang kết quả của vòng lặp lồng ở mạch mở đầu, nơi đặt bảng nhiều bản ghi ngoài giảm lần truyền.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.10, câu tự kiểm tra 2 của §4.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-10" class="example-slide">
+<h2>Ví dụ: chọn quan hệ ngoài, lời giải</h2>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">$M$</th><th scope="col">Ngoài</th><th scope="col">$\ell$</th><th scope="col">Truyền</th><th scope="col">Định vị</th><th scope="col">ms</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>sinh viên</td><td>100</td><td>40 100</td><td>200</td><td>4 810</td></tr>
+<tr><td>3</td><td>đăng ký học</td><td>400</td><td>40 400</td><td>800</td><td>7 240</td></tr>
+<tr><td>20</td><td>sinh viên</td><td>6</td><td>2 500</td><td>12</td><td>298</td></tr>
+<tr><td>20</td><td>đăng ký học</td><td>23</td><td>2 700</td><td>46</td><td>454</td></tr>
+</tbody>
+</table>
+<p><strong>Lời giải:</strong> sinh viên; truyền gần bằng, định vị 200, 800.</p>
+<p><strong>Hệ quả.</strong> $b_r\le b_s$ và $M-2$ chia hết $b_r$: $r$ làm ngoài.</p>
+<p><strong>Chứng minh.</strong></p>
+<div class="ex-equation">$$\frac{b_rb_s}{M-2}+b_r\ \le\ \Bigl\lceil\frac{b_s}{M-2}\Bigr\rceil b_r+b_s,\qquad \frac{2b_r}{M-2}\le2\Bigl\lceil\frac{b_s}{M-2}\Bigr\rceil$$</div>
+<aside class="notes"><p>$M=3$: lần truyền gần bằng nhau, $40\,100$ và $40\,400$; định vị 200 so với 800. Mỗi nhóm một khối, nên số lần quét quan hệ trong bằng số khối của quan hệ ngoài: 400 lần quét 100 khối thay cho 100 lần quét 400 khối. $M=20$: $2\,500$ lần truyền, 12 lần định vị so với $2\,700$, 46. Vế trái là chi phí khi $r$ làm ngoài, $\ell=b_r/(M-2)$ đúng; vế phải không nhỏ hơn $b_rb_s/(M-2)+b_s$, và $b_s\ge b_r$. Hệ quả 13.23 cũng đúng khi $b_r\le M-2$. Không có giả thiết chia hết, quy tắc có thể sai: $b_r=19$, $b_s=36$, $M=20$: đặt $r$ ngoài cần 2 nhóm, $2\cdot36+19=91$ lần truyền; đặt $s$ ngoài cũng 2 nhóm, $2\cdot19+36=74$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Hệ quả 13.23, Ví dụ 13.10.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s04-11" class="example-slide">
+<h2>Bài tập: kết nối với bộ nhớ không giới hạn</h2>
+<p><strong>Câu hỏi (Bài tập 13.4):</strong> $r$, $s$ không chỉ mục, chưa sắp; bộ nhớ không giới hạn.</p>
+<ul>
+<li>(a) Nêu cách tính ít thao tác I/O nhất.</li>
+<li>(b) Tính bộ nhớ cần dùng.</li>
+</ul>
+<aside class="notes"><p>Gợi ý: trường hợp $\ell=1$ của Mệnh đề 13.22 và Hệ quả 13.23. Lời giải tóm tắt: giữ cả quan hệ nhỏ hơn trong bộ nhớ, đọc quan hệ lớn hơn từng khối; $b_r+b_s$ lần truyền, nhỏ nhất có thể; bộ nhớ $\min(b_r,b_s)+2$ khối. Hai bảng mẫu: $M=102$, 58 ms.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Bài tập 13.4; Silberschatz và cộng sự 2019, Practice Exercise 15.5, tr. 737.</p></aside>
+</section>
+</section>
+
+<!-- Mạch 5: Kết nối dùng chỉ mục, trộn, băm và băm lai -->
+<section aria-label="Kết nối dùng chỉ mục, trộn, băm và băm lai">
+<section id="mach-5" data-slide-id="lec13-s05-00" class="strand-title">
+<div class="strand-title-body">
+<h2><span class="strand-number">5.</span>Kết nối dùng chỉ mục, trộn, băm và băm lai</h2>
+<p class="strand-lead">Ba cách tìm cặp khớp không quét lại quan hệ trong; mỗi cách cần một điều kiện.</p>
+<p class="strand-keys">tra&nbsp;chỉ&nbsp;mục · nhóm&nbsp;cùng&nbsp;giá&nbsp;trị · phân&nbsp;hoạch&nbsp;băm · quan&nbsp;hệ&nbsp;dựng · giữ&nbsp;phân&nbsp;hoạch&nbsp;0</p>
+</div>
+<aside class="notes"><p>Với $M=3$, kết nối theo khối đọc 40 100 khối, 4 810 ms, để lấy 10 000 bản ghi ghép, vì mỗi lượt đăng ký khớp đúng một sinh viên. Bốn cách sau tìm các cặp khớp mà không quét lại quan hệ trong: tra chỉ mục, sắp cả hai quan hệ, phân hoạch bằng hàm băm; mỗi cách cần một điều kiện. Mạch 6 đặt cả năm thuật toán lên cùng hai bảng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §5.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-01" class="example-slide">
+<h2>Tra chỉ mục thay cho quét lại quan hệ trong</h2>
+<p>Còn 2 sinh viên: theo khối vẫn quét 400 khối, 44 ms.</p>
+<p>Kết nối dùng chỉ mục (indexed nested-loop join): mỗi $t_r$ một lần tra trên $s$.</p>
+<figure class="jn-figure jn-h380"><img src="img/lec-13/tra-chi-muc-slide.svg" role="img" alt="Bên trái: hai bản ghi t_r, mỗi bản ghi một mũi tên tra vào B+-Tree cao 4. Ba tầng trong tô xám, ngoặc nhãn ở bộ đệm; hai đường tra đậm xuống hai lá khác nhau, mỗi lá trỏ tới 2 khối rải rác của bảng đăng ký học. Bộ nhãn sau phép chọn trên hai bản ghi t_r; dưới hai khối của lần tra thứ nhất một ngoặc ghi 2 lượt đăng ký. Bộ đếm: sáu ô khối, 6 lần đọc · 24,6 ms. Bên phải, cùng cỡ ô: lưới 400 khối của một lượt quét, nhãn quét: 44 ms."/></figure>
+<aside class="notes"><p>Hai sinh viên còn lại sau một phép chọn theo tên. Tương tự vòng lặp lồng, nhưng thay việc quét $s$ bằng một lần tra cho mỗi bản ghi $t_r$. Với kết nối bằng, đây là Mệnh đề 13.19 với $g(v)=v$: chỉ mục trả đúng phần $s_i$ cùng giá trị. Gọi tắt là kết nối dùng chỉ mục.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §5.1; Silberschatz và cộng sự 2019, §15.5.3, tr. 707–708.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-02" class="example-slide">
+<h2>Thuật toán: kết nối dùng chỉ mục</h2>
+<p><strong>Đầu vào:</strong> $r$; chỉ mục trên $s$ trả lời $\theta$: so bằng, so khoảng (B+-Tree).</p>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+KẾT-NỐI-DÙNG-CHỈ-MỤC(r, s)
+  với mỗi khối của r, mỗi tᵣ trong khối:
+    T ← các tₛ ∈ s thỏa θ(tᵣ, tₛ)            ▷ tra
+        bằng TÌM, TÌM-KHOẢNG hay TRA-BĂM-TĨNH
+    với mỗi tₛ ∈ T:
+      thêm tᵣ·tₛ vào khối ra                  ▷ ghép
+</code></pre>
+<p><strong>Bảo đảm:</strong> mỗi $t_r$ tra một lần; <em>tra</em> trả đủ các $t_s$ thỏa $\theta$.</p>
+<aside class="notes"><p>TÌM, TÌM-KHOẢNG, TRA-BĂM-TĨNH là ba thủ tục của Bài 12. Phép so bằng dùng B+-Tree hay chỉ mục băm, phép so khoảng chỉ dùng B+-Tree. TÌM, TÌM-KHOẢNG là Thuật toán 12.14, 12.15; TRA-BĂM-TĨNH là Thuật toán 12.24. Với phép so bằng trên khóa của $s$, <em>tra</em> là TÌM(gốc, $t_r.A$); khi nhiều bản ghi của $s$ cùng giá trị, TÌM-KHOẢNG với $lb=ub=t_r.A$; với $s.A\le t_r.B$, TÌM-KHOẢNG(gốc, $-\infty$, $t_r.B$). Kết nối trộn và kết nối băm không dùng được cho phép so khoảng. Dừng: mỗi bản ghi của $r$ được tra đúng một lần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.25.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-03" class="example-slide" data-handrun="true">
+<h2>Ví dụ: kết nối dùng chỉ mục trên hai quan hệ nhỏ</h2>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">$t_r$</th><th scope="col"><em>tra</em> trả</th><th scope="col"><em>ghép</em></th></tr></thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1"><td>a3</td><td>aA</td><td class="jn-cell-box">a3A</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>b1</td><td>bG</td><td class="jn-cell-box">b1G</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>d8</td><td>dN</td><td class="jn-cell-box">d8N</td></tr>
+<tr class="fragment" data-fragment-index="4"><td>d13</td><td>dN</td><td class="jn-cell-box">d13N</td></tr>
+<tr class="fragment" data-fragment-index="5"><td>f7</td><td>—</td><td>—</td></tr>
+<tr class="fragment" data-fragment-index="6"><td>m5</td><td>mB</td><td class="jn-cell-box">m5B</td></tr>
+<tr class="fragment" data-fragment-index="7"><td>q6</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+<p class="fragment" data-fragment-index="8">7 lần tra, $n_r=7$; cL không được đọc.</p>
+<aside class="notes"><p>Mỗi hàng là một lần <em>tra</em> rồi <em>ghép</em>; sinh viên đoán kết quả cho f7 và q6 trước khi bấm. Bản ghi ghép viết gọn như hình chạy tay: a3A là (a, 3, A). <em>tra</em> trả rỗng cho f7, q6; chỉ mục trên $s.A$ trả đúng các bản ghi cùng giá trị, nên d8 và d13 cùng tra ra dN. Kết quả là năm bản ghi của mạch mở đầu. Số lần tra bằng $n_r$, không phụ thuộc kích thước của $s$, nên cách này có lợi khi $r$ nhỏ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.11.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-04" class="example-slide">
+<h2>Chi phí: kết nối dùng chỉ mục</h2>
+<div class="ex-equation">$$\underbrace{b_r(t_S+t_T)}_{(1)}+\underbrace{n_r\,c_s}_{(2)}$$</div>
+<p class="formula-legend"><span class="legend-item">(1) đọc $r$</span> · <span class="legend-item">(2) $n_r$ lần tra $c_s=(h_i+2)(t_S+t_T)$</span></p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">$r$</th><th scope="col">Bộ đệm</th><th scope="col">$c_s$</th><th scope="col">Tổng (ms)</th></tr></thead>
+<tbody>
+<tr><td>5 000 sinh viên</td><td>rỗng</td><td>$(4+2)\cdot4{,}1=24{,}6$</td><td>$410+123\,000=123\,410$</td></tr>
+<tr><td>2 sinh viên ở bộ nhớ</td><td>nút trong</td><td>$3\cdot4{,}1=12{,}3$</td><td>$2\cdot12{,}3=24{,}6$</td></tr>
+</tbody>
+</table>
+<p><strong>Trực quan.</strong> Mỗi $t_r$ một lần tra; thắng quét khi $n_r\le3$ (đệm nút trong), $n_r\le1$ (đệm rỗng).</p>
+<aside class="notes"><p>Hàng hai: hai sinh viên đã ở bộ nhớ. Mô hình: mỗi khối của $r$ đọc ở vị trí riêng. Một lần tra đọc 4 nút và trung bình 2 khối bản ghi, mỗi khối một lần định vị. Hai sinh viên đã ở bộ nhớ sau phép chọn, nên không có số hạng đọc $r$; 24,6 ms so với 44 ms của một lượt quét. Bảng sinh viên với nút trong ở bộ đệm: 61 910 ms. Tính đúng: mỗi lần tra trả đúng $\{t_s\in s:\theta(t_r,t_s)\}$, bước <em>ghép</em> xuất mọi bản ghi ghép của tập đó, mỗi $t_r$ xét một lần. Với cả bảng sinh viên, kết nối theo khối $M=3$ (4 810 ms) nhanh hơn cả hai trường hợp, vì 5 000 lần tra, mỗi lần ba lần định vị trở lên.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.26, Ví dụ 13.12, Nhận xét 12.20.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-05" class="example-slide">
+<h2>Hai quan hệ đã sắp: ghép từng nhóm cùng giá trị</h2>
+<p>Theo khối, $M=3$: bảng đăng ký học bị quét 100 lần.</p>
+<p>Kết nối trộn (merge join): một lượt như TRỘN qua $r$, $s$ đã sắp.</p>
+<figure class="jn-figure jn-tall"><img src="img/lec-13/ket-noi-tron-slide.svg" role="img" alt="Hai cột đã sắp theo A: r gồm a3, b1, d8, d13, f7, m5, q6; s gồm aA, bG, cL, dN, mB. Hàng a, b nhãn đã ghép; cL xám, nhãn không ghép. Ngoặc nhóm G_s = {dN}; đường ghép nhóm nối d8 và d13 với dN. Con trỏ u_r ở d8, u_s ở mB với nhãn sau nhóm."/></figure>
+<aside class="notes"><p>Kết nối dùng chỉ mục trả ít nhất một lần định vị cho mỗi bản ghi ngoài, 123,41 s cho cả bảng sinh viên. Nếu cả hai quan hệ đã sắp theo $A$, các bản ghi cùng giá trị nằm liền nhau; lượt song song đi qua các giá trị theo thứ tự tăng, tại mỗi giá trị ghép nhóm của $r$ với nhóm của $s$. Quan hệ chưa sắp được sắp trước bằng sắp xếp–trộn của mạch 2.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §5.2; Silberschatz và cộng sự 2019, §15.5.4, tr. 708–709.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-06" class="example-slide">
+<h2>Thuật toán: kết nối trộn</h2>
+<p><strong>Đầu vào:</strong> $r$, $s$ theo $A$ (sắp trước nếu chưa); <strong>Giả thiết:</strong> mỗi nhóm $G_s$ vừa bộ nhớ.</p>
+<div class="ex-grid2 jn-code2">
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+KẾT-NỐI-TRỘN(r, s)
+  uᵣ, uₛ ← bản ghi đầu của r, s
+  trong khi r và s còn bản ghi:
+    (Gₛ, uₛ) ← LẤY-NHÓM(s, uₛ)
+                         ▷ lấy nhóm
+    v ← giá trị A của Gₛ
+      ▷ vₖ: A của nhóm thứ k
+    uᵣ ← BỎ-QUA-NHỎ-HƠN(r, uᵣ, v)
+                         ▷ bỏ qua
+    uᵣ ← GHÉP-NHÓM(r, uᵣ, Gₛ, v)
+      ▷ ghép nhóm
+      ▷ Gₛ duyệt lại cho mỗi tᵣ
+</code></pre>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+LẤY-NHÓM(s, uₛ)
+  Gₛ ← bản ghi liên tiếp từ uₛ
+       cùng A với bản ghi tại uₛ
+  trả Gₛ, vị trí ngay sau nhóm
+
+BỎ-QUA-NHỎ-HƠN(r, uᵣ, v)
+  khi bản ghi tại uᵣ có A &lt; v:
+    tăng uᵣ
+  trả uᵣ
+
+GHÉP-NHÓM(r, uᵣ, Gₛ, v)
+  khi bản ghi tᵣ tại uᵣ có A = v:
+    với mỗi tₛ ∈ Gₛ: xuất tᵣ·tₛ
+    tăng uᵣ
+  trả uᵣ
+</code></pre>
+</div>
+<aside class="notes"><p>Phép so là $r.A=s.A$. Dừng: mỗi vòng tăng $u_s$ ít nhất 1, $u_r$ không giảm. Nhóm $G_s$ không vừa bộ nhớ thì được ghép với các bản ghi cùng giá trị của $r$ bằng kết nối theo khối. Trong <code>ket_noi_tron</code> của gói thực hành, hai vòng <code>while</code> sau <code>lay_nhom</code> là BỎ-QUA-NHỎ-HƠN và GHÉP-NHÓM.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.27; gói thực hành <code>ket_noi.py</code>.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-07" class="example-slide" data-handrun="true">
+<h2>Ví dụ: kết nối trộn hai quan hệ nhỏ</h2>
+<p>Vị trí 1–7 của $r$: a3, b1, d8, d13, f7, m5, q6.</p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">$G_s$</th><th scope="col">$u_r$</th><th scope="col"><em>bỏ qua</em> tới</th><th scope="col"><em>ghép nhóm</em></th><th scope="col">$u_r$ sau</th></tr></thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1"><td>aA</td><td>1</td><td>1</td><td class="jn-cell-box">a3A</td><td>2</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>bG</td><td>2</td><td>2</td><td class="jn-cell-box">b1G</td><td>3</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>cL</td><td>3 (d8)</td><td>3</td><td>—</td><td>3</td></tr>
+<tr class="fragment" data-fragment-index="4"><td>dN</td><td>3</td><td>3</td><td class="jn-cell-box">d8N, d13N</td><td>5</td></tr>
+<tr class="fragment" data-fragment-index="5"><td>mB</td><td>5</td><td>6 (bỏ f7)</td><td class="jn-cell-box">m5B</td><td>7</td></tr>
+</tbody>
+</table>
+<p class="fragment" data-fragment-index="6">$s$ hết: q6 không xét; 5 bản ghi ghép.</p>
+<aside class="notes"><p>Mỗi hàng là một vòng: <em>lấy nhóm</em>, <em>bỏ qua</em>, <em>ghép nhóm</em>; sinh viên đoán $u_r$ trước khi bấm. Hàng cL: d8 lớn hơn c, nên nhóm cL không có bản ghi của $r$ cùng giá trị; <em>ghép nhóm</em> không xuất gì và $u_r$ đứng yên ở d8. Hàng dN: cả hai bản ghi d của $r$ ghép với nhóm chỉ có dN, nên $u_r$ tăng 2. Hàng mB: <em>bỏ qua</em> vượt f7. Kết quả: năm bản ghi của mạch mở đầu.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.13.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-08" class="example-slide">
+<h2>Tính đúng: kết nối trộn</h2>
+<p><strong>Bất biến:</strong> đầu ra đủ cặp khớp có $A&lt;v_k$; trước $u_r$: $A&lt;v_k$.</p>
+<table class="ex-table">
+<tbody>
+<tr><td>khởi tạo</td><td>rỗng</td></tr>
+<tr><td>duy trì, <em>bỏ qua</em></td><td>$s$ đã sắp: không giá trị giữa $v_{k-1}$, $v_k$</td></tr>
+<tr><td>duy trì, <em>ghép nhóm</em></td><td>$r$ đã sắp: $A=v_k$ liền nhau</td></tr>
+<tr><td>kết thúc</td><td>$s$ hết: $r$ còn lại không khớp</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>$v_k$ là giá trị $A$ của nhóm thứ $k$ của $s$; khởi tạo với $k=1$. Bất biến đầy đủ: mọi bản ghi của $r$ trước $u_r$ có $A\le v_{k-1}$, từ $u_r$ trở đi có $A&gt;v_{k-1}$. Duy trì: <em>bỏ qua</em> vượt các bản ghi có $v_{k-1}&lt;A&lt;v_k$, không khớp bản ghi nào của $s$; <em>ghép nhóm</em> xuất đúng các cặp giá trị $v_k$ và để $u_r$ ở bản ghi đầu có $A&gt;v_k$. Kết thúc: nếu $s$ hết, mọi giá trị của $s$ đã xử lý; nếu $r$ hết, các giá trị còn lại của $s$ không còn bản ghi để ghép. Không khối nào đọc lại vì $G_s$ ở bộ nhớ và $u_r$ không lùi.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.28 và chứng minh.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-09" class="example-slide">
+<h2>Chi phí: kết nối trộn trên hai bảng mẫu</h2>
+<p><strong>Mô hình:</strong> $b_b=1$.</p>
+<div class="ex-equation">$$\underbrace{b_r+b_s}_{(1)},\qquad \underbrace{\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil}_{(2)}\qquad b_r=400,\ b_s=100$$</div>
+<p class="formula-legend"><span class="legend-item">đã sắp: (1) lần truyền · (2) lần định vị</span></p>
+<div class="ex-equation">$$500\cdot0{,}1+500\cdot4=2\,050\ \text{ms}$$</div>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Chưa sắp, $M=3$</th><th scope="col">Truyền</th><th scope="col">Định vị</th></tr></thead>
+<tbody>
+<tr><td>sắp, ghi $r$</td><td>7 200</td><td>6 668</td></tr>
+<tr><td>sắp, ghi $s$</td><td>1 400</td><td>1 268</td></tr>
+<tr><td>trộn</td><td>500</td><td>500</td></tr>
+<tr><td>Tổng, $34\,654$ ms</td><td>9 100</td><td>8 436</td></tr>
+</tbody>
+</table>
+<p><strong>Trực quan.</strong> Sắp chiếm 8 600 trong 9 100 lần truyền.</p>
+<aside class="notes"><p>$7\,200=6\,800+400$: chi phí sắp của Ví dụ 13.6 cộng một lần ghi bản đã sắp, để bước trộn đọc lại; tương tự $1\,400=1\,300+100$ cho bảng sinh viên. Dòng thay số thứ hai là trường hợp đã sắp. $r$ là bảng đăng ký học, $s$ là bảng sinh viên, nên mỗi nhóm $G_s$ một bản ghi. Đã sắp: $b_r+b_s$ lần truyền, cùng số lần định vị, $50+2\,000=2\,050$ ms, nhanh hơn kết nối theo khối (4 810 ms với $M=3$). Chưa sắp: cộng chi phí sắp và ghi bản đã sắp. Bảng sinh viên với $M=3$: $D=34$, $p=6$; $1\,300$ lần truyền, $2\cdot34+100\cdot11=1\,168$ lần định vị. Tổng $910+33\,744=34\,654$ ms; với $M=25$: 6 410 ms. Trộn thẳng: khi tổng số đoạn của hai phép sắp trước lượt cuối không quá $M-1$, lượt cuối đưa bản ghi thẳng vào kết nối trộn, bớt $2(b_r+b_s)$ lần truyền; $M=25$: $16+4=20\le24$, còn 1 500 lần truyền, 2 310 ms (Yu 2021).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.28, Ví dụ 13.14.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-10" class="example-slide">
+<h2>Chia hai quan hệ bằng cùng hàm băm</h2>
+<p>Trộn, $M=3$: sắp tốn 8 600 lần truyền.</p>
+<p><strong>Định nghĩa.</strong> Phân hoạch băm (hash partitioning): $r_i$ gồm $t\in r$ có $h(t.A)=i$; $s_i$: cùng $h$.</p>
+<div class="ex-equation">$$r\bowtie_{r.A=s.A}s=\bigcup_{i=0}^{n_h-1}\underbrace{\bigl(r_i\bowtie_{r.A=s.A}s_i\bigr)}_{(1)}$$</div>
+<div class="ex-equation">$$t_r.A=t_s.A\ \Rightarrow\ h(t_r.A)=h(t_s.A)$$</div>
+<p class="formula-legend"><span class="legend-item">(1) chỉ cặp cùng $i$</span></p>
+<figure class="jn-figure jn-h230"><img src="img/lec-13/phan-hoach-bam-slide.svg" role="img" alt="Phân hoạch băm hai quan hệ nhỏ theo h: thứ tự chữ cái mod 3, với a = 1, d = 4; chữ cái đầu của mỗi bản ghi in đậm. Bên trái quan hệ s (aA, bG, cL, dN, mB), bên phải quan hệ r (a3, b1, d8, d13, f7, m5, q6); các mũi tên phân hoạch, nhãn cùng A, cùng h, đưa bản ghi vào ba cặp. h = 0: s_0 = {cL}, r_0 = {f7}; h = 1: s_1 = {aA, dN, mB}, r_1 = {a3, d8, d13, m5}; h = 2: s_2 = {bG}, r_2 = {b1, q6}. Mỗi cặp s_i, r_i nối bằng một mũi tên dựng rồi dò; không có mũi tên giữa hai chỉ số khác nhau."/></figure>
+<aside class="notes"><p>Kết nối trộn trên hai bảng chưa sắp, $M=3$, tốn 9 100 lần truyền, 8 600 trong số đó để sắp và ghi. Kết nối bằng chỉ cần các bản ghi cùng giá trị gặp nhau, không cần thứ tự giữa các giá trị: Mệnh đề 13.19 với $g=h$. Hình dùng $h$ = thứ tự chữ cái mod 3: $h(a)=1$, $h(b)=2$, $h(c)=0$, $h(d)=1$, $h(f)=0$, $h(m)=13\bmod3=1$, $h(q)=17\bmod3=2$. Phi ví dụ: phân hoạch $s$ bằng $h_2$ = thứ tự mod 2 vi phạm điều kiện cùng hàm $h$: bG vào $s_0$, b1 vào $r_2$, mất (b, 1, G), (d, 8, N), (d, 13, N). Chiều ngược không đúng: a, d, m cùng ở $s_1$ nhưng khác giá trị.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Định nghĩa 13.29, Hệ quả 13.30; Silberschatz và cộng sự 2019, §15.5.5, tr. 710–711.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-11" class="example-slide">
+<h2>Thuật toán: kết nối băm</h2>
+<p>Kết nối băm (hash join): quan hệ dựng (build input) $s$, quan hệ dò (probe input) $r$.</p>
+<p><strong>Giả thiết:</strong> $(n_h+1)\,b_b\le M$; không tràn.</p>
+<div class="ex-grid2 jn-code2">
+<pre class="ex-code"><code class="hljs nohighlight" data-noescape data-trim>
+KẾT-NỐI-BĂM(r, s)
+  s₀, …, s[nₕ−1] ← PHÂN-HOẠCH(s)
+                        ▷ phân hoạch
+  r₀, …, r[nₕ−1] ← PHÂN-HOẠCH(r)
+  với i ← 0..nₕ − 1:  ▷ hợp: r ⋈ s
+    Wᵢ ← DỰNG(sᵢ)       ▷ dựng
+    DÒ(rᵢ, Wᵢ)  ▷ dò: xuất đúng rᵢ ⋈ sᵢ
+
+PHÂN-HOẠCH(x)
+  đọc x theo lô b<sub>b</sub> khối
+  mỗi bản ghi t: thêm vào lô ra h(t.A)
+    lô ra đầy: ghi nối vào phân hoạch
+  ghi các lô ra còn bản ghi
+</code></pre>
+<pre class="ex-code"><code class="hljs nohighlight" data-noescape data-trim>
+DỰNG(sᵢ)
+  W ← bảng băm rỗng theo h′
+      ▷ h′ ≠ h: mọi bản ghi của sᵢ cùng h
+  đọc sᵢ, chèn mỗi bản ghi vào W
+  trả W
+
+DÒ(rᵢ, Wᵢ)
+  đọc rᵢ; với mỗi tᵣ:
+    mỗi tₛ ở thùng h′(tᵣ.A) của Wᵢ:
+      nếu tₛ.A = tᵣ.A: xuất tᵣ·tₛ
+</code></pre>
+</div>
+<aside class="notes"><p>$h'$ khác $h$ vì mọi bản ghi của $s_i$ có cùng $h(A)=i$: bảng băm dùng lại $h$ dồn cả phân hoạch vào một thùng. DÒ so chính giá trị $A$, vì một phân hoạch chứa nhiều giá trị: cùng thùng chưa chắc cùng $A$. Dừng: PHÂN-HOẠCH đọc mỗi quan hệ một lần; vòng dựng, dò chạy đúng $n_h$ lần. Gói thực hành dùng từ điển Python làm bảng băm.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.31; gói thực hành <code>ket_noi.py</code>.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-12" class="example-slide" data-handrun="true">
+<h2>Ví dụ: kết nối băm hai quan hệ nhỏ</h2>
+<p><strong>Câu hỏi:</strong> phân hoạch nào phải vừa bộ nhớ: $r_i$, $s_i$ hay cả hai?</p>
+<figure class="jn-stack jn-tall">
+<img src="img/lec-13/phan-hoach-bam-run-0.svg" role="img" alt="Bên trái ba cặp phân hoạch theo h: chữ cái mod 3: s_0 = {cL}, r_0 = {f7}; s_1 = {aA, dN, mB}, r_1 = {a3, d8, d13, m5}; s_2 = {bG}, r_2 = {b1, q6}; nhãn dựng trên mỗi s_i, dò trên mỗi r_i. Bên phải, hộp bộ nhớ chia hai ngăn, mỗi cặp một hàng: ngăn W_i chứa trọn s_i, ngăn đệm dò nhận r_i từng khối. Cặp 0: W_0 = {cL}, f7 dò, không khớp. Cặp 1: W_1 = {aA, dN, mB}, a3, d8, d13, m5 dò, xuất a3A, d8N, d13N, m5B; nhãn a3: chỉ khớp aA. Cặp 2: W_2 = {bG}, b1 xuất b1G, q6 không khớp. Cạnh dòng phân hoạch: đọc, ghi, đọc lại."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-13/phan-hoach-bam-run-1.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="3" src="img/lec-13/phan-hoach-bam-run-2.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="4" src="img/lec-13/phan-hoach-bam-run-3.svg" alt="" aria-hidden="true"/>
+</figure>
+<p class="fragment" data-fragment-index="2"><strong>Lời giải:</strong> $s_i$ (cùng bảng băm) phải vừa bộ nhớ; DÒ đọc $r_i$ từng khối.</p>
+<aside class="notes"><p>$n_h=3$. Lượt 1: <em>dựng</em> $W_0$, <em>dò</em> $r_0$; lượt 2: lời giải; lượt 3–4: cặp 1, cặp 2. DỰNG giữ cả $s_i$ trong bảng băm. Phương án sai: $r_i$ (nghĩ quan hệ dò lớn hơn nên nặng hơn); cả hai (nghĩ DÒ cũng nạp trọn $r_i$). Trong $W_1$, a3 chỉ ghép aA dù dN, mB cùng phân hoạch, vì DÒ so chính giá trị $A$. Kết quả năm bản ghi như mạch mở đầu. Vì vậy quan hệ nhỏ hơn nên làm quan hệ dựng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.15, Mệnh đề 13.32.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-13" class="example-slide">
+<h2>Chi phí: kết nối băm</h2>
+<p><strong>Mô hình:</strong> băm đều, không tràn, bỏ qua khối đệm dò.</p>
+<div class="ex-equation">$$n_h\ge\lceil b_s/M\rceil,\quad \bigl(\lceil b_s/M\rceil+1\bigr)\,b_b\le M\ \Rightarrow\ M^2\ge b_s b_b+M b_b$$</div>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Phần</th><th scope="col">Truyền</th><th scope="col">Định vị</th></tr></thead>
+<tbody>
+<tr><td>(1) <em>phân hoạch</em>, đọc</td><td>$b_r+b_s$</td><td>$\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil$</td></tr>
+<tr><td>(2) <em>phân hoạch</em>, ghi</td><td>$\le b_r+b_s+2n_h$</td><td>$\le\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil+2n_h$</td></tr>
+<tr><td>(3) <em>dựng</em>, <em>dò</em></td><td>$\le b_r+b_s+2n_h$</td><td>$2n_h$</td></tr>
+<tr><td>Tổng</td><td>$\le3(b_r+b_s)+4n_h$</td><td>$\le2(\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil)+4n_h$</td></tr>
+</tbody>
+</table>
+<div class="ex-equation">$$\begin{aligned}&amp;b_r=400,\ b_s=100,\ M=20,\ n_h=5,\ b_b=3:\\ &amp;500+510+510=1\,520,\qquad 2(134+34)+20=356\end{aligned}$$</div>
+<p><strong>Trực quan.</strong> Mỗi khối: đọc, ghi, đọc lại.</p>
+<aside class="notes"><p>Số hạng $2n_h$ là khối chưa đầy cuối mỗi phân hoạch. $n_h=\lceil b_s/M\rceil=5$; lô vào và năm lô ra cần $6b_b\le20$, nên $b_b=\lfloor20/6\rfloor=3$; điều kiện một lượt $\lceil b_s/M\rceil+1\le\lfloor M/b_b\rfloor$: $5+1\le6$. Hai điều kiện cùng thỏa khi đó, kéo theo $M^2\ge b_sb_b+Mb_b$. Với $M=20$, $b_b=3$: $\sqrt{300}\approx17{,}3$. Mô hình bỏ qua chỗ của bảng băm và khối đệm của bước dò (giả thiết của Mệnh đề 13.32). $M=20$: $152+1\,424=1\,576$ ms. Tính đúng: hai quan hệ chia bằng cùng $h$, nên $r\bowtie s$ là hợp rời các $r_i\bowtie s_i$; DỰNG đưa mọi bản ghi của $s_i$ vào $W_i$, DÒ xuất đúng $r_i\bowtie s_i$. Khi mọi phân hoạch gồm khối đầy và chia hết cho $b_b$, số lần truyền đúng bằng $3(b_r+b_s)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Mệnh đề 13.32, Ví dụ 13.16; Silberschatz và cộng sự 2019, §15.5.5, tr. 712–713.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-14" class="example-slide">
+<h2>So sánh: kết nối băm và theo khối trên hai bảng mẫu</h2>
+<p>Phân hoạch đệ quy (recursive partitioning): mỗi lượt chia mỗi phần thành $\lfloor M/b_b\rfloor-1$ phần.</p>
+<p>Tràn bảng băm (hash-table overflow): $s_i$ lệch, quá lớn; chia tiếp bằng hàm băm khác.</p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Cách</th><th scope="col">$M$</th><th scope="col">$n_h$</th><th scope="col">$b_b$</th><th scope="col">Truyền</th><th scope="col">Định vị</th><th scope="col">ms</th></tr></thead>
+<tbody>
+<tr><td>băm</td><td>20</td><td>5</td><td>3</td><td>≤ 1 520</td><td>≤ 356</td><td>≤ 1 576</td></tr>
+<tr><td>theo khối</td><td>20</td><td>—</td><td>—</td><td>2 500</td><td>12</td><td>298</td></tr>
+<tr><td>băm, đệ quy</td><td>3</td><td>—</td><td>1</td><td>6 500</td><td>6 000</td><td>24 650</td></tr>
+<tr><td>theo khối</td><td>3</td><td>—</td><td>—</td><td>40 100</td><td>200</td><td>4 810</td></tr>
+<tr><td>băm, gấp 100</td><td>400</td><td>25</td><td>15</td><td>≤ 150 100</td><td>≤ 6 768</td><td>≤ 42 082</td></tr>
+<tr><td>theo khối</td><td>400</td><td>—</td><td>—</td><td>1 050 000</td><td>52</td><td>105 208</td></tr>
+</tbody>
+</table>
+<div class="ex-equation">$$M=3:\ q=\lceil\log_2(100/3)\rceil=6,\quad 2\cdot500\cdot6+500=6\,500$$</div>
+<p><strong>Diễn giải:</strong> $M=20$: băm thua ở định vị; gấp 100: băm nhanh 2,5 lần.</p>
+<aside class="notes"><p>Hàng $M=3$: $\lfloor M/b_b\rfloor-1=2$ phần mỗi lượt, tới khi mỗi $s_i$ vừa bộ nhớ: $\lceil\log_2(100/3)\rceil=6$ lượt, $2\cdot500\cdot6+500=6\,500$ lần truyền, $6\,000$ lần định vị. Gấp 100 lần: quan hệ nhỏ 10 000 khối, quan hệ lớn 40 000 khối, $M=400$ (Ví dụ 13.18); theo khối với quan hệ nhỏ ở ngoài, $\ell=\lceil10\,000/398\rceil=26$: $1\,050\,000$ lần truyền, 52 lần định vị; băm $n_h=25$, $b_b=15$. Băm đọc ghi mỗi khối ba lần, theo khối quét quan hệ trong $\ell$ lần: băm ít lần truyền hơn khi $\ell$ lớn hơn nhiều 3. Tràn: chia tiếp $s_i$ và $r_i$ bằng một hàm băm khác. Hệ số dự phòng (fudge factor) khoảng 20% số phân hoạch xử lý được độ lệch nhỏ; khi rất nhiều bản ghi cùng giá trị, phân hoạch đó được kết nối theo khối (Nhận xét 13.33, Tình huống 13.2).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.16, 13.18, Nhận xét 13.33, Tình huống 13.2; Silberschatz và cộng sự 2019, §15.5.5.2–15.5.5.3, tr. 714–715.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-15" class="example-slide">
+<h2>Giữ $s_0$ trong bộ nhớ còn trống</h2>
+<p>$M=25$, $n_h=5$: băm 4 190 ms, trống 19 khối.</p>
+<p>Kết nối băm lai (hybrid hash join): giữ $s_0$ trong bộ nhớ, $r_0$ dò ngay.</p>
+<figure class="jn-figure jn-h380"><img src="img/lec-13/bo-nho-bam-lai-slide.svg" role="img" alt="Ba dải 25 ô vẽ cùng tỉ lệ, mỗi ô một khối bộ nhớ, M = 25. Dải trống 19 (b_b = 1): 1 ô vào, 5 ô ra, 19 ô trắng viền đứt. Dải lô 5 (b_b = 5): năm lô năm ô viền đậm, một lô vào và bốn lô ra. Dải giữ s₀ (băm lai): 20 ô tô xám chứa s₀, 1 ô vào, 4 ô ra. Nhãn dải giữa: lô lớn: bớt định vị; nhãn dải dưới: giữ s₀: bớt truyền."/></figure>
+<aside class="notes"><p>Với $b_b=1$, phân hoạch dùng 6 khối: 1 khối vào, 5 khối ra. Năm phân hoạch 20 khối gồm khối đầy: kết nối băm tốn $1\,500$ lần truyền và $2\cdot500+2\cdot5=1\,010$ lần định vị, $4\,190$ ms. Kết nối băm lai dùng 20 khối giữ $s_0$, 1 khối vào, 4 khối ra cho $s_1,\ldots,s_4$; $r_0$ không ghi ra đĩa. PostgreSQL cài kết nối băm dựa trên kết nối băm lai: đợt đầu giữ trong bộ nhớ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §5.4, Nhận xét 13.36; Silberschatz và cộng sự 2019, §15.5.5.5, tr. 716.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-16" class="example-slide">
+<h2>Thuật toán: kết nối băm lai</h2>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+PHÂN-HOẠCH-LAI(s)
+  như PHÂN-HOẠCH, nhưng t có h(t.A) = 0: chèn vào bảng băm W₀   ▷ giữ s₀
+PHÂN-HOẠCH-LAI(r, W₀)
+  như PHÂN-HOẠCH, nhưng tᵣ có h(tᵣ.A) = 0: tra W₀, xuất tᵣ·tₛ   ▷ dò r₀
+KẾT-NỐI-BĂM với PHÂN-HOẠCH-LAI:
+  W₀, s₁, …, s[nₕ−1] ← PHÂN-HOẠCH-LAI(s)
+  r₁, …, r[nₕ−1] ← PHÂN-HOẠCH-LAI(r, W₀)
+  với i ← 1..nₕ − 1: Wᵢ ← DỰNG(sᵢ); DÒ(rᵢ, Wᵢ)
+</code></pre>
+<div class="jn-split">
+<div>
+<p><strong>Giả thiết:</strong> $s_0$ cùng bảng băm vừa ${M-n_h\,b_b}$ khối.</p>
+<p><strong>Trực quan.</strong> Phân hoạch 0 không ra đĩa.</p>
+</div>
+<div>
+<div class="ex-equation">$$3(b_r+b_s)-\underbrace{2(b_{r_0}+b_{s_0})}_{(1)}$$</div>
+<p class="formula-legend"><span class="legend-item">lần truyền; (1) $r_0$, $s_0$ không ghi ra, không đọc lại</span></p>
+</div>
+</div>
+<div class="ex-equation">$$b_{r_0}=400/5=80,\ b_{s_0}=100/5=20:\qquad 1\,500-2(80+20)=1\,300$$</div>
+<aside class="notes"><p>Trên hai quan hệ nhỏ với $h$ của ví dụ kết nối băm, $s_0$ = {cL} ở lại bộ nhớ, f7 dò ngay và không khớp; hai cặp phân hoạch 1, 2 cho năm bản ghi như trước. Tính đúng: khi đọc $r$, mọi bản ghi của $s_0$ đã ở $W_0$, nên phần $r_0\bowtie s_0$ được xuất đủ; các cặp $i\ge1$ như kết nối băm. Số lần định vị: $\lceil b_r/b_b\rceil+\lceil b_s/b_b\rceil+\lceil(b_r-b_{r_0})/b_b\rceil+\lceil(b_s-b_{s_0})/b_b\rceil+2(n_h-1)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Thuật toán 13.34, Mệnh đề 13.35.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s05-17" class="example-slide">
+<h2>Ví dụ: kết nối băm lai, $M=25$</h2>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col"></th><th scope="col">Truyền</th><th scope="col">Định vị</th><th scope="col">ms</th></tr></thead>
+<tbody>
+<tr><td>băm, $b_b=1$</td><td>1 500</td><td>1 010</td><td>4 190</td></tr>
+<tr><td>băm lai, $b_b=1$</td><td>1 300</td><td>908</td><td>3 762</td></tr>
+<tr><td>băm, $n_h=4$, $b_b=5$</td><td>≤ 1 516</td><td>≤ 216</td><td>≤ 1 015,6</td></tr>
+<tr><td>theo khối</td><td>2 100</td><td>10</td><td>250</td></tr>
+</tbody>
+</table>
+<div class="ex-equation">$$908=(400+100)+(320+80)+2\cdot4$$</div>
+<p><strong>Diễn giải:</strong> lô 5 lợi hơn giữ $s_0$.</p>
+<p><strong>Câu hỏi (Bài tập 13.5):</strong> $M=45$, $b_b=1$, $b_{s_0}=40$; bốn phân hoạch khác 15 khối: kiểm tra $M$ đủ.</p>
+<aside class="notes"><p>Băm lai bớt 13,3% lần truyền (1 300 so với 1 500), nhưng định vị vẫn chiếm gần hết thời gian. Lần định vị của băm lai: $400+100$ để đọc, $320+80$ để ghi các phân hoạch 1 tới 4, $2\cdot4$ cho <em>dựng</em>, <em>dò</em>: 908; thời gian $130+3\,632=3\,762$ ms: định vị chiếm 3 632 trong 3 762 ms. Băm lai đáng dùng khi $M$ lớn hơn nhiều $\sqrt{b_s b_b}$; với lô $b_b=5$, ngưỡng $\sqrt{100\cdot5}\approx22{,}4$, gần $M=25$, nên lợi ích nhỏ. Theo khối $M=25$: $\lceil100/23\rceil=5$ nhóm, $5\cdot400+100=2\,100$ lần truyền, 10 lần định vị. Bài tập 13.5: (a) $40+4+1=45\le M$, đủ; (b) $1\,100$ lần truyền; (c) 808 lần định vị, 3 342 ms.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Ví dụ 13.17, Bài tập 13.5.</p></aside>
+</section>
+</section>
+
+<!-- Mạch 6: Tổng kết -->
+<section aria-label="Tổng kết">
+<section id="mach-6" data-slide-id="lec13-s06-00" class="strand-title">
+<div class="strand-title-body">
+<h2><span class="strand-number">6.</span>Tổng kết</h2>
+<p class="strand-lead">Chọn thuật toán sắp xếp và kết nối theo kích thước, bộ nhớ, chỉ mục và điều kiện kết nối.</p>
+<p class="strand-keys">θ&nbsp;khác&nbsp;so&nbsp;bằng hay&nbsp;ℓ&nbsp;nhỏ: theo&nbsp;khối · ngoài&nbsp;vài&nbsp;bản&nbsp;ghi: chỉ&nbsp;mục · đã&nbsp;sắp: trộn · so&nbsp;bằng, ℓ&nbsp;lớn, đủ&nbsp;bộ&nbsp;nhớ: băm</p>
+</div>
+<aside class="notes"><p>Các mạch 2 tới 5 cho một thuật toán sắp xếp với hai cải tiến và năm thuật toán kết nối, mỗi cái kèm giả thiết. Tổng kết đặt các kết quả cạnh nhau, trả lời vấn đề trung tâm có điều kiện, rồi giao bài tập.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Tóm tắt chương.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s06-01" class="example-slide">
+<h2>Bảng tổng kết</h2>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Kết quả</th><th scope="col">Giả thiết không được bỏ</th><th scope="col">Công thức</th></tr></thead>
+<tbody>
+<tr><td>sắp xếp–trộn</td><td>một khối mỗi đoạn; bỏ lần ghi cuối</td><td>$p=\lceil\log_{M-1}(b_r/M)\rceil$; $b_r(2p+1)$; $2\lceil b_r/M\rceil+b_r(2p-1)$</td></tr>
+<tr><td>khối đệm</td><td>đoạn chia hết cho $b_b$</td><td>$K=\lfloor M/b_b\rfloor-1$; $2\lceil b_r/M\rceil+\lceil b_r/b_b\rceil(2p-1)$</td></tr>
+<tr><td>chọn thay thế</td><td>mọi đầu vào; trung bình: khóa ngẫu nhiên</td><td>đoạn trừ đoạn cuối $\ge M$ khối; trung bình $2M$ khối</td></tr>
+<tr><td>phân rã theo nhóm khối</td><td>mọi $\theta$</td><td>$r\bowtie_\theta s=\bigcup_j\bigcup_k B_j\bowtie_\theta C_k$</td></tr>
+<tr><td>phân hoạch băm</td><td>so bằng; cùng $h$</td><td>$r\bowtie s=\bigcup_i r_i\bowtie s_i$</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Khóa ngẫu nhiên chỉ cần cho độ dài trung bình $2M$ của chọn thay thế; đoạn không cuối dài ít nhất $m$ bản ghi với mọi đầu vào. Khóa lệch làm một $s_i$ vượt bộ nhớ, vi phạm giả thiết của hàng băm (tràn bảng băm). Điều kiện $r.A&lt;s.B$ vi phạm giả thiết của hàng phân hoạch băm, nên chỉ còn vòng lặp lồng, kết nối theo khối và kết nối dùng B+-Tree. Định lý 13.10 cần $b_r&gt;M$; khi $b_r\le M$, sắp trong bộ nhớ một lần đọc. Số hiệu: Định lý 13.10; Mệnh đề 13.13, 13.15; Nhận xét 13.16; Mệnh đề 13.18; Hệ quả 13.30.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Tóm tắt chương.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s06-02" class="example-slide">
+<h2>Bảng tổng kết (tiếp)</h2>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Thuật toán</th><th scope="col">Đầu vào</th><th scope="col">Bảo đảm</th><th scope="col">Chi phí (truyền)</th></tr></thead>
+<tbody>
+<tr><td>vòng lặp lồng</td><td>mọi $\theta$</td><td>đúng</td><td>$n_r\,b_s+b_r$</td></tr>
+<tr><td>theo khối</td><td>mọi $\theta$; $M\ge3$</td><td>đúng</td><td>$\lceil b_r/(M-2)\rceil\,b_s+b_r$</td></tr>
+<tr><td>dùng chỉ mục</td><td>chỉ mục trả lời được $\theta$</td><td>đúng</td><td>$b_r(t_T+t_S)+n_r\,c_s$ (ms)</td></tr>
+<tr><td>trộn</td><td>so bằng; đã sắp; $G_s$ vừa</td><td>đúng; sắp theo $A$</td><td>$b_r+b_s$ cộng chi phí sắp</td></tr>
+<tr><td>băm, băm lai</td><td>so bằng; một lượt phân hoạch khi $M$ cỡ $\sqrt{b_s b_b}$</td><td>đúng</td><td>$\le3(b_r+b_s)+4n_h$; lai bớt $2(b_{r_0}+b_{s_0})$</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Hàng dùng chỉ mục ghi thời gian, với $c_s=(h_i+2)(t_T+t_S)$ cho một lần tra. Chỉ mục phải trả lời được $\theta$; kết nối trộn cần mỗi $G_s$ vừa bộ nhớ; băm cần $s_i$ vừa bộ nhớ và khóa không lệch; băm lai cần $s_0$ vừa phần bộ nhớ dư. Một số hệ chọn giữa dùng chỉ mục và băm lúc chạy, sau khi đếm bản ghi của quan hệ ngoài; SQL Server từ 2017 có phép kết nối thích ứng (adaptive join).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, Bảng 2, Nhận xét 13.37; Silberschatz và cộng sự 2019, tr. 717.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s06-03" class="example-slide">
+<h2>Vấn đề trung tâm: sắp, ghép tốn bao nhiêu lần đọc ghi đĩa</h2>
+<p>$M=3$: theo khối $40\,100$ truyền, 200 định vị; băm đệ quy $6\,500$, $6\,000$.</p>
+<p>Bảng mẫu: theo khối thắng ở $M=3$, 25; gấp 100, $M=400$: băm nhanh 2,5 lần.</p>
+<figure class="jn-figure jn-tall"><img src="img/lec-13/chon-ket-noi-slide.svg" role="img" alt="Trên: sắp bảng đăng ký học, bốn thanh ngang cùng tỉ lệ, mỗi thanh gồm phần định vị màu xanh lam và phần truyền màu đỏ gạch có gạch chéo: qua chỉ mục 41 000 ms; M = 3: 25 752 ms, mỗi khối 17 lần; M = 25: 1 848 ms, mỗi khối 3 lần; lô 5, M = 25: 1 288 ms, mỗi khối 5 lần. Dưới: ba ô kết nối, mỗi ô một trục tuyến tính riêng, nhãn thang riêng, và hai cột chồng định vị, truyền; cột theo khối ghi ℓ. Bảng mẫu, M = 3, ghi t_S = 40 t_T: theo khối 4 810 ms (ℓ = 100, quét s: 100 lần) thắng băm đệ quy 24 650 ms (mỗi khối 13 lần). Ô M = 25: ℓ = 5; ô gấp 100: ℓ = 26. Bảng mẫu, M = 25: theo khối 250 ms (quét s: 5 lần) thắng băm 1 015,6 ms (3 lần, lô 5). Bảng gấp 100, M = 400: băm 42 082 ms (3 lần, lô 15) thắng theo khối 105 208 ms (quét s: 26 lần). Cột thắng viền đậm, nhãn thắng."/></figure>
+<aside class="notes"><p>Số lần đọc ghi mỗi khối: sắp xếp–trộn $2p+1$ (17 với $M=3$, 3 với $M=25$, 5 với lô $b_b=5$); băm 3, hay 13 khi phải phân hoạch đệ quy ($M=3$); theo khối đọc $r$ một lần và quét $s$ $\ell$ lần. Trên bảng mẫu, theo khối thắng ở $M=3$ và $M=25$ vì bảng sinh viên chỉ 100 khối, nên $\ell$ nhỏ; băm thua ở lần định vị. Với quan hệ $10\,000$ và $40\,000$ khối, $M=400$, $\ell=26$: theo khối 105 208 ms, băm 42 082 ms; $\ell$ tỉ lệ với $10\,000/M$, còn băm đọc ghi mỗi khối ba lần, không phụ thuộc $M$. Chọn theo khối khi $\theta$ không là phép so bằng hay quan hệ nhỏ hơn vừa vài nhóm; dùng chỉ mục khi quan hệ ngoài còn ít bản ghi; trộn khi hai quan hệ đã sắp hay kết quả cần sắp; băm cho hai quan hệ lớn, chưa sắp, không chỉ mục.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §6, Bảng 1, Ví dụ 13.18.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s06-04" class="example-slide">
+<h2>So sánh: điều kiện chọn bốn thuật toán kết nối</h2>
+<table class="ex-table">
+<thead><tr><th scope="col">Thuật toán</th><th scope="col">Đòi hỏi</th><th scope="col">Chọn khi</th></tr></thead>
+<tbody>
+<tr><td>theo khối</td><td>$M\ge3$</td><td>$\theta$ khác so bằng; $\ell$ nhỏ</td></tr>
+<tr><td>dùng chỉ mục</td><td>chỉ mục trả lời được $\theta$</td><td>bảng mẫu: $n_r\le1$ (đệm rỗng), $n_r\le3$ (nút trong)</td></tr>
+<tr><td>trộn</td><td>so bằng; mỗi $G_s$ vừa bộ nhớ</td><td>hai quan hệ đã sắp</td></tr>
+<tr><td>băm, băm lai</td><td>so bằng; $M\gtrsim\sqrt{b_s b_b}$; phân hoạch không lệch</td><td>chưa sắp, không chỉ mục, $\ell$ lớn</td></tr>
+</tbody>
+</table>
+<aside class="notes"><p>Bảng lấy cột "Đòi hỏi" và "Chọn khi" của Bảng 2 trong ghi chú. Theo khối nhận mọi $\theta$ và chọn khi $\theta$ không là phép so bằng, hoặc khi quan hệ nhỏ hơn vừa vài nhóm $M-2$ khối, tức $\ell$ nhỏ. Ngưỡng $n_r$ của dùng chỉ mục lấy từ chi phí ở mạch 5. Băm cần $M$ cỡ $\sqrt{b_s b_b}$ trở lên và phân hoạch không lệch; nó thắng khi số lần quét $\ell$ lớn hơn nhiều 3 (Ví dụ 13.18). Ba ô của biểu đồ trước: $M=3$: $\sqrt{100}=10>3$, băm phải phân hoạch đệ quy, theo khối thắng; $M=25$: $\ell=\lceil100/23\rceil=5$, theo khối thắng; gấp 100, $M=400$: $\ell=26$, $\sqrt{10\,000\cdot15}\approx387\le400$, băm nhanh hơn 2,5 lần. Hai điều kiện có thể cùng thỏa, khi đó so chi phí: hai bảng mẫu đã sắp, $M=20$: theo khối 298 ms, trộn 2 050 ms.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, §6, Bảng 1, Bảng 2, Ví dụ 13.10, 13.14, 13.18.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s06-05" class="example-slide">
+<h2>Câu hỏi tự kiểm tra</h2>
+<p><strong>Câu hỏi:</strong> nêu kết quả đã dùng.</p>
+<ol>
+<li>Đăng ký học, $M=10$: số đoạn, số lượt?</li>
+<li>$r.A&lt;s.B$, $b_r=1\,000$, $b_s=1\,000$, $M=12$, không chỉ mục: thuật toán, số lần truyền?</li>
+<li>3 sinh viên ở bộ nhớ; B+-Tree $h_i=4$, đệm rỗng: chọn cách nào?</li>
+</ol>
+<aside class="notes"><p>Mỗi câu trả lời kèm kết quả đã dùng. 1. $D=\lceil400/10\rceil=40$ đoạn, $K=9$, $p=2$ vì $9&lt;40\le81$; $2\,000$ lần truyền, $1\,280$ lần định vị, $5\,320$ ms (Định lý 13.10). 2. Không là phép so bằng và không chỉ mục trên $s.B$: chỉ vòng lặp lồng và kết nối theo khối; chọn kết nối theo khối, $\ell=\lceil1\,000/10\rceil=100$ nhóm, $100\cdot1\,000+1\,000=101\,000$ lần truyền, 200 lần định vị. 3. Ba sinh viên đã ở bộ nhớ nên không đọc $r$; dùng chỉ mục, bộ đệm rỗng: 3 lần tra, mỗi lần $(4+2)\cdot4{,}1=24{,}6$ ms, tổng $73{,}8$ ms; theo khối: một lượt quét $400\cdot0{,}1+4=44$ ms; chọn theo khối (Mệnh đề 13.26, 13.22).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, câu hỏi ôn cuối chương 1–2, câu tự kiểm tra 2 của §6.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s06-06" class="example-slide">
+<h2>Tài liệu tham khảo</h2>
+<ul>
+<li>Silberschatz, Korth, Sudarshan (2019). <em>Database System Concepts</em>, ấn bản 7, §15.1–15.6.</li>
+<li>Knuth (1998). <em>The Art of Computer Programming</em>, Vol. 3, §5.4.1.</li>
+<li>Leskovec, Rajaraman, Ullman (2020). <em>Mining of Massive Datasets</em>, <a href="http://www.mmds.org">http://www.mmds.org</a>.</li>
+</ul>
+<p>Bài tập 13.1–13.5 ở cuối các mục của ghi chú; 13.6–13.15 trong tệp bài tập (13.7–13.9 làm trên lớp).</p>
+<p><a href="material-viewer.html?doc=materials/lec-13/lecture-note.md&amp;deck=lecture-13-xu-ly-truy-van-sap-xep-ngoai-bo-nho-va-ket-noi.html">Ghi chú bài giảng</a> · <a href="material-viewer.html?doc=materials/lec-13/exercises.md&amp;deck=lecture-13-xu-ly-truy-van-sap-xep-ngoai-bo-nho-va-ket-noi.html">Bài tập</a></p>
+<aside class="notes"><p>Bài tập theo mục: vòng lặp lồng 13.1; sắp xếp–trộn 13.2, 13.7; khối đệm và chọn thay thế 13.3, 13.6, 13.8, 13.13; kết nối theo khối 13.4; chỉ mục, trộn, băm 13.5, 13.9–13.12, 13.15; chọn thuật toán 13.14. Bài 13.7–13.9 làm trên lớp; 13.13–13.15 chạy gói mã <code>materials/lec-13/code/</code>. Tài liệu khác: Yu (2021), CS 764, Lecture 2: Join, University of Wisconsin–Madison; tài liệu PostgreSQL 19, MySQL 8.0, SQL Server, Spark SQL 4.3.0, Hadoop; Cormen và cộng sự (2022), Chương 2, 6. Silberschatz và cộng sự tr. 689–723; Leskovec và cộng sự ấn bản 3, §2.2, §2.3.7. Phần đọc thêm của ghi chú: kết nối trộn lai, bộ lọc bit, điều kiện kết nối phức hợp. Bài 13 là bài cuối của học phần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 13, mục tài liệu tham khảo; tệp bài tập Bài 13.</p></aside>
+</section>
+</section>
+
+<!-- Mạch 7: Bài tập trên lớp -->
+<section aria-label="Bài tập trên lớp">
+<section id="mach-7" data-slide-id="lec13-s07-00" class="strand-title">
+<div class="strand-title-body">
+<h2><span class="strand-number">7.</span>Bài tập trên lớp</h2>
+<p class="strand-lead">Tính chi phí sắp một quan hệ 40 GB và so ba chiến lược kết nối trên cùng hai quan hệ.</p>
+<p class="strand-keys">đĩa&nbsp;từ: định&nbsp;vị&nbsp;đắt · flash: định&nbsp;vị&nbsp;rẻ · lần&nbsp;truyền&nbsp;hay&nbsp;thời&nbsp;gian</p>
+</div>
+<aside class="notes"><p>Ba bài lấy từ bài tập Chương 15 của Silberschatz và cộng sự (2019). Bài 13.7 và 13.8 dùng Định lý 13.10 và Mệnh đề 13.13 trên một quan hệ $10^7$ khối; bài 13.9 dùng Mệnh đề 13.22, 13.28, 13.32 trên hai quan hệ 800 và 1 500 khối.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 13, Bài tập 13.7–13.9.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-01" class="example-slide">
+<h2>Bài tập: sắp quan hệ 40 GB trên đĩa từ</h2>
+<p><strong>Câu hỏi (Bài tập 13.7):</strong> sắp quan hệ 40 GB bằng sắp xếp–trộn.</p>
+<p>Khối 4 KB, bộ nhớ 40 MB; đĩa định vị 5 ms, truyền 40 MB/s.</p>
+<p>Đơn vị thập phân; bỏ lần ghi kết quả cuối.</p>
+<ul>
+<li>(a) Tính thời gian sắp (giây) với $b_b=1$ và $b_b=100$.</li>
+<li>(b) Tính số lượt trộn.</li>
+</ul>
+<p><strong>Nguồn:</strong> Silberschatz, bài 15.17(a)(b), trang 739.</p>
+<aside class="notes"><p>Gợi ý: đổi dữ kiện ra $b_r$, $M$ và $t_T$ trước; với $b_b=1$ dùng Định lý 13.10, với $b_b=100$ dùng Mệnh đề 13.13. Nhầm lẫn thường gặp: dùng đơn vị nhị phân (số lượt vẫn 1 và 2, số đếm lệch); tính $K=M-1$ cho cả $b_b=100$; quên rằng $p$ tăng khi $K$ giảm.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.7; Silberschatz và cộng sự 2019, Exercise 15.17, tr. 739.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-02" class="example-slide">
+<h2>Bài tập: sắp quan hệ 40 GB trên đĩa từ, $b_b=1$</h2>
+<div class="ex-grid2">
+<div>
+<p><strong>Lời giải:</strong></p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Đại lượng</th><th scope="col">Phép tính</th><th scope="col">Kết quả</th></tr></thead>
+<tbody>
+<tr><td>$b_r$</td><td>$4\cdot10^{10}/(4\cdot10^3)$</td><td>$10^7$</td></tr>
+<tr><td>$M$</td><td>$4\cdot10^7/(4\cdot10^3)$</td><td>$10^4$</td></tr>
+<tr><td>$D$</td><td>$\lceil b_r/M\rceil$</td><td>$1\,000$</td></tr>
+<tr><td>$\tA{t_T}$</td><td>$4\cdot10^3/(4\cdot10^7)$ s</td><td>$0{,}1$ ms</td></tr>
+<tr><td>$\tB{t_S}$</td><td>đề cho</td><td>$5$ ms</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<div class="ex-equation">$$\begin{aligned}p&amp;=1\quad(K=9\,999\ge D)\\ b&amp;=\underbrace{2b_r}_{(1)}+\underbrace{b_r}_{(2)}=3\cdot10^7\\ S&amp;=\underbrace{2D}_{(1)}+\underbrace{b_r}_{(2)}=10\,002\,000\\ T&amp;=3\cdot10^7\cdot\tA{0{,}1}+10\,002\,000\cdot\tB{5}\\ &amp;=3\cdot10^6+50\,010\,000\ \text{ms}\end{aligned}$$</div>
+<p class="formula-legend"><span class="legend-item">(1) <em>tạo đoạn</em> · (2) <em>lượt cuối</em></span></p>
+</div>
+</div>
+<p><strong>Kết luận:</strong> (a), $b_b=1$: $53\,010$ s; định vị chiếm khoảng 94%.</p>
+<aside class="notes"><p>Với $b_b=1$, $K=M-1$. Mỗi đoạn $10^4$ khối; $t_S=5$ ms cho trong đề. Dùng 1 GB $=10^9$ B, 1 MB $=10^6$ B, 1 KB $=10^3$ B như đề. $K=9\,999\ge1\,000$ nên một lượt trộn; số lần định vị gồm $2D$ của <em>tạo đoạn</em> và $b_r$ của lượt cuối, mỗi khối một lần vì $b_b=1$. Thời gian $3\cdot10^6+50\,010\,000=53\,010\,000$ ms; phần định vị $50\,010/53\,010\approx94\%$. Nhầm lẫn: chia 40 GB cho 40 MB ra 1 000 rồi gọi là số khối, đó là số đoạn $D$; tính thêm lần ghi kết quả cuối, đề đã loại.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.7, phần đổi dữ kiện và câu (a).</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-03" class="example-slide">
+<h2>Bài tập: sắp quan hệ 40 GB trên đĩa từ, $b_b=100$</h2>
+<div class="ex-equation">$$\begin{aligned}K&amp;=\lfloor10^4/100\rfloor-1=99,\quad p=2\quad(99&lt;1\,000\le9\,801=99^2)\\ b&amp;=b_r(2p+1)=5\cdot10^7\\ S&amp;=\underbrace{2D}_{(1)}+\underbrace{\lceil b_r/b_b\rceil}_{(2)}(2p-1)=302\,000\\ T&amp;=5\cdot10^6+302\,000\cdot5=6\,510\,000\ \text{ms}\end{aligned}$$</div>
+<p class="formula-legend"><span class="legend-item">(1) tạo đoạn</span> · <span class="legend-item">(2) lô mỗi lượt</span></p>
+<p><strong>Lời giải:</strong> (a) $6\,510$ s, nhanh hơn $b_b=1$ khoảng $8{,}1$ lần; (b) $p=1$ và $p=2$.</p>
+<figure class="jn-figure jn-h185"><img src="img/lec-13/sap-40gb-slide.svg" role="img" alt="Hai thanh ngang cùng tỉ lệ, trục tuyến tính theo giây, đĩa từ. b_b = 1: định vị 50 010 s (màu xanh lam) cộng truyền 3 000 s (màu đỏ gạch, gạch chéo), tổng 53 010 s; khung nét đứt trên phần định vị, nhãn −48 500 s: phần định vị b_b = 100 bớt được. b_b = 100: định vị 1 510 s cộng truyền 5 000 s, tổng 6 510 s; ngoặc dưới 2 000 s truyền cuối, nhãn +2 000 s: phần truyền của lượt thêm."/></figure>
+<aside class="notes"><p>Mỗi đoạn $10^4$ khối, chia hết cho 100, nên Mệnh đề 13.13 áp dụng được. $S=2\,000+10^5\cdot3$. Thêm một lượt tốn thêm $2\cdot10^7$ lần truyền (2 000 s) nhưng bớt gần $9{,}7\cdot10^6$ lần định vị (khoảng 48 500 s). Câu (b): một lượt với $b_b=1$, hai lượt với $b_b=100$. Nhầm lẫn: giữ $p=1$ cho $b_b=100$ vì nhìn $K=99$ lớn; $99&lt;1\,000$ nên cần lượt thứ hai.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.7 (a), (b).</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-04" class="example-slide">
+<h2>Bài tập: cùng phép sắp trên bộ nhớ flash</h2>
+<p><strong>Câu hỏi (Bài tập 13.8):</strong> sắp quan hệ của Bài tập 13.7 trên bộ nhớ flash.</p>
+<p>Độ trễ 20 µs mỗi lần truy cập không liền khối trước; truyền 400 MB/s.</p>
+<ul>
+<li>(a) Tính thời gian sắp (giây) với $b_b=1$.</li>
+<li>(b) Tính thời gian sắp (giây) với $b_b=100$.</li>
+</ul>
+<p><strong>Nguồn:</strong> Silberschatz, bài 15.17(c), trang 739.</p>
+<aside class="notes"><p>Gợi ý: số lần truyền và số lần định vị chỉ phụ thuộc $b_r$, $M$, $b_b$, nên giữ số đếm của Bài tập 13.7; chỉ đổi $t_T$ và $t_S$. Nhầm lẫn: tính lại số lượt cho flash; đổi 20 µs thành 20 ms.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.8; Silberschatz và cộng sự 2019, Exercise 15.17(c), tr. 739.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-05" class="example-slide">
+<h2>Bài tập: cùng phép sắp trên bộ nhớ flash, lời giải</h2>
+<div class="ex-equation">$$\tA{t_T}=\frac{4\cdot10^3}{4\cdot10^8}\ \text{s}=0{,}01\ \text{ms},\qquad \tB{t_S}=0{,}02\ \text{ms}$$</div>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">$b_b$</th><th scope="col">Truyền (s)</th><th scope="col">Định vị (s)</th><th scope="col">Tổng (s)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>$3\cdot10^7\cdot10^{-5}=300$</td><td>$10\,002\,000\cdot2\cdot10^{-5}=200{,}04$</td><td>$500{,}04$</td></tr>
+<tr><td>100</td><td>$5\cdot10^7\cdot10^{-5}=500$</td><td>$302\,000\cdot2\cdot10^{-5}=6{,}04$</td><td>$506{,}04$</td></tr>
+</tbody>
+</table>
+<figure class="jn-figure jn-short"><img src="img/lec-13/sap-40gb-flash-slide.svg" role="img" alt="Hai thanh ngang cùng tỉ lệ cho bộ nhớ flash. b_b = 1: định vị 200,04 s (màu xanh lam) cộng truyền 300 s (màu đỏ gạch, gạch chéo), tổng 500,04 s. b_b = 100: định vị 6,04 s cộng truyền 500 s (nhãn truyền 500 s), tổng 506,04 s. Ngoặc trên thanh b_b = 1 ghi −194 s: phần định vị b_b = 100 bớt được. Ngoặc dưới thanh b_b = 100 ghi +200 s: phần truyền của lượt thêm. Hai vạch ở cuối hai thanh cách nhau, nhãn chênh 6 s."/></figure>
+<p><strong>Lời giải:</strong> $b_b=1$ nhanh hơn khoảng $1{,}2\%$: $\tB{t_S}/\tA{t_T}=2$, so với 50 ở đĩa từ.</p>
+<aside class="notes"><p>Trong bảng, $t_T=0{,}01$ ms $=10^{-5}$ s và $t_S=0{,}02$ ms $=2\cdot10^{-5}$ s. Lượt thêm của $b_b=100$ tốn $2\cdot10^7\cdot0{,}01=200\,000$ ms, phần định vị bớt được là $9\,700\,000\cdot0{,}02=194\,000$ ms, hiệu $6\,000$ ms đúng bằng $506{,}04-500{,}04$ s. Một lần định vị trên flash chỉ bằng hai lần truyền khối, nên bớt lần định vị không bù được lượt trộn thêm. Nhầm lẫn: kết luận $b_b$ lớn luôn tốt hơn từ Bài tập 13.7.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.8.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-06" class="example-slide">
+<h2>Bài tập: ba chiến lược kết nối trên cùng hai quan hệ</h2>
+<p><strong>Câu hỏi (Bài tập 13.9):</strong> số lần truyền, lần định vị của $r_1\bowtie r_2$ theo $M$ (3 tới 799), $b_b=1$.</p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Quan hệ</th><th scope="col">Bản ghi</th><th scope="col">Mỗi khối</th></tr></thead>
+<tbody>
+<tr><td>$r_1(A,B,C)$</td><td>20 000</td><td>25</td></tr>
+<tr><td>$r_2(C,D,E)$</td><td>45 000</td><td>30</td></tr>
+</tbody>
+</table>
+<ul>
+<li>(a) theo khối, $r_1$ hay $r_2$ ngoài;</li>
+<li>(b) trộn, chưa sắp theo $C$; mỗi nhóm cùng giá trị $C$ vừa bộ nhớ;</li>
+<li>(c) băm, $r_1$ dựng: $M$ nào không cần đệ quy.</li>
+</ul>
+<aside class="notes"><p>Đề đầy đủ: (a) kết nối vòng lặp lồng theo khối, lần lượt với $r_1$ và $r_2$ làm quan hệ ngoài; (b) kết nối trộn khi hai quan hệ chưa sắp theo $C$; (c) kết nối băm, $r_1$ quan hệ dựng, $r_2$ quan hệ dò, tìm các $M$ không cần phân hoạch đệ quy. Gợi ý: $b_1=800$, $b_2=1\,500$ khối; câu (a) dùng Mệnh đề 13.22, câu (b) Định lý 13.10 và Mệnh đề 13.28, câu (c) Mệnh đề 13.32 và Nhận xét 13.33. Nhầm lẫn: dùng số bản ghi thay cho số khối trong công thức chi phí.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.9: câu (a)–(c) là Practice Exercise 15.3(b)–(d) của Silberschatz và cộng sự 2019, tr. 736–737; câu (d) do học phần thêm, tính trên dữ kiện của bài.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-07" class="example-slide">
+<h2>Bài tập: ba chiến lược kết nối, câu (a)</h2>
+<p><strong>Lời giải:</strong></p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Ngoài</th><th scope="col">$\tD\ell$</th><th scope="col">Truyền</th><th scope="col">Định vị</th></tr></thead>
+<tbody>
+<tr><td>$r_1$</td><td>$\lceil800/(M-2)\rceil$</td><td>$1\,500\,\tD{\ell_1}+800$</td><td>$2\tD{\ell_1}$</td></tr>
+<tr><td>$r_2$</td><td>$\lceil1\,500/(M-2)\rceil$</td><td>$800\,\tD{\ell_2}+1\,500$</td><td>$2\tD{\ell_2}$</td></tr>
+</tbody>
+</table>
+<figure class="jn-figure jn-h300"><img src="img/lec-13/nhom-13-9a-slide.svg" role="img" alt="Hai dải cùng tỉ lệ chia thành nhóm 6 khối, M = 8. Dải r₁ 800 khối: 134 nhóm, nhóm cuối viền đậm 2 khối, nhãn quét r₂: 134 lần. Dải r₂ 1 500 khối: 250 nhóm, mọi nhóm đủ, nhãn quét r₁: 250 lần."/></figure>
+<p>$M=8$: $\tD{\ell_1}=134$ cho $201\,800$; $\tD{\ell_2}=250$ cho $201\,500$, ít hơn.</p>
+<p>Số hạng chính đều gần $1\,200\,000/(M-2)$: phần làm tròn quyết định.</p>
+<aside class="notes"><p>Cả hai biểu thức gần $1\,200\,000/(M-2)$, nên phần làm tròn quyết định. Hệ quả 13.23 chỉ bảo đảm $r_1$ ngoài không tốn hơn khi $M-2$ chia hết 800; $M=8$ cho $M-2=6$, không chia hết. Số lần định vị luôn ít hơn khi $r_1$ ngoài: $2\ell_1&lt;2\ell_2$. Nhầm lẫn: áp Hệ quả 13.23 mà quên giả thiết.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.9 (a).</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-08" class="example-slide">
+<h2>Bài tập: ba chiến lược kết nối, câu (b)</h2>
+<div class="ex-equation">$$p_1=\Bigl\lceil\log_{M-1}\frac{800}{M}\Bigr\rceil,\qquad p_2=\Bigl\lceil\log_{M-1}\frac{1\,500}{M}\Bigr\rceil$$</div>
+<p><strong>Lời giải:</strong></p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Phần</th><th scope="col">Truyền</th><th scope="col">Định vị</th></tr></thead>
+<tbody>
+<tr><td>sắp $r_1$</td><td>$1\,600p_1+800$</td><td>$2\lceil800/M\rceil+1\,600p_1-800$</td></tr>
+<tr><td>ghi $r_1$ đã sắp</td><td>$800$</td><td>$800$</td></tr>
+<tr><td>sắp $r_2$</td><td>$3\,000p_2+1\,500$</td><td>$2\lceil1\,500/M\rceil+3\,000p_2-1\,500$</td></tr>
+<tr><td>ghi $r_2$ đã sắp</td><td>$1\,500$</td><td>$1\,500$</td></tr>
+<tr><td>trộn</td><td>$2\,300$</td><td>$2\,300$</td></tr>
+<tr><td>Tổng</td><td>$1\,600p_1+3\,000p_2+6\,900$</td><td>$2\lceil800/M\rceil+2\lceil1\,500/M\rceil+1\,600p_1+3\,000p_2+2\,300$</td></tr>
+</tbody>
+</table>
+<p>Kiểm $M=30$: $p_1=1$, $p_2=2$: 14 500 lần truyền, 10 054 lần định vị.</p>
+<aside class="notes"><p>Vì $M&lt;800$, cả hai quan hệ lớn hơn bộ nhớ. Theo Mệnh đề 13.28, mỗi quan hệ tốn chi phí sắp của Định lý 13.10 cộng một lần ghi bản đã sắp; bước trộn đọc mỗi khối một lần, mỗi khối một lần định vị khi $b_b=1$. $M=30$: $29\ge800/30\approx26{,}7$ nên $p_1=1$; $29&lt;50\le841$ nên $p_2=2$; $41\,666$ ms. Nhầm lẫn: quên lần ghi bản đã sắp trước bước trộn.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.9 (b).</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-09" class="example-slide">
+<h2>Bài tập: ba chiến lược kết nối, câu (c)</h2>
+<p>$r_1$ dựng: $n_h=\lceil800/M\rceil$; một lượt khi $n_h+1\le M$.</p>
+<p><strong>Lời giải:</strong> $M=28$: $29+1&gt;28$; $M=29$: $28+1\le29$; không đệ quy khi và chỉ khi $M\ge29$.</p>
+<figure class="jn-figure jn-h185"><img src="img/lec-13/nguong-bo-nho-slide.svg" role="img" alt="Hai hàng ô cùng tỉ lệ. M = 28: 29 ô ra và 1 ô vào vượt khung 28 ô, 2 ô thừa tô đỏ, nhãn thiếu 2. M = 29: 28 ô ra và 1 ô vào vừa khung, nhãn vừa."/></figure>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">$M$</th><th scope="col">Truyền</th><th scope="col">Định vị</th></tr></thead>
+<tbody>
+<tr><td>$M\ge29$</td><td>$\le6\,900+4\lceil800/M\rceil$</td><td>$\le4\,600+4\lceil800/M\rceil$</td></tr>
+<tr><td>$3\le M\le28$</td><td>$4\,600q+2\,300$</td><td>$4\,600q$</td></tr>
+</tbody>
+</table>
+<div class="ex-equation">$$\begin{aligned}&amp;q=\lceil\log_{M-1}(800/M)\rceil;\ \ M=10:\ q=\lceil\log_9 80\rceil=2\ \ (9&lt;80\le81)\\ &amp;M&gt;29:\ \lceil800/M\rceil+1\le29&lt;M;\quad 6\,900=3\cdot2\,300\end{aligned}$$</div>
+<aside class="notes"><p>$q$ là số lượt phân hoạch. Với $M&gt;29$, $\lceil800/M\rceil\le28$ nên điều kiện vẫn thỏa. Miền $M\ge29$ theo Mệnh đề 13.32, giả thiết khối đầy; miền $M\le28$ theo Nhận xét 13.33, mỗi lượt đọc và ghi cả hai quan hệ, bỏ khối chưa đầy và lần định vị của bước dựng, dò. $M=10$: $9&lt;80\le81$ nên $q=2$: $11\,500$ lần truyền, $9\,200$ lần định vị. Nhầm lẫn: dùng điều kiện $n_h\le M$ mà quên khối vào.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.9 (c).</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-10" class="example-slide">
+<h2>Bài tập: ba chiến lược kết nối, câu (d)</h2>
+<p><strong>Câu hỏi (Bài tập 13.9, câu d):</strong> so kết nối theo khối, $r_1$ ngoài, với kết nối băm của (c):</p>
+<ul>
+<li>(1) theo số lần truyền, với mọi $M$ từ 3 tới 799;</li>
+<li>(2) theo thời gian, với $t_S=4$ ms, $t_T=0{,}1$ ms.</li>
+</ul>
+<aside class="notes"><p>Câu (d) do học phần thêm, tính trên dữ kiện của Practice Exercise 15.3 (Silberschatz và cộng sự 2019); câu (a)–(c) là 15.3(b)–(d) của sách. Gợi ý: viết số lần truyền của theo khối là $1\,500\,\ell_1+800$ với $\ell_1=\lceil800/(M-2)\rceil$; băm theo hai miền của câu (c). Tìm $M$ nhỏ nhất có $1\,500\,\ell_1+800\le6\,900$. Nhầm lẫn: so tại một giá trị $M$ rồi kết luận cho mọi $M$.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.9 (d), câu do học phần thêm; đề và gợi ý.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-11" class="example-slide">
+<h2>Bài tập: ba chiến lược kết nối, câu (d) theo số lần truyền</h2>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">Miền</th><th scope="col">Theo khối</th><th scope="col">Băm</th></tr></thead>
+<tbody>
+<tr><td>$M\le28$</td><td>$\ge47\,300$ ($\ell_1\ge31$)</td><td>$\le43\,700$ ($q\le9$)</td></tr>
+<tr><td>$29\le M\le201$</td><td>$\ge8\,300$ ($\ell_1\ge5$)</td><td>$\le7\,012$ ($M=29$)</td></tr>
+<tr><td>$M\ge202$</td><td>$\le6\,800$ ($\ell_1\le4$)</td><td>$\ge6\,900$ (đọc, ghi, đọc lại)</td></tr>
+</tbody>
+</table>
+<figure class="jn-figure jn-short"><img src="img/lec-13/mien-m-slide.svg" role="img" alt="Trục M từ 3 tới 799 chia ba đoạn 3–28, 29–201, từ 202; nhãn băm ít hơn trên hai đoạn đầu, theo khối trên đoạn cuối; vạch 29 và 202."/></figure>
+<p><strong>Lời giải:</strong> băm ít hơn khi $M\le201$, theo khối khi $M\ge202$.</p>
+<aside class="notes"><p>$\ell_1\le4$ khi và chỉ khi $800/(M-2)\le4$, tức $M\ge202$. $M=201$: $\ell_1=\lceil800/199\rceil=5$ cho $8\,300$, băm $n_h=4$ cho $6\,916$. $M=202$: $\ell_1=4$ cho $6\,800$. Giá trị $q=9$ ở $M=3$ là lớn nhất của miền $M\le28$. $7\,012=6\,900+4\cdot28$ là cận trên ở $M=29$; $6\,900=3\cdot2\,300$ là cận dưới ở mọi $M$. Nhầm lẫn: so tại một giá trị $M$ rồi kết luận cho mọi $M$.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.9 (d), phần số lần truyền.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-12" class="example-slide">
+<h2>Bài tập: ba chiến lược kết nối, câu (d) theo thời gian</h2>
+<p>Theo khối:</p>
+<div class="ex-equation">$$0{,}1(1\,500\,\ell_1+800)+4\cdot2\ell_1=158\,\ell_1+80\ \text{ms}$$</div>
+<p>Băm, mọi $M$:</p>
+<div class="ex-equation">$$\ge0{,}1\cdot6\,900+4\cdot4\,600=19\,090\ \text{ms}$$</div>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">$M$</th><th scope="col">$\ell_1$</th><th scope="col">Theo khối (ms)</th><th scope="col">$q$</th><th scope="col">Băm (ms)</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>800</td><td>126 480</td><td>9</td><td>169 970</td></tr>
+<tr><td>4</td><td>400</td><td>63 280</td><td>5</td><td>94 530</td></tr>
+<tr><td>5</td><td>267</td><td>42 266</td><td>4</td><td>75 670</td></tr>
+<tr><td>6</td><td>200</td><td>31 680</td><td>4</td><td>75 670</td></tr>
+<tr><td>7</td><td>160</td><td>25 360</td><td>3</td><td>56 810</td></tr>
+<tr><td>8</td><td>134</td><td>21 252</td><td>3</td><td>56 810</td></tr>
+</tbody>
+</table>
+<p><strong>Lời giải:</strong> theo khối nhanh hơn ở mọi $M$; $M\ge9$: $\le18\,250$ ms.</p>
+<aside class="notes"><p>Kiểm hàng $M=4$ trước khi xem các hàng khác. Băm với $M\ge29$ tốn ít nhất $690+18\,400=19\,090$ ms; với $M\le28$: $18\,860q+230\ge19\,090$ ms. $M\ge9$: $\ell_1\le\lceil800/7\rceil=115$, nên theo khối tốn nhiều nhất $158\cdot115+80=18\,250$ ms. Kết nối băm trả một lần định vị cho mỗi khối đọc, ghi ở bước phân hoạch. Nhầm lẫn: lấy kết luận theo lần truyền làm kết luận theo thời gian.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.9 (d), phần thời gian.</p></aside>
+</section>
+
+<section data-slide-id="lec13-s07-13" class="example-slide">
+<h2>Bài tập: ba chiến lược kết nối, kiểm tra với $M=30$</h2>
+<p><strong>Lời giải:</strong></p>
+<table class="ex-table jn-compact">
+<thead><tr><th scope="col">$M=30$</th><th scope="col">Truyền</th><th scope="col">Định vị</th><th scope="col">ms</th></tr></thead>
+<tbody>
+<tr><td>(a) $r_1$, $\ell_1=29$</td><td>44 300</td><td>58</td><td>4 662</td></tr>
+<tr><td>(a) $r_2$, $\ell_2=54$</td><td>44 700</td><td>108</td><td>4 902</td></tr>
+<tr><td>(b) trộn</td><td>14 500</td><td>10 054</td><td>41 666</td></tr>
+<tr><td>(c) băm, $n_h=27$</td><td>≤ 7 008</td><td>≤ 4 708</td><td>≤ 19 532,8</td></tr>
+</tbody>
+</table>
+<p><strong>Kết luận:</strong> đếm lần truyền chọn sai trên đĩa từ ($t_S\ge40\,t_T$), đúng trên flash ($t_S=2\,t_T$, Bài tập 13.8).</p>
+<aside class="notes"><p>Kết luận gộp các bài 13.7, 13.9 (đĩa từ) và 13.8 (flash). Kết luận riêng của Bài tập 13.9: theo số lần truyền, băm ít hơn khi $M\le201$; theo thời gian, theo khối nhanh hơn ở mọi $M$, vì băm tốn nhiều lần định vị. Với $M=30$: theo khối, $r_1$ ngoài, nhanh nhất (4 662 ms). Hàng (c): $n_h=\lceil800/30\rceil=27$, $28\le30$; $6\,900+108=7\,008$ lần truyền, $4\,600+108=4\,708$ lần định vị. Hàng $r_2$ ngoài: $4\,470+432=4\,902$ ms. Tỉ số $t_S/t_T$ là 40 ở Bài tập 13.9, 50 ở Bài tập 13.7 và 2 ở Bài tập 13.8 (flash). Với $M=100$, lô $b_b=11$: băm $2\,501{,}2$ ms, theo khối $1\,502$ ms; $r_1$ chỉ có 800 khối, nên trên hai quan hệ này kết nối theo khối vẫn nhanh hơn.</p><p class="note-source"><strong>Nguồn:</strong> bài tập Bài 13, Bài tập 13.9, phần kiểm tra lại và đoạn cuối câu (d).</p></aside>
+</section>
+</section>
+
+<!-- TIẾP -->
+<div class="footer">Giải thuật nền tảng của Khoa học dữ liệu · Học kỳ 1, 2026–2027 · Bài 13</div>
+
+</div></div>
+<script src="revealjs/dist/reveal.js"></script>
+<script src="plugin/notes/notes.js"></script>
+<script src="plugin/highlight/highlight.js"></script>
+<script src="plugin/math/math.js"></script>
+<script>
+Reveal.initialize({width:1280,height:720,margin:.04,controlsLayout:"edges",slideNumber:true,hashOneBasedIndex:!new URLSearchParams(location.search).has("receiver"),hash:true,
+katex:{local:"vendor/katex",
+  trust:(c)=>c.command==="\\htmlClass",
+  strict:(code)=>code==="htmlExtension"?"ignore":"warn",
+  macros:{"\\tA":"\\htmlClass{term-a}{#1}","\\tB":"\\htmlClass{term-b}{#1}",
+          "\\tC":"\\htmlClass{term-c}{#1}","\\tD":"\\htmlClass{term-d}{#1}"}},
+plugins:[RevealHighlight,RevealNotes,RevealMath.KaTeX]});
+</script><script>
+window.addEventListener("message", (event) => {
+  if (event.origin !== location.origin || typeof event.data !== "string") return;
+  let message;
+  try { message = JSON.parse(event.data); } catch { return; }
+  if (message.namespace !== "reveal-notes" || message.type !== "connected") return;
+  try {
+    if (event.source.opener !== window) return;
+    const target = event.source.document;
+    if (!target.getElementById("lecture-katex-style")) {
+      const style = target.createElement("link");
+      style.id = "lecture-katex-style";
+      style.rel = "stylesheet";
+      style.href = new URL("vendor/katex/dist/katex.min.css", document.baseURI).href;
+      style.addEventListener("load", () => {
+        for (const face of document.fonts) target.fonts.add(face);
+      }, { once: true });
+      target.head.append(style);
+    }
+  } catch {}
+});
+</script>
+</body>
+</html>
