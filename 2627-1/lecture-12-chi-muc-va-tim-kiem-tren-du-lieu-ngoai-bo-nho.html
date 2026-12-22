@@ -1179,9 +1179,9 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 
 <section data-slide-id="lec12-s06-01a" class="example-slide">
 <h2>Thủ tục CHỌN-CẤU-TRÚC: cây quyết định</h2>
-<figure class="ix-figure ix-tall"><img src="img/lec-12/choose-structure-tree.svg" alt="Cây quyết định. Gốc loại truy vấn? có bốn nhánh. Một khóa: băm · B+-Tree, chi phí 1 + c; h_i + 1. Khoảng: B+-Tree, h_i + ⌊m/⌈(n−1)/2⌉⌋ + 1. Nhiều điều kiện: ô ít giá trị?, có tới bitmap, ⌈n_r/w⌉ AND; không tới TRỘN, ≤ |L₁| + |L₂| − 1; dưới hai lá này ghi + b_i, khối bản ghi. Từ khóa: chỉ mục đảo, q t_S + Σ b_i t_T. Mọi lá nối xuống một đường chung tới ô đọc ≥ quét?; có: quét, t_S + b_r t_T; không: chỉ mục. Cả hai dẫn tới ô ≤ 10 ms?, có: ✓, không: ✗."/></figure>
+<figure class="ix-figure ix-tall"><img src="img/lec-12/choose-structure-tree.svg" alt="Cây quyết định. Gốc loại truy vấn? có bốn nhánh. Một khóa: băm · B+-Tree, chi phí 1 + c; h_i + 1. Khoảng: B+-Tree, phân cụm N(t_S + t_T) + t_S + b t_T; không phân cụm (h_i + m)(t_S + t_T). Nhiều điều kiện: ô ít giá trị?, có tới bitmap, ⌈n_r/w⌉ AND; không tới TRỘN, ≤ |L₁| + |L₂| − 1. Dưới lá bitmap ghi + khối bitmap, + khối bản ghi; dưới lá TRỘN ghi + khối L_i, + khối bản ghi. Từ khóa: chỉ mục đảo, q t_S + Σ b_i t_T. Mọi lá nối xuống một đường chung tới ô đọc ≥ quét?; có: quét, t_S + b_r t_T; không: chỉ mục. Cả hai dẫn tới ô ≤ 10 ms?, có: ✓, không: ✗."/></figure>
 <p><strong>Kết luận:</strong> mỗi nhánh cho một chỉ mục và chi phí; chỉ mục không rẻ hơn quét thì quét.</p>
-<aside class="notes"><p>Thủ tục CHỌN-CẤU-TRÚC đọc bảng tổng kết theo loại truy vấn: lấy cấu trúc và chi phí ở dòng tương ứng ($b_i$: khối bitmap hay danh sách phải đọc), rồi chọn quét tuyến tính khi thời gian đọc của nó không nhỏ hơn $t_S+b_r\,t_T$. Lá bitmap và TRỘN còn cộng khối bản ghi; ô cuối hỏi thời gian chọn có dưới 10 ms không. Trên <code>takes</code>, $t_S+b_r\,t_T=44$ ms; trên bảng giảng viên 4 khối, 4,4 ms. Năm truy vấn ở trang kế chạy thủ tục này.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §6.</p></aside>
+<aside class="notes"><p>Thủ tục CHỌN-CẤU-TRÚC đọc bảng tổng kết theo loại truy vấn: lấy cấu trúc và chi phí ở dòng tương ứng (mỗi khối bitmap, khối danh sách hay khối bản ghi là một lần đọc rời, $4{,}1$ ms), rồi chọn quét tuyến tính khi thời gian đọc của nó không nhỏ hơn $t_S+b_r\,t_T$. Khoảng: phân cụm thì đọc $N\le h_i+\lfloor m/\lceil(n-1)/2\rceil\rfloor+1$ nút rồi $b$ khối liền; không phân cụm thì mỗi bản ghi khớp một lần đọc rời. Lá bitmap và TRỘN còn cộng khối bản ghi; ô cuối hỏi thời gian chọn có dưới 10 ms không. Trên <code>takes</code>, $t_S+b_r\,t_T=44$ ms; trên bảng giảng viên 4 khối, 4,4 ms. Năm truy vấn ở trang kế chạy thủ tục này.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 12, §6.</p></aside>
 </section>
 
 <section data-slide-id="lec12-s06-01b" class="example-slide">
@@ -1193,8 +1193,8 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 <thead><tr><th scope="col" colspan="2">Truy vấn</th><th scope="col">Nhánh</th><th scope="col">Chỉ mục</th><th scope="col">Quét</th><th scope="col">Chọn; ✓: ≤ 10 ms</th></tr></thead>
 <tbody>
 <tr class="fragment" data-fragment-index="1"><td rowspan="3">giảng viên</td><td>$\texttt{ID}=76766$</td><td>một khóa</td><td>4,1</td><td>4,4</td><td>băm ✓</td></tr>
-<tr class="fragment" data-fragment-index="2"><td>El Said–Kim</td><td>khoảng</td><td>20,5</td><td>4,4</td><td>quét ✓</td></tr>
-<tr class="fragment" data-fragment-index="3"><td>Finance, lương 80 000</td><td>hội</td><td>12,3</td><td>4,4</td><td>quét ✓</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>El Said–Kim</td><td>khoảng</td><td>$\ge5\cdot4{,}1=20{,}5$</td><td>4,4</td><td>quét ✓</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>Finance, lương 80 000</td><td>hội</td><td>$3\cdot4{,}1=12{,}3$</td><td>4,4</td><td>quét ✓</td></tr>
 <tr class="fragment" data-fragment-index="4"><td rowspan="2"><code>takes</code></td><td>khóa chính</td><td>một khóa</td><td>8,2</td><td>44</td><td>B+-Tree ✓</td></tr>
 <tr class="fragment" data-fragment-index="5"><td>grade = 'A'</td><td>khớp nhiều</td><td>$&gt;44$</td><td>44</td><td>quét ✗</td></tr>
 </tbody>
@@ -1209,8 +1209,8 @@ TRỘN-LẦN-LƯỢT(L[1..q], k)
 <tbody>
 <tr class="fragment" data-fragment-index="1"><td rowspan="2">một khóa</td><td>B+-Tree</td><td>$h_i+1=5$ khối; có đệm: 2</td><td>20,5; 8,2</td><td>đệm ba mức</td></tr>
 <tr class="fragment" data-fragment-index="1"><td>băm</td><td>$1+c=1$ khối</td><td>4,1</td><td>băm đều</td></tr>
-<tr class="fragment" data-fragment-index="2"><td rowspan="2" class="ix-ge">khoảng</td><td rowspan="2" class="ix-ge">B+-Tree</td><td>$\le4+\lfloor8/10\rfloor+1=5$ <span class="ix-nobr">nút ($m=8$)</span></td><td>24,7</td><td>phân cụm</td></tr>
-<tr class="ix-group-end fragment" data-fragment-index="2"><td>$(4+m)(t_S+t_T)$</td><td><span class="ix-nobr">$\le41$ ($m=6$)</span></td><td>không phân cụm: $m\le6$</td></tr>
+<tr class="fragment" data-fragment-index="2"><td rowspan="2" class="ix-ge">khoảng</td><td rowspan="2" class="ix-ge">B+-Tree</td><td><span class="ix-nobr">$\le4+\lfloor8/10\rfloor+1=5$ nút $+\,2$ khối liền</span></td><td>24,7</td><td>phân cụm</td></tr>
+<tr class="ix-group-end fragment" data-fragment-index="2"><td>$(4+m)(t_S+t_T)$</td><td>$\le41$</td><td>không phân cụm: $m\le6$</td></tr>
 <tr class="fragment" data-fragment-index="3"><td>hội</td><td>TRỘN</td><td>$\le\lvert L_1\rvert+\lvert L_2\rvert-1$</td><td>8,2⁺</td><td>tăng nghiêm ngặt</td></tr>
 <tr class="fragment" data-fragment-index="3"><td>ít giá trị</td><td>bitmap</td><td>$\lceil10\,000/32\rceil=313$ AND</td><td>8,2⁺</td><td>đánh số liền</td></tr>
 <tr class="ix-group-end fragment" data-fragment-index="3"><td>từ khóa</td><td>chỉ mục đảo</td><td>$q\,t_S+\sum_ib_i\,t_T$</td><td>8,2⁺</td><td>$64m&lt;n_r$</td></tr>
