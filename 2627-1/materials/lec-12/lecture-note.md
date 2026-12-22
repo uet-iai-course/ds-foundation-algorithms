@@ -863,11 +863,11 @@ Qua chỉ mục không phân cụm, mỗi bản ghi khớp là một lần đọ
 ::: proposition Mệnh đề 12.22 (Chi phí của phép chèn)
 **Giả thiết.** B+-Tree chiều cao $h_i$; không nút nào có sẵn trong bộ đệm trước phép chèn.
 
-**Kết luận.** Thuật toán 12.16 đọc $h_i$ nút và ghi nhiều nhất $2h_i+1$ nút.
+**Kết luận.** Thuật toán 12.16 đọc $h_i$ nút và ghi từ 1 nút (không tách) tới $2h_i+1$ nút.
 :::
 
 ::: proof
-Cộng ba dòng của bảng chi phí trong Thuật toán 12.16. Các nút cha mà CHÈN-VÀO-CHA cần nằm trên đường đi do TÌM-LÁ đã đọc, nên không đọc lại; sau mức tách cuối chỉ một nút nữa được ghi, cha nhận $K'$ hoặc gốc mới. $\square$
+Cộng ba dòng của bảng chi phí trong Thuật toán 12.16; không tách thì chỉ ghi lá. Các nút cha mà CHÈN-VÀO-CHA cần nằm trên đường đi do TÌM-LÁ đã đọc, nên không đọc lại; sau mức tách cuối chỉ một nút nữa được ghi, cha nhận $K'$ hoặc gốc mới. $\square$
 :::
 
 ::: exercise Bài tập 12.2 (Độ đầy của lá khi chèn theo thứ tự; Silberschatz và cộng sự 2019, Chương 14, Practice Exercises, bài 14.7, tr. 680)
@@ -1283,7 +1283,7 @@ Hai danh sách định danh đã xếp được giao, hợp hay trừ bằng hai
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| so sánh | $\le\lvert L_1\rvert+\lvert L_2\rvert$ | 1 phép so sánh | $\le\lvert L_1\rvert+\lvert L_2\rvert$ |
+| so sánh | $\le\lvert L_1\rvert+\lvert L_2\rvert-1$ | 1 phép so sánh | $\le\lvert L_1\rvert+\lvert L_2\rvert-1$ |
 | đọc hai danh sách | 2 danh sách | $t_S$ và $b_k\,t_T$ | $2t_S+(b_1+b_2)\,t_T$ |
 :::
 
@@ -1301,7 +1301,7 @@ Hai danh sách định danh đã xếp được giao, hợp hay trừ bằng hai
 | 3 | 3 | 11 | 11 | bằng nhau, tăng cả hai | 11 | — |
 | 4 | 4 | hết | hết | xử lý phần còn lại: không còn phần tử | — | — |
 
-**Kết quả.** $L_1\cap L_2=\{11\}$, tức Brandt; $L_1\setminus L_2=\{1,7\}$, tức Srinivasan và Katz. TRỘN dùng 5 phép so sánh, dưới cận $\lvert L_1\rvert+\lvert L_2\rvert=6$.
+**Kết quả.** $L_1\cap L_2=\{11\}$, tức Brandt; $L_1\setminus L_2=\{1,7\}$, tức Srinivasan và Katz. TRỘN dùng 5 phép so sánh, đúng cận $\lvert L_1\rvert+\lvert L_2\rvert-1=5$.
 :::
 
 <!-- note-topic-id: lec-12-topic-16 -->
@@ -1341,11 +1341,11 @@ def tron(L1, L2, phep, so=so_sanh):
 ::: proposition Mệnh đề 12.33 (Tính đúng và chi phí của phép trộn)
 **Giả thiết.** $L_1$, $L_2$ tăng nghiêm ngặt, lưu liền nhau trong $b_1$, $b_2$ khối.
 
-**Kết luận.** Thuật toán 12.32 cho đúng kết quả, tăng nghiêm ngặt, sau nhiều nhất $\lvert L_1\rvert+\lvert L_2\rvert$ phép so sánh, với $2t_S+(b_1+b_2)\,t_T$ thời gian đọc.
+**Kết luận.** Thuật toán 12.32 cho đúng kết quả, tăng nghiêm ngặt, sau $\min(\lvert L_1\rvert,\lvert L_2\rvert)$ tới $\lvert L_1\rvert+\lvert L_2\rvert-1$ phép so sánh, với $2t_S+(b_1+b_2)\,t_T$ thời gian đọc và hai chỉ số ngoài kết quả.
 :::
 
 ::: proof
-Chứng minh bằng bất biến của vòng so sánh: (i) mọi phần tử đứng trước vị trí $i$ của $L_1$ và trước vị trí $j$ của $L_2$ nhỏ hơn $\min(L_1[i],L_2[j])$; (ii) các phần tử đó đã được xuất khi và chỉ khi thuộc kết quả, mỗi giá trị một lần, theo thứ tự tăng.
+Bất biến của vòng so sánh: (i) mọi phần tử đứng trước vị trí $i$ của $L_1$ và trước vị trí $j$ của $L_2$ nhỏ hơn $\min(L_1[i],L_2[j])$; (ii) các phần tử đó đã được xuất khi và chỉ khi thuộc kết quả, mỗi giá trị một lần, theo thứ tự tăng.
 
 **Khởi tạo.** Với $i=j=1$, không có phần tử nào đứng trước.
 
@@ -1353,7 +1353,7 @@ Chứng minh bằng bất biến của vòng so sánh: (i) mọi phần tử đ�
 
 **Kết thúc.** Khi một danh sách hết, theo (i) mọi phần tử còn lại của danh sách kia không thuộc danh sách đã hết; *xử lý phần còn lại* xuất chúng đúng với $\cup$ và $\setminus$.
 
-**Chi phí.** Mỗi phép so sánh tăng ít nhất một con trỏ; mỗi danh sách đọc tuần tự với một lần định vị. $\square$
+**Chi phí.** Với cả ba phép toán, mỗi phép so sánh tăng $i$, $j$ hoặc cả hai, và vòng dừng khi một danh sách hết: cần ít nhất $\min(\lvert L_1\rvert,\lvert L_2\rvert)$ phép so sánh; phép cuối tăng cả hai hoặc để lại một phần tử, nên nhiều nhất $\lvert L_1\rvert+\lvert L_2\rvert-1$. Mỗi danh sách đọc tuần tự với một lần định vị. $\square$
 :::
 
 Ở Ví dụ 12.20, mỗi danh sách ba định danh nằm trong một khối, nên $b_1=b_2=1$ và phép trộn đọc trong $2t_S+(b_1+b_2)\,t_T=2\cdot4+2\cdot0{,}1=8{,}2$ ms.
@@ -1361,11 +1361,9 @@ Chứng minh bằng bất biến của vòng so sánh: (i) mọi phần tử đ�
 **Câu hỏi tự kiểm tra.**
 
 1. Cho $L_1=[1,2,2,5]$, không tăng nghiêm ngặt, và $L_2=[2,5]$. Chạy Thuật toán 12.32 với phép $\cup$ và chỉ ra chỗ trong chứng minh Mệnh đề 12.33 dùng tính tăng nghiêm ngặt mà kết quả này vi phạm.
-2. Chạy TRỘN với phép $\cup$ trên hai danh sách của Ví dụ 12.20, ghi kết quả và đếm số phép so sánh.
 
 ::: solution Lời giải câu hỏi tự kiểm tra
 1. So 1 với 2: xuất 1, tăng $i$. So 2 với 2: bằng nhau, xuất 2, tăng cả hai. So 2 với 5: xuất 2, tăng $i$. So 5 với 5: xuất 5. Kết quả $[1,2,2,5]$ xuất 2 hai lần và không tăng nghiêm ngặt. Chứng minh dùng tính tăng nghiêm ngặt ở trường hợp *bằng nhau*: $u$ không xuất hiện lại ở vị trí sau, điều mà $L_1$ ở đây vi phạm.
-2. Dãy so sánh giống Ví dụ 12.20: 1 với 2, xuất 1; 7 với 2, xuất 2; 7 với 4, xuất 4; 7 với 11, xuất 7; 11 với 11, xuất 11. Hai danh sách cùng hết. Kết quả $[1,2,4,7,11]$ sau 5 phép so sánh.
 :::
 
 TRỘN tốn một phép so sánh cho mỗi định danh nó vượt qua. Trên bảng đăng ký học, nếu hai điều kiện trên thuộc tính ít giá trị mỗi điều kiện khớp $5\,000$ trong $10\,000$ bản ghi, TRỘN cần tới $10\,000$ phép so sánh.
@@ -1548,7 +1546,7 @@ Mỗi truy vấn hai từ khóa đọc hai danh sách, $2t_S+(b_1+b_2)\,t_T$, v�
 <!-- note-topic-id: lec-12-topic-19 -->
 ### 5.3 Ít nhất $k$ trong $q$ từ khóa
 
-Truy vấn "tài liệu chứa ít nhất $k$ trong $q$ từ khóa" cần trộn $q$ danh sách có tổng độ dài $T$. Với $k=q$, đó là AND của $q$ từ khóa; với $k=1$, là OR. Cách thứ nhất trộn lần lượt từng danh sách vào một danh sách đếm bằng TRỘN.
+Truy vấn "tài liệu chứa ít nhất $k$ trong $q$ từ khóa" cần trộn $q$ danh sách có tổng độ dài $T$. Với $k=q$, đó là AND của $q$ từ khóa, có thể trả quá ít tài liệu; với $k=1$, là OR, quá nhiều. Cách thứ nhất trộn lần lượt từng danh sách vào một danh sách đếm bằng TRỘN.
 
 ::: algorithm Thuật toán 12.39 (Ít nhất $k$ trong $q$ danh sách bằng trộn lần lượt, TRỘN-LẦN-LƯỢT)
 **Đầu vào.** $q$ danh sách đảo $L(x_1),\ldots,L(x_q)$ tăng nghiêm ngặt; số nguyên $1\le k\le q$. Đặt $T=\sum_i\lvert L(x_i)\rvert$.
@@ -1593,9 +1591,9 @@ Mỗi định danh của $L(x_1)$ bị so ở cả $q-1$ lần trộn, nên chi 
 
 **Các bước.** K-TRONG-Q($L(x_1),\ldots,L(x_q)$, $k$):
 
-1. VUN-HEAP: dựng heap từ phần tử đầu của mỗi danh sách khác rỗng, kèm chỉ số danh sách.
+1. VUN-HEAP: dựng heap từ phần tử đầu của mỗi danh sách khác rỗng, kèm chỉ số danh sách $\ell$.
 2. Trong khi heap khác rỗng:
-   - *lấy ra:* đặt $u\leftarrow$ định danh ở đỉnh heap và đếm $\leftarrow0$; trong khi đỉnh heap có định danh $u$, LẤY-ĐỈNH ra cặp $(u,\ell)$, tăng đếm 1, và nếu $L(x_\ell)$ còn phần tử, ĐẨY-VÀO heap phần tử kế của $L(x_\ell)$;
+   - *lấy ra:* đặt $u\leftarrow$ định danh ở đỉnh heap và đếm $\leftarrow0$; trong khi heap khác rỗng và đỉnh heap có định danh $u$, LẤY-ĐỈNH ra cặp $(u,\ell)$, tăng đếm 1, và nếu $L(x_\ell)$ còn phần tử, ĐẨY-VÀO heap phần tử kế của $L(x_\ell)$;
    - *xuất:* nếu đếm $\ge k$, xuất $u$.
 
 **Dừng.** Mỗi lần LẤY-ĐỈNH bớt một phần tử chưa xử lý trong $T$ phần tử.
