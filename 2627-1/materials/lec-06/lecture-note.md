@@ -1,1724 +1,1606 @@
-# Bài 06 — Tìm cặp tương đồng bằng LSH
+# Bài 06 — Tìm cặp tương đồng bằng băm nhạy cảm cục bộ
 
-Bài 05 thu mỗi tài liệu về một chữ ký MinHash ngắn mà tỷ lệ hàng trùng ước lượng được độ tương đồng Jaccard. Trong chương này, chúng ta dùng các chữ ký ấy để tìm những cặp tài liệu tương đồng mà không phải so mọi cặp: phân dải (banding) chữ ký để chỉ xác minh các cặp cùng thùng (bucket), tính xác suất bỏ sót và công việc còn lại, khái quát cho các độ đo khác ngoài Jaccard, rồi áp dụng cho đối sánh thực thể, đối sánh vân tay và bản tin gần trùng. Các phương pháp này có tên chung là băm nhạy cảm theo tính cục bộ (locality-sensitive hashing, LSH).
+Bài 05 thu mỗi tài liệu về một chữ ký MinHash ngắn, nhưng kho một triệu tài liệu vẫn có khoảng $5\cdot10^{11}$ cặp chữ ký. Câu hỏi trung tâm của chương: làm thế nào để tìm các cặp tài liệu giống nhau trong kho một triệu tài liệu mà không phải so mọi cặp? Chúng ta trả lời bằng năm đối tượng:
 
-[Bộ trang chiếu Bài 06](lecture-06-tim-cap-tuong-dong-bang-lsh.html) trình bày cùng ký hiệu và dữ kiện; [tệp bài tập Bài 06](material-viewer.html?doc=materials/lec-06/exercises.md&deck=lecture-06-tim-cap-tuong-dong-bang-lsh.html) chứa các bài tập củng cố.
+- phân dải (banding) chữ ký: chia chữ ký thành các dải hàng và chỉ xét những cặp trùng nhau trên cả một dải, gọi là cặp ứng viên;
+- xác suất để một cặp thành ứng viên theo Jaccard của cặp, và cách chọn số dải, số hàng mỗi dải theo ngưỡng;
+- độ đo khoảng cách và họ hàm băm nhạy cảm cục bộ (locality-sensitive hashing, LSH), trong đó hai điểm gần dễ có cùng giá trị băm hơn hai điểm xa;
+- hai phép ghép hàm băm làm tách xa xác suất trùng của cặp gần và của cặp xa;
+- ba họ hàm băm cho khoảng cách Hamming, khoảng cách góc và khoảng cách Euclid.
+
+[Bộ trang chiếu Bài 06](lecture-06-tim-cap-tuong-dong-bang-lsh.html) trình bày cùng chủ đề; [tệp bài tập Bài 06](material-viewer.html?doc=materials/lec-06/exercises.md&deck=lecture-06-tim-cap-tuong-dong-bang-lsh.html) chứa các bài tập củng cố.
 
 ## Mục tiêu học tập
 
 Sau chương này, người học có thể:
 
-1. Phân biệt ứng viên giả với cặp bỏ sót (Mục 1); chia chữ ký thành dải (band), lập khóa dải, dựng thùng, khử lặp và xác minh tập cặp ứng viên trên một ma trận chữ ký nhỏ, và chứng minh đầu ra đúng trên tập ứng viên (Mục 2.1–2.2).
-2. Tính xác suất thành ứng viên $P_{b,r}(s)$, chọn số dải $b$ và số hàng $r$ theo ngưỡng $t$, và đếm công việc phát cặp, xác minh (Mục 2.3–2.5).
-3. Tính năm độ đo khoảng cách $L_q$, Jaccard, góc, chỉnh sửa, Hamming; kiểm một họ hàm là $(d_1,d_2,p_1,p_2)$-nhạy cảm và tính bộ tham số sau phép ghép AND và OR (Mục 3).
-4. Chạy họ chọn tọa độ, họ siêu phẳng (hyperplane) và họ chiếu có dịch trên dữ kiện nhỏ, nêu giả thiết của từng bảo đảm xác suất và chi phí tính chữ ký (Mục 4).
-5. Chọn biểu diễn, họ hàm và bước xác minh cho đối sánh thực thể, đối sánh vân tay và bản tin gần trùng (Mục 5, Tình huống 06.1–06.4).
+1. Lập vết phân dải chữ ký và xác minh ứng viên (Mục 2).
+2. Tính xác suất, số ứng viên và chi phí (Mục 2, 3).
+3. Chọn số dải và số hàng theo ngưỡng (Mục 3).
+4. Tính bộ tham số của họ sau phép ghép (Mục 4).
+5. Chứng minh xác suất cùng dấu theo góc giữa hai véc-tơ (Mục 5).
+6. Chọn họ băm theo độ đo của dữ liệu (Mục 5).
 
-<!-- note-topic-id: lec-06-topic-18 -->
 ## Kiến thức tiên quyết
 
-Số hiệu `01.k`, `05.k` chỉ ghi chú Bài 01, Bài 05; mỗi kết quả được dẫn như vậy được phát biểu lại dưới đây.
+Số hiệu `01.k`, `05.k` chỉ ghi chú Bài 01, Bài 05. MMDS là giáo trình *Mining of Massive Datasets*, ấn bản 3.
 
-- **Độ tương đồng Jaccard** (Định nghĩa 01.9). Với hai tập hữu hạn $A$, $B$ không cùng rỗng, $\mathrm{SIM}(A,B)=|A\cap B|/|A\cup B|$. Giá trị nằm trong $[0,1]$ và bằng $1$ khi và chỉ khi $A=B$.
-- **Shingle** (Định nghĩa 05.2). Một $k$-shingle của tài liệu là một đoạn liên tiếp dài $k$ trong biểu diễn văn bản đã chọn; tài liệu được biểu diễn bằng tập các shingle của nó.
-- **MinHash và định lý xác suất trùng** (Định nghĩa 05.8; Định lý 05.10). Với một hoán vị $\pi$ của vũ trụ đặc trưng hữu hạn, MinHash của tập không rỗng $A$ là phần tử của $A$ đứng đầu trong thứ tự $\pi$, $h_\pi(A)=\arg\min_{a\in A}\pi(a)$, trong đó $\pi(a)$ là vị trí của $a$. Nếu $\pi$ được chọn đều trong mọi hoán vị và dùng chung cho hai tập không rỗng $A$, $B$, thì $\Pr[h_\pi(A)=h_\pi(B)]=\mathrm{SIM}(A,B)$: phần tử đứng đầu của $A\cup B$ phân phối đều trên $A\cup B$, và hai giá trị bằng nhau đúng khi phần tử ấy thuộc $A\cap B$.
-- **Chữ ký và ước lượng Jaccard** (Định nghĩa 05.11; Mệnh đề 05.12). Chữ ký gồm $n$ giá trị MinHash với $n$ hoán vị dùng chung cho mọi tập. Khi mỗi hoán vị chọn đều, tỷ lệ $\widehat s$ các thành phần trùng của hai chữ ký có kỳ vọng bằng Jaccard của hai tập gốc, không cần các hoán vị độc lập.
-- **Hàm băm thay hoán vị** (Định nghĩa 05.17; Thuật toán 05.18; Mệnh đề 05.22). Khi tính thực tế, mỗi hoán vị được thay bằng một hàm băm trên mã hàng $x\in\{0,\ldots,R-1\}$, chẳng hạn $f(x)=(\alpha x+\beta)\bmod R$; ở đầu ra của thuật toán quét, tập rỗng cho giá trị quy ước $+\infty$.
-- **Công cụ xác suất** (học phần Xác suất thống kê). Biến cố bù: $\Pr(\overline E)=1-\Pr(E)$. Với các biến cố độc lập, xác suất của giao bằng tích các xác suất. Chặn hợp: $\Pr(E\cup F)\le\Pr(E)+\Pr(F)$, không cần độc lập. Tuyến tính kỳ vọng: kỳ vọng của một tổng bằng tổng các kỳ vọng, không cần độc lập; kỳ vọng của một biến chỉ báo bằng xác suất của biến cố tương ứng. Bất đẳng thức Jensen: với hàm $g$ lồi trên một khoảng chứa giá trị của biến ngẫu nhiên $X$, $\mathbb E[g(X)]\ge g(\mathbb E[X])$; với $g$ lõm, bất đẳng thức đổi chiều.
-- **Tích vô hướng và chuẩn Euclid** (học phần Đại số tuyến tính). Với $x,y\in\mathbb R^D$, $x\cdot y=\sum_{i=1}^Dx_iy_i$ và $\|x\|_2=\sqrt{x\cdot x}$. Theo bất đẳng thức Cauchy–Schwarz, với $x,y\ne0$ thương $x\cdot y/(\|x\|_2\|y\|_2)$ nằm trong $[-1,1]$.
+- **Jaccard và bài toán cặp gần trùng** (Định nghĩa 01.9, 01.10). Với $S\cup T\ne\varnothing$, $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert$; bài toán trả mọi cặp có Jaccard không nhỏ hơn một ngưỡng, ở đây viết là $t$ như Bài 05.
+- **Xác minh ứng viên** (Mệnh đề 01.16 và đoạn sau Ví dụ 01.9). Tính Jaccard thật trên một tập cặp $A$ và giữ các cặp đạt ngưỡng: kết quả gồm mọi cặp đúng nằm trong $A$ và không có cặp sai. Cặp của $A$ không đạt ngưỡng là *ứng viên giả* (dương giả); cặp đạt ngưỡng ngoài $A$ là *cặp bỏ sót* (âm giả).
+- **Hàm băm và chỉ mục băm** (Định nghĩa 01.8, Ví dụ 01.5). Chỉ mục băm đặt mỗi bản ghi vào thùng của khóa của nó, nên các bản ghi cùng khóa nằm chung một thùng mà không cần so từng đôi.
+- **Mô hình chi phí và thủ tục trộn** (Định nghĩa 01.13, Bổ đề 01.14). Hai tập lưu thành danh sách tăng ngặt cho giao và hợp sau không quá $\lvert S\rvert+\lvert T\rvert$ phép so.
+- **Tập shingle** (Định nghĩa 05.3). Một tài liệu được biểu diễn bằng tập các chuỗi con liên tiếp dài $k$ ký tự lấy từ tài liệu đó.
+- **MinHash và chữ ký** (Định nghĩa 05.12, 05.13, 05.22). Ma trận chữ ký $\mathrm{SIG}$ cỡ $n\times C$ ghi ở ô $(i,c)$ giá trị nhỏ nhất của hàm băm hàng thứ $i$ trên các hàng của $S_c$; khi các hàm băm hàng là song ánh, hai cột trùng ở hàng $i$ đúng khi hai MinHash thứ $i$ trùng. $\widehat s$ là tỷ lệ hàng mà hai cột trùng nhau.
+- **Xác suất trùng MinHash** (Định lý 05.16). Với hoán vị chọn đều, $\Pr[h_\pi(S)=h_\pi(T)]=\mathrm{SIM}(S,T)$.
+- **Chữ ký của bốn tập đặc trưng** (Ví dụ 05.8, 05.15; Bài tập 05.13 của tệp bài tập Bài 05). Bốn hàm băm hàng $f_1,\ldots,f_4$ cho bốn hàng chữ ký $(1,3,0,1)$, $(0,2,0,0)$, $(0,3,0,0)$, $(3,0,1,0)$.
+- **Bất biến vòng lặp** (chứng minh Mệnh đề 01.12). Khẳng định đúng trước lượt đầu, được giữ qua mỗi lượt và cho kết luận khi vòng lặp dừng.
+- **Xác suất và giải tích.** Biến cố độc lập, biến cố bù, tính tuyến tính của kỳ vọng, phân phối đều trên một khoảng, phân phối chuẩn tắc $\mathcal N(0,1)$; bất đẳng thức Jensen $\mathbb E[\phi(Y)]\ge\phi(\mathbb E[Y])$ cho hàm lồi $\phi$; bất đẳng thức Bernoulli $(1+\xi)^b\ge1+b\xi$ với $\xi\ge-1$ và $b$ nguyên dương.
+- **Đại số tuyến tính.** Tích vô hướng $x\cdot y$, chuẩn $\lVert x\rVert_2=\sqrt{x\cdot x}$, góc $\theta$ với $\cos\theta=x\cdot y/(\lVert x\rVert_2\lVert y\rVert_2)$, hình chiếu của $x$ lên véc-tơ đơn vị $u$ là $u\cdot x$.
+
+**Câu hỏi ôn nhanh.**
+
+1. Với bốn tập đặc trưng $S_1=\{\mathrm a,\mathrm d\}$ và $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$ của Ví dụ 05.8, tính $\Pr[h_\pi(S_1)=h_\pi(S_4)]$ khi $\pi$ chọn đều.
+2. Tính chuẩn Euclid của $(3,4)$ và tích vô hướng của $(1,2)$ với $(3,-1)$.
+
+::: solution Lời giải câu hỏi ôn nhanh
+1. Theo Định lý 05.16, xác suất bằng $\mathrm{SIM}(S_1,S_4)=\lvert\{\mathrm a,\mathrm d\}\rvert/\lvert\{\mathrm a,\mathrm c,\mathrm d\}\rvert=2/3$.
+2. $\sqrt{3^2+4^2}=\sqrt{25}=5$; $1\cdot3+2\cdot(-1)=1$.
+:::
 
 ## Bảng ký hiệu
 
-Bảng gồm các ký hiệu dùng xuyên suốt chương; ký hiệu chỉ dùng trong một mục được giới thiệu tại chỗ. Mỗi chữ giữ một nghĩa trong cả chương, trừ các ngoại lệ nêu trong đoạn ngay sau bảng.
+Mỗi ký hiệu giữ một nghĩa trong cả chương; chữ cái chỉ dùng trong một định nghĩa, ví dụ hay thuật toán được gọi tên tại chỗ đó. Các quy ước khác:
+
+- chỉ số cột, hàng chữ ký và dải đếm từ 1;
+- góc đo bằng radian, số đo độ chỉ để đọc;
+- $\operatorname{sign}(0)=+1$;
+- khoảng cách Hamming viết $d_H(x,y)$, vì $h$ luôn là hàm băm.
 
 | Ký hiệu | Ý nghĩa | Miền hoặc kiểu |
 |---|---|---|
-| $C$ | số tài liệu, cũng là số cột của ma trận chữ ký | số nguyên dương |
-| $S_c$ | tập đặc trưng của tài liệu $c$, $1\le c\le C$ | tập hữu hạn, không rỗng |
-| $\mathrm{SIG}$; $V$ | ma trận chữ ký, cột $c$ là chữ ký của $S_c$; miền giá trị của một thành phần chữ ký | $V^{n\times C}$; tập giá trị |
-| $n$ | độ dài chữ ký, tức số hàng của $\mathrm{SIG}$ | số nguyên dương, $n=br$ |
-| $\mathrm{SIM}(A,B)$ | độ tương đồng Jaccard của hai tập hữu hạn không cùng rỗng | $[0,1]$ |
-| $s$; $\widehat s$; $s_{cd}$ | Jaccard của hai tập gốc của một cặp; tỷ lệ hàng chữ ký trùng của cặp ấy; Jaccard của cặp $(c,d)$, $s_{cd}=\mathrm{SIM}(S_c,S_d)$ | $[0,1]$ |
-| $t$ | ngưỡng chấp nhận trên Jaccard gốc | $[0,1]$ |
-| $b$; $r$; $j$ | số dải; số hàng mỗi dải; chỉ số dải | số nguyên dương; $1\le j\le b$ |
-| $z_{j,c}$; $k_{j,c}$ | tuple của cột $c$ ở dải $j$; khóa dải $(j,z_{j,c})$ | $V^r$; $\{1,\ldots,b\}\times V^r$ |
-| $\mathcal C$ | tập cặp ứng viên | tập các cặp $(c,d)$ với $c<d$ |
-| $Q$; $K$ | số lượt phát cặp trước khử lặp; số cặp ứng viên phân biệt, $K=\lvert\mathcal C\rvert$ | số nguyên không âm, $K\le Q$ |
-| $u_{j,z}$ | số mã tài liệu trong thùng có tuple $z$ ở dải $j$ | số nguyên không âm |
-| $N$ | số cặp gần trong giả định về phân bố tương đồng của kho (Mục 2.5) | số nguyên không âm |
-| $T_J(c,d)$ | thời gian tính Jaccard gốc của cặp $(c,d)$ | số phép toán từ máy |
-| $P_{b,r}(s)$ | xác suất một cặp có Jaccard $s$ thành ứng viên khi phân dải $b$ dải, $r$ hàng | $[0,1]$ |
-| $s_{1/2}$ | nghiệm của $P_{b,r}(s)=1/2$ | $(0,1)$ |
-| $d$; $d_J$; $d_H$ | độ đo khoảng cách tổng quát; khoảng cách Jaccard; khoảng cách Hamming | hàm vào $\mathbb R_{\ge0}$ |
-| $\theta$ | góc giữa hai véc-tơ (vector) khác $0$ | $[0,\pi]$, đo bằng radian |
-| $D$; $\Sigma$ | số chiều của véc-tơ; bảng ký hiệu của véc-tơ trong khoảng cách Hamming | số nguyên dương; tập hữu hạn |
-| $\mathbf 1[E]$ | hàm chỉ báo, bằng $1$ khi mệnh đề $E$ đúng và $0$ khi $E$ sai | $\{0,1\}$ |
-| $\mathcal H$; $h$ | họ hàm băm kèm phân phối chọn hàm; một hàm được chọn từ họ | tập hàm; hàm |
-| $(d_1,d_2,p_1,p_2)$; $p$ | bộ tham số của họ nhạy cảm: ngưỡng gần, ngưỡng xa, cận dưới và cận trên của xác suất trùng; xác suất trùng cơ sở của một cặp dưới một hàm chọn từ họ | $0\le d_1<d_2$, $0\le p_2<p_1\le1$; $[0,1]$ |
-| $m$ | số hàm trong chữ ký của Mục 4 | số nguyên dương |
-| $v$; $\widehat p_{\ne}$; $\widehat\theta$ | pháp tuyến của siêu phẳng; tỷ lệ bit khác dấu; góc ước lượng | $\mathbb R^D\setminus\{0\}$; $[0,1]$; $[0,\pi]$ |
-| $u$; $\delta$; $a$; $\ell$ | hướng chiếu đơn vị; độ dịch biên; độ rộng khoảng; khoảng cách giữa hai hình chiếu, $\lvert u\cdot(x-y)\rvert$ | véc-tơ đơn vị; $[0,a)$; số thực dương; $\mathbb R_{\ge0}$ |
-| $\rho$ | khoảng cách Euclid của hai điểm, $\rho=\lVert x-y\rVert_2$ | $\mathbb R_{\ge0}$ |
-| $q_F$; $q_T$ | xác suất hai ảnh khác ngón, cùng ngón cùng có đủ ba ô của một hàm ba ô | $[0,1]$ |
-
-Các quy ước đọc sau dùng trong cả chương.
-
-- Cặp tài liệu luôn viết $(c,d)$ với $c<d$, nên mỗi cặp không thứ tự được đếm một lần.
-- Số thập phân dùng dấu phẩy, ví dụ $0{,}8$. Trong một bộ tham số có số thập phân, các thành phần cách nhau bằng dấu chấm phẩy, ví dụ $(0{,}3;\ 0{,}6;\ 0{,}7;\ 0{,}4)$. Góc đo bằng radian; giá trị theo độ chỉ dùng khi ghi kèm phép quy đổi, chẳng hạn $\pi/3=60^\circ$; khi $d$ đo bằng độ, mức $1-d/\pi$ của họ siêu phẳng viết thành $(180-d)/180$.
-- Chữ $C$ nghiêng là số tài liệu, còn $\mathcal C$ là tập ứng viên.
-- Chữ $d$ đứng trong cặp $(c,d)$ là chỉ số tài liệu; $d(\cdot,\cdot)$ có hai đối số là hàm khoảng cách; chữ $a,b,c,d,e$ đứng trong một tập như $S_1=\{a,d\}$ là tên phần tử của dữ kiện bốn tập đặc trưng (Ví dụ 06.3).
-- Chữ $\pi$ là hoán vị ở MinHash (Mục 1–3); trong $1-\theta/\pi$ và các góc của Mục 3.3, 4.2, 4.3, $\pi$ là hằng số.
-- Chữ $L$ là độ dài dãy con chung dài nhất (Mục 3.4); $L$ trong giả mã của Thuật toán 06.4 là một danh sách thùng, còn $L_q$ là tên chuẩn. Chữ $k$ là độ dài shingle ở phần tiên quyết, khóa dải ở Thuật toán 06.4 và chỉ số khoảng ở Mục 4.3 cùng Bài tập 06.25–06.26 của tệp bài tập; nghĩa được nêu tại chỗ.
-- Chữ $u$ không chỉ số là hướng chiếu, còn $u_{j,z}$ là cỡ thùng. Chữ $z$ có hai chỉ số $z_{j,c}$ là tuple; $z_1,z_2,z_3$ là ba điểm của Ví dụ 06.16.
+| $C$; $c$, $c'$ | số tập hoặc số điểm; hai chỉ số cột của một cặp | $1\le c<c'\le C$ |
+| $S_c$; $s$; $\widehat s$ | tập thứ $c$; Jaccard của cặp đang xét; tỷ lệ hàng chữ ký trùng | tập hữu hạn khác rỗng; $[0,1]$ |
+| $\mathrm{SIG}$; $n$ | ma trận chữ ký; số hàng của nó | ma trận $n\times C$ |
+| $b$; $r$; $j$ | số dải; số hàng mỗi dải; chỉ số dải | $n=br$; $1\le j\le b$ |
+| $z_{j,c}$; $(j,z_{j,c})$ | bộ của cột $c$ ở dải $j$; khóa dải | bộ có thứ tự |
+| $t$; $R_t$ | ngưỡng Jaccard; tập cặp đạt ngưỡng | $t\in(0,1]$ |
+| $\mathcal C$; $\widehat R$ | tập cặp ứng viên; tập kết quả sau xác minh | tập cặp $(c,c')$ với $c<c'$ |
+| $Q$; $K$; $T_J$ | số lượt phát cặp; số ứng viên phân biệt; chi phí một lần tính Jaccard trên tập gốc | số nguyên; thời gian |
+| $P_{b,r}(s)$; $s_{1/2}$ | xác suất thành ứng viên; ngưỡng một nửa | $[0,1]$ |
+| $d$; $d_1<d_2$; $p_1$, $p_2$; $p$ | độ đo khoảng cách; hai ngưỡng; hai cận xác suất; xác suất trùng của một hàm | $p_1>p_2$ |
+| $\mathcal H$; $h$; $g$ | họ hàm băm; một hàm của họ; hàm ghép từ nhiều hàm của họ | |
+| $x$, $y$; $D$; $\theta$ | hai điểm; số chiều; góc giữa hai véc-tơ | $\mathbb R^D$ hoặc $\{0,1\}^D$; $[0,\pi]$ |
+| $\lVert x-y\rVert_q$; $d_H$ | khoảng cách $L_q$; khoảng cách Hamming | $q\ge1$ hoặc $q=\infty$ |
+| $v$; $m$ | pháp tuyến của siêu phẳng; số hàm của chữ ký dấu | $v\in\mathbb R^D$ |
+| $a$; $u$; $\delta$; $\ell$ | độ dài thùng; hướng chiếu; độ dịch; khoảng cách hai hình chiếu | $a>0$; $\delta\in[0,a)$ |
+| $\Pr$, $\mathbb E$ | xác suất, kỳ vọng theo cách chọn hàm băm (hoán vị, hàm của họ); cặp cố định | |
 
 <!-- note-topic-id: lec-06-topic-01 -->
-## 1. Bài toán tìm cặp tương đồng
+## 1. Hai bài toán tìm cặp gần
 
-Bài 05 kết thúc với một cách so hai tài liệu nhanh: thay hai tập shingle lớn bằng hai cột chữ ký MinHash dài $n$, rồi lấy tỷ lệ hàng trùng $\widehat s$ làm ước lượng của Jaccard, vì mỗi hàng trùng với xác suất đúng bằng Jaccard (Định lý 05.10; Mệnh đề 05.12). Kết quả đó giảm chi phí so một cặp. Nó chưa giảm số cặp phải so, và với một kho lớn, số cặp mới là đại lượng quyết định thời gian chạy.
+Ví dụ 05.2 thu mỗi tài liệu của kho một triệu tài liệu về một chữ ký 256 thành phần, cả kho khoảng $10^9$ byte. Kho vẫn có $499\,999\,500\,000$ cặp, và so mọi cặp chữ ký tốn khoảng $1{,}28\cdot10^{14}$ phép so, tức khoảng $1{,}48$ ngày ở một nano giây mỗi phép so. Chữ ký rút ngắn một lần so; số cặp phải so không đổi. Chúng ta xét hai bài toán:
 
-::: example Ví dụ 06.1 (Kho một triệu tài liệu; *Mining of Massive Datasets* (MMDS), Ví dụ 3.10, tr.92)
-**Dữ kiện.** Kho có $C=10^6$ tài liệu; mỗi chữ ký có $n=250$ thành phần, mỗi thành phần là số nguyên 4 byte. Ta thêm giả định mỗi lần so một cặp chữ ký mất $1\,\mu\mathrm{s}$.
+- tìm các cặp có Jaccard cao từ ma trận chữ ký, chỉ tính Jaccard trên một phần nhỏ các cặp;
+- tìm các cặp điểm gần nhau theo một độ đo khoảng cách (distance measure), khi dữ liệu là véc-tơ số hay chuỗi bit và không có chữ ký MinHash.
 
-**Dung lượng chữ ký.** Ma trận chữ ký chiếm $10^6\cdot250\cdot4=10^9$ byte, tức khoảng 1 GB, vừa bộ nhớ chính của một máy.
+![Sơ đồ khung chung của chương: chữ ký MinHash (Mục 2, 3) và điểm với độ đo d (Mục 4, 5) đi vào bộ tạo ứng viên; tập ứng viên qua bước xác minh thành kết quả.](img/lec-06/note-cau-truc-bai-06.svg)
 
-**Số cặp.** Số cặp không thứ tự của $C$ tài liệu là số tổ hợp chập hai:
+Hai nhánh đầu vào là hai bài toán; cả hai qua cùng một khung: bộ tạo ứng viên (candidate generator) chọn một phần nhỏ các cặp, bước xác minh tính Jaccard hay khoảng cách thật trên phần đó. Nhãn dưới bộ tạo ứng viên ghi hai đại lượng cần kiểm soát: khả năng sót cặp đúng và số ứng viên giả.
 
+### 1.1 Cặp có Jaccard cao trên chữ ký
+
+::: definition Định nghĩa 06.1 (Bài toán tìm cặp có Jaccard cao trên chữ ký)
+**Đầu vào.** $C$ tập hữu hạn, khác rỗng $S_1,\ldots,S_C$; ma trận chữ ký $\mathrm{SIG}$ cỡ $n\times C$ của chúng (Định nghĩa 05.13, 05.22), lập bằng $n$ hoán vị chọn đều và độc lập; ngưỡng $t\in(0,1]$.
+
+**Đầu ra.** Một tập cặp $\widehat R\subseteq R_t$, với
 $$
-\binom{10^6}{2}=\frac{10^6\cdot(10^6-1)}{2}=499\,999\,500\,000.
+R_t=\{(c,c'):1\le c<c'\le C,\ \mathrm{SIM}(S_c,S_{c'})\ge t\},
 $$
+sao cho xác suất một cặp của $R_t$ vắng mặt trong $\widehat R$, lấy theo cách chọn các hoán vị với các tập cố định, tính được từ Jaccard của cặp đó.
 
-Như vậy, so mọi cặp nghĩa là khoảng $5\cdot10^{11}$ lần so chữ ký.
-
-**Thời gian.** Với $1\,\mu\mathrm{s}=10^{-6}$ giây mỗi cặp, tổng thời gian là $499\,999{,}5$ giây. Chia cho $86\,400$ giây mỗi ngày, ta được khoảng $5{,}787$ ngày.
-
-**Kiểm tra lại.** $500\,000\cdot999\,999=499\,999\,500\,000$, khớp với số cặp ở trên.
+**Giới hạn tài nguyên.** Số lần tính Jaccard trên tập gốc nhỏ hơn nhiều so với $\binom C2$; bộ nhớ $O(nC)$ cho chữ ký cộng các bảng băm; một lượt đọc $\mathrm{SIG}$.
 :::
 
-Ví dụ 06.1 tách hai chi phí. Chữ ký làm chi phí mỗi cặp nhỏ và làm dữ liệu vừa bộ nhớ; số cặp vẫn tăng theo bình phương số tài liệu.
+Phương pháp giải gồm hai phần. Một **bộ tạo ứng viên** đọc $\mathrm{SIG}$ và trả tập cặp ứng viên $\mathcal C$; bước **xác minh** tính Jaccard trên tập gốc cho mọi cặp của $\mathcal C$ và giữ các cặp đạt ngưỡng. Theo Mệnh đề 01.16, kết quả là $\widehat R=\mathcal C\cap R_t$: ứng viên giả bị loại, còn cặp bỏ sót không bước nào tìm lại được.
 
-Để rút ngắn thời gian, chúng ta cần một thủ tục chỉ đưa ra một phần nhỏ các cặp để xác minh, và cần biết thủ tục ấy bỏ mất những cặp nào.
+::: example Ví dụ 06.1 (Bốn tập đặc trưng với ngưỡng một nửa)
+**Dữ kiện.** Bốn tập của Ví dụ 05.8: $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$; ngưỡng $t=1/2$; hai hàng chữ ký $(1,3,0,1)$, $(0,2,0,0)$ của Ví dụ 05.15, lập bằng hai hàm băm hàng $f_1$, $f_2$ của Ví dụ 05.14.
 
-Một cách trực quan, chúng ta muốn một bộ lọc rẻ đặt các tài liệu giống nhau vào chung nhóm, rồi chỉ so các cặp trong cùng nhóm. Bộ lọc được phép sai theo hai hướng: để lọt cặp không đủ giống, và bỏ mất cặp đủ giống.
+**Xét mọi cặp.** Sáu cặp $(1,2)$, $(1,3)$, $(1,4)$, $(2,3)$, $(2,4)$, $(3,4)$ có Jaccard $0$, $1/4$, $2/3$, $0$, $1/3$, $1/5$. Chỉ $2/3\ge1/2$, nên $R_{1/2}=\{(1,4)\}$: sáu lần tính Jaccard cho một cặp kết quả.
 
-::: definition Định nghĩa 06.1 (Bài toán tìm cặp tương đồng)
-Cho $C$ tài liệu với các tập đặc trưng hữu hạn, không rỗng $S_1,\ldots,S_C$, và một ngưỡng chấp nhận $t\in[0,1]$.
-
-**Bài toán tìm cặp tương đồng** là tính tập mọi cặp $(c,d)$ với $1\le c<d\le C$ và $\mathrm{SIM}(S_c,S_d)\ge t$.
-
-Một **bộ tạo ứng viên** là thủ tục trả về một tập cặp $\mathcal C\subseteq\{(c,d):1\le c<d\le C\}$; mỗi phần tử của $\mathcal C$ là một **cặp ứng viên** (candidate pair).
-
-**Xác minh** là bước tính Jaccard gốc $\mathrm{SIM}(S_c,S_d)$ cho từng cặp của $\mathcal C$ và giữ cặp có giá trị ít nhất $t$.
-
-Một **ứng viên giả** (false positive) là cặp thuộc $\mathcal C$ có $\mathrm{SIM}(S_c,S_d)<t$. Một **cặp bỏ sót** (false negative) là cặp có $\mathrm{SIM}(S_c,S_d)\ge t$ nhưng không thuộc $\mathcal C$.
+**Chữ ký thay tập gốc.** Cột 1 và cột 4 đều là $(1,0)$, nên $\widehat s(S_1,S_4)=1$, trong khi $s=2/3$. Quyết định cuối vì vậy dùng Jaccard trên tập gốc.
 :::
 
-Định nghĩa 06.1 chia việc tìm cặp thành hai bước có vai trò khác nhau. Bộ tạo ứng viên quyết định cặp nào được xét. Bước xác minh dùng dữ liệu gốc nên phán quyết của nó chính xác trên các cặp được xét. Hệ quả là hai loại sai có bản chất khác nhau: ứng viên giả chỉ tốn thêm một lần xác minh rồi bị loại, còn cặp bỏ sót không bao giờ được xét nên không bước nào sau đó tìm lại được.
+**Ứng dụng.** Các hệ thống sau tạo ứng viên từ chữ ký MinHash theo dải hàng.
 
-Định nghĩa bao hàm Ví dụ 06.1 như một trường hợp biên. Bộ tạo tầm thường trả mọi cặp: nó không có cặp bỏ sót, nhưng $\lvert\mathcal C\rvert=499\,999\,500\,000$ và ta quay lại đúng phép so mọi cặp. Ở đầu kia, bộ tạo trả tập rỗng không tốn gì nhưng bỏ sót mọi cặp đạt ngưỡng. Một bộ tạo hữu ích nằm giữa hai cực này.
-
-::: remark Nhận xét 06.2 (Hai đại lượng $s$ và $\widehat s$; MMDS Ví dụ 3.8, tr.85–86)
-Với một cặp cố định $(c,d)$, ta viết $s=\mathrm{SIM}(S_c,S_d)$ cho Jaccard của hai tập gốc và $\widehat s$ cho tỷ lệ hàng trùng của hai cột chữ ký. Đại lượng $s$ là tính chất của dữ liệu; $\widehat s$ còn phụ thuộc các hoán vị đã chọn khi lập chữ ký.
-
-Cho $S_1=\{a,d\}$, $S_4=\{a,c,d\}$ và hai hàng chữ ký trong đó cột 1 và cột 4 đều bằng $(1,0)$. Khi đó $\widehat s=1$, trong khi $s=2/3$. Định nghĩa 06.1 đặt ngưỡng trên $s$, nên bước xác minh tính $s$; giá trị $\widehat s$ chỉ dùng để tổ chức bộ tạo ứng viên.
-:::
-
-Bộ tạo ứng viên cần chạy trên dữ liệu đã có sau Bài 05, tức ma trận chữ ký, và không được duyệt mọi cặp. Hình sau cho cấu trúc của chương dưới dạng một quy trình bốn khối.
-
-![Sơ đồ bốn khối nối từ trái sang phải: "Chữ ký" (ma trận chữ ký của các tài liệu), "Khóa dải" (mỗi cột tạo khóa từ từng dải), "Ứng viên" (tập cặp duy nhất trước khi xác minh) và "Kiểm tập gốc" (tính Jaccard trên tập gốc và giữ cặp đạt ngưỡng).](img/lec-06/quy-trinh-cap.svg)
-
-Hình đọc từ trái sang phải theo đường đi của dữ liệu. Ở Mục 2, chúng ta xây hai khối giữa: lập khóa dải từ chữ ký, gom các cột cùng khóa và lấy hợp các cặp thành tập ứng viên $\mathcal C$; khối cuối là bước xác minh của Định nghĩa 06.1.
-
-Ở Mục 3 và Mục 4, chúng ta thay khối đầu: chữ ký MinHash chỉ phục vụ Jaccard trên tập, nên với véc-tơ và chuỗi chúng ta cần một họ hàm băm khác hợp với độ đo đang dùng. Ở Mục 5, chúng ta đổi cách biểu diễn dữ liệu trước khối đầu cho ba bài toán cụ thể, còn hai khối cuối giữ nguyên.
-
-::: exercise Bài tập 06.1
-Dữ kiện: kho $C=10^6$ tài liệu, chữ ký $n=250$ thành phần 4 byte, giả định $1\,\mu\mathrm{s}$ mỗi lần so cặp (Ví dụ 06.1); hai tập $S_1=\{a,d\}$, $S_4=\{a,c,d\}$ có hai cột chữ ký cùng bằng $(1,0)$ (Nhận xét 06.2).
-
-(a) Với chữ ký đã vừa bộ nhớ, nêu giới hạn còn lại của phép so mọi cặp và tập trung gian cần tạo trước khi tính Jaccard gốc.
-
-(b) Với $C=10^5$ tài liệu và cùng giả định thời gian, tính số cặp, tổng thời gian và số lần số cặp giảm so với $C=10^6$.
-
-(c) Cặp $(1,4)$ có $\widehat s=1$ và $s=2/3$. Nêu đại lượng quyết định cặp có đạt ngưỡng $t$ hay không.
-:::
-
-::: hint
-Câu (b) dùng $\binom C2=C(C-1)/2$. Câu (c) xét bước nào của Định nghĩa 06.1 so với ngưỡng.
-:::
-
-::: solution
-(a) Số cặp vẫn là $\binom{10^6}{2}=499\,999\,500\,000$. Cần tạo tập ứng viên $\mathcal C$ rồi chỉ tính Jaccard gốc trên các cặp trong tập này. Chữ ký ngắn giảm dữ liệu mỗi cặp nhưng chưa giảm số cặp.
-
-(b) $\binom{10^5}{2}=4\,999\,950\,000$ cặp. Với $10^{-6}$ giây mỗi cặp, tổng thời gian khoảng $5\,000$ giây, gần $1{,}4$ giờ. Giảm số tài liệu 10 lần làm số cặp giảm khoảng 100 lần, vì số cặp tăng theo bình phương số tài liệu.
-
-(c) Đại lượng quyết định là $s=\mathrm{SIM}(S_1,S_4)$, tính ở bước xác minh trên tập gốc. Giá trị $\widehat s=1$ chỉ là tỷ lệ trùng của hai hàng chữ ký đã lấy.
-
-**Kiểm tra lại.** $499\,999\,500\,000/4\,999\,950\,000\approx100{,}0009$, khớp với "khoảng 100 lần".
-:::
-
-Như vậy, chúng ta đã đặt bài toán tìm cặp tương đồng (Định nghĩa 06.1), tách bộ tạo ứng viên khỏi bước xác minh và đặt tên cho hai loại sai; Ví dụ 06.1 cho thấy chữ ký đã giải quyết bộ nhớ nhưng chưa giải quyết số cặp. Tuy nhiên, định nghĩa chỉ nói bộ tạo phải trả về điều gì, chưa cho cách dựng một bộ tạo không duyệt mọi cặp, và chưa cho cách đo số cặp bỏ sót. Trong Mục 2, chúng ta dựng bộ tạo đầu tiên từ chính ma trận chữ ký bằng phép phân dải, chứng minh tính đúng của nó, tính xác suất một cặp được xét và đếm công việc còn lại.
-
-## 2. Phân dải chữ ký MinHash
-
-Sau Mục 1, kho một triệu tài liệu vẫn có khoảng $5\cdot10^{11}$ cặp, và bộ tạo ứng viên duy nhất chúng ta có là bộ tạo tầm thường trả mọi cặp. Dữ liệu sẵn có là ma trận chữ ký $\mathrm{SIG}\in V^{n\times C}$, có một cột cho mỗi tài liệu, cùng định lý MinHash: mỗi hàng của hai cột trùng nhau với xác suất bằng Jaccard của hai tập gốc. Việc cần làm là biến tính chất đó thành một bộ tạo ứng viên không duyệt mọi cặp, rồi đo cái giá của nó bằng xác suất bỏ sót và số phép xác minh.
+- Lớp `MinHashLSH` của thư viện datasketch (Python) chia chữ ký thành các dải giá trị; truy vấn trả mọi tài liệu trùng với truy vấn trên ít nhất một dải, và ứng dụng cần ngưỡng chính xác phải tự tính lại Jaccard (datasketch, "MinHash LSH").
+- Lớp `MinHashLSH` của Apache Spark MLlib, qua phép nối `approxSimilarityJoin`, dùng dải một hàng ($r=1$), tự tính Jaccard thật của các cặp chung thùng và chỉ trả các cặp đạt ngưỡng (Apache Spark, "Locality Sensitive Hashing").
+- Khi lọc trùng dữ liệu huấn luyện mô hình ngôn ngữ, Lee và cộng sự lập chữ ký $9\,000$ MinHash cho tập cụm 5 từ, chia thành $450$ dải $20$ giá trị và coi hai tài liệu trùng ít nhất một dải là ứng viên. Một ứng viên bị coi là trùng khi Jaccard thật và độ tương đồng chỉnh sửa (edit similarity), một độ đo trên chuỗi ký tự, đều trên $0{,}8$ (Lee và cộng sự 2022, §4.2, Phụ lục A).
 
 <!-- note-topic-id: lec-06-topic-02 -->
-### 2.1 Dải, khóa dải và tập ứng viên
+### 1.2 Cặp gần theo một độ đo khoảng cách
 
-Cách tiếp cận chung của LSH là băm mỗi đối tượng nhiều lần sao cho đối tượng giống nhau dễ rơi vào cùng thùng hơn đối tượng khác nhau, rồi coi mọi cặp chung thùng ở ít nhất một lần băm là cặp ứng viên (MMDS §3.4.1, tr.92). Với chữ ký MinHash, một lựa chọn thô là dùng một hàng làm khóa băm. Khi đó cặp có Jaccard $0{,}3$ chung thùng với xác suất $0{,}3$, nên rất nhiều cặp xa thành ứng viên. Chúng ta cần một khóa khắt khe hơn một hàng nhưng vẫn cho cặp gần nhiều cơ hội gặp nhau.
+MinHash chỉ đo Jaccard của tập; với véc-tơ số, mức gần của hai điểm đo bằng một hàm khoảng cách.
 
-Một cách trực quan, chúng ta cắt chữ ký thành nhiều đoạn ngắn và dùng mỗi đoạn làm một khóa. Hai cột chỉ chung khóa ở một đoạn khi trùng mọi hàng của đoạn ấy, điều dễ xảy ra với cột rất giống nhau và hiếm với cột ít giống. Vì có nhiều đoạn, một cặp giống nhau có nhiều cơ hội trùng ít nhất một đoạn. Để thấy vì sao phải so cả đoạn chứ không so từng hàng, xem ví dụ sau.
+::: definition Định nghĩa 06.2 (Độ đo khoảng cách)
+Cho tập điểm $X$. Hàm $d:X\times X\to\mathbb R$ là một **độ đo khoảng cách** trên $X$ khi với mọi $x,y,z\in X$:
 
-::: example Ví dụ 06.2 (Năm cột, dải ba hàng; MMDS Ví dụ 3.11 và Hình 3.7, tr.92–93)
-**Dữ kiện.** Chữ ký có $n=12$ hàng chia thành $b=4$ dải, mỗi dải $r=3$ hàng. Dải đầu của năm cột là
-
-$$
-(1,3,0),\quad (0,2,1),\quad (0,1,3),\quad (0,2,1),\quad (2,2,1).
-$$
-
-**Tính.** Cột 2 và cột 4 có cùng bộ ba giá trị $(0,2,1)$, nên chung thùng ở dải đầu. Cột 2 và cột 3 chỉ trùng thành phần đầu, bằng $0$; hai bộ ba khác nhau nên hai cột khác thùng. Cột 5 trùng hai thành phần cuối với cột 2 nhưng khác thành phần đầu, nên cũng khác thùng.
-
-**Kết luận.** Trong mười cặp của năm cột, chỉ cặp $(2,4)$ chung thùng ở dải đầu. Chín hàng còn lại không được cho, nên chưa kết luận được cặp $(2,3)$ có chung thùng ở một dải khác hay không.
-
-**Kiểm tra lại.** Năm bộ ba có bốn giá trị phân biệt, trong đó chỉ $(0,2,1)$ xuất hiện hai lần, ứng với đúng một cặp.
+- $d(x,y)\ge0$;
+- $d(x,y)=0$ khi và chỉ khi $x=y$;
+- $d(x,y)=d(y,x)$;
+- $d(x,z)\le d(x,y)+d(y,z)$ (bất đẳng thức tam giác).
 :::
 
-Ví dụ 06.2 cho thấy điều kiện chung thùng ở một dải là trùng mọi hàng của dải, không phải trùng một hàng. Định nghĩa sau phát biểu điều kiện này cho mọi dải và đưa số dải vào khóa.
+::: definition Định nghĩa 06.3 (Bài toán tìm cặp gần theo một độ đo khoảng cách)
+**Đầu vào.** $C$ điểm $x_1,\ldots,x_C$ của một tập $X$ có độ đo khoảng cách $d$; hai ngưỡng $0\le d_1<d_2$.
 
-::: definition Định nghĩa 06.3 (Dải, khóa dải và tập ứng viên)
-Cho ma trận chữ ký $\mathrm{SIG}\in V^{n\times C}$ và hai số nguyên dương $b$, $r$ với $n=br$.
+**Đầu ra.** Một tập ứng viên $\mathcal C$ và tập kết quả $\widehat R=\{(c,c')\in\mathcal C:d(x_c,x_{c'})\le d_1\}$, sao cho mỗi cặp có $d\le d_1$ thuộc $\mathcal C$ với xác suất cao và mỗi cặp có $d\ge d_2$ thuộc $\mathcal C$ với xác suất thấp.
 
-**Dải** thứ $j$, $1\le j\le b$, gồm các hàng $(j-1)r+1,\ldots,jr$ của $\mathrm{SIG}$.
-
-**Tuple** của cột $c$ ở dải $j$ là bộ $r$ giá trị có thứ tự $z_{j,c}=\bigl(\mathrm{SIG}_{(j-1)r+1,\,c},\ldots,\mathrm{SIG}_{jr,\,c}\bigr)\in V^r$.
-
-**Khóa dải** của cột $c$ ở dải $j$ là $k_{j,c}=(j,z_{j,c})$. Hai cột $c$, $d$ **trùng dải** $j$ khi $k_{j,c}=k_{j,d}$. **Thùng** của khóa $k$ là tập các cột có khóa dải bằng $k$.
-
-**Tập ứng viên của phân dải** là
-
-$$
-\mathcal C=\{(c,d):1\le c<d\le C,\ \exists j\in\{1,\ldots,b\}:\ k_{j,c}=k_{j,d}\}.
-$$
+**Giới hạn tài nguyên.** Số lần tính $d$ nhỏ hơn nhiều so với $\binom C2$.
 :::
 
-Định nghĩa có ba thành phần. Tham số $r$ quyết định độ khắt khe của một phép thử: hai cột phải trùng cả $r$ hàng của dải. Tham số $b$ quyết định số phép thử: chỉ cần trùng một trong $b$ dải. Khóa chứa cả số dải $j$, nên hai tuple bằng nhau ở hai dải khác nhau không tạo cùng khóa; nếu bỏ $j$, hai cột không trùng ở dải nào vẫn có thể chung thùng. Công thức của $\mathcal C$ đọc là: một cặp là ứng viên khi tồn tại ít nhất một dải mà ở đó hai cột trùng mọi hàng.
+Cặp có $d_1<d<d_2$ có thể thuộc hay không thuộc $\mathcal C$; khoảng hở giữa hai ngưỡng là nơi xác suất thành ứng viên được phép đổi dần theo khoảng cách.
 
-Định nghĩa bao hàm Ví dụ 06.2 như sau: $k_{1,2}=k_{1,4}=(1,(0,2,1))$, nên $(2,4)\in\mathcal C$; còn cặp $(2,3)$ thuộc $\mathcal C$ hay không phụ thuộc ba dải chưa được cho.
+::: example Ví dụ 06.2 (Hai véc-tơ bốn chiều)
+**Dữ kiện.** $x=(3,4,5,6)$, $y=(4,3,2,1)$.
 
-![Ma trận chữ ký có n hàng chia thành bốn dải chồng lên nhau theo chiều dọc; mỗi dải gồm r hàng và tạo một khóa ghi là (1, tuple), (2, tuple), (3, tuple), (4, tuple); chú thích ghi b dải, mỗi dải r hàng, n = br.](img/lec-06/phan-dai-chu-ky.svg)
-
-Trên hình, mỗi dải là một khối hàng liên tiếp; khóa bên phải mỗi dải mang số thứ tự của dải trước tuple. Hình ứng với các dòng "dải", "tuple" và "khóa dải" của Định nghĩa 06.3, với $b=4$ như Ví dụ 06.2.
-
-### 2.2 Thuật toán phân dải và tính đúng
-
-Định nghĩa 06.3 mô tả $\mathcal C$ bằng một điều kiện "tồn tại $j$" trên từng cặp. Kiểm điều kiện ấy cho từng cặp lại là duyệt mọi cặp. Để tránh điều đó, chúng ta gom các cột theo khóa vào thùng rồi chỉ phát cặp bên trong mỗi thùng. Ví dụ sau chạy tay toàn bộ quy trình trên dữ kiện của Bài 05.
-
-::: example Ví dụ 06.3 (Bốn tập đặc trưng; MMDS Ví dụ 3.8, tr.85–86)
-**Dữ kiện.** Bốn tập là
-
-$$
-S_1=\{a,d\},\quad S_2=\{c\},\quad S_3=\{b,d,e\},\quad S_4=\{a,c,d\},
-$$
-
-với ma trận chữ ký hai hàng đã tính ở Bài 05 (Ví dụ 05.12):
-
-| Hàng chữ ký | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
-|---|---:|---:|---:|---:|
-| 1 | 1 | 3 | 0 | 1 |
-| 2 | 0 | 2 | 0 | 0 |
-
-Ta chọn $b=2$, $r=1$ và ngưỡng $t=2/3$. Mỗi hàng là một dải; khóa của cột $c$ ở dải $j$ là $(j,(\mathrm{SIG}_{j,c}))$.
-
-**Dựng thùng.** Bắt đầu với từ điển thùng $B$ rỗng. Ở dải 1, cột 1 tạo danh sách mới tại khóa $(1,(1))$; cột 2 tạo danh sách tại $(1,(3))$; cột 3 tạo danh sách tại $(1,(0))$; cột 4 có khóa $(1,(1))$ đã có nên được nối vào danh sách của cột 1. Ở dải 2, cột 1 tạo danh sách tại $(2,(0))$, cột 2 tạo danh sách tại $(2,(2))$, cột 3 và cột 4 được nối vào danh sách $(2,(0))$. Tổng cộng có $bC=8$ lượt chèn.
-
-| Dải | Khóa | Danh sách mã | Cặp phát |
-|---|---|---|---|
-| 1 | $(1,(1))$ | 1, 4 | $(1,4)$ |
-| 1 | $(1,(3))$ | 2 | không có |
-| 1 | $(1,(0))$ | 3 | không có |
-| 2 | $(2,(0))$ | 1, 3, 4 | $(1,3)$, $(1,4)$, $(3,4)$ |
-| 2 | $(2,(2))$ | 2 | không có |
-
-**Phát và khử lặp.** Có bốn lượt phát cặp; cặp $(1,4)$ được phát hai lần, một lần ở mỗi dải. Hợp các cặp vào tập $\mathrm{CAND}$ cho ba cặp phân biệt, đúng là tập ứng viên của dữ kiện này:
-
-$$
-\mathrm{CAND}=\mathcal C=\{(1,3),(1,4),(3,4)\}.
-$$
-
-**Xác minh.** Ba phép tính Jaccard gốc cho
-
-$$
-\mathrm{SIM}(S_1,S_3)=\frac14,\qquad
-\mathrm{SIM}(S_1,S_4)=\frac23,\qquad
-\mathrm{SIM}(S_3,S_4)=\frac15.
-$$
-
-Chỉ $(1,4)$ đạt ngưỡng $2/3$, nên tập kết quả là $\mathrm{OUT}=\{(1,4)\}$; hai cặp $(1,3)$ và $(3,4)$ là ứng viên giả.
-
-**Kiểm tra lại.** $S_1\cap S_3=\{d\}$ và $S_1\cup S_3=\{a,b,d,e\}$ cho $1/4$; $S_1\cap S_4=\{a,d\}$ và $S_1\cup S_4=\{a,c,d\}$ cho $2/3$; $S_3\cap S_4=\{d\}$ và $S_3\cup S_4=\{a,b,c,d,e\}$ cho $1/5$. Tài liệu 2 không chung khóa với tài liệu nào nên không xuất hiện trong $\mathcal C$.
-:::
-
-Ví dụ 06.3 dùng hai hàm MinHash cố định, nên mọi bước đều xác định. Thuật toán sau viết lại các bước ấy cho dữ liệu tổng quát, với đúng tên gọi của ví dụ: từ điển thùng $B$, tập cặp $\mathrm{CAND}$ và tập kết quả $\mathrm{OUT}$.
-
-::: algorithm Thuật toán 06.4 (Phân dải và xác minh)
-**Đầu vào.** Ma trận chữ ký $\mathrm{SIG}\in V^{n\times C}$; các tập gốc hữu hạn, không rỗng $S_1,\ldots,S_C$; hai số nguyên dương $b$, $r$ với $n=br$; ngưỡng $t\in[0,1]$.
-
-**Đầu ra.** Tập $\mathrm{OUT}=\{(c,d)\in\mathcal C:\ \mathrm{SIM}(S_c,S_d)\ge t\}$, với $\mathcal C$ của Định nghĩa 06.3.
-
-**Giả thiết.** $B$ là bảng băm (hash table) so khóa đầy đủ; sau khi đọc khóa, tra và chèn tốn thời gian kỳ vọng $O(1)$. Đọc và sao chép một tuple dài $r$ tốn $O(r)$.
-
-1. Khởi tạo $B$ là từ điển rỗng, $\mathrm{CAND}$ và $\mathrm{OUT}$ là tập rỗng.
-2. Với mỗi dải $j=1,\ldots,b$ và mỗi cột $c=1,\ldots,C$: sao chép tuple $z\leftarrow z_{j,c}$, đặt $k\leftarrow(j,z)$; nếu $k$ chưa có trong $B$ thì tạo $B[k]$ là danh sách rỗng; nối $c$ vào cuối $B[k]$.
-3. Với mỗi danh sách $L$ của $B$ và mỗi cặp $c<d$ thuộc $L$: thêm $(c,d)$ vào $\mathrm{CAND}$.
-4. Với mỗi $(c,d)\in\mathrm{CAND}$: tính $\mathrm{SIM}(S_c,S_d)$; nếu giá trị ít nhất $t$ thì thêm $(c,d)$ vào $\mathrm{OUT}$.
-5. Trả $\mathrm{OUT}$.
-
-```text
-B ← từ điển rỗng; CAND ← tập rỗng; OUT ← tập rỗng
-với j = 1, …, b:
-    với c = 1, …, C:
-        z ← bản sao SIG[(j−1)r+1 : jr, c]
-        k ← (j, z)
-        nếu k chưa có trong B: B[k] ← danh sách rỗng
-        B[k].append(c)
-với mỗi danh sách L trong B:
-    với mỗi c < d thuộc L: CAND.add((c, d))
-với mỗi (c, d) trong CAND:
-    nếu SIM(S_c, S_d) ≥ t: OUT.add((c, d))
-trả OUT
-```
-
-**Dừng.** Bước 2 có $bC$ lượt; bước 3 duyệt hữu hạn danh sách, mỗi danh sách hữu hạn; bước 4 duyệt $\lvert\mathrm{CAND}\rvert\le\binom C2$ cặp. Thuật toán dừng.
-
-**Trường hợp biên.** Với $C<2$ hoặc khi mọi thùng có ít hơn hai phần tử, bước 3 không phát cặp và $\mathrm{OUT}$ rỗng. Tập gốc rỗng nằm ngoài đầu vào vì Jaccard của hai tập rỗng không xác định.
-
-**Chi phí.** Gọi $Q$ là số lượt thêm cặp ở bước 3, $K=\lvert\mathrm{CAND}\rvert$ và $T_J(c,d)$ là thời gian tính Jaccard gốc của cặp $(c,d)$; Mệnh đề 06.11 chứng minh bảng sau.
-
-| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
-|---|---|---|---|
-| 2: sao chép tuple, tra và chèn | $bC$ | $O(r)$ kỳ vọng | $O(nC)$ |
-| 3: phát cặp vào tập | $Q$ | $O(1)$ kỳ vọng | $O(Q)$ |
-| 4: xác minh | $K$ | $T_J(c,d)$ | $\sum_{(c,d)\in\mathcal C}T_J(c,d)$ |
-:::
-
-Thuật toán 06.4 thay điều kiện "tồn tại $j$" bằng việc gom cột: thao tác quyết định là nối mã cột vào danh sách của khóa dải của nó ở bước 2. Sau đó bước 3 chỉ xét các cặp nằm chung một danh sách, nên không lúc nào thuật toán duyệt mọi cặp của kho. Ví dụ 06.3 là một lượt chạy của thuật toán: bước 2 thực hiện 8 lượt chèn, bước 3 có 4 lượt phát và để lại 3 cặp, bước 4 tính 3 giá trị Jaccard.
-
-Thuật toán có trả đúng tập $\mathcal C$ của Định nghĩa 06.3 không, kể cả khi một cặp chung thùng ở nhiều dải? Mệnh đề sau trả lời bằng một bất biến của bước 2.
-
-::: proposition Mệnh đề 06.5 (Tính đúng của phân dải và xác minh)
-**Giả thiết.** Ma trận $\mathrm{SIG}$ được cho và không đổi trong lần chạy; bảng $B$ so khóa đầy đủ $(j,z)$, gồm cả số dải; các tập $S_1,\ldots,S_C$ hữu hạn, không rỗng.
-
-**Kết luận.** Thuật toán 06.4 dừng và trả đúng tập $\{(c,d)\in\mathcal C:\ \mathrm{SIM}(S_c,S_d)\ge t\}$.
-
-**Điều kiện áp dụng.** Mọi $C\ge1$, mọi $b,r\ge1$ với $n=br$, mọi $t\in[0,1]$.
-
-**Phạm vi.** Mệnh đề chỉ nói về các cặp trong $\mathcal C$. Nó không khẳng định mọi cặp đạt ngưỡng đều thuộc $\mathcal C$; xác suất điều đó xảy ra là nội dung của Định lý 06.7.
-:::
-
-::: proof Chứng minh Mệnh đề 06.5
-Ý tưởng: bước 2 giữ một bất biến về các danh sách; khi bước 2 kết thúc, bất biến cho biết hai cột chung danh sách đúng khi chúng trùng một khóa dải. Phần còn lại là đọc bước 3 và bước 4.
-
-**Bước 1 (bất biến và khởi tạo).** Bất biến của dải $j$ là: sau mỗi lượt chèn, mỗi cột đã xử lý ở dải $j$ nằm đúng một lần trong danh sách của khóa $k_{j,c}$; mỗi danh sách có khóa mang chỉ số $j$ chỉ chứa các cột đã xử lý có khóa đó; các danh sách của những dải trước không đổi. Ở đầu dải $j$, chưa có cột nào được xử lý ở dải này và, vì số dải nằm trong khóa, chưa có danh sách nào có khóa mang chỉ số $j$; hai vế đầu vì vậy không có trường hợp nào cần kiểm. Vế thứ ba đúng vì chưa có lượt chèn nào của dải $j$.
-
-**Bước 2 (duy trì).** Xét lượt chèn cột $c$ ở dải $j$. Khóa $k=(j,z_{j,c})$ được tính đúng từ các hàng của dải $j$. Nếu $k$ mới, một danh sách rỗng được tạo; nếu $k$ đã có, các mã trong danh sách được giữ nguyên. Nối $c$ vào $B[k]$ đặt $c$ vào đúng danh sách của khóa của nó và không chạm danh sách nào khác, vì bảng so khóa đầy đủ nên chỉ một danh sách ứng với $k$. Bất biến được duy trì.
-
-**Bước 3 (kết thúc dựng thùng).** Khi bước 2 xử lý xong mọi dải, theo Bước 1 và Bước 2, danh sách của khóa $(j,z)$ là đúng tập $\{c:\ z_{j,c}=z\}$. Do đó hai cột $c$, $d$ cùng nằm trong một danh sách khi và chỉ khi tồn tại $j$ với $k_{j,c}=k_{j,d}$.
-
-**Bước 4 (phát cặp và xác minh).** Bước 3 của Thuật toán 06.4 thêm $(c,d)$ vào $\mathrm{CAND}$ đúng khi $c$, $d$ chung một danh sách; $\mathrm{CAND}$ là tập nên một cặp chung nhiều danh sách chỉ có mặt một lần. Theo kết luận của Bước 3 (kết thúc dựng thùng) và Định nghĩa 06.3, $\mathrm{CAND}=\mathcal C$. Bước 4 của Thuật toán 06.4 tính Jaccard, xác định vì các tập không rỗng, và giữ đúng các cặp có giá trị ít nhất $t$.
-
-**Bước 5 (dừng).** Theo mục Dừng của Thuật toán 06.4, mọi vòng lặp hữu hạn. $\square$
-:::
-
-Trên $\mathcal C$, Thuật toán 06.4 cho kết quả chính xác; sai số chỉ đến từ các cặp ngoài $\mathcal C$. Các giả thiết của kết quả có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ phép so khóa đầy đủ, chỉ so ô của bảng băm lưu trữ: nếu hai khóa $(1,(1))$ và $(1,(3))$ của Ví dụ 06.3 rơi vào cùng ô, danh sách của ô chứa các cột 1, 4 và 2, nên cặp $(1,2)$ được phát dù hai cột không trùng dải nào. Khi đó $\mathrm{CAND}\ne\mathcal C$, và với ngưỡng $t=0$ cặp $(1,2)$ còn xuất hiện trong đầu ra.
-- Bỏ số dải khỏi khóa: với $C=2$, $b=2$, $r=1$, cột 1 bằng $(1,2)$ và cột 2 bằng $(2,1)$, hai cột không trùng dải nào nên $\mathcal C=\varnothing$. Nếu khóa chỉ là tuple, giá trị $(1)$ của cột 1 ở dải 1 và của cột 2 ở dải 2 rơi vào cùng thùng, nên cặp $(1,2)$ được phát.
-- Bỏ điều kiện tập không rỗng: với $S_c=S_d=\varnothing$, thương $\lvert S_c\cap S_d\rvert/\lvert S_c\cup S_d\rvert$ có dạng $0/0$, nên bước 4 không xác định.
-
-Bước 2 của chứng minh dùng phép so khóa đầy đủ và số dải trong khóa; Bước 4 dùng điều kiện tập không rỗng. Giả thiết ma trận không đổi cho phép đọc mệnh đề như một phát biểu xác định: tính ngẫu nhiên chỉ nằm ở lúc lập chữ ký, trước khi thuật toán chạy.
-
-::: remark Nhận xét 06.6 (Bước lọc theo $\widehat s$)
-Một biến thể lọc ứng viên theo $\widehat s$ và coi bước kiểm tập gốc là tùy chọn (MMDS §3.4.3, tr.95–96). Thuật toán 06.4 luôn kiểm Jaccard gốc. Lọc theo $\widehat s$ có thể thêm cặp bỏ sót: một cặp có $s\ge t$ nhưng $\widehat s<t$ sẽ bị loại trước khi tính $s$. Ví dụ, với $t=2/3$, một cặp có $s=2/3$ mà hai hàng chữ ký chỉ trùng một hàng có $\widehat s=1/2<t$ và bị loại dù đạt ngưỡng.
-:::
-
-**Trong thực hành.** Từ điển $B$ thường là bảng băm có khóa là bộ $(j,\text{tuple})$; ngôn ngữ có kiểu bộ bất biến cho phép dùng trực tiếp bộ này làm khóa. Bảng băm giải va chạm bằng phép so khóa bằng nhau, nên giả thiết so khóa đầy đủ của Mệnh đề 06.5 được bảo đảm bởi cấu trúc dữ liệu chứ không bởi số ô của bảng.
-
-Sao chép tuple ở bước 2 làm khóa không phụ thuộc vùng nhớ của $\mathrm{SIG}$. Một cách tổ chức tương đương là dùng $b$ bảng, mỗi dải một bảng, với khóa chỉ là tuple; số dải khi đó nằm ở việc chọn bảng.
-
-::: exercise Bài tập 06.2
-Dữ kiện: $S_1=\{a,d\}$, $S_2=\{c\}$, $S_3=\{b,d,e\}$, $S_4=\{a,c,d\}$; ma trận chữ ký có hai hàng $(1,3,0,1)$ và $(0,2,0,0)$; ngưỡng $t=2/3$ (Ví dụ 06.3).
-
-(a) Với $b=2$, $r=1$, giải thích vì sao cặp $(1,4)$ được phát hai lần nhưng chỉ được xác minh một lần.
-
-(b) Với $b=1$, $r=2$, xác định các thùng, số lượt phát cặp, số cặp ứng viên phân biệt và tập kết quả.
-:::
-
-::: hint
-Ở câu (b), một dải gồm cả hai hàng, nên tuple của mỗi cột là cột chữ ký đầy đủ.
-:::
-
-::: solution
-(a) Cột 1 và cột 4 trùng ở dải 1 (cùng giá trị 1) và ở dải 2 (cùng giá trị 0), nên mỗi dải phát cặp một lần. Tập $\mathrm{CAND}$ khử lặp, và bước 4 duyệt từng phần tử của tập, nên cặp chỉ được xác minh một lần.
-
-(b) Các tuple là $(1,0)$, $(3,2)$, $(0,0)$, $(1,0)$. Chỉ cột 1 và cột 4 chung thùng, nên có một lượt phát và một cặp ứng viên; tập kết quả vẫn là $\{(1,4)\}$ vì $\mathrm{SIM}(S_1,S_4)=2/3$.
-
-**Kiểm tra lại.** So với $b=2$, $r=1$ của Ví dụ 06.3, đòi trùng cả hai hàng loại được hai ứng viên giả $(1,3)$ và $(3,4)$.
-:::
-
-<!-- note-topic-id: lec-06-topic-03 -->
-### 2.3 Xác suất thành ứng viên
-
-Mệnh đề 06.5 bảo đảm kết quả đúng trên $\mathcal C$, nhưng một cặp đạt ngưỡng không vào $\mathcal C$ thì bị bỏ sót. Xác suất bỏ sót một cặp có Jaccard $s$ là bao nhiêu, và phụ thuộc $b$, $r$ thế nào? Trong Ví dụ 06.3, hai hàm MinHash là cố định nên không có xác suất nào để tính; chúng ta chuyển sang mô hình trong đó $n$ hàm MinHash được chọn ngẫu nhiên khi lập chữ ký, còn cặp tài liệu được cố định trước.
-
-Một cách trực quan, mỗi dải là một phép thử chặt mà cặp phải vượt qua ở cả $r$ hàng, còn $b$ dải cho $b$ lượt thử. Xác suất vượt một dải giảm nhanh khi $s$ giảm, nên cặp xa hiếm khi vượt dải nào; cặp gần có $b$ cơ hội nên hiếm khi trượt mọi dải. Ví dụ sau tính các xác suất ấy cho một cặp.
-
-::: example Ví dụ 06.4 (Cặp $s=0{,}8$ qua 20 dải năm hàng; MMDS Ví dụ 3.12, tr.94–95)
-**Dữ kiện.** Chữ ký dài $n=100$ chia thành $b=20$ dải, mỗi dải $r=5$ hàng; một cặp có Jaccard $s=0{,}8$. Mỗi hàng dùng một MinHash chọn độc lập.
-
-**Một dải.** Mỗi hàng trùng với xác suất $0{,}8$, nên cả năm hàng trùng với xác suất $0{,}8^5=0{,}32768$. Dải không trùng với xác suất $1-0{,}32768=0{,}67232$.
-
-**Hai mươi dải.** Không dải nào trùng với xác suất $0{,}67232^{20}\approx0{,}000356058$. Cặp thành ứng viên với xác suất $1-0{,}000356058\approx0{,}999643942$.
-
-**Kiểm tra lại.** Xác suất bỏ sót khoảng $0{,}00036$, tức khoảng 1 trên 2 800 cặp có $s=0{,}8$.
-:::
-
-Ví dụ 06.4 dùng ba phép tính: lũy thừa cho một dải, lũy thừa cho mọi dải, và biến cố bù. Định lý sau phát biểu chuỗi phép tính này cho mọi $s$, $b$, $r$ và chỉ rõ giả thiết của từng phép.
-
-::: theorem Định lý 06.7 (Xác suất thành ứng viên)
-**Giả thiết.** Cặp $(c,d)$ cố định, hai tập $S_c$, $S_d$ hữu hạn, không rỗng, có Jaccard $s$. Mỗi thành phần chữ ký là một MinHash lý tưởng: hoán vị được chọn đều trong mọi hoán vị và dùng chung cho mọi tập. Các hoán vị của $n=br$ thành phần được chọn độc lập.
-
-**Kết luận.**
-
-$$
-\Pr[(c,d)\in\mathcal C]=P_{b,r}(s)=1-(1-s^r)^b. \tag{2.1}
-$$
-
-**Điều kiện áp dụng.** Xác suất lấy theo cách chọn $n$ hoán vị; cặp và hai tập gốc không ngẫu nhiên. Với $\mathrm{CAND}=\mathcal C$ (Mệnh đề 06.5), xác suất này cũng là xác suất cặp được thuật toán xét.
-
-**Phạm vi.** Đây là xác suất của một cặp. Định lý không cần các cặp khác nhau độc lập và không cho tỷ lệ cặp bỏ sót trên toàn kho khi chưa biết phân bố độ tương đồng của các cặp.
-:::
-
-::: proof Chứng minh Định lý 06.7
-**Bước 1 (một hàng).** Gọi $E_i$ là biến cố hai cột trùng ở hàng thứ $i$ của một dải. Theo định lý MinHash (Định lý 05.10), áp dụng cho hoán vị chọn đều dùng chung cho hai tập không rỗng, $\Pr(E_i)=s$. Thành phần chữ ký ghi vị trí $\min_{a\in S_c}\pi(a)$ hay định danh của phần tử đứng đầu đều cho cùng biến cố trùng, vì $\pi$ là song ánh.
-
-**Bước 2 (một dải).** Theo Định nghĩa 06.3, hai cột trùng dải khi trùng cả $r$ hàng, tức biến cố $\bigcap_{i=1}^rE_i$. Các hoán vị trong dải độc lập, nên
-
-$$
-\Pr\Bigl(\bigcap_{i=1}^rE_i\Bigr)=\prod_{i=1}^r\Pr(E_i)=s^r.
-$$
-
-**Bước 3 (không dải nào).** Một dải không trùng với xác suất $1-s^r$. Các dải dùng những hoán vị khác nhau, chọn độc lập, nên $b$ biến cố "dải $j$ không trùng" độc lập và
-
-$$
-\Pr[\text{không dải nào trùng}]=(1-s^r)^b.
-$$
-
-**Bước 4 (biến cố bù).** Theo Định nghĩa 06.3, cặp thuộc $\mathcal C$ khi có ít nhất một dải trùng, là biến cố bù của biến cố ở Bước 3. Do đó $\Pr[(c,d)\in\mathcal C]=1-(1-s^r)^b$. $\square$
-:::
-
-Công thức (2.1) đọc từ trong ra ngoài: $s^r$ là xác suất trùng một dải, $(1-s^r)^b$ là xác suất trượt mọi dải, và phần bù là xác suất được xét. Với $b=20$, $r=5$, $s=0{,}8$, công thức cho lại $0{,}999643942$ của Ví dụ 06.4. So với Mệnh đề 06.5, định lý này nói về độ phủ: hai kết quả cùng nhau cho biết đầu ra là các cặp đạt ngưỡng đã được xét, và mỗi cặp đạt ngưỡng được xét với xác suất (2.1).
-
-Phản ví dụ khi bỏ từng giả thiết:
-
-- Bỏ phép chọn đều hoán vị: nếu thứ tự cố định đặt phần tử $a$ lên đầu, thì với $S_1=\{a,d\}$, $S_4=\{a,c,d\}$ cả hai MinHash đều bằng $a$ ở mọi hàng. Cặp thành ứng viên với xác suất $1$, trong khi $s=2/3$ và $P_{b,r}(2/3)<1$.
-- Bỏ độc lập trong một dải: nếu $r$ hàng của một dải dùng cùng một hoán vị, dải trùng đúng khi một MinHash trùng, với xác suất $s$ chứ không phải $s^r$; với $s=0{,}8$, $r=5$, đó là $0{,}8$ thay cho $0{,}32768$.
-- Bỏ độc lập giữa các dải: nếu cả $b$ dải dùng lại cùng $r$ hoán vị, mọi dải cho cùng một kết quả và cặp thành ứng viên với xác suất $s^r$; với $s=0{,}8$, $r=5$, $b=20$, đó là $0{,}32768$ thay cho $0{,}999643942$.
-- Bỏ phép so khóa đầy đủ của Mệnh đề 06.5: va chạm ô của bảng băm lưu trữ chỉ thêm cặp vào tập $\mathrm{CAND}$ mà thuật toán trả, $\mathrm{CAND}\supseteq\mathcal C$, nên chỉ còn $\Pr[(c,d)\in\mathrm{CAND}]\ge P_{b,r}(s)$. Cặp $(1,2)$ của Ví dụ 06.3 có $s=0$, nên $P_{b,r}(0)=0$, nhưng thành ứng viên nếu hai khóa $(1,(1))$ và $(1,(3))$ chung ô.
-- Bỏ điều kiện tập không rỗng: theo quy ước đầu ra của thuật toán quét (Định nghĩa 05.17; Tình huống 05.2), hai tập rỗng có cột chữ ký toàn $+\infty$, trùng mọi dải nên thành ứng viên với xác suất $1$, trong khi $s$ không xác định.
-
-Bước 1 dùng phép chọn đều và tập không rỗng; Bước 2 dùng độc lập trong dải; Bước 3 dùng độc lập giữa các dải.
-
-::: corollary Hệ quả 06.8 (Xác suất bỏ sót)
-**Giả thiết.** Như Định lý 06.7 và Mệnh đề 06.5, và cặp có $s\ge t$.
-
-**Kết luận.** Cặp bị bỏ sót, tức không thuộc đầu ra của Thuật toán 06.4, với xác suất $(1-s^r)^b$.
-
-**Điều kiện áp dụng.** Xác suất theo cách chọn các hoán vị.
-
-**Phạm vi.** Bước xác minh không giảm xác suất này: nó loại ứng viên giả nhưng không xét cặp ngoài $\mathcal C$.
-:::
-
-::: proof Chứng minh Hệ quả 06.8
-Theo Mệnh đề 06.5, cặp có $s\ge t$ thuộc đầu ra khi và chỉ khi nó thuộc $\mathcal C$. Theo Định lý 06.7, biến cố $(c,d)\notin\mathcal C$ có xác suất $1-P_{b,r}(s)=(1-s^r)^b$. $\square$
-:::
-
-**Trong thực hành.** Khi lập chữ ký, mỗi hoán vị được thay bằng một hàm băm trên mã hàng, chẳng hạn $f(x)=(\alpha x+\beta)\bmod R$ (Thuật toán 05.18; Mệnh đề 05.22; Nhận xét 05.23). Họ hàm này không chọn đều trên mọi hoán vị, nên Bước 1 của chứng minh, $\Pr(E_i)=s$, chỉ còn là xấp xỉ, và (2.1) là dự đoán của mô hình chứ không phải đẳng thức về dữ liệu.
-
-Chữ ký được lập một lần rồi dùng lại cho mọi lần chạy Thuật toán 06.4, nên với một chữ ký đã lập, tập bỏ sót là cố định. Khi cần một con số cho cả kho, tuyến tính kỳ vọng cho số cặp bỏ sót kỳ vọng bằng tổng $(1-s_{cd}^r)^b$ trên các cặp có $s_{cd}\ge t$, với $s_{cd}=\mathrm{SIM}(S_c,S_d)$; con số này cần biết phân bố của $s_{cd}$, điều Định lý 06.7 không cung cấp.
-
-### 2.4 Ngưỡng và chọn tham số
-
-Với độ dài chữ ký $n$ cho trước, chúng ta còn phải chọn cách tách $n=br$. Tăng $r$ làm mỗi dải khắt khe hơn; tăng $b$ cho thêm lượt thử. Để chọn được, chúng ta cần biết hình dạng của hàm $s\mapsto P_{b,r}(s)$ và vị trí vùng chuyển tiếp của nó so với ngưỡng $t$.
-
-Một cách trực quan, khi $b\ge2$ và $r\ge2$, đồ thị của $P_{b,r}$ là một đường cong S (S-curve): gần $0$ với $s$ nhỏ, gần $1$ với $s$ lớn, và tăng nhanh trong một vùng hẹp. Cặp có $s$ dưới vùng này hiếm khi thành ứng viên, cặp có $s$ trên vùng này hiếm khi bị bỏ sót. Ví dụ sau so hai cách tách cùng $n=100$.
-
-::: example Ví dụ 06.5 (Hai cấu hình cùng 100 hàng)
-**Dữ kiện.** Chữ ký dài $n=100$; hai cấu hình $(b,r)=(20,5)$ của Ví dụ 06.4 và $(b,r)=(10,10)$; hai cặp có Jaccard $0{,}3$ và $0{,}8$.
-
-**Tính.** Thế vào (2.1), ta được bảng sau.
-
-| Cấu hình $(b,r)$ | $P_{b,r}(0{,}3)$ | $P_{b,r}(0{,}8)$ |
-|---|---:|---:|
-| $(20,5)$ | 0,047494259 | 0,999643942 |
-| $(10,10)$ | 0,000059047 | 0,678859974 |
-
-**Diễn giải.** Cấu hình $(10,10)$ gần như loại hẳn cặp có Jaccard $0{,}3$, nhưng bỏ sót cặp có Jaccard $0{,}8$ với xác suất $1-0{,}678859974=0{,}321140026$, khoảng $32\%$. Cấu hình $(20,5)$ nhận cặp $0{,}3$ với xác suất khoảng $4{,}7\%$ nhưng gần như không bỏ sót cặp $0{,}8$.
-
-**Kiểm tra lại.** Với $(10,10)$: $0{,}8^{10}\approx0{,}107374$ và $1-(1-0{,}107374)^{10}\approx0{,}678860$, khớp với bảng.
-:::
-
-![Đồ thị hai đường xác suất thành ứng viên P(s) = 1 − (1 − s^r)^b theo Jaccard thật s trên đoạn từ 0 đến 1, cho hai cấu hình b × r bằng 20 × 5 và 10 × 10, cùng độ dài chữ ký n = 100; đường 10 × 10 nằm bên phải và dốc hơn đường 20 × 5.](img/lec-06/xac-suat-phan-dai.svg)
-
-Trên hình, trục hoành là Jaccard thật $s$, trục tung là $P_{b,r}(s)$. Đường $20\times5$ đi lên sớm hơn, nên nhận nhiều cặp vừa phải hơn và bỏ sót ít cặp gần hơn; đường $10\times10$ dời vùng chuyển tiếp sang phải. Hai giá trị ở cột $s=0{,}8$ của bảng là hai điểm trên hai đường tại hoành độ $0{,}8$.
-
-Vị trí vùng chuyển tiếp được đo bằng điểm mà xác suất thành ứng viên bằng một nửa.
-
-::: proposition Mệnh đề 06.9 (Nghiệm một nửa)
-**Giả thiết.** $b$, $r$ là số nguyên dương; $P_{b,r}$ cho bởi (2.1) trên $[0,1]$.
-
-**Kết luận.** Phương trình $P_{b,r}(s)=1/2$ có nghiệm duy nhất trên $[0,1]$:
-
-$$
-s_{1/2}=\bigl(1-2^{-1/b}\bigr)^{1/r}. \tag{2.2}
-$$
-
-**Điều kiện áp dụng.** Mọi $b,r\ge1$.
-
-**Phạm vi.** Mệnh đề là phép biến đổi đại số; nó không đồng nhất $s_{1/2}$ với ngưỡng $t$ do người dùng đặt.
-:::
-
-::: proof Chứng minh Mệnh đề 06.9
-Hàm $s\mapsto s^r$ tăng chặt trên $[0,1]$, nên $s\mapsto1-(1-s^r)^b$ cũng tăng chặt, đi từ $0$ tại $s=0$ đến $1$ tại $s=1$; vì liên tục, phương trình có đúng một nghiệm. Biến đổi tương đương:
-
+**Tích vô hướng và chuẩn.**
 $$
 \begin{aligned}
-1-(1-s^r)^b=\tfrac12
-&\iff (1-s^r)^b=\tfrac12 &&\text{(chuyển vế)}\\
-&\iff 1-s^r=2^{-1/b} &&\text{(lấy căn bậc } b\text{, hai vế dương)}\\
-&\iff s=\bigl(1-2^{-1/b}\bigr)^{1/r} &&\text{(lấy căn bậc } r\text{, } s\ge0\text{).}
+x\cdot y&=12+12+10+6=40,\\
+\lVert x\rVert_2&=\sqrt{9+16+25+36}=\sqrt{86}\approx9{,}274,\\
+\lVert y\rVert_2&=\sqrt{16+9+4+1}=\sqrt{30}\approx5{,}477.
 \end{aligned}
 $$
 
-$\square$
+**Góc.** $\cos\theta=40/(\sqrt{86}\cdot\sqrt{30})\approx0{,}7875$, nên $\theta\approx38{,}05^\circ$.
+
+**Hai khoảng cách theo tọa độ.** $x-y=(-1,1,3,5)$; $\lVert x-y\rVert_2=\sqrt{1+1+9+25}=6$ và tổng trị tuyệt đối là $1+1+3+5=10$.
+
+**Jaccard của tập chỉ số khác 0.** Cả bốn tọa độ của hai véc-tơ đều khác 0, nên hai tập chỉ số đều là $\{1,2,3,4\}$ và Jaccard bằng 1.
 :::
 
-Với $b=20$, $r=5$, công thức (2.2) cho $s_{1/2}\approx0{,}508695962$. Xấp xỉ $(1/b)^{1/r}$ của vùng chuyển tiếp (MMDS §3.4.2, tr.94) bằng $0{,}549280272$; tại điểm này $P_{20,5}\approx0{,}641514078>1/2$.
+Góc, khoảng cách Euclid và tổng trị tuyệt đối cho ba con số khác nhau trên cùng một cặp, còn Jaccard của tập chỉ số không phân biệt được $x$ với $y$.
 
-::: remark Nhận xét 06.10 (Ba đại lượng ngưỡng và quy tắc chọn $b$, $r$)
-Ba số $t$, $s_{1/2}$ và $(1/b)^{1/r}$ có ba vai trò. Ngưỡng $t$ là tiêu chuẩn chấp nhận trên dữ liệu gốc, do bài toán quy định. Nghiệm $s_{1/2}$ là tính chất của cấu hình $(b,r)$. Giá trị $(1/b)^{1/r}$ là xấp xỉ dễ tính của vùng chuyển tiếp. Với $(b,r)=(20,5)$ và $t=0{,}8$, ba số là $0{,}8$, khoảng $0{,}509$ và khoảng $0{,}549$.
+**Ứng dụng.** Lớp `BucketedRandomProjectionLSH` của Apache Spark MLlib, cho khoảng cách Euclid, chiếu mỗi véc-tơ lên một véc-tơ đơn vị ngẫu nhiên rồi chia trục chiếu thành các đoạn dài `bucketLength`; hai véc-tơ có hình chiếu trong cùng đoạn là cùng thùng (Apache Spark, "Locality Sensitive Hashing").
 
-Quy tắc chọn tham số: chọn $b$, $r$ với $n=br$ sao cho $(1/b)^{1/r}\approx t$ (MMDS §3.4.3, tr.95). Nếu ưu tiên tránh bỏ sót, đặt giá trị này thấp hơn $t$; nếu ưu tiên ít ứng viên giả để chạy nhanh, đặt cao hơn $t$.
+**Câu hỏi tự kiểm tra.**
+
+1. Kho $C=10^5$ tài liệu, chữ ký 256 thành phần, một nano giây mỗi phép so. Tính số cặp và thời gian so mọi cặp chữ ký.
+2. Với ngưỡng $t=1/3$ trên bốn tập của Ví dụ 06.1, một bộ tạo ứng viên trả $\mathcal C=\{(1,4),(2,3)\}$. Tìm $R_{1/3}$, $\widehat R$, các ứng viên giả và các cặp bỏ sót.
+3. Tính góc và khoảng cách Euclid giữa $x=(3,4,5,6)$ và $2x$. So thứ tự mà hai độ đo xếp cho hai cặp $(x,2x)$ và $(x,y)$ của Ví dụ 06.2.
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. $10^5\cdot(10^5-1)/2=4\,999\,950\,000$ cặp; nhân 256 được khoảng $1{,}28\cdot10^{12}$ phép so, tức khoảng $1\,280$ giây, hơn 21 phút.
+2. Jaccard $2/3$ và $1/3$ đạt ngưỡng, nên $R_{1/3}=\{(1,4),(2,4)\}$; $\widehat R=\mathcal C\cap R_{1/3}=\{(1,4)\}$. Cặp $(2,3)$ có Jaccard $0$ là ứng viên giả; cặp $(2,4)$ là cặp bỏ sót.
+3. $2x$ cùng hướng với $x$, nên góc bằng $0<38{,}05^\circ$; khoảng cách Euclid là $\lVert x\rVert_2=\sqrt{86}\approx9{,}27>6$. Theo góc, $2x$ gần $x$ hơn $y$; theo Euclid, $y$ gần hơn.
 :::
 
-**Trong thực hành.** Độ dài $n$ thường bị chặn bởi bộ nhớ của ma trận chữ ký, như $10^9$ byte của Ví dụ 06.1 với $n=250$. Trong ngân sách ấy, chọn $(b,r)$ là chọn vị trí vùng chuyển tiếp so với $t$: Ví dụ 06.5 cho thấy cùng $n=100$, một cấu hình ưu tiên độ phủ còn cấu hình kia ưu tiên ít ứng viên. Số ứng viên giả không được đọc trực tiếp từ đường cong; nó được đếm qua $K$ ở Mục 2.5.
+Mỗi hàng chữ ký cho xác suất trùng bằng $s$ (Định lý 05.16). Chọn ứng viên theo một hàng đưa cặp $s=0{,}3$ vào $\mathcal C$ với xác suất $0{,}3$ và bỏ sót cặp $s=0{,}8$ với xác suất $0{,}2$.
 
-::: exercise Bài tập 06.3
-Dữ kiện: chữ ký dài $n=100$; hai cấu hình $(b,r)=(20,5)$ và $(10,10)$ với $P_{20,5}(0{,}3)=0{,}047494259$, $P_{20,5}(0{,}8)=0{,}999643942$, $P_{10,10}(0{,}3)=0{,}000059047$, $P_{10,10}(0{,}8)=0{,}678859974$ (Ví dụ 06.5); vết chạy của Ví dụ 06.3 trên bốn tập $S_1=\{a,d\}$, $S_2=\{c\}$, $S_3=\{b,d,e\}$, $S_4=\{a,c,d\}$ với hai hàng chữ ký cố định $(1,3,0,1)$ và $(0,2,0,0)$, $b=2$, $r=1$.
+<!-- note-topic-id: lec-06-topic-03 -->
+## 2. Tìm cặp có Jaccard cao: phân dải chữ ký
 
-(a) Xác định cấu hình phù hợp khi ưu tiên giảm bỏ sót ở $s=0{,}8$, và cấu hình phù hợp khi ưu tiên giảm số cặp được chọn ở $s=0{,}3$.
+Xét mọi cặp tốn $\binom C2$ lần tính Jaccard: Ví dụ 06.1 tốn sáu lần cho một cặp kết quả. Cần một bộ tạo ứng viên đọc $\mathrm{SIG}$ một lượt, đưa cặp $s=0{,}8$ vào $\mathcal C$ với xác suất gần 1 và cặp $s=0{,}3$ với xác suất gần 0.
 
-(b) Viết $P_{2,1}(s)$ và $P_{1,2}(s)$; tính hai hàm tại $s=1/4$ và $s=2/3$.
+### 2.1 Trùng cả một dải
 
-(c) Giải thích vì sao vết chạy của Ví dụ 06.3, với hai hàm MinHash cố định, không chứng minh được các công thức ở câu (b).
+Đòi hai cột trùng nhau trên cả một dải $r$ hàng liên tiếp, thay vì một hàng, làm xác suất trùng giảm nhanh hơn nhiều với cặp có $s$ nhỏ.
+
+::: proposition Mệnh đề 06.4 (Trùng cả một dải)
+**Giả thiết.** $r$ hàng của $\mathrm{SIG}$ lập bằng $r$ hoán vị chọn đều và độc lập; hai cột $c$, $c'$ cố định có Jaccard $s=\mathrm{SIM}(S_c,S_{c'})$.
+
+**Kết luận.** Hai cột trùng nhau trên cả $r$ hàng với xác suất $s^r$.
 :::
 
-::: hint
-Câu (b) thế $b$, $r$ vào (2.1). Câu (c) xét nguồn ngẫu nhiên trong giả thiết của Định lý 06.7.
+::: proof Chứng minh Mệnh đề 06.4
+Gọi $E_i$ là biến cố hai cột trùng ở hàng thứ $i$ của dải. Biến cố $E_i$ chỉ phụ thuộc hoán vị $\pi_i$ và $\Pr[E_i]=s$ theo Định lý 05.16. Các hoán vị chọn độc lập, nên $E_1,\ldots,E_r$ độc lập và
+$$
+\Pr[E_1\cap\cdots\cap E_r]=\prod_{i=1}^r\Pr[E_i]=s^r.\qquad\square
+$$
 :::
 
-::: solution
-(a) Ưu tiên giảm bỏ sót tại $0{,}8$ chọn $(20,5)$, vì xác suất bỏ sót là khoảng $0{,}000356058$, so với $0{,}321140026$ của $(10,10)$. Ưu tiên giảm ứng viên tại $0{,}3$ chọn $(10,10)$.
+Với dải năm hàng:
+$$
+0{,}8^5=0{,}32768,\qquad 0{,}3^5=0{,}00243,
+$$
+tỷ số $0{,}32768/0{,}00243\approx134{,}8$.
+Cặp $s=0{,}3$ trùng cả dải khó hơn cặp $s=0{,}8$ khoảng 135 lần, nhưng cặp $s=0{,}8$ cũng chỉ trùng cả dải với xác suất khoảng $1/3$. Nhiều dải độc lập bù lại phần thiếu này: một cặp chỉ cần trùng trên một dải.
 
-(b) $P_{2,1}(s)=1-(1-s)^2$ và $P_{1,2}(s)=s^2$. Tại $s=1/4$: $7/16$ và $1/16$. Tại $s=2/3$: $8/9$ và $4/9$. Cấu hình một dải hai hàng nhận ít cặp xa hơn nhưng cũng bỏ sót cặp gần nhiều hơn.
+::: example Ví dụ 06.3 (Năm cột, dải đầu ba hàng)
+**Dữ kiện.** Ba hàng đầu của một ma trận chữ ký năm cột; mỗi dòng của bảng là bộ ba giá trị của một cột.
 
-(c) Công thức là xác suất theo cách chọn ngẫu nhiên các hoán vị. Một bộ hàm cố định chỉ cho một kết quả xác định trên dữ liệu đã cho, như Mệnh đề 06.5 mô tả.
+| Cột | Bộ ba hàng đầu |
+|---|---|
+| 1 | $(1,3,0)$ |
+| 2 | $(0,2,1)$ |
+| 3 | $(0,1,3)$ |
+| 4 | $(0,2,1)$ |
+| 5 | $(2,2,1)$ |
 
-**Kiểm tra lại.** $1-(3/4)^2=7/16$ và $1-(1/3)^2=8/9$.
+**Gom theo bộ.** Chỉ cột 2 và cột 4 có cùng bộ $(0,2,1)$, nên chỉ cặp $(2,4)$ chung thùng của dải này. Cột 5 trùng cột 2 ở hai hàng cuối nhưng khác ở hàng đầu, nên không chung thùng với cột 2.
 :::
+
+![Năm cột của dải đầu ba hàng; bộ ba của cột 2 và cột 4 cùng là (0, 2, 1) và rơi vào một thùng, ba cột còn lại mỗi cột một thùng.](img/lec-06/note-nam-cot-dai.svg)
+
+Hình đọc theo cột: mỗi bộ ba đi xuống thùng của nó, và chỉ thùng $(0,2,1)$ có hai cột.
+
+::: definition Định nghĩa 06.5 (Dải, bộ, khóa dải và tập ứng viên)
+Cho ma trận chữ ký $\mathrm{SIG}$ cỡ $n\times C$ và hai số nguyên dương $b$, $r$ với $n=br$. Chia các hàng thành $b$ khối như sau gọi là **phân dải**.
+
+- **Dải** (band) thứ $j$, $1\le j\le b$, gồm các hàng $(j-1)r+1,\ldots,jr$.
+- **Bộ** của cột $c$ ở dải $j$ là $z_{j,c}=\bigl(\mathrm{SIG}_{(j-1)r+1,\,c},\ldots,\mathrm{SIG}_{jr,\,c}\bigr)$.
+- **Khóa dải** của cột $c$ ở dải $j$ là cặp $(j,z_{j,c})$; hai cột **trùng ở dải** $j$ khi $z_{j,c}=z_{j,c'}$.
+- **Tập ứng viên** của phân dải là
+$$
+\mathcal C=\{(c,c'):1\le c<c'\le C,\ \exists j\in\{1,\ldots,b\}:\ z_{j,c}=z_{j,c'}\}.
+$$
+:::
+
+Tham số $r$ quyết định xác suất trùng cả một dải, $s^r$; tham số $b$ quyết định số dải được thử. Trong Ví dụ 06.3, $r=3$, dải là $j=1$ và $z_{1,2}=z_{1,4}=(0,2,1)$, nên $(2,4)\in\mathcal C$.
 
 <!-- note-topic-id: lec-06-topic-04 -->
-### 2.5 Chi phí tạo và kiểm cặp
+### 2.2 Thuật toán phân dải và xác minh
 
-Định lý 06.7 cho biết cặp nào có khả năng được xét, nhưng chưa cho biết thuật toán làm bao nhiêu việc. Với kho một triệu tài liệu, câu hỏi cần trả lời là: số cặp được phát và được xác minh có nhỏ hơn $499\,999\,500\,000$ hay không, và trong điều kiện nào. Chúng ta đếm công việc của Thuật toán 06.4 theo từng bước, bắt đầu từ vết chạy đã có.
+Chỉ mục băm theo số điện thoại (Định nghĩa 01.8, Ví dụ 01.5) đặt mọi bản ghi cùng số vào một thùng, nên tìm các bản ghi trùng số không cần so từng đôi. Phân dải dựng $b$ chỉ mục như vậy, mỗi dải một chỉ mục, với khóa là bộ của cột ở dải đó. Khác chỉ mục theo số điện thoại ở hai điểm: khóa là một khúc của chữ ký, và một cặp chỉ cần chung thùng ở một trong $b$ chỉ mục. Thao tác quyết định là chèn mỗi cột vào thùng của khóa dải; thuật toán chỉ sinh các cặp nằm chung một thùng.
 
-::: example Ví dụ 06.6 (Công việc trên bốn tập đặc trưng)
-**Dữ kiện.** Vết chạy của Ví dụ 06.3: $C=4$, $b=2$, $r=1$; dải 1 có các thùng cỡ $2$, $1$, $1$; dải 2 có các thùng cỡ $3$, $1$; tập ứng viên $\{(1,3),(1,4),(3,4)\}$.
+::: algorithm Thuật toán 06.6 (Phân dải và xác minh: PHÂN-DẢI-VÀ-XÁC-MINH)
+**Đầu vào.** Ma trận chữ ký $\mathrm{SIG}$ cỡ $n\times C$; các tập hữu hạn, khác rỗng $S_1,\ldots,S_C$; hai số nguyên dương $b$, $r$ với $n=br$; ngưỡng $t\in(0,1]$.
 
-**Đếm.** Bước 2 có $bC=8$ lượt chèn. Một thùng cỡ $u$ phát $\binom u2$ cặp, nên bước 3 có $\binom22+\binom32=1+3=4$ lượt phát. Sau khử lặp còn $3$ cặp, nên bước 4 tính $3$ giá trị Jaccard.
+**Đầu ra.** Tập ứng viên $\mathcal C$ của Định nghĩa 06.5 và $\widehat R=\{(c,c')\in\mathcal C:\mathrm{SIM}(S_c,S_{c'})\ge t\}$.
 
-**Kiểm tra lại.** Bốn lượt phát gồm $(1,4)$ ở dải 1 và $(1,3)$, $(1,4)$, $(3,4)$ ở dải 2; cặp $(1,4)$ lặp một lần, nên $4-1=3$.
-:::
+**Giả thiết.** Bảng băm phân biệt mọi khóa $(j,z)$ khác nhau; sau khi đọc khóa, tra và chèn tốn thời gian kỳ vọng $O(1)$; đọc một bộ $r$ giá trị tốn $O(r)$. Jaccard tính bằng thủ tục trộn (Bổ đề 01.14).
 
-Mô hình chi phí như sau. Ma trận $\mathrm{SIG}$ và các tập gốc đã có sẵn; chi phí lập chữ ký thuộc Bài 05. Mỗi mã tài liệu và mỗi thành phần chữ ký chiếm một từ máy. Đọc, sao chép hoặc so một tuple dài $r$ tốn $O(r)$; sau khi đọc khóa, tra và chèn bảng băm tốn thời gian kỳ vọng $O(1)$, kỳ vọng lấy theo hàm băm của bảng. Thời gian tính Jaccard gốc không được giả định là hằng.
+**Các bước.**
 
-Ví dụ 06.6 dùng hai số đếm khác nhau. Gọi $u_{j,z}$ là số mã tài liệu trong thùng có tuple $z$ ở dải $j$. Số lượt phát cặp và số cặp phân biệt là
+- PHÂN-DẢI-VÀ-XÁC-MINH($\mathrm{SIG}$, $S$, $b$, $r$, $t$):
+  1. $\mathcal C\leftarrow$ tập rỗng.
+  2. Với $j=1,\ldots,b$: $B\leftarrow$ LẬP-THÙNG($\mathrm{SIG}$, $j$, $r$); gọi PHÁT-CẶP($B$, $\mathcal C$).
+  3. Trả $\mathcal C$ và XÁC-MINH($\mathcal C$, $S$, $t$).
+- KHÓA-DẢI($\mathrm{SIG}$, $j$, $c$, $r$):
+  1. *lập khóa:* $z\leftarrow(\mathrm{SIG}_{(j-1)r+1,\,c},\ldots,\mathrm{SIG}_{jr,\,c})$; trả $(j,z)$.
+- LẬP-THÙNG($\mathrm{SIG}$, $j$, $r$):
+  1. $B\leftarrow$ bảng băm rỗng từ khóa đến danh sách cột.
+  2. Với $c=1,\ldots,C$: $k\leftarrow$ KHÓA-DẢI($\mathrm{SIG}$, $j$, $c$, $r$); *chèn thùng:* nếu $k$ chưa có trong $B$ thì $B[k]\leftarrow$ danh sách rỗng; nối $c$ vào cuối $B[k]$.
+  3. Trả $B$.
+- PHÁT-CẶP($B$, $\mathcal C$):
+  1. Với mỗi danh sách $L$ của $B$ có $\lvert L\rvert\ge2$ và mỗi cặp $c<c'$ trong $L$: *phát cặp:* đưa $(c,c')$ vào $\mathcal C$; *khử lặp:* nếu cặp đã có thì $\mathcal C$ không đổi.
+- XÁC-MINH($\mathcal C$, $S$, $t$):
+  1. $\widehat R\leftarrow$ tập rỗng.
+  2. Với mỗi $(c,c')\in\mathcal C$: *xác minh:* nếu $\mathrm{SIM}(S_c,S_{c'})\ge t$ thì thêm $(c,c')$ vào $\widehat R$.
+  3. Trả $\widehat R$.
 
-$$
-Q=\sum_{j=1}^b\sum_{z}\binom{u_{j,z}}2,\qquad K=\lvert\mathcal C\rvert\le Q. \tag{2.3}
-$$
+**Dừng.** Vòng theo $j$ chạy $b$ lần, mỗi lần LẬP-THÙNG chạy $C$ lượt; PHÁT-CẶP duyệt hữu hạn danh sách hữu hạn; XÁC-MINH duyệt $\lvert\mathcal C\rvert\le\binom C2$ cặp.
 
-Tổng thứ nhất chạy trên mọi thùng khác rỗng của mọi dải; $Q$ đếm cả các lần một cặp được phát lại ở dải khác, còn $K$ đếm mỗi cặp một lần. Gọi $T_J(c,d)$ là thời gian tính $\mathrm{SIM}(S_c,S_d)$.
+**Trường hợp biên.** Khi mọi thùng của mọi dải có ít hơn hai cột, $\mathcal C=\widehat R=\varnothing$.
 
-::: proposition Mệnh đề 06.11 (Chi phí của Thuật toán 06.4)
-**Giả thiết.** Mô hình chi phí vừa nêu.
-
-**Kết luận.** Thời gian chạy kỳ vọng là
-
-$$
-O\Bigl(nC+Q+\sum_{(c,d)\in\mathcal C}T_J(c,d)\Bigr),
-$$
-
-và bộ nhớ phụ là $O(nC+K)$ từ, ngoài $\mathrm{SIG}$ và các tập gốc. Nếu mỗi tập được lưu thành mảng đã sắp xếp, $T_J(c,d)=O(\lvert S_c\rvert+\lvert S_d\rvert)$.
-
-**Điều kiện áp dụng.** $\mathrm{SIG}$ đã có; bảng băm so khóa đầy đủ.
-
-**Phạm vi.** Kỳ vọng lấy theo hàm băm của bảng, không theo dữ liệu. $Q$ và $K$ phụ thuộc dữ liệu và chữ ký; mệnh đề không cho cận nào nhỏ hơn bậc hai cho chúng.
-:::
-
-::: proof Chứng minh Mệnh đề 06.11
-**Bước 1 (thời gian theo bước).** Mỗi hàng của bảng sau ứng với một bước của Thuật toán 06.4.
+**Chi phí.** Gọi $Q$ là tổng số lượt *phát cặp* và $K=\lvert\mathcal C\rvert$.
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| 2: sao chép tuple, lập khóa, tra và chèn | $bC$ | $O(r)$ kỳ vọng | $O(brC)=O(nC)$ |
-| 2: tạo danh sách rỗng cho khóa mới | tối đa $bC$ | $O(1)$ | $O(bC)$ |
-| 3: duyệt danh sách | tối đa $bC$ danh sách | $O(1)$ ngoài phần phát cặp | $O(bC)$ |
-| 3: phát một cặp vào tập | $Q$ | $O(1)$ kỳ vọng | $O(Q)$ |
-| 4: xác minh một cặp | $K$ | $T_J(c,d)$ | $\sum_{(c,d)\in\mathcal C}T_J(c,d)$ |
-
-Hai hàng $O(bC)$ nằm trong $O(nC)$ vì $b\le br=n$. Số lần ở hàng thứ tư bằng $Q$ vì một thùng cỡ $u_{j,z}$ có đúng $\binom{u_{j,z}}2$ cặp $c<d$; cộng theo mọi thùng cho (2.3). Cộng cột đóng góp cho cận thời gian của mệnh đề.
-
-**Bước 2 (bộ nhớ).** Có tối đa $bC$ khóa phân biệt, mỗi khóa lưu một tuple dài $r$, tổng tối đa $brC=nC$ từ. Các danh sách chứa tổng cộng $bC$ mã. Tập $\mathrm{CAND}$ chứa $K$ cặp và $\mathrm{OUT}$ chứa không quá $K$ cặp. Cộng lại được $O(nC+K)$.
-
-**Bước 3 (xác minh trên mảng đã sắp xếp).** Phép trộn hai mảng tăng dần duyệt mỗi phần tử một lần, đếm được $\lvert S_c\cap S_d\rvert$ và $\lvert S_c\cup S_d\rvert$, nên tốn $O(\lvert S_c\rvert+\lvert S_d\rvert)$. $\square$
+| *lập khóa*, *chèn thùng* | $bC$ | $O(r)$ kỳ vọng | $O(nC)$ |
+| duyệt các danh sách trong PHÁT-CẶP | $b$ | $O(C)$ | $O(bC)\subseteq O(nC)$ |
+| *phát cặp*, *khử lặp* | $Q$ | $O(1)$ kỳ vọng | $O(Q)$ |
+| *xác minh* | $K$ | $T_J$ | $KT_J$ |
 :::
 
-Mệnh đề 06.11 tách chi phí thành ba phần có nguồn gốc khác nhau: $nC$ là chi phí đọc chữ ký, tuyến tính theo kích thước đầu vào; $Q$ là chi phí gom cặp, phụ thuộc cỡ thùng; tổng $T_J$ là chi phí xác minh, phụ thuộc $K$ và kích thước các tập. Với Ví dụ 06.6, ba phần là $8$ lượt chèn, $4$ lượt phát và $3$ phép tính Jaccard.
+Mỗi dải dùng một bảng $B$ riêng; khóa vẫn mang chỉ số $j$, nên tính đúng không phụ thuộc việc các dải dùng chung hay riêng bảng.
 
-Một nhầm lẫn thường gặp là thay $Q$ bằng $K$ trong chi phí phát cặp; lượt phát lặp vẫn tốn một thao tác dù không thêm phần tử mới.
+::: example Ví dụ 06.4 (Chạy tay PHÂN-DẢI-VÀ-XÁC-MINH trên bốn tập đặc trưng)
+**Dữ kiện.** Bốn tập của Ví dụ 06.1, $t=1/2$, $b=2$, $r=2$; chữ ký bốn hàng gồm hai hàng của Ví dụ 05.15 và hai hàng của hai hàm băm hàng $f_3$, $f_4$ (Bài tập 05.13 của tệp bài tập Bài 05):
 
-::: remark Nhận xét 06.12 (Trường hợp xấu nhất)
-Nếu mọi cột có cùng tuple ở mọi dải, chẳng hạn khi mọi tài liệu giống hệt nhau, thì mỗi dải có một thùng cỡ $C$ và
+| Hàng | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
+|---|---|---|---|---|
+| 1 | 1 | 3 | 0 | 1 |
+| 2 | 0 | 2 | 0 | 0 |
+| 3 | 0 | 3 | 0 | 0 |
+| 4 | 3 | 0 | 1 | 0 |
 
-$$
-Q=b\binom C2,\qquad K=\binom C2.
-$$
+**Lập khóa, chèn thùng.** Mỗi dòng là một lượt của LẬP-THÙNG.
 
-Với kho một triệu tài liệu, $K=499\,999\,500\,000$, đúng số cặp của Ví dụ 06.1. Vì vậy phân dải không cho thời gian dưới bậc hai một cách vô điều kiện; lợi ích của nó phụ thuộc phân bố độ tương đồng của dữ liệu.
+| Dải $j$ | Cột $c$ | Bộ $z_{j,c}$ | Thùng của dải sau lượt |
+|---|---|---|---|
+| 1 | 1 | $(1,0)$ | $(1,0)\!:\{1\}$ |
+| 1 | 2 | $(3,2)$ | thêm $(3,2)\!:\{2\}$ |
+| 1 | 3 | $(0,0)$ | thêm $(0,0)\!:\{3\}$ |
+| 1 | 4 | $(1,0)$ | $(1,0)\!:\{1,4\}$ |
+| 2 | 1 | $(0,3)$ | $(0,3)\!:\{1\}$ |
+| 2 | 2 | $(3,0)$ | thêm $(3,0)\!:\{2\}$ |
+| 2 | 3 | $(0,1)$ | thêm $(0,1)\!:\{3\}$ |
+| 2 | 4 | $(0,0)$ | thêm $(0,0)\!:\{4\}$ |
+
+**Phát cặp, khử lặp.** Chỉ danh sách $\{1,4\}$ của dải 1 có hai cột: một lượt phát, $Q=1$, $\mathcal C=\{(1,4)\}$, $K=1$.
+
+**Xác minh.** $\mathrm{SIM}(S_1,S_4)=2/3\ge1/2$, nên $\widehat R=\{(1,4)\}$, đúng bằng $R_{1/2}$ của Ví dụ 06.1.
 :::
 
-Khi dữ liệu không rơi vào trường hợp xấu nhất, kỳ vọng của $Q$ và $K$ theo cách chọn hoán vị cho biết lượng công việc điển hình.
+![Hai bảng thùng của hai dải: dải 1 có thùng (1, 0) chứa cột 1 và 4, ba thùng khác một cột; dải 2 có bốn thùng một cột; một cặp ứng viên (1, 4) đi tới xác minh.](img/lec-06/note-thung-bon-tap.svg)
 
-::: proposition Mệnh đề 06.13 (Kỳ vọng của $K$ và $Q$)
-**Giả thiết.** Các giả thiết của Định lý 06.7 cho mọi cặp; $s_{cd}=\mathrm{SIM}(S_c,S_d)$.
+Hình đặt hai bảng $B$ cạnh nhau: ở mỗi dải, một ô thùng chứa các cột cùng bộ. Chỉ thùng tô đậm của dải 1 có hai cột, và đó là nguồn duy nhất của ứng viên.
 
-**Kết luận.**
+Mã Python cài các hàm con với tên không dấu: `khoa_dai` cho KHÓA-DẢI, `lap_thung` cho LẬP-THÙNG, `phat_cap` cho PHÁT-CẶP, `xac_minh` cho XÁC-MINH, `phan_dai_va_xac_minh` cho PHÂN-DẢI-VÀ-XÁC-MINH. Trong mã, hàng, cột và dải đếm từ 0. Gói thực hành `materials/lec-06/code/` chứa mọi hàm của chương cùng các phép kiểm trên các ví dụ có số (hướng dẫn trong `practice-README.md`).
 
-$$
-\mathbb E[K]=\sum_{c<d}P_{b,r}(s_{cd}),\qquad \mathbb E[Q]=b\sum_{c<d}s_{cd}^r.
-$$
+Hai hàm đầu lập bảng thùng của một dải; `dict` của Python làm bảng băm.
 
-**Điều kiện áp dụng.** Không cần các cặp khác nhau độc lập.
+```python fold
+def khoa_dai(SIG, j, c, r):
+    """KHÓA-DẢI: khóa dải (j, z) của cột c ở dải j.
 
-**Phạm vi.** Đây là kỳ vọng, không phải cận với xác suất cao và không phải chi phí xấu nhất.
-:::
+    SIG: danh sách n hàng, mỗi hàng C giá trị.
+    j, c đếm từ 0; dải j gồm các hàng j*r, ..., j*r + r - 1.
+    z là tuple nên dùng được làm khóa của dict.
+    """
+    z = tuple(SIG[j * r + i][c] for i in range(r))   # lập khóa
+    return (j, z)
 
-::: proof Chứng minh Mệnh đề 06.13
-**Bước 1 (viết thành tổng chỉ báo).** $K=\sum_{c<d}\mathbf 1[(c,d)\in\mathcal C]$. Mỗi lượt phát ở dải $j$ ứng với đúng một cặp chung khóa ở dải đó, nên $Q=\sum_{j=1}^b\sum_{c<d}\mathbf 1[k_{j,c}=k_{j,d}]$.
 
-**Bước 2 (lấy kỳ vọng).** Kỳ vọng của một chỉ báo bằng xác suất của biến cố. Theo Định lý 06.7, $\Pr[(c,d)\in\mathcal C]=P_{b,r}(s_{cd})$; theo Bước 2 của chứng minh định lý, $\Pr[k_{j,c}=k_{j,d}]=s_{cd}^r$. Tuyến tính kỳ vọng, không cần độc lập giữa các số hạng, cho hai đẳng thức. $\square$
-:::
+def lap_thung(SIG, j, r):
+    """LẬP-THÙNG: dict từ khóa dải đến danh sách cột của dải j.
 
-**Trong thực hành.** Theo Mệnh đề 06.11 và 06.13, công việc phát cặp và xác minh do $Q$ và $K$ quyết định, và mỗi cặp có $s_{cd}$ gần $1$ đóng góp gần $b$ vào $\mathbb E[Q]$ và gần $1$ vào $\mathbb E[K]$. Kho web chứa nhiều bản sao của cùng một trang tạo những thùng lớn ở mọi dải, và $Q$ tăng theo bình phương cỡ nhóm bản sao; đây là trường hợp gần với Nhận xét 06.12 trên một phần của kho.
+    dict so khóa đầy đủ (j, z), không chỉ mã băm của khóa.
+    """
+    B = {}
+    for c in range(len(SIG[0])):
+        k = khoa_dai(SIG, j, c, r)
+        if k not in B:
+            B[k] = []
+        B[k].append(c)                               # chèn thùng
+    return B
+```
 
-Ngược lại, nếu hầu hết các cặp có $s_{cd}$ nhỏ, các số hạng $s_{cd}^r$ nhỏ và công việc tập trung ở số ít cặp gần. Cùng một cấu hình $(b,r)$ vì vậy có thể nhanh trên kho này và chậm trên kho khác.
+Hai hàm sau làm bước *phát cặp* và *xác minh*. Tập `set` cho $\mathcal C$ làm bước *khử lặp*; cặp được ghi theo thứ tự cột trong danh sách, nên luôn có $c<c'$.
 
-Xét kho một triệu tài liệu của Ví dụ 06.1 với $(b,r)=(20,5)$. Giả sử ngoài $N$ cặp gần, mọi cặp có $s_{cd}\le0{,}1$. Vì $P_{20,5}$ tăng theo $s$ và $P_{20,5}(0{,}1)=1-(1-10^{-5})^{20}\approx1{,}9998\cdot10^{-4}$, mỗi cặp nền đóng góp không quá $2\cdot10^{-4}$ vào $\mathbb E[K]$, còn mỗi cặp gần không quá $1$. Có không quá $499\,999\,500\,000$ cặp nền, nên Mệnh đề 06.13 cho $\mathbb E[K]\le N+10^8$; tương tự, mỗi cặp nền đóng góp $20\,s_{cd}^5\le2\cdot10^{-4}$ vào $\mathbb E[Q]$, nên $\mathbb E[Q]\le20N+10^8$. Hai chặn này không cần các cặp độc lập.
+```python fold
+def phat_cap(B, ung_vien):
+    """PHÁT-CẶP: đưa mọi cặp c < c' chung một danh sách vào ung_vien.
 
-Do đó số cặp phải xác minh kỳ vọng không quá $N+10^8$; nếu mỗi lần xác minh tốn $1\,\mu\mathrm{s}$ như một lần so chữ ký ở Ví dụ 06.1 và $N\ll10^8$, thời gian xác minh kỳ vọng không quá khoảng $100$ giây, so với khoảng $5{,}79$ ngày khi xét mọi cặp. Không có giả định về phân bố tương đồng thì chặn này không còn, và trường hợp xấu nhất vẫn là $K=\binom C2$ (Nhận xét 06.12).
+    ung_vien là set nên cặp đã có không được thêm lần nữa.
+    Trả số lượt phát của bảng B.
+    """
+    Q = 0
+    for L in B.values():
+        for a in range(len(L)):
+            for e in range(a + 1, len(L)):
+                ung_vien.add((L[a], L[e]))           # phát cặp, khử lặp
+                Q += 1
+    return Q
 
-::: exercise Bài tập 06.4
-Dữ kiện: vết chạy của Ví dụ 06.3 với $b=2$, $r=1$ có bốn lượt phát $(1,4)$, $(1,3)$, $(1,4)$, $(3,4)$ và tập ứng viên $\{(1,3),(1,4),(3,4)\}$.
 
-Giải thích vì sao thay $Q$ bằng $K$ trong chi phí của bước phát cặp là sai, dùng các số $Q=4$, $K=3$.
-:::
+def xac_minh(ung_vien, S, t):
+    """XÁC-MINH: giữ các ứng viên có Jaccard trên tập gốc >= t.
 
-::: hint
-Xét thao tác mà bước 3 của Thuật toán 06.4 thực hiện với lượt phát thứ hai của $(1,4)$.
-:::
+    S: danh sách các set khác rỗng; S[c] là tập của cột c.
+    """
+    R_mu = set()
+    for (c, c2) in ung_vien:
+        sim = len(S[c] & S[c2]) / len(S[c] | S[c2])
+        if sim >= t:                                 # xác minh
+            R_mu.add((c, c2))
+    return R_mu
+```
 
-::: solution
-Cặp $(1,4)$ được phát hai lần. Cả hai lượt đều phải xử lý và chèn vào tập, dù lượt thứ hai không thêm phần tử mới. Vì vậy bước 3 thực hiện $Q=4$ thao tác, còn bước 4 chỉ xác minh $K=3$ cặp. $Q$ đo công việc trước khử lặp, $K$ đo công việc sau khử lặp.
+Hàm chính gọi LẬP-THÙNG và PHÁT-CẶP cho từng dải, rồi xác minh.
 
-**Kiểm tra lại.** $Q-K=1$ bằng số lần phát lặp của $(1,4)$.
-:::
+```python fold
+def phan_dai_va_xac_minh(SIG, S, b, r, t):
+    """PHÂN-DẢI-VÀ-XÁC-MINH: trả (tập ứng viên, tập kết quả, Q).
 
-Như vậy, chúng ta đã dựng bộ tạo ứng viên đầu tiên: phân dải chữ ký (Định nghĩa 06.3), thực hiện bằng Thuật toán 06.4, đúng trên tập ứng viên (Mệnh đề 06.5), xét một cặp có Jaccard $s$ với xác suất $P_{b,r}(s)$ (Định lý 06.7), có vùng chuyển tiếp điều chỉnh được qua $(b,r)$ (Mệnh đề 06.9), và tốn công việc $O(nC+Q+\sum T_J)$ (Mệnh đề 06.11).
+    SIG có đúng n = b * r hàng; mỗi dải dùng một dict riêng.
+    """
+    assert len(SIG) == b * r
+    ung_vien = set()
+    Q = 0
+    for j in range(b):
+        B = lap_thung(SIG, j, r)
+        Q += phat_cap(B, ung_vien)
+    return ung_vien, xac_minh(ung_vien, S, t), Q
+```
 
-Tuy nhiên, mọi kết quả trên dựa vào tính chất của MinHash trên tập: một hàng trùng với xác suất bằng Jaccard. Trong Mục 3, chúng ta định nghĩa các độ đo khoảng cách cho véc-tơ (góc, khoảng cách Euclid) và cho chuỗi (số thao tác sửa), rồi tách từ MinHash ra tính chất chung mà một họ hàm băm cần có để phân dải còn dùng được.
-
-## 3. Khoảng cách và họ nhạy cảm
-
-Với bốn tập đặc trưng, Định lý 06.7 dựa vào việc cặp $(1,4)$ trùng một hàng MinHash với xác suất $\mathrm{SIM}(S_1,S_4)=2/3$. Nếu mỗi tài liệu của kho một triệu tài liệu được biểu diễn bằng một véc-tơ đặc trưng số thay cho một tập shingle, không có tập nào để lấy MinHash, và câu hỏi "hai tài liệu có gần nhau không" cần một độ đo khác cùng một họ hàm băm hợp với độ đo ấy.
+Với `SIG = [[1, 3, 0, 1], [0, 2, 0, 0], [0, 3, 0, 0], [3, 0, 1, 0]]`, `S = [{"a", "d"}, {"c"}, {"b", "d", "e"}, {"a", "c", "d"}]`, lời gọi `phan_dai_va_xac_minh(SIG, S, 2, 2, 0.5)` trả `({(0, 3)}, {(0, 3)}, 1)`; cặp `(0, 3)` của mã là cặp $(1,4)$ của Ví dụ 06.4.
 
 <!-- note-topic-id: lec-06-topic-05 -->
-### 3.1 Độ đo khoảng cách và chuẩn véc-tơ
+### 2.3 Tính đúng và xác suất thành ứng viên
 
-Một cách trực quan, khoảng cách là một con số đo hai đối tượng khác nhau bao nhiêu, bằng $0$ khi chúng trùng nhau và không cho phép đi đường vòng ngắn hơn đường thẳng. Ví dụ sau cho thấy cùng hai điểm có thể nhận nhiều giá trị khoảng cách, tùy cách đo.
+::: proposition Mệnh đề 06.7 (Tính đúng của PHÂN-DẢI-VÀ-XÁC-MINH)
+**Giả thiết.** $\mathrm{SIG}$ không đổi trong lần chạy; bảng băm như Thuật toán 06.6; các tập $S_1,\ldots,S_C$ hữu hạn, khác rỗng.
 
-::: example Ví dụ 06.7 (Ba độ đo trên hai điểm; MMDS Ví dụ 3.13, tr.98)
-**Dữ kiện.** $x=(2,7)$ và $y=(6,4)$ trong $\mathbb R^2$.
-
-**Tính.** Độ lệch theo hai tọa độ là $\lvert2-6\rvert=4$ và $\lvert7-4\rvert=3$. Cộng hai độ lệch cho $7$; lấy căn tổng bình phương cho $\sqrt{16+9}=5$; lấy độ lệch lớn nhất cho $4$.
-
-**Kiểm tra lại.** Tam giác vuông có hai cạnh góc vuông $3$ và $4$ có cạnh huyền $5$.
+**Kết luận.** Thuật toán 06.6 dừng; tập $\mathcal C$ nó trả đúng bằng tập ứng viên của Định nghĩa 06.5; $\widehat R=\mathcal C\cap R_t$, và $\widehat R=R_t$ khi và chỉ khi $R_t\subseteq\mathcal C$.
 :::
 
-![Hai điểm x = (2,7) và y = (6,4) trên hệ trục cùng tỷ lệ; đoạn ngang ghi độ lệch tọa độ thứ nhất Δ₁ = 4, đoạn dọc ghi độ lệch tọa độ thứ hai Δ₂ = 3, đoạn nối hai điểm ghi L₂ = 5.](img/lec-06/chuan-vector.svg)
-
-Trên hình, hai đoạn vuông góc là hai độ lệch tọa độ, và đoạn chéo là khoảng cách Euclid. Ba con số $7$, $5$, $4$ của Ví dụ 06.7 lần lượt cộng hai đoạn vuông góc, đo đoạn chéo và lấy đoạn dài hơn.
-
-::: definition Định nghĩa 06.14 (Độ đo khoảng cách; chuẩn $L_q$)
-Một **độ đo khoảng cách** (metric) trên miền $X$ là hàm $d:X\times X\to\mathbb R_{\ge0}$ thỏa, với mọi $x,y,w\in X$:
-
-1. $d(x,y)=0$ khi và chỉ khi $x=y$;
-2. $d(x,y)=d(y,x)$;
-3. $d(x,w)\le d(x,y)+d(y,w)$ (bất đẳng thức tam giác).
-
-Trên $\mathbb R^D$, với $q\ge1$, **khoảng cách $L_q$** và **khoảng cách $L_\infty$** là
-
+::: proof Chứng minh Mệnh đề 06.7
+Bất biến của vòng theo $j$: sau lượt $j$,
 $$
-\|x-y\|_q=\Bigl(\sum_{i=1}^D\lvert x_i-y_i\rvert^q\Bigr)^{1/q},\qquad \|x-y\|_\infty=\max_{1\le i\le D}\lvert x_i-y_i\rvert.
-$$
-:::
-
-Ba tiên đề nói rằng khoảng cách phân biệt được hai đối tượng khác nhau, không phụ thuộc thứ tự, và đường trực tiếp không dài hơn đường qua một điểm trung gian. Ba số của Ví dụ 06.7 là $L_1$, $L_2$ và $L_\infty$.
-
-Điều kiện $q\ge1$ bảo đảm bất đẳng thức tam giác (bất đẳng thức Minkowski); chứng minh nằm ngoài phạm vi học phần. Điều kiện này không bỏ được: với $q=1/2$ và ba điểm $(0,0)$, $(1,0)$, $(1,1)$, công thức cho $d((0,0),(1,1))=(1+1)^2=4$, lớn hơn tổng $1+1$ của hai đoạn qua $(1,0)$.
-
-### 3.2 Khoảng cách Jaccard
-
-Với tập, độ tương đồng Jaccard đã có; khoảng cách tương ứng là phần bù của nó. Ví dụ, $\mathrm{SIM}(S_1,S_4)=2/3$ cho khoảng cách $1/3$.
-
-::: proposition Mệnh đề 06.15 (Khoảng cách Jaccard)
-**Giả thiết.** $A$, $B$, $W$ là các tập hữu hạn, không rỗng; $h$ là MinHash lý tưởng với hoán vị chọn đều trên hợp của các tập đang xét.
-
-**Kết luận.** Hàm $d_J(A,B)=1-\mathrm{SIM}(A,B)$ là một độ đo khoảng cách, nhận giá trị trong $[0,1]$, và $d_J(A,B)=\Pr[h(A)\ne h(B)]$.
-
-**Điều kiện áp dụng.** Mọi họ tập hữu hạn, không rỗng trên một vũ trụ hữu hạn.
-
-**Phạm vi.** Hai tập rỗng nằm ngoài miền vì $\mathrm{SIM}$ không xác định.
-:::
-
-::: proof Chứng minh Mệnh đề 06.15
-**Bước 1 (liên hệ xác suất).** Theo định lý MinHash, $\Pr[h(A)=h(B)]=\mathrm{SIM}(A,B)$; lấy biến cố bù được $\Pr[h(A)\ne h(B)]=d_J(A,B)$.
-
-**Bước 2 (miền giá trị, tiên đề 1 và 2).** $0\le d_J\le1$ vì $0\le\mathrm{SIM}\le1$. $d_J(A,B)=0$ khi và chỉ khi $\lvert A\cap B\rvert=\lvert A\cup B\rvert$, tức $A=B$. Tính đối xứng suy ra từ tính đối xứng của giao và hợp.
-
-**Bước 3 (tam giác).** Dùng cùng một $h$ cho ba tập. Nếu $h(A)\ne h(W)$ thì không thể đồng thời có $h(A)=h(B)$ và $h(B)=h(W)$, nên
-
-$$
-\{h(A)\ne h(W)\}\subseteq\{h(A)\ne h(B)\}\cup\{h(B)\ne h(W)\}.
+\mathcal C=\{(c,c'):c<c',\ \exists j'\le j:\ z_{j',c}=z_{j',c'}\}.
 $$
 
-Lấy xác suất, dùng chặn hợp và Bước 1, ta được $d_J(A,W)\le d_J(A,B)+d_J(B,W)$. Chặn hợp không cần độc lập giữa hai biến cố ở vế phải. $\square$
+**Khởi tạo.** Trước lượt đầu, $\mathcal C=\varnothing$, đúng là tập các cặp trùng ở một dải trong số không dải nào.
+
+**Duy trì.** Ở lượt $j$, bước *lập khóa* tính đúng $(j,z_{j,c})$ từ các hàng của dải $j$. Bước *chèn thùng* nối $c$ vào danh sách của khóa này và không chạm danh sách nào khác, vì bảng so khóa đầy đủ; khi LẬP-THÙNG xong, danh sách của khóa $(j,z)$ là đúng $\{c:z_{j,c}=z\}$. Bước *phát cặp* đưa vào $\mathcal C$ đúng các cặp $c<c'$ chung một danh sách, tức các cặp có $z_{j,c}=z_{j,c'}$, và bước *khử lặp* giữ $\mathcal C$ là một tập. Sau lượt $j$, $\mathcal C$ là hợp của tập trước đó với tập cặp trùng ở dải $j$, nên bất biến đúng với $j$.
+
+**Kết thúc.** Sau lượt $j=b$, bất biến cho đúng tập của Định nghĩa 06.5. Bước *xác minh* tính $\mathrm{SIM}$, xác định vì các tập khác rỗng, và giữ đúng các cặp đạt ngưỡng, nên $\widehat R=\mathcal C\cap R_t$. Mệnh đề 01.16(c) với $A=\mathcal C$ cho $\widehat R=R_t$ khi và chỉ khi $R_t\subseteq\mathcal C$. Thuật toán dừng theo mục Dừng của Thuật toán 06.6. $\square$
 :::
 
-Mệnh đề 06.15 là cầu nối giữa Mục 2 và phần còn lại của Mục 3: khoảng cách Jaccard bằng xác suất hai giá trị MinHash khác nhau. Ở Mục 3.6, chúng ta lấy quan hệ "xác suất trùng giảm khi khoảng cách tăng" làm định nghĩa cho mọi độ đo.
+Trên $\mathcal C$, kết quả chính xác, và mọi sai sót đến từ các cặp của $R_t$ nằm ngoài $\mathcal C$.
 
-### 3.3 Khoảng cách góc
+::: theorem Định lý 06.8 (Xác suất thành ứng viên)
+**Giả thiết.** $\mathrm{SIG}$ như Định nghĩa 06.1, với $n=br$; cặp $(c,c')$ cố định có Jaccard $s$.
 
-Với véc-tơ, nhiều ứng dụng chỉ quan tâm hướng chứ không quan tâm độ dài, chẳng hạn khi nhân đôi mọi tần suất của một tài liệu không làm đổi nội dung của nó.
-
-::: example Ví dụ 06.8 (Góc giữa hai véc-tơ; MMDS Ví dụ 3.14, tr.99)
-**Dữ kiện.** $x=(1,2,-1)$ và $y=(2,1,1)$.
-
-**Tính.** $x\cdot y=2+2-1=3$; $\|x\|_2=\|y\|_2=\sqrt6$. Do đó $\cos\theta=3/6=1/2$ và $\theta=\pi/3=60^\circ$.
-
-**Kiểm tra lại.** $\cos(\pi/3)=1/2$. Giá trị $1-\cos\theta=1/2$ khác góc $\pi/3\approx1{,}047$.
-:::
-
-::: definition Định nghĩa 06.16 (Khoảng cách góc)
-Với hai véc-tơ khác $0$ trong $\mathbb R^D$, **khoảng cách góc** là
-
+**Kết luận.**
 $$
-\theta(x,y)=\arccos\frac{x\cdot y}{\|x\|_2\|y\|_2}\in[0,\pi].
-$$
-
-Miền của khoảng cách góc là tập các hướng, tức các lớp véc-tơ khác $0$ sai khác một hệ số dương; mỗi hướng có thể đại diện bằng một véc-tơ đơn vị.
-:::
-
-Biểu thức trong $\arccos$ là độ tương đồng cosin (cosine similarity), nằm trong $[-1,1]$ theo Cauchy–Schwarz, nên góc xác định. Góc chỉ phụ thuộc hướng: $x$ và $2x$ có góc $0$ dù là hai véc-tơ khác nhau, nên tiên đề "$d=0$ khi và chỉ khi trùng nhau" chỉ đúng trên các hướng. Véc-tơ $0$ không có hướng và nằm ngoài miền.
-
-::: remark Nhận xét 06.17 (Góc và cosin)
-Khoảng cách góc khác độ tương đồng cosin $\cos\theta$ và khác $1-\cos\theta$; Ví dụ 06.8 cho $\theta=\pi/3$ trong khi $1-\cos\theta=1/2$. Bất đẳng thức tam giác của góc có một phác thảo hình học: trên mặt cầu đơn vị, góc giữa hai hướng là độ dài cung ngắn nhất nối chúng, và đi qua một hướng trung gian không ngắn hơn cung trực tiếp. Lập luận hình học này theo MMDS §3.5.4 (tr.99); chứng minh đầy đủ nằm ngoài phạm vi học phần.
-:::
-
-### 3.4 Khoảng cách chỉnh sửa
-
-Với chuỗi, hai chuỗi gần nhau khi sửa ít ký tự là biến chuỗi này thành chuỗi kia.
-
-::: example Ví dụ 06.9 (Sửa abcde thành acfdeg; MMDS Ví dụ 3.15–3.16, tr.100)
-**Dữ kiện.** $x=abcde$ và $y=acfdeg$; chỉ dùng thao tác chèn hoặc xóa một ký tự.
-
-**Tính.** Vết sửa $abcde\to acde\to acfde\to acfdeg$ gồm xóa $b$, chèn $f$, chèn $g$: ba thao tác. Chuỗi $acde$ được giữ nguyên thứ tự trong cả hai chuỗi; nó dài $4$.
-
-**Kiểm tra lại.** $\lvert x\rvert+\lvert y\rvert-2\cdot4=5+6-8=3$, bằng số thao tác của vết sửa.
-:::
-
-::: definition Định nghĩa 06.18 (Khoảng cách chỉnh sửa; dãy con chung dài nhất)
-Một **dãy con** của chuỗi $x$ là chuỗi thu được bằng cách xóa một số ký tự của $x$ và giữ thứ tự các ký tự còn lại; các ký tự giữ lại không cần liên tiếp. **Dãy con chung dài nhất** (longest common subsequence) của $x$ và $y$ là dãy con chung có độ dài lớn nhất; ký hiệu độ dài đó là $L$.
-
-**Khoảng cách chỉnh sửa** (edit distance) $d(x,y)$ là số thao tác chèn hoặc xóa một ký tự ít nhất để biến $x$ thành $y$. Phép thay một ký tự không là thao tác riêng.
-:::
-
-Ví dụ 06.9 có $L=4$ với dãy con $acde$. Đếm số thao tác ít nhất trực tiếp từ định nghĩa đòi hỏi xét mọi vết sửa; mệnh đề sau thay việc đó bằng $L$.
-
-::: proposition Mệnh đề 06.19 (Khoảng cách chỉnh sửa qua dãy con chung)
-**Giả thiết.** $x$, $y$ là hai chuỗi hữu hạn; chỉ dùng chèn và xóa.
-
-**Kết luận.** $d(x,y)=\lvert x\rvert+\lvert y\rvert-2L$, và $d$ là một độ đo khoảng cách trên tập chuỗi hữu hạn.
-
-**Điều kiện áp dụng.** Mọi bảng chữ cái.
-
-**Phạm vi.** Khi cho phép thay một ký tự, công thức không còn đúng: "Bill" và "William" có $d=5$ theo Định nghĩa 06.18 (Ví dụ 06.17) nhưng chỉ cần 4 phép khi được thay ký tự.
-:::
-
-::: proof Chứng minh Mệnh đề 06.19
-**Bước 1 (cận trên).** Giữ một dãy con chung dài $L$, xóa $\lvert x\rvert-L$ ký tự còn lại của $x$, rồi chèn $\lvert y\rvert-L$ ký tự để được $y$. Vết sửa này dùng $\lvert x\rvert+\lvert y\rvert-2L$ thao tác.
-
-**Bước 2 (cận dưới).** Trong một vết sửa bất kỳ, các ký tự của $x$ không bị xóa giữ thứ tự và xuất hiện trong $y$, nên tạo một dãy con chung; có nhiều nhất $L$ ký tự như vậy. Vì thế vết sửa xóa ít nhất $\lvert x\rvert-L$ ký tự và chèn ít nhất $\lvert y\rvert-L$ ký tự. Hai cận trùng nhau.
-
-**Bước 3 (tiên đề).** Chi phí $0$ chỉ xảy ra khi không có thao tác nào, tức $x=y$. Đảo một vết sửa, đổi chèn thành xóa và ngược lại, cho đối xứng. Nối vết sửa tối ưu từ $x$ đến $y$ với vết sửa tối ưu từ $y$ đến $w$ cho một vết sửa từ $x$ đến $w$, nên $d(x,w)\le d(x,y)+d(y,w)$. $\square$
-:::
-
-### 3.5 Khoảng cách Hamming
-
-Khi hai véc-tơ cùng chiều và vị trí của mỗi thành phần có ý nghĩa cố định, ta chỉ cần đếm số vị trí khác nhau.
-
-::: example Ví dụ 06.10 (Hai véc-tơ bit; MMDS Ví dụ 3.17, tr.101)
-**Dữ kiện.** $x=10101$ và $y=11110$, $D=5$.
-
-**Tính.** So từng vị trí: vị trí 1 và 3 trùng, vị trí 2, 4, 5 khác. Khoảng cách là $3$.
-
-**Kiểm tra lại.** Hai vị trí trùng cộng ba vị trí khác bằng $D=5$.
-:::
-
-::: definition Định nghĩa 06.20 (Khoảng cách Hamming)
-Cho bảng ký hiệu hữu hạn $\Sigma$ và $D\ge1$. Với $x,y\in\Sigma^D$, **khoảng cách Hamming** là
-
-$$
-d_H(x,y)=\sum_{i=1}^D\mathbf 1[x_i\ne y_i].
+\Pr\bigl[(c,c')\in\mathcal C\bigr]=P_{b,r}(s)=1-(1-s^r)^b.
 $$
 :::
 
-Công thức đếm số tọa độ khác nhau: mỗi số hạng bằng $1$ ở vị trí khác và $0$ ở vị trí trùng. Khác với khoảng cách chỉnh sửa, Hamming so cùng vị trí và không cho phép dời căn chỉnh: $abcde$ và $acde$ không cùng độ dài nên không có khoảng cách Hamming, trong khi khoảng cách chỉnh sửa của chúng là $1$.
+::: proof Chứng minh Định lý 06.8
+**Một dải.** Theo Mệnh đề 06.4, hai cột trùng ở dải $j$ với xác suất $s^r$, nên không trùng với xác suất $1-s^r$.
 
-::: remark Nhận xét 06.21 (Hamming là độ đo; chi phí tính độ đo)
-Tại mỗi tọa độ, nếu $x_i\ne w_i$ thì ít nhất một trong hai điều $x_i\ne y_i$, $y_i\ne w_i$ đúng, nên $\mathbf 1[x_i\ne w_i]\le\mathbf 1[x_i\ne y_i]+\mathbf 1[y_i\ne w_i]$; cộng theo $i$ cho bất đẳng thức tam giác. Tổng bằng $0$ khi và chỉ khi mọi số hạng bằng $0$, tức $x=y$; đối xứng vì $x_i\ne y_i$ khi và chỉ khi $y_i\ne x_i$.
+**Mọi dải.** Các dải dùng các hoán vị rời nhau, nên $b$ biến cố "không trùng ở dải $j$" độc lập, và hai cột không trùng ở dải nào với xác suất $(1-s^r)^b$.
 
-Trên véc-tơ đặc, các chuẩn $L_q$, góc và Hamming đều tính được trong một lượt qua $D$ tọa độ, tức $O(D)$ phép toán từ máy.
+**Biến cố bù.** Theo Định nghĩa 06.5, $(c,c')\in\mathcal C$ khi và chỉ khi hai cột trùng ở ít nhất một dải, là biến cố bù của biến cố trên. Do đó $\Pr[(c,c')\in\mathcal C]=1-(1-s^r)^b$. $\square$
 :::
 
-::: exercise Bài tập 06.5
-Dữ kiện: $x=(1,2,-1)$, $y=(2,1,1)$ (Ví dụ 06.8); hai véc-tơ bit $10101$, $11110$ (Ví dụ 06.10); hai chuỗi $abc$ và $bca$; hai véc-tơ $(1,1,0)$ và $(1,0,0)$.
+Với một bộ hoán vị đã chọn, một cặp hoặc thuộc hoặc không thuộc $\mathcal C$; $P_{b,r}(s)$ là tỷ lệ các bộ hoán vị làm cặp thành ứng viên.
 
-(a) Phân biệt độ tương đồng cosin với khoảng cách góc trên cặp $x$, $y$.
+::: corollary Hệ quả 06.9 (Xác suất bỏ sót)
+**Giả thiết.** Như Định lý 06.8; cặp $(c,c')\in R_t$, tức $s\ge t$.
 
-(b) Giải thích vì sao Hamming của $10101$, $11110$ đếm vị trí khác, còn khoảng cách chỉnh sửa cho phép thay đổi căn chỉnh.
-
-(c) Tính khoảng cách chỉnh sửa giữa $abc$ và $bca$.
-
-(d) Tính góc giữa $(1,1,0)$ và $(1,0,0)$.
+**Kết luận.** Cặp bị bỏ sót, tức không thuộc $\widehat R$, với xác suất $(1-s^r)^b$.
 :::
 
-::: hint
-Câu (c) tìm một dãy con chung dài nhất rồi dùng Mệnh đề 06.19. Câu (d) tính tích vô hướng và hai chuẩn trước khi lấy $\arccos$.
+::: proof Chứng minh Hệ quả 06.9
+Theo Mệnh đề 06.7, một cặp của $R_t$ thuộc $\widehat R$ khi và chỉ khi nó thuộc $\mathcal C$. Lấy biến cố bù trong Định lý 06.8. $\square$
 :::
 
-::: solution
-(a) Cosin bằng $1/2$, còn góc bằng $\pi/3=60^\circ$.
+::: example Ví dụ 06.5 (Cặp $s=0{,}8$ qua 20 dải năm hàng)
+**Dữ kiện.** $s=0{,}8$, $b=20$, $r=5$, $n=100$.
 
-(b) Hamming so cùng vị trí nên đếm ba vị trí 2, 4, 5. Khoảng cách chỉnh sửa cho phép chèn hoặc xóa, làm các vị trí được ghép với nhau thay đổi; nó là số thao tác ít nhất.
+**Một dải.** $s^r=0{,}8^5=0{,}32768$; không trùng ở một dải: $1-0{,}32768=0{,}67232$.
 
-(c) Dãy con chung dài nhất là $bc$, $L=2$, nên khoảng cách là $3+3-2\cdot2=2$: xóa $a$ ở đầu, chèn $a$ ở cuối.
+**Mọi dải.** $(1-s^r)^b=0{,}67232^{20}\approx0{,}000356$.
 
-(d) Tích vô hướng bằng $1$, hai chuẩn là $\sqrt2$ và $1$, nên $\cos\theta=1/\sqrt2$ và $\theta=\pi/4=45^\circ$.
+**Biến cố bù.** $P_{20,5}(0{,}8)\approx1-0{,}000356=0{,}999644$.
 
-**Kiểm tra lại.** Ở (c), $abc$ và $bca$ không có dãy con chung dài $3$ vì hai chuỗi khác nhau.
+Khoảng một trong $2\,800$ cặp có $s=0{,}8$ bị bỏ sót, vì $1/0{,}000356\approx2\,809$.
 :::
 
 <!-- note-topic-id: lec-06-topic-06 -->
-### 3.6 Họ nhạy cảm theo tính cục bộ
+### 2.4 Chi phí
 
-Phân dải dùng được vì MinHash có một tính chất định lượng: cặp càng gần càng dễ trùng. Với bốn tập đặc trưng, cặp $(1,4)$ có $d_J=1/3$ và trùng một MinHash với xác suất $2/3$; cặp $(1,3)$ có $d_J=3/4$ và trùng với xác suất $1/4$. Để dùng cùng ý tưởng cho góc, Hamming hay khoảng cách Euclid, chúng ta cần phát biểu tính chất này mà không đòi xác suất trùng có một công thức đúng như MinHash.
+::: proposition Mệnh đề 06.10 (Chi phí của PHÂN-DẢI-VÀ-XÁC-MINH)
+**Giả thiết.** Như Thuật toán 06.6. Mô hình chi phí (Định nghĩa 01.13): đọc một giá trị chữ ký, một thao tác bảng băm trên khóa đã đọc, một lần chèn vào tập là một thao tác; một lần tính Jaccard tốn $T_J$. Kỳ vọng của thời gian lấy theo hàm băm của bảng, với $\mathrm{SIG}$ cố định.
 
-Một cách trực quan, phân dải chỉ cần biết xác suất trùng ở hai phía của vùng quan tâm: cặp đủ gần phải trùng đủ thường để vượt ít nhất một dải, cặp đủ xa phải trùng đủ hiếm; xác suất của cặp ở giữa không ảnh hưởng tới hai loại sai số tại hai ngưỡng. Vì vậy chúng ta chỉ đòi hai bảo đảm và không đòi gì với cặp ở giữa.
+**Kết luận.**
 
-::: definition Định nghĩa 06.22 (Họ nhạy cảm theo tính cục bộ)
-Cho độ đo khoảng cách $d$ trên miền $X$ và một họ hàm $\mathcal H$ trên $X$ kèm một phân phối chọn hàm. Với $0\le d_1<d_2$ và $0\le p_2<p_1\le1$, họ $\mathcal H$ là **$(d_1,d_2,p_1,p_2)$-nhạy cảm** (locality-sensitive family) nếu với mọi cặp cố định $x,y\in X$:
-
+- (a) Gọi $\mathcal L_j$ là tập các danh sách của bảng dải $j$. Thời gian kỳ vọng là $O(nC+Q+KT_J)$, với
 $$
-\begin{aligned}
-d(x,y)\le d_1\ &\Longrightarrow\ \Pr_{h\sim\mathcal H}[h(x)=h(y)]\ge p_1,\\
-d(x,y)\ge d_2\ &\Longrightarrow\ \Pr_{h\sim\mathcal H}[h(x)=h(y)]\le p_2.
-\end{aligned}
+Q=\sum_{j=1}^b\ \sum_{L\in\mathcal L_j}\binom{\lvert L\rvert}2,\qquad K=\lvert\mathcal C\rvert\le Q.
 $$
-
-Trong cả hai bất đẳng thức, cùng một hàm $h$ được áp dụng cho $x$ và $y$, và xác suất lấy theo cách chọn $h$.
+- (b) Khi mọi cột trùng nhau ở mọi dải, $Q=b\binom C2$ và $K=\binom C2$.
+- (c) Ngoài $\mathrm{SIG}$, bộ nhớ là $O(rC)$ cho bảng của một dải cộng $O(K)$ cho $\mathcal C$.
 :::
 
-Định nghĩa có bốn tham số: $d_1$ là ngưỡng gần, $d_2$ là ngưỡng xa, $p_1$ là cận dưới của xác suất trùng với cặp gần, $p_2$ là cận trên với cặp xa. Nguồn ngẫu nhiên nằm ở việc chọn $h$; với một hàm cố định và một cặp cố định, việc trùng hay không là xác định. Miền $d_1<d(x,y)<d_2$ không có bảo đảm nào. So với MinHash, định nghĩa yếu hơn ở chỗ chỉ đòi hai bất đẳng thức tại hai ngưỡng, nhưng áp dụng được cho mọi độ đo.
+::: proof Chứng minh Mệnh đề 06.10
+(a) Bước *lập khóa* và *chèn thùng* chạy $bC$ lượt, mỗi lượt đọc $r$ giá trị và băm khóa dài $r$: tổng $O(brC)=O(nC)$ kỳ vọng. PHÁT-CẶP duyệt không quá $C$ danh sách ở mỗi dải: tổng $O(bC)\subseteq O(nC)$. Một danh sách $L$ sinh $\binom{\lvert L\rvert}2$ lượt *phát cặp*, mỗi lượt $O(1)$ kỳ vọng; cộng trên mọi danh sách của mọi dải được $Q$. Mỗi cặp của $\mathcal C$ được phát ít nhất một lần, nên $K\le Q$. Bước *xác minh* chạy $K$ lần, mỗi lần $T_J$.
 
-![Trục khoảng cách d chia ba miền: miền gần d ≤ d₁ ghi xác suất trùng ít nhất p₁, miền giữa d₁ < d < d₂ ghi không có cận chung, miền xa d ≥ d₂ ghi xác suất trùng nhiều nhất p₂.](img/lec-06/mien-gan-xa.svg)
+(b) Mỗi dải có một danh sách gồm cả $C$ cột, sinh $\binom C2$ lượt phát; $b$ dải cho $Q=b\binom C2$, và mọi cặp là ứng viên.
 
-Hình đặt hai bất đẳng thức của Định nghĩa 06.22 lên trục khoảng cách. Hai mũi tên xác suất chỉ có ở hai miền ngoài, còn miền giữa để trống.
-
-::: corollary Hệ quả 06.23 (Họ MinHash)
-**Giả thiết.** Miền là các tập hữu hạn, không rỗng với khoảng cách $d_J$; họ gồm các MinHash lý tưởng với hoán vị chọn đều; $0\le d_1<d_2\le1$.
-
-**Kết luận.** Họ MinHash là $(d_1,d_2,1-d_1,1-d_2)$-nhạy cảm.
-
-**Điều kiện áp dụng.** Như Mệnh đề 06.15.
-
-**Phạm vi.** Với họ này, xác suất trùng của mỗi cặp bằng đúng $1-d_J$; các họ của Mục 4 nói chung chỉ cho cận.
+(c) Bảng của dải $j$ có không quá $C$ khóa, mỗi khóa $r+1$ giá trị, và $C$ mã cột trong các danh sách: $O(rC)$. Bảng được bỏ trước dải $j+1$; $\mathcal C$ chứa $K$ cặp. $\square$
 :::
 
-::: proof Chứng minh Hệ quả 06.23
-Theo Mệnh đề 06.15, $\Pr[h(A)=h(B)]=1-d_J(A,B)$. Nếu $d_J(A,B)\le d_1$ thì xác suất ít nhất $1-d_1$; nếu $d_J(A,B)\ge d_2$ thì xác suất nhiều nhất $1-d_2$. Từ $d_1<d_2$ suy ra $1-d_2<1-d_1$, đúng thứ tự $p_2<p_1$ của Định nghĩa 06.22. $\square$
+Trường hợp (b) tốn hơn cả xét mọi cặp: phân dải chỉ có lợi khi phần lớn các cặp có $s$ nhỏ.
+
+::: example Ví dụ 06.6 (Đếm công việc trên bốn tập đặc trưng)
+**Dữ kiện.** Vết của Ví dụ 06.4: $C=4$, $b=2$, $r=2$.
+
+**Lập khóa, chèn thùng.** $bC=2\cdot4=8$ lượt, mỗi lượt đọc $r=2$ giá trị: 16 lần đọc.
+
+**Phát cặp.** Dải 1 có danh sách $\{1,4\}$, cho $\binom22=1$ lượt; dải 2 không có danh sách hai cột. $Q=1$, $K=1$.
+
+**Xác minh.** Một lần tính Jaccard; thủ tục trộn trên $S_1$, $S_4$ tốn không quá $2+3=5$ phép so. Xét mọi cặp tốn sáu lần tính Jaccard.
 :::
 
-::: example Ví dụ 06.11 (Họ MinHash với hai ngưỡng $0{,}3$ và $0{,}6$; MMDS Ví dụ 3.18, tr.105)
-**Dữ kiện.** $d_1=0{,}3$, $d_2=0{,}6$.
-
-**Tính.** Theo Hệ quả 06.23, họ MinHash là $(0{,}3;\ 0{,}6;\ 0{,}7;\ 0{,}4)$-nhạy cảm: cặp có khoảng cách Jaccard không quá $0{,}3$, tức Jaccard ít nhất $0{,}7$, trùng với xác suất ít nhất $0{,}7$; cặp có khoảng cách ít nhất $0{,}6$ trùng với xác suất nhiều nhất $0{,}4$.
-
-**Kiểm tra lại.** Cặp $(1,4)$ có $d_J=1/3\approx0{,}333$, rơi vào miền giữa của họ này, nên định nghĩa không cho bảo đảm nào cho nó, dù xác suất thật của nó là $2/3$.
+::: remark Nhận xét 06.11 (Trong thực hành)
+Khi chữ ký lập bằng các hàm băm hàng affine của Bài 05 thay cho hoán vị, $P_{b,r}(s)$ của Định lý 06.8 chỉ là xấp xỉ: các hàm này không cho mọi hoán vị với xác suất bằng nhau (Nhận xét 05.28).
 :::
 
-::: remark Nhận xét 06.24 (Bộ tham số là cận, không là xác suất của từng cặp)
-Hai nhầm lẫn thường gặp khi đọc Định nghĩa 06.22.
+::: exercise Bài tập 06.1 (Bốn dải một hàng)
+Dùng chữ ký bốn hàng và các tập của Ví dụ 06.4, với $b=4$, $r=1$, $t=1/2$.
 
-- Đọc $p_1$, $p_2$ như xác suất trùng của mọi cặp gần, mọi cặp xa. Thực ra chúng chỉ là cận: cặp có $d_J=0{,}2$ trong họ MinHash $(0{,}3;\ 0{,}6;\ 0{,}7;\ 0{,}4)$ trùng với xác suất $0{,}8$, lớn hơn $p_1=0{,}7$. Với họ MinHash, Hệ quả 06.23 cho đúng một đẳng thức; các họ khác nói chung chỉ cho bất đẳng thức.
-- Bỏ điều kiện cùng hàm cho hai đối tượng. Nếu $S_1=\{a,d\}$ được băm hai lần bằng hai hoán vị chọn độc lập, mỗi lần cho $a$ hoặc $d$ với xác suất $1/2$, nên hai giá trị trùng với xác suất $1/2$ dù khoảng cách bằng $0$. Biến cố trùng khi đó không đo khoảng cách.
-:::
-
-::: exercise Bài tập 06.6
-Dữ kiện: họ MinHash $(0{,}3;\ 0{,}6;\ 0{,}7;\ 0{,}4)$-nhạy cảm (Ví dụ 06.11). Chỉ dùng định nghĩa họ nhạy cảm, nêu bảo đảm cho cặp có khoảng cách $0{,}2$, $0{,}5$ và $0{,}8$.
+- (a) Lập thùng của từng dải; tính $Q$, $\mathcal C$, $K$ và $\widehat R$.
+- (b) Một cách ước lượng lấy chi phí phát cặp bằng $K$. Chỉ ra chỗ sai trên dữ kiện này.
 :::
 
 ::: hint
-Xác định mỗi khoảng cách thuộc miền gần, miền giữa hay miền xa.
+Dải $j$ chỉ gồm hàng $j$; khóa gồm $j$ và một giá trị. Một danh sách $L$ sinh $\binom{\lvert L\rvert}2$ lượt phát.
 :::
 
 ::: solution
-Tại $0{,}2$, xác suất trùng ít nhất $0{,}7$. Tại $0{,}8$, xác suất trùng nhiều nhất $0{,}4$. Tại $0{,}5$, khoảng cách nằm giữa hai ngưỡng nên định nghĩa không cho cận nào.
+**Câu (a).** Dải 1, hàng $(1,3,0,1)$: thùng $1\!:\{1,4\}$, $3\!:\{2\}$, $0\!:\{3\}$; một lượt phát $(1,4)$. Dải 2, hàng $(0,2,0,0)$: thùng $0\!:\{1,3,4\}$; ba lượt $(1,3)$, $(1,4)$, $(3,4)$. Dải 3, hàng $(0,3,0,0)$: như dải 2, ba lượt. Dải 4, hàng $(3,0,1,0)$: thùng $0\!:\{2,4\}$; một lượt $(2,4)$. Do đó $Q=1+3+3+1=8$, $\mathcal C=\{(1,3),(1,4),(2,4),(3,4)\}$, $K=4$. Xác minh: Jaccard $1/4$, $2/3$, $1/3$, $1/5$, nên $\widehat R=\{(1,4)\}$.
 
-**Kiểm tra lại.** Hệ quả 06.23 cho xác suất thật tại $0{,}5$ là $0{,}5$, nằm giữa hai mức $0{,}4$ và $0{,}7$, nhưng định nghĩa họ không dùng thông tin này.
+**Câu (b).** Cặp $(1,4)$ được phát ba lần, $(1,3)$ và $(3,4)$ mỗi cặp hai lần; mỗi lượt phát là một thao tác trên tập. Công việc là $Q=8$, gấp đôi $K=4$.
+
+**Kiểm tra lại.** Đếm theo cặp: $3+2+2+1=8$ lượt, khớp tổng $\sum\binom{\lvert L\rvert}2$ theo dải. So với Ví dụ 06.4 ($b=2$, $r=2$): cùng $\widehat R$ nhưng thêm ba ứng viên giả.
 :::
+
+::: exercise Bài tập 06.2 (Hai cấu hình trên bốn hàng)
+Với $n=4$, xét cặp $S_1$, $S_3$ có $s=1/4$ và cặp $S_1$, $S_4$ có $s=2/3$.
+
+- (a) Tính $P_{2,2}(s)$ và $P_{4,1}(s)$ tại hai giá trị $s$.
+- (b) Đo mức tách hai cặp bằng hiệu $P(2/3)-P(1/4)$. Cấu hình nào tách hai cặp rõ hơn?
+:::
+
+::: hint
+Tính $s^r$, rồi $1-s^r$, rồi lũy thừa $b$, rồi lấy phần bù.
+:::
+
+::: solution
+**Câu (a).** $P_{2,2}(1/4)=1-(15/16)^2=1-225/256=31/256\approx0{,}121$; $P_{2,2}(2/3)=1-(5/9)^2=1-25/81=56/81\approx0{,}691$. $P_{4,1}(1/4)=1-(3/4)^4=1-81/256=175/256\approx0{,}684$; $P_{4,1}(2/3)=1-(1/3)^4=80/81\approx0{,}988$.
+
+**Câu (b).** Với $(2,2)$, hiệu là $0{,}691-0{,}121=0{,}570$; với $(4,1)$, hiệu là $0{,}988-0{,}684=0{,}304$. Cấu hình $(2,2)$ tách hai cặp rõ hơn. Đổi lại, $(2,2)$ bỏ sót cặp $s=2/3$ với xác suất $25/81\approx0{,}309$, còn $(4,1)$ chỉ $1/81\approx0{,}012$.
+
+**Kiểm tra lại.** Tính $P_{2,2}(2/3)$ bằng công thức hợp hai biến cố: $4/9+4/9-(4/9)^2=72/81-16/81=56/81$.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Mọi dải dùng chung một bảng và khóa bỏ chỉ số $j$. Với $C=2$, $b=2$, $r=1$, cột 1 là $(1,2)$, cột 2 là $(2,1)$, tìm $\mathcal C$ theo Định nghĩa 06.5 và tập cặp thuật toán phát.
+2. Trong Ví dụ 06.4, bảng chỉ so mã băm của bộ và hai bộ $(1,0)$, $(3,2)$ của dải 1 có cùng mã. Thuật toán phát những cặp nào? Kết quả $\widehat R$ và Định lý 06.8 bị ảnh hưởng ra sao?
+3. Một kho có $10\,000$ cặp với $s=0{,}8$, phân dải $(b,r)=(20,5)$. Tính kỳ vọng số cặp trong đó bị bỏ sót.
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Hai cột khác nhau ở cả hai dải, nên $\mathcal C=\varnothing$. Khi khóa bỏ $j$, giá trị $1$ của cột 1 tại dải 1 và giá trị $1$ của cột 2 tại dải 2 rơi vào cùng thùng, nên cặp $(1,2)$ được phát.
+2. Danh sách chung là $\{1,2,4\}$, nên thuật toán phát $(1,2)$, $(1,4)$, $(2,4)$. Bước xác minh loại $(1,2)$ và $(2,4)$ (Jaccard $0$ và $1/3$), nên $\widehat R$ không đổi; nhưng tập ứng viên lớn hơn tập của Định nghĩa 06.5, nên chi phí tăng và xác suất thành ứng viên không còn là $P_{b,r}(s)$.
+3. Xác suất sót một cặp là $0{,}000356$ (Ví dụ 06.5); theo tính tuyến tính của kỳ vọng, kỳ vọng là $10\,000\cdot0{,}000356\approx3{,}56$ cặp.
+:::
+
+Một cấu hình $(b,r)$ cố định chỉ hợp với một vùng ngưỡng. Với $(20,5)$, $P_{20,5}(s)=1/2$ tại $s\approx0{,}5087$. Khi $t=0{,}3$, một cặp $s=0{,}3$ đạt ngưỡng lại vắng khỏi $\mathcal C$ với xác suất $0{,}9525$.
 
 <!-- note-topic-id: lec-06-topic-07 -->
-### 3.7 Phép ghép AND và OR
+## 3. Chọn số dải và số hàng theo ngưỡng
 
-Một hàm băm cơ sở thường chỉ tách hai mức xác suất một khoảng nhỏ. Xét họ $(0{,}2;\ 0{,}6;\ 0{,}8;\ 0{,}4)$-nhạy cảm (MMDS Ví dụ 3.19, tr.106): cặp gần trùng với xác suất ít nhất $0{,}8$, cặp xa nhiều nhất $0{,}4$. Một phép thử như vậy để lọt nhiều cặp xa.
+Chữ ký 100 hàng cho chín cấu hình $(b,r)$ với $br=100$. Với ngưỡng $t=0{,}8$, cấu hình $(20,5)$ đưa một cặp $s=0{,}6$ vào $\mathcal C$ với xác suất $0{,}8019$, còn $(10,10)$ chỉ với xác suất $0{,}0588$. Cấu hình cần chọn là cấu hình có xác suất thành ứng viên chuyển từ gần 0 sang gần 1 quanh $t$.
 
-Nếu đòi bốn hàm độc lập cùng trùng, hai mức thành $0{,}8^4=0{,}4096$ và $0{,}4^4=0{,}0256$; nếu chỉ đòi ít nhất một trong bốn hàm trùng, hai mức thành $1-0{,}2^4=0{,}9984$ và $1-0{,}6^4=0{,}8704$. Cách thứ nhất hạ mạnh mức của cặp xa nhưng cũng hạ mức của cặp gần; cách thứ hai làm ngược lại.
+### 3.1 Đường xác suất và ngưỡng một nửa
 
-Một cách trực quan, đòi mọi hàm cùng trùng làm phép thử khắt khe hơn, còn chấp nhận một hàm trùng làm phép thử dễ dãi hơn; ghép hai cách theo thứ tự thích hợp có thể đẩy mức của cặp gần lên gần $1$ và mức của cặp xa xuống gần $0$.
+Đồ thị của $s\mapsto P_{b,r}(s)$ là **đường xác suất** (S-curve) của cấu hình $(b,r)$; khi $b,r\ge2$ nó có dáng chữ S.
 
-::: definition Định nghĩa 06.25 (Phép ghép AND và OR)
-Cho họ $\mathcal H$ kèm phân phối chọn hàm.
+::: example Ví dụ 06.7 (Hai cấu hình cùng 100 hàng)
+**Dữ kiện.** $n=100$; hai cấu hình $(b,r)=(20,5)$ và $(10,10)$; ba giá trị $s$.
 
-**Phép ghép đồng thời** (AND-construction) bậc $r$ chọn độc lập $r$ hàm $h_1,\ldots,h_r$ từ $\mathcal H$ và đặt $g(x)=(h_1(x),\ldots,h_r(x))$. Cặp $x$, $y$ được nhận khi $g(x)=g(y)$, tức cả $r$ hàm cùng trùng.
+**Tính $P_{b,r}(s)=1-(1-s^r)^b$.**
 
-**Phép ghép ít nhất một** (OR-construction) bậc $b$ chọn độc lập $b$ hàm $h_1,\ldots,h_b$ từ $\mathcal H$. Cặp $x$, $y$ được nhận khi tồn tại $i$ với $h_i(x)=h_i(y)$.
+| $s$ | $P_{20,5}(s)$ | $P_{10,10}(s)$ |
+|---|---|---|
+| $0{,}3$ | $0{,}047494$ | $0{,}000059$ |
+| $0{,}5$ | $0{,}470051$ | $0{,}009723$ |
+| $0{,}8$ | $0{,}999644$ | $0{,}678860$ |
+
+**Đọc bảng.** Cấu hình $(10,10)$ gần như không cho cặp $s=0{,}3$ thành ứng viên, nhưng bỏ sót khoảng $32\%$ cặp $s=0{,}8$; cấu hình $(20,5)$ giữ gần hết cặp $s=0{,}8$ và cho khoảng $4{,}7\%$ cặp $s=0{,}3$ thành ứng viên.
 :::
 
-Phép ghép đồng thời tạo một hàm mới có giá trị là tuple, nên có thể băm trực tiếp. Phép ghép ít nhất một là một quy tắc nhận cặp qua $b$ bảng, không phải một hàm băm duy nhất: quan hệ "trùng ít nhất một bảng" có thể không bắc cầu, vì $x$ trùng $y$ ở bảng 1 và $y$ trùng $w$ ở bảng 2 không kéo theo $x$ trùng $w$ ở bảng nào. Cả hai phép đều có thể áp dụng cho họ đã ghép, theo bất kỳ thứ tự nào.
+![Hai đường xác suất trên trục s từ 0 đến 1: đường của (20, 5) cắt mức 1/2 tại s ≈ 0,51, đường của (10, 10) dốc hơn và cắt mức 1/2 tại s ≈ 0,76.](img/lec-06/note-duong-xac-suat.svg)
 
-::: proposition Mệnh đề 06.26 (Xác suất sau phép ghép)
-**Giả thiết.** Họ $\mathcal H$ là $(d_1,d_2,p_1,p_2)$-nhạy cảm; các hàm trong một phép ghép được chọn độc lập theo cùng phân phối; cùng các hàm được áp dụng cho mọi đối tượng.
+Mỗi đường đi từ 0 tại $s=0$ lên 1 tại $s=1$; chỗ dốc nhất nằm quanh điểm đường cắt mức $1/2$. Tăng $r$ dời điểm đó sang phải; tăng $b$ dời nó sang trái.
 
-**Kết luận.** Với một cặp có xác suất trùng cơ sở đúng bằng $p$, phép ghép đồng thời bậc $r$ nhận cặp với xác suất $p^r$, phép ghép ít nhất một bậc $b$ nhận cặp với xác suất $1-(1-p)^b$. Do đó họ ghép đồng thời là $(d_1,d_2,p_1^r,p_2^r)$-nhạy cảm và họ ghép ít nhất một là $(d_1,d_2,1-(1-p_1)^b,1-(1-p_2)^b)$-nhạy cảm.
+::: proposition Mệnh đề 06.12 (Tính tăng và ngưỡng một nửa)
+**Giả thiết.** $b,r$ là số nguyên dương.
 
-**Điều kiện áp dụng.** Mọi $r,b\ge1$; áp dụng lặp cho nhiều tầng ghép khi mỗi tầng dùng các bản độc lập của tầng trước.
+**Kết luận.**
 
-**Phạm vi.** Hai ngưỡng $d_1$, $d_2$ không đổi; chỉ hai mức xác suất được biến đổi.
+- (a) $P_{b,r}$ tăng ngặt trên $[0,1]$, với $P_{b,r}(0)=0$ và $P_{b,r}(1)=1$.
+- (b) Phương trình $P_{b,r}(s)=1/2$ có nghiệm duy nhất, gọi là **ngưỡng một nửa**:
+$$
+s_{1/2}=\bigl(1-2^{-1/b}\bigr)^{1/r}.
+$$
+- (c) $s_{1/2}<(1/b)^{1/r}$.
 :::
 
-::: proof Chứng minh Mệnh đề 06.26
-**Bước 1 (AND).** Biến cố nhận cặp là giao của $r$ biến cố "$h_i(x)=h_i(y)$", mỗi biến cố có xác suất $p$. Các hàm độc lập nên xác suất của giao là $p^r$.
+::: proof Chứng minh Mệnh đề 06.12
+(a) Hàm $s\mapsto s^r$ tăng ngặt từ $0$ đến $1$ trên $[0,1]$, và $q\mapsto1-(1-q)^b$ tăng ngặt trên $[0,1]$; hợp của chúng tăng ngặt. Thay $s=0$ và $s=1$ được $1-1^b=0$ và $1-0^b=1$.
 
-**Bước 2 (OR).** Biến cố không nhận cặp là giao của $b$ biến cố "$h_i(x)\ne h_i(y)$", mỗi biến cố có xác suất $1-p$; do độc lập, xác suất là $(1-p)^b$. Lấy biến cố bù được $1-(1-p)^b$.
+(b) Biến đổi tương đương:
+$$
+\begin{aligned}
+1-(1-s^r)^b=\tfrac12&\iff(1-s^r)^b=2^{-1}\\
+&\iff1-s^r=2^{-1/b}\\
+&\iff s=\bigl(1-2^{-1/b}\bigr)^{1/r}.
+\end{aligned}
+$$
+Theo (a), nghiệm này duy nhất.
 
-**Bước 3 (biến đổi cận).** Hai hàm $p\mapsto p^r$ và $p\mapsto1-(1-p)^b$ tăng trên $[0,1]$. Nếu cặp gần có xác suất cơ sở ít nhất $p_1$, xác suất sau ghép ít nhất giá trị của hàm tại $p_1$; tương tự, cặp xa cho cận trên tại $p_2$. Tính tăng chặt của hai hàm giữ thứ tự của hai mức sau ghép. $\square$
+(c) Theo bất đẳng thức Bernoulli, $(1+1/b)^b\ge1+b\cdot\tfrac1b=2$, nên $2^{1/b}\le1+1/b$ và $2^{-1/b}\ge b/(b+1)$. Vì $\frac b{b+1}-\bigl(1-\frac1b\bigr)=\frac1{b(b+1)}>0$, ta có $2^{-1/b}>1-1/b$, tức $1-2^{-1/b}<1/b$. Lấy căn bậc $r$, một hàm tăng, được $s_{1/2}<(1/b)^{1/r}$. $\square$
 :::
 
-Mệnh đề 06.26 mở rộng Định lý 06.7 từ MinHash sang mọi họ nhạy cảm. Phản ví dụ khi bỏ từng giả thiết:
-
-- Bỏ độc lập giữa các hàm: nếu phép ghép đồng thời bậc $4$ dùng lại cùng một hàm bốn lần, $g(x)=g(y)$ đúng khi hàm đó trùng, với xác suất $p$; cặp có $p=0{,}8$ được nhận với xác suất $0{,}8$ chứ không phải $0{,}4096$. Tương tự, phép ghép ít nhất một bậc $4$ dùng lại một hàm cho $0{,}8$ thay cho $0{,}9984$.
-- Bỏ điều kiện cùng hàm cho mọi đối tượng: nếu $x$ được băm bằng $h_1$ còn $y$ bằng một hàm $h_1'$ chọn riêng, biến cố "$h_1(x)=h_1'(y)$" không còn là biến cố trùng của Định nghĩa 06.22. Với $x=y=S_1=\{a,d\}$ và hai hoán vị độc lập, hai MinHash trùng với xác suất $1/2$ thay cho $1$ (Nhận xét 06.24).
-
-Bước 1 và Bước 2 dùng độc lập; giả thiết cùng hàm cho mọi đối tượng cho phép dùng cận $p_1$, $p_2$ của họ cơ sở ở Bước 3.
-
-::: example Ví dụ 06.12 (Hai thứ tự ghép trên 16 phép thử; MMDS Ví dụ 3.19–3.20, tr.106–108)
-**Dữ kiện.** Họ cơ sở $(0{,}2;\ 0{,}6;\ 0{,}8;\ 0{,}4)$-nhạy cảm; ngân sách 16 hàm cơ sở, chia thành $4\times4$.
-
-**AND 4 rồi OR 4.** Tầng trong cho $0{,}8^4=0{,}4096$ và $0{,}4^4=0{,}0256$. Tầng ngoài cho $F(p)=1-(1-p^4)^4$, tức $F(0{,}8)\approx0{,}878497449$ và $F(0{,}4)\approx0{,}098534519$.
-
-**OR 4 rồi AND 4.** Tầng trong cho $1-0{,}2^4=0{,}9984$ và $1-0{,}6^4=0{,}8704$. Tầng ngoài cho $G(p)=[1-(1-p)^4]^4$, tức $G(0{,}8)\approx0{,}993615344$ và $G(0{,}4)\approx0{,}573951942$.
-
-**Diễn giải.** Cùng 16 hàm, AND rồi OR cho họ $(0{,}2;\ 0{,}6;\ 0{,}878497449;\ 0{,}098534519)$-nhạy cảm: mức cặp xa xuống dưới $0{,}1$. OR rồi AND giữ mức cặp gần trên $0{,}99$ nhưng để cặp xa lọt với xác suất tới $0{,}57$.
-
-**Kiểm tra lại.** $0{,}9984^4\approx0{,}993615$ và $0{,}8704^4\approx0{,}573952$.
-:::
-
-![Mười sáu hàm h1 đến h16 chia thành bốn nhóm bốn hàm; mỗi nhóm qua một khối AND 4 tạo một tuple (một dải); bốn tuple đi vào một khối OR 4 thực hiện bằng hợp các tập cặp.](img/lec-06/ghep-and-or.svg)
-
-Hình vẽ cấu trúc AND 4 rồi OR 4 của Ví dụ 06.12: mỗi nhóm bốn hàm là một dải tạo một tuple, và khối OR là phép hợp các tập cặp của bốn bảng.
-
-::: remark Nhận xét 06.27 (Phân dải là AND rồi OR)
-Phân dải của Mục 2 là phép ghép đồng thời bậc $r$ trên họ MinHash, rồi phép ghép ít nhất một bậc $b$: mỗi dải là một tuple $g$, và Định nghĩa 06.3 nhận cặp khi trùng ít nhất một dải. Với họ MinHash, xác suất cơ sở đúng bằng $p=s$, nên Mệnh đề 06.26 cho lại $P_{b,r}(s)=1-(1-s^r)^b$ của Định lý 06.7; cấu trúc của Ví dụ 06.12 là $F(s)=P_{4,4}(s)$. Số hàm cơ sở bằng tích các bậc ghép, ở đây $br$. Mệnh đề 06.26 chỉ biến đổi xác suất; thời gian phát cặp vẫn phụ thuộc cỡ thùng qua $Q$, và thời gian xác minh phụ thuộc $K$ (Mệnh đề 06.11).
-:::
-
-**Trong thực hành.** Cấu trúc AND $r$ rồi OR $b$ được cài như Thuật toán 06.4: mỗi đối tượng tính $br$ giá trị cơ sở, tạo $b$ tuple, chèn vào $b$ bảng, rồi hợp các tập cặp. Bộ nhớ của các bảng tăng tuyến tính theo $b$.
-
-Cấu trúc OR rồi AND không cài được bằng một tuple duy nhất, vì quan hệ "trùng ít nhất một bảng" không bắc cầu: mỗi nhóm OR phải hợp các cặp của các bảng cơ sở thành một tập cặp, rồi tầng AND lấy giao các tập cặp của các nhóm. Phép ghép OR rồi AND vẫn có nghĩa dù không có một giá trị băm duy nhất, vì hàm của một họ được định nghĩa như một quyết định trên từng cặp (MMDS §3.6.1, tr.104).
-
-::: exercise Bài tập 06.7
-Dữ kiện: họ MinHash $(0{,}3;\ 0{,}6;\ 0{,}7;\ 0{,}4)$-nhạy cảm (Ví dụ 06.11). Áp dụng AND 2 rồi OR 2, với các hàm độc lập. Tính hai cận mới và so độ chênh $p_1-p_2$ trước và sau.
-:::
-
-::: hint
-Tầng AND 2 thay $p$ bằng $p^2$; tầng OR 2 thay $q$ bằng $1-(1-q)^2$.
-:::
-
-::: solution
-AND 2 cho $0{,}7^2=0{,}49$ và $0{,}4^2=0{,}16$. OR 2 cho $1-0{,}51^2=0{,}7399$ và $1-0{,}84^2=0{,}2944$. Họ mới là $(0{,}3;\ 0{,}6;\ 0{,}7399;\ 0{,}2944)$-nhạy cảm. Độ chênh tăng từ $0{,}3$ lên $0{,}7399-0{,}2944=0{,}4455$.
-
-**Kiểm tra lại.** $0{,}51^2=0{,}2601$ và $0{,}84^2=0{,}7056$.
-:::
-
-Như vậy, chúng ta đã có ngôn ngữ chung cho mọi độ đo: độ đo khoảng cách (Định nghĩa 06.14) với năm trường hợp $L_q$, Jaccard, góc, chỉnh sửa và Hamming, họ $(d_1,d_2,p_1,p_2)$-nhạy cảm (Định nghĩa 06.22) với MinHash là trường hợp riêng (Hệ quả 06.23), và hai phép ghép biến đổi bộ tham số (Mệnh đề 06.26), trong đó phân dải là AND rồi OR (Nhận xét 06.27).
-
-Trong Mục 4, chúng ta dựng ba họ cơ sở cho Hamming, góc và khoảng cách Euclid, chứng minh bộ tham số của từng họ, rồi dùng lại phép ghép và Thuật toán 06.4 mà không đổi gì.
-
-## 4. Các họ băm theo độ đo
-
-Với bốn tập đặc trưng, họ MinHash cho đúng xác suất trùng $1-d_J$, nhưng đó là họ cụ thể duy nhất đã có. Nếu kho một triệu tài liệu được lưu thành véc-tơ bit cần tìm cặp gần theo Hamming, hoặc thành véc-tơ đặc trưng số cần tìm cặp có góc nhỏ hay gần theo khoảng cách Euclid, chúng ta chưa có hàm băm nào để đưa vào Thuật toán 06.4. Việc còn thiếu là một họ băm có bộ tham số chứng minh được cho từng độ đo.
+Biểu thức $(1/b)^{1/r}$ là một xấp xỉ quen dùng của $s_{1/2}$. Với $(20,5)$: $s_{1/2}\approx0{,}5087$, còn $(1/20)^{1/5}\approx0{,}5493$, và tại $s=0{,}5493$ xác suất đã là $0{,}6415$. Với $(16,4)$: $0{,}4538$ so với $0{,}5$; với $(10,10)$: $0{,}7631$ so với $0{,}7943$.
 
 <!-- note-topic-id: lec-06-topic-08 -->
-### 4.1 Họ chọn tọa độ cho khoảng cách Hamming
+### 3.2 Thuật toán chọn số dải
 
-Một cách trực quan, hai véc-tơ bit càng ít vị trí khác nhau thì một vị trí chọn ngẫu nhiên càng dễ là vị trí trùng; đọc một tọa độ là một phép thử rẻ nhất có thể.
+Với $n$ cố định, chỉ có hữu hạn cấu hình: $r$ chạy qua các ước của $n$ và $b=n/r$. Thuật toán duyệt mọi ước, tính $s_{1/2}$ của mỗi cấu hình và giữ cấu hình có $s_{1/2}$ gần $t$ nhất. Cách làm giống tìm phần tử nhỏ nhất của một dãy bằng một lượt duyệt, với phần tử là cấu hình và khóa so là $\lvert s_{1/2}-t\rvert$.
 
-::: example Ví dụ 06.13 (Hai véc-tơ bit theo từng chỉ số)
-**Dữ kiện.** $x=10101$, $y=11110$, $D=5$ (Ví dụ 06.10); hàm $h_i$ trả tọa độ thứ $i$.
+::: algorithm Thuật toán 06.13 (Chọn số dải: CHỌN-SỐ-DẢI)
+**Đầu vào.** Số hàng $n\ge1$ của chữ ký; ngưỡng $t\in(0,1]$.
 
-**Tính.** $h_1$ trả $1$ và $1$; $h_2$ trả $0$ và $1$; $h_3$ trả $1$ và $1$; $h_4$ trả $0$ và $1$; $h_5$ trả $1$ và $0$. Hai hàm $h_1$, $h_3$ cho cùng giá trị.
+**Đầu ra.** Cặp $(b,r)$ với $br=n$ có $\lvert s_{1/2}-t\rvert$ nhỏ nhất; khi hòa, cặp có $r$ nhỏ hơn.
 
-**Kết luận.** Nếu chọn chỉ số đều trong năm chỉ số, cặp trùng với xác suất $2/5=1-3/5=1-d_H(x,y)/D$.
+**Giả thiết.** Một phép lũy thừa số thực là một thao tác.
 
-**Kiểm tra lại.** Hai chỉ số trùng cộng ba chỉ số khác bằng $5$.
-:::
+**Các bước.**
 
-::: definition Định nghĩa 06.28 (Họ chọn tọa độ)
-Cho $D\ge1$ và bảng ký hiệu hữu hạn $\Sigma$. Với mỗi $i\in\{1,\ldots,D\}$, hàm $h_i:\Sigma^D\to\Sigma$ là $h_i(x)=x_i$. **Họ chọn tọa độ** gồm $D$ hàm này, với phân phối chọn chỉ số $I$ đều trên $\{1,\ldots,D\}$; một lần chọn $I$ cho một hàm $h_I$ dùng chung cho mọi véc-tơ của kho.
-:::
+- CHỌN-SỐ-DẢI($n$, $t$):
+  1. tốt nhất $\leftarrow$ chưa có; sai lệch $\leftarrow+\infty$.
+  2. Với $r=1,\ldots,n$:
+     - *duyệt ước:* nếu $r$ không chia hết $n$ thì chuyển sang $r$ kế tiếp; $b\leftarrow n/r$;
+     - *tính ngưỡng:* $s_{1/2}\leftarrow$ NGƯỠNG-MỘT-NỬA($b$, $r$);
+     - *giữ cấu hình gần nhất:* nếu $\lvert s_{1/2}-t\rvert<$ sai lệch thì tốt nhất $\leftarrow(b,r)$, sai lệch $\leftarrow\lvert s_{1/2}-t\rvert$.
+  3. Trả tốt nhất.
+- NGƯỠNG-MỘT-NỬA($b$, $r$):
+  1. Trả $\bigl(1-2^{-1/b}\bigr)^{1/r}$.
 
-Định nghĩa bao hàm Ví dụ 06.13 với $D=5$. Điều kiện "dùng chung cho mọi véc-tơ" là điều kiện "cùng $h$" của Định nghĩa 06.22: chọn chỉ số riêng cho từng véc-tơ làm phép thử không còn đo sự trùng tại cùng vị trí.
+**Dừng.** Vòng lặp chạy đúng $n$ lượt.
 
-::: proposition Mệnh đề 06.29 (Xác suất trùng của họ chọn tọa độ)
-**Giả thiết.** $x,y\in\Sigma^D$; $I$ đều trên $\{1,\ldots,D\}$, dùng chung cho $x$ và $y$.
+**Trường hợp biên.** Với $n=1$, chỉ có cấu hình $(1,1)$, với $s_{1/2}=1/2$. Với $n$ nguyên tố, chỉ có hai cấu hình $(n,1)$ và $(1,n)$.
 
-**Kết luận.** $\Pr[h_I(x)=h_I(y)]=1-d_H(x,y)/D$. Do đó, với $0\le d_1<d_2\le D$, họ chọn tọa độ là $(d_1,d_2,1-d_1/D,1-d_2/D)$-nhạy cảm.
-
-**Điều kiện áp dụng.** Mọi $D\ge1$, mọi bảng ký hiệu hữu hạn.
-
-**Phạm vi.** Đẳng thức đúng chính xác, không phải xấp xỉ.
-:::
-
-::: proof Chứng minh Mệnh đề 06.29
-**Bước 1 (đếm).** Biến cố $h_I(x)=h_I(y)$ xảy ra đúng khi $I$ thuộc tập các vị trí trùng, có $D-d_H(x,y)$ phần tử theo Định nghĩa 06.20. Vì $I$ đều trên $D$ chỉ số, xác suất là $(D-d_H(x,y))/D=1-d_H(x,y)/D$.
-
-**Bước 2 (bộ tham số).** Hàm $d\mapsto1-d/D$ giảm, nên $d_H\le d_1$ cho xác suất ít nhất $1-d_1/D$ và $d_H\ge d_2$ cho xác suất nhiều nhất $1-d_2/D$; $d_1<d_2$ cho $1-d_2/D<1-d_1/D$. $\square$
-:::
-
-Phản ví dụ khi bỏ từng giả thiết:
-
-- Bỏ phép chọn đều: nếu $I$ luôn bằng $1$, cặp $10101$, $11110$ trùng với xác suất $1$ thay cho $2/5$.
-- Bỏ chỉ số dùng chung: nếu $x$ và $y$ nhận hai chỉ số chọn riêng, thì với $x=y=10101$, cặp chỉ số $(1,2)$ cho hai giá trị $1$ và $0$; cặp véc-tơ trùng nhau, $d_H=0$, không còn trùng với xác suất $1$.
-
-Bước 1 dùng cả hai giả thiết: phép chọn đều cho mẫu số $D$, chỉ số dùng chung cho phép đếm trên tập vị trí trùng.
-
-Mệnh đề 06.29 có cùng dạng với Hệ quả 06.23: xác suất trùng bằng một trừ khoảng cách chuẩn hóa về $[0,1]$, ở đây $d_H/D$, ở đó $d_J$. Cả hai là đẳng thức, nên mọi cặp ngưỡng $d_1<d_2$ cho một bộ tham số. Khác biệt nằm ở số hàm: họ chọn tọa độ chỉ có $D$ hàm phân biệt, nên phép ghép phải lấy chỉ số có hoàn lại (Nhận xét 06.30).
-
-::: remark Nhận xét 06.30 (Ghép nhiều hàm chọn tọa độ)
-Họ chỉ có $D$ hàm, nhưng Mệnh đề 06.26 cần các hàm chọn độc lập. Khi ghép, các chỉ số được lấy độc lập, có hoàn lại; hai chỉ số có thể trùng nhau, và điều này không làm sai phép nhân xác suất. Mỗi phép thử chỉ đọc một phần tử của mảng, nên tốn $O(1)$ thời gian và lưu một chỉ số; $m$ phép thử lưu $m$ chỉ số dùng chung và $m$ giá trị mỗi véc-tơ.
-:::
-
-**Trong thực hành.** Véc-tơ bit thường được lưu thành các từ máy; đọc tọa độ $I$ là một phép dịch và một phép che bit, nên chi phí $O(1)$ của Nhận xét 06.30 đạt được. Các $m$ chỉ số được chọn một lần, lưu lại và dùng cho mọi véc-tơ của kho; nếu dữ liệu nạp sau dùng chỉ số khác, chữ ký cũ và mới không còn so được với nhau, vì giả thiết chỉ số dùng chung của Mệnh đề 06.29 bị vi phạm.
-
-::: exercise Bài tập 06.8
-Dữ kiện: $x=11001$, $y=10011$, $D=5$; họ chọn tọa độ với chỉ số chọn đều. Tính xác suất trùng của một hàm, và của phép ghép đồng thời bậc 2 với hai chỉ số lấy độc lập, có hoàn lại.
-:::
-
-::: hint
-Đếm số vị trí khác trước, rồi dùng Mệnh đề 06.29 và Mệnh đề 06.26.
-:::
-
-::: solution
-Hai véc-tơ khác tại vị trí 2 và 4, nên $d_H=2$ và xác suất trùng là $1-2/5=3/5$. Với hai chỉ số độc lập, phép ghép đồng thời cho $(3/5)^2=9/25=0{,}36$.
-
-**Kiểm tra lại.** Ba vị trí trùng là 1, 3, 5, đúng $3$ trên $5$.
-:::
-
-<!-- note-topic-id: lec-06-topic-09 -->
-### 4.2 Siêu phẳng, chữ ký dấu và khoảng cách góc
-
-Khoảng cách góc chỉ phụ thuộc hướng, nên hàm băm cần cho cùng giá trị với $x$ và $2x$. Dấu của một tích vô hướng có tính chất đó.
-
-::: example Ví dụ 06.14 (Dấu theo hai pháp tuyến; MMDS Ví dụ 3.22, tr.111)
-**Dữ kiện.** $x=(3,4,5,6)$, $y=(4,3,2,1)$; hai véc-tơ $v_1=(1,-1,1,1)$, $v_2=(-1,1,-1,1)$.
-
-**Tính.** $v_1\cdot x=3-4+5+6=10$ và $v_1\cdot y=4-3+2+1=4$: cùng dấu dương. $v_2\cdot x=-3+4-5+6=2$ và $v_2\cdot y=-4+3-2+1=-2$: khác dấu.
-
-**Kiểm tra lại.** $v_1\cdot(2x)=20$ vẫn dương: nhân $x$ với hệ số dương không đổi dấu.
-:::
-
-Một cách trực quan, mỗi véc-tơ $v$ xác định một siêu phẳng qua gốc vuông góc với nó; dấu cho biết điểm nằm phía nào. Hai véc-tơ có góc nhỏ hiếm khi bị một siêu phẳng ngẫu nhiên tách ra hai phía.
-
-::: definition Định nghĩa 06.31 (Hàm băm dấu và họ siêu phẳng)
-Với $v\in\mathbb R^D$, $v\ne0$, **siêu phẳng** qua gốc với **pháp tuyến** (normal vector) $v$ là tập $\{x:\ v\cdot x=0\}$. **Hàm băm dấu** là
-
-$$
-h_v(x)=\operatorname{sign}(v\cdot x),\qquad \operatorname{sign}(\tau)=\begin{cases}+1,&\tau\ge0,\\-1,&\tau<0.\end{cases}
-$$
-
-**Họ siêu phẳng** gồm các hàm $h_v$, với $v$ chọn theo một phân phối **đẳng hướng** (isotropic): $\Pr[v=0]=0$ và hướng $v/\lVert v\rVert_2$ phân phối đều trên mặt cầu đơn vị. Khi $D\ge2$, một phân phối có $\Pr[v=0]=0$ và không đổi qua mọi phép quay quanh gốc là một cách đạt điều này. Cùng một $v$ được dùng cho mọi véc-tơ.
-:::
-
-Pháp tuyến vuông góc với mặt phân chia. Quy ước $\operatorname{sign}(0)=+1$ làm hàm xác định khắp nơi. Ví dụ 06.14 dùng hai pháp tuyến cố định có tọa độ $\pm1$; chúng là hai hàm của họ, nhưng chọn chúng theo cách đó không phải phép chọn đẳng hướng.
-
-![Hình hai chiều: mặt phân chia v · x = 0 nằm ngang; pháp tuyến v vuông góc với nó, hướng lên miền ghi Dấu +; nửa dưới ghi Dấu −.](img/lec-06/phap-tuyen-dau.svg)
-
-Trên hình, mọi điểm phía mà $v$ chỉ tới có $h_v=+1$, mọi điểm phía còn lại có $h_v=-1$.
-
-::: theorem Định lý 06.32 (Xác suất cùng dấu)
-**Giả thiết.** $x,y\in\mathbb R^D$ khác $0$ tạo góc $\theta\in[0,\pi]$ đo bằng radian; $v$ chọn theo phân phối đẳng hướng, dùng chung cho $x$ và $y$.
-
-**Kết luận.** $\Pr[h_v(x)\ne h_v(y)]=\theta/\pi$ và $\Pr[h_v(x)=h_v(y)]=1-\theta/\pi$. Do đó, với $0\le d_1<d_2\le\pi$, họ siêu phẳng là $(d_1,d_2,1-d_1/\pi,1-d_2/\pi)$-nhạy cảm theo khoảng cách góc.
-
-**Điều kiện áp dụng.** Mọi $D\ge1$; khi $D=1$ chỉ xảy ra hai trường hợp $\theta\in\{0,\pi\}$ của Bước 1.
-
-**Phạm vi.** Định lý không áp dụng cho pháp tuyến chọn theo phân phối không đẳng hướng, như các véc-tơ $\pm1$ của Ví dụ 06.14.
-:::
-
-::: proof Chứng minh Định lý 06.32
-**Bước 1 (hai trường hợp biên).** Nếu $\theta=0$, $y=\lambda x$ với $\lambda>0$, nên $v\cdot y=\lambda\,v\cdot x$ cùng dấu và cùng bằng $0$ hay không; hai giá trị băm luôn bằng nhau. Nếu $\theta=\pi$, $y=-\lambda x$ với $\lambda>0$; hai tích vô hướng trái dấu trừ khi $v\cdot x=0$, biến cố có xác suất $0$ dưới phân phối đẳng hướng. Cả hai trường hợp khớp với $\theta/\pi$.
-
-**Bước 2 (chuyển về mặt phẳng).** Dấu của $v\cdot x$ và $v\cdot y$ không đổi khi nhân $v$ với một hệ số dương, nên ta có thể thay $v$ bằng hướng $v/\lVert v\rVert_2$, tức coi $v$ đều trên mặt cầu đơn vị; biến cố $v=0$ có xác suất $0$. Với $0<\theta<\pi$, $x$ và $y$ không cùng phương nên sinh một mặt phẳng $\Pi$. Viết $v=v_\Pi+v_\perp$ với $v_\Pi\in\Pi$ và $v_\perp$ vuông góc với $\Pi$. Vì $x,y\in\Pi$, $v\cdot x=v_\Pi\cdot x$ và $v\cdot y=v_\Pi\cdot y$. Mọi phép quay trong $\Pi$, giữ nguyên phần vuông góc với $\Pi$, là một phép quay quanh gốc, nên nó không đổi phân phối đều của $v$ trên mặt cầu đơn vị; do đó phân phối hướng của $v_\Pi$ không đổi qua mọi phép quay trong $\Pi$, tức đều trên đường tròn đơn vị của $\Pi$. Biến cố $v_\Pi=0$ có xác suất $0$.
-
-**Bước 3 (đếm góc).** Trong $\Pi$, dấu của $v_\Pi\cdot x$ đổi khi hướng của $v_\Pi$ đi qua đường thẳng vuông góc với $x$, và tương tự với $y$. Hai dấu khác nhau đúng khi hướng của $v_\Pi$ nằm giữa hai đường vuông góc ấy, gồm hai cung đối nhau, mỗi cung có số đo $\theta$. Do hướng đều trên đường tròn,
-
-$$
-\Pr[h_v(x)\ne h_v(y)]=\frac{2\theta}{2\pi}=\frac\theta\pi.
-$$
-
-Lấy biến cố bù được xác suất cùng dấu; bộ tham số suy ra như Bước 2 của chứng minh Mệnh đề 06.29, với hàm giảm $\theta\mapsto1-\theta/\pi$. $\square$
-:::
-
-![Đường tròn với hai mũi tên x và y tạo góc θ, có cung θ giữa chúng; hai miền hướng pháp tuyến đối nhau làm khác dấu, mỗi miền có góc θ; chú giải ghi tổng góc 2θ trên góc 2π và hướng hình chiếu pháp tuyến đều trên vòng tròn.](img/lec-06/goc-tach-sieu-phang.svg)
-
-Hình vẽ Bước 3 trong mặt phẳng $\Pi$: hai miền tô là các hướng của $v_\Pi$ làm $x$, $y$ khác dấu, tổng số đo $2\theta$ trên cả vòng $2\pi$. Với $\theta=\pi/3$ của Ví dụ 06.8, xác suất cùng dấu là $2/3$.
-
-Phản ví dụ khi bỏ từng giả thiết:
-
-- Bỏ tính đẳng hướng: nếu $v$ chọn đều trong 16 véc-tơ có tọa độ $\pm1$ của $\mathbb R^4$, thì với $x=(3,4,5,6)$, $y=(4,3,2,1)$ có đúng 4 véc-tơ cho hai dấu khác nhau theo quy ước $\operatorname{sign}(0)=+1$, nên xác suất khác dấu là $1/4$, ứng với góc $45^\circ$, trong khi góc thật xấp xỉ $38{,}047579^\circ$ (Tình huống 06.4).
-- Bỏ đơn vị radian: thay $\theta=60$ (độ) vào $1-\theta/\pi$ cho một số âm, không phải xác suất; giá trị đúng là $1-(\pi/3)/\pi=2/3$.
-- Bỏ điều kiện khác $0$: với $x=0$, $v\cdot x=0$ nên $h_v(x)=+1$ với mọi $v$, trong khi góc giữa $0$ và $y$ không xác định.
-- Bỏ pháp tuyến dùng chung: nếu $x$ và $y$ được băm bằng hai pháp tuyến đẳng hướng độc lập, thì với $y=x$, mỗi dấu bằng $+1$ hay $-1$ với xác suất $1/2$ độc lập nhau, nên hai giá trị trùng với xác suất $1/2$ thay cho $1$.
-
-Bước 1 dùng điều kiện khác $0$; Bước 2 dùng pháp tuyến dùng chung và tính đẳng hướng; Bước 3 dùng tính đẳng hướng và đơn vị radian.
-
-Định lý 06.32 có cùng dạng với Hệ quả 06.23 và Mệnh đề 06.29: xác suất trùng bằng một trừ khoảng cách chuẩn hóa, ở đây $\theta/\pi$, và là đẳng thức. Giả thiết quyết định không còn là phép chọn đều một chỉ số trong tập hữu hạn mà là tính đẳng hướng của một véc-tơ liên tục; cái giá là mỗi hàm tốn $O(D)$ thay cho $O(1)$.
-
-**Trong thực hành.** Có thể hạn chế pháp tuyến vào các véc-tơ có tọa độ $\pm1$; khi đó tích vô hướng chỉ cần cộng và trừ các tọa độ (MMDS §3.7.3, tr.111). Lựa chọn này giảm chi phí tính nhưng bỏ tính đẳng hướng, nên Định lý 06.32 không còn bảo đảm; Tình huống 06.4 đo hậu quả trên dữ kiện của Ví dụ 06.15. Các pháp tuyến được sinh một lần và lưu lại, vì mọi véc-tơ của kho phải được băm bằng cùng các pháp tuyến.
-
-Từ Định lý 06.32, mỗi bit dấu là một phép thử có xác suất khác dấu $\theta/\pi$, nên tỷ lệ bit khác dấu trên nhiều pháp tuyến cho một ước lượng của góc. Dãy $m$ bit dấu của một véc-tơ theo $m$ pháp tuyến là chữ ký dấu của véc-tơ. Ví dụ sau chạy quy tắc này với ba pháp tuyến cố định.
-
-::: example Ví dụ 06.15 (Chữ ký dấu với ba pháp tuyến cố định; MMDS Ví dụ 3.22, tr.111)
-**Dữ kiện.** $x=(3,4,5,6)$, $y=(4,3,2,1)$ và ba pháp tuyến $v_1=(1,-1,1,1)$, $v_2=(-1,1,-1,1)$, $v_3=(1,1,-1,-1)$.
-
-**Tích và dấu.**
-
-| Pháp tuyến | Tích với $x$ | Tích với $y$ |
-|---|---:|---:|
-| $v_1$ | 10 | 4 |
-| $v_2$ | 2 | −2 |
-| $v_3$ | −4 | 4 |
-
-Chữ ký dấu của $x$ là $(+,+,-)$, của $y$ là $(+,-,+)$; hai bit cuối khác nhau.
-
-**Ước lượng.** Tỷ lệ bit khác dấu $\widehat p_{\ne}=2/3$, nên góc ước lượng $\widehat\theta=\pi\cdot2/3=2\pi/3=120^\circ$.
-
-**Góc thật.** $x\cdot y=40$, $\|x\|_2^2=86$, $\|y\|_2^2=30$, nên $\theta=\arccos(40/\sqrt{2580})\approx38{,}047579^\circ$.
-
-**Kiểm tra lại.** $86\cdot30=2580$ và $40/\sqrt{2580}\approx0{,}7875$, cho góc khoảng $38{,}05^\circ$, xa $120^\circ$.
-:::
-
-::: algorithm Thuật toán 06.33 (Chữ ký dấu và ước lượng góc)
-**Đầu vào.** Các véc-tơ khác $0$ $x_1,\ldots,x_C\in\mathbb R^D$; số bit $m\ge1$.
-
-**Đầu ra.** Chữ ký dấu (sketch) $m$ bit của mỗi véc-tơ; với một cặp $(c,d)$, góc ước lượng $\widehat\theta_{cd}$.
-
-**Giả thiết.** Các pháp tuyến được chọn độc lập theo phân phối đẳng hướng và dùng chung cho mọi véc-tơ.
-
-1. Chọn $m$ pháp tuyến $v_1,\ldots,v_m$ độc lập theo một phân phối đẳng hướng, chẳng hạn mỗi tọa độ lấy độc lập theo phân phối chuẩn tắc.
-2. Với mỗi véc-tơ $x_c$ và mỗi $i$: tính $v_i\cdot x_c$ và ghi bit $h_{v_i}(x_c)$.
-3. Với một cặp $(c,d)$: đếm số bit khác nhau, đặt $\widehat p_{\ne}$ là tỷ lệ bit khác trên $m$ và $\widehat\theta_{cd}=\pi\,\widehat p_{\ne}$.
-
-```text
-chọn v_1, …, v_m độc lập, đẳng hướng
-với c = 1, …, C:
-    với i = 1, …, m:
-        sig[c][i] ← +1 nếu v_i · x_c ≥ 0, ngược lại −1
-ước lượng cặp (c, d):
-    p ← (số i có sig[c][i] ≠ sig[d][i]) / m
-    trả π · p
-```
-
-**Dừng.** Các vòng lặp có $Cm$ và $m$ lượt.
-
-**Trường hợp biên.** Véc-tơ $0$ nằm ngoài đầu vào; tích vô hướng bằng $0$ cho bit $+1$.
-
-**Chi phí.** Bảng đếm cho véc-tơ đặc:
+**Chi phí.** Gọi $\nu(n)$ là số ước của $n$.
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| 1: lưu pháp tuyến | $m$ | $D$ từ | $O(mD)$ bộ nhớ |
-| 2: tích vô hướng và dấu | $Cm$ | $O(D)$ | $O(CmD)$ thời gian |
-| 3: so hai chữ ký | $1$ mỗi cặp | $O(m)$ | $O(m)$ mỗi cặp |
+| *duyệt ước* | $n$ | $O(1)$ | $O(n)$ |
+| *tính ngưỡng*, *giữ cấu hình gần nhất* | $\nu(n)$ | $O(1)$ | $O(\nu(n))$ |
 :::
 
-Theo Định lý 06.32 và tuyến tính kỳ vọng, $\mathbb E[\widehat p_{\ne}]=\theta/\pi$, nên $\pi\widehat p_{\ne}$ là ước lượng có kỳ vọng bằng góc khi giả thiết của thuật toán thỏa. Ví dụ 06.15 chạy bước 2 và bước 3 với $m=3$ nhưng vi phạm giả thiết đẳng hướng; độ lệch $120^\circ$ so với $38{,}05^\circ$ đến từ cả số bit ít và phân phối pháp tuyến. Mật độ của véc-tơ có các tọa độ độc lập theo phân phối chuẩn tắc đối xứng cầu, và chuẩn hóa véc-tơ này cho phân phối đều trên mặt cầu đơn vị (Blum, Hopcroft và Kannan, §2.5, tr.22–23).
+Theo Mệnh đề 06.12(b), *tính ngưỡng* cho đúng nghiệm của $P_{b,r}(s)=1/2$; vòng lặp xét mọi ước, nên cấu hình trả về có sai lệch nhỏ nhất. Khi bỏ sót đắt hơn ứng viên giả, chỉ xét các cấu hình có $s_{1/2}\le t$: đường xác suất khi đó đã qua mức $1/2$ trước $t$.
 
-**Trong thực hành.** Chữ ký dấu được lưu thành dãy $m$ bit, và số bit khác nhau ở bước 3 là khoảng cách Hamming của hai dãy bit; vì vậy các chữ ký dấu có thể đưa tiếp vào họ chọn tọa độ của Mục 4.1 và Thuật toán 06.4 mà không đọc lại véc-tơ gốc. Khi các pháp tuyến độc lập và đẳng hướng, $m$ bit khác dấu là $m$ biến Bernoulli độc lập tham số $\theta/\pi$, nên phương sai của $\widehat p_{\ne}$ là $(\theta/\pi)(1-\theta/\pi)/m$, giảm tỷ lệ nghịch với $m$; điều này không sửa được sai lệch do pháp tuyến $\pm1$ ở Tình huống 06.4.
+::: example Ví dụ 06.8 (Chạy tay CHỌN-SỐ-DẢI với $n=12$, $t=0{,}5$)
+**Duyệt ước, tính ngưỡng.** Mười hai có sáu ước; mỗi dòng là một lượt có ước. Cột $(1/b)^{1/r}$ ghi xấp xỉ để so.
 
-::: exercise Bài tập 06.9
-Dữ kiện: $x=(1,0)$, $y=(-1,1)$ trong $\mathbb R^2$; họ siêu phẳng với pháp tuyến đẳng hướng.
+| $r$ | $b$ | $s_{1/2}$ | $(1/b)^{1/r}$ | $\lvert s_{1/2}-t\rvert$ |
+|---|---|---|---|---|
+| 1 | 12 | $0{,}0561$ | $0{,}0833$ | $0{,}4439$ |
+| 2 | 6 | $0{,}3303$ | $0{,}4082$ | $0{,}1697$ |
+| 3 | 4 | $0{,}5419$ | $0{,}6300$ | $0{,}0419$ |
+| 4 | 3 | $0{,}6739$ | $0{,}7598$ | $0{,}1739$ |
+| 6 | 2 | $0{,}8149$ | $0{,}8909$ | $0{,}3149$ |
+| 12 | 1 | $0{,}9439$ | $1{,}0000$ | $0{,}4439$ |
 
-(a) Tính xác suất cùng dấu của $x$ và $y$.
+**Giữ cấu hình gần nhất.** Sai lệch giảm tới $0{,}0419$ ở $r=3$ rồi tăng; thuật toán trả $(b,r)=(4,3)$. Với cấu hình này, $P_{4,3}(0{,}3)\approx0{,}1037$ và $P_{4,3}(0{,}8)\approx0{,}9433$.
 
-(b) Nêu các điều kiện để dùng đẳng thức $\Pr[h_v(x)=h_v(y)]=1-\theta/\pi$.
+**So với xấp xỉ.** Theo cột $(1/b)^{1/r}$, cấu hình gần $0{,}5$ nhất là $(6,2)$ với $0{,}4082$; hai tiêu chí chọn hai cấu hình khác nhau trên cùng dữ kiện.
+:::
+
+Hàm `nguong_mot_nua` cài NGƯỠNG-MỘT-NỬA, `chon_so_dai` cài CHỌN-SỐ-DẢI; `duong_xac_suat` tính các điểm của đường xác suất để vẽ hay so cấu hình.
+
+```python fold
+def nguong_mot_nua(b, r):
+    """NGƯỠNG-MỘT-NỬA: nghiệm s của P_{b,r}(s) = 1/2.
+
+    P_{b,r}(s) = 1 - (1 - s**r)**b tăng ngặt trên [0, 1],
+    nên nghiệm duy nhất là (1 - 2**(-1/b))**(1/r).
+    """
+    return (1.0 - 2.0 ** (-1.0 / b)) ** (1.0 / r)
+
+
+def chon_so_dai(n, t):
+    """CHỌN-SỐ-DẢI: cấu hình (b, r) với b * r = n có ngưỡng một nửa gần t nhất.
+
+    Duyệt mọi ước r của n theo thứ tự tăng; khi hai cấu hình
+    cách t bằng nhau, giữ cấu hình gặp trước (r nhỏ hơn).
+    """
+    tot_nhat, sai_lech = None, None
+    for r in range(1, n + 1):
+        if n % r != 0:                               # duyệt ước
+            continue
+        b = n // r
+        u = nguong_mot_nua(b, r)                     # tính ngưỡng
+        if sai_lech is None or abs(u - t) < sai_lech:
+            tot_nhat, sai_lech = (b, r), abs(u - t)  # giữ cấu hình gần nhất
+    return tot_nhat
+
+
+def duong_xac_suat(b, r, cac_s):
+    """Giá trị P_{b,r}(s) = 1 - (1 - s**r)**b tại từng s của cac_s."""
+    return [1.0 - (1.0 - s ** r) ** b for s in cac_s]
+```
+
+Lời gọi `chon_so_dai(12, 0.5)` trả `(4, 3)`, `chon_so_dai(100, 0.5)` trả `(20, 5)`; `duong_xac_suat(20, 5, [0.3, 0.5, 0.8])` cho cột $P_{20,5}$ của Ví dụ 06.7.
+
+<!-- note-topic-id: lec-06-topic-09 -->
+### 3.3 Số ứng viên kỳ vọng
+
+Chi phí của Mệnh đề 06.10 phụ thuộc $Q$ và $K$, hai đại lượng chỉ biết sau khi chạy. Kỳ vọng của chúng tính được từ Jaccard của các cặp.
+
+::: proposition Mệnh đề 06.14 (Kỳ vọng của $K$ và $Q$)
+**Giả thiết.** Như Định lý 06.8; $s_{cc'}$ là Jaccard của cặp $(c,c')$.
+
+**Kết luận.**
+$$
+\mathbb E[K]=\sum_{c<c'}P_{b,r}(s_{cc'}),\qquad \mathbb E[Q]=b\sum_{c<c'}s_{cc'}^{\,r}.
+$$
+:::
+
+::: proof Chứng minh Mệnh đề 06.14
+$K=\sum_{c<c'}\mathbf 1[(c,c')\in\mathcal C]$; biến chỉ báo có kỳ vọng $P_{b,r}(s_{cc'})$ theo Định lý 06.8, và kỳ vọng của tổng bằng tổng các kỳ vọng. Ở dải $j$, cặp $(c,c')$ được phát đúng một lần khi hai cột trùng ở dải đó và không lần nào trong trường hợp ngược lại, nên $Q=\sum_{c<c'}\sum_{j=1}^b\mathbf 1[z_{j,c}=z_{j,c'}]$. Mỗi chỉ báo có kỳ vọng $s_{cc'}^{\,r}$ theo Mệnh đề 06.4; cộng lại được $b\sum_{c<c'}s_{cc'}^{\,r}$. $\square$
+:::
+
+::: example Ví dụ 06.9 (Kỳ vọng trên bốn tập đặc trưng)
+**Dữ kiện.** Sáu cặp có Jaccard $0$, $1/4$, $2/3$, $0$, $1/3$, $1/5$ (Ví dụ 06.1).
+
+**Cấu hình $(2,2)$.**
+$$
+\begin{aligned}
+\mathbb E[Q]&=2\Bigl(\tfrac1{16}+\tfrac49+\tfrac19+\tfrac1{25}\Bigr)=\tfrac{2\,369}{1\,800}\approx1{,}3161,\\
+\mathbb E[K]&=\tfrac{31}{256}+\tfrac{56}{81}+\tfrac{17}{81}+\tfrac{49}{625}\approx1{,}1007.
+\end{aligned}
+$$
+
+**Cấu hình $(4,1)$.**
+$$
+\mathbb E[Q]=4\Bigl(\tfrac14+\tfrac23+\tfrac13+\tfrac15\Bigr)=\tfrac{29}5=5{,}8,
+$$
+và $\mathbb E[K]\approx3{,}0641$.
+
+**So với vết.** Ví dụ 06.4 cho $K=1$, $Q=1$; Bài tập 06.1 cho $K=4$, $Q=8$. Các giá trị của một lần chạy dao động quanh kỳ vọng.
+:::
+
+Với kho lớn, công thức cho một cận. Xét kho một triệu tài liệu của Ví dụ 05.2 với $(b,r)=(20,5)$, và giả sử ngoài một số ít cặp gần, mọi cặp có $s\le0{,}1$. Theo Mệnh đề 06.12(a), xác suất để mỗi cặp như vậy là ứng viên không vượt
+$$
+P_{20,5}(0{,}1)=1-(1-10^{-5})^{20}\approx1{,}9998\cdot10^{-4},
+$$
+nên kỳ vọng số ứng viên giả không vượt $499\,999\,500\,000\cdot1{,}9998\cdot10^{-4}\approx10^8$. Với tài liệu $50\,000$ ký tự (Ví dụ 05.2), xác minh trên tập tốn tới $10^5$ phép so một cặp, nên $10^8$ cặp tốn khoảng $10^{13}$ nano giây, tức khoảng $2{,}8$ giờ, so với khoảng 579 ngày khi xác minh mọi cặp.
+
+::: remark Nhận xét 06.15 (Trong thực hành)
+Lọc ứng viên theo $\widehat s$ trước khi xác minh tốn $n$ phép so mỗi cặp thay cho $T_J$, nhưng thêm bỏ sót, vì $\widehat s$ có thể lệch xa $s$: trên hai hàng đầu của Ví dụ 06.4, $\widehat s(S_1,S_3)=1/2$ trong khi $s=1/4$, và độ lệch theo chiều ngược lại loại một cặp đạt ngưỡng.
+:::
+
+::: exercise Bài tập 06.3 (Hai cấu hình trăm hàng với ngưỡng $0{,}8$)
+Với $n=100$ và $t=0{,}8$, so hai cấu hình $(20,5)$ và $(10,10)$.
+
+- (a) Tính cho mỗi cấu hình xác suất bỏ sót cặp $s=0{,}8$ và xác suất cặp $s=0{,}3$ thành ứng viên.
+- (b) Cấu hình nào hợp hơn khi xác minh rất đắt?
 :::
 
 ::: hint
-Tính góc bằng radian trước khi thế vào công thức.
+Bỏ sót là $(1-s^r)^b$ (Hệ quả 06.9); thành ứng viên là $1-(1-s^r)^b$.
 :::
 
 ::: solution
-(a) $x\cdot y=-1$, $\|x\|_2=1$, $\|y\|_2=\sqrt2$, nên $\cos\theta=-1/\sqrt2$ và $\theta=3\pi/4$. Xác suất cùng dấu là $1-3/4=1/4$.
+**Câu (a).** $(20,5)$: bỏ sót $0{,}67232^{20}\approx0{,}000356$; cặp $s=0{,}3$ là ứng viên với xác suất $1-(1-0{,}00243)^{20}\approx0{,}047494$. $(10,10)$: $0{,}8^{10}\approx0{,}107374$, bỏ sót $(1-0{,}107374)^{10}\approx0{,}321140$; $0{,}3^{10}\approx5{,}9\cdot10^{-6}$, cho $P_{10,10}(0{,}3)\approx0{,}000059$.
 
-(b) Hai véc-tơ khác $0$; pháp tuyến chọn theo phân phối đẳng hướng và dùng chung cho cả hai; $\theta$ đo bằng radian.
+**Câu (b).** $(10,10)$ giảm xác suất một cặp $s=0{,}3$ thành ứng viên khoảng 800 lần nhưng bỏ sót gần một phần ba số cặp $s=0{,}8$. Khi xác minh rất đắt và chấp nhận bỏ sót, $(10,10)$ hợp hơn; khi cần giữ cặp đúng, $(20,5)$ hợp hơn.
 
-**Kiểm tra lại.** $3\pi/4=135^\circ$, và $1-135/180=1/4$.
+**Kiểm tra lại.** Xấp xỉ bậc nhất $P_{10,10}(0{,}3)\approx10\cdot0{,}3^{10}\approx5{,}9\cdot10^{-5}$ khớp $0{,}000059$; $1-P_{20,5}(0{,}8)=0{,}000356$ khớp bảng Ví dụ 06.7.
 :::
+
+::: exercise Bài tập 06.4 (Kho một triệu tài liệu với mười dải mười hàng)
+Xét kho một triệu tài liệu với $(b,r)=(10,10)$, cùng giả định mọi cặp ngoài cặp gần có $s\le0{,}1$.
+
+- (a) Lặp lại phép chặn số ứng viên giả.
+- (b) Tính xác suất sót một cặp $s=0{,}8$ và so với cấu hình $(20,5)$.
+:::
+
+::: hint
+Với $s^r$ rất nhỏ, $1-(1-s^r)^b\approx b\,s^r$.
+:::
+
+::: solution
+**Câu (a).** $0{,}1^{10}=10^{-10}$; $P_{10,10}(0{,}1)=1-(1-10^{-10})^{10}\approx1{,}0\cdot10^{-9}$. Số ứng viên giả có kỳ vọng không vượt $499\,999\,500\,000\cdot10^{-9}\approx500$.
+
+**Câu (b).** Bỏ sót cặp $s=0{,}8$: $0{,}321140$ (Bài tập 06.3), so với $0{,}000356$ của $(20,5)$. Cận trên của câu (a) giảm từ khoảng $10^8$ xuống khoảng 500, đổi lại gần một phần ba cặp $s=0{,}8$ bị bỏ sót.
+
+**Kiểm tra lại.** Xấp xỉ bậc nhất $b\,s^r=10\cdot10^{-10}=10^{-9}$ khớp giá trị đã tính.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Với $n=12$, $t=0{,}5$, vì sao chọn theo $(1/b)^{1/r}$ cho $(6,2)$ thay cho $(4,3)$? Cấu hình $(6,2)$ có ngưỡng một nửa thật bằng bao nhiêu?
+2. Với $n=100$, CHỌN-SỐ-DẢI trả cấu hình nào khi $t=0{,}8$? Các ước gần nhất cho $s_{1/2}$ là $0{,}5087$ ($r=5$), $0{,}7631$ ($r=10$), $0{,}9028$ ($r=20$).
+3. Với cấu hình $(4,1)$ trên bốn tập đặc trưng, $\mathbb E[K]\approx3{,}06$ nhưng một lần chạy cho $K=4$. Giải thích vì sao hai số không mâu thuẫn.
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Sai lệch theo xấp xỉ là $\lvert0{,}4082-0{,}5\rvert=0{,}0918$ cho $(6,2)$ và $\lvert0{,}6300-0{,}5\rvert=0{,}13$ cho $(4,3)$. Xấp xỉ lớn hơn $s_{1/2}$ (Mệnh đề 06.12(c)); ngưỡng một nửa thật của $(6,2)$ là $0{,}3303$, xa $0{,}5$ hơn $0{,}5419$ của $(4,3)$.
+2. Sai lệch $0{,}2913$, $0{,}0369$, $0{,}1028$; thuật toán trả $(b,r)=(10,10)$.
+3. Số ứng viên $K$ là biến ngẫu nhiên theo cách chọn hoán vị; $\mathbb E[K]$ là kỳ vọng theo cách chọn đó, còn một lần chạy ứng với một bộ hoán vị và có thể lệch khỏi kỳ vọng.
+:::
+
+Mọi kết quả của phân dải dựa trên một tính chất của MinHash: một hàng trùng với xác suất đúng bằng $s$. Hai véc-tơ của Ví dụ 06.2 có Jaccard của tập chỉ số bằng 1 dù góc giữa chúng là $38{,}05^\circ$; không hàng MinHash nào trên tập chỉ số phân biệt được hai véc-tơ ấy.
 
 <!-- note-topic-id: lec-06-topic-10 -->
-### 4.3 Chiếu có dịch ngẫu nhiên cho khoảng cách Euclid
+## 4. Tìm cặp gần theo khoảng cách: họ nhạy cảm và phép ghép
 
-Hàm băm dấu bỏ mất độ dài, nên không phân biệt được hai điểm cùng hướng nhưng cách xa nhau. Khoảng cách Euclid cần một hàm giữ độ lớn của tọa độ. Một cách tự nhiên là chiếu điểm lên một đường thẳng, chia đường thẳng thành các khoảng bằng nhau và dùng chỉ số khoảng làm giá trị băm.
+Trên véc-tơ bit năm chiều, một hàm đọc một tọa độ rút ngẫu nhiên cho hai véc-tơ khác nhau ở một vị trí trùng giá trị với xác suất $0{,}8$, và hai véc-tơ khác nhau ở ba vị trí trùng với xác suất $0{,}4$. Một hàm như vậy đưa cặp xa vào tập ứng viên với xác suất $0{,}4$ và bỏ sót cặp gần với xác suất $0{,}2$. Cần dùng nhiều hàm sao cho cặp gần trùng với xác suất gần 1 và cặp xa trùng với xác suất gần 0, với mọi độ đo có các hàm băm mà xác suất trùng giảm theo khoảng cách.
 
-::: example Ví dụ 06.16 (Ba điểm trên trục thứ nhất; MMDS Bài 3.7.5, tr.114)
-**Dữ kiện.** Ba điểm $z_1=(1,2,3)$, $z_2=(0,2,4)$, $z_3=(4,3,2)$. Chiếu lên trục thứ nhất, chia trục thành các khoảng nửa mở $[ka,(k+1)a)$ với $a=1$, không dịch biên.
+### 4.1 Bốn độ đo khoảng cách
 
-**Tính.** Mã của một điểm là $\lfloor x_1/a\rfloor$, lần lượt $1$, $0$, $4$. Ba điểm thuộc ba khoảng $[1,2)$, $[0,1)$, $[4,5)$.
-
-**Kết luận.** Trục này không đặt hai điểm nào vào cùng thùng.
-
-**Kiểm tra lại.** $\lfloor1\rfloor=1$, $\lfloor0\rfloor=0$, $\lfloor4\rfloor=4$.
-:::
-
-Ví dụ 06.16 dùng một trục cố định và các biên cố định tại các số nguyên. Hai điểm có hình chiếu $1-\varepsilon$ và $1+\varepsilon$, với $\varepsilon>0$ nhỏ, rất gần nhau nhưng luôn bị biên $1$ tách ra. Một cách trực quan, chọn ngẫu nhiên cả hướng chiếu lẫn vị trí biên làm xác suất hai điểm chung thùng phụ thuộc vào khoảng cách giữa chúng chứ không vào vị trí của chúng so với một lưới cố định.
-
-::: definition Định nghĩa 06.34 (Họ chiếu có dịch; MMDS §3.7.4, tr.111–113; Datar và cộng sự 2004, §3.2)
-Cho số chiều $D\ge1$ và độ rộng khoảng $a>0$. Một hàm của **họ chiếu có dịch** trên $\mathbb R^D$ được xác định bởi một véc-tơ đơn vị $u\in\mathbb R^D$ và một độ dịch $\delta\in[0,a)$:
-
+::: definition Định nghĩa 06.16 (Khoảng cách $L_q$ và khoảng cách Euclid)
+Với $x,y\in\mathbb R^D$ và $q\ge1$, **khoảng cách $L_q$** là
 $$
-h_{u,\delta}(x)=\Bigl\lfloor\frac{u\cdot x+\delta}{a}\Bigr\rfloor.
+\lVert x-y\rVert_q=\Bigl(\sum_{i=1}^D\lvert x_i-y_i\rvert^q\Bigr)^{1/q},
 $$
-
-Phân phối chọn hàm: $u$ đều trên mặt cầu đơn vị của $\mathbb R^D$, với $D=2$ là đường tròn đơn vị; $\delta$ đều trên $[0,a)$, độc lập với $u$. Cùng cặp $(u,\delta)$ được dùng cho mọi điểm.
-:::
-
-Giá trị $h_{u,\delta}(x)$ gọi là chỉ số khoảng. Trên đường thẳng hướng $u$, thùng có chỉ số $k$ là khoảng $[ka-\delta,(k+1)a-\delta)$, đóng bên trái và mở bên phải. Ví dụ 06.16 dùng một hàm cùng dạng trên $\mathbb R^3$ với $u=e_1=(1,0,0)$ và $\delta=0$, nên nó là một hàm của họ với $D=3$ nhưng không phải một phép chọn ngẫu nhiên.
-
-![Trục hình chiếu chia thành các khoảng nửa mở độ rộng a, đánh số k = −2 đến k = 2, biên có dạng ka − δ; hai hình chiếu u·x và u·y cách nhau ℓ, có thể bị một biên tách ra.](img/lec-06/chia-khoang-dich.svg)
-
-Hình cho thấy hai hình chiếu cách nhau $\ell$ và các biên cách đều $a$; dịch $\delta$ trượt toàn bộ lưới biên. Hai điểm khác thùng đúng khi có một biên nằm giữa hai hình chiếu.
-
-::: lemma Bổ đề 06.35 (Xác suất chung thùng khi cố định hướng)
-**Giả thiết.** $x,y\in\mathbb R^D$; véc-tơ đơn vị $u$ cố định; $\ell=\lvert u\cdot(x-y)\rvert$; $\delta$ đều trên $[0,a)$, dùng chung cho hai điểm.
-
-**Kết luận.** $\Pr_\delta[h_{u,\delta}(x)=h_{u,\delta}(y)\mid u]=\max(0,1-\ell/a)$.
-
-**Điều kiện áp dụng.** Mọi $a>0$.
-
-**Phạm vi.** Bổ đề cố định $u$ và chỉ dùng hình chiếu lên một đường thẳng, nên đúng với mọi $D$; Định lý 06.36 lấy trung bình theo $u$ khi $D=2$.
-:::
-
-::: proof Chứng minh Bổ đề 06.35
-**Bước 1 ($\ell=0$).** Hai hình chiếu bằng nhau nên luôn chung thùng; xác suất $1=1-0/a$.
-
-**Bước 2 ($0<\ell<a$).** Các biên lặp lại với chu kỳ $a$. Khi $\delta$ chạy trên $[0,a)$, một biên nằm giữa hai hình chiếu khi vị trí biên rơi vào đoạn dài $\ell$ giữa chúng, và vì $\ell<a$ có nhiều nhất một biên như vậy. Do $\delta$ đều, xác suất có biên ở giữa là $\ell/a$, bỏ qua trường hợp biên trùng đúng một hình chiếu, có xác suất $0$. Xác suất chung thùng là $1-\ell/a$.
-
-**Bước 3 ($\ell\ge a$).** Một khoảng nửa mở rộng $a$ không chứa hai điểm cách nhau ít nhất $a$, nên xác suất chung thùng là $0$.
-
-Ba trường hợp gộp lại thành $\max(0,1-\ell/a)$. $\square$
-:::
-
-Bổ đề nói rằng, sau khi cố định hướng, xác suất chung thùng giảm tuyến tính theo khoảng cách của hai hình chiếu. Giả thiết dịch đều không bỏ được: với $\delta=0$ cố định và $a=1$, hai hình chiếu $1-\varepsilon$ và $1+\varepsilon$, $0<\varepsilon<1/2$, có mã $0$ và $1$, nên không bao giờ chung thùng dù $\ell=2\varepsilon$ nhỏ tùy ý và công thức cho $1-2\varepsilon$. Bước 2 là bước dùng giả thiết này.
-
-::: theorem Định lý 06.36 (Họ chiếu có dịch trong hai chiều; MMDS §3.7.4, tr.111–113)
-**Giả thiết.** $D=2$; $x,y\in\mathbb R^2$, $\rho=\|x-y\|_2$; $u$ đều trên đường tròn đơn vị, $\delta$ đều trên $[0,a)$, độc lập với $u$; cùng $(u,\delta)$ cho hai điểm.
-
-**Kết luận.** Nếu $\rho\le a/2$ thì xác suất chung thùng ít nhất $1/2$; nếu $\rho\ge2a$ thì xác suất chung thùng nhiều nhất $1/3$. Do đó họ chiếu có dịch là $(a/2,2a,1/2,1/3)$-nhạy cảm theo khoảng cách Euclid trên $\mathbb R^2$.
-
-**Điều kiện áp dụng.** Mọi $a>0$. Cận gần dùng dịch đều; cận xa chỉ dùng hướng đều và đúng với mọi cách chọn $\delta$, kể cả $\delta$ cố định.
-
-**Phạm vi.** Kết quả phát biểu cho các điểm trong $\mathbb R^2$.
-:::
-
-::: proof Chứng minh Định lý 06.36
-**Bước 1 (cận gần).** Với mọi hướng đơn vị $u$, $\ell=\lvert u\cdot(x-y)\rvert\le\|u\|_2\|x-y\|_2=\rho$ theo Cauchy–Schwarz. Nếu $\rho\le a/2$, Bổ đề 06.35 cho xác suất có điều kiện ít nhất $1-\rho/a\ge1/2$ với mọi $u$; lấy trung bình theo $u$ giữ cận $1/2$.
-
-**Bước 2 (cận xa).** Gọi $\phi\in[0,\pi/2]$ là góc nhọn giữa đường chiếu và đoạn nối hai điểm. Khi đó $\ell=\rho\lvert\cos\phi\rvert$. Với mọi $\delta$, một khoảng nửa mở rộng $a$ không chứa hai hình chiếu cách nhau ít nhất $a$ (Bước 3 của chứng minh Bổ đề 06.35), nên chung thùng cần $\ell<a$, tức $\lvert\cos\phi\rvert<a/\rho\le1/2$ khi $\rho\ge2a$, tức $\phi>\pi/3$. Trong mặt phẳng, gọi $\omega_u$ là góc cực của $u$, đều trên $[0,2\pi)$, và $\beta$ là góc cực của $x-y$. Khi đó $\gamma=(\omega_u-\beta)\bmod\pi$ đều trên $[0,\pi)$ và $\phi=\min(\gamma,\pi-\gamma)$; với $0\le\psi\le\pi/2$, $\Pr[\phi\le\psi]=\Pr[\gamma\le\psi]+\Pr[\gamma\ge\pi-\psi]=2\psi/\pi$, nên $\phi$ đều trên $[0,\pi/2]$ và
-
+và khoảng cách $L_\infty$ là
 $$
-\Pr[\phi>\pi/3]=\frac{\pi/2-\pi/3}{\pi/2}=\frac13.
+\lVert x-y\rVert_\infty=\max_{1\le i\le D}\lvert x_i-y_i\rvert.
 $$
-
-Điều kiện $\phi>\pi/3$ cần nhưng chưa đủ cho chung thùng, nên xác suất chung thùng nhiều nhất $1/3$. Bước này không dùng phân phối của $\delta$. $\square$
+Khoảng cách $\lVert x-y\rVert_2$ là **khoảng cách Euclid**; $\lVert x-y\rVert_1$ là tổng trị tuyệt đối các hiệu tọa độ. Với $q\ge1$ và với $q=\infty$, mỗi hàm thỏa bốn tiên đề của Định nghĩa 06.2; bất đẳng thức tam giác là bất đẳng thức Minkowski (MMDS, §3.5.2).
 :::
 
-![Đoạn nối x với y dài ρ tạo góc nhọn φ với trục chiếu u; đường vuông góc nét đứt xác định đoạn chiếu dài ℓ = ρ |cos φ|.](img/lec-06/hinh-chieu-euclid.svg)
+::: example Ví dụ 06.10 (Ba khoảng cách $L_q$ trên hai điểm)
+**Dữ kiện.** $x=(2,7)$, $y=(6,4)$; hiệu tọa độ có trị tuyệt đối $4$ và $3$.
 
-Hình minh họa đẳng thức $\ell=\rho\lvert\cos\phi\rvert$ của Bước 2: góc $\phi$ càng gần $\pi/2$, hình chiếu càng ngắn dù đoạn nối dài.
-
-Phản ví dụ khi bỏ từng giả thiết:
-
-- Bỏ dịch đều: với $\delta=0$ cố định, hai điểm $(\varepsilon,0)$ và $(-\varepsilon,0)$ với $0<\varepsilon\le a/4$ có $\rho=2\varepsilon\le a/2$. Với mọi hướng có $\cos\phi\ne0$, hai hình chiếu $\pm\varepsilon\cos\phi$ nằm hai phía của biên $0$, có mã $0$ và $-1$, nên xác suất chung thùng bằng $0$, nhỏ hơn $1/2$.
-- Bỏ hướng đều: nếu $u$ luôn vuông góc với $x-y$, thì $\ell=0$ và hai điểm luôn chung thùng với mọi $\rho$, kể cả $\rho\ge2a$; xác suất $1$ lớn hơn $1/3$.
-
-Bước 1 dùng dịch đều qua Bổ đề 06.35 và đúng với từng hướng, nên không cần hướng đều. Bước 2 dùng hướng đều trong mặt phẳng để có $\phi$ đều và đúng với mọi $\delta$, nên không cần dịch đều.
-
-::: remark Nhận xét 06.37 (Trục cố định, ngưỡng gần nhau và chi phí)
-Trục cố định của Ví dụ 06.16 là một hàm cụ thể của họ, không phải phép chọn ngẫu nhiên, nên không thừa hưởng bảo đảm của Định lý 06.36. Các ngưỡng $a/2$ và $2a$ cách nhau bốn lần.
-
-Với $D\ge2$, với $x\ne y$, đặt $\rho=\lVert x-y\rVert_2$ và $e=(x-y)/\rho$. Theo Bổ đề 06.35, khi cố định hướng $u$, xác suất chung thùng là $\max(0,1-\rho\lvert u\cdot e\rvert/a)$. Lấy trung bình theo $u$ đều trên mặt cầu, xác suất $P(\rho)=\mathbb E_u[\max(0,1-\rho\lvert u\cdot e\rvert/a)]$ không phụ thuộc $e$ và giảm chặt theo $\rho$. Do đó với $d_1<d_2$, họ là $(d_1,d_2,P(d_1),P(d_2))$-nhạy cảm, và phép ghép AND, OR của Mục 3.7 kéo hai mức ra xa nhau (MMDS §3.7.5, tr.113).
-
-Mỗi hàm tính một tích vô hướng, cộng dịch, chia cho $a$ và lấy sàn, tốn $O(D)$ trên véc-tơ $D$ chiều.
+**Tính.** $\lVert x-y\rVert_2=\sqrt{4^2+3^2}=5$; $\lVert x-y\rVert_1=4+3=7$; $\lVert x-y\rVert_\infty=\max(4,3)=4$.
 :::
 
-**Trong thực hành.** Định nghĩa 06.34 dùng được trên $\mathbb R^D$, và Bước 1 của chứng minh Định lý 06.36 đúng với từng hướng trong mọi số chiều. Độ rộng $a$ đặt thang đo của "gần": cùng một cặp điểm có thể là cặp gần với $a$ lớn và cặp xa với $a$ nhỏ, nên $a$ phải chọn theo khoảng cách cần phân biệt của bài toán.
+Điều kiện $q\ge1$ cần thiết. Với $q=1/2$ và ba điểm $(0,0)$, $(1,0)$, $(1,1)$, công thức cho $\bigl(1^{1/2}+1^{1/2}\bigr)^2=4$ giữa $(0,0)$ và $(1,1)$, lớn hơn tổng $1+1$ của hai cạnh qua $(1,0)$.
 
-::: exercise Bài tập 06.10
-Dữ kiện: họ chiếu có dịch trên $\mathbb R^2$ với $a=2$ (Định nghĩa 06.34).
+::: proposition Mệnh đề 06.17 (Khoảng cách Jaccard)
+**Giả thiết.** Các tập con khác rỗng của một vũ trụ hữu hạn; $h_\pi$ là MinHash theo hoán vị $\pi$ chọn đều.
 
-(a) Với $u$ cố định, hai hình chiếu cách nhau $\ell=0{,}5$. Tính xác suất chung thùng theo $\delta$.
+**Kết luận.** $d_J(S,T)=1-\mathrm{SIM}(S,T)$ thỏa Định nghĩa 06.2, và $d_J(S,T)=\Pr[h_\pi(S)\ne h_\pi(T)]$.
+:::
 
-(b) Với $0<\ell<a$, xác định hai hình chiếu có chắc chung thùng hay không.
+::: proof Chứng minh Mệnh đề 06.17
+Đẳng thức xác suất là biến cố bù của Định lý 05.16. Khoảng cách $d_J\ge0$ vì $\mathrm{SIM}\le1$; $d_J(S,T)=0$ khi và chỉ khi $\lvert S\cap T\rvert=\lvert S\cup T\rvert$, tức $S=T$; tính đối xứng có từ định nghĩa Jaccard. Với ba tập $S$, $T$, $U$: nếu $h_\pi(S)=h_\pi(T)$ và $h_\pi(T)=h_\pi(U)$ thì $h_\pi(S)=h_\pi(U)$, nên biến cố $h_\pi(S)\ne h_\pi(U)$ nằm trong hợp hai biến cố $h_\pi(S)\ne h_\pi(T)$ và $h_\pi(T)\ne h_\pi(U)$. Xác suất của hợp không quá tổng hai xác suất, nên $d_J(S,U)\le d_J(S,T)+d_J(T,U)$. $\square$
+:::
 
-(c) Một cặp có $\|x-y\|_2=5$. Nêu cận xác suất chung thùng và các giả thiết cần cho cận đó.
+::: definition Định nghĩa 06.18 (Khoảng cách góc)
+Với $x,y\in\mathbb R^D$ khác $0$, **khoảng cách góc** (angular distance) là
+$$
+\theta(x,y)=\arccos\frac{x\cdot y}{\lVert x\rVert_2\lVert y\rVert_2}\in[0,\pi],
+$$
+đo bằng radian. Đại lượng $\cos\theta$ là **độ tương đồng cosin** (cosine similarity).
+:::
+
+Góc chỉ phụ thuộc hướng: $\theta(x,2x)=0$ dù $x\ne2x$. Coi hai véc-tơ cùng hướng là một điểm, $\theta$ là độ đo khoảng cách trên các hướng (MMDS, §3.5.4). Đại lượng $1-\cos\theta$ thì không: với ba hướng tạo góc $0$, $\pi/4$, $\pi/2$ so với một hướng gốc, $1-\cos(\pi/2)=1$, lớn hơn $2\bigl(1-\cos(\pi/4)\bigr)\approx0{,}586$.
+
+::: example Ví dụ 06.11 (Góc giữa hai véc-tơ ba chiều)
+**Dữ kiện.** $x=(1,2,-1)$, $y=(2,1,1)$.
+
+**Tính.** $x\cdot y=2+2-1=3$; $\lVert x\rVert_2=\lVert y\rVert_2=\sqrt6$; $\cos\theta=3/6=1/2$, nên $\theta=\pi/3$, tức $60^\circ$.
+:::
+
+::: definition Định nghĩa 06.19 (Khoảng cách Hamming)
+Với $x,y\in\{0,1\}^D$, **khoảng cách Hamming** $d_H(x,y)$ là số vị trí $i$ mà $x_i\ne y_i$.
+:::
+
+Hai véc-tơ $10101$ và $11110$ khác nhau ở các vị trí 2, 4, 5, nên $d_H=3$. Khoảng cách $d_H$ không âm vì là số đếm, bằng 0 khi và chỉ khi mọi vị trí trùng, và đối xứng vì $x_i\ne y_i$ tương đương $y_i\ne x_i$. Bất đẳng thức tam giác đúng vì mỗi vị trí mà $x_i\ne z_i$ có $x_i\ne y_i$ hoặc $y_i\ne z_i$.
+
+<!-- note-topic-id: lec-06-topic-11 -->
+### 4.2 Họ nhạy cảm
+
+Theo Mệnh đề 06.17, xác suất hai tập có cùng MinHash giảm khi khoảng cách Jaccard tăng. Họ hàm băm có xác suất trùng giảm theo khoảng cách định nghĩa được cho mọi độ đo.
+
+::: definition Định nghĩa 06.20 (Họ nhạy cảm cục bộ)
+Cho tập điểm $X$ có độ đo $d$, một họ $\mathcal H$ các hàm trên $X$ cùng một cách rút ngẫu nhiên một hàm $h$ từ họ, và các số $d_1<d_2$, $p_1>p_2$. Họ $\mathcal H$ là **$(d_1,d_2,p_1,p_2)$-nhạy cảm** ($(d_1,d_2,p_1,p_2)$-sensitive) khi với mọi $x,y\in X$:
+
+- nếu $d(x,y)\le d_1$ thì $\Pr_h[h(x)=h(y)]\ge p_1$;
+- nếu $d(x,y)\ge d_2$ thì $\Pr_h[h(x)=h(y)]\le p_2$.
+:::
+
+Xác suất lấy theo cách rút $h$, với cặp cố định, và cùng một $h$ băm cả hai điểm.
+
+![Trục khoảng cách chia ba miền: miền gần đến d1 có cận dưới p1, miền xa từ d2 có cận trên p2, miền giữa không có bảo đảm.](img/lec-06/mien-gan-xa.svg)
+
+Hình đặt hai điều kiện lên trục khoảng cách: xác suất trùng ở miền gần không dưới $p_1$, ở miền xa không trên $p_2$. Họ chỉ gồm hàm hằng $h(x)=0$ cho $\Pr[h(x)=h(y)]=1$ với mọi cặp: điều kiện cặp gần đúng với $p_1=1$, nhưng điều kiện cặp xa sai với mọi $p_2<1$, nên họ này không nhạy cảm với bộ tham số nào.
+
+::: corollary Hệ quả 06.21 (Họ MinHash)
+**Giả thiết.** $0\le d_1<d_2\le1$; họ gồm các hàm $h_\pi$ với $\pi$ chọn đều; độ đo $d_J$.
+
+**Kết luận.** Họ MinHash là $(d_1,d_2,1-d_1,1-d_2)$-nhạy cảm.
+:::
+
+::: proof Chứng minh Hệ quả 06.21
+Theo Mệnh đề 06.17, $\Pr[h_\pi(S)=h_\pi(T)]=1-d_J(S,T)$. Nếu $d_J\le d_1$, xác suất không nhỏ hơn $1-d_1$; nếu $d_J\ge d_2$, xác suất không lớn hơn $1-d_2$. $\square$
+:::
+
+Với $d_1=0{,}3$ và $d_2=0{,}6$, họ MinHash là $(0{,}3;\,0{,}6;\,0{,}7;\,0{,}4)$-nhạy cảm, vì $p_1=1-0{,}3=0{,}7$ và $p_2=1-0{,}6=0{,}4$. Bộ tham số là cận, không phải xác suất của từng cặp: với $d_J=0{,}1$, xác suất có cùng MinHash là $0{,}9$, lớn hơn $p_1=0{,}7$.
+
+<!-- note-topic-id: lec-06-topic-12 -->
+### 4.3 Ghép đồng thời rồi ghép ít nhất một
+
+Khoảng cách giữa $p_1=0{,}7$ và $p_2=0{,}4$ quá hẹp để tách cặp gần với cặp xa bằng một hàm. Phân dải tách hai xác suất cho MinHash; hai phép ghép sau tách $p_1$, $p_2$ cho một họ bất kỳ.
+
+::: definition Định nghĩa 06.22 (Hai phép ghép)
+Cho họ $\mathcal H$; các hàm $h_1,h_2,\ldots$ rút độc lập từ $\mathcal H$.
+
+- **Phép ghép đồng thời** bậc $r$ (AND-construction) cho hàm $g=(h_1,\ldots,h_r)$: $g(x)=g(y)$ khi và chỉ khi $h_i(x)=h_i(y)$ với mọi $i\le r$.
+- **Phép ghép ít nhất một** bậc $b$ (OR-construction) coi $x$, $y$ là trùng khi $h_i(x)=h_i(y)$ với ít nhất một $i\le b$.
+
+Với phép ghép ít nhất một, biến cố $h(x)=h(y)$ của Định nghĩa 06.20 được thay bằng biến cố trùng ở ít nhất một hàm.
+:::
+
+Ghép đồng thời hạ mọi xác suất trùng và kéo $p_2$ về gần 0; ghép ít nhất một nâng mọi xác suất và kéo $p_1$ về gần 1. Ghép đồng thời một nhóm $r$ hàm thành một khóa, lặp lại với $b$ nhóm rút độc lập, rồi lấy cặp chung thùng ở ít nhất một nhóm: đó là Thuật toán 06.6 với một họ bất kỳ thay cho MinHash. Khác Thuật toán 06.6 ở hai chỗ: khóa của mỗi nhóm lấy từ $r$ hàm rút từ họ, và bước xác minh dùng điều kiện $d\le d_1$.
+
+::: algorithm Thuật toán 06.23 (Tạo ứng viên theo họ: TẠO-ỨNG-VIÊN-THEO-HỌ)
+**Đầu vào.** $C$ điểm $x_1,\ldots,x_C$; họ $\mathcal H$ cùng cách rút hàm; hai số nguyên dương $b$, $r$; độ đo $d$; ngưỡng $d_1$.
+
+**Đầu ra.** Tập ứng viên $\mathcal C=\{(c,c'):c<c',\ \exists j\ \forall i\le r:\ h_{j,i}(x_c)=h_{j,i}(x_{c'})\}$ và $\widehat R=\{(c,c')\in\mathcal C:d(x_c,x_{c'})\le d_1\}$.
+
+**Giả thiết.** Tính một hàm của họ tốn $T_h$; tính $d$ tốn $T_d$; bảng băm như Thuật toán 06.6.
+
+**Các bước.**
+
+- TẠO-ỨNG-VIÊN-THEO-HỌ($x_1,\ldots,x_C$, $\mathcal H$, $b$, $r$, $d$, $d_1$):
+  1. $F\leftarrow$ RÚT-HÀM($\mathcal H$, $b$, $r$); $\mathcal C\leftarrow$ tập rỗng.
+  2. Với mỗi nhóm $j=1,\ldots,b$: $B\leftarrow$ bảng băm rỗng; với $c=1,\ldots,C$: $k\leftarrow$ KHÓA-HỌ($x_c$, $j$, $F$), *chèn thùng:* nếu $k$ chưa có trong $B$ thì $B[k]\leftarrow$ danh sách rỗng, rồi nối $c$ vào cuối $B[k]$; gọi PHÁT-CẶP($B$, $\mathcal C$).
+  3. Trả $\mathcal C$ và XÁC-MINH trên $\mathcal C$ với điều kiện $d(x_c,x_{c'})\le d_1$.
+- RÚT-HÀM($\mathcal H$, $b$, $r$):
+  1. *rút hàm:* với $j=1,\ldots,b$ và $i=1,\ldots,r$, rút $h_{j,i}$ từ $\mathcal H$, độc lập; trả bảng $F=(h_{j,i})$, nhóm $j$ gồm $h_{j,1},\ldots,h_{j,r}$.
+- KHÓA-HỌ($x$, $j$, $F$):
+  1. *lập khóa:* trả $(j,h_{j,1}(x),\ldots,h_{j,r}(x))$.
+
+PHÁT-CẶP (*phát cặp*, *khử lặp*) và XÁC-MINH (*xác minh*) như Thuật toán 06.6.
+
+**Dừng.** Các vòng lặp hữu hạn như Thuật toán 06.6.
+
+**Trường hợp biên.** Khi mọi thùng của mọi nhóm có ít hơn hai điểm, $\mathcal C=\widehat R=\varnothing$. Với $r=1$, thuật toán chỉ còn phép ghép ít nhất một, như các lớp LSH của Spark (Nhận xét 06.26).
+
+**Chi phí.** $Q$, $K$ như Mệnh đề 06.10.
+
+| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| *rút hàm* | $br$ | $O(1)$ cộng chi phí sinh tham số | $O(br)$ cộng $br$ lần sinh tham số; $O(brD)$ khi mỗi hàm có $D$ tham số |
+| *lập khóa*, *chèn thùng* | $bC$ | $rT_h$ cộng $O(r)$ kỳ vọng | $O(brC\,T_h)$ |
+| *phát cặp*, *khử lặp* | $Q$ | $O(1)$ kỳ vọng | $O(Q)$ |
+| *xác minh* | $K$ | $T_d$ | $KT_d$ |
+:::
+
+Các hàm được rút một lần và dùng chung cho mọi điểm; hai điểm băm bằng hai hàm khác nhau thì xác suất trùng không còn theo Định nghĩa 06.20.
+
+::: example Ví dụ 06.12 (Chạy tay TẠO-ỨNG-VIÊN-THEO-HỌ trên bốn véc-tơ bit)
+**Dữ kiện.** Bốn véc-tơ bit năm chiều $x_1=10101$, $x_2=11110$, $x_3=10100$, $x_4=00101$; độ đo $d_H$, ngưỡng $d_1=1$; $b=2$, $r=2$. Họ gồm năm hàm, hàm thứ $i$ trả tọa độ thứ $i$ của véc-tơ; mỗi lần rút chọn đều một hàm.
+
+**Rút hàm.** RÚT-HÀM trả nhóm 1 gồm hai hàm tọa độ 1 và 3, nhóm 2 gồm hai hàm tọa độ 2 và 5.
+
+**Lập khóa, chèn thùng.** Mỗi dòng là một lượt của vòng theo $c$.
+
+| Nhóm $j$ | Điểm $c$ | Khóa | Thùng của nhóm sau lượt |
+|---|---|---|---|
+| 1 | 1 | $(1,1,1)$ | $(1,1,1)\!:\{1\}$ |
+| 1 | 2 | $(1,1,1)$ | $(1,1,1)\!:\{1,2\}$ |
+| 1 | 3 | $(1,1,1)$ | $(1,1,1)\!:\{1,2,3\}$ |
+| 1 | 4 | $(1,0,1)$ | thêm $(1,0,1)\!:\{4\}$ |
+| 2 | 1 | $(2,0,1)$ | $(2,0,1)\!:\{1\}$ |
+| 2 | 2 | $(2,1,0)$ | thêm $(2,1,0)\!:\{2\}$ |
+| 2 | 3 | $(2,0,0)$ | thêm $(2,0,0)\!:\{3\}$ |
+| 2 | 4 | $(2,0,1)$ | $(2,0,1)\!:\{1,4\}$ |
+
+**Phát cặp, khử lặp.** Danh sách $\{1,2,3\}$ của nhóm 1 cho ba lượt $(1,2)$, $(1,3)$, $(2,3)$; danh sách $\{1,4\}$ của nhóm 2 cho một lượt $(1,4)$. Do đó $Q=4$, $\mathcal C=\{(1,2),(1,3),(2,3),(1,4)\}$, $K=4$.
+
+**Xác minh.** $d_H(x_1,x_2)=3$, $d_H(x_1,x_3)=1$, $d_H(x_2,x_3)=2$, $d_H(x_1,x_4)=1$, nên $\widehat R=\{(1,3),(1,4)\}$. Hai cặp ngoài $\mathcal C$ là $(2,4)$ với $d_H=4$ và $(3,4)$ với $d_H=2$, nên không cặp nào có $d_H\le1$ bị bỏ sót.
+:::
+
+::: proof Chứng minh tính đúng của Thuật toán 06.23
+Bảng $F$ được rút một lần trước vòng theo $j$ và không đổi trong lần chạy, nên mỗi điểm có đúng một khóa ở mỗi nhóm. Chứng minh Mệnh đề 06.7 áp nguyên văn với KHÓA-HỌ thay cho KHÓA-DẢI: sau lượt $j$, $\mathcal C$ là tập các cặp $c<c'$ có cùng khóa ở một nhóm $j'\le j$. Hai điểm có cùng khóa $(j,h_{j,1}(x),\ldots,h_{j,r}(x))$ khi và chỉ khi $h_{j,i}(x_c)=h_{j,i}(x_{c'})$ với mọi $i\le r$, nên sau lượt $j=b$, $\mathcal C$ bằng tập ở mục Đầu ra. Bước *xác minh* giữ đúng các cặp của $\mathcal C$ có $d\le d_1$. $\square$
+:::
+
+Hàm `rut_ham` cài RÚT-HÀM và `khoa_ho` cài KHÓA-HỌ. Một họ được truyền vào dưới dạng hàm `rut()` không đối số: mỗi lần gọi trả một hàm mới của họ với tham số ngẫu nhiên riêng.
+
+```python fold
+def rut_ham(rut, b, r):
+    """RÚT-HÀM: bảng F gồm b nhóm, mỗi nhóm r hàm rút độc lập từ họ.
+
+    rut(): mỗi lần gọi trả một hàm mới của họ (với tham số ngẫu nhiên
+    riêng, như một hoán vị hay một pháp tuyến). F được rút một lần
+    và dùng chung cho mọi điểm.
+    """
+    F = []
+    for j in range(b):
+        F.append([rut() for i in range(r)])          # rút hàm
+    return F
+
+
+def khoa_ho(x, j, F):
+    """KHÓA-HỌ: khóa (j, h_{j,1}(x), ..., h_{j,r}(x)) của điểm x ở nhóm j.
+
+    Hai điểm cùng khóa khi và chỉ khi trùng ở cả r hàm của nhóm j:
+    đây là phép ghép đồng thời bậc r.
+    """
+    return (j,) + tuple(h(x) for h in F[j])          # lập khóa
+```
+
+Hàm `tao_ung_vien_theo_ho` cài TẠO-ỨNG-VIÊN-THEO-HỌ và dùng lại `phat_cap` của Mục 2.2.
+
+```python fold
+def tao_ung_vien_theo_ho(X, rut, b, r, d, d1):
+    """TẠO-ỨNG-VIÊN-THEO-HỌ: trả (tập ứng viên, tập kết quả, Q).
+
+    X: danh sách C điểm; d: hàm khoảng cách; d1: ngưỡng gần.
+    Thân vòng theo c là LẬP-THÙNG với KHÓA-HỌ thay cho KHÓA-DẢI;
+    hợp ứng viên qua các nhóm là phép ghép ít nhất một bậc b.
+    """
+    F = rut_ham(rut, b, r)
+    ung_vien, Q = set(), 0
+    for j in range(b):
+        B = {}
+        for c in range(len(X)):
+            k = khoa_ho(X[c], j, F)
+            B.setdefault(k, []).append(c)            # chèn thùng
+        Q += phat_cap(B, ung_vien)                   # phát cặp, khử lặp
+    R_mu = {(c, c2) for (c, c2) in ung_vien
+            if d(X[c], X[c2]) <= d1}                 # xác minh
+    return ung_vien, R_mu, Q
+```
+
+::: example Ví dụ 06.13 (Hai thứ tự ghép trên mười sáu hàm)
+**Dữ kiện.** Mười sáu hàm chia bốn nhóm bốn hàm. Với một cặp, ô $(j,i)$ ghi 1 khi cặp trùng ở hàm $i$ của nhóm $j$.
+
+| Nhóm | Cặp A | Cặp B |
+|---|---|---|
+| 1 | 1111 | 1100 |
+| 2 | 0000 | 0011 |
+| 3 | 1010 | 1010 |
+| 4 | 0110 | 0101 |
+
+**Quyết định.** Thứ tự thứ nhất, ghép đồng thời trong nhóm và ghép ít nhất một giữa các nhóm, nhận cặp khi có một nhóm toàn số 1: nhận A (nhóm 1), loại B. Thứ tự thứ hai, ghép ít nhất một trong nhóm và ghép đồng thời giữa các nhóm, nhận cặp khi mọi nhóm có ít nhất một số 1: loại A (nhóm 2), nhận B.
+
+**Xác suất.** Mỗi hàm trùng với xác suất $p$, độc lập.
+
+| Bước | $p=0{,}8$ | $p=0{,}4$ |
+|---|---|---|
+| đồng thời 4: $p^4$ | $0{,}4096$ | $0{,}0256$ |
+| rồi ít nhất một 4: $1-(1-p^4)^4$ | $0{,}8785$ | $0{,}0985$ |
+| ít nhất một 4: $1-(1-p)^4$ | $0{,}9984$ | $0{,}8704$ |
+| rồi đồng thời 4: $\bigl(1-(1-p)^4\bigr)^4$ | $0{,}9936$ | $0{,}5740$ |
+
+Với họ MinHash $(0{,}2;\,0{,}6;\,0{,}8;\,0{,}4)$, thứ tự thứ nhất cho $(0{,}2;\,0{,}6;\,0{,}8785;\,0{,}0985)$, thứ tự thứ hai cho $(0{,}2;\,0{,}6;\,0{,}9936;\,0{,}5740)$.
+:::
+
+![Mười sáu hàm xếp thành bốn nhóm: bên trái mỗi nhóm ghép đồng thời thành một khóa rồi các nhóm ghép ít nhất một; bên phải mỗi nhóm ghép ít nhất một rồi các nhóm ghép đồng thời.](img/lec-06/note-ghep-dong-thoi-it-nhat-mot.svg)
+
+Hình đặt hai thứ tự cạnh nhau: bên trái, mỗi nhóm thành một khóa và một khóa trùng là đủ; bên phải, mỗi nhóm cần ít nhất một hàm trùng và mọi nhóm phải đạt. Thứ tự thứ hai không cài được bằng một bảng thùng, vì quan hệ "có một hàm của nhóm cho cùng giá trị" không bắc cầu; nó được cài bằng giao các tập ứng viên của từng nhóm.
+
+Hai hàm `ghep_dong_thoi`, `ghep_it_nhat_mot` tính xác suất trùng sau mỗi phép ghép.
+
+```python fold
+def ghep_dong_thoi(p, r):
+    """Xác suất trùng sau phép ghép đồng thời bậc r: p**r."""
+    return p ** r
+
+
+def ghep_it_nhat_mot(p, b):
+    """Xác suất trùng sau phép ghép ít nhất một bậc b: 1 - (1 - p)**b."""
+    return 1.0 - (1.0 - p) ** b
+```
+
+
+Lời gọi `ghep_it_nhat_mot(ghep_dong_thoi(0.8, 4), 4)` trả khoảng `0.8785` và `ghep_dong_thoi(ghep_it_nhat_mot(0.8, 4), 4)` trả khoảng `0.9936`, hai số của Ví dụ 06.13.
+
+<!-- note-topic-id: lec-06-topic-13 -->
+### 4.4 Bộ tham số sau phép ghép
+
+::: proposition Mệnh đề 06.24 (Bộ tham số sau phép ghép)
+**Giả thiết.** $\mathcal H$ là $(d_1,d_2,p_1,p_2)$-nhạy cảm; các hàm của phép ghép rút độc lập từ $\mathcal H$.
+
+**Kết luận.**
+
+- (a) Phép ghép đồng thời bậc $r$ cho họ $(d_1,d_2,p_1^r,p_2^r)$-nhạy cảm.
+- (b) Ghép ít nhất một với $b$ hàm cho họ $\bigl(d_1,d_2,1-(1-p_1)^b,1-(1-p_2)^b\bigr)$-nhạy cảm.
+:::
+
+::: proof Chứng minh Mệnh đề 06.24
+Cố định cặp $(x,y)$ và gọi $p=\Pr_h[h(x)=h(y)]$.
+
+**Ghép đồng thời.** Các hàm độc lập, nên $\Pr[g(x)=g(y)]=p^r$. Hàm $p\mapsto p^r$ tăng trên $[0,1]$: nếu $d(x,y)\le d_1$ thì $p\ge p_1$ và $p^r\ge p_1^r$; nếu $d(x,y)\ge d_2$ thì $p\le p_2$ và $p^r\le p_2^r$.
+
+**Ghép ít nhất một.** Không hàm nào cho cùng giá trị với xác suất $(1-p)^b$; lấy phần bù được $1-(1-p)^b$. Hàm $p\mapsto1-(1-p)^b$ tăng trên $[0,1]$, nên hai cận đi qua như trên. $\square$
+:::
+
+::: remark Nhận xét 06.25 (Phân dải là trường hợp riêng; ghép tầng)
+- Phân dải là ghép đồng thời bậc $r$ rồi ghép ít nhất một bậc $b$ trên họ MinHash: Định lý 06.8 là Mệnh đề 06.24(a) rồi (b) cho một cặp với $p=s$.
+- Áp thứ tự thứ nhất của Ví dụ 06.13, rồi áp thứ tự thứ hai lên kết quả, dùng $256$ hàm và biến họ $(0{,}2;\,0{,}8;\,0{,}8;\,0{,}2)$ thành $(0{,}2;\,0{,}8;\,0{,}9991285;\,4{,}1\cdot10^{-7})$.
+:::
+
+::: remark Nhận xét 06.26 (Trong thực hành)
+Các lớp LSH của Spark MLlib chỉ có phép ghép ít nhất một: tham số `numHashTables` là $b$ và mỗi bảng dùng một hàm, tức $r=1$ (Apache Spark, "Locality Sensitive Hashing"). Khi đó $p_2$ chỉ tăng theo $b$.
+:::
+
+::: exercise Bài tập 06.5 (Ba độ đo trên véc-tơ bit)
+Cho $x=(1,0,1)$, $y=(1,1,0)$, $z=(1,0,0)$.
+
+- (a) Tính $d_H(x,y)$ và $d_H(y,z)$.
+- (b) Coi các véc-tơ là véc-tơ số; tính $\theta(x,y)$ và $\theta(y,z)$.
+- (c) So thứ tự mà hai độ đo xếp cho cặp $(x,y)$ và cặp $(y,z)$.
 :::
 
 ::: hint
-Câu (a), (b) dùng Bổ đề 06.35. Câu (c) so $5$ với $2a$.
+$\cos\theta=x\cdot y/(\lVert x\rVert_2\lVert y\rVert_2)$; $\cos(\pi/3)=1/2$, $\cos(\pi/4)=1/\sqrt2$.
 :::
 
 ::: solution
-(a) $1-0{,}5/2=0{,}75$.
+**Câu (a).** $x$, $y$ khác ở vị trí 2, 3: $d_H(x,y)=2$. $y$, $z$ khác ở vị trí 2: $d_H(y,z)=1$.
 
-(b) Chưa chắc: một biên có thể nằm giữa hai hình chiếu; xác suất chung thùng là $1-\ell/a<1$. Chỉ trường hợp $\ell=0$ luôn chung thùng.
+**Câu (b).** $x\cdot y=1$, $\lVert x\rVert_2=\lVert y\rVert_2=\sqrt2$, $\cos\theta=1/2$, $\theta(x,y)=\pi/3=60^\circ$. $y\cdot z=1$, $\lVert z\rVert_2=1$, $\cos\theta=1/\sqrt2$, $\theta(y,z)=\pi/4=45^\circ$.
 
-(c) Vì $5\ge2a=4$, cặp là cặp xa và xác suất chung thùng nhiều nhất $1/3$. Cận cần $u$ đều trên đường tròn, cùng hàm cho hai điểm và dữ liệu hai chiều. Theo Bước 2 của chứng minh Định lý 06.36, cận xa đúng với mọi cách chọn $\delta$, nên không cần dịch đều.
+**Câu (c).** Cả hai độ đo xếp $(y,z)$ gần hơn $(x,y)$: $1<2$ và $45^\circ<60^\circ$.
 
-**Kiểm tra lại.** Ở (a), $\ell=0{,}5<a=2$ nên trường hợp $\max$ lấy nhánh $1-\ell/a$.
+**Kiểm tra lại.** Định lý cosin cho $(x,y)$: $\lVert x-y\rVert_2^2=2+2-2\cdot2\cdot\tfrac12=2$, khớp $x-y=(0,-1,1)$.
 :::
 
+::: exercise Bài tập 06.6 (Họ MinHash $(0{,}3;\,0{,}6;\,0{,}7;\,0{,}4)$)
+- (a) Với cặp có $d_J=0{,}2$, $0{,}5$, $0{,}8$, Định nghĩa 06.20 cho cận gì về xác suất trùng?
+- (b) Tính bộ tham số khi $r=2$, $b=2$ trong Thuật toán 06.23.
+:::
+
+::: hint
+Câu (b): áp Mệnh đề 06.24(a) rồi (b) cho từng cận.
+:::
+
+::: solution
+**Câu (a).** $0{,}2\le0{,}3$: xác suất ít nhất $0{,}7$. $0{,}5$ nằm giữa hai ngưỡng: định nghĩa không cho cận. $0{,}8\ge0{,}6$: xác suất nhiều nhất $0{,}4$.
+
+**Câu (b).** $p_1$: $0{,}7^2=0{,}49$, $1-(1-0{,}49)^2=1-0{,}2601=0{,}7399$. $p_2$: $0{,}4^2=0{,}16$, $1-(1-0{,}16)^2=1-0{,}7056=0{,}2944$. Họ mới là $(0{,}3;\,0{,}6;\,0{,}7399;\,0{,}2944)$.
+
+**Kiểm tra lại.** Cặp có $d_J=0{,}2$ trùng một hàm với xác suất đúng $0{,}8$, nên sau ghép là $1-(1-0{,}64)^2=0{,}8704\ge0{,}7399$, khớp cận gần.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Ba điểm $x$, $y$, $z$ với $h_1(x)=h_1(y)$, $h_2(y)=h_2(z)$ và $x$, $z$ khác nhau ở cả hai hàm. Vì sao không thể đặt "trùng ở ít nhất một trong $h_1$, $h_2$" làm khóa của một bảng thùng?
+2. Với $p_2=0{,}4$ và chỉ ghép ít nhất một với $b=4$ hàm như trong Spark, $p_2$ mới bằng bao nhiêu?
+3. Chỉ ra chỗ sai của phát biểu: "với họ MinHash, mọi cặp có $d_J\le0{,}3$ có cùng MinHash với xác suất đúng bằng $0{,}7$".
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Nếu ba điểm chung một thùng thì $(x,z)$ cũng là ứng viên, dù $x$, $z$ không trùng ở hàm nào. Quan hệ này không bắc cầu, nên không chia được các điểm thành thùng.
+2. $1-(1-0{,}4)^4=1-0{,}1296=0{,}8704$: phép ghép ít nhất một làm $p_2$ tăng.
+3. Số $0{,}7$ là cận dưới, không phải giá trị chung: với $d_J=0{,}1$, xác suất là $0{,}9$.
+:::
+
+Thuật toán 06.23 và Mệnh đề 06.24 nhận một họ nhạy cảm làm đầu vào. Hệ quả 06.21 cho bộ tham số của họ MinHash theo $d_J$; khoảng cách Hamming, góc và Euclid của Mục 4.1 chưa có họ nào.
+
+<!-- note-topic-id: lec-06-topic-14 -->
+## 5. Họ hàm băm cho khoảng cách Hamming, góc và Euclid
+
+Hai véc-tơ $(3,4,5,6)$ và $(4,3,2,1)$ tạo góc $38{,}05^\circ$ và cách nhau $6$ theo Euclid. Cần một hàm băm cho hai véc-tơ cùng giá trị với xác suất tính được từ góc hay từ khoảng cách Euclid.
+
+### 5.1 Họ chọn tọa độ
+
+::: example Ví dụ 06.14 (Hai véc-tơ bit theo từng vị trí)
+**Dữ kiện.** $x=10101$, $y=11110$, $D=5$; chọn đều một vị trí $i$ và so $x_i$ với $y_i$.
+
+**Đếm vị trí.** Hai véc-tơ trùng ở vị trí 1, 3 và khác ở vị trí 2, 4, 5. Xác suất trùng là $2/5=1-3/5=1-d_H(x,y)/D$.
+:::
+
+::: definition Định nghĩa 06.27 (Họ chọn tọa độ)
+Trên $\{0,1\}^D$, **họ chọn tọa độ** (bit-sampling family) gồm $D$ hàm $f_i(x)=x_i$, $i=1,\ldots,D$; rút một hàm là chọn $i$ đều trên $\{1,\ldots,D\}$.
+:::
+
+::: proposition Mệnh đề 06.28 (Xác suất trùng của họ chọn tọa độ)
+**Giả thiết.** $x,y\in\{0,1\}^D$; $i$ chọn đều; $0\le d_1<d_2\le D$.
+
+**Kết luận.** $\Pr_i[f_i(x)=f_i(y)]=1-d_H(x,y)/D$, nên họ là $(d_1,d_2,1-d_1/D,1-d_2/D)$-nhạy cảm theo $d_H$.
+:::
+
+::: proof Chứng minh Mệnh đề 06.28
+Có $D-d_H(x,y)$ vị trí mà $x_i=y_i$, mỗi vị trí được chọn với xác suất $1/D$. Hàm $d_H\mapsto1-d_H/D$ giảm, nên $d_H\le d_1$ cho xác suất ít nhất $1-d_1/D$ và $d_H\ge d_2$ cho xác suất nhiều nhất $1-d_2/D$. $\square$
+:::
+
+Ví dụ 06.14 là Mệnh đề 06.28 với $D=5$ và $d_H=3$. Họ chỉ có $D$ hàm khác nhau, nên các lần rút độc lập của Mệnh đề 06.24 phải có hoàn lại: hai hàm của một khóa có thể là cùng một tọa độ. Họ chỉ áp dụng cho véc-tơ bit; với véc-tơ số, hai tọa độ $3$ và $4$ khác nhau như hai tọa độ $3$ và $300$.
+
+Hàm `ho_chon_toa_do` rút một hàm của họ. Tham số `rut` của `tao_ung_vien_theo_ho` không có đối số, nên họ được truyền qua hàm bọc: với bốn véc-tơ của Ví dụ 06.12 trong danh sách `X`, `dH` là khoảng cách Hamming và `rng = random.Random(1)`, lời gọi là `tao_ung_vien_theo_ho(X, lambda: ho_chon_toa_do(5, rng), 2, 2, dH, 1)`.
+
+```python fold
+def ho_chon_toa_do(D, rng):
+    """Rút một hàm f_i(x) = x[i] của họ chọn tọa độ; i đều trên 0..D-1.
+
+    Mỗi lần gọi rút i độc lập, có hoàn lại, nên hai lần rút
+    có thể cho cùng một tọa độ.
+    """
+    i = rng.randrange(D)
+    return lambda x: x[i]
+```
+
+<!-- note-topic-id: lec-06-topic-15 -->
+### 5.2 Siêu phẳng ngẫu nhiên và chữ ký dấu
+
+Một siêu phẳng qua gốc chia không gian làm hai nửa. Hai véc-tơ có góc nhỏ ít khi bị một siêu phẳng ngẫu nhiên tách ra; hai véc-tơ có góc gần $\pi$ hầu như luôn bị tách.
+
+::: definition Định nghĩa 06.29 (Hàm dấu và họ siêu phẳng ngẫu nhiên)
+Với pháp tuyến $v\in\mathbb R^D$, **hàm dấu** là
+$$
+h_v(x)=\operatorname{sign}(v\cdot x)=\begin{cases}+1,& v\cdot x\ge0,\\-1,& v\cdot x<0.\end{cases}
+$$
+**Họ siêu phẳng ngẫu nhiên** (random hyperplane) gồm các hàm $h_v$ với $v$ rút theo một phân phối **đẳng hướng** (isotropic): $\Pr[v=0]=0$ và hướng $v/\lVert v\rVert_2$ phân phối đều trên mặt cầu đơn vị; ví dụ, $D$ tọa độ của $v$ là các biến chuẩn tắc độc lập (Blum, Hopcroft và Kannan 2020, §2.5).
+:::
+
+![Mặt phân chia v · x = 0 nằm ngang, pháp tuyến v vuông góc với nó và chỉ vào nửa có dấu dương.](img/lec-06/phap-tuyen-dau.svg)
+
+Hình vẽ một hàm dấu: mọi $x$ ở nửa mà $v$ chỉ vào có $h_v(x)=+1$, mọi $x$ ở nửa kia có $h_v(x)=-1$.
+
+::: theorem Định lý 06.30 (Xác suất cùng dấu)
+**Giả thiết.** $x,y\in\mathbb R^D$ khác $0$ tạo góc $\theta\in[0,\pi]$ (radian); $v$ đẳng hướng, dùng chung cho $x$ và $y$.
+
+**Kết luận.** $\Pr_v[h_v(x)=h_v(y)]=1-\theta/\pi$. Do đó, với $0\le d_1<d_2\le\pi$, họ siêu phẳng ngẫu nhiên là $(d_1,d_2,1-d_1/\pi,1-d_2/\pi)$-nhạy cảm theo khoảng cách góc.
+:::
+
+![Đường tròn với hai mũi tên x và y tạo góc θ; hai miền hướng pháp tuyến đối nhau làm khác dấu, mỗi miền có góc θ.](img/lec-06/goc-tach-sieu-phang.svg)
+
+Hình vẽ mặt phẳng chứa $x$, $y$: hai miền tô là các hướng pháp tuyến làm $x$, $y$ khác dấu, tổng số đo $2\theta$ trên cả vòng $2\pi$. Với $\theta=\pi/3$ của Ví dụ 06.11, xác suất cùng dấu là $2/3$.
+
+::: proof Chứng minh Định lý 06.30
+Dấu của $v\cdot x$ không đổi khi nhân $v$ với một số dương, nên chỉ hướng của $v$ có vai trò. Nếu $\theta=0$ thì $y=\lambda x$ với $\lambda>0$, hai tích cùng dấu, xác suất bằng $1$. Nếu $\theta=\pi$ thì $y=-\lambda x$; hai tích trái dấu trừ khi $v\cdot x=0$, biến cố có xác suất $0$; xác suất cùng dấu bằng $0$. Xét $0<\theta<\pi$.
+
+**Chiếu về mặt phẳng.** $x$ và $y$ không cùng phương nên sinh một mặt phẳng $\Pi$. Viết $v=v_\Pi+v_\perp$ với $v_\Pi\in\Pi$ và $v_\perp$ vuông góc với $\Pi$. Vì $x,y\in\Pi$, $v\cdot x=v_\Pi\cdot x$ và $v\cdot y=v_\Pi\cdot y$: chỉ hình chiếu $v_\Pi$ quyết định hai dấu.
+
+**Hướng đều.** Một phép quay trong $\Pi$, giữ nguyên phần vuông góc với $\Pi$, là một phép quay của $\mathbb R^D$, nên không đổi phân phối đều của hướng $v$. Do đó hướng của $v_\Pi$ không đổi phân phối qua mọi phép quay trong $\Pi$, tức đều trên đường tròn đơn vị của $\Pi$; biến cố $v_\Pi=0$ có xác suất $0$.
+
+**Đếm góc.** Trong $\Pi$, dấu của $v_\Pi\cdot x$ đổi khi hướng của $v_\Pi$ đi qua đường thẳng vuông góc với $x$; tương tự với $y$. Quay $x$ và $y$ cùng một góc vuông được hai đường vuông góc ấy, nên góc giữa hai đường vẫn là $\theta$. Hai dấu khác nhau đúng khi hướng của $v_\Pi$ nằm giữa hai đường vuông góc ấy, gồm hai cung đối nhau, mỗi cung số đo $\theta$. Hướng đều trên đường tròn, nên
+$$
+\Pr[h_v(x)\ne h_v(y)]=\frac{2\theta}{2\pi}=\frac\theta\pi.
+$$
+Lấy biến cố bù được $1-\theta/\pi$. Hàm $\theta\mapsto1-\theta/\pi$ giảm, nên hai cận suy ra như chứng minh Mệnh đề 06.28. $\square$
+:::
+
+Mỗi hàm dấu là một phép thử có xác suất khác dấu $\theta/\pi$. Dãy $m$ dấu của một véc-tơ theo $m$ pháp tuyến là **chữ ký dấu** của véc-tơ, và tỷ lệ vị trí khác dấu nhân $\pi$ ước lượng được góc; cách làm giống chữ ký MinHash, với tỷ lệ vị trí trùng ước lượng $s$.
+
+::: algorithm Thuật toán 06.31 (Chữ ký dấu và ước lượng góc: CHỮ-KÝ-DẤU, ƯỚC-LƯỢNG-GÓC)
+**Đầu vào.** Véc-tơ $x\in\mathbb R^D$, $x\ne0$; $m$ pháp tuyến $v_1,\ldots,v_m$ rút độc lập, dùng chung cho mọi véc-tơ. ƯỚC-LƯỢNG-GÓC nhận hai chữ ký dấu.
+
+**Đầu ra.** Chữ ký dấu $\sigma(x)\in\{-1,+1\}^m$; góc ước lượng $\widehat\theta\in[0,\pi]$.
+
+**Giả thiết.** Một phép nhân hay cộng số thực là một thao tác.
+
+**Các bước.**
+
+- CHỮ-KÝ-DẤU($x$, $v_1,\ldots,v_m$):
+  1. Với $i=1,\ldots,m$: *tích vô hướng:* tính $v_i\cdot x$; *lấy dấu:* $\sigma_i\leftarrow+1$ nếu $v_i\cdot x\ge0$, ngược lại $-1$.
+  2. Trả $\sigma=(\sigma_1,\ldots,\sigma_m)$.
+- ƯỚC-LƯỢNG-GÓC($\sigma(x)$, $\sigma(y)$):
+  1. *đếm vị trí khác:* $\kappa\leftarrow$ số $i$ mà $\sigma_i(x)\ne\sigma_i(y)$.
+  2. Trả $\widehat\theta=\pi\kappa/m$.
+
+**Dừng.** Mỗi vòng lặp chạy $m$ lượt.
+
+**Trường hợp biên.** Véc-tơ $0$ bị loại: mọi tích bằng 0, chữ ký toàn $+1$, và góc với $0$ không xác định. Hai chữ ký trùng hết cho $\widehat\theta=0$; khác hết cho $\widehat\theta=\pi$.
+
+**Chi phí.**
+
+| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| *tích vô hướng* | $m$ | $D$ phép nhân, $D-1$ phép cộng | $O(mD)$ |
+| *lấy dấu* | $m$ | $O(1)$ | $O(m)$ |
+| *đếm vị trí khác* | $m$ | $O(1)$ | $O(m)$ |
+:::
+
+Theo Định lý 06.30, mỗi vị trí khác dấu với xác suất $\theta/\pi$, nên $\mathbb E[\kappa]=m\theta/\pi$ và $\mathbb E[\widehat\theta]=\theta$.
+
+::: example Ví dụ 06.15 (Chạy tay với ba pháp tuyến)
+**Dữ kiện.** $x=(3,4,5,6)$, $y=(4,3,2,1)$ của Ví dụ 06.2; $v_1=(1,-1,1,1)$, $v_2=(-1,1,-1,1)$, $v_3=(1,1,-1,-1)$.
+
+**Tích vô hướng, lấy dấu.**
+
+| Pháp tuyến | $v_i\cdot x$ | dấu | $v_i\cdot y$ | dấu |
+|---|---|---|---|---|
+| $v_1$ | $3-4+5+6=10$ | $+$ | $4-3+2+1=4$ | $+$ |
+| $v_2$ | $-3+4-5+6=2$ | $+$ | $-4+3-2+1=-2$ | $-$ |
+| $v_3$ | $3+4-5-6=-4$ | $-$ | $4+3-2-1=4$ | $+$ |
+
+**Đếm vị trí khác.** $\sigma(x)=(+,+,-)$, $\sigma(y)=(+,-,+)$ khác ở vị trí 2, 3: $\kappa=2$, $\widehat\theta=2\pi/3$, tức $120^\circ$. Góc thật là $38{,}05^\circ$: ba bit cho một ước lượng rất thô.
+:::
+
+Hàm `chu_ky_dau` cài CHỮ-KÝ-DẤU và `uoc_luong_goc` cài ƯỚC-LƯỢNG-GÓC.
+
+```python fold
+import math
+
+
+def chu_ky_dau(x, V):
+    """CHỮ-KÝ-DẤU: dãy m dấu của x theo m pháp tuyến trong V.
+
+    Quy ước sign(0) = +1, nên tích bằng 0 cho dấu +1.
+    """
+    sigma = []
+    for v in V:
+        tich = sum(vi * xi for vi, xi in zip(v, x))  # tích vô hướng
+        sigma.append(1 if tich >= 0 else -1)         # lấy dấu
+    return sigma
+
+
+def uoc_luong_goc(sx, sy):
+    """ƯỚC-LƯỢNG-GÓC: pi nhân tỷ lệ vị trí khác dấu của hai chữ ký.
+
+    sx, sy: hai chữ ký dấu cùng độ dài m, lập bằng cùng các pháp tuyến.
+    Trả góc ước lượng tính bằng radian.
+    """
+    khac = sum(1 for a, e in zip(sx, sy) if a != e)  # đếm vị trí khác
+    return math.pi * khac / len(sx)
+```
+
+Với ba pháp tuyến của Ví dụ 06.15, `chu_ky_dau((3, 4, 5, 6), V)` trả `[1, 1, -1]`, `chu_ky_dau((4, 3, 2, 1), V)` trả `[1, -1, 1]`, và `uoc_luong_goc` trả $2\pi/3\approx2{,}094$.
+
+Góc bỏ qua độ dài: $x$ và $2x$ có góc $0$, nên mọi hàm dấu cho chúng cùng giá trị, dù khoảng cách Euclid giữa chúng là $\sqrt{86}\approx9{,}27$.
+
+<!-- note-topic-id: lec-06-topic-16 -->
+### 5.3 Chiếu có dịch ngẫu nhiên
+
+Hai điểm gần nhau theo khoảng cách Euclid có hình chiếu gần nhau trên mọi đường thẳng. Chia một đường thẳng thành các đoạn bằng nhau và coi mỗi đoạn là một thùng cho một hàm băm; biên của các đoạn phải được đặt ngẫu nhiên.
+
+::: example Ví dụ 06.16 (Ba điểm trên trục thứ nhất)
+**Dữ kiện.** $w_1=(1,2,3)$, $w_2=(0,2,4)$, $w_3=(4,3,2)$; chiếu lên trục thứ nhất, thùng là các đoạn $[i,i+1)$ dài $a=1$, biên cố định tại các số nguyên.
+
+**Tính thùng.** Hình chiếu $1$, $0$, $4$ cho thùng $\lfloor1\rfloor=1$, $\lfloor0\rfloor=0$, $\lfloor4\rfloor=4$.
+
+**Đọc kết quả.** $\lVert w_1-w_2\rVert_2=\sqrt{1+0+1}=\sqrt2$, nhưng biên tại $1$ tách hai hình chiếu, và với biên cố định hai điểm này không bao giờ chung thùng trên trục thứ nhất.
+:::
+
+::: definition Định nghĩa 06.32 (Họ chiếu có dịch ngẫu nhiên)
+Cho độ dài thùng $a>0$. Một hàm của **họ chiếu có dịch** (random projection with random shift) là
+$$
+h_{u,\delta}(x)=\Bigl\lfloor\frac{u\cdot x+\delta}{a}\Bigr\rfloor,
+$$
+với hướng $u$ là véc-tơ đơn vị đẳng hướng và độ dịch $\delta$ đều trên $[0,a)$, độc lập với $u$; cùng $(u,\delta)$ băm mọi điểm.
+:::
+
+Hàm `ho_chieu_co_dich` rút một hàm của họ; như với họ chọn tọa độ, nó được truyền cho `tao_ung_vien_theo_ho` qua hàm bọc `lambda: ho_chieu_co_dich(a, D, rng)`.
+
+```python fold
+import math
+
+
+def ho_chieu_co_dich(a, D, rng):
+    """Rút một hàm h(x) = floor((u . x + delta) / a) của họ chiếu có dịch.
+
+    u: véc-tơ đơn vị đẳng hướng (chuẩn hóa D biến chuẩn tắc độc lập);
+    delta: đều trên [0, a), độc lập với u.
+    """
+    g = [rng.gauss(0.0, 1.0) for _ in range(D)]
+    chuan = math.sqrt(sum(t * t for t in g))
+    u = [t / chuan for t in g]
+    delta = rng.random() * a
+
+    def h(x):
+        return math.floor((sum(ui * xi for ui, xi in zip(u, x)) + delta) / a)
+    return h
+```
+
+![Trục hình chiếu chia thành các khoảng nửa mở rộng a, biên dời theo δ; hai hình chiếu cách nhau ℓ có thể bị một biên tách.](img/lec-06/chia-khoang-dich.svg)
+
+Hình vẽ trục chiếu với các biên dời theo $\delta$: hai hình chiếu cách nhau $\ell<a$ bị tách khi một biên rơi vào đoạn dài $\ell$ giữa chúng.
+
+::: lemma Bổ đề 06.33 (Xác suất chung thùng khi cố định hướng)
+**Giả thiết.** $x,y\in\mathbb R^D$; hướng $u$ cố định; $\ell=\lvert u\cdot(x-y)\rvert$; $\delta$ đều trên $[0,a)$.
+
+**Kết luận.** $\Pr_\delta[h_{u,\delta}(x)=h_{u,\delta}(y)]=\max(0,1-\ell/a)$.
+:::
+
+::: proof Chứng minh Bổ đề 06.33
+Các biên nằm tại $ia-\delta$, $i\in\mathbb Z$, cách nhau $a$. Nếu $\ell=0$, hai hình chiếu trùng và luôn chung thùng. Nếu $0<\ell<a$, đoạn dài $\ell$ giữa hai hình chiếu chứa nhiều nhất một biên; khi $\delta$ chạy đều trên $[0,a)$, có biên trong đoạn với xác suất $\ell/a$, nên chung thùng với xác suất $1-\ell/a$. Nếu $\ell\ge a$, một khoảng nửa mở dài $a$ không chứa hai điểm cách nhau ít nhất $a$, nên xác suất bằng $0$. Ba trường hợp gộp thành $\max(0,1-\ell/a)$. $\square$
+:::
+
+::: theorem Định lý 06.34 (Họ chiếu có dịch trong mặt phẳng)
+**Giả thiết.** $D=2$; $x,y\in\mathbb R^2$; $u$ đều trên đường tròn đơn vị, $\delta$ đều trên $[0,a)$, độc lập.
+
+**Kết luận.** Nếu $\lVert x-y\rVert_2\le a/2$ thì hai điểm chung thùng với xác suất ít nhất $1/2$; nếu $\lVert x-y\rVert_2\ge2a$ thì với xác suất nhiều nhất $1/3$. Họ chiếu có dịch là $(a/2,2a,1/2,1/3)$-nhạy cảm theo khoảng cách Euclid trên $\mathbb R^2$.
+:::
+
+::: proof Chứng minh Định lý 06.34
+Đặt $\rho=\lVert x-y\rVert_2$ và gọi $\varphi\in[0,\pi/2]$ là góc nhọn giữa đường chiếu và đoạn nối hai điểm; khi đó $\ell=\rho\cos\varphi$.
+
+**Cặp gần.** Với mọi hướng, $\ell\le\rho\le a/2$, nên Bổ đề 06.33 cho xác suất chung thùng ít nhất $1-\rho/a\ge1/2$ với từng $u$; lấy kỳ vọng theo $u$ giữ cận $1/2$.
+
+**Cặp xa.** Với mọi $\delta$, chung thùng cần $\ell<a$, tức $\cos\varphi<a/\rho\le1/2$, tức $\varphi>\pi/3$. Hướng $u$ đều trên đường tròn, nên góc giữa đường chiếu và đoạn nối đều trên $[0,\pi)$ và góc nhọn $\varphi$ đều trên $[0,\pi/2]$. Do đó
+$$
+\Pr[\varphi>\pi/3]=\frac{\pi/2-\pi/3}{\pi/2}=\frac13.
+$$
+Điều kiện $\varphi>\pi/3$ cần cho chung thùng, nên xác suất chung thùng nhiều nhất $1/3$. $\square$
+:::
+
+![Đoạn nối x với y dài ρ tạo góc nhọn φ với trục chiếu u; đoạn chiếu dài ℓ = ρ cos φ.](img/lec-06/hinh-chieu-euclid.svg)
+
+Hình vẽ đoạn nối dài $\rho$ và hình chiếu dài $\ell$ của nó lên trục $u$: $\ell$ nhỏ khi đoạn nối gần vuông góc với trục.
+
+Cận gần dùng độ dịch đều qua Bổ đề 06.33; cận xa chỉ dùng hướng đều và đúng với mọi $\delta$, kể cả $\delta$ cố định. Với biên cố định như Ví dụ 06.16, cận gần sai: hai điểm $(\pm\varepsilon,0)$, $0<\varepsilon\le a/4$, có hình chiếu $\pm\varepsilon u_1$, nằm hai phía biên $0$ với mọi hướng có $u_1\ne0$.
+
+::: proposition Mệnh đề 06.35 (Chi phí của ba họ)
+**Giả thiết.** $C$ điểm trong $\{0,1\}^D$ hay $\mathbb R^D$; mỗi điểm băm bằng $m$ hàm của một họ; một phép nhân, cộng hay đọc một tọa độ là một thao tác.
+
+**Kết luận.** Họ chọn tọa độ tốn $O(Cm)$ thao tác và lưu $m$ chỉ số; họ siêu phẳng và họ chiếu có dịch tốn $O(CmD)$ thao tác và lưu $mD$ tham số, cộng $m$ độ dịch cho họ chiếu.
+:::
+
+::: proof Chứng minh Mệnh đề 06.35
+Một hàm chọn tọa độ đọc một tọa độ. Một hàm dấu hay hàm chiếu tính một tích vô hướng, $D$ phép nhân và $D-1$ phép cộng, cộng $O(1)$ cho dấu hoặc cho phép dịch, chia và lấy phần nguyên. Nhân với $Cm$ lần tính hàm. Các hàm dùng chung cho mọi điểm, nên tham số lưu một lần. $\square$
+:::
+
+::: remark Nhận xét 06.36 (Trong thực hành)
+Lớp `BucketedRandomProjectionLSH` của Spark tính $\lfloor x\cdot v/a\rfloor$ với $v$ đơn vị ngẫu nhiên và $a$ là `bucketLength`, không có độ dịch $\delta$; với biên cố định, cận gần của Định lý 06.34 không còn được bảo đảm (Apache Spark, "Locality Sensitive Hashing").
+:::
+
+::: exercise Bài tập 06.7 (Chọn tọa độ trên hai véc-tơ năm bit)
+Cho $x=11001$, $y=10011$. Tính $d_H(x,y)$, xác suất trùng của một hàm chọn tọa độ, và xác suất trùng sau phép ghép đồng thời bậc 2.
+:::
+
+::: hint
+Hai hàm của phép ghép được rút độc lập, có hoàn lại.
+:::
+
+::: solution
+Hai véc-tơ khác ở vị trí 2, 4: $d_H=2$. Một hàm: $1-2/5=3/5$. Ghép đồng thời bậc 2: $(3/5)^2=9/25$.
+
+**Kiểm tra lại.** Đếm trực tiếp $25$ cặp vị trí $(i,i')$: cả hai vị trí trùng khi $i,i'\in\{1,3,5\}$, có $3\cdot3=9$ cặp.
+:::
+
+::: exercise Bài tập 06.8 (Xác suất cùng dấu trong mặt phẳng)
+Cho $x=(1,0)$, $y=(-1,1)$. Tính góc giữa hai véc-tơ và xác suất một hàm dấu với pháp tuyến đẳng hướng cho chúng cùng dấu.
+:::
+
+::: hint
+$\cos\theta=-1/\sqrt2$ ứng với $\theta=3\pi/4$.
+:::
+
+::: solution
+$x\cdot y=-1$, $\lVert x\rVert_2=1$, $\lVert y\rVert_2=\sqrt2$, $\cos\theta=-1/\sqrt2$, $\theta=3\pi/4$. Theo Định lý 06.30, xác suất cùng dấu là $1-3/4=1/4$.
+
+**Kiểm tra lại.** Hướng $v$ đều trên đường tròn với góc cực $\alpha$: $v\cdot x=\cos\alpha$, $v\cdot y=\sin\alpha-\cos\alpha$. Cả hai dương khi $\alpha\in(\pi/4,\pi/2)$, cả hai âm khi $\alpha\in(5\pi/4,3\pi/2)$: tổng độ dài $\pi/2$ trên $2\pi$, tức $1/4$.
+:::
+
+::: exercise Bài tập 06.9 (Chiếu có dịch với $a=2$)
+Với $a=2$:
+
+- (a) Hướng $u$ cố định cho hai hình chiếu cách nhau $\ell=0{,}5$. Tính xác suất chung thùng theo $\delta$.
+- (b) Với $0<\ell<a$, tính xác suất hai điểm không chung thùng.
+- (c) Hai điểm trong $\mathbb R^2$ cách nhau $5$. Cho một cận trên của xác suất chung thùng.
+:::
+
+::: hint
+Câu (c): so $5$ với $2a$.
+:::
+
+::: solution
+**Câu (a).** Bổ đề 06.33: $1-0{,}5/2=0{,}75$.
+
+**Câu (b).** Hai điểm không chung thùng khi có một biên nằm giữa hai hình chiếu, với xác suất $\ell/a>0$.
+
+**Câu (c).** $5\ge2a=4$, nên theo phần cặp xa của chứng minh Định lý 06.34, xác suất nhiều nhất $1/3$.
+
+**Kiểm tra lại.** Câu (a): biên nằm giữa hai hình chiếu khi $\delta$ rơi vào một đoạn dài $0{,}5$ trong $[0,2)$, xác suất $0{,}25=1-0{,}75$.
+:::
+
+::: exercise Bài tập 06.10 (Chi phí chữ ký dấu cho một triệu véc-tơ)
+Kho $10^6$ véc-tơ, $D=1\,000$, chữ ký dấu $m=200$ bit. Đếm số phép nhân, số tham số phải lưu và dung lượng các chữ ký.
+:::
+
+::: hint
+Áp Mệnh đề 06.35 với $C=10^6$.
+:::
+
+::: solution
+Phép nhân: $CmD=10^6\cdot200\cdot1\,000=2\cdot10^{11}$. Tham số: $mD=2\cdot10^5$ số. Chữ ký: $Cm=2\cdot10^8$ bit, tức $2{,}5\cdot10^7$ byte.
+
+**Kiểm tra lại.** Một véc-tơ cần $200\cdot1\,000=2\cdot10^5$ phép nhân; nhân $10^6$ véc-tơ được $2\cdot10^{11}$.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Chọn họ hàm băm cho từng loại dữ liệu: tập từ khóa của bài báo so bằng Jaccard; véc-tơ nhúng văn bản so bằng góc; tọa độ trên bản đồ so bằng khoảng cách Euclid; mã vân tay $64$ bit so bằng khoảng cách Hamming.
+2. Trong bước *đếm góc* của chứng minh Định lý 06.30, vì sao tập hướng làm hai dấu khác nhau gồm hai cung, mỗi cung số đo $\theta$?
+3. Họ nào trong ba họ của mục phân biệt được $x$ với $2x$, và vì sao?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Họ MinHash (Hệ quả 06.21); họ siêu phẳng ngẫu nhiên (Định lý 06.30); họ chiếu có dịch (Định lý 06.34); họ chọn tọa độ (Mệnh đề 06.28).
+2. Hai dấu đổi khi hướng của $v_\Pi$ qua đường vuông góc với $x$ hay với $y$. Hai đường này là $x$, $y$ quay cùng một góc vuông, nên tạo với nhau góc $\theta$; hai cung đối nhau số đo $\theta$ nằm giữa chúng là nơi đúng một tích đổi dấu.
+3. Họ chiếu có dịch: hai hình chiếu cách nhau $\ell=\lvert u\cdot x\rvert$, và theo Bổ đề 06.33 chúng chung thùng với xác suất $\max(0,1-\ell/a)<1$ khi $u\cdot x\ne0$. Họ siêu phẳng luôn cho cùng dấu, vì góc bằng $0$. Họ chọn tọa độ không áp dụng, vì $2x$ không phải véc-tơ bit khi $x\ne0$.
+:::
+
+Định lý 06.34 cho hằng số tường minh chỉ trong mặt phẳng và với $d_2=4d_1$. Hai tên hay hai địa chỉ khác nhau một ký tự là hai chuỗi; ba họ của mục không đo được khoảng cách giữa chúng.
+
 <!-- note-topic-id: lec-06-topic-17 -->
-### 4.4 Chi phí tính chữ ký của ba họ
+<!-- note-collapsed -->
+## Đọc thêm: khoảng cách chỉnh sửa và họ chiếu nhiều chiều
 
-Ba họ có xác suất trùng khác nhau và cũng có chi phí tính khác nhau. Chi phí phân dải ở Mệnh đề 06.11 bắt đầu khi chữ ký đã có; với họ MinHash, chữ ký thuộc Bài 05, còn với ba họ mới, chữ ký phải được tính từ véc-tơ. Mô hình đếm: véc-tơ đặc $D$ chiều, mỗi số chiếm một từ máy, mỗi phép đọc, nhân, cộng, chia, so sánh hoặc lấy sàn tốn thời gian hằng.
+::: definition Định nghĩa 06.37 (Khoảng cách chỉnh sửa; dãy con chung dài nhất)
+Cho hai chuỗi $x$, $y$. **Khoảng cách chỉnh sửa** (edit distance) $d_E(x,y)$ là số nhỏ nhất các phép chèn và xóa một ký tự biến $x$ thành $y$. Một **dãy con chung** của $x$ và $y$ là một dãy ký tự xuất hiện theo cùng thứ tự, không nhất thiết liên tiếp, trong cả hai chuỗi; $\operatorname{lcs}(x,y)$ là độ dài của **dãy con chung dài nhất** (longest common subsequence).
+:::
 
-::: proposition Mệnh đề 06.38 (Chi phí tính chữ ký của ba họ)
-**Giả thiết.** Mô hình đếm vừa nêu; chữ ký gồm $m$ hàm cho $C$ véc-tơ; tham số của $m$ hàm được chọn trước và dùng chung.
+::: proposition Mệnh đề 06.38 (Khoảng cách chỉnh sửa qua dãy con chung)
+**Giả thiết.** Chỉ dùng phép chèn và phép xóa một ký tự.
 
-**Kết luận.** Tính chữ ký tốn $O(Cm)$ thời gian với họ chọn tọa độ và $O(CmD)$ với họ siêu phẳng và họ chiếu có dịch. Tham số của các hàm chiếm $O(m)$ từ với họ thứ nhất và $O(mD)$ từ với hai họ còn lại; mỗi véc-tơ lưu $m$ giá trị.
-
-**Điều kiện áp dụng.** Véc-tơ đặc. Với véc-tơ thưa có $\mathrm{nnz}(x)$ thành phần khác $0$, tích vô hướng chỉ duyệt các thành phần ấy, nên $D$ được thay bằng $\mathrm{nnz}(x)$.
-
-**Phạm vi.** Đây là chi phí lấy chữ ký; dựng thùng, phát $Q$ cặp và xác minh $K$ cặp được tính thêm theo Mệnh đề 06.11.
+**Kết luận.** $d_E(x,y)=\lvert x\rvert+\lvert y\rvert-2\operatorname{lcs}(x,y)$.
 :::
 
 ::: proof Chứng minh Mệnh đề 06.38
-Đếm phép tính của một hàm trên một véc-tơ, theo Định nghĩa 06.28, 06.31 và 06.34:
-
-| Họ | Phép tính của một hàm | Thời gian | Tham số lưu |
-|---|---|---|---|
-| Chọn tọa độ | 1 lần đọc | $O(1)$ | 1 chỉ số |
-| Siêu phẳng | $D$ phép nhân, $D-1$ phép cộng, 1 so sánh | $O(D)$ | $D$ từ |
-| Chiếu có dịch | $D$ phép nhân, $D$ phép cộng, 1 phép chia, 1 lấy sàn | $O(D)$ | $D+1$ từ |
-
-Chữ ký cần $Cm$ lần tính hàm; nhân với cột thời gian cho kết luận. Tham số của $m$ hàm được lưu một lần cho cả kho. $\square$
+Xóa khỏi $x$ mọi ký tự ngoài một dãy con chung dài nhất tốn $\lvert x\rvert-\operatorname{lcs}$ phép, rồi chèn $\lvert y\rvert-\operatorname{lcs}$ ký tự còn thiếu cho $y$; vậy $d_E\le\lvert x\rvert+\lvert y\rvert-2\operatorname{lcs}$. Ngược lại, xét một dãy phép chèn và xóa biến $x$ thành $y$, và gọi $\eta$ là số ký tự của $x$ còn lại trong $y$. Chèn và xóa không đổi thứ tự của các ký tự còn lại, nên $\eta$ ký tự đó là một dãy con chung và $\eta\le\operatorname{lcs}$. Dãy phép phải xóa ít nhất $\lvert x\rvert-\eta$ ký tự và chèn ít nhất $\lvert y\rvert-\eta$ ký tự, tổng ít nhất $\lvert x\rvert+\lvert y\rvert-2\eta\ge\lvert x\rvert+\lvert y\rvert-2\operatorname{lcs}$. $\square$
 :::
 
-**Trong thực hành.** Với $D$ lớn, phần tốn kém là $m$ tích vô hướng trên mỗi véc-tơ. Xếp $m$ pháp tuyến thành một ma trận $m\times D$ thì chữ ký của cả kho là một phép nhân ma trận, tính được theo khối và song song theo véc-tơ mà không đổi số phép nhân $CmD$. Với véc-tơ thưa, như véc-tơ tần suất từ của văn bản, chi phí tính theo $\mathrm{nnz}(x)$ của Điều kiện áp dụng. Bộ tham số $O(mD)$ phải được lưu cùng kho, vì véc-tơ nạp sau phải dùng đúng các pháp tuyến và độ dịch ấy thì chữ ký mới so được với chữ ký cũ.
+::: example Ví dụ 06.17 (Sửa `abcde` thành `acfdeg`)
+**Dữ kiện.** $x=\texttt{abcde}$, $y=\texttt{acfdeg}$.
 
-Mệnh đề 06.38 cho thấy họ chọn tọa độ rẻ hơn hai họ kia một thừa số $D$, đổi lại chỉ dùng được cho Hamming. Bảng của Ví dụ 06.15 có $6$ tích vô hướng, ba pháp tuyến nhân với hai véc-tơ, mỗi tích $4$ phép nhân; tổng $6\cdot4=24$ phép nhân khớp với $CmD=2\cdot3\cdot4$.
+**Sửa trực tiếp.** Xóa `b`, chèn `f` sau `c`, chèn `g` ở cuối: ba phép.
 
-::: exercise Bài tập 06.11
-Dữ kiện: kho $C=10^6$ véc-tơ đặc, $D=1000$ chiều; chữ ký $m=200$ hàm siêu phẳng.
-
-Đếm số phép nhân để tính chữ ký, số từ lưu các pháp tuyến và số bit chữ ký của cả kho.
+**Qua dãy con chung.** Dãy con chung dài nhất là `acde`, $\operatorname{lcs}=4$; $5+6-2\cdot4=3$.
 :::
 
-::: hint
-Mỗi hàm cần $D$ phép nhân cho một véc-tơ; các pháp tuyến dùng chung cho cả kho.
+::: remark Nhận xét 06.39 (Họ chiếu trong nhiều chiều)
+Với $D\ge2$, hướng $u$ đẳng hướng làm phân phối của $\ell=\lvert u\cdot(x-y)\rvert$ chỉ phụ thuộc $\lVert x-y\rVert_2$, và theo Bổ đề 06.33 xác suất chung thùng giảm khi khoảng cách tăng. Vì vậy với mọi $d_1<d_2$, họ chiếu có dịch là $(d_1,d_2,p_1,p_2)$-nhạy cảm với $p_1>p_2$, nhưng $p_1$, $p_2$ không có dạng đóng đơn giản như trong mặt phẳng. Datar và cộng sự (2004) dựng họ cho khoảng cách $L_q$ với $0<q\le2$ bằng phân phối $q$-ổn định, với đó $\sum_i a_iX_i$ của các biến độc lập $X_i$ có cùng phân phối với $\lVert a\rVert_qX_1$.
 :::
 
-::: solution
-Số phép nhân là $C\cdot m\cdot D=10^6\cdot200\cdot1000=2\cdot10^{11}$. Các pháp tuyến cần $m\cdot D=2\cdot10^5$ từ. Chữ ký dấu cần $m=200$ bit mỗi véc-tơ, tức $2\cdot10^8$ bit cho cả kho.
-
-**Kiểm tra lại.** Dữ liệu gốc có $C\cdot D=10^9$ số, mỗi số một từ. Với từ $64$ bit, dữ liệu gốc chiếm $6{,}4\cdot10^{10}$ bit, gấp $320$ lần $2\cdot10^8$ bit chữ ký.
-:::
-
-Như vậy, chúng ta đã có ba họ cơ sở với bộ tham số chứng minh được: họ chọn tọa độ cho Hamming (Mệnh đề 06.29), họ siêu phẳng cho góc (Định lý 06.32) cùng quy tắc ước lượng góc (Thuật toán 06.33), và họ chiếu có dịch cho khoảng cách Euclid trong hai chiều (Bổ đề 06.35, Định lý 06.36); chi phí lấy chữ ký là $O(Cm)$ hoặc $O(CmD)$ (Mệnh đề 06.38). Mỗi họ đưa vào phép ghép của Mục 3.7 và Thuật toán 06.4 mà không đổi thùng hay bước xác minh.
-
-Tuy nhiên, các kết quả này giả định dữ liệu đã ở dạng tập, véc-tơ bit hay véc-tơ số với độ đo đã chọn, và giả định hàm băm được chọn ngẫu nhiên từ một họ. Trong Mục 5, chúng ta xét ba bài toán, trong đó việc chọn biểu diễn, chọn hàm và thậm chí việc có hay không một phân phối chọn hàm là phần chính của lời giải.
-
-## 5. Ứng dụng tìm cặp tương đồng
-
-Kho một triệu tài liệu đã có sẵn biểu diễn tập và họ MinHash, nên cả năm thành phần của khung tìm cặp (biểu diễn, họ cơ sở, phép ghép, thùng, xác minh) đều xác định. Ba bài toán sau (MMDS §3.8) thì không: hồ sơ khách hàng, ảnh vân tay và trang báo kèm quảng cáo chưa có biểu diễn hay họ ngẫu nhiên đã chứng minh. Với từng bài toán, chúng ta xác định thành phần nào phải đổi và giả thiết nào còn đúng.
-
-<!-- note-topic-id: lec-06-topic-11 -->
-### 5.1 Đối sánh thực thể
-
-Hai nguồn, mỗi nguồn khoảng $10^6$ hồ sơ khách hàng gồm tên, địa chỉ và điện thoại, cần được ghép các cặp hồ sơ cùng mô tả một người (MMDS §3.8.1–3.8.2, tr.115–116). Chấm điểm mọi cặp giữa hai nguồn cần $10^{12}$ lần. Hai hồ sơ của cùng một người thường khác nhau ở cách viết tên, lỗi gõ hoặc số điện thoại cũ, nên không thể đòi mọi trường trùng nhau.
-
-Một cách trực quan, hai hồ sơ của cùng một người thường trùng hoàn toàn ở ít nhất một trường, nên mỗi trường có thể đóng vai một dải của Mục 2.
-
-::: definition Định nghĩa 06.39 (Hàm khóa và quy tắc ứng viên theo trường)
-Một **hàm khóa** gán cho mỗi hồ sơ giá trị của một trường: tên, địa chỉ hoặc điện thoại. Một cặp gồm một hồ sơ của nguồn A và một hồ sơ của nguồn B là **cặp ứng viên** khi hai hồ sơ có cùng giá trị ở ít nhất một trong ba hàm khóa. Mỗi cặp ứng viên được **chấm điểm** trên cả ba trường và được nhận khi điểm vượt một ngưỡng.
-:::
-
-Quy tắc ứng viên là phép ghép ít nhất một trên ba hàm khóa, tức phân dải với $b=3$ dải, mỗi dải một hàm, $r=1$, và chỉ phát cặp gồm một mã của A và một mã của B; khi cài đặt, bảng băm được thay bằng ba lần sắp xếp hai nguồn theo từng trường. Bước chấm điểm đóng vai bước xác minh: điểm phạt của mỗi trường dựa trên khoảng cách chỉnh sửa của Định nghĩa 06.18 giữa hai giá trị, có hiệu chỉnh bằng các bảng công khai ghi những tên cùng chỉ một người, chẳng hạn tên gọi tắt Bill của William (MMDS §3.8.2, tr.116). Khóa trùng hoàn toàn chỉ tạo ứng viên; mức sai khác giữa hai chuỗi chỉ dùng ở bước chấm điểm.
-
-![Ba bảng khóa Tên, Địa chỉ và Điện thoại cùng sinh cặp; ba tập cặp đi vào khối Hợp ứng viên, rồi vào khối Chấm điểm, xác minh.](img/lec-06/khoa-thuc-the.svg)
-
-Hình đặt ba hàm khóa song song như ba dải; khối hợp ứng viên là phép khử lặp của bước 3 trong Thuật toán 06.4, khối chấm điểm là bước 4 với phép kiểm khác.
-
-::: remark Nhận xét 06.40 (Hàm khóa cố định không cho cận xác suất)
-Ba hàm khóa là cố định, không được chọn ngẫu nhiên từ một họ. Vì vậy không có phân phối để áp dụng Định nghĩa 06.22 hay Mệnh đề 06.26, và công thức $1-(1-p)^b$ không cho xác suất bỏ sót. Một cặp cùng người không trùng hoàn toàn trường nào thì bị bỏ sót chắc chắn. Hai hồ sơ của cùng một người sai khác khi khách hàng chuyển nhà và chỉ báo cho B, hoặc khi mã vùng điện thoại thay đổi (MMDS §3.8.2, tr.115). Chất lượng của tập kết quả vì vậy phải đo gián tiếp; Tình huống 06.1 đo nó bằng một trường không dùng khi chấm điểm (MMDS §3.8.3, tr.116).
-:::
-
-Bước chấm điểm thay bước xác minh bằng Jaccard của Mục 2, nên cần biết điểm được tính thế nào. Ví dụ sau tính điểm theo thang 300 điểm và khoảng cách chỉnh sửa (Định nghĩa 06.18).
-
-::: example Ví dụ 06.17 (Thang điểm chấm và tên tương đương; MMDS §3.8.2, tr.115–116)
-**Dữ kiện.** Mỗi trường tên, địa chỉ, điện thoại được 100 điểm, nên hai hồ sơ trùng hoàn toàn cả ba trường được 300 điểm. Mỗi trường sai khác bị trừ điểm; mức trừ ban đầu dựa trên khoảng cách chỉnh sửa và tăng theo bình phương khoảng cách. Các bảng tên công khai sau đó giảm mức trừ: "Bill" và "William" được coi như chỉ khác một chữ cái.
-
-**Tính.** Theo Mệnh đề 06.19, $d(x,y)=\lvert x\rvert+\lvert y\rvert-2L$. Chuỗi "Bill" dài 4, "William" dài 7, dãy con chung dài nhất là "ill" với $L=3$, nên $d=4+7-2\cdot3=5$.
-
-**Kết luận.** Giả sử mức trừ ở một trường là $\kappa d^2$ với hằng $\kappa>0$. Theo Định nghĩa 06.18, "khác một chữ cái" ứng với một lần xóa và một lần chèn, tức $d=2$, nên bảng tên tương đương hạ mức trừ ở trường tên từ $25\kappa$ xuống $4\kappa$. Riêng khoảng cách chỉnh sửa xếp Bill và William vào loại sai khác lớn, dù Bill là tên gọi tắt của William.
-
-**Kiểm tra lại.** Một dãy năm thao tác: xóa "B" được "ill", chèn "W" ở đầu được "Will", chèn "i", "a", "m" ở cuối được "William". Không có dãy con chung dài 4, vì chữ "B" không có trong "William"; vậy $L=3$ và $d=5$ là nhỏ nhất.
-:::
-
-::: exercise Bài tập 06.12
-Dữ kiện: quy tắc ứng viên theo ba trường tên, địa chỉ, điện thoại (Định nghĩa 06.39). Hai hồ sơ có tên "Bob S. Jomes" và "Robert Jones Jr.", cùng địa chỉ, khác điện thoại.
-
-Xác định cặp có thành ứng viên không, qua hàm khóa nào, và bước nào quyết định hai hồ sơ cùng người.
-:::
-
-::: hint
-Khóa đòi trùng hoàn toàn; xét từng trường.
-:::
-
-::: solution
-Tên không trùng hoàn toàn và điện thoại khác, nhưng địa chỉ trùng, nên cặp thành ứng viên qua khóa địa chỉ. Bước chấm điểm theo ba trường và ngưỡng điểm quyết định hai hồ sơ cùng người; trùng địa chỉ không đủ, vì nhiều người có thể chung một địa chỉ.
-
-**Kiểm tra lại.** Nếu địa chỉ cũng khác, cặp không thành ứng viên dù tên gần giống, và bị bỏ sót theo Nhận xét 06.40.
-:::
-
-<!-- note-topic-id: lec-06-topic-12 -->
-### 5.2 Đối sánh vân tay
-
-Một ảnh vân tay sau khi chuẩn hóa kích thước và hướng được biểu diễn bằng tập các ô của một lưới chứa điểm đặc trưng (minutia), tức vị trí một đường vân kết thúc hoặc hai đường vân nhập vào nhau (MMDS §3.8.4, tr.117–118). Hai tập ô có thể so bằng Jaccard, nhưng lưới chỉ khoảng 1000 ô nên tập đã nhỏ, và thay cho việc rút gọn bằng MinHash, ta dùng một họ hàm khác (MMDS §3.8.5, tr.118). Có hai bài toán: một–nhiều, so một ảnh truy vấn với cả kho; nhiều–nhiều, tìm mọi cặp trong kho.
-
-Một cách trực quan, hai ảnh của cùng một ngón có điểm đặc trưng ở gần như cùng các ô, nên nếu ta chọn trước vài ô, hai ảnh cùng ngón dễ cùng có đủ các ô ấy hơn hai ảnh khác ngón.
-
-::: definition Định nghĩa 06.41 (Hàm ba ô cho vân tay)
-Mỗi ảnh được biểu diễn bằng tập ô của lưới có điểm đặc trưng. Một **hàm ba ô** $f$ được xác định bởi ba ô chọn từ lưới trước khi xét ảnh. Mọi ảnh có điểm đặc trưng ở cả ba ô được đặt vào một **thùng chung**; mỗi ảnh thiếu ít nhất một trong ba ô được đặt vào một **thùng đơn** riêng của nó. Hai ảnh **va chạm** theo $f$ khi chúng cùng nằm trong thùng chung.
-:::
-
-Thùng đơn là điểm khác với bảng băm thông thường: nếu gom mọi ảnh thiếu ô vào một thùng, các ảnh ấy cũng va chạm và xác suất ở Mệnh đề 06.42 không còn đúng. Trong khung của Định nghĩa 06.1, cặp ảnh cùng ngón là cặp cần tìm, còn cặp ảnh khác ngón được nhận làm ứng viên là ứng viên giả.
-
-![Lưới khái niệm với ba ô đánh dấu × được chọn từ lưới trước khi xét ảnh; ảnh có đủ ba ô đi vào thùng chung, ảnh thiếu ít nhất một ô đi vào thùng riêng.](img/lec-06/phep-thu-van-tay.svg)
-
-Hình cho thấy ba ô được cố định trước, rồi mỗi ảnh được đưa vào thùng chung hay thùng riêng theo việc có đủ ba ô.
-
-::: proposition Mệnh đề 06.42 (Xác suất va chạm của hàm ba ô)
-**Giả thiết.** Theo mô hình của MMDS §3.8.5 (tr.118), mỗi ô của một ảnh có điểm đặc trưng với xác suất $0{,}2$, độc lập giữa các ô và giữa hai ảnh khác ngón. Với hai ảnh cùng ngón, nếu ảnh thứ nhất có điểm đặc trưng ở một ô thì ảnh thứ hai có ở ô đó với xác suất $0{,}8$, độc lập giữa các ô. Ba ô được chọn trước khi xét ảnh.
-
-**Kết luận.** Hai ảnh khác ngón va chạm theo $f$ với xác suất $q_F=0{,}2^6=0{,}000064$; hai ảnh cùng ngón va chạm với xác suất $q_T=(0{,}2\cdot0{,}8)^3=0{,}004096$.
-
-**Điều kiện áp dụng.** Xác suất lấy theo mô hình sinh ảnh, với ba ô cố định.
-
-**Phạm vi.** Đây là xác suất cả hai ảnh có đủ ba ô; nó không điều kiện hóa việc ảnh truy vấn đã có sẵn ba ô.
-:::
-
-::: proof Chứng minh Mệnh đề 06.42
-**Bước 1 (một ô).** Với hai ảnh khác ngón, cả hai có điểm đặc trưng ở một ô với xác suất $0{,}2\cdot0{,}2=0{,}04$, do độc lập giữa hai ảnh. Với hai ảnh cùng ngón, xác suất là $0{,}2\cdot0{,}8=0{,}16$: ảnh thứ nhất có ô đó, rồi ảnh thứ hai có ô đó với xác suất có điều kiện $0{,}8$.
-
-**Bước 2 (ba ô).** Theo Định nghĩa 06.41, hai ảnh va chạm khi cả hai có đủ ba ô. Các ô độc lập, nên $q_F=0{,}04^3=0{,}2^6=0{,}000064$ và $q_T=0{,}16^3=0{,}004096$. $\square$
-:::
-
-Mệnh đề 06.42 cho thấy một hàm ba ô nhận cặp cùng ngón với xác suất chỉ khoảng $1/244$, dù gấp $64$ lần cặp khác ngón; cần ghép nhiều hàm.
-
-Phản ví dụ khi bỏ từng giả thiết:
-
-- Bỏ độc lập giữa các ô: nếu ba ô luôn cùng có hoặc cùng không có điểm đặc trưng, mỗi ảnh có đủ ba ô với xác suất $0{,}2$, nên hai ảnh khác ngón va chạm với xác suất $0{,}2\cdot0{,}2=0{,}04$ thay cho $0{,}000064$.
-- Bỏ việc chọn ô trước khi xét ảnh: nếu ba ô được chọn trong các ô mà ảnh truy vấn đã có, ảnh truy vấn chắc chắn có đủ ba ô, và một ảnh cùng ngón va chạm với xác suất $0{,}8^3=0{,}512$ thay cho $0{,}004096$.
-
-Bước 1 dùng mô hình một ô; Bước 2 dùng độc lập giữa các ô và việc ba ô cố định trước.
-
-::: example Ví dụ 06.18 (Hai cấu trúc ghép cho vân tay; MMDS Ví dụ 3.23, tr.119–120)
-**Dữ kiện.** $q_F=0{,}000064$, $q_T=0{,}004096$ (Mệnh đề 06.42); các hàm ba ô được chọn độc lập.
-
-**Giả thiết độc lập thêm.** Ta coi các biến cố va chạm theo các hàm khác nhau, và giữa hai nhóm của cấu trúc AND, là độc lập. Các số dưới đây dùng giả thiết thêm này.
-
-**OR 1024.** Dưới giả thiết độc lập thêm, cặp khác ngón được nhận với xác suất $1-(1-q_F)^{1024}\approx0{,}063436634$; cặp cùng ngón bị bỏ sót với xác suất $(1-q_T)^{1024}\approx0{,}014951892$.
-
-**AND hai nhóm OR 1024.** Ghép đồng thời hai nhóm độc lập cho
-
-$$
-P_F=\bigl[1-(1-q_F)^{1024}\bigr]^2\approx0{,}004024207,\qquad P_{\rm miss}=1-\bigl[1-(1-q_T)^{1024}\bigr]^2\approx0{,}029680224.
-$$
-
-**Diễn giải.** Cấu trúc AND giảm xác suất nhận cặp khác ngón khoảng 16 lần, nhưng xác suất bỏ sót tăng gấp đôi. Hai cấu trúc dùng 1024 và 2048 hàm.
-
-**Kiểm tra lại.** $0{,}063436634^2\approx0{,}004024207$, khớp với $P_F$.
-:::
-
-**Trong thực hành.** Với một ảnh truy vấn, cấu trúc AND hai nhóm OR thực hiện bốn thao tác: hợp các mã ảnh trong những thùng chung phù hợp của nhóm thứ nhất, hợp tương tự ở nhóm thứ hai, lấy giao hai hợp, rồi so ảnh truy vấn với các ứng viên còn lại; phép so vân tay cuối cùng có chi phí riêng. Tình huống 06.2 dùng các số này cho bài toán một–nhiều.
-
-::: exercise Bài tập 06.13
-Dữ kiện: $q_F=0{,}000064$, $q_T=0{,}004096$ (Mệnh đề 06.42); các hàm ba ô chọn độc lập, và dùng giả thiết độc lập thêm của Ví dụ 06.18.
-
-Dùng OR 512 thay cho OR 1024. Tính xác suất nhận cặp khác ngón và xác suất bỏ sót cặp cùng ngón, rồi so với OR 1024 của Ví dụ 06.18.
-:::
-
-::: hint
-Thế $b=512$ vào hai công thức của phép ghép ít nhất một; dùng $q_F$, $q_T$ chưa làm tròn.
-:::
-
-::: solution
-$1-(1-0{,}000064)^{512}\approx0{,}0322$ và $(1-0{,}004096)^{512}\approx0{,}1223$. So với OR 1024 ($0{,}0634$ và $0{,}0150$), xác suất nhận cặp khác ngón giảm khoảng một nửa nhưng xác suất bỏ sót tăng khoảng tám lần.
-
-**Kiểm tra lại.** $(1-q_T)^{1024}$ là bình phương của $(1-q_T)^{512}$: $0{,}1223^2\approx0{,}0150$.
-:::
-
-<!-- note-topic-id: lec-06-topic-13 -->
-### 5.3 Bản tin gần trùng
-
-Một bản tin được đăng lại trên nhiều trang báo, mỗi trang bao quanh bằng quảng cáo và tiêu đề riêng (MMDS §3.8.6, tr.120–121). Cần tìm các cặp trang mang cùng văn bản gốc, khác với các cặp chỉ cùng chủ đề. Nếu dùng $k$-shingle ký tự (Định nghĩa 05.2), phần quảng cáo đóng góp shingle ngang với phần bản tin và làm Jaccard phản ánh cả hai.
-
-Một cách trực quan, văn xuôi của bản tin chứa nhiều từ rất thông dụng, còn quảng cáo thường là cụm ngắn ít từ như vậy; nếu chỉ lấy đặc trưng bắt đầu tại những từ đó, tập đặc trưng tập trung vào phần bản tin.
-
-::: definition Định nghĩa 06.43 (Từ dừng và shingle theo từ dừng)
-**Từ dừng** (stop word) là từ xuất hiện rất thường xuyên trong ngôn ngữ, cho trước bằng một danh sách. **Shingle theo từ dừng** của một văn bản là một từ dừng cùng hai từ đứng ngay sau nó.
-:::
-
-Định nghĩa đổi bước biểu diễn của khung tìm cặp, còn MinHash, phân dải và xác minh giữ nguyên. Ví dụ sau dùng danh sách năm từ dừng.
-
-::: example Ví dụ 06.19 (Shingle theo từ dừng trên hai câu; MMDS Ví dụ 3.24, tr.120–121)
-**Dữ kiện.** Từ dừng là I, that, you, for, your. Hai câu là "Buy Sudzo." và "I recommend that you buy Sudzo for your laundry."
-
-**Tính.** Câu thứ nhất không có từ dừng nên không có shingle. Câu thứ hai cho bốn shingle xác định: "I recommend that", "that you buy", "you buy Sudzo", "for your laundry". Shingle bắt đầu bằng "your" có dạng "your laundry x", phụ thuộc từ $x$ đứng sau câu, chưa được cho.
-
-**Kiểm tra lại.** Câu thứ hai có năm lần xuất hiện từ dừng (I, that, you, for, your), ứng với bốn shingle xác định và một shingle còn thiếu từ.
-:::
-
-Câu quảng cáo ngắn "Buy Sudzo." không đóng góp shingle nào, còn câu văn xuôi cùng nội dung quảng cáo đóng góp bốn shingle xác định. Quy tắc này ưu tiên chuỗi có dạng văn xuôi; nó không bảo đảm loại mọi quảng cáo, vì một câu quảng cáo dài vẫn chứa từ dừng.
-
-::: exercise Bài tập 06.14
-Dữ kiện: từ dừng I, that, you, for, your (Ví dụ 06.19). Liệt kê các shingle theo từ dừng có đủ hai từ theo sau trong câu "The report said that you should wait for your turn."
-:::
-
-::: hint
-Chỉ bắt đầu shingle tại một từ trong danh sách từ dừng.
-:::
-
-::: solution
-"that you should", "you should wait", "for your turn". Shingle bắt đầu bằng "your" chỉ có một từ theo sau trong câu nên chưa xác định. "The" và "report" không thuộc danh sách từ dừng của ví dụ.
-
-**Kiểm tra lại.** Câu có bốn từ dừng (that, you, for, your), cho ba shingle đủ và một shingle thiếu.
-:::
-
-Như vậy, ba ứng dụng dùng lại khung của Mục 2–4 bằng cách đổi đúng một thành phần: đối sánh thực thể thay họ ngẫu nhiên bằng ba hàm khóa cố định (Định nghĩa 06.39), vân tay thay MinHash bằng hàm ba ô với xác suất tính được dưới một mô hình (Mệnh đề 06.42), bản tin thay cách tạo tập đặc trưng (Định nghĩa 06.43). Thùng, khử lặp và xác minh giữ nguyên trong cả ba. Tuy nhiên, việc chọn tham số cho từng bài toán và hậu quả khi một giả thiết không thỏa cần tính trên số liệu cụ thể; các tình huống sau tính các đại lượng đó.
-
-<!-- note-topic-id: lec-06-topic-19 -->
+<!-- note-topic-id: lec-06-topic-18 -->
 ## Tình huống áp dụng và ứng dụng
 
-Trong bốn tình huống dưới đây, chúng ta giải trọn bốn bài toán bằng công cụ của chương. Tình huống 06.1 và 06.4 là hai trường hợp giả thiết không thỏa, kèm hậu quả của chúng.
+::: application Tình huống 06.1 (Đối sánh hồ sơ khách hàng của hai công ty)
+**Bài toán và dữ liệu.** Hai công ty A, B, mỗi công ty khoảng $10^6$ hồ sơ khách hàng gồm tên, địa chỉ, số điện thoại và ngày tạo hồ sơ. Cần các cặp (hồ sơ của A, hồ sơ của B) của cùng một người, trong $10^{12}$ cặp (MMDS, §3.8.2–3.8.3).
 
-::: application Tình huống 06.1 (Đối sánh hồ sơ hai nguồn và kiểm bằng trường ngày; MMDS §3.8.2–3.8.3, tr.115–117)
-**Bài toán và dữ liệu.** Hai nguồn A và B, mỗi nguồn khoảng $10^6$ hồ sơ có tên, địa chỉ, điện thoại và ngày tạo hồ sơ. Cần các cặp hồ sơ cùng một người và một ước lượng chất lượng của tập kết quả.
+**Mô hình và giả thiết.** Ba hàm khóa là tên, địa chỉ, số điện thoại; cặp trùng hoàn toàn ít nhất một trường là ứng viên. Đây là ghép ít nhất một với ba hàm và $r=1$, cài bằng ba lượt sắp hồ sơ theo từng trường. Giả thiết của Định lý 06.8 và Mệnh đề 06.24 bị vi phạm: ba hàm cố định, không rút ngẫu nhiên từ một họ, nên không có xác suất bỏ sót, và cặp cùng người không trùng hoàn toàn trường nào không bao giờ được chấm.
 
-**Mô hình hóa.** Ba hàm khóa tên, địa chỉ, điện thoại tạo ứng viên theo Định nghĩa 06.39; mỗi trường là một dải với $r=1$, và hợp ba tập cặp là bước 3 của Thuật toán 06.4, chỉ phát cặp gồm một mã của A và một mã của B. Bước chấm điểm thay bước xác minh: điểm của một cặp là tổng điểm của ba trường, tối đa 300, trong đó điểm mỗi trường bị trừ theo điểm phạt dựa trên khoảng cách chỉnh sửa (Định nghĩa 06.18).
+Mỗi ứng viên được chấm điểm, mỗi trường tối đa 100, tổng tối đa 300. Điểm của một trường bị trừ theo bình phương khoảng cách chỉnh sửa giữa hai giá trị, tức số nhỏ nhất các phép chèn, xóa một ký tự biến chuỗi này thành chuỗi kia; các tên gọi tương đương như "Bill" và "William" được đối chiếu qua bảng.
 
-**Kiểm giả thiết.** Ba hàm khóa cố định, không chọn ngẫu nhiên. Giả thiết của Định lý 06.7 và Mệnh đề 06.26 không thỏa, nên không có xác suất bỏ sót (Nhận xét 06.40). Phép ước lượng cần độ trễ của cặp ghép ngẫu nhiên có trung bình 45 ngày ở mọi mức điểm.
-
-**Áp dụng.** Độ trễ của một cặp là ngày tạo hồ sơ ở B trừ ngày tạo ở A, chỉ xét từ 0 đến 90 ngày. Với cặp ghép ngẫu nhiên, mô hình dùng độ trễ trung bình 45 ngày; một giả thiết đủ để có giá trị này là độ trễ ngẫu nhiên phân bố đều trên 0–90. Nhóm cặp đạt điểm tối đa 300 có độ trễ trung bình 10 ngày và được coi là các khớp đúng. Với một nhóm cặp cùng mức điểm có độ trễ trung bình $\bar\tau$, gọi $\eta$ là tỷ phần khớp đúng. Coi nhóm là hỗn hợp hai thành phần: tỷ phần $\eta$ khớp đúng có độ trễ trung bình 10 ngày, tỷ phần $1-\eta$ ghép ngẫu nhiên có độ trễ trung bình 45 ngày. Độ trễ trung bình của cả nhóm khi đó là
-
+Chất lượng đo gián tiếp bằng trường ngày, không dùng khi chấm: độ trễ là ngày tạo ở B trừ ngày tạo ở A, chỉ xét 0 đến 90 ngày. Cặp ghép ngẫu nhiên có độ trễ trung bình 45 ngày, cặp 300 điểm trung bình 10 ngày. Giả thiết thêm rằng mọi cặp 300 điểm là cặp đúng, và cặp đúng ở mọi mức điểm có độ trễ trung bình 10 ngày như cặp 300 điểm. Một nhóm cặp cùng mức điểm, độ trễ trung bình $\bar\tau$, gồm tỷ phần $f$ cặp đúng và $1-f$ cặp ngẫu nhiên:
 $$
-\bar\tau=10\eta+45(1-\eta),\qquad \eta=\frac{45-\bar\tau}{35}.
+\bar\tau=10f+45(1-f),\qquad f=\frac{45-\bar\tau}{35}.
 $$
 
-**Chi phí.** So mọi cặp cần $10^{12}$ lần chấm điểm. Với ba hàm khóa, số cặp được chấm là số cặp chung ít nhất một khóa; theo Mệnh đề 06.11, số này phụ thuộc cỡ các nhóm cùng giá trị khóa, chẳng hạn một địa chỉ chung của nhiều hồ sơ, và mỗi lần chấm điểm còn tốn chi phí tính khoảng cách chỉnh sửa trên ba trường.
+**Chi phí.** Ba lượt sắp $O(N\log N)$ với $N=2\cdot10^6$, cộng số cặp chung ít nhất một khóa (Mệnh đề 06.10).
 
-**Diễn giải.** Công thức ước lượng tỷ phần khớp đúng của cả một nhóm điểm, không xác nhận từng cặp. Một giá trị $\bar\tau$ ngoài đoạn $[10,45]$ không tương thích với mô hình hai thành phần.
-
-**Kết luận.** Với các mức điểm từ 185 trở lên, $\bar\tau$ rất gần 10, nên $\eta\approx1$ (MMDS §3.8.3, khung "When Are Record Matches Good Enough?", tr.117). Mức 185 ứng với một trường trùng hoàn toàn, một trường khác hẳn và trường thứ ba sai khác nhỏ; các nhóm điểm này gần như chỉ gồm cặp cùng người. Ở mức 115, ứng với một trường trùng và hai trường chỉ giống nhẹ, $\bar\tau$ nhỏ hơn 45 rõ rệt, nên $\eta>0$: một phần các cặp này cùng người.
-
-**Giới hạn.** Ước lượng cần hai nhóm tham chiếu đại diện cho thành phần thật và thành phần ngẫu nhiên. Cặp cùng người không trùng hoàn toàn trường nào bị bỏ sót, và trường ngày không đo được số cặp bỏ sót này, vì chúng không có mặt trong tập kết quả.
-
-**Dẫn ngược lý thuyết.** Định nghĩa 06.39, Nhận xét 06.40 (giả thiết không thỏa), Thuật toán 06.4 (bước 2–3), Mệnh đề 06.11, Định nghĩa 06.18.
+**Kết luận.** Chẳng hạn, nhóm có $\bar\tau=31$ cho $f=14/35=0{,}4$. Trên dữ liệu của hai công ty, các mức điểm từ 185 trở lên có $\bar\tau$ rất gần 10, nên gần như chỉ gồm cặp cùng người. Trường ngày không đo được số cặp bị bỏ sót, vì chúng không có mặt trong tập ứng viên.
 :::
 
-::: application Tình huống 06.2 (Truy vấn vân tay một–nhiều; MMDS §3.8.5, tr.118–120)
-**Bài toán và dữ liệu.** Một ảnh vân tay truy vấn cần được so với một kho ảnh đã lưu; mỗi ảnh là tập ô có điểm đặc trưng.
+![Ba khóa tên, địa chỉ, điện thoại, mỗi khóa sinh một tập cặp; hợp ba tập trước khi chấm điểm và xác minh.](img/lec-06/khoa-thuc-the.svg)
 
-**Mô hình hóa.** Mỗi hàm ba ô là một hàm của Định nghĩa 06.41. Hai cấu trúc được xét: OR 1024 hàm, và AND hai nhóm, mỗi nhóm OR 1024 hàm.
+Hình vẽ ba khóa của Tình huống 06.1: mỗi khóa sinh một tập cặp, và hợp ba tập là phép ghép ít nhất một trước bước chấm điểm.
 
-**Kiểm giả thiết.** Mô hình $0{,}2$ và $0{,}8$ với độc lập giữa các ô là giả thiết của Mệnh đề 06.42; ba ô của mỗi hàm được chọn trước khi xét ảnh; các hàm chọn độc lập. Mệnh đề 06.26 không cho phép nhân xác suất qua 1024 hàm và qua hai nhóm, vì $q_F$, $q_T$ lấy theo mô hình ảnh và mọi hàm xét chung một cặp ảnh; phép nhân dùng giả thiết độc lập thêm của Ví dụ 06.18.
+::: application Tình huống 06.2 (Truy vấn vân tay một–nhiều)
+**Bài toán và dữ liệu.** Một kho ảnh vân tay; mỗi ảnh là tập các ô lưới có điểm đặc trưng vân tay (minutia). Với một ảnh truy vấn, cần các ảnh cùng ngón trong kho mà không so với mọi ảnh (MMDS, §3.8.4–3.8.5).
 
-**Áp dụng.** Theo Ví dụ 06.18, một ảnh khác ngón thành ứng viên với xác suất khoảng $0{,}0634$ dưới OR 1024 và khoảng $0{,}004024$ dưới AND hai nhóm. Theo tuyến tính kỳ vọng (Kiến thức tiên quyết), đây cũng là tỷ phần kỳ vọng của các ảnh khác ngón trong kho phải so với ảnh truy vấn: khoảng $6{,}3\%$ và khoảng $1/250$. Xác suất bỏ sót ảnh cùng ngón là khoảng $0{,}0150$ và $0{,}0297$.
+**Mô hình và giả thiết.** Mỗi ô có điểm đặc trưng với xác suất $0{,}2$, độc lập; với hai ảnh cùng ngón, ô có điểm đặc trưng ở ảnh này thì có ở ảnh kia với xác suất $0{,}8$. Mỗi hàm băm chọn ba ô đều và độc lập trong lưới; ảnh có điểm đặc trưng ở cả ba ô vào thùng chung của hàm. Ảnh truy vấn băm bằng cùng các hàm, và chỉ ảnh chung thùng được so. Hai ảnh khác ngón cùng vào thùng của một hàm với xác suất $p_F=(0{,}2^3)^2=0{,}000064$, hai ảnh cùng ngón với $p_T=0{,}2^3\cdot0{,}8^3=0{,}008\cdot0{,}512=0{,}004096$. Hai phép ghép của Định nghĩa 06.22 và Mệnh đề 06.24(b) cho:
 
-**Chi phí.** Với mỗi hàm, kiểm ảnh truy vấn có đủ ba ô hay không; nếu có, đọc thùng chung của hàm đó. Cấu trúc AND hợp mã ảnh trong các thùng của từng nhóm, lấy giao hai hợp, rồi so vân tay với các ứng viên còn lại. Hợp và giao chỉ xử lý mã ảnh; số phép so vân tay tỷ lệ với tỷ phần ở bước Áp dụng.
+- Ghép ít nhất một $1\,024$ hàm: xác suất ảnh khác ngón là ứng viên bằng $1-(1-p_F)^{1024}\approx0{,}0634$; bỏ sót ảnh cùng ngón với xác suất $(1-p_T)^{1024}\approx0{,}0150$.
+- Ghép đồng thời hai nhóm, mỗi nhóm ghép ít nhất một $1\,024$ hàm, cài bằng giao hai tập ứng viên: $0{,}0634^2\approx0{,}004024$ và $1-(1-0{,}0150)^2\approx0{,}0297$.
 
-**Diễn giải.** Cấu trúc AND giảm số ảnh khác ngón phải so khoảng 16 lần, đổi lại xác suất bỏ sót tăng gấp đôi. Lựa chọn phụ thuộc chi phí của một phép so so với hậu quả của một lần bỏ sót.
+**Chi phí.** Tỷ lệ ảnh khác ngón phải so giảm từ khoảng $6{,}3\%$ xuống khoảng $0{,}4\%$ của kho, khoảng $15{,}8$ lần, đổi lại xác suất bỏ sót tăng khoảng gấp đôi và thêm $1\,024$ hàm cùng một phép giao tập mã ảnh.
 
-**Giới hạn.** Hai cấu trúc dùng ngân sách 1024 và 2048 hàm. Với cấu trúc OR, giả thiết độc lập thêm của Ví dụ 06.18 làm lệch các số theo một chiều xác định. Với một cặp ảnh cùng ngón cố định, gọi $p$ là xác suất va chạm theo cách chọn ba ô; khi đó $q_T=\mathbb E[p]$, kỳ vọng lấy theo mô hình ảnh. Vì các hàm chọn độc lập, xác suất bỏ sót thật dưới OR 1024 là $\mathbb E[(1-p)^{1024}]$. Hàm $\xi\mapsto(1-\xi)^{1024}$ lồi trên $[0,1]$, nên theo bất đẳng thức Jensen $\mathbb E[(1-p)^{1024}]\ge(1-q_T)^{1024}$: số $0{,}0150$ của Ví dụ 06.18 là cận dưới của xác suất bỏ sót. Tương tự, hàm $\xi\mapsto1-(1-\xi)^{1024}$ lõm, nên $0{,}0634$ là cận trên của xác suất nhận một ảnh khác ngón dưới OR 1024. Với AND hai nhóm, hàm $\xi\mapsto[1-(1-\xi)^{1024}]^2$ không lồi cũng không lõm trên $[0,1]$, nên bất đẳng thức Jensen trên $[0,1]$ không cho chiều sai lệch; hai số $0{,}004024$ và $0{,}0297$ dựa trên giả định độc lập.
-
-**Dẫn ngược lý thuyết.** Định nghĩa 06.41, Mệnh đề 06.42, Mệnh đề 06.26, Ví dụ 06.18 (giả thiết độc lập thêm), tuyến tính kỳ vọng.
+**Kết luận.** Lựa chọn phụ thuộc chi phí một lần so vân tay và hậu quả một lần bỏ sót. Các số trên dùng giả thiết độc lập của Mệnh đề 06.24 trên cùng một cặp ảnh. Giả thiết này bị vi phạm: với một cặp cố định, xác suất $p$ để một hàm đưa hai ảnh vào chung thùng, lấy theo cách chọn ba ô, thay đổi theo cặp, và $p_T$ là kỳ vọng của $p$ theo cách sinh ảnh. Với ghép ít nhất một, hàm $\xi\mapsto(1-\xi)^{1024}$ lồi, nên theo bất đẳng thức Jensen, xác suất bỏ sót thật $\mathbb E[(1-p)^{1024}]$ không nhỏ hơn $0{,}0150$. Với hai nhóm, hàm tương ứng không lồi cũng không lõm, nên không suy ra được chiều lệch.
 :::
 
-::: application Tình huống 06.3 (Bản tin gần trùng; MMDS §3.8.6, tr.120–121)
-**Bài toán và dữ liệu.** Hai trang, mỗi trang gồm một nửa là bản tin và một nửa là quảng cáo. Cần nhận cặp trang cùng bản tin khác quảng cáo, và không nhận cặp cùng quảng cáo khác bản tin.
+![Lưới ô của ảnh vân tay với ba ô chọn trước; ảnh có đủ ba ô vào thùng chung, ảnh thiếu ô không vào thùng.](img/lec-06/phep-thu-van-tay.svg)
 
-**Mô hình hóa.** Mỗi trang được biểu diễn bằng tập shingle theo từ dừng (Định nghĩa 06.43), sau đó lập chữ ký MinHash và chạy Thuật toán 06.4 như với mọi tập.
+Hình vẽ một hàm của Tình huống 06.2: chỉ ảnh có điểm đặc trưng ở đủ ba ô được chọn mới vào thùng của hàm.
 
-**Kiểm giả thiết.** Định lý 06.7 cần tập không rỗng và MinHash lý tưởng, tức hoán vị chọn đều và độc lập. Tập shingle của một trang có văn xuôi là không rỗng. Các Jaccard ở bước Áp dụng giả định shingle theo từ dừng tập trung ở phần bản tin.
+::: application Tình huống 06.3 (Ước lượng góc bằng pháp tuyến có tọa độ $\pm1$)
+**Bài toán và dữ liệu.** Ước lượng góc giữa $x=(3,4,5,6)$ và $y=(4,3,2,1)$ bằng chữ ký dấu, với pháp tuyến có tọa độ $\pm1$, vì tích vô hướng với chúng chỉ cần cộng và trừ (MMDS, §3.7.3).
 
-**Áp dụng.** Với shingle theo từ dừng, cặp cùng bản tin khác quảng cáo có Jaccard khoảng $0{,}75$, còn cặp cùng quảng cáo khác bản tin chỉ khoảng $0{,}25$; với shingle 10 ký tự liên tiếp, cả hai trường hợp đều cho khoảng $1/3$. Chọn $(b,r)=(20,5)$ của Ví dụ 06.4, có $s_{1/2}\approx0{,}509$ nằm giữa $0{,}25$ và $0{,}75$. Công thức (2.1) cho $P_{20,5}(0{,}75)\approx0{,}995564$ và $P_{20,5}(0{,}25)\approx0{,}019351$: cặp cùng bản tin thành ứng viên với xác suất khoảng $0{,}996$, cặp chỉ cùng quảng cáo với xác suất khoảng $0{,}019$.
+**Mô hình và giả thiết.** Thuật toán 06.31 với pháp tuyến rút đều trong 16 véc-tơ $\pm1$ của $\mathbb R^4$. Giả thiết đẳng hướng của Định lý 06.30 bị vi phạm: các pháp tuyến chỉ có 16 hướng. Dùng cả 16 pháp tuyến, với $\operatorname{sign}(0)=+1$ (hai pháp tuyến cho $v\cdot x=0$), có 4 pháp tuyến cho hai dấu khác nhau, nên $\widehat\theta=\pi\cdot4/16=\pi/4$, tức $45^\circ$; góc thật là $38{,}05^\circ$.
 
-Với shingle 10 ký tự, cả hai loại cặp có Jaccard khoảng $1/3$, nên cả hai thành ứng viên với cùng một xác suất nằm giữa $P_{20,5}(0{,}3)=0{,}047494259$ và $P_{20,5}(0{,}4)=0{,}186049552$.
+**Chi phí.** Mỗi hàm tốn $D-1$ phép cộng hoặc trừ thay cho $D$ phép nhân và $D-1$ phép cộng.
 
-**Chi phí.** Tạo shingle cần một lượt đọc các từ của trang; chữ ký và phân dải tốn như Mục 2.
-
-**Diễn giải.** Đổi biểu diễn làm hai loại cặp tách xa nhau trên trục Jaccard, nên đường xác suất của Mục 2.4 phân biệt được chúng. Với shingle ký tự, hai loại cặp có cùng Jaccard, nên mọi cấu hình $(b,r)$ cho chúng cùng xác suất thành ứng viên và không phân biệt được.
-
-**Giới hạn.** Hai giá trị $0{,}75$ và $0{,}25$ là ước lượng cho trang chia đôi; câu quảng cáo dài vẫn chứa từ dừng.
-
-**Dẫn ngược lý thuyết.** Định nghĩa 06.43, Ví dụ 06.19, Định lý 06.7, Mệnh đề 06.9, Nhận xét 06.10, Thuật toán 06.4.
+**Kết luận.** Có hai nguồn sai. Ít bit cho ước lượng thô ($120^\circ$ với ba bit ở Ví dụ 06.15), và sai số này giảm khi $m$ tăng. Phân phối không đẳng hướng tạo độ lệch không mất đi khi dùng hết 16 pháp tuyến: $45^\circ$ so với $38{,}05^\circ$.
 :::
 
-::: application Tình huống 06.4 (Ước lượng góc bằng pháp tuyến có tọa độ $\pm1$; MMDS §3.7.3 và Ví dụ 3.22, tr.111)
-**Bài toán và dữ liệu.** Cần ước lượng góc giữa $x=(3,4,5,6)$ và $y=(4,3,2,1)$ bằng chữ ký dấu, với pháp tuyến có tọa độ $\pm1$, dùng thay pháp tuyến ngẫu nhiên vì tích vô hướng với chúng chỉ cần cộng, trừ.
-
-**Mô hình hóa.** Chữ ký dấu và quy tắc $\widehat\theta=\pi\widehat p_{\ne}$ của Thuật toán 06.33.
-
-**Kiểm giả thiết.** Thuật toán 06.33 và Định lý 06.32 cần pháp tuyến đẳng hướng. Véc-tơ $\pm1$ chọn đều trong 16 véc-tơ của $\mathbb R^4$ không đẳng hướng: chúng chỉ có 16 hướng. Giả thiết không thỏa.
-
-**Áp dụng.** Với ba pháp tuyến của Ví dụ 06.15, $\widehat\theta=120^\circ$. Xét đủ 16 pháp tuyến với quy ước $\operatorname{sign}(0)=+1$, có 4 pháp tuyến cho hai dấu khác nhau, nên tỷ lệ khác dấu là $1/4$ và góc ước lượng là $45^\circ$. Góc thật là $\arccos(40/\sqrt{2580})\approx38{,}047579^\circ$.
-
-**Chi phí.** Theo Mệnh đề 06.38, một hàm siêu phẳng tốn $D$ phép nhân; với tọa độ $\pm1$, các phép nhân thành phép đổi dấu, nên chỉ còn $D-1$ phép cộng hoặc trừ.
-
-**Diễn giải.** Có hai nguồn sai. Ba bit cho một ước lượng thô: $120^\circ$ so với $45^\circ$ của toàn bộ 16 pháp tuyến. Phân phối không đẳng hướng tạo sai lệch không mất đi khi dùng hết các pháp tuyến: $45^\circ$ so với $38{,}05^\circ$.
-
-**Giới hạn.** Tình huống chỉ đo sai lệch trên một cặp véc-tơ; nó không cho cận sai lệch chung của phân phối $\pm1$.
-
-**Dẫn ngược lý thuyết.** Định nghĩa 06.31, Định lý 06.32 (giả thiết đẳng hướng bị vi phạm), Thuật toán 06.33, Ví dụ 06.15, Mệnh đề 06.38.
-:::
-
-**Ứng dụng trong các bài sau.**
-
-- Bài 07 (Chỉ mục hàng xóm gần đúng) dùng LSH của chương này làm bộ lọc ứng viên cho truy vấn: véc-tơ truy vấn được băm bằng cùng các hàm, và chỉ các véc-tơ cùng thùng được đo khoảng cách. LSH được đặt trong bảng so sánh với đồ thị thế giới nhỏ phân tầng (Hierarchical Navigable Small World, HNSW) và lượng tử hóa tích (product quantization, PQ).
-- Phân dải có thể tổ chức trên MapReduce (Bài 3.4.4 của MMDS, tr.96). Trong mô hình của Bài 02, hàm map phát các cặp khóa–giá trị và mọi giá trị cùng khóa được gom về một lần gọi reduce; khóa dải $(j,z)$ của Định nghĩa 06.3 có thể làm khóa, với mã tài liệu làm giá trị, để mỗi lần gọi reduce nhận đúng một thùng.
-
-<!-- note-topic-id: lec-06-topic-14 -->
+<!-- note-topic-id: lec-06-topic-19 -->
 ## Tóm tắt chương
 
-Chương bắt đầu từ giới hạn của Bài 05: chữ ký MinHash làm kho một triệu tài liệu vừa bộ nhớ, nhưng số cặp vẫn là $499\,999\,500\,000$ (Ví dụ 06.1). Chúng ta tách bài toán thành bộ tạo ứng viên và bước xác minh (Định nghĩa 06.1), rồi dựng bộ tạo đầu tiên bằng phân dải chữ ký (Định nghĩa 06.3, Thuật toán 06.4), đúng trên tập ứng viên (Mệnh đề 06.5). Một cặp có Jaccard $s$ được xét với xác suất $P_{b,r}(s)=1-(1-s^r)^b$ (Định lý 06.7), nên cặp đạt ngưỡng bị bỏ sót với xác suất $(1-s^r)^b$ (Hệ quả 06.8), và cách tách $n=br$ dời vùng chuyển tiếp của đường xác suất (Mệnh đề 06.9). Công việc là $O(nC+Q+\sum T_J)$ nhưng $K$ có thể bằng $\binom C2$ trong trường hợp xấu nhất (Mệnh đề 06.11, Nhận xét 06.12). Chúng ta khái quát hóa tính chất của MinHash thành họ $(d_1,d_2,p_1,p_2)$-nhạy cảm (Định nghĩa 06.22), dựng hai phép ghép (Mệnh đề 06.26) và ba họ cơ sở theo Hamming, góc và khoảng cách Euclid (Mệnh đề 06.29, Định lý 06.32, Định lý 06.36). Ba ứng dụng chỉ đổi biểu diễn hoặc họ hàm, còn thùng và xác minh giữ nguyên. Với kho một triệu tài liệu, nếu ngoài $N$ cặp gần mọi cặp có $s\le0{,}1$ và $(b,r)=(20,5)$, Mệnh đề 06.13 cho số cặp phải xác minh kỳ vọng không quá $N+10^8$; nếu mỗi lần xác minh tốn $1\,\mu\mathrm{s}$ như một lần so chữ ký ở Ví dụ 06.1 và $N\ll10^8$, thời gian xác minh kỳ vọng không quá khoảng $100$ giây, so với khoảng $5{,}79$ ngày khi xét mọi cặp. Giới hạn còn lại là truy vấn hàng xóm gần trên véc-tơ: Bài 07 dùng LSH làm bộ lọc ứng viên và so nó với HNSW và PQ.
+- Phân dải coi một cặp là ứng viên khi hai cột trùng ở mọi hàng của ít nhất một trong $b$ dải; PHÂN-DẢI-VÀ-XÁC-MINH trả đúng tập ứng viên và $\widehat R=\mathcal C\cap R_t$ (Định nghĩa 06.5, Thuật toán 06.6, Mệnh đề 06.7).
+- Xác suất thành ứng viên của cặp có Jaccard $s$ là $P_{b,r}(s)=1-(1-s^r)^b$, xác suất sót là $(1-s^r)^b$; với $(20,5)$ và $s=0{,}8$, xác suất sót là $0{,}000356$ (Định lý 06.8, Hệ quả 06.9).
+- Chi phí là $O(nC+Q+KT_J)$ với $\mathbb E[K]=\sum P_{b,r}(s_{cc'})$, $\mathbb E[Q]=b\sum s_{cc'}^{\,r}$; với kho một triệu tài liệu, $(20,5)$ và mọi cặp xa có $s\le0{,}1$, số ứng viên giả có kỳ vọng không vượt khoảng $10^8$ (Mệnh đề 06.10, 06.14).
+- Ngưỡng một nửa là $s_{1/2}=(1-2^{-1/b})^{1/r}<(1/b)^{1/r}$; CHỌN-SỐ-DẢI duyệt các ước của $n$ và với $n=12$, $t=0{,}5$ chọn $(4,3)$ (Mệnh đề 06.12, Thuật toán 06.13).
+- Họ $(d_1,d_2,p_1,p_2)$-nhạy cảm chặn dưới xác suất trùng của cặp gần và chặn trên của cặp xa; họ MinHash là $(d_1,d_2,1-d_1,1-d_2)$-nhạy cảm theo $d_J$ (Định nghĩa 06.20, Hệ quả 06.21).
+- Ghép đồng thời bậc $r$ cho $p\mapsto p^r$, ghép ít nhất một bậc $b$ cho $p\mapsto1-(1-p)^b$; TẠO-ỨNG-VIÊN-THEO-HỌ áp hai phép ghép theo thứ tự đó cho một họ bất kỳ và trả đúng các cặp cùng khóa ở ít nhất một nhóm (Định nghĩa 06.22, Thuật toán 06.23, Mệnh đề 06.24).
+- Ba họ: chọn tọa độ trùng với xác suất $1-d_H/D$; siêu phẳng ngẫu nhiên cùng dấu với xác suất $1-\theta/\pi$; chiếu có dịch trong mặt phẳng là $(a/2,2a,1/2,1/3)$-nhạy cảm (Mệnh đề 06.28, Định lý 06.30, 06.34).
 
-**Định nghĩa và kết quả theo mục.**
+**Câu hỏi ôn cuối chương.**
 
-- Mục 1: bài toán tìm cặp, bộ tạo ứng viên, ứng viên giả, cặp bỏ sót (Định nghĩa 06.1); $s$ và $\widehat s$ (Nhận xét 06.2).
-- Mục 2: dải, khóa dải, tập ứng viên (Định nghĩa 06.3); Thuật toán 06.4; tính đúng (Mệnh đề 06.5); bước lọc theo $\widehat s$ (Nhận xét 06.6); xác suất thành ứng viên (Định lý 06.7); xác suất bỏ sót (Hệ quả 06.8); nghiệm một nửa (Mệnh đề 06.9); ba đại lượng ngưỡng (Nhận xét 06.10); chi phí (Mệnh đề 06.11); trường hợp xấu nhất (Nhận xét 06.12); kỳ vọng của $K$, $Q$ (Mệnh đề 06.13).
-- Mục 3: độ đo khoảng cách, chuẩn $L_q$ (Định nghĩa 06.14); khoảng cách Jaccard (Mệnh đề 06.15); khoảng cách góc (Định nghĩa 06.16, Nhận xét 06.17); khoảng cách chỉnh sửa (Định nghĩa 06.18, Mệnh đề 06.19); Hamming (Định nghĩa 06.20, Nhận xét 06.21); họ nhạy cảm (Định nghĩa 06.22); họ MinHash (Hệ quả 06.23); bộ tham số là cận (Nhận xét 06.24); phép ghép (Định nghĩa 06.25, Mệnh đề 06.26); phân dải là AND rồi OR (Nhận xét 06.27).
-- Mục 4: họ chọn tọa độ (Định nghĩa 06.28, Mệnh đề 06.29, Nhận xét 06.30); họ siêu phẳng (Định nghĩa 06.31, Định lý 06.32); chữ ký dấu (Thuật toán 06.33); họ chiếu có dịch (Định nghĩa 06.34, Bổ đề 06.35, Định lý 06.36, Nhận xét 06.37); chi phí chữ ký (Mệnh đề 06.38).
-- Mục 5: hàm khóa (Định nghĩa 06.39, Nhận xét 06.40); hàm ba ô (Định nghĩa 06.41, Mệnh đề 06.42); shingle theo từ dừng (Định nghĩa 06.43).
+1. Kho $C=10^5$ tài liệu, chữ ký $n=100$ hàng, ngưỡng $t=0{,}8$. CHỌN-SỐ-DẢI trả $(10,10)$. Tính xác suất sót cặp $s=0{,}9$ và $P_{10,10}(0{,}5)$.
+2. Véc-tơ nhúng 256 chiều được so bằng góc; cần giữ các cặp có góc không quá $\pi/6$ và loại các cặp có góc từ $\pi/2$ trở lên. Viết bộ tham số của họ siêu phẳng ngẫu nhiên, rồi bộ tham số sau ghép đồng thời bậc 4 rồi ghép ít nhất một bậc 4.
+3. Trong Tình huống 06.1, vì sao không tính được xác suất bỏ sót như Hệ quả 06.9, và đại lượng nào thay nó để đánh giá kết quả?
 
-**Công thức và thuật toán cần nhớ.** Xác suất thành ứng viên và nghiệm một nửa:
+::: solution Lời giải câu hỏi ôn cuối chương
+1. $0{,}9^{10}\approx0{,}348678$; bỏ sót $(1-0{,}348678)^{10}\approx0{,}013739$. $0{,}5^{10}=1/1\,024$; $P_{10,10}(0{,}5)=1-(1-1/1\,024)^{10}\approx0{,}009723$ (Định lý 06.8, Hệ quả 06.9).
+2. Theo Định lý 06.30: $(\pi/6,\pi/2,5/6,1/2)$. Ghép đồng thời bậc 4: $(5/6)^4\approx0{,}4823$ và $(1/2)^4=0{,}0625$; ghép ít nhất một bậc 4: $1-(1-0{,}4823)^4\approx0{,}9281$ và $1-(1-0{,}0625)^4\approx0{,}2275$. Họ mới là $(\pi/6,\pi/2,0{,}9281,0{,}2275)$ (Mệnh đề 06.24).
+3. Ba hàm khóa cố định, không rút ngẫu nhiên từ một họ, nên Định lý 06.8 và Mệnh đề 06.24 không áp dụng. Chất lượng của từng nhóm điểm được đánh giá bằng tỷ phần cặp đúng $f=(45-\bar\tau)/35$ suy từ trường ngày.
+:::
 
-$$
-P_{b,r}(s)=1-(1-s^r)^b,\qquad s_{1/2}=\bigl(1-2^{-1/b}\bigr)^{1/r}.
-$$
-
-Công việc của Thuật toán 06.4:
-
-$$
-Q=\sum_{j,z}\binom{u_{j,z}}2,\qquad K=\lvert\mathcal C\rvert\le Q,\qquad O\Bigl(nC+Q+\sum_{(c,d)\in\mathcal C}T_J(c,d)\Bigr).
-$$
-
-Phép ghép đồng thời bậc $r$ và ít nhất một bậc $b$ trên xác suất cơ sở $p$:
-
-$$
-p\mapsto p^r,\qquad p\mapsto1-(1-p)^b.
-$$
-
-Xác suất trùng của ba họ cơ sở, với họ chiếu có dịch khi cố định hướng $u$, và của hàm ba ô:
-
-$$
-1-\frac{d_H}{D},\qquad 1-\frac\theta\pi,\qquad \max\Bigl(0,1-\frac\ell a\Bigr),\qquad q_F=0{,}2^6,\quad q_T=(0{,}2\cdot0{,}8)^3.
-$$
-
-Trong hai chiều, họ chiếu có dịch là $(a/2,2a,1/2,1/3)$-nhạy cảm (Định lý 06.36).
-
-**Giả thiết hay bị bỏ quên.**
-
-- Định lý 06.7 cần các MinHash chọn độc lập trong mỗi dải và giữa các dải. Dùng lại một hàm cho mọi hàng của một dải làm xác suất trùng dải là $s$ thay cho $s^r$; dùng lại cùng $r$ hàm cho mọi dải làm xác suất thành ứng viên là $s^r$ thay cho $P_{b,r}(s)$.
-- Xác suất trong định nghĩa họ nhạy cảm lấy theo cách chọn hàm, với cùng một hàm cho hai đối tượng.
-- $P_{b,r}(s)$ là xác suất theo cặp, không phải tỷ lệ lỗi của kho; $\widehat s$ không phải $s$.
-- Kỳ vọng của $K$, $Q$ ở Mệnh đề 06.13 lấy theo cách chọn hoán vị, không phải chi phí xấu nhất; Nhận xét 06.12 cho $K=\binom C2$. Kỳ vọng ở Mệnh đề 06.11 chỉ lấy theo hàm băm của bảng.
-- Định lý 06.32 cần pháp tuyến đẳng hướng và góc đo bằng radian; véc-tơ $\pm1$ không đẳng hướng (Tình huống 06.4).
-- Cận $1/2$ của Định lý 06.36 cần dịch đều; cận $1/3$ chỉ được chứng minh trong hai chiều, cần hướng đều nhưng không cần dịch đều. Trục cố định không có bảo đảm.
-- Hàm khóa cố định không cho xác suất bỏ sót (Nhận xét 06.40). Các số của mô hình vân tay là dự đoán của mô hình, dựa thêm vào giả thiết độc lập thêm của Ví dụ 06.18; với cấu trúc OR, số bỏ sót của Ví dụ 06.18 là cận dưới, còn với AND hai nhóm, bất đẳng thức Jensen trên $[0,1]$ không cho chiều sai lệch (Tình huống 06.2).
-- Xác minh loại ứng viên giả nhưng không lấy lại cặp bỏ sót.
-
-<!-- note-topic-id: lec-06-topic-16 -->
 ## Bài tập củng cố
 
-Bài tập 06.15–06.30 nằm trong [tệp bài tập Bài 06](material-viewer.html?doc=materials/lec-06/exercises.md&deck=lecture-06-tim-cap-tuong-dong-bang-lsh.html), cùng gợi ý và lời giải.
+Các bài tập củng cố của chương, Bài tập 06.11 đến 06.31, nằm trong [tệp bài tập Bài 06](material-viewer.html?doc=materials/lec-06/exercises.md&deck=lecture-06-tim-cap-tuong-dong-bang-lsh.html), cùng gợi ý và lời giải.
 
-<!-- note-topic-id: lec-06-topic-15 -->
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
 
-- Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press, Chương 3. Ví dụ 3.8, tr.85–86: dữ kiện bốn tập đặc trưng. §3.4, tr.91–96: Mục 1 và Mục 2. §3.5, tr.96–103: Mục 3.1–3.5. §3.6, tr.103–108: Mục 3.6–3.7. §3.7, tr.108–114: Mục 4. §3.8, tr.114–122: Mục 5 và các tình huống áp dụng. Bài tập 06.15–06.30 của tệp bài tập lấy từ §§3.4.4, 3.5.7, 3.6.4, 3.7.6, 3.8.7. Sách và bộ trang chiếu của các tác giả tại [http://www.mmds.org](http://www.mmds.org); phần lớn sườn, ví dụ và bài tập của chương dựa trên nguồn này.
-- Leskovec, J. (2026). Stanford CS246, [LSH I](https://web.stanford.edu/class/cs246/slides/03-lsh.pdf) và [LSH II](https://web.stanford.edu/class/cs246/slides/04-lsh_theory.pdf). Đối chiếu phân dải, phép ghép và hình học pháp tuyến của Mục 4.2; hình trong ghi chú được vẽ lại.
-- Datar, M., Immorlica, N., Indyk, P. và Mirrokni, V. S. (2004). [*Locality-Sensitive Hashing Scheme Based on p-Stable Distributions*](https://people.csail.mit.edu/nickle/pubs/pstable.pdf), SoCG 2004, §3.2. Cơ chế dịch đều của Định nghĩa 06.34 và Bổ đề 06.35. Bộ tham số $(a/2,2a,1/2,1/3)$ và lập luận góc của Định lý 06.36 theo MMDS §3.7.4 (tr.111–113). Phân phối ổn định không thuộc chương này.
-- Blum, A., Hopcroft, J. và Kannan, R. (2018). *Foundations of Data Science*, bản thảo ngày 4/1/2018, §2.5, tr.22–23. Phân phối đều trên mặt cầu đơn vị sinh từ véc-tơ chuẩn tắc, dùng ở Thuật toán 06.33.
-- Cormen, T. H., Leiserson, C. E., Rivest, R. L. và Stein, C. (2022). *Introduction to Algorithms*, ấn bản 4, MIT Press, §2.1. Cách phát biểu bất biến vòng lặp với ba phần khởi tạo, duy trì, kết thúc, dùng cho chứng minh Mệnh đề 06.5.
-- Đọc tiếp, không là tiên quyết của bài tập: Bài 3.4.4 của MMDS (tr.96) về tổ chức phân dải trên MapReduce; Ví dụ 3.21 (tr.108) về phép ghép 256 hàm; Bài 3.6.2–3.6.4 (tr.108) về điểm bất động và độ dốc của các hàm ghép; §3.7.5 (tr.113) về mở rộng định tính của họ chiếu sang nhiều chiều.
-- Ghi chú Bài 01: Định nghĩa 01.9.
-- Ghi chú Bài 05, *Biểu diễn tương đồng: Shingling và MinHash*, Định nghĩa 05.2, 05.8, 05.11, 05.17; Định lý 05.10; Mệnh đề 05.12, 05.22; Thuật toán 05.18; Nhận xét 05.23; Tình huống 05.2: các kết quả nhắc lại ở phần kiến thức tiên quyết.
+- Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press, Chương 3. Sách và trang chiếu của các tác giả: http://www.mmds.org.
+  - §3.4, tr.91–96: Mục 1.1, Mục 2, Mục 3.
+  - §3.5, tr.96–103: Mục 1.2, Mục 4.1, Đọc thêm.
+  - §3.6, tr.103–108: Mục 4.2–4.4.
+  - §3.7, tr.108–114: Mục 5, Tình huống 06.3.
+  - §3.8, tr.114–122: Tình huống 06.1, 06.2.
+- Trang chiếu Chương 3 của sách MMDS (http://www.mmds.org) và hai bài LSH I, LSH II của [Stanford CS246](https://web.stanford.edu/class/cs246/): Mục 2–5.
+- Datar, M., Immorlica, N., Indyk, P. và Mirrokni, V. S. (2004). Locality-Sensitive Hashing Scheme Based on p-Stable Distributions. *Proceedings of the 20th Annual Symposium on Computational Geometry (SCG'04)*, tr. 253–262, §3.2: độ dịch đều của Định nghĩa 06.32; Nhận xét 06.39.
+- Blum, A., Hopcroft, J. và Kannan, R. (2020). *Foundations of Data Science*, Cambridge University Press, §2.5: véc-tơ có các tọa độ chuẩn tắc độc lập có hướng đều trên mặt cầu (Định nghĩa 06.29).
+- Lee, K., Ippolito, D., Nystrom, A., Zhang, C., Eck, D., Callison-Burch, C. và Carlini, N. (2022). Deduplicating Training Data Makes Language Models Better. *ACL 2022*, §4.2 và Phụ lục A, [arXiv:2107.06499](https://arxiv.org/abs/2107.06499): Mục 1.1.
+- datasketch, ["MinHash LSH"](https://ekzhu.com/datasketch/lsh.html) (truy cập 2026-12-23): Mục 1.1.
+- Apache Spark, ["Locality Sensitive Hashing"](https://spark.apache.org/docs/latest/ml-features.html#locality-sensitive-hashing) trong *Extracting, transforming and selecting features* (truy cập 2026-12-23): Mục 1.1, 1.2, Nhận xét 06.26, 06.36.
+- Gói thực hành `materials/lec-06/code/` (hướng dẫn trong `practice-README.md`): các hàm Python của Mục 2–5 cùng các phép kiểm trên ví dụ có số.
