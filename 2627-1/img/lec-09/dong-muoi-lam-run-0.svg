@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 186" role="img" aria-labelledby="t d"><title id="t">Dòng mười lăm phần tử</title><desc id="d">Mười lăm ô a, b, c, b, d, a, c, d, a, b, d, c, a, a, b đánh số 1 tới 15; ngoặc dưới các ô 8 tới 15 ghi 8 vị trí cuối. Khi hiện hết: năm ô a ở vị trí 1, 6, 9, 13, 14 nền nhạt; ba ô a trong ngoặc, vị trí 9, 13, 14, viền đậm.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1010" height="186" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="67.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<rect x="40.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="67.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">a</text>
+<text x="129.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<rect x="102.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="129.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">b</text>
+<text x="191.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<rect x="164.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="191.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">c</text>
+<text x="253.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<rect x="226.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="253.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">b</text>
+<text x="315.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<rect x="288.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="315.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">d</text>
+<text x="377.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">6</text>
+<rect x="350.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="377.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">a</text>
+<text x="439.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">7</text>
+<rect x="412.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="439.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">c</text>
+<text x="501.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">8</text>
+<rect x="474.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="501.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">d</text>
+<text x="563.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">9</text>
+<rect x="536.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="563.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">a</text>
+<text x="625.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">10</text>
+<rect x="598.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="625.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">b</text>
+<text x="687.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">11</text>
+<rect x="660.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="687.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">d</text>
+<text x="749.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">12</text>
+<rect x="722.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="749.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">c</text>
+<text x="811.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">13</text>
+<rect x="784.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="811.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">a</text>
+<text x="873.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">14</text>
+<rect x="846.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="873.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">a</text>
+<text x="935.0" y="30.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">15</text>
+<rect x="908.0" y="46.0" width="54.0" height="56.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="935.0" y="84.1" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal">b</text>
+<path d="M474.0,112.0 Q474.0,122.0 484.0,122.0 L708.0,122.0 Q718.0,122.0 718.0,132.0 Q718.0,122.0 728.0,122.0 L952.0,122.0 Q962.0,122.0 962.0,112.0" fill="none" stroke="#5b6778" stroke-width="2.2"/>
+<text x="718.0" y="164.0" font-size="24" fill="#5b6778" text-anchor="middle" font-weight="normal">8 vị trí cuối</text></g></svg>

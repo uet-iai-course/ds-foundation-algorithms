@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 290" role="img" aria-labelledby="t d"><title id="t">Trọng số theo tuổi với c = 0,1</title><desc id="d">Cột trọng số 0,9^i theo tuổi i từ 0 tới 30: 1 ở tuổi 0, 0,35 ở tuổi 10 (cột viền đậm, ghi: ngoài cửa sổ vẫn nặng), 0,04 ở tuổi 30. Khung nét đứt cao 1 phủ tuổi 0 tới 9 là cửa sổ trượt dài 10. Hai cách cân có tổng gần nhau: cửa sổ có tổng 10, dồn trọng số vào 10 tuổi cuối rồi cắt; trọng số suy giảm có tổng dưới 1/c = 10 (9,62 trên tuổi 0 tới 30), cửa sổ suy giảm trải trọng số lên mọi tuổi, không cắt.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="900" height="290" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="54.0" y="66.0" width="16.0" height="170.0" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="78.0" y="83.0" width="16.0" height="153.0" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="102.0" y="98.3" width="16.0" height="137.7" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="126.0" y="112.1" width="16.0" height="123.9" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="150.0" y="124.5" width="16.0" height="111.5" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="174.0" y="135.6" width="16.0" height="100.4" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="198.0" y="145.7" width="16.0" height="90.3" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="222.0" y="154.7" width="16.0" height="81.3" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="246.0" y="162.8" width="16.0" height="73.2" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="270.0" y="170.1" width="16.0" height="65.9" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="294.0" y="176.7" width="16.0" height="59.3" rx="1" fill="#dbe8f8" stroke="#2f3e7a" stroke-width="3.5"/>
+<rect x="318.0" y="182.7" width="16.0" height="53.3" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="342.0" y="188.0" width="16.0" height="48.0" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="366.0" y="192.8" width="16.0" height="43.2" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="390.0" y="197.1" width="16.0" height="38.9" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="414.0" y="201.0" width="16.0" height="35.0" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="438.0" y="204.5" width="16.0" height="31.5" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="462.0" y="207.6" width="16.0" height="28.4" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="486.0" y="210.5" width="16.0" height="25.5" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="510.0" y="213.0" width="16.0" height="23.0" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="534.0" y="215.3" width="16.0" height="20.7" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="558.0" y="217.4" width="16.0" height="18.6" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="582.0" y="219.3" width="16.0" height="16.7" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="606.0" y="220.9" width="16.0" height="15.1" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="630.0" y="222.4" width="16.0" height="13.6" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="654.0" y="223.8" width="16.0" height="12.2" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="678.0" y="225.0" width="16.0" height="11.0" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="702.0" y="226.1" width="16.0" height="9.9" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="726.0" y="227.1" width="16.0" height="8.9" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="750.0" y="228.0" width="16.0" height="8.0" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="774.0" y="228.8" width="16.0" height="7.2" rx="1" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="50.0" y="66.0" width="240.0" height="170.0" rx="0" fill="none" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="8 6"/>
+<line x1="40.0" y1="236.0" x2="804.0" y2="236.0" stroke="#233247" stroke-width="2"/>
+<text x="62.0" y="266.0" font-size="24" fill="#5b6778" text-anchor="middle" font-weight="normal">0</text>
+<text x="302.0" y="266.0" font-size="24" fill="#5b6778" text-anchor="middle" font-weight="normal">10</text>
+<text x="542.0" y="266.0" font-size="24" fill="#5b6778" text-anchor="middle" font-weight="normal">20</text>
+<text x="782.0" y="266.0" font-size="24" fill="#5b6778" text-anchor="middle" font-weight="normal">30</text>
+<text x="802.0" y="244.0" font-size="24" fill="#5b6778" text-anchor="start" font-weight="normal">tuổi</text>
+<text x="62.0" y="54.0" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="bold">1</text>
+<text x="190.0" y="54.0" font-size="26" fill="#5b6778" text-anchor="middle" font-weight="normal">cửa sổ 10</text>
+<text x="302.0" y="164.7" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="bold">0,35</text>
+<text x="330.0" y="128.7" font-size="24" fill="#2f3e7a" text-anchor="start" font-weight="normal">ngoài cửa sổ vẫn nặng</text>
+<text x="782.0" y="216.8" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="normal">0,04</text>
+<text x="330.0" y="86.0" font-size="26" fill="#233247" text-anchor="start" font-weight="normal">tổng gần 10</text></g></svg>

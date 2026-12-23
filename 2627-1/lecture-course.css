@@ -1022,3 +1022,54 @@
 }
 .reveal.course-deck.lecture-08 .ex-table .st-ul { text-decoration: underline 3px #b15a2b; text-underline-offset: 4px; }
 .reveal.course-deck.lecture-08 .example-slide pre.ex-code code { padding: 2px 10px 2px 8px; }
+
+/* Bài 09 — lecture-09 (dòng dữ liệu: đếm, mômen và cửa sổ), dựng lại 2026-12-23.
+   Deck giữ lecture-stream (padding trang, phông mã) và thêm lecture-09 cho các lớp riêng sm-*:
+   hình dưới chữ theo chiều cao (sm-figure + sm-hNNN), hình cạnh chữ (sm-split), chồng lớp chạy tay
+   (figure.handrun-stack), listing hai cột theo bề rộng dòng (sm-code2), bảng vết gọn (sm-compact),
+   ô tô trong bảng (sm-hl viền đậm, sm-stay nền xám, sm-dash viền nét đứt, sm-tail đuôi bit 0),
+   hình nhỏ trong bảng tổng kết (sm-tk), lưới trang Nội dung (sm-agenda). Không đổi cỡ chữ thân bài. */
+.reveal.course-deck.lecture-09 .example-slide p { margin: 10px 0; }
+.reveal.course-deck.lecture-09 .example-slide .ex-equation { margin: 8px 0; }
+.reveal.course-deck.lecture-09 .example-slide .ex-equation .katex-display { margin: .2em 0; }
+.reveal.course-deck.lecture-09 .example-slide .formula-legend { margin: 4px 0 8px; }
+.reveal.course-deck.lecture-09 .question-box { margin: 12px 0; }
+.reveal.course-deck.lecture-09 .question-box p { margin: .3em 0; }
+.reveal.course-deck.lecture-09 .sm-figure { margin: 6px 0; text-align: center; }
+.reveal.course-deck.lecture-09 .sm-figure img { display: block; width: 100%; max-height: 330px; margin: 0 auto; object-fit: contain; }
+.reveal.course-deck.lecture-09 .sm-figure.sm-h180 img { max-height: 180px; }
+.reveal.course-deck.lecture-09 .sm-figure.sm-h220 img { max-height: 220px; }
+.reveal.course-deck.lecture-09 .sm-figure.sm-h260 img { max-height: 260px; }
+.reveal.course-deck.lecture-09 .sm-figure.sm-h290 img { max-height: 290px; }
+.reveal.course-deck.lecture-09 .sm-figure.sm-h380 img { max-height: 380px; }
+.reveal.course-deck.lecture-09 .sm-figure.sm-h430 img { max-height: 430px; }
+.reveal.course-deck.lecture-09 .sm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; align-items: center; }
+.reveal.course-deck.lecture-09 .sm-split.sm-split-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.reveal.course-deck.lecture-09 .sm-split.sm-split-wide { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.reveal.course-deck.lecture-09 .sm-split > div { min-width: 0; }
+.reveal.course-deck.lecture-09 figure.handrun-stack { display: grid; margin: 6px 0; }
+.reveal.course-deck.lecture-09 figure.handrun-stack > img { grid-area: 1 / 1; display: block; width: 100%; height: auto; max-height: 330px; margin: 0; object-fit: contain; }
+.reveal.course-deck.lecture-09 figure.handrun-stack.sm-h220 > img { max-height: 220px; }
+.reveal.course-deck.lecture-09 figure.handrun-stack.sm-h260 > img { max-height: 260px; }
+.reveal.course-deck.lecture-09 figure.handrun-stack.sm-h290 > img { max-height: 290px; }
+.reveal.course-deck.lecture-09 figure.handrun-stack.sm-h380 > img { max-height: 380px; }
+.reveal.course-deck.lecture-09 .example-slide .sm-compact th,
+.reveal.course-deck.lecture-09 .example-slide .sm-compact td { padding: 5px 10px; }
+.reveal.course-deck.lecture-09 .example-slide .ex-table.sm-compact { margin: 8px 0; }
+.reveal.course-deck.lecture-09 .ex-table .sm-hl { outline: 3px solid #2f3e7a; outline-offset: -3px; font-weight: bold; background: #edf4ff; }
+.reveal.course-deck.lecture-09 .ex-table .sm-stay { background: #f1f3f6; }
+.reveal.course-deck.lecture-09 .ex-table .sm-dash { outline: 2px dashed #5b6778; outline-offset: -3px; }
+.reveal.course-deck.lecture-09 .sm-tail { background: #f6e3d8; border-bottom: 3px solid #B15A2B; }
+.reveal.course-deck.lecture-09 .ex-grid2.sm-code2 { grid-template-columns: auto auto; justify-content: start; gap: 16px; }
+.reveal.course-deck.lecture-09 .ex-grid2.sm-code2 pre.ex-code { padding: 10px; margin: 6px 0; }
+.reveal.course-deck.lecture-09 .ex-grid2.sm-code2 pre.ex-code code { white-space: pre; padding: 4px 12px; }
+.reveal.course-deck.lecture-09 pre.ex-code.sm-code1 { padding: 10px; margin: 6px 0; width: auto; }
+.reveal.course-deck.lecture-09 pre.ex-code.sm-code1 code { white-space: pre; padding: 4px 12px; }
+.reveal.course-deck.lecture-09 .agenda-slide .sm-agenda { font-size: 30px; }
+.reveal.course-deck.lecture-09 .agenda-slide .sm-agenda ol { margin: 6px 0 6px 1.4em; }
+.reveal.course-deck.lecture-09 .agenda-slide .sm-agenda li { margin: 6px 0; line-height: 1.3; }
+.reveal.course-deck.lecture-09 .agenda-slide .sm-agenda h3 { font-size: 26px; color: #526070; text-transform: none; margin: 8px 0 0; }
+/* listing dài (14 dòng mỗi cột): giãn dòng hẹp hơn, cùng cỡ chữ */
+.reveal.course-deck.lecture-09 .example-slide pre.ex-code.sm-long code { line-height: 1.25; }
+/* hình nhỏ đứng đầu ô "Cách chạy" của hai bảng tổng kết */
+.reveal.course-deck.lecture-09 .ex-table img.sm-tk-img { display: block; width: 140px; height: 70px; margin: 0 0 4px; object-fit: contain; }

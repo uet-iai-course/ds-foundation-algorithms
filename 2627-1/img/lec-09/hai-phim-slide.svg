@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" role="img" aria-labelledby="t d"><title id="t">Hai phim dưới ba cách cân</title><desc id="d">Mười tuần, từ −9 tới tuần nay; cột tính theo nghìn vé. Phim A bán 1 nghìn vé mỗi tuần, mười cột cao 1; phim B bán 2 nghìn vé chỉ ở tuần nay, một cột cao 2. Cửa sổ một tuần (khung nét đứt) cân tuần nay bằng 1, các tuần khác bằng 0, cắt đứng ở biên: A 1 &lt; B 2. Cửa sổ mười tuần cân mọi tuần bằng 1: A 10 &gt; B 2. Trọng số 0,9^i giảm dần về quá khứ, không cắt: A được 1 + 0,9 + … + 0,9^9 ≈ 6,51 &gt; B 2.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1120" height="520" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="72.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="98.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−9</text>
+<rect x="152.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="178.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−8</text>
+<rect x="232.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="258.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−7</text>
+<rect x="312.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="338.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−6</text>
+<rect x="392.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="418.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−5</text>
+<rect x="472.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="498.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−4</text>
+<rect x="552.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="578.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−3</text>
+<rect x="632.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="658.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−2</text>
+<rect x="712.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="738.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">−1</text>
+<rect x="792.0" y="130.0" width="26.0" height="50.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="818.0" y="210.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">nay</text>
+<rect x="822.0" y="80.0" width="26.0" height="100.0" rx="2" fill="#f6e3d8" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="805.0" y="120.0" font-size="24" fill="#2f3e7a" text-anchor="middle" font-weight="bold">A</text>
+<text x="835.0" y="70.0" font-size="24" fill="#B15A2B" text-anchor="middle" font-weight="bold">B</text>
+<rect x="782.0" y="40.0" width="78.0" height="182.0" rx="6" fill="none" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="60.0" y="40.0" font-size="24" fill="#5b6778" text-anchor="start" font-weight="normal">cột: nghìn vé, theo tuần</text>
+<line x1="60.0" y1="180.0" x2="860.0" y2="180.0" stroke="#233247" stroke-width="2"/>
+<path d="M60,290 L782,290 L782,260 L860,260" fill="none" stroke="#2f3e7a" stroke-width="3"/>
+<line x1="60.0" y1="290.0" x2="860.0" y2="290.0" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="60.0" y="250.0" font-size="24" fill="#2f3e7a" text-anchor="start" font-weight="normal">cửa sổ 1 tuần</text>
+<text x="876.0" y="284.0" font-size="24" fill="#233247" text-anchor="start" font-weight="bold">A 1 &lt; B 2</text>
+<path d="M60,390 L60,360 L860,360" fill="none" stroke="#2f3e7a" stroke-width="3"/>
+<line x1="60.0" y1="390.0" x2="860.0" y2="390.0" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="60.0" y="350.0" font-size="24" fill="#2f3e7a" text-anchor="start" font-weight="normal">cửa sổ 10 tuần</text>
+<text x="876.0" y="384.0" font-size="24" fill="#233247" text-anchor="start" font-weight="bold">A 10 &gt; B 2</text>
+<text x="772.0" y="282.0" font-size="24" fill="#B15A2B" text-anchor="end" font-weight="normal">cắt</text>
+<rect x="70.0" y="480.4" width="60.0" height="11.6" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="150.0" y="479.1" width="60.0" height="12.9" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="230.0" y="477.7" width="60.0" height="14.3" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="310.0" y="476.1" width="60.0" height="15.9" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="390.0" y="474.3" width="60.0" height="17.7" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="470.0" y="472.3" width="60.0" height="19.7" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="550.0" y="470.1" width="60.0" height="21.9" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="630.0" y="467.7" width="60.0" height="24.3" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="710.0" y="465.0" width="60.0" height="27.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="790.0" y="462.0" width="60.0" height="30.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="60.0" y1="492.0" x2="860.0" y2="492.0" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="60.0" y="448.0" font-size="26" fill="#2f3e7a" text-anchor="start" font-weight="normal">trọng số 0,9<tspan baseline-shift="super" font-size="20">i</tspan></text>
+<text x="876.0" y="486.0" font-size="24" fill="#233247" text-anchor="start" font-weight="bold">A 6,51 &gt; B 2</text></g></svg>

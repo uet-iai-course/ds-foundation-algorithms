@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="t d"><title id="t">Hai dòng một trăm phần tử</title><desc id="d">Mỗi phần tử một hình vuông cạnh bằng tần suất, xếp sát trên một đường đáy, cùng tỉ lệ. Trái, đều nhất: một vuông cạnh 10 và mười vuông cạnh 9, rộng 100, diện tích 910. Phải, lệch nhất: một vuông cạnh 90 và mười ô cạnh 1, rộng 100, diện tích 8 110. Số hình là F0 = 11, bề rộng là F1 = 100, diện tích là F2.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="900" height="420" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="40.0" y="298.0" width="32.0" height="32.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="72.0" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="100.8" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="129.6" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="158.4" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="187.2" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="216.0" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="244.8" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="273.6" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="302.4" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<rect x="331.2" y="301.2" width="28.8" height="28.8" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1.6"/>
+<text x="200.0" y="232.0" font-size="24" fill="#2f3e7a" text-anchor="middle" font-weight="bold">đều nhất</text>
+<text x="200.0" y="278.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="normal">diện tích 910</text>
+<rect x="460.0" y="42.0" width="288.0" height="288.0" rx="0" fill="#f6e3d8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="604.0" y="162.0" font-size="24" fill="#2f3e7a" text-anchor="middle" font-weight="bold">lệch nhất</text>
+<text x="604.0" y="206.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="normal">diện tích 8 110</text>
+<rect x="748.0" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="751.2" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="754.4" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="757.6" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="760.8" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="764.0" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="767.2" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="770.4" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="773.6" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="776.8" y="326.8" width="3.2" height="3.2" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="1"/>
+<line x1="764.0" y1="323.8" x2="784.0" y2="280.0" stroke="#5b6778" stroke-width="1.6"/>
+<text x="788.0" y="232.0" font-size="24" fill="#5b6778" text-anchor="start" font-weight="normal">mười ô</text>
+<text x="788.0" y="274.0" font-size="24" fill="#5b6778" text-anchor="start" font-weight="normal">cạnh 1</text>
+<line x1="40.0" y1="352.0" x2="360.0" y2="352.0" stroke="#5b6778" stroke-width="1.8"/>
+<line x1="40.0" y1="342.0" x2="40.0" y2="362.0" stroke="#5b6778" stroke-width="1.8"/>
+<line x1="360.0" y1="342.0" x2="360.0" y2="362.0" stroke="#5b6778" stroke-width="1.8"/>
+<text x="200.0" y="390.0" font-size="24" fill="#5b6778" text-anchor="middle" font-weight="normal">rộng 100</text>
+<line x1="460.0" y1="352.0" x2="780.0" y2="352.0" stroke="#5b6778" stroke-width="1.8"/>
+<line x1="460.0" y1="342.0" x2="460.0" y2="362.0" stroke="#5b6778" stroke-width="1.8"/>
+<line x1="780.0" y1="342.0" x2="780.0" y2="362.0" stroke="#5b6778" stroke-width="1.8"/>
+<text x="620.0" y="390.0" font-size="24" fill="#5b6778" text-anchor="middle" font-weight="normal">rộng 100</text>
+<line x1="20.0" y1="330.0" x2="880.0" y2="330.0" stroke="#233247" stroke-width="2"/></g></svg>
