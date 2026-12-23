@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 300" role="img" aria-labelledby="t d"><title id="t">Bài toán lọc thành viên</title><desc id="d">Trái: hai cột chung đáy, tỷ lệ 20 : 1. Cột cao: S: từ 20 GB, 10⁹ địa chỉ, mỗi địa chỉ: 160 bit. Cột thấp tô nhạt: 1 GB = 8·10⁹ bit, tức 8 bit cho mỗi địa chỉ. Phải: ba thư đi vào ô hỏi y ∈ S?; mũi tên nét đứt xuống ô đĩa: cả S, nhãn chỉ khi cho qua, bên cạnh tra: chậm. Mũi tên đỏ sang phải: loại: bỏ thư.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="300" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="60.0" y="30.0" width="120.0" height="240.0" rx="2" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="120.0" y="18.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">S: từ 20 GB</text>
+<text x="120.0" y="120.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">10⁹ địa chỉ</text>
+<text x="120.0" y="160.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">địa chỉ:</text>
+<text x="120.0" y="186.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">160 bit</text>
+<rect x="230.0" y="258.0" width="120.0" height="12.0" rx="2" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="290.0" y="244.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">1 GB = 8·10⁹ bit</text>
+<line x1="40.0" y1="270.0" x2="380.0" y2="270.0" stroke="#5b6778" stroke-width="2"/>
+<rect x="470.0" y="70.0" width="54.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<path d="M470,70 L497,94 L524,70" fill="none" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="540.0" y="70.0" width="54.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<path d="M540,70 L567,94 L594,70" fill="none" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="610.0" y="70.0" width="54.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<path d="M610,70 L637,94 L664,70" fill="none" stroke="#2f3e7a" stroke-width="2"/>
+<line x1="680.0" y1="90.0" x2="756.0" y2="90.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<rect x="760.0" y="60.0" width="170.0" height="60.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="845.0" y="97.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">y ∈ S?</text>
+<line x1="845.0" y1="124.0" x2="845.0" y2="196.0" stroke="#2f3e7a" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#m-navy)"/>
+<text x="865.0" y="168.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="normal">chỉ khi cho qua</text>
+<rect x="770.0" y="200.0" width="150.0" height="60.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="845.0" y="237.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">đĩa: cả S</text>
+<text x="935.0" y="238.0" font-size="21" fill="#5b6778" text-anchor="start" font-weight="normal">tra: chậm</text>
+<line x1="934.0" y1="90.0" x2="1010.0" y2="90.0" stroke="#9b2226" stroke-width="3" marker-end="url(#m-red)"/>
+<text x="1018.0" y="82.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="bold">loại:</text>
+<text x="1018.0" y="108.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="normal">bỏ thư</text></g></svg>

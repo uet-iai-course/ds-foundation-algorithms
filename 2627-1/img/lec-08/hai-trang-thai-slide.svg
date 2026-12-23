@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 330" role="img" aria-labelledby="t d"><title id="t">Ba cách giữ trạng thái trên dòng</title><desc id="d">Ba cột. Cột trọn khóa, tỷ lệ lặp: thanh dài dòng: 3·10⁹ bộ, thanh ngắn tô đậm mẫu: ≤ 10⁸ bộ (không quá một phần ba mươi); dấu đúng: ai có mặt: đúng; dấu sai màu đỏ: khóa nhiều bộ dễ bị bỏ. Cột từng bộ, trung vị: thanh dài dòng: r bộ, thanh ngắn hồ: s ô; dấu đúng: mỗi bộ có mặt với s/r; dấu sai: không trọn khóa. Cột chỉ bit, lọc thư: thanh dài S: ≥ 20 GB (từ 20 GB trở lên), thanh ngắn mảng: 1 GB (một phần hai mươi); dấu đúng: không loại nhầm; dấu sai: thư lạ 10⁶, tra đĩa khoảng 21 600 (kỳ vọng). Mỗi cách giữ đổi một bảo đảm lấy một giá.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="330" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="195.0" y="30.0" font-size="24" fill="#2f3e7a" text-anchor="middle" font-weight="bold">trọn khóa</text>
+<text x="195.0" y="58.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">tỷ lệ lặp</text>
+<rect x="30.0" y="74.0" width="330.0" height="42.0" rx="3" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="195.0" y="103.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">dòng: 3·10⁹ bộ</text>
+<rect x="30.0" y="126.0" width="11.0" height="42.0" rx="2" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="53.0" y="155.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">mẫu: ≤ 10⁸ bộ</text>
+<text x="30.0" y="212.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">✓ ai có mặt: đúng</text>
+<text x="30.0" y="250.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="bold">✗ khóa nhiều bộ</text>
+<text x="52.0" y="280.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="normal">dễ bị bỏ</text>
+<text x="580.0" y="30.0" font-size="24" fill="#2f3e7a" text-anchor="middle" font-weight="bold">từng bộ</text>
+<text x="580.0" y="58.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">trung vị</text>
+<rect x="415.0" y="74.0" width="330.0" height="42.0" rx="3" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="580.0" y="103.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">dòng: r bộ</text>
+<rect x="415.0" y="126.0" width="11.0" height="42.0" rx="2" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="438.0" y="155.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">hồ: s ô</text>
+<text x="415.0" y="212.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">✓ mỗi bộ: s/r</text>
+<text x="415.0" y="250.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="bold">✗ không trọn khóa</text>
+<text x="965.0" y="30.0" font-size="24" fill="#2f3e7a" text-anchor="middle" font-weight="bold">chỉ bit</text>
+<text x="965.0" y="58.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">lọc thư</text>
+<rect x="800.0" y="74.0" width="330.0" height="42.0" rx="3" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="965.0" y="103.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">S: ≥ 20 GB</text>
+<rect x="800.0" y="126.0" width="16.5" height="42.0" rx="2" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="828.5" y="155.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">mảng: 1 GB</text>
+<text x="800.0" y="212.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">✓ không loại nhầm</text>
+<text x="800.0" y="250.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="bold">✗ thư lạ: 10⁶</text>
+<text x="822.0" y="280.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="normal">tra đĩa: ≈ 21 600</text>
+<line x1="387.0" y1="10.0" x2="387.0" y2="320.0" stroke="#aab3c2" stroke-width="2"/>
+<line x1="772.0" y1="10.0" x2="772.0" y2="320.0" stroke="#aab3c2" stroke-width="2"/></g></svg>

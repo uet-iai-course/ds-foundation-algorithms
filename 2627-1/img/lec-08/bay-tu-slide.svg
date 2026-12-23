@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 230" role="img" aria-labelledby="t d"><title id="t">Bảy vị trí, mỗi vị trí một vé</title><desc id="d">Dãy bảy ô đánh số 1 đến 7 chứa các từ a, x, c, y, z, k, c; hai ô chứa c (vị trí 3 và 7) tô đậm. Dưới mỗi ô ghi 1 vé. Ngoặc dưới cả dãy: r = 7 vé; bên phải: c: 2 vé. Chọn đều một vị trí thì c được chọn với 2/7.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="230" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="140.0" y="110.0" font-size="22" fill="#5b6778" text-anchor="end" font-weight="normal">sách</text>
+<text x="220.0" y="46.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<rect x="160.0" y="60.0" width="112.0" height="70.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="216.0" y="104.4" font-size="26" fill="#233247" text-anchor="middle" font-weight="normal">a</text>
+<text x="220.0" y="164.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">1 vé</text>
+<text x="340.0" y="46.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<rect x="280.0" y="60.0" width="112.0" height="70.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="336.0" y="104.4" font-size="26" fill="#233247" text-anchor="middle" font-weight="normal">x</text>
+<text x="340.0" y="164.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">1 vé</text>
+<text x="460.0" y="46.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<rect x="400.0" y="60.0" width="112.0" height="70.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="456.0" y="104.4" font-size="26" fill="#233247" text-anchor="middle" font-weight="bold">c</text>
+<text x="460.0" y="164.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">1 vé</text>
+<text x="580.0" y="46.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<rect x="520.0" y="60.0" width="112.0" height="70.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="576.0" y="104.4" font-size="26" fill="#233247" text-anchor="middle" font-weight="normal">y</text>
+<text x="580.0" y="164.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">1 vé</text>
+<text x="700.0" y="46.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<rect x="640.0" y="60.0" width="112.0" height="70.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="696.0" y="104.4" font-size="26" fill="#233247" text-anchor="middle" font-weight="normal">z</text>
+<text x="700.0" y="164.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">1 vé</text>
+<text x="820.0" y="46.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">6</text>
+<rect x="760.0" y="60.0" width="112.0" height="70.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="816.0" y="104.4" font-size="26" fill="#233247" text-anchor="middle" font-weight="normal">k</text>
+<text x="820.0" y="164.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">1 vé</text>
+<text x="940.0" y="46.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">7</text>
+<rect x="880.0" y="60.0" width="112.0" height="70.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="936.0" y="104.4" font-size="26" fill="#233247" text-anchor="middle" font-weight="bold">c</text>
+<text x="940.0" y="164.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">1 vé</text>
+<path d="M160.0,174.0 Q160.0,184.0 170.0,184.0 L566.0,184.0 Q576.0,184.0 576.0,194.0 Q576.0,184.0 586.0,184.0 L982.0,184.0 Q992.0,184.0 992.0,174.0" fill="none" stroke="#5b6778" stroke-width="2.2"/>
+<text x="400.0" y="220.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">r = 7 vé</text>
+<text x="760.0" y="220.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">c: 2 vé</text></g></svg>

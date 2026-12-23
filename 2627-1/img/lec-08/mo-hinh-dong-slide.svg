@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 330" role="img" aria-labelledby="t d"><title id="t">Mô hình dòng một lượt</title><desc id="d">Dải phần tử x₁ … xᵣ của dòng tràn mép trái, nhãn dòng: 3,5 TB/ngày. Phần tử xᵣ đi vào hộp cập nhật cùng trạng thái cũ; cập nhật ghi trạng thái mới vào hộp nhỏ trạng thái: vài từ, nằm trong khung bộ nhớ làm việc. Hộp trả lời chỉ đọc trạng thái. Dòng được chép xuống kho lưu trữ, nhưng mũi tên từ kho tới trả lời là nét đứt đỏ sẫm, gạch chéo, nhãn không đọc lại: phần tử đã qua không đọc lại được.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="330" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="-30.0" y="70.0" width="72.0" height="56.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="6.0" y="105.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal"></text>
+<rect x="50.0" y="70.0" width="72.0" height="56.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="86.0" y="105.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">x₁</text>
+<rect x="130.0" y="70.0" width="72.0" height="56.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="166.0" y="105.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">…</text>
+<rect x="210.0" y="70.0" width="72.0" height="56.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="246.0" y="105.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">xᵣ₋₁</text>
+<rect x="290.0" y="70.0" width="72.0" height="56.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="326.0" y="105.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">xᵣ</text>
+<line x1="-10.0" y1="150.0" x2="355.0" y2="150.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<text x="10.0" y="48.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">dòng: 3,5 TB/ngày</text>
+<rect x="420.0" y="70.0" width="160.0" height="56.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="500.0" y="105.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">cập nhật</text>
+<line x1="364.0" y1="98.0" x2="416.0" y2="98.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<rect x="640.0" y="18.0" width="280.0" height="168.0" rx="10" fill="none" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="780.0" y="48.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">bộ nhớ làm việc</text>
+<rect x="670.0" y="76.0" width="220.0" height="56.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="780.0" y="111.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">trạng thái: vài từ</text>
+<line x1="582.0" y1="90.0" x2="666.0" y2="90.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M670,118 C620,160 560,160 520,130" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="990.0" y="70.0" width="160.0" height="56.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="1070.0" y="105.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">trả lời</text>
+<line x1="892.0" y1="98.0" x2="986.0" y2="98.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="170.0" y1="160.0" x2="170.0" y2="232.0" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#m-gray)"/>
+<rect x="40.0" y="236.0" width="280.0" height="60.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="180.0" y="273.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">kho lưu trữ</text>
+<path d="M322,266 L1070,266 L1070,134" fill="none" stroke="#9b2226" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#m-red)"/>
+<line x1="689.0" y1="255.0" x2="711.0" y2="277.0" stroke="#9b2226" stroke-width="4"/>
+<line x1="689.0" y1="277.0" x2="711.0" y2="255.0" stroke="#9b2226" stroke-width="4"/>
+<text x="700.0" y="306.0" font-size="22" fill="#9b2226" text-anchor="middle" font-weight="bold">không đọc lại</text></g></svg>

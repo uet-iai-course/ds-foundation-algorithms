@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 300" role="img" aria-labelledby="t d"><title id="t">Xây bộ lọc Bloom trên mảng 11 bit</title><desc id="d">Hàng chỉ số 0 … 10 trên mảng 11 bit toàn 0. Khung 25: chữ số nhị phân 1 1 0 0 1 ở vị trí 5 … 1; vị trí lẻ (nền nhạt) ghép thành 101₂ = 5, vị trí chẵn (viền đứt) ghép thành 10₂ = 2. Lượt 1: 25 = 11001₂: (5, 2) đặt bit 5, 2. Lượt 2: 159 = 10011111₂: (7, 0) đặt bit 7, 0. Lượt 3: 585 = 1001001001₂: (9, 7) đặt bit 9; bit 7 đã là 1. Mảng cuối 10100101010: ba khóa đặt 5 bit 1 thay cho 6, bit 7 dùng chung. Mỗi bit 1 gạch theo khóa đã đặt nó.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><pattern id="pk25" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#ffffff"/><path d="M0,12 L12,0" stroke="#2f3e7a" stroke-width="2.2" opacity="0.55"/></pattern><pattern id="pk159" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#ffffff"/><path d="M0,0 L12,12" stroke="#8a5a00" stroke-width="2.2" opacity="0.55"/></pattern><pattern id="pk585" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#ffffff"/><path d="M0,6 L12,6" stroke="#00796B" stroke-width="2.2" opacity="0.55"/></pattern></defs><rect x="0" y="0" width="1160" height="300" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="76.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">0</text>
+<rect x="40.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="76.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="148.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<rect x="112.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="148.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="220.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<rect x="184.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="220.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="292.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<rect x="256.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="292.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="364.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<rect x="328.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="364.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="436.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<rect x="400.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="436.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="508.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">6</text>
+<rect x="472.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="508.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="580.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">7</text>
+<rect x="544.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="580.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="652.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">8</text>
+<rect x="616.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="652.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="724.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">9</text>
+<rect x="688.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="724.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<text x="796.0" y="50.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">10</text>
+<rect x="760.0" y="64.0" width="72.0" height="60.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="796.0" y="103.0" font-size="25" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<rect x="880.0" y="40.0" width="260.0" height="150.0" rx="8" fill="none" stroke="#5b6778" stroke-width="2"/>
+<text x="896.0" y="70.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">25</text>
+<rect x="900.0" y="86.0" width="44.0" height="46.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="922.0" y="118.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold">1</text>
+<text x="922.0" y="156.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<rect x="944.0" y="86.0" width="44.0" height="46.0" rx="0" fill="#ffffff" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="966.0" y="118.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold">1</text>
+<text x="966.0" y="156.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<rect x="988.0" y="86.0" width="44.0" height="46.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="1010.0" y="118.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold">0</text>
+<text x="1010.0" y="156.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<rect x="1032.0" y="86.0" width="44.0" height="46.0" rx="0" fill="#ffffff" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="1054.0" y="118.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold">0</text>
+<text x="1054.0" y="156.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<rect x="1076.0" y="86.0" width="44.0" height="46.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="1098.0" y="118.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold">1</text>
+<text x="1098.0" y="156.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<rect x="900.0" y="164.0" width="20.0" height="16.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="926.0" y="179.0" font-size="20" fill="#233247" text-anchor="start" font-weight="normal">lẻ</text>
+<rect x="1000.0" y="164.0" width="20.0" height="16.0" rx="0" fill="#ffffff" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="1026.0" y="179.0" font-size="20" fill="#233247" text-anchor="start" font-weight="normal">chẵn</text></g></svg>

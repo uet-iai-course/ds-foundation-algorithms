@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 370" role="img" aria-labelledby="t d"><title id="t">Ngưỡng giảm dần trên năm bộ, G = 3</title><desc id="d">Trên cùng, dải dòng năm ô: An·0, Bình·7, An·0, An·0, Chi·4 (khóa và giá trị băm h₃). Dưới: trục thùng 0 … 9; An ở thùng 0, Chi ở thùng 4, Bình ở thùng 7; vạch τ = 9 ở mép phải thùng 9. Bên phải: G = 3 và bảng r, |W|, τ. Lượt 1: ba ô đầu của dải tô màu; hai bộ An trên thùng 0, một bộ Bình trên thùng 7; hàng 3, 3, 9. Lượt 2: ô thứ tư tô màu; bộ An thứ ba; bỏ Bình, vạch dời về τ = 6; hàng 4, 4 → 3, 6. Lượt 3: ô thứ năm tô màu; bộ Chi trên thùng 4, nhãn |W| = 4 &gt; G; hàng 5, 4, ?. Lượt 4: bỏ Chi, vạch dời về τ = 3, hàng thành 5, 4 → 3, 3. Vạch τ chỉ dời sang trái; mẫu cuối là ba bộ của An.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="370" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="136.0" y="38.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">dòng</text>
+<rect x="150.0" y="10.0" width="112.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.5"/>
+<text x="206.0" y="37.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">An·0</text>
+<rect x="270.0" y="10.0" width="112.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.5"/>
+<text x="326.0" y="37.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">Bình·7</text>
+<rect x="390.0" y="10.0" width="112.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.5"/>
+<text x="446.0" y="37.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">An·0</text>
+<rect x="510.0" y="10.0" width="112.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.5"/>
+<text x="566.0" y="37.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">An·0</text>
+<rect x="630.0" y="10.0" width="112.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.5"/>
+<text x="686.0" y="37.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">Chi·4</text>
+<rect x="60.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="100.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<rect x="140.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="180.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">1</text>
+<rect x="220.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="260.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">2</text>
+<rect x="300.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="340.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">3</text>
+<rect x="380.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="420.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">4</text>
+<rect x="460.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="500.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">5</text>
+<rect x="540.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="580.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">6</text>
+<rect x="620.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="660.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">7</text>
+<rect x="700.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="740.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">8</text>
+<rect x="780.0" y="290.0" width="80.0" height="40.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="820.0" y="317.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">9</text>
+<text x="100.0" y="356.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">An</text>
+<text x="420.0" y="356.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">Chi</text>
+<text x="660.0" y="356.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">Bình</text>
+<line x1="860.0" y1="120.0" x2="860.0" y2="336.0" stroke="#5b6778" stroke-width="2"/>
+<text x="860.0" y="110.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">τ = 9</text>
+<text x="900.0" y="30.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">G = 3</text>
+<text x="920.0" y="80.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">r</text>
+<text x="1000.0" y="80.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">|W|</text>
+<text x="1080.0" y="80.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">τ</text>
+<line x1="900.0" y1="92.0" x2="1150.0" y2="92.0" stroke="#5b6778" stroke-width="2"/></g></svg>

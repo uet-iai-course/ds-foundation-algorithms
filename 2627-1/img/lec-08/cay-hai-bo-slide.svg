@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 340" role="img" aria-labelledby="t d"><title id="t">Cây xác suất của hai bộ “đồ thị” của An</title><desc id="d">Gốc là bộ r = 1: nhánh giữ: η, nhánh bỏ: 1 − η; mỗi nhánh lại tách theo bộ r = 4 với cùng xác suất. Bốn lá: hai lần: η² = 1/100; một lần: η(1−η) = 9/100 (hai lá, tô nền, viền đậm); vắng: (1−η)² = 81/100. Ngoặc bên hai lá một lần ghi trông không lặp: mẫu thấy “đồ thị” đúng một lần với xác suất 18/100, trong khi tỷ lệ lặp thật của An là 1/2.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="340" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><line x1="90.0" y1="170.0" x2="400.0" y2="90.0" stroke="#2f3e7a" stroke-width="3"/>
+<line x1="90.0" y1="170.0" x2="400.0" y2="250.0" stroke="#2f3e7a" stroke-width="3"/>
+<text x="225.0" y="112.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">giữ: η</text>
+<text x="225.0" y="248.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">bỏ: 1 − η</text>
+<line x1="400.0" y1="90.0" x2="700.0" y2="45.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="400.0" y1="90.0" x2="700.0" y2="135.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="400.0" y1="250.0" x2="700.0" y2="205.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="400.0" y1="250.0" x2="700.0" y2="295.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="90.0" cy="170.0" r="14.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="400.0" cy="90.0" r="14.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="400.0" cy="250.0" r="14.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="700.0" cy="45.0" r="10.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="726.0" y="53.0" font-size="21" fill="#233247" text-anchor="start" font-weight="normal">hai lần: η² = 1/100</text>
+<rect x="716.0" y="111.0" width="330.0" height="42.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<circle cx="700.0" cy="135.0" r="10.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="726.0" y="143.0" font-size="21" fill="#233247" text-anchor="start" font-weight="bold">một lần: η(1−η) = 9/100</text>
+<rect x="716.0" y="181.0" width="330.0" height="42.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<circle cx="700.0" cy="205.0" r="10.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="726.0" y="213.0" font-size="21" fill="#233247" text-anchor="start" font-weight="bold">một lần: η(1−η) = 9/100</text>
+<circle cx="700.0" cy="295.0" r="10.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="726.0" y="303.0" font-size="21" fill="#233247" text-anchor="start" font-weight="normal">vắng: (1−η)² = 81/100</text>
+<path d="M1052.0,112.0 Q1062.0,112.0 1062.0,122.0 L1062.0,160.0 Q1062.0,170.0 1072.0,170.0 Q1062.0,170.0 1062.0,180.0 L1062.0,218.0 Q1062.0,228.0 1052.0,228.0" fill="none" stroke="#5b6778" stroke-width="2.5"/>
+<text x="1082.0" y="166.0" font-size="21" fill="#5b6778" text-anchor="start" font-weight="normal">trông</text>
+<text x="1082.0" y="192.0" font-size="21" fill="#5b6778" text-anchor="start" font-weight="normal">không lặp</text>
+<rect x="10.0" y="12.0" width="170.0" height="40.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="95.0" y="40.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">An thật: 1/2</text></g></svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 312" role="img" aria-labelledby="t d"><title id="t">Bài toán lấy mẫu theo đơn vị thống kê</title><desc id="d">Năm bộ theo thứ tự đến r = 1 … 5: (An, đồ thị), (Bình, lọc), (An, đệ quy), (An, đồ thị), (Chi, lọc); ba bộ của An viền đậm. Ngoặc nối bộ 1 và bộ 4, nhãn gõ hai lần: lặp; dưới bộ 3, gõ một lần; góc phải: An: lặp 1/2, tức một trong hai truy vấn phân biệt của An được gõ lại. Dưới bộ 4 mũi tên đỏ: giữ như bộ 1? Dưới bộ 1 mũi tên giữ hay bỏ?, chỉ lưu 1/10. Nhãn khóa: người dùng; trọn khóa: ba hoặc không, tức mẫu có cả ba bộ của An hoặc không bộ nào.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="312" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="40.0" y="80.0" width="170.0" height="92.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="125.0" y="116.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">An</text>
+<text x="125.0" y="152.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">đồ thị</text>
+<rect x="240.0" y="80.0" width="170.0" height="92.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.2"/>
+<text x="325.0" y="116.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">Bình</text>
+<text x="325.0" y="152.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">lọc</text>
+<rect x="440.0" y="80.0" width="170.0" height="92.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="525.0" y="116.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">An</text>
+<text x="525.0" y="152.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">đệ quy</text>
+<rect x="640.0" y="80.0" width="170.0" height="92.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="725.0" y="116.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">An</text>
+<text x="725.0" y="152.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">đồ thị</text>
+<rect x="840.0" y="80.0" width="170.0" height="92.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.2"/>
+<text x="925.0" y="116.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">Chi</text>
+<text x="925.0" y="152.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">lọc</text>
+<path d="M125.0,76 L125.0,54 L725.0,54 L725.0,76" fill="none" stroke="#5b6778" stroke-width="2.5"/>
+<text x="425.0" y="44.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">gõ hai lần: lặp</text>
+<line x1="40.0" y1="212.0" x2="1030.0" y2="212.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<text x="1036.0" y="219.0" font-size="21" fill="#5b6778" text-anchor="start" font-weight="normal">r = 1 … 5</text>
+<line x1="125.0" y1="220.0" x2="125.0" y2="250.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<text x="125.0" y="278.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">giữ hay bỏ?</text>
+<text x="129.0" y="306.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">chỉ lưu 1/10</text>
+<text x="525.0" y="274.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">khóa: người dùng</text>
+<text x="529.0" y="306.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">trọn khóa: ba hoặc không</text>
+<text x="1150.0" y="30.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">An: lặp 1/2</text>
+<text x="525.0" y="198.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">gõ một lần</text>
+<line x1="725.0" y1="220.0" x2="725.0" y2="244.0" stroke="#9b2226" stroke-width="3" marker-end="url(#m-red)"/>
+<text x="739.0" y="244.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="bold">giữ như bộ 1?</text></g></svg>

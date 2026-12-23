@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 340" role="img" aria-labelledby="t d"><title id="t">Quy tắc hạ ngưỡng</title><desc id="d">Mười ô thùng 0 … 9, tám bộ của mẫu xếp chồng trên thùng của khóa: hai bộ ở thùng 0, một ở thùng 1, hai ở thùng 3, một ở thùng 4, hai ở thùng 6. Ngoặc đỏ trùm cả tám bộ, nhãn 8 bộ &gt; G = 6; trên đó nhãn sau khi bỏ: 6. Ngưỡng cũ ở mép phải thùng 8, nhãn τ cũ = 8. Cột hai bộ ở thùng 6, giá trị băm lớn nhất trong mẫu, vẽ nét đứt và gạch chéo, nhãn c = 6: bỏ trọn. Vạch mới đậm ở mép phải thùng 5, nhãn τ ← c − 1; mũi tên từ vạch cũ sang vạch mới đi qua thùng 7, 8 không có bộ, nhãn nhảy qua ô trống. Bỏ trọn giá trị băm lớn nhất nên mẫu vẫn trọn khóa.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="340" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="60.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="105.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<rect x="150.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="195.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">1</text>
+<rect x="240.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="285.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">2</text>
+<rect x="330.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="375.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">3</text>
+<rect x="420.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="465.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">4</text>
+<rect x="510.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="555.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">5</text>
+<rect x="600.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="645.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">6</text>
+<rect x="690.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="735.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">7</text>
+<rect x="780.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="825.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">8</text>
+<rect x="870.0" y="270.0" width="90.0" height="44.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="915.0" y="299.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">9</text>
+<rect x="80.0" y="232.0" width="50.0" height="26.0" rx="3" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="80.0" y="202.0" width="50.0" height="26.0" rx="3" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="170.0" y="232.0" width="50.0" height="26.0" rx="3" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="350.0" y="232.0" width="50.0" height="26.0" rx="3" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="350.0" y="202.0" width="50.0" height="26.0" rx="3" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="440.0" y="232.0" width="50.0" height="26.0" rx="3" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="620.0" y="232.0" width="50.0" height="26.0" rx="3" fill="#ffffff" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="6 4"/>
+<rect x="620.0" y="202.0" width="50.0" height="26.0" rx="3" fill="#ffffff" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="6 4"/>
+<line x1="631.0" y1="203.0" x2="659.0" y2="231.0" stroke="#B15A2B" stroke-width="4"/>
+<line x1="631.0" y1="231.0" x2="659.0" y2="203.0" stroke="#B15A2B" stroke-width="4"/>
+<text x="698.0" y="226.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="bold">c = 6: bỏ trọn</text>
+<path d="M70.0,198.0 Q70.0,188.0 80.0,188.0 L365.0,188.0 Q375.0,188.0 375.0,178.0 Q375.0,188.0 385.0,188.0 L670.0,188.0 Q680.0,188.0 680.0,198.0" fill="none" stroke="#9b2226" stroke-width="2.2"/>
+<text x="285.0" y="166.0" font-size="21" fill="#9b2226" text-anchor="middle" font-weight="bold">8 bộ &gt; G = 6</text>
+<text x="285.0" y="130.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="normal">sau khi bỏ: 6</text>
+<line x1="870.0" y1="50.0" x2="870.0" y2="322.0" stroke="#5b6778" stroke-width="2.5"/>
+<text x="870.0" y="40.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">τ cũ = 8</text>
+<line x1="600.0" y1="50.0" x2="600.0" y2="322.0" stroke="#B15A2B" stroke-width="5"/>
+<text x="590.0" y="40.0" font-size="22" fill="#B15A2B" text-anchor="end" font-weight="bold">τ ← c − 1</text>
+<line x1="864.0" y1="80.0" x2="610.0" y2="80.0" stroke="#B15A2B" stroke-width="2.5" marker-end="url(#m-a)"/>
+<text x="780.0" y="120.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">nhảy qua</text>
+<text x="780.0" y="146.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">ô trống</text></g></svg>

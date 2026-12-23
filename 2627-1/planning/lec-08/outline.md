@@ -215,7 +215,7 @@ Mỗi `##` từ 1 đến 5 kết thúc bằng một khối "**Câu hỏi tự ki
 | 5 | Số hàm băm và cỡ mảng bit | thuật toán (cải tiến) | trang tiêu đề; đường cong $p(k)$ ở 8 bit mỗi khóa; Định lý 08.28 (ý tưởng chứng minh); CHỌN-K và Ví dụ 08.17; ĐỊNH-CỠ-BLOOM, Ví dụ 08.18 với trường hợp biên; Cassandra/RocksDB; câu hỏi | 9 | 16 |
 | 6 | Tổng kết | tổng kết | trang tiêu đề; bảng `Kết quả | Giả thiết không được bỏ | Công thức hoặc thuật toán`; bảng `Thuật toán | Đầu vào | Bảo đảm | Chi phí`; vấn đề trung tâm; câu hỏi tự kiểm tra; tài liệu tham khảo; fragment cho phép | 5 | 8 |
 | | **Giảng** | | | **70** | **120** |
-| R | Recitation | thực hành | trang tiêu đề + 5 bài (§11.3), mỗi bài đề + lời giải | 12 | 60 |
+| R | Recitation | thực hành | trang tiêu đề + 5 bài (§11.3), mỗi bài đề + lời giải | 11 | 60 |
 
 Trang tính đúng ≤ 50 (NT-DSFA-16): dự kiến 8 (08.10, 08.14, 08.17, 08.18, 08.25, 08.27, 08.28, 08.31). Mỗi mạch nội dung có ít nhất một hình (NT29) và một "Câu hỏi:" (NT33).
 

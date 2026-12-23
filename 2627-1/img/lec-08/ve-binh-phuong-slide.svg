@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 250" role="img" aria-labelledby="t d"><title id="t">Vé theo bình phương giá trị</title><desc id="d">Dải 30 ô vé liền nhau. Ô viền nâu đầu tiên: một ô, nhãn x₁ = 1, 1 vé. Hai mươi lăm ô viền xanh: nhãn x₂ = 5, 25 vé. Bốn ô viền xanh lục cuối: nhãn x₃ = 2, 4 vé. Dưới dải: V₃ = 30 vé, tức 1 + 25 + 4. Mỗi vị trí có số vé bằng bình phương giá trị.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="250" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="60.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="75.0" y="54.0" font-size="21" fill="#B15A2B" text-anchor="middle" font-weight="bold">x₁ = 1</text>
+<path d="M60.0,130.0 Q60.0,140.0 70.0,140.0 L65.0,140.0 Q75.0,140.0 75.0,150.0 Q75.0,140.0 85.0,140.0 L80.0,140.0 Q90.0,140.0 90.0,130.0" fill="none" stroke="#B15A2B" stroke-width="2.2"/>
+<text x="75.0" y="182.0" font-size="21" fill="#B15A2B" text-anchor="middle" font-weight="bold">1 vé</text>
+<rect x="94.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="128.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="162.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="196.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="230.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="264.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="298.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="332.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="366.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="400.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="434.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="468.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="502.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="536.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="570.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="604.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="638.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="672.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="706.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="740.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="774.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="808.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="842.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="876.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="910.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#1565C0" stroke-width="2.5"/>
+<text x="517.0" y="54.0" font-size="21" fill="#1565C0" text-anchor="middle" font-weight="bold">x₂ = 5</text>
+<path d="M94.0,130.0 Q94.0,140.0 104.0,140.0 L507.0,140.0 Q517.0,140.0 517.0,150.0 Q517.0,140.0 527.0,140.0 L930.0,140.0 Q940.0,140.0 940.0,130.0" fill="none" stroke="#1565C0" stroke-width="2.2"/>
+<text x="517.0" y="182.0" font-size="21" fill="#1565C0" text-anchor="middle" font-weight="bold">25 vé</text>
+<rect x="944.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#00796B" stroke-width="2.5"/>
+<rect x="978.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#00796B" stroke-width="2.5"/>
+<rect x="1012.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#00796B" stroke-width="2.5"/>
+<rect x="1046.0" y="70.0" width="30.0" height="56.0" rx="2" fill="#edf4ff" stroke="#00796B" stroke-width="2.5"/>
+<text x="1010.0" y="54.0" font-size="21" fill="#00796B" text-anchor="middle" font-weight="bold">x₃ = 2</text>
+<path d="M944.0,130.0 Q944.0,140.0 954.0,140.0 L1000.0,140.0 Q1010.0,140.0 1010.0,150.0 Q1010.0,140.0 1020.0,140.0 L1066.0,140.0 Q1076.0,140.0 1076.0,130.0" fill="none" stroke="#00796B" stroke-width="2.2"/>
+<text x="1010.0" y="182.0" font-size="21" fill="#00796B" text-anchor="middle" font-weight="bold">4 vé</text>
+<text x="570.0" y="230.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">V₃ = 30 vé</text></g></svg>
