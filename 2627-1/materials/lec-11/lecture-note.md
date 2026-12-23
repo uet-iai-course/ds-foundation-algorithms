@@ -1609,7 +1609,7 @@ Kho (ii) có hai phần với thống kê khác nhau; xem Nhận xét 11.21 về
 <!-- note-topic-id: lec-11-topic-22 -->
 ## Bài tập củng cố
 
-Các bài tập củng cố của chương nằm trong [tệp bài tập Bài 11](material-viewer.html?doc=materials/lec-11/exercises.md&deck=lecture-11-nen-bang-tu-dien-va-nen-mat-du-lieu.html), cùng gợi ý và lời giải.
+Bài tập 11.7–11.17 nằm trong [tệp bài tập Bài 11](material-viewer.html?doc=materials/lec-11/exercises.md&deck=lecture-11-nen-bang-tu-dien-va-nen-mat-du-lieu.html), cùng gợi ý và lời giải.
 
 <!-- note-topic-id: lec-11-topic-23 -->
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
