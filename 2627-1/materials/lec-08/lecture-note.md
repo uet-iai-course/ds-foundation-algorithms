@@ -743,7 +743,7 @@ Theo quy nạp trên số bộ, kết luận đúng sau mọi bộ; mẫu trọn
 
 Mỗi bộ được chèn một lần và bị bỏ nhiều nhất một lần, và mỗi vòng của HẠ-NGƯỠNG loại hẳn một giá trị băm vì $\tau$ xuống dưới giá trị đó và không tăng lại. Tổng chi phí sau $r$ bộ là $O(r\log G)$. Chi phí **khấu hao** (amortized cost) của một thao tác là tổng chi phí của cả dãy thao tác chia cho số thao tác. Ngưỡng giảm dần có chi phí khấu hao $O(\log G)$ mỗi bộ, dù một lần HẠ-NGƯỠNG có thể bỏ nhiều bộ.
 
-Với ngưỡng giảm dần, khóa nhiều bộ dễ bị bỏ hơn khóa ít bộ. Mẫu cuối gồm các giá trị băm nhỏ nhất theo thứ tự tăng, mỗi giá trị cùng mọi khóa mang nó, tới khi giá trị kế tiếp làm vượt $G$ bộ; lý do là $\tau$ chỉ hạ khi tập các bộ có $h(\kappa)\le\tau$ đã quá $G$ bộ, và tập đó chỉ lớn thêm theo $r$. Với năm bộ của Ví dụ 08.8, $G=3$, và ba khóa có ba giá trị băm khác nhau, sáu thứ tự của ba giá trị đồng khả năng:
+Với ngưỡng giảm dần, khóa nhiều bộ dễ bị bỏ hơn khóa ít bộ. Mẫu cuối gồm các giá trị băm nhỏ nhất theo thứ tự tăng, mỗi giá trị cùng mọi khóa mang nó, tới khi giá trị kế tiếp làm vượt $G$ bộ; lý do là $\tau$ chỉ hạ khi tập các bộ có $h(\kappa)\le\tau$ đã quá $G$ bộ, và tập đó chỉ lớn thêm theo $r$. Với năm bộ của Ví dụ 08.8, $G=3$, ba khóa có ba giá trị băm khác nhau; khi $h$ là hàm băm ngẫu nhiên, sáu thứ tự của ba giá trị đồng khả năng:
 
 | Thứ tự tăng của giá trị băm | Mẫu cuối |
 |---|---|
@@ -752,7 +752,7 @@ Với ngưỡng giảm dần, khóa nhiều bộ dễ bị bỏ hơn khóa ít b
 | Bình, Chi, An hoặc Chi, Bình, An | Bình, Chi |
 | Chi, An, Bình | Chi |
 
-An, với ba bộ, có mặt với xác suất $2/6=1/3$; Bình và Chi, mỗi người một bộ, có mặt với xác suất $3/6=1/2$. Ngưỡng giảm dần giữ điều kiện trọn khóa của Định nghĩa 08.4 nhưng không giữ điều kiện cùng xác suất, và một khóa có hơn $G$ bộ luôn bị bỏ.
+An, với ba bộ, có mặt với xác suất $2/6=1/3$; Bình và Chi, mỗi người một bộ, có mặt với xác suất $3/6=1/2$. Họ $h_\omega$ chỉ cho ba thứ tự: Chi, Bình, An khi $\omega\in\{0,1,2,9\}$; An, Chi, Bình khi $\omega\in\{3,4,5\}$; Bình, An, Chi khi $\omega\in\{6,7,8\}$. Với họ này, xác suất có mặt của An là $3/10$, của Bình là $7/10$, của Chi là $4/10$. Ngưỡng giảm dần giữ điều kiện trọn khóa của Định nghĩa 08.4 nhưng không giữ điều kiện cùng xác suất, và một khóa có hơn $G$ bộ luôn bị bỏ.
 
 <!-- note-topic-id: lec-08-topic-14 -->
 ### 3.2 Mẫu hồ chứa cỡ $s$: yêu cầu và ý tưởng
@@ -1471,9 +1471,9 @@ Theo Định lý 08.28, $\min_k p(k)=2^{-\beta\ln2}=e^{-\beta(\ln2)^2}$. Lấy $
   1. *tính $k^*$:* $k^*\leftarrow\beta\ln2$; nếu $k^*<1$ thì trả $1$.
   2. *so hai số kề:* trả số cho $p$ nhỏ hơn trong $\lfloor k^*\rfloor$ và $\lceil k^*\rceil$ (Hệ quả 08.29).
 
-**Dừng.** Với $\beta\ge2$, đặt $k_0=\lfloor\beta\ln2\rfloor\ge1$. Vì $k_0/\beta\le\ln2$, $1-e^{-k_0/\beta}\le1/2$, nên số $k$ do CHỌN-K($\beta$) trả có $p(k)\le p(k_0)\le2^{-k_0}$. Vế phải về $0$ khi $\beta$ tăng, nên bước *kiểm lại* đạt khi $\lfloor\beta\ln2\rfloor\ge\log_2(1/p_0)$.
+**Dừng.** Với $\beta\ge2$, đặt $k_0=\lfloor\beta\ln2\rfloor\ge1$. Vì $k_0/\beta\le\ln2$, $1-e^{-k_0/\beta}\le1/2$, nên số $k$ do CHỌN-K($\beta$) trả có $p(k)\le p(k_0)\le2^{-k_0}$. Vế phải về $0$ khi $\beta$ tăng, nên bước *kiểm lại* đạt khi $\lfloor\beta\ln2\rfloor\ge\log_2(1/p_0)$. Vì $\lfloor\beta\ln2\rfloor>\beta\ln2-1$, điều kiện này đúng khi $\beta\ln2-1\ge\log_2(1/p_0)$, tức $\beta\ge\log_2(1/p_0)/\ln2+1/\ln2=\beta^*+1/\ln2$; khi đó $\beta\ln2\ge1+\log_2(1/p_0)>1$, nên số nguyên $\beta$ thỏa $\beta\ge2$. Vòng thứ ba thử $\beta=\lceil\beta^*\rceil+2\ge\beta^*+2$, và $\beta^*+2>\beta^*+1/\ln2$ vì $1/\ln2\approx1{,}443$. Vậy bước *kiểm lại* đạt chậm nhất ở vòng thứ ba, và thuật toán chạy không quá ba vòng.
 
-**Chi phí.** Mỗi lần tính $p$ là một phép mũ và một phép lũy thừa; số vòng là $\beta-\lceil\beta^*\rceil+1$.
+**Chi phí.** Mỗi lần tính $p$ là một phép mũ và một phép lũy thừa; số vòng là $\beta-\lceil\beta^*\rceil+1\le3$.
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|

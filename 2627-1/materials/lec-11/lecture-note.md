@@ -474,7 +474,7 @@ Phần (b) chỉ dùng tính hợp lệ của từng bộ ba, nên mọi bộ m�
 
 Cận dưới của (a) đạt khi $x$ là một ký tự lặp lại: từ $p=1$, khoảng lùi $d=1$ luôn khớp tới giới hạn; 100 chữ A với $L=15$ cho $1+\lceil99/16\rceil=8$ bộ ba. Khi mỗi byte khác $W$ byte đứng trước nó, $\tau=n$, dòng nén dài hơn chuỗi gốc, và mọi khoảng lùi hỏng ở phép so đầu, nên số phép so là $\sum_{p=0}^{n-2}\min(W,p)$, gần $nW$ khi $n\gg W$.
 
-Trên chuỗi của Ví dụ 11.3, năm bộ ba của Thuật toán 11.6 tốn 29 phép so, dưới cận $nW=15\cdot6=90$, và $5\cdot14=70$ bit theo (e), so với $120$ bit thô. LZ77 chỉ có lợi khi các bộ ba trung bình mô tả hơn $14/8=1{,}75$ ký tự; ở đây chúng mô tả $15/5=3$ ký tự.
+Trên chuỗi của Ví dụ 11.3, năm bộ ba của Thuật toán 11.6 tốn 29 phép so và $5\cdot14=70$ bit theo (e), so với $120$ bit thô. Tổng các cận từng lượt $\min(W,p_t)(\ell_t+1)$ của Mệnh đề 11.9(b) là $0+2+15+24+18=59$, chặt hơn cận $nW=15\cdot6=90$. LZ77 chỉ có lợi khi các bộ ba trung bình mô tả hơn $14/8=1{,}75$ ký tự; ở đây chúng mô tả $15/5=3$ ký tự.
 
 ::: remark Nhận xét 11.10 (Trong thực hành: tìm khớp bằng bảng băm trong DEFLATE)
 Bộ nén DEFLATE thay bước *tìm khớp* bằng một bảng băm chuỗi (chained hash table) với khóa là mỗi dãy 3 byte, và cắt các danh sách quá dài (RFC 1951, §4); phép cắt có thể bỏ sót đoạn khớp dài nhất, nhưng Định lý 11.8(b) vẫn áp dụng vì mỗi tham chiếu vẫn hợp lệ. Biến thể LZSS ghi mỗi đơn vị bằng 1 bit cờ rồi một ký tự rời 8 bit hoặc một cặp gồm khoảng lùi 12 bit và độ dài 4 bit (Nelson và Gailly 1996, Chương 8). DEFLATE cũng phát xen kẽ ký tự rời và cặp (độ dài, khoảng lùi), nhưng mã chúng bằng mã Huffman (RFC 1951, §3.2.5).
@@ -516,8 +516,9 @@ Cần nén chuỗi `aabaacabcabcb` ($n=13$, $104$ bit thô) khi mỗi phía ch�
 |---:|---:|---:|---:|---:|
 | $W=2$ | 10 | 7 | $1+3+8=12$ | 120 bit |
 | $W=6$ | 5 | 1 | $3+3+8=14$ | 70 bit |
+| $W=4\,096$ | 5 | 1 | $12+3+8=23$ | 115 bit |
 
-Với $W=2$, dòng nén dài hơn chuỗi gốc.
+Với $W=2$ và $W=4\,096$, dòng nén dài hơn chuỗi gốc.
 
 <!-- note-topic-id: lec-11-topic-09 -->
 ### 3.1 Từ điển cụm LZ78
@@ -1061,9 +1062,10 @@ Hàng trên của hình là bộ nén và hàng dưới là bộ giải nén. M�
   1. *dịch mức:* $A\leftarrow$ DỊCH-MỨC($P$);
   2. *biến đổi:* $F\leftarrow$ DCT-KHỐI($A$), tính $F_{uv}$ theo tổng kép của Định nghĩa 11.23;
   3. *lượng tử:* $\hat F\leftarrow$ LƯỢNG-TỬ($F$, $q$);
-  4. *ghi hệ số:* $r\leftarrow$ GHI-HỆ-SỐ($\hat F$, $r$): duyệt 64 ô theo zigzag; số 0 tăng $r$, và khi $r=16$ ghi một mã loạt rồi đặt $r\leftarrow0$; số $h\ne0$ ghi mã loạt cho $r$ nếu $r>0$, đặt $r\leftarrow0$, rồi ghi mã của $h$.
+  4. *ghi hệ số:* $r\leftarrow$ GHI-HỆ-SỐ($\hat F$, $r$): duyệt 64 ô theo zigzag; số 0 tăng $r$, và khi $r=16$ gọi GHI-LOẠT($16$) rồi đặt $r\leftarrow0$; số $h\ne0$ gọi GHI-LOẠT($r$) nếu $r>0$, đặt $r\leftarrow0$, rồi ghi mã của $h$.
 
-  Sau khối cuối, nếu $r>0$, ghi một mã loạt.
+  Sau khối cuối, nếu $r>0$, gọi GHI-LOẠT($r$).
+- GHI-LOẠT($r$), $1\le r\le16$: ghi `00` rồi 4 bit của $r-1$ (Định nghĩa 11.26).
 - GIẢI-NÉN-ẢNH: đọc $q$, $m_{\mathrm h}$, $m_{\mathrm w}$; đặt số 0 còn nợ $r\leftarrow0$; với mỗi khối:
   1. *đọc hệ số:* $(\hat F,r)\leftarrow$ ĐỌC-HỆ-SỐ($r$): lặp tới khi đủ 64 số theo zigzag: nếu $r>0$, thêm một số 0 và giảm $r$ đi 1; nếu không, đọc một mã: mã loạt đặt $r$ bằng độ dài loạt và chưa thêm số nào, mã số thêm một số khác 0;
   2. *giải lượng tử:* $\tilde F\leftarrow$ GIẢI-LƯỢNG-TỬ($\hat F$, $q$);
@@ -1264,7 +1266,7 @@ Với khối $P$ của Ví dụ 11.8, `luong_tu(dct_khoi(dich_muc(P)), 2)` trả
 ::: proof
 **Nửa bước.** Với mọi $z$, $\lvert z-\operatorname{round}(z)\rvert\le\tfrac12$; nhân với $Q_{uv}$ với $z=F_{uv}/Q_{uv}$ được $\lvert F_{uv}-\tilde F_{uv}\rvert\le Q_{uv}/2$. $\operatorname{round}(z)=h$ đúng khi $z$ thuộc khoảng dài 1 quanh $h$, tức $F_{uv}$ thuộc khoảng dài $Q_{uv}$ quanh $hQ_{uv}$; và $\lvert z\rvert<\tfrac12$ cho $\operatorname{round}(z)=0$.
 
-**Mã đọc được.** Vì $Q_{uv}\ge2$, $\lvert\hat F_{uv}\rvert\le512$, nên $1\le\kappa\le10$ và tiền tố $\kappa+5\le15$ vừa 4 bit. Các bit đầu cho biết loại mã, và loại mã cùng tiền tố cho biết độ dài phần còn lại, nên ĐỌC-HỆ-SỐ tách đúng các mã. Với một $\kappa$ cố định, số dương $h\in[2^{\kappa-1};2^\kappa-1]$ được ghi bằng chính nó, có bit đầu 1, còn số âm $h\in[-(2^\kappa-1);-2^{\kappa-1}]$ được ghi bằng $h+2^\kappa-1\in[0;2^{\kappa-1}-1]$, có bit đầu 0; nhánh đọc biên độ đảo đúng phép gán này.
+**Mã đọc được.** Sau dịch mức, $\lvert A_{\xi\eta}\rvert\le128$. Mỗi hàng của $T$ có độ dài 1 và 8 thành phần, nên theo bất đẳng thức Cauchy–Schwarz $\sum_\xi\lvert T_{u\xi}\rvert\le\sqrt8$; do đó $\lvert F_{uv}\rvert\le128\cdot\sqrt8\cdot\sqrt8=1\,024$, và hệ số DCT của mọi khối thỏa giả thiết. Vì $Q_{uv}\ge2$, $\lvert\hat F_{uv}\rvert\le512$, nên $1\le\kappa\le10$ và tiền tố $\kappa+5\le15$ vừa 4 bit. Các bit đầu cho biết loại mã, và loại mã cùng tiền tố cho biết độ dài phần còn lại, nên ĐỌC-HỆ-SỐ tách đúng các mã. Với một $\kappa$ cố định, số dương $h\in[2^{\kappa-1};2^\kappa-1]$ được ghi bằng chính nó, có bit đầu 1, còn số âm $h\in[-(2^\kappa-1);-2^{\kappa-1}]$ được ghi bằng $h+2^\kappa-1\in[0;2^{\kappa-1}-1]$, có bit đầu 0; nhánh đọc biên độ đảo đúng phép gán này.
 
 **Cả dòng.** Nối các dãy zigzag của $K$ khối thành một dãy $64K$ số. Bộ ghi biến mỗi số khác 0 thành một mã số, và mỗi đoạn số 0 liên tiếp, kể cả đoạn vắt qua ranh giới khối và đoạn sau khối cuối, thành các mã loạt dài 1 tới 16 có tổng bằng độ dài đoạn. ĐỌC-HỆ-SỐ khai triển mỗi mã số thành một số và mỗi mã loạt thành $r$ số 0, nên các lần gọi liên tiếp trả đúng dãy $64K$ số. Ranh giới khối chỉ là các vị trí $64k$: tại đó bộ đọc dừng và chuyển số 0 còn nợ sang lần gọi sau qua $r$. $\square$
 :::
@@ -1287,7 +1289,7 @@ Khối $\tilde P$ sau CỘNG-128-LÀM-TRÒN-CẮT thỏa $E_{\mathrm{RMS}}(P,\ti
 **Làm tròn và cắt.** Cắt về $[0;255]$ không làm một điểm xa $P_{\xi\eta}\in[0;255]$ hơn; làm tròn đổi mỗi điểm không quá $\tfrac12$, nên theo bất đẳng thức tam giác cho chuẩn Euclid của véc-tơ 64 sai số, RMS tăng không quá $\tfrac12$. $\square$
 :::
 
-Cận có $\beta(1)\approx4{,}78$, $\beta(2)\approx9{,}10$, $\beta(3)\approx13{,}41$. Khối của Ví dụ 11.9 có sai số $4{,}18\le9{,}10$; cận chỉ đạt khi mọi hệ số lệch đúng nửa bước.
+Với $q=2$, $\sum_{u,v}Q_{uv}^2=21\,184$, nên $\beta(2)=\tfrac12\sqrt{21\,184/64}\approx9{,}10$; với $q=1$ và $q=3$, $\beta(1)\approx4{,}78$ và $\beta(3)\approx13{,}41$. Khối của Ví dụ 11.9 có sai số $4{,}18\le9{,}10$; cận chỉ đạt khi mọi hệ số lệch đúng nửa bước.
 
 ::: proposition Mệnh đề 11.30 (Chi phí của nén theo khối)
 **Giả thiết.** Ảnh $m=m_{\mathrm h}m_{\mathrm w}$ điểm, $q\ge1$; DCT-KHỐI và IDCT-KHỐI tính theo tổng kép.
@@ -1384,6 +1386,12 @@ $$
 $$
 F_{00}=\sum_{\xi=0}^{7}\frac{1}{\sqrt8}B_{\xi0}=\frac{1}{\sqrt8}\cdot\frac{1\,488}{\sqrt8}=186.
 $$
+
+**Dùng lại cột 0 của $B$.** Hàng 1 của $T$ là
+$$
+(T_{10},\ldots,T_{17})=(0{,}490;\ 0{,}416;\ 0{,}278;\ 0{,}098;\ -0{,}098;\ -0{,}278;\ -0{,}416;\ -0{,}490),
+$$
+nên 8 phép nhân cho $F_{10}=\sum_\xi T_{1\xi}B_{\xi0}\approx20{,}54$; với $q=2$, $Q_{10}=5$ và $\hat F_{10}=\operatorname{round}(20{,}54/5)=4$.
 
 **Kết luận.** Cùng giá trị với Ví dụ 11.8, và cả 64 hệ số của hai cách tính lệch nhau dưới $10^{-13}$; CHEETAH.GS tốn $1\,024\,000$ phép nhân thay cho $8\,192\,000$.
 :::

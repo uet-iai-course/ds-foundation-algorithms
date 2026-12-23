@@ -1258,7 +1258,7 @@ Như vậy, chúng ta đã tính $\mathbb E[X]\approx249\,750$ biến cố trùn
 - Mô hình chi phí (Định nghĩa 01.13) đo chi phí mỗi vòng cập nhật PageRank ở Bài 03.
 - Yêu cầu $\mathrm{dec}(\mathrm{enc}(x))=x$ (Định nghĩa 01.7) là đặc tả khôi phục của Bài 10–11.
 - Chỉ mục băm (Định nghĩa 01.8) là điểm xuất phát của băm tĩnh ở Bài 13.
-- Tuyến tính của kỳ vọng và bất đẳng thức Markov (Mệnh đề 01.20, Bổ đề 01.21, phần đọc thêm) là công cụ phân tích lấy mẫu và phác thảo ở Bài 08–09 (Bổ đề 09.32).
+- Tuyến tính của kỳ vọng và bất đẳng thức Markov (Mệnh đề 01.20, Bổ đề 01.21, phần đọc thêm) là công cụ phân tích lấy mẫu và phác thảo ở Bài 08–09 (Bổ đề 09.26).
 - Bài toán đếm từ và yêu cầu mỗi đóng góp được tính đúng một lần (Mục 1.2, Nhận xét 01.3) là bài toán mở đầu của MapReduce ở Bài 02.
 
 ## Tóm tắt chương

@@ -217,7 +217,7 @@ Một trang có điểm uy tín cao khi nhiều trang trung tâm tốt trỏ t�
 - Giới hạn tài nguyên: mỗi vòng duyệt danh sách liên kết hai lần, một lần theo mỗi chiều; bộ nhớ giữ hai véc-tơ cùng danh sách liên kết.
 
 ::: example Ví dụ 04.3 (Hai vai trò trên đồ thị năm trang)
-**Dữ kiện.** Đồ thị của MMDS Hình 5.18 (tr.206) có năm trang và tám liên kết: $\mathrm A\to\mathrm B,\mathrm C,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm C\to\mathrm E$; $\mathrm D\to\mathrm B,\mathrm C$. E là nút cụt. Ta gọi nó là đồ thị năm trang.
+**Dữ kiện.** Đồ thị của MMDS Hình 5.18 có năm trang và tám liên kết: $\mathrm A\to\mathrm B,\mathrm C,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm C\to\mathrm E$; $\mathrm D\to\mathrm B,\mathrm C$. E là nút cụt. Ta gọi nó là đồ thị năm trang.
 
 **Uy tín từ trung tâm đều.** Cho mọi trang điểm trung tâm 1. Điểm uy tín của mỗi trang khi đó là số trang trỏ tới nó, tức số liên kết vào: A, E được 1, còn B, C, D được 2.
 
@@ -477,7 +477,7 @@ $$
 86\,(5n+\ell)=86\cdot1{,}5\cdot10^{10}\approx1{,}3\cdot10^{12}\ \text{phép toán}.
 $$
 
-::: exercise Bài tập 04.1 (Tập dịch chuyển gồm một trang; MMDS Bài 5.3.1(a), §5.3.5, tr.199)
+::: exercise Bài tập 04.1 (Tập dịch chuyển gồm một trang; MMDS Bài 5.3.1(a), §5.3.5)
 Trên đồ thị bốn trang, tính PageRank theo chủ đề khi tập dịch chuyển chỉ gồm A, với $\beta=4/5$.
 :::
 
@@ -647,11 +647,11 @@ $$
 Với $k=16$ chủ đề, $K=86$, $n=10^9$ và $\ell=10^{10}$, pha tính trước tốn $16\cdot86\cdot1{,}5\cdot10^{10}\approx2{,}06\cdot10^{13}$ phép toán và $1{,}28\cdot10^{11}$ byte, thay cho $8\cdot10^{18}$ byte của Ví dụ 04.1. Một truy vấn với $c=1000$ trang ứng viên tốn $1000\cdot31=31\,000$ phép toán cho bước *ghép*.
 
 ::: remark Nhận xét 04.11 (Trong thực hành)
-- Trọng số $w$ của truy vấn lấy từ lựa chọn của người dùng trên một thực đơn, từ các trang người dùng vừa xem, hoặc từ sở thích người dùng đã khai. Với cách thứ hai, mỗi trang vừa xem được xếp vào chủ đề có tập từ đặc trưng giống nó nhất theo độ tương tự Jaccard, và $w_q$ là tỷ lệ các trang xếp vào chủ đề $q$ (MMDS, §5.3.3–5.3.4, tr.198–199).
+- Trọng số $w$ của truy vấn lấy từ lựa chọn của người dùng trên một thực đơn, từ các trang người dùng vừa xem, hoặc từ sở thích người dùng đã khai. Với cách thứ hai, mỗi trang vừa xem được xếp vào chủ đề có tập từ đặc trưng giống nó nhất theo độ tương tự Jaccard, và $w_q$ là tỷ lệ các trang xếp vào chủ đề $q$ (MMDS, §5.3.3–5.3.4).
 - Trong hàm `pagerank` của NetworkX, tham số `dangling` mặc định chia điểm của nút cụt theo véc-tơ `personalization` (tài liệu NetworkX, `networkx.pagerank`). Đó là quy tắc bù theo $v$ của Ví dụ 04.6; truyền `dangling` là phân phối đều thì có quy tắc bù theo $u$ của Định nghĩa 04.1 và phép ghép đúng theo Mệnh đề 04.8.
 :::
 
-::: exercise Bài tập 04.2 (Tập dịch chuyển gồm hai trang; MMDS Bài 5.3.1(b), §5.3.5, tr.199)
+::: exercise Bài tập 04.2 (Tập dịch chuyển gồm hai trang; MMDS Bài 5.3.1(b), §5.3.5)
 Cũng trên đồ thị đó với $\beta=4/5$, tính PageRank theo chủ đề khi tập dịch chuyển gồm A và C. Dùng kết quả của Bài tập 04.1 và $R[1]$ của Ví dụ 04.7.
 :::
 
@@ -798,7 +798,7 @@ $$
 **So với dịch chuyển đều.** Với $v=u$, cụm vẫn nhận điểm chỉ nhờ bước dịch chuyển: Mệnh đề 04.12 với $x=0$ cho Y điểm $13/63\approx0{,}206$ và mỗi trang hỗ trợ $1/9$.
 :::
 
-Trên Web thật, cụm không có liên kết từ ngoài không được máy thu thập ghé tới, nên người dựng cụm vẫn cần liên kết từ trang tác động được (MMDS, §5.4.1, tr.200).
+Trên Web thật, cụm không có liên kết từ ngoài không được máy thu thập ghé tới, nên người dựng cụm vẫn cần liên kết từ trang tác động được (MMDS, §5.4.1).
 
 Mệnh đề cần $U$ không chứa nút cụt. Nếu bỏ thêm liên kết $\mathrm C\to\mathrm A$ để C thành nút cụt, phần bù $\beta\delta/n$ đi tới cả ba trang của cụm, và Y có điểm $988/8235\approx0{,}120$.
 
@@ -811,7 +811,7 @@ Người kiểm xem một tập nhỏ các trang, gọi là *tập hạt giống
 Cho đồ thị web $G$ và $0<\beta<1$. Một **tập tin cậy** (trusted set) là một tập $T\subseteq V$ khác rỗng gồm các trang người kiểm đã xác nhận là tốt. Gọi $v_T$ là phân phối đều trên $T$. **TrustRank** của $G$ với $T$ là PageRank theo chủ đề $\rho=r^*_{v_T}$.
 :::
 
-Cách làm dựa trên *giả thiết cách ly gần đúng* (approximate isolation): trang tốt hiếm khi trỏ tới trang rác (MMDS, §5.4.4, tr.202). Khi giả thiết này đúng, các đường từ $T$ tới một cụm thao túng đều phải qua một trang tác động được, như trang có ô bình luận, nên tin cậy tới cụm ít. Vì vậy trang cho phép người dùng đăng liên kết, như C, không được đưa vào tập tin cậy.
+Cách làm dựa trên *giả thiết cách ly gần đúng* (approximate isolation): trang tốt hiếm khi trỏ tới trang rác (MMDS, §5.4.4). Khi giả thiết này đúng, các đường từ $T$ tới một cụm thao túng đều phải qua một trang tác động được, như trang có ô bình luận, nên tin cậy tới cụm ít. Vì vậy trang cho phép người dùng đăng liên kết, như C, không được đưa vào tập tin cậy.
 
 ![Tập tin cậy và lan truyền điểm. Một khung ghi tập tin cậy T, đánh giá bên ngoài; các liên kết ra từ các trang trong T truyền điểm tới các trang ngoài T.](img/lec-04/tap-tin-cay.svg)
 
@@ -934,11 +934,11 @@ Một quy tắc ngưỡng đánh dấu mọi trang có TrustRank dưới một n
 ![Trục số TrustRank với T = {B, D}: P1, P2 0,058; C 0,131; A 0,145; Y 0,146; B, D 0,231. Ngưỡng 0,16 đánh dấu cả A và C.](img/lec-04/note-trustrank-truc-so.svg)
 
 ::: remark Nhận xét 04.18 (Trong thực hành)
-- Có hai cách chọn tập hạt giống. Cách thứ nhất cho người kiểm xem các trang có PageRank cao nhất, vì trang rác ít khi đứng đầu. Cách thứ hai lấy các miền mà việc cấp tên có kiểm soát, như `.edu`, `.gov`, `.mil`, và các miền tương ứng của từng nước (MMDS, §5.4.4, tr.202–203).
+- Có hai cách chọn tập hạt giống. Cách thứ nhất cho người kiểm xem các trang có PageRank cao nhất, vì trang rác ít khi đứng đầu. Cách thứ hai lấy các miền mà việc cấp tên có kiểm soát, như `.edu`, `.gov`, `.mil`, và các miền tương ứng của từng nước (MMDS, §5.4.4).
 - Tập hạt giống cần nhỏ để người kiểm xem hết, và đủ lớn để mọi trang tốt tới được từ một trang tin cậy bằng một đường ngắn.
 :::
 
-::: exercise Bài tập 04.3 (TrustRank với một trang tin cậy; MMDS Bài 5.4.2(a), §5.4.6, tr.204)
+::: exercise Bài tập 04.3 (TrustRank với một trang tin cậy; MMDS Bài 5.4.2(a), §5.4.6)
 Giả sử chỉ B là trang tin cậy của đồ thị bốn trang. Tính TrustRank của mỗi trang với $\beta=4/5$.
 :::
 
@@ -999,7 +999,7 @@ $$
 
 Điểm $r^*_i\ge(1-\beta)/n>0$ vì mọi trang nhận phần dịch chuyển đều, nên $s_i$ xác định. Hiệu $r^*_i-\rho_i$ là phần PageRank của trang $i$ vượt quá phần nhận được khi mọi bước dịch chuyển đi tới $T$, và $s_i$ là tỷ lệ của phần đó trong $r^*_i$.
 
-Trang có $s_i$ gần 1, tức hầu hết PageRank không đến từ $T$, là trang nghi vấn; trang có $s_i$ âm hay gần 0 không nghi vấn (MMDS, §5.4.5, tr.203). Khối lượng rác âm khi trang nhận nhiều tin cậy hơn PageRank của nó.
+Trang có $s_i$ gần 1, tức hầu hết PageRank không đến từ $T$, là trang nghi vấn; trang có $s_i$ âm hay gần 0 không nghi vấn (MMDS, §5.4.5). Khối lượng rác âm khi trang nhận nhiều tin cậy hơn PageRank của nó.
 
 ::: algorithm Thuật toán 04.20 (Khối lượng rác: KHỐI-LƯỢNG-RÁC)
 **Đầu vào.** Như Thuật toán 04.16.
@@ -1078,7 +1078,7 @@ Chứng minh chỉ dùng việc $r^*$ và $\rho$ là phân phối, nên đẳng 
 Định nghĩa 04.19 dùng cùng $\beta$ cho $r^*$ và $\rho$. Khi $T=V$, $\rho=r^*$ và mọi $s_i=0$: không trang nào nghi vấn khi mọi trang được tin cậy. Với hai hệ số khác nhau, kết luận này sai. Trên đồ thị bốn trang với $T=V$, TrustRank với $\beta=4/5$ là $(9/28,19/84,19/84,19/84)$, còn điểm cố định của $M_0$, tức phép lặp không dịch chuyển ($\beta=1$), là $(1/3,2/9,2/9,2/9)$, nên $s_{\mathrm A}=1-\tfrac{27}{28}=\tfrac1{28}\ne0$.
 :::
 
-::: exercise Bài tập 04.4 (Khối lượng rác với một trang tin cậy; MMDS Bài 5.4.2(b), §5.4.6, tr.204)
+::: exercise Bài tập 04.4 (Khối lượng rác với một trang tin cậy; MMDS Bài 5.4.2(b), §5.4.6)
 Với tập tin cậy $\{\mathrm B\}$ và $\beta=4/5$ của Bài tập 04.3, tính khối lượng rác của mỗi trang, dùng PageRank với cùng $\beta=4/5$ và TrustRank của Bài tập 04.3.
 :::
 
@@ -1314,7 +1314,7 @@ Ta chứng minh bằng quy nạp mệnh đề $P(t)$: $h^t\ge0$ và $h^t_i>0$ v�
 **Kết luận.** Với $t\ge1$, $h^t$ có phần tử lớn nhất 1, nên $h^t=N(h^t)=N\big((LL^{\mathsf T})^th^0\big)$. $\square$
 :::
 
-Theo Bổ đề 04.27, HITS là phép lặp lũy thừa trên ma trận đối xứng $LL^{\mathsf T}$, chuẩn hóa sau mỗi vòng. Phần tử $(i,k)$ của $LL^{\mathsf T}$ là số trang mà cả $i$ và $k$ cùng trỏ tới. Thuật toán 04.24 không lập $LL^{\mathsf T}$, vì ma trận này có thể dày hơn $L$ nhiều; nhân lần lượt với $L^{\mathsf T}$ và $L$ chỉ duyệt $\ell$ liên kết hai lần (MMDS, §5.5.2, tr.206). Tại một giới hạn $(a,h)$, $h$ tỷ lệ dương với $La$ và $a$ tỷ lệ dương với $L^{\mathsf T}h$, nên $h$ tỷ lệ dương với $LL^{\mathsf T}h$: $h$ là một véc-tơ riêng của $LL^{\mathsf T}$.
+Theo Bổ đề 04.27, HITS là phép lặp lũy thừa trên ma trận đối xứng $LL^{\mathsf T}$, chuẩn hóa sau mỗi vòng. Phần tử $(i,k)$ của $LL^{\mathsf T}$ là số trang mà cả $i$ và $k$ cùng trỏ tới. Thuật toán 04.24 không lập $LL^{\mathsf T}$, vì ma trận này có thể dày hơn $L$ nhiều; nhân lần lượt với $L^{\mathsf T}$ và $L$ chỉ duyệt $\ell$ liên kết hai lần (MMDS, §5.5.2). Tại một giới hạn $(a,h)$, $h$ tỷ lệ dương với $La$ và $a$ tỷ lệ dương với $L^{\mathsf T}h$, nên $h$ tỷ lệ dương với $LL^{\mathsf T}h$: $h$ là một véc-tơ riêng của $LL^{\mathsf T}$.
 
 ::: theorem Định lý 04.28 (Giới hạn của HITS)
 **Giả thiết.** Như Mệnh đề 04.26; $LL^{\mathsf T}$ có các trị riêng $\lambda_1>\lambda_2\ge\dots\ge\lambda_n\ge0$, tức trị riêng lớn nhất là đơn, với một cơ sở trực chuẩn gồm các véc-tơ riêng $\psi_1,\dots,\psi_n$.
@@ -1394,7 +1394,7 @@ Tổng cột "Đóng góp" của bảng chi phí trong Thuật toán 04.24: hai 
 
 Khác Định lý 04.6, HITS không có hệ số co chọn trước, và $\Delta$ nhỏ không cho cận sai số. Trên đồ thị năm trang, $\max_i\lvert h^t_i-h^*_i\rvert$ là $0{,}167$, $0{,}056$, $0{,}023$ sau vòng 1, 2, 3; từ đó mỗi vòng nhân sai số với khoảng $0{,}42$, gần tỷ số $\lambda_2/\lambda_1=5-\sqrt{21}\approx0{,}417$.
 
-::: exercise Bài tập 04.5 (HITS trên đồ thị bốn trang; MMDS Bài 5.5.1, §5.5.3, tr.208)
+::: exercise Bài tập 04.5 (HITS trên đồ thị bốn trang; MMDS Bài 5.5.1, §5.5.3)
 Tính hai điểm HITS của mỗi trang trong đồ thị bốn trang: chạy hai vòng của Thuật toán 04.24, rồi tìm giới hạn bằng hệ $LL^{\mathsf T}h=\nu h$ như Ví dụ 04.14, với bốn chữ số thập phân.
 :::
 
@@ -1561,12 +1561,12 @@ Các bài tập củng cố của chương nằm trong [tệp bài tập Bài 04
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
 
 - Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press. Sách và trang chiếu của các tác giả: http://www.mmds.org.
-  - §5.3.1–5.3.2, tr.195–197 (người dùng và chủ đề, tập dịch chuyển; Ví dụ 5.9–5.10, Hình 5.15): Mục 1.1, 2.
-  - §5.3.3–5.3.4, tr.197–199 (tính trước và trộn véc-tơ chủ đề): Mục 3, Nhận xét 04.11, Tình huống 04.1.
-  - §5.4.1–5.4.2, tr.199–201 (ba vùng trang, cụm thao túng, máy thu thập; Hình 5.16, Ví dụ 5.11): Mục 1.2, 4.1.
-  - §5.4.3–5.4.4, tr.202–203 (TrustRank, giả thiết cách ly gần đúng, chọn tập hạt giống): Mục 4, Nhận xét 04.18, Tình huống 04.3.
-  - §5.4.5, tr.203 (khối lượng rác; Ví dụ 5.12, Hình 5.17): Mục 5, Nhận xét 04.22.
-  - §5.5–5.5.2, tr.204–208 (trang trung tâm và trang uy tín, HITS; Ví dụ 5.13–5.15, Hình 5.18–5.20): Mục 1.3, 6.
+  - §5.3.1–5.3.2 (người dùng và chủ đề, tập dịch chuyển; Ví dụ 5.9–5.10, Hình 5.15): Mục 1.1, 2.
+  - §5.3.3–5.3.4 (tính trước và trộn véc-tơ chủ đề): Mục 3, Nhận xét 04.11, Tình huống 04.1.
+  - §5.4.1–5.4.2 (ba vùng trang, cụm thao túng, máy thu thập; Hình 5.16, Ví dụ 5.11): Mục 1.2, 4.1.
+  - §5.4.3–5.4.4 (TrustRank, giả thiết cách ly gần đúng, chọn tập hạt giống): Mục 4, Nhận xét 04.18, Tình huống 04.3.
+  - §5.4.5 (khối lượng rác; Ví dụ 5.12, Hình 5.17): Mục 5, Nhận xét 04.22.
+  - §5.5–5.5.2 (trang trung tâm và trang uy tín, HITS; Ví dụ 5.13–5.15, Hình 5.18–5.20): Mục 1.3, 6.
   - Bài 5.3.1, 5.4.2, 5.5.1: Bài tập 04.1–04.5.
 - Gyöngyi, Z., Garcia-Molina, H. và Pedersen, J. (2004). Combating Web Spam with TrustRank. *Proceedings of VLDB 2004*, §6.1: Mục 1.2.
 - Gyöngyi, Z., Berkhin, P., Garcia-Molina, H. và Pedersen, J. (2006). Link Spam Detection Based on Mass Estimation. *Proceedings of VLDB 2006*, §4.1: Mục 1.2.

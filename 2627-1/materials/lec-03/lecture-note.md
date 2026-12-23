@@ -70,7 +70,7 @@ Mỗi ký hiệu trong bảng giữ một nghĩa trong cả chương; $i$, $j$ c
 <!-- note-topic-id: lec-03-topic-01 -->
 ## 1. Xếp hạng trang web và tính trên đồ thị lớn
 
-Thuật toán 02.27 nhân một ma trận với một véc-tơ bằng một công việc MapReduce khi mỗi tác vụ Map giữ được cả véc-tơ (Mệnh đề 02.29). Xếp hạng trang web theo liên kết dẫn tới những phép nhân như vậy trên một ma trận rất lớn. Giả sử đồ thị web có $n=10^9$ trang và trung bình khoảng 10 liên kết ra mỗi trang (MMDS, §5.2.1, tr.190), tức $m\approx10^{10}$ liên kết; web thật có hàng chục tới hàng trăm tỷ trang (MMDS, tr.180). Có hai bài toán trên đồ thị này:
+Thuật toán 02.27 nhân một ma trận với một véc-tơ bằng một công việc MapReduce khi mỗi tác vụ Map giữ được cả véc-tơ (Mệnh đề 02.29). Xếp hạng trang web theo liên kết dẫn tới những phép nhân như vậy trên một ma trận rất lớn. Giả sử đồ thị web có $n=10^9$ trang và trung bình khoảng 10 liên kết ra mỗi trang (MMDS, §5.2.1), tức $m\approx10^{10}$ liên kết; web thật có hàng chục tới hàng trăm tỷ trang (MMDS). Có hai bài toán trên đồ thị này:
 
 - xếp hạng các trang chỉ từ các liên kết;
 - tính một vòng của phép xếp hạng khi một máy không giữ nổi đồ thị và các véc-tơ điểm.
@@ -85,7 +85,7 @@ Cột trái đi từ phép lặp vòng chia điểm tới quy tắc đã sửa �
 Máy tìm kiếm thời kỳ đầu xếp hạng một trang theo số lần và vị trí các từ của truy vấn xuất hiện trong trang. Cách này dễ bị lừa: người bán áo chép từ "movie" hàng nghìn lần vào trang của mình với màu chữ trùng màu nền, và trang bán áo đứng đầu kết quả của truy vấn "movie". Cách gian lận này gọi là *thư rác theo từ* (term spam). Một trang khó tự nâng điểm của mình nếu điểm đó lấy từ liên kết mà các trang khác đặt tới nó.
 
 ::: example Ví dụ 03.1 (Bốn trang web)
-**Dữ kiện.** Đồ thị của MMDS Hình 5.1 (tr.178) có bốn trang A, B, C, D và tám liên kết:
+**Dữ kiện.** Đồ thị của MMDS Hình 5.1 có bốn trang A, B, C, D và tám liên kết:
 
 - $\mathrm A\to\mathrm B$, $\mathrm A\to\mathrm C$, $\mathrm A\to\mathrm D$;
 - $\mathrm B\to\mathrm A$, $\mathrm B\to\mathrm D$;
@@ -163,7 +163,7 @@ Hai cách tính khác định nghĩa cho kết quả khác trên cùng bốn tra
 Quy tắc chia điểm đã được dùng để xếp hạng trên web thật:
 
 - PageRank là một trong các hệ thống xếp hạng lõi của Google từ khi ra đời; cách PageRank hoạt động đã thay đổi nhiều, và nó vẫn là một phần của các hệ thống xếp hạng lõi (Google Search Central, "A Guide to Google Search Ranking Systems", mục "Link analysis systems and PageRank");
-- một máy tìm kiếm chỉ xét các trang chứa các từ của truy vấn, và PageRank là một thành phần của điểm của các trang đó, bên cạnh vị trí xuất hiện của từ (MMDS, §5.1.6, tr.187);
+- một máy tìm kiếm chỉ xét các trang chứa các từ của truy vấn, và PageRank là một thành phần của điểm của các trang đó, bên cạnh vị trí xuất hiện của từ (MMDS, §5.1.6);
 - hàm `pagerank` của thư viện NetworkX và thủ tục PageRank của Neo4j Graph Data Science lặp quy tắc này trên một đồ thị trong bộ nhớ hay trong cơ sở dữ liệu đồ thị; điểm Neo4j trả về không chuẩn hóa về tổng 1 (NetworkX, `networkx.pagerank`; Neo4j Graph Data Science, "PageRank").
 
 <!-- note-topic-id: lec-03-topic-03 -->
@@ -190,7 +190,7 @@ Bài toán thứ hai:
 - **Đầu ra.** Véc-tơ $z$ với $z_i=\sum_{j\to i}r_j/d_j$ cho mọi trang $i$.
 - **Giới hạn.** $B_{\max}$ nhỏ hơn $16n$ byte; các đại lượng cần nhỏ là $I$, $H$ của Định nghĩa 02.2 và thời gian pha Map của Định nghĩa 02.16.
 
-Bài toán này xuất hiện khi PageRank được tính trên cụm máy. Một lần tính PageRank trên web cần cỡ 50 phép nhân ma trận–véc-tơ (MMDS, §5.2, tr.189). Thư viện GraphX của Apache Spark lưu đồ thị thành một cấu trúc phân tán và có hàm PageRank lặp tới khi điểm thay đổi ít hơn một dung sai (Apache Spark, "GraphX Programming Guide", mục "Property Graph" và "PageRank").
+Bài toán này xuất hiện khi PageRank được tính trên cụm máy. Một lần tính PageRank trên web cần cỡ 50 phép nhân ma trận–véc-tơ (MMDS, §5.2). Thư viện GraphX của Apache Spark lưu đồ thị thành một cấu trúc phân tán và có hàm PageRank lặp tới khi điểm thay đổi ít hơn một dung sai (Apache Spark, "GraphX Programming Guide", mục "Property Graph" và "PageRank").
 
 **Câu hỏi tự kiểm tra.**
 
@@ -273,8 +273,8 @@ Cho đồ thị web $G=(V,E)$.
 
 Hai biến thể của đồ thị bốn trang làm ví dụ cho hai khái niệm.
 
-- **Biến thể C cụt** (MMDS Hình 5.3, tr.183): bỏ cạnh $\mathrm C\to\mathrm A$. Khi đó $d=(3,2,0,2)$, $\mathcal D=\{\mathrm C\}$, và cột C của $M_0$ toàn 0.
-- **Biến thể bẫy C** (MMDS Hình 5.6, tr.186): thay cạnh $\mathrm C\to\mathrm A$ bằng cạnh $\mathrm C\to\mathrm C$. Khi đó $d=(3,2,1,2)$, không có nút cụt, và $T=\{\mathrm C\}$ là một bẫy liên kết.
+- **Biến thể C cụt** (MMDS Hình 5.3): bỏ cạnh $\mathrm C\to\mathrm A$. Khi đó $d=(3,2,0,2)$, $\mathcal D=\{\mathrm C\}$, và cột C của $M_0$ toàn 0.
+- **Biến thể bẫy C** (MMDS Hình 5.6): thay cạnh $\mathrm C\to\mathrm A$ bằng cạnh $\mathrm C\to\mathrm C$. Khi đó $d=(3,2,1,2)$, không có nút cụt, và $T=\{\mathrm C\}$ là một bẫy liên kết.
 
 ![Đồ thị bốn trang đã xóa cạnh C tới A; C không còn mũi tên đi ra, tô màu nhạt, ghi không có liên kết ra.](img/lec-03/model-dead-end.svg)
 
@@ -499,7 +499,7 @@ Dãy luân phiên hai véc-tơ, $\Delta_t=2/3$ với mọi $t$, và với $\tau<
 
 Đồ thị đường cho thấy liên thông mạnh và không có nút cụt chưa đủ để phép lặp hội tụ. Một điều kiện đủ là đồ thị liên thông mạnh, không có nút cụt, và ước chung lớn nhất của độ dài các chu trình bằng 1 (Blum, Hopcroft và Kannan, *Foundations of Data Science*, Chương 4, tr.77–78); mọi chu trình của đồ thị đường có độ dài chẵn.
 
-::: exercise Bài tập 03.1 (Ba thành phần bằng nhau qua phép lặp; MMDS Bài 5.1.5, §5.1.7, tr.188)
+::: exercise Bài tập 03.1 (Ba thành phần bằng nhau qua phép lặp; MMDS Bài 5.1.5, §5.1.7)
 Cho $M_0$ là ma trận liên kết của Ví dụ 03.5, hàng và cột theo thứ tự A, B, C, D. Chứng minh bằng quy nạp theo $t$: nếu véc-tơ $v\in\mathbb R^4$ có thành phần thứ hai, thứ ba và thứ tư bằng nhau thì $M_0^tv$ cũng có ba thành phần đó bằng nhau, với mọi $t\ge0$.
 :::
 
@@ -834,12 +834,12 @@ nên 86 vòng là đủ cho mọi đồ thị; với $\beta=0{,}85$, cùng phép
 :::
 
 ::: remark Nhận xét 03.17 (Trong thực hành)
-- Hệ số đi theo liên kết mặc định là $0{,}85$ trong NetworkX (`alpha`) và Neo4j Graph Data Science (`dampingFactor`); Spark GraphX nhận xác suất dịch chuyển `resetProb = 0.15`, tức $1-\beta$. Giá trị $\beta$ thường chọn trong khoảng $0{,}8$ đến $0{,}9$ (MMDS, §5.1.5, tr.186).
+- Hệ số đi theo liên kết mặc định là $0{,}85$ trong NetworkX (`alpha`) và Neo4j Graph Data Science (`dampingFactor`); Spark GraphX nhận xác suất dịch chuyển `resetProb = 0.15`, tức $1-\beta$. Giá trị $\beta$ thường chọn trong khoảng $0{,}8$ đến $0{,}9$ (MMDS, §5.1.5).
 - NetworkX dừng khi độ thay đổi $\ell_1$ dưới $n\cdot$`tol`; với `tol` mặc định $10^{-6}$ và $n=10^9$, ngưỡng là $1000>2$, nên hàm dừng sau vòng đầu. Neo4j so từng điểm với `tolerance`, mặc định $10^{-7}$, và chạy tối đa `maxIterations` vòng, mặc định 20; theo Định lý 03.15(c), 20 vòng với $\beta=0{,}85$ chỉ bảo đảm sai số $2\cdot0{,}85^{20}\approx0{,}078$.
-- Với phép lặp của ma trận liên kết trên web, 50 đến 75 vòng đủ để hội tụ tới sai số của số thực độ chính xác kép (MMDS, §5.1.2, tr.179).
+- Với phép lặp của ma trận liên kết trên web, 50 đến 75 vòng đủ để hội tụ tới sai số của số thực độ chính xác kép (MMDS, §5.1.2).
 :::
 
-::: exercise Bài tập 03.2 (Nhóm trang liên kết đôi một và một trang đích chung; MMDS Bài 5.1.3, §5.1.7, tr.188)
+::: exercise Bài tập 03.2 (Nhóm trang liên kết đôi một và một trang đích chung; MMDS Bài 5.1.3, §5.1.7)
 Đồ thị web gồm một *nhóm trang liên kết đôi một* (clique) có $N\ge2$ trang, tức mọi cặp trang khác nhau của nhóm có cạnh theo cả hai chiều, và thêm một trang $X$ là đích của mọi trang trong nhóm; $X$ không có liên kết ra. Ở bài này $N$ là số trang của nhóm, nên đồ thị có $N+1$ trang. Xác định PageRank của từng trang theo Định nghĩa 03.11, dưới dạng hàm của $N$ và $\beta$.
 :::
 
@@ -898,7 +898,7 @@ trong đó $i_1,\ldots,i_{d_j}$ là các đích của $j$, mỗi đích một l�
 :::
 
 ::: example Ví dụ 03.12 (Danh sách liên kết ra của bốn trang)
-**Bốn bản ghi** (MMDS Ví dụ 5.7, Hình 5.11, tr.190):
+**Bốn bản ghi** (MMDS Ví dụ 5.7, Hình 5.11):
 
 | Nguồn | Bậc ra | Đích |
 |---|---|---|
@@ -1114,7 +1114,7 @@ Với $n=10^9$, $m=10^{10}$ và không có Combine, $H=12(n+m)=1{,}32\cdot10^{11
 
 Giả sử mỗi tác vụ được cấp $B_{\max}=4\cdot10^9$ byte. Với $n=10^9$, một tác vụ của Thuật toán 03.21 cần $8\cdot10^9$ byte chỉ để giữ $r$ và $1{,}6\cdot10^{10}$ byte khi có Combine; cả hai vượt $B_{\max}$.
 
-Chia dải dọc như Thuật toán 02.31 làm mỗi tác vụ chỉ đọc một đoạn của $r$, nhưng các cạnh của một dải cột vẫn tới đích ở mọi trang, nên các tổng của Combine vẫn trải trên cả $n$ trang. Khi bộ nhớ chỉ giữ được một phần các tổng, mỗi cặp tới một đích ngoài phần đó buộc đưa phần chứa tổng của đích từ đĩa vào; hiện tượng này gọi là *đọc ghi lặp* (thrashing) và làm chậm đi nhiều bậc độ lớn (MMDS, §5.2.3, tr.191–192).
+Chia dải dọc như Thuật toán 02.31 làm mỗi tác vụ chỉ đọc một đoạn của $r$, nhưng các cạnh của một dải cột vẫn tới đích ở mọi trang, nên các tổng của Combine vẫn trải trên cả $n$ trang. Khi bộ nhớ chỉ giữ được một phần các tổng, mỗi cặp tới một đích ngoài phần đó buộc đưa phần chứa tổng của đích từ đĩa vào; hiện tượng này gọi là *đọc ghi lặp* (thrashing) và làm chậm đi nhiều bậc độ lớn (MMDS, §5.2.3).
 
 <!-- note-topic-id: lec-03-topic-18 -->
 ## 5. Chia khối và gộp theo hàng khối
@@ -1159,7 +1159,7 @@ Mỗi cạnh $j\to i$ nằm trong đúng một khối, khối có $b$ là đoạ
 ::: example Ví dụ 03.15 (Bốn khối của bốn trang)
 **Dữ kiện.** Đồ thị bốn trang; $k=2$, $V_1=\{\mathrm A,\mathrm B\}$, $V_2=\{\mathrm C,\mathrm D\}$; $r=u$, $\beta=4/5$, $c=1/20$.
 
-**Bốn khối** (MMDS Ví dụ 5.8, Hình 5.13–5.14, tr.193–194):
+**Bốn khối** (MMDS Ví dụ 5.8, Hình 5.13–5.14):
 
 | Khối | Cạnh | Bản ghi | MAP-KHỐI và Combine gửi |
 |---|---|---|---|
@@ -1298,7 +1298,7 @@ Với $n=10^9$ và $k=5$, $H=12n=1{,}2\cdot10^{10}$ byte thay cho tới $6\cdot1
 Cùng cách chia dùng được trên một máy mà bộ nhớ chỉ giữ được $1/k$ của mỗi véc-tơ: với mỗi hàng khối, máy giữ $z_a$, đọc các khối của hàng và các đoạn $r_b$ từ đĩa. Mỗi vòng đọc ma trận một lần và véc-tơ $r$ $k$ lần.
 :::
 
-::: exercise Bài tập 03.3 (Biểu diễn khối của biến thể C cụt; MMDS Bài 5.2.3, §5.2.6, tr.195)
+::: exercise Bài tập 03.3 (Biểu diễn khối của biến thể C cụt; MMDS Bài 5.2.3, §5.2.6)
 Đồ thị là biến thể C cụt: các cạnh $\mathrm A\to\mathrm B,\mathrm C,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm D\to\mathrm B,\mathrm C$; C không có liên kết ra. Dùng Định nghĩa 03.25 với $k=2$, $V_1=\{\mathrm A,\mathrm B\}$, $V_2=\{\mathrm C,\mathrm D\}$, lập biểu diễn của bốn khối $M_{11},M_{12},M_{21},M_{22}$.
 :::
 
@@ -1323,7 +1323,7 @@ Với mỗi khối, liệt kê các cạnh có nguồn trong đoạn cột và �
 **Kiểm tra lại.** Có 6 bản ghi khối và $1+1+1+2+1+1=7$ đích, bằng số cạnh của biến thể C cụt. So với Ví dụ 03.15, chỉ $M_{12}$ đổi: mất bản ghi $(\mathrm C,1,[\mathrm A])$ của cạnh đã xóa.
 :::
 
-::: exercise Bài tập 03.4 (Biểu diễn khối của một chuỗi; MMDS Bài 5.2.4, §5.2.6, tr.195)
+::: exercise Bài tập 03.4 (Biểu diễn khối của một chuỗi; MMDS Bài 5.2.4, §5.2.6)
 Đồ thị web là một chuỗi $n\ge2$ trang: trang 1 có cạnh $1\to1$ và cạnh $1\to2$; với $2\le i\le n-1$, trang $i$ có đúng một cạnh $i\to i+1$; trang $n$ không có liên kết ra. Giả sử $k$ chia hết $n$ và đoạn $b$ gồm các trang $(b-1)n/k+1,\ldots,bn/k$. Mô tả biểu diễn khối của Định nghĩa 03.25 theo $k$: khối nào khác rỗng và mỗi khối chứa bản ghi nào.
 :::
 
@@ -1389,7 +1389,7 @@ Nút cụt còn xử lý được bằng cách đổi dữ liệu thay cho đổ
 
 Khi $v$ bị xóa, mọi nguồn $p$ của $v$ còn cạnh $p\to v$, nên $p$ chưa là nút cụt: nó bị xóa sau $v$ hoặc ở lại $G'$. Duyệt ngược, mọi nguồn của $v$ đã có điểm khi tới lượt $v$. Bước *khôi phục* dùng bậc trên $G$, vì $p$ chia điểm cho mọi đích của nó, kể cả các đích đã xóa.
 
-::: example Ví dụ 03.17 (Hai mức nút cụt; MMDS Ví dụ 5.4, Hình 5.4–5.5, tr.184)
+::: example Ví dụ 03.17 (Hai mức nút cụt; MMDS Ví dụ 5.4, Hình 5.4–5.5)
 **Dữ kiện.** $\mathrm A\to\mathrm B,\mathrm C,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm C\to\mathrm E$; $\mathrm D\to\mathrm B,\mathrm C$; E không có liên kết ra.
 
 **Xóa.** Xóa E và cạnh $\mathrm C\to\mathrm E$; C thành nút cụt, xóa C và các cạnh $\mathrm A\to\mathrm C$, $\mathrm D\to\mathrm C$. Còn $G'$: $\mathrm A\to\mathrm B,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm D\to\mathrm B$; $X=(\mathrm E,\mathrm C)$.
@@ -1405,7 +1405,7 @@ Khi $v$ bị xóa, mọi nguồn $p$ của $v$ còn cạnh $p\to v$, nên $p$ ch
 
 Phép xóa không xử lý bẫy: một bẫy không có nút cụt nên ở lại $G'$, và bước *tính* vẫn cần bước dịch chuyển.
 
-::: exercise Bài tập 03.5 (Chuỗi nút cụt; MMDS Bài 5.1.6, §5.1.7, tr.189)
+::: exercise Bài tập 03.5 (Chuỗi nút cụt; MMDS Bài 5.1.6, §5.1.7)
 Đồ thị là chuỗi $n\ge1$ trang: trang 1 có khuyên $1\to1$; khi $n\ge2$, trang 1 còn có cạnh $1\to2$, trang $i$ có cạnh $i\to i+1$ với $2\le i\le n-1$, và trang $n$ là nút cụt. Áp Thuật toán 03.31 và xác định điểm của mỗi trang.
 :::
 
@@ -1425,7 +1425,7 @@ Thứ tự xóa bắt đầu từ trang $n$; đồ thị còn lại là một tr
 
 ### Công thức đánh thuế không bù
 
-MMDS viết bước dịch chuyển dưới dạng $v'=\beta Mv+(1-\beta)e/n$, với $M$ là ma trận liên kết không bù nút cụt (§5.1.5, tr.186). Trên đồ thị có nút cụt, điểm cố định của công thức này có tổng nhỏ hơn 1, nhưng chuẩn hóa lại thì được PageRank của Định nghĩa 03.11.
+MMDS viết bước dịch chuyển dưới dạng $v'=\beta Mv+(1-\beta)e/n$, với $M$ là ma trận liên kết không bù nút cụt (§5.1.5). Trên đồ thị có nút cụt, điểm cố định của công thức này có tổng nhỏ hơn 1, nhưng chuẩn hóa lại thì được PageRank của Định nghĩa 03.11.
 
 ::: proposition Mệnh đề 03.32 (Công thức không bù và chuẩn hóa lại)
 **Giả thiết.** $G$, $M_0$, $\mathcal D$, $\beta$, $F$ như Định nghĩa 03.11; $x\in\mathbb R^n$ thỏa $x=\beta M_0x+(1-\beta)u$; $\sigma=\sum_ix_i$, $\delta_x=\sum_{j\in\mathcal D}x_j$.
@@ -1448,7 +1448,7 @@ Trên biến thể C cụt với $\beta=4/5$, $x=(15,19,19,19)/148$ và $\delta_
 
 ### Cấu trúc nơ thắt của web
 
-Broder và cộng sự (2000) đo đồ thị web thật và thấy nó có dạng nơ thắt (MMDS, §5.1.3, tr.181–182, Hình 5.2), gồm:
+Broder và cộng sự (2000) đo đồ thị web thật và thấy nó có dạng nơ thắt (MMDS, §5.1.3, Hình 5.2), gồm:
 
 - một **thành phần liên thông mạnh** (strongly connected component) lớn ở giữa;
 - *thành phần vào*: các trang tới được thành phần đó nhưng không đi ngược lại được;
@@ -1465,7 +1465,7 @@ Người lướt vào thành phần ra không quay lại được; thành phần
 ## Tình huống áp dụng và ứng dụng
 
 ::: application Tình huống 03.1 (Xếp hạng một tỷ trang trên cụm máy)
-**Bài toán.** Tính PageRank cho một đồ thị $n=10^9$ trang, trung bình 10 liên kết ra mỗi trang (MMDS, §5.2.1, tr.190), nên $m\approx10^{10}$; sai số mong muốn $\varepsilon=10^{-8}$.
+**Bài toán.** Tính PageRank cho một đồ thị $n=10^9$ trang, trung bình 10 liên kết ra mỗi trang (MMDS, §5.2.1), nên $m\approx10^{10}$; sai số mong muốn $\varepsilon=10^{-8}$.
 
 **Mô hình và giả thiết.** $\beta=0{,}85$, giá trị mặc định của NetworkX và Neo4j; mỗi vòng là một lần áp $F$, tính bằng Thuật toán 03.28 theo hàng khối. Giả sử mỗi tác vụ có $B_{\max}=4\cdot10^9$ byte và bộ đệm $B_{\text{buf}}=10^8$ byte. Bậc ra trong mỗi bản ghi khối là bậc toàn cục và $\delta$ được tính một lần từ danh sách liên kết ra, như Mệnh đề 03.27 cần.
 
@@ -1484,7 +1484,7 @@ Người lướt vào thành phần ra không quay lại được; thành phần
 
 **Mô hình và giả thiết.** Mệnh đề 03.9(b) cần $\mathcal D=\varnothing$ để mọi $r^t$ là phân phối. Thành phần ra có thể chứa nút cụt và bẫy; khi đó giả thiết $\mathcal D=\varnothing$ **bị vi phạm**, và các bẫy hút dần điểm của các trang khác.
 
-**Áp dụng và chi phí.** Trên bốn trang có nút cụt C, tổng điểm lần lượt bằng $1$, $3/4$, $13/24$, $19/48$ và tiến về 0; bẫy C giữ $205/288$ tổng điểm sau ba vòng và dãy tiến tới $(0,0,1,0)$ (Ví dụ 03.7). Trên web, người lướt vào thành phần ra không quay lại, nên nhóm lớn nhận điểm giới hạn bằng 0 (MMDS, §5.1.3, tr.182). Thuật toán 03.12 với $\beta=4/5$ hội tụ trên hai biến thể (Ví dụ 03.10) và trên mọi đồ thị: theo Định lý 03.15(c), 86 vòng, mỗi vòng $4n+m$ phép toán, bảo đảm sai số $10^{-8}$; với $n=10^9$, $m=10^{10}$, đó là $1{,}2\cdot10^{12}$ phép toán.
+**Áp dụng và chi phí.** Trên bốn trang có nút cụt C, tổng điểm lần lượt bằng $1$, $3/4$, $13/24$, $19/48$ và tiến về 0; bẫy C giữ $205/288$ tổng điểm sau ba vòng và dãy tiến tới $(0,0,1,0)$ (Ví dụ 03.7). Trên web, người lướt vào thành phần ra không quay lại, nên nhóm lớn nhận điểm giới hạn bằng 0 (MMDS, §5.1.3). Thuật toán 03.12 với $\beta=4/5$ hội tụ trên hai biến thể (Ví dụ 03.10) và trên mọi đồ thị: theo Định lý 03.15(c), 86 vòng, mỗi vòng $4n+m$ phép toán, bảo đảm sai số $10^{-8}$; với $n=10^9$, $m=10^{10}$, đó là $1{,}2\cdot10^{12}$ phép toán.
 
 **Giới hạn.** Bước dịch chuyển không xóa bẫy: bẫy một trang C vẫn giữ $95/148\approx64\%$ tổng điểm.
 :::
@@ -1519,10 +1519,10 @@ Các bài tập củng cố của chương nằm trong [tệp bài tập Bài 03
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
 
 - Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press. Sách và trang chiếu của các tác giả: http://www.mmds.org.
-  - §5.1.1–5.1.2, tr.176–180 (spam từ khóa, định nghĩa PageRank, người lướt ngẫu nhiên; Ví dụ 5.1–5.2, Hình 5.1): Mục 1, 2; Nhận xét 03.17.
-  - §5.1.3–5.1.4, tr.181–185 (cấu trúc nơ thắt, nút cụt, loại nút cụt đệ quy; Hình 5.2–5.5): Mục 2, Đọc thêm, Tình huống 03.2.
-  - §5.1.5–5.1.6, tr.185–187 (bẫy liên kết, đánh thuế, dùng PageRank trong máy tìm kiếm; Hình 5.6): Mục 1, 2, 3; Bài tập 03.2.
-  - §5.2.1–5.2.5, tr.189–194 (danh sách liên kết ra, MapReduce, Combine, chia khối, hàng khối; Ví dụ 5.7–5.8, Hình 5.11–5.14): Mục 1.2, 4, 5; Tình huống 03.1.
+  - §5.1.1–5.1.2 (spam từ khóa, định nghĩa PageRank, người lướt ngẫu nhiên; Ví dụ 5.1–5.2, Hình 5.1): Mục 1, 2; Nhận xét 03.17.
+  - §5.1.3–5.1.4 (cấu trúc nơ thắt, nút cụt, loại nút cụt đệ quy; Hình 5.2–5.5): Mục 2, Đọc thêm, Tình huống 03.2.
+  - §5.1.5–5.1.6 (bẫy liên kết, đánh thuế, dùng PageRank trong máy tìm kiếm; Hình 5.6): Mục 1, 2, 3; Bài tập 03.2.
+  - §5.2.1–5.2.5 (danh sách liên kết ra, MapReduce, Combine, chia khối, hàng khối; Ví dụ 5.7–5.8, Hình 5.11–5.14): Mục 1.2, 4, 5; Tình huống 03.1.
   - Bài 5.1.5, 5.1.3, 5.2.3, 5.2.4, 5.1.6: Bài tập 03.1–03.5.
 - Leskovec, J., Rajaraman, A. và Ullman, J. D. Trang chiếu Chương 5 *Link Analysis: PageRank* của sách MMDS, http://www.mmds.org. Tr.16–17, tr.48: Mục 1; tr.43: Mục 3.1.
 - Blum, A., Hopcroft, J. và Kannan, R. (2020). *Foundations of Data Science*, Cambridge University Press. Chương 4, tr.77–78 (điều kiện hội tụ của chuỗi liên thông, không tuần hoàn): Mục 2.4.

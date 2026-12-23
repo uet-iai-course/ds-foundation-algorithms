@@ -15,7 +15,7 @@ Các bài tập củng cố 04.6–04.11 dưới đây lấy từ bài tập Ch�
 
 ## Mức nhận biết
 
-::: exercise Bài tập 04.6 (Trang hỗ trợ chỉ trỏ tới chính nó; MMDS Bài 5.4.1(a), §5.4.6, tr.203–204)
+::: exercise Bài tập 04.6 (Trang hỗ trợ chỉ trỏ tới chính nó; MMDS Bài 5.4.1(a), §5.4.6)
 Đồ thị web $G$ có $n$ trang và không có nút cụt; $0<\beta<1$ và $b=(1-\beta)/n$. $G$ chứa một cụm gồm một trang đích và $m\ge1$ trang hỗ trợ, với ba điều kiện:
 
 - trang đích trỏ tới mọi trang hỗ trợ và không trỏ tới trang nào khác;
@@ -68,7 +68,7 @@ Tổng các điểm bằng 1: bốn trang A, B, C, D giữ PageRank của Ví d�
 
 ## Mức tính toán hoặc chứng minh
 
-::: exercise Bài tập 04.7 (Trang hỗ trợ trỏ tới chính nó và tới trang đích; MMDS Bài 5.4.1(c), §5.4.6, tr.203–204)
+::: exercise Bài tập 04.7 (Trang hỗ trợ trỏ tới chính nó và tới trang đích; MMDS Bài 5.4.1(c), §5.4.6)
 Đồ thị web $G$ có $n$ trang và không có nút cụt; $0<\beta<1$ và $b=(1-\beta)/n$. $G$ chứa một cụm gồm một trang đích và $m\ge1$ trang hỗ trợ, với ba điều kiện:
 
 - trang đích trỏ tới mọi trang hỗ trợ và không trỏ tới trang nào khác;
@@ -143,7 +143,7 @@ $$
 Phương trình thứ nhất cho $p=\tfrac56\big(\tfrac45\cdot\tfrac{317}{1421}+\tfrac2{35}\big)=\tfrac56\cdot\tfrac{1268+406}{7105}=\tfrac{279}{1421}\approx0{,}196$. Tổng các điểm bằng 1: A, B, C, D có tổng $\tfrac{78}{203}=\tfrac{546}{1421}$ như Bài tập 04.6, và $y+2p=\tfrac{317+558}{1421}=\tfrac{875}{1421}$.
 :::
 
-::: exercise Bài tập 04.8 (Trang hỗ trợ không có liên kết ra; MMDS Bài 5.4.1(b), §5.4.6, tr.203–204)
+::: exercise Bài tập 04.8 (Trang hỗ trợ không có liên kết ra; MMDS Bài 5.4.1(b), §5.4.6)
 Đồ thị web $G$ có $n$ trang; $0<\beta<1$ và $b=(1-\beta)/n$. $G$ chứa một cụm gồm một trang đích và $m$ trang hỗ trợ, $1\le m<n$, với ba điều kiện:
 
 - trang đích trỏ tới mọi trang hỗ trợ và không trỏ tới trang nào khác;
@@ -207,7 +207,7 @@ Phương trình thứ nhất cũng đúng: $\tfrac25\cdot\tfrac{335}{2843}+\tfra
 
 ## Mức vận dụng
 
-::: exercise Bài tập 04.9 (HITS trên chuỗi có khuyên; MMDS Bài 5.5.2, §5.5.3, tr.208; Hình 5.9, tr.189)
+::: exercise Bài tập 04.9 (HITS trên chuỗi có khuyên; MMDS Bài 5.5.2, §5.5.3; Hình 5.9)
 Đồ thị là một chuỗi $n\ge1$ trang $1,\dots,n$: khuyên $1\to1$ và các liên kết $i\to i+1$ với $1\le i<n$; trang $n$ không có liên kết ra khi $n\ge2$.
 
 - (a) Lập $LL^{\mathsf T}$ với $n\ge2$.
@@ -261,7 +261,7 @@ Với $n=2$, không có trang giữa: $L=\begin{pmatrix}1&1\\0&0\end{pmatrix}$, 
 
 Các nhiệm vụ dưới đây chạy gói mã `materials/lec-04/code/` ([tải `code.zip`](materials/lec-04/code.zip); Python 3.10 trở lên, chỉ thư viện chuẩn), từ thư mục đó; tệp `practice-README.md` liệt kê các tệp và các hàm. Mỗi hàm đồ thị của `do_thi.py` trả một từ điển trang → danh sách đích. Hàm `in_diem(r, chu_so)` của `ham_bai_03.py` in một véc-tơ điểm.
 
-::: exercise Bài tập 04.10 (Viết lượt trung tâm và chạy HITS; MMDS Bài 5.5.1 và 5.5.2, §5.5.3, tr.208)
+::: exercise Bài tập 04.10 (Viết lượt trung tâm và chạy HITS; MMDS Bài 5.5.1 và 5.5.2, §5.5.3)
 Hai đồ thị của nhiệm vụ:
 
 - `do_thi_bon_trang()`: đồ thị bốn trang, $\mathrm A\to\mathrm B,\mathrm C,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm C\to\mathrm A$; $\mathrm D\to\mathrm B,\mathrm C$;
@@ -325,7 +325,7 @@ Chương trình in:
 **Kiểm tra lại.** Với số học chính xác, `hits(do_thi_bon_trang(), 0, 2)` trả $h=(1,8/15,1/5,2/3)$ và $a=(3/5,1,1,1)$, đúng vòng 2 tính tay của Bài tập 04.5; `hits(chuoi_co_khuyen(4), 0, 3)` trả $h=(1,1/8,1/8,0)$ và $a=(1,1,1/4,1/4)$, đúng công thức của Bài tập 04.9 với $t=3$.
 :::
 
-::: exercise Bài tập 04.11 (Khối lượng rác bằng gói mã; câu (a): MMDS Bài 5.4.2, §5.4.6, tr.204; câu (b), (c): nhiệm vụ chạy mã trên đồ thị bảy trang của ghi chú)
+::: exercise Bài tập 04.11 (Khối lượng rác bằng gói mã; câu (a): MMDS Bài 5.4.2, §5.4.6; câu (b), (c): nhiệm vụ chạy mã trên đồ thị bảy trang của ghi chú)
 Hai đồ thị của nhiệm vụ:
 
 - `do_thi_bon_trang()`: đồ thị bốn trang, $\mathrm A\to\mathrm B,\mathrm C,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm C\to\mathrm A$; $\mathrm D\to\mathrm B,\mathrm C$;

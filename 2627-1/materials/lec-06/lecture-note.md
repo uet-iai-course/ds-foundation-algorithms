@@ -1313,12 +1313,22 @@ Góc bỏ qua độ dài: $x$ và $2x$ có góc $0$, nên mọi hàm dấu cho c
 
 Hai điểm gần nhau theo khoảng cách Euclid có hình chiếu gần nhau trên mọi đường thẳng. Chia một đường thẳng thành các đoạn bằng nhau và coi mỗi đoạn là một thùng cho một hàm băm; biên của các đoạn phải được đặt ngẫu nhiên.
 
-::: example Ví dụ 06.16 (Ba điểm trên trục thứ nhất)
-**Dữ kiện.** $w_1=(1,2,3)$, $w_2=(0,2,4)$, $w_3=(4,3,2)$; chiếu lên trục thứ nhất, thùng là các đoạn $[i,i+1)$ dài $a=1$, biên cố định tại các số nguyên.
+::: example Ví dụ 06.16 (Biên cố định trên trục thứ nhất)
+**Dữ kiện.** Năm điểm trong $\mathbb R^3$: $w_1=(1,2,3)$, $w_2=(0,2,4)$, $w_3=(4,3,2)$, $z_1=(0{,}25,0,0)$, $z_2=(-0{,}25,0,0)$. Chiếu lên trục thứ nhất; thùng là các đoạn $[i,i+1)$ dài $a=1$, biên cố định tại các số nguyên.
 
-**Tính thùng.** Hình chiếu $1$, $0$, $4$ cho thùng $\lfloor1\rfloor=1$, $\lfloor0\rfloor=0$, $\lfloor4\rfloor=4$.
+**Tính thùng.** Hình chiếu của $w_1$, $w_2$, $w_3$ là $1$, $0$, $4$, cho thùng $\lfloor1\rfloor=1$, $\lfloor0\rfloor=0$, $\lfloor4\rfloor=4$. Hình chiếu của $z_1$, $z_2$ là $0{,}25$ và $-0{,}25$, cho thùng $\lfloor0{,}25\rfloor=0$ và $\lfloor-0{,}25\rfloor=-1$.
 
-**Đọc kết quả.** $\lVert w_1-w_2\rVert_2=\sqrt{1+0+1}=\sqrt2$, nhưng biên tại $1$ tách hai hình chiếu, và với biên cố định hai điểm này không bao giờ chung thùng trên trục thứ nhất.
+**Tính khoảng cách.**
+$$
+\begin{aligned}
+\lVert w_1-w_2\rVert_2&=\sqrt{1^2+0^2+1^2}\\
+&=\sqrt2\approx1{,}41,\\
+\lVert z_1-z_2\rVert_2&=\sqrt{0{,}5^2+0^2+0^2}\\
+&=0{,}5.
+\end{aligned}
+$$
+
+**Đọc kết quả.** Hình chiếu của $w_1$, $w_2$ cách nhau $1=a$, nên hai điểm khác thùng với mọi vị trí biên. Hình chiếu của $z_1$, $z_2$ cách nhau $0{,}5<a$ nhưng nằm hai phía biên $0$, nên biên cố định đặt hai điểm vào hai thùng $0$ và $-1$. Trên trục thứ nhất, cặp $z_1$, $z_2$ cách nhau $0{,}5$ khác thùng như cặp $w_1$, $w_2$ cách nhau $\sqrt2$.
 :::
 
 ::: definition Định nghĩa 06.32 (Họ chiếu có dịch ngẫu nhiên)
@@ -1499,7 +1509,7 @@ Cho hai chuỗi $x$, $y$. **Khoảng cách chỉnh sửa** (edit distance) $d_E(
 Xóa khỏi $x$ mọi ký tự ngoài một dãy con chung dài nhất tốn $\lvert x\rvert-\operatorname{lcs}$ phép, rồi chèn $\lvert y\rvert-\operatorname{lcs}$ ký tự còn thiếu cho $y$; vậy $d_E\le\lvert x\rvert+\lvert y\rvert-2\operatorname{lcs}$. Ngược lại, xét một dãy phép chèn và xóa biến $x$ thành $y$, và gọi $\eta$ là số ký tự của $x$ còn lại trong $y$. Chèn và xóa không đổi thứ tự của các ký tự còn lại, nên $\eta$ ký tự đó là một dãy con chung và $\eta\le\operatorname{lcs}$. Dãy phép phải xóa ít nhất $\lvert x\rvert-\eta$ ký tự và chèn ít nhất $\lvert y\rvert-\eta$ ký tự, tổng ít nhất $\lvert x\rvert+\lvert y\rvert-2\eta\ge\lvert x\rvert+\lvert y\rvert-2\operatorname{lcs}$. $\square$
 :::
 
-::: example Ví dụ 06.17 (Sửa `abcde` thành `acfdeg`)
+::: example Ví dụ 06.17 (Sửa abcde thành acfdeg)
 **Dữ kiện.** $x=\texttt{abcde}$, $y=\texttt{acfdeg}$.
 
 **Sửa trực tiếp.** Xóa `b`, chèn `f` sau `c`, chèn `g` ở cuối: ba phép.
@@ -1540,12 +1550,12 @@ Hình vẽ ba khóa của Tình huống 06.1: mỗi khóa sinh một tập cặp
 
 **Mô hình và giả thiết.** Mỗi ô có điểm đặc trưng với xác suất $0{,}2$, độc lập; với hai ảnh cùng ngón, ô có điểm đặc trưng ở ảnh này thì có ở ảnh kia với xác suất $0{,}8$. Mỗi hàm băm chọn ba ô đều và độc lập trong lưới; ảnh có điểm đặc trưng ở cả ba ô vào thùng chung của hàm. Ảnh truy vấn băm bằng cùng các hàm, và chỉ ảnh chung thùng được so. Hai ảnh khác ngón cùng vào thùng của một hàm với xác suất $p_F=(0{,}2^3)^2=0{,}000064$, hai ảnh cùng ngón với $p_T=0{,}2^3\cdot0{,}8^3=0{,}008\cdot0{,}512=0{,}004096$. Hai phép ghép của Định nghĩa 06.22 và Mệnh đề 06.24(b) cho:
 
-- Ghép ít nhất một $1\,024$ hàm: xác suất ảnh khác ngón là ứng viên bằng $1-(1-p_F)^{1024}\approx0{,}0634$; bỏ sót ảnh cùng ngón với xác suất $(1-p_T)^{1024}\approx0{,}0150$.
-- Ghép đồng thời hai nhóm, mỗi nhóm ghép ít nhất một $1\,024$ hàm, cài bằng giao hai tập ứng viên: $0{,}0634^2\approx0{,}004024$ và $1-(1-0{,}0150)^2\approx0{,}0297$.
+- Ghép ít nhất một $1\,024$ hàm: xác suất ảnh khác ngón là ứng viên bằng $1-(1-p_F)^{1024}\approx0{,}0634366$; bỏ sót ảnh cùng ngón với xác suất $(1-p_T)^{1024}\approx0{,}0149519$.
+- Ghép đồng thời hai nhóm, mỗi nhóm ghép ít nhất một $1\,024$ hàm, cài bằng giao hai tập ứng viên: $0{,}0634366^2\approx0{,}004024$ và $1-(1-0{,}0149519)^2\approx0{,}0297$.
 
 **Chi phí.** Tỷ lệ ảnh khác ngón phải so giảm từ khoảng $6{,}3\%$ xuống khoảng $0{,}4\%$ của kho, khoảng $15{,}8$ lần, đổi lại xác suất bỏ sót tăng khoảng gấp đôi và thêm $1\,024$ hàm cùng một phép giao tập mã ảnh.
 
-**Kết luận.** Lựa chọn phụ thuộc chi phí một lần so vân tay và hậu quả một lần bỏ sót. Các số trên dùng giả thiết độc lập của Mệnh đề 06.24 trên cùng một cặp ảnh. Giả thiết này bị vi phạm: với một cặp cố định, xác suất $p$ để một hàm đưa hai ảnh vào chung thùng, lấy theo cách chọn ba ô, thay đổi theo cặp, và $p_T$ là kỳ vọng của $p$ theo cách sinh ảnh. Với ghép ít nhất một, hàm $\xi\mapsto(1-\xi)^{1024}$ lồi, nên theo bất đẳng thức Jensen, xác suất bỏ sót thật $\mathbb E[(1-p)^{1024}]$ không nhỏ hơn $0{,}0150$. Với hai nhóm, hàm tương ứng không lồi cũng không lõm, nên không suy ra được chiều lệch.
+**Kết luận.** Lựa chọn phụ thuộc chi phí một lần so vân tay và hậu quả một lần bỏ sót. Các số trên dùng giả thiết độc lập của Mệnh đề 06.24 trên cùng một cặp ảnh. Giả thiết này bị vi phạm: với một cặp cố định, xác suất $p$ để một hàm đưa hai ảnh vào chung thùng, lấy theo cách chọn ba ô, thay đổi theo cặp, và $p_T$ là kỳ vọng của $p$ theo cách sinh ảnh. Với ghép ít nhất một, hàm $\xi\mapsto(1-\xi)^{1024}$ lồi, nên theo bất đẳng thức Jensen, xác suất bỏ sót thật $\mathbb E[(1-p)^{1024}]$ không nhỏ hơn $(1-p_T)^{1024}\approx0{,}0149519$. Với hai nhóm, hàm tương ứng không lồi cũng không lõm, nên không suy ra được chiều lệch.
 :::
 
 ![Lưới ô của ảnh vân tay với ba ô chọn trước; ảnh có đủ ba ô vào thùng chung, ảnh thiếu ô không vào thùng.](img/lec-06/phep-thu-van-tay.svg)

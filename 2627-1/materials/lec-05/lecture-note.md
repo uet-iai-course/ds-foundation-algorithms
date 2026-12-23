@@ -126,7 +126,7 @@ Tính từ riêng $D$ cho phép lập tập mỗi tài liệu một lần rồi 
 
 Tập ký tự vi phạm chiều thứ hai của đầu ra: văn bản tiếng Anh dài chứa gần đủ bảng chữ cái, nên hầu như mọi cặp có Jaccard gần 1. Tập một phần tử vi phạm chiều thứ nhất: đổi một ký tự làm mất mọi phần chung. Đoạn có độ dài cố định nằm giữa hai cực đó.
 
-Ngưỡng $t$ của Định nghĩa 01.10 chỉ có nghĩa cùng với quy tắc và loại dữ liệu: Jaccard của hai trang phản chiếu thường trên $0{,}9$, còn trên tập mặt hàng đã mua, Jaccard $0{,}2$ có thể đã đủ bất thường để coi hai khách hàng có cùng sở thích (MMDS, §3.1.3, tr.76).
+Ngưỡng $t$ của Định nghĩa 01.10 chỉ có nghĩa cùng với quy tắc và loại dữ liệu: Jaccard của hai trang phản chiếu thường trên $0{,}9$, còn trên tập mặt hàng đã mua, Jaccard $0{,}2$ có thể đã đủ bất thường để coi hai khách hàng có cùng sở thích (MMDS, §3.1.3).
 
 **Ứng dụng.** Các hệ thống sau biểu diễn tài liệu bằng tập mọi đoạn liên tiếp gồm $k$ đơn vị; đơn vị là ký tự ở MOSS, là từ ở Elasticsearch và ở Lee và cộng sự; Broder cho phép ký tự, từ hay dòng.
 
@@ -205,7 +205,7 @@ Số vị trí bắt đầu hợp lệ là $w=\max(0,\ell-k+1)$: bằng $\ell-k+
 
 Thay ký tự ở vị trí $p$ chỉ đổi những cửa sổ chứa $p$, tức các cửa sổ bắt đầu từ $\max(0,p-k+1)$ đến $\min(p,\ell-k)$, nhiều nhất $k$ cửa sổ. Các cửa sổ khác giữ nguyên chuỗi của mình.
 
-::: example Ví dụ 05.3 (Một ký tự đổi trong `abcdabd`)
+::: example Ví dụ 05.3 (Một ký tự đổi trong abcdabd)
 **Dữ kiện.** $D=\texttt{abcdabd}$, $D'=\texttt{abcxabd}$, $k=2$; hai chuỗi khác nhau ở vị trí $p=3$.
 
 **Cửa sổ đổi.** Các cửa sổ chứa vị trí 3 bắt đầu tại $\max(0,2)=2$ và $\min(3,5)=3$: `cd`, `da` của $D$ thành `cx`, `xa` của $D'$. Bốn cửa sổ còn lại trùng nhau.
@@ -280,7 +280,7 @@ Lập $S_k(D)$ là trượt một cửa sổ độ dài $k$ dọc tài liệu v�
 | *tra và chèn* | $w$ | $O(k)$ kỳ vọng | $O(wk)$ kỳ vọng |
 :::
 
-::: example Ví dụ 05.4 (Chạy tay TẠO-TẬP-SHINGLE trên `abcdabd`)
+::: example Ví dụ 05.4 (Chạy tay TẠO-TẬP-SHINGLE trên abcdabd)
 **Dữ kiện.** $D=\texttt{abcdabd}$, $\ell=7$, $k=2$; vòng lặp chạy $j=0,\ldots,5$.
 
 **Cắt cửa sổ, tra và chèn.** Mỗi dòng là một lượt của vòng lặp; cột cuối là $S$ sau lượt đó.
@@ -420,7 +420,7 @@ Bỏ mọi dấu cách bắt được cách viết liền và cách viết tách
 ::: remark Nhận xét 05.7 (Chọn độ dài $k$ và kích thước của mã)
 Với bảng chữ cái 26 chữ cái và dấu cách, có $27^5=14\,348\,907$ chuỗi 5 ký tự, nhiều hơn số ký tự của một thư điện tử thông thường, nên $k=5$ phù hợp cho thư điện tử. Các chữ cái không xuất hiện đều nhau; quy tắc thực hành là coi văn bản tiếng Anh có khoảng 20 ký tự thường dùng và chọn $k$ sao cho $20^k$ lớn hơn nhiều so với số shingle của một tài liệu. Với bài báo nghiên cứu, $k=9$ được xem là an toàn.
 
-Với $k=9$, có $27^9\approx7{,}6\cdot10^{12}$ chuỗi, nhiều hơn $2^{32}=4\,294\,967\,296$ giá trị 4 byte, nên băm 9-shingle thành 4 byte có thể làm hai shingle khác nhau trùng mã. Lưu thẳng 4-shingle cũng tốn 4 byte mỗi phần tử, nhưng chỉ có khoảng $20^4=160\,000$ chuỗi 4 ký tự thường gặp, tức khoảng $3{,}7\cdot10^{-5}$ số giá trị 4 byte, nên hai tài liệu không liên quan vẫn chung nhiều 4-shingle. Mã của 9-shingle trải trên gần hết các giá trị 4 byte; cùng 4 byte, 9-shingle băm phân biệt tài liệu tốt hơn (MMDS, §3.2.2–3.2.3, tr.79–80).
+Với $k=9$, có $27^9\approx7{,}6\cdot10^{12}$ chuỗi, nhiều hơn $2^{32}=4\,294\,967\,296$ giá trị 4 byte, nên băm 9-shingle thành 4 byte có thể làm hai shingle khác nhau trùng mã. Lưu thẳng 4-shingle cũng tốn 4 byte mỗi phần tử, nhưng chỉ có khoảng $20^4=160\,000$ chuỗi 4 ký tự thường gặp, tức khoảng $3{,}7\cdot10^{-5}$ số giá trị 4 byte, nên hai tài liệu không liên quan vẫn chung nhiều 4-shingle. Mã của 9-shingle trải trên gần hết các giá trị 4 byte; cùng 4 byte, 9-shingle băm phân biệt tài liệu tốt hơn (MMDS, §3.2.2–3.2.3).
 :::
 
 <!-- note-topic-id: lec-05-topic-11 -->
@@ -889,7 +889,7 @@ Giảm sai số một nửa đòi tăng $n$ bốn lần. Cận $1/(2\sqrt n)$ kh
 :::
 
 ::: proof
-(a) ƯỚC-LƯỢNG-JACCARD duyệt $n$ tọa độ, mỗi tọa độ một phép so; có $C(C-1)/2$ cặp. (b) Có $nC$ lời gọi MINHASH, mỗi lời gọi xét không quá $R$ phần tử, và trường hợp xấu nhất xảy ra khi phần tử duy nhất của một tập đứng cuối hoán vị. Mỗi hoán vị lưu $R$ phần tử. (c) Ma trận có $n$ hàng, $C$ cột. $\square$
+(a) ƯỚC-LƯỢNG-JACCARD duyệt $n$ tọa độ, mỗi tọa độ một phép so; có $C(C-1)/2$ cặp. (b) Có $nC$ lời gọi MINHASH, mỗi lời gọi xét không quá $R$ phần tử, nên tổng không quá $nRC$. Tổng bằng $nRC$ khi mọi lời gọi duyệt hết $R$ phần tử, tức mỗi tập rỗng hoặc chỉ gồm một phần tử đứng cuối mọi hoán vị. Mỗi hoán vị lưu $R$ phần tử. (c) Ma trận có $n$ hàng, $C$ cột. $\square$
 :::
 
 ::: remark Nhận xét 05.21 (Trong thực hành)
@@ -1302,7 +1302,7 @@ Trong Ví dụ 05.17, khi thứ tự trong mỗi nhóm được chọn đều, (
 **Kỳ vọng.** Cộng theo $i\in J$, số tọa độ trùng có kỳ vọng $\lvert J\rvert s$ khi $Q$ cố định, nên kỳ vọng của $\widehat s$ khi $Q$ cố định là $s$. Lấy kỳ vọng theo $Q$ được $\mathbb E[\widehat s]=s$. $\square$
 :::
 
-Kết quả này là Bổ đề 6 của Li, Owen và Zhang (2012, §3.4); MMDS (§3.3.7, tr.88) nêu cùng ý. Với kho tài liệu, $49\,992$ mã của một tài liệu chia cho 256 nhóm cho khoảng 195 mã mỗi nhóm. Chi phí còn tới $R=2^{32}\approx4{,}3\cdot10^9$ phép băm và không quá $L\le4{,}9992\cdot10^{10}$ phép so.
+Kết quả này là Bổ đề 6 của Li, Owen và Zhang (2012, §3.4); MMDS (§3.3.7) nêu cùng ý. Với kho tài liệu, $49\,992$ mã của một tài liệu chia cho 256 nhóm cho khoảng 195 mã mỗi nhóm. Chi phí còn tới $R=2^{32}\approx4{,}3\cdot10^9$ phép băm và không quá $L\le4{,}9992\cdot10^{10}$ phép so.
 
 ::: remark Nhận xét 05.32 (Trong thực hành)
 Bộ lọc `min_hash` của Elasticsearch tính chữ ký theo nhóm giá trị băm: mặc định một hàm băm (`hash_count` = 1), giá trị băm chia thành `bucket_count` = 512 nhóm, và mỗi nhóm giữ giá trị nhỏ nhất. Mặc định (`with_rotation` bật khi có hơn một nhóm), nhóm rỗng nhận giá trị của nhóm khác rỗng đầu tiên bên phải, vòng lại nhóm đầu khi hết (Elasticsearch, "MinHash token filter").
@@ -1466,12 +1466,12 @@ Các bài tập củng cố của chương, Bài tập 05.7 đến 05.22, nằm 
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
 
 - Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press, Chương 3. Sách và trang chiếu của các tác giả: http://www.mmds.org.
-  - §3.1.1–3.1.3, tr.74–77: Mục 1, Đọc thêm.
-  - §3.2.1–3.2.3, tr.78–80: Mục 2, 3.
-  - §3.2.4, tr.80: Đọc thêm.
-  - §3.3.1–3.3.5, tr.81–86: Mục 4, 5.1–5.3.
-  - §3.3.6–3.3.7, tr.86–90 (Ví dụ 3.9): Mục 5.4.
-  - Ví dụ 3.10, tr.92: Ví dụ 05.2, Tình huống 05.1.
+  - §3.1.1–3.1.3: Mục 1, Đọc thêm.
+  - §3.2.1–3.2.3: Mục 2, 3.
+  - §3.2.4: Đọc thêm.
+  - §3.3.1–3.3.5: Mục 4, 5.1–5.3.
+  - §3.3.6–3.3.7 (Ví dụ 3.9): Mục 5.4.
+  - Ví dụ 3.10: Ví dụ 05.2, Tình huống 05.1.
   - Các bài của §3.1.4, §3.2.5, §3.3.8: tệp bài tập Bài 05.
 - Trang chiếu Chương 3 của sách MMDS (http://www.mmds.org) và bài LSH I của Stanford CS246 (03-lsh): Mục 2–5.
 - Broder, A. Z. (1997). On the resemblance and containment of documents. *Compression and Complexity of Sequences (SEQUENCES '97)*, IEEE: Mục 1.1, 2.1, Mục 4.

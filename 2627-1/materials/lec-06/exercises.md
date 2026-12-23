@@ -21,7 +21,7 @@ Các bài tập củng cố 06.11–06.31 dưới đây lấy từ bài tập cu
 
 ## Mức nhận biết
 
-::: exercise Bài tập 06.11 (Khoảng cách $L_1$ và $L_2$; MMDS Bài 3.5.2, §3.5.7, tr.102)
+::: exercise Bài tập 06.11 (Khoảng cách $L_1$ và $L_2$; MMDS Bài 3.5.2, §3.5.7)
 Cho hai điểm $x=(5,6,7)$ và $y=(8,2,4)$ trong $\mathbb R^3$. Tính khoảng cách $L_1$ và khoảng cách Euclid $\lVert x-y\rVert_2$ giữa $x$ và $y$.
 :::
 
@@ -42,7 +42,7 @@ $$
 **Kiểm tra lại.** Với ba tọa độ, bất đẳng thức Cauchy–Schwarz cho $\lVert x-y\rVert_1\le\sqrt3\,\lVert x-y\rVert_2$, tức $\lVert x-y\rVert_2\ge10/\sqrt3\approx5{,}774$; giá trị $5{,}831$ thỏa điều này và không vượt $\lVert x-y\rVert_1=10$.
 :::
 
-::: exercise Bài tập 06.12 (Khoảng cách Jaccard của hai cặp tập; MMDS Bài 3.5.4, §3.5.7, tr.102)
+::: exercise Bài tập 06.12 (Khoảng cách Jaccard của hai cặp tập; MMDS Bài 3.5.4, §3.5.7)
 Cho hai cặp tập:
 
 - $S=\{1,2,3,4\}$ và $T=\{2,3,4,5\}$;
@@ -76,7 +76,7 @@ Cặp thứ hai: $0^2=0$ và $1-(1-0)^2=0$.
 **Kiểm tra lại.** Hai tập khác nhau ở các phần tử của hiệu đối xứng $\{1,5\}$, nên $d_J(S,T)=2/5$ cũng bằng số phần tử của hiệu đối xứng chia số phần tử của hợp. Với câu (c), công thức hợp hai biến cố độc lập cho $\tfrac9{25}+\tfrac9{25}-\bigl(\tfrac9{25}\bigr)^2=\tfrac{450-81}{625}=\tfrac{369}{625}$.
 :::
 
-::: exercise Bài tập 06.13 (Cosin và góc của bốn cặp véc-tơ; MMDS Bài 3.5.5, §3.5.7, tr.102)
+::: exercise Bài tập 06.13 (Cosin và góc của bốn cặp véc-tơ; MMDS Bài 3.5.5, §3.5.7)
 Cho bốn cặp véc-tơ khác $0$:
 
 - (a) $(3,-1,2)$ và $(-2,3,1)$;
@@ -110,7 +110,7 @@ Tính tích vô hướng và bình phương hai chuẩn trước, rồi lấy $\
 **Kiểm tra lại.** Ở (a), $x-y=(5,-4,1)$ có $\lVert x-y\rVert_2^2=25+16+1=42$, và định lý cosin cho $14+14-2\cdot(-7)=42$. Ở (b), véc-tơ thứ hai bằng $2$ lần véc-tơ thứ nhất, nên hai véc-tơ cùng hướng và mọi hàm dấu cho chúng cùng giá trị, khớp xác suất $1$.
 :::
 
-::: exercise Bài tập 06.14 (Khoảng cách Hamming của bốn véc-tơ bit; MMDS Bài 3.5.10, §3.5.7, tr.103)
+::: exercise Bài tập 06.14 (Khoảng cách Hamming của bốn véc-tơ bit; MMDS Bài 3.5.10, §3.5.7)
 Cho bốn véc-tơ bit $\mathrm A=000000$, $\mathrm B=110011$, $\mathrm C=010101$, $\mathrm D=011100$. Tính khoảng cách Hamming $d_H$ (Định nghĩa 06.19) của sáu cặp AB, AC, AD, BC, BD, CD.
 :::
 
@@ -135,7 +135,7 @@ Cặp CD gần nhất, cặp BD xa nhất.
 
 ## Mức tính toán hoặc chứng minh
 
-::: exercise Bài tập 06.15 (Đường xác suất của ba cấu hình; MMDS Bài 3.4.1, §3.4.4, tr.96)
+::: exercise Bài tập 06.15 (Đường xác suất của ba cấu hình; MMDS Bài 3.4.1, §3.4.4)
 Xác suất thành ứng viên của một cặp có Jaccard $s$ là $P_{b,r}(s)=1-(1-s^r)^b$ (Định lý 06.8). Tính $P_{b,r}(s)$ tại $s=0{,}1;\ 0{,}2;\ \ldots;\ 0{,}9$ cho ba cấu hình:
 
 - $r=3$ hàng mỗi dải, $b=10$ dải;
@@ -167,7 +167,7 @@ Mỗi ô tính theo ba bước. Chẳng hạn với $s=0{,}5$, $r=3$, $b=10$: $s
 **Kiểm tra lại.** Với $s=0{,}1$, $r=3$, $b=10$: $s^r=0{,}001$, và khai triển nhị thức cho $(1-0{,}001)^{10}\approx1-0{,}01+45\cdot10^{-6}-120\cdot10^{-9}=0{,}99004488$, nên $P\approx0{,}00995512$, khớp ô đầu của bảng.
 :::
 
-::: exercise Bài tập 06.16 (Ngưỡng một nửa so với xấp xỉ; MMDS Bài 3.4.2, §3.4.4, tr.96)
+::: exercise Bài tập 06.16 (Ngưỡng một nửa so với xấp xỉ; MMDS Bài 3.4.2, §3.4.4)
 Với từng cấu hình $(r,b)=(3,10)$, $(6,20)$, $(5,50)$ của Bài tập 06.15, tính ngưỡng một nửa $s_{1/2}$, tức giá trị $s$ có $1-(1-s^r)^b=1/2$, và lập bảng so $s_{1/2}$ với xấp xỉ $(1/b)^{1/r}$.
 :::
 
@@ -189,7 +189,7 @@ Cả ba xấp xỉ lớn hơn ngưỡng một nửa, đúng như Mệnh đề 06
 **Kiểm tra lại.** Với $(r,b)=(3,10)$: $0{,}406088^3\approx0{,}066967$ và $1-2^{-1/10}\approx0{,}066967$; $(1-0{,}066967)^{10}\approx0{,}5000$, nên $P_{10,3}(0{,}406088)=1/2$.
 :::
 
-::: exercise Bài tập 06.17 (Bốn chuỗi phép ghép trên họ MinHash; MMDS Bài 3.6.1, §3.6.4, tr.108)
+::: exercise Bài tập 06.17 (Bốn chuỗi phép ghép trên họ MinHash; MMDS Bài 3.6.1, §3.6.4)
 Bắt đầu từ họ MinHash, gọi $p$ là xác suất một hàm MinHash cho hai tập cùng giá trị. Các hàm của mọi phép ghép rút độc lập. Với mỗi chuỗi phép ghép dưới đây, áp từ trái sang phải, viết xác suất hai tập được nhận dưới dạng hàm của $p$, kèm xác suất sau từng phép:
 
 - (a) ghép đồng thời bậc 2, rồi ghép ít nhất một bậc 3;
@@ -225,7 +225,7 @@ Ba chuỗi (a), (b), (d) nâng cả hai xác suất, và (b) nâng $p=0{,}4$ nhi
 **Kiểm tra lại.** Tại $p=0$ cả bốn biểu thức bằng $0$, tại $p=1$ cả bốn bằng $1$. Kiểm (b) qua phần bù: hai tập bị loại khi ít nhất một trong hai nhóm loại, và một nhóm ghép ít nhất một bậc 3 loại với xác suất $(1-p)^3$. Tại $p=0{,}8$: $0{,}2^3=0{,}008$, và hai biến cố "nhóm 1 loại", "nhóm 2 loại" độc lập vì hai nhóm dùng các hàm rút độc lập, nên theo bao hàm–loại trừ, xác suất bị loại là $0{,}008+0{,}008-0{,}008^2=0{,}015936$. Xác suất được nhận là $1-0{,}015936=0{,}984064$, khớp $0{,}9841$ của bảng.
 :::
 
-::: exercise Bài tập 06.18 (Họ chọn tọa độ trên sáu bit; MMDS Bài 3.7.1, §3.7.6, tr.113)
+::: exercise Bài tập 06.18 (Họ chọn tọa độ trên sáu bit; MMDS Bài 3.7.1, §3.7.6)
 Họ chọn tọa độ trên $\{0,1\}^6$ gồm sáu hàm $f_i(x)=x_i$, $i=1,\ldots,6$ (Định nghĩa 06.27). Xét bốn véc-tơ $\mathrm A=000000$, $\mathrm B=110011$, $\mathrm C=010101$, $\mathrm D=011100$ của Bài tập 06.14.
 
 - (a) Với mỗi cặp AB, AC, AD, BC, BD, CD, xác định các hàm $f_i$ làm cặp đó thành ứng viên.
@@ -253,7 +253,7 @@ Hàm $f_i$ làm một cặp thành ứng viên khi hai véc-tơ có cùng bit �
 **Kiểm tra lại.** Đếm theo hàm: nếu $k$ trong bốn véc-tơ có bit 1 ở vị trí $i$, hàm $f_i$ nhận $\binom k2+\binom{4-k}2$ cặp. Sáu vị trí có $k=1,3,1,2,1,2$, nên sáu hàm nhận $3,3,3,2,3,2$ cặp, tổng $16$, bằng $2+3+3+3+1+4=16$ của bảng.
 :::
 
-::: exercise Bài tập 06.19 (Chữ ký dấu với bốn pháp tuyến; MMDS Bài 3.7.2, §3.7.6, tr.113–114)
+::: exercise Bài tập 06.19 (Chữ ký dấu với bốn pháp tuyến; MMDS Bài 3.7.2, §3.7.6)
 Cho bốn pháp tuyến $v_1=(1,1,1,-1)$, $v_2=(1,1,-1,1)$, $v_3=(1,-1,1,1)$, $v_4=(-1,1,1,1)$ và ba véc-tơ $x=(2,3,4,5)$, $y=(-2,3,-4,5)$, $z=(2,-3,4,-5)$; quy ước $\operatorname{sign}(0)=+1$.
 
 - (a) Tính chữ ký dấu của ba véc-tơ theo CHỮ-KÝ-DẤU (Thuật toán 06.31).
@@ -286,7 +286,7 @@ Bốn pháp tuyến cố định, không rút theo phân phối đẳng hướng
 **Kiểm tra lại.** $z=-y$, nên góc giữa $y$ và $z$ là $\pi$, và mọi tích $v_i\cdot z$ là số đối của $v_i\cdot y$: bốn tích đều khác $0$, nên hai chữ ký ngược nhau ở cả bốn vị trí. Góc của $x$, $z$ bằng $\pi$ trừ góc của $x$, $y$: $180^\circ-74{,}974^\circ=105{,}026^\circ$.
 :::
 
-::: exercise Bài tập 06.20 (Chiếu lên ba trục với $a=1$ và $a=2$; MMDS Bài 3.7.5(a–c), §3.7.6, tr.114)
+::: exercise Bài tập 06.20 (Chiếu lên ba trục với $a=1$ và $a=2$; MMDS Bài 3.7.5(a–c), §3.7.6)
 Cho ba điểm $w_1=(1,2,3)$, $w_2=(0,2,4)$, $w_3=(4,3,2)$ trong $\mathbb R^3$. Ba hàm băm là phép chiếu lên ba trục tọa độ, với thùng là các khoảng nửa mở $[ka,(k+1)a)$, $k\in\mathbb Z$, biên cố định như Ví dụ 06.16: điểm có tọa độ thứ $i$ bằng $\xi$ vào thùng $\lfloor\xi/a\rfloor$ của trục $i$. Một cặp là ứng viên khi hai điểm cùng thùng ở ít nhất một trục.
 
 - (a) Gán thùng cho mỗi điểm trên mỗi trục với $a=1$.
@@ -313,7 +313,7 @@ Với $a=1$, thành phần thứ nhất của ba ô là ba thùng $1$, $0$, $4$ 
 **Kiểm tra lại.** Với $a=1$, mọi tọa độ là số nguyên, nên hai điểm cùng thùng ở một trục khi và chỉ khi hai tọa độ ở trục đó bằng nhau. So từng trục: trục 1 có $1,0,4$, trục 2 có $2,2,3$, trục 3 có $3,4,2$; chỉ trục 2 có hai tọa độ bằng nhau, của $w_1$ và $w_2$, nên tập ứng viên là $\{(1,2)\}$. Với $a=2$, hai số nguyên cùng thùng khi và chỉ khi chúng là $2k$ và $2k+1$ hoặc bằng nhau; ở trục 2, các cặp $(2,2)$, $(2,3)$, $(2,3)$ đều thỏa, nên mọi cặp là ứng viên.
 :::
 
-::: exercise Bài tập 06.21 (Ba hàm trên số nguyên không âm; MMDS Bài 3.5.1, §3.5.7, tr.101–102)
+::: exercise Bài tập 06.21 (Ba hàm trên số nguyên không âm; MMDS Bài 3.5.1, §3.5.7)
 Trên tập các số nguyên không âm, xét ba hàm:
 
 - (a) $\max(x,y)$, số lớn hơn trong hai số;
@@ -344,7 +344,7 @@ theo bất đẳng thức tam giác của giá trị tuyệt đối. $\square$
 **Kiểm tra lại.** Hai hàm ở (a) và (c) thỏa ba điều kiện còn lại: chúng không âm, đối xứng, và $\max(x,z)\le\max(x,y)+\max(y,z)$ vì $\max(x,z)$ bằng $x$ hoặc $z$, còn $x+z\le(x+y)+(y+z)$ vì $y\ge0$. Điều kiện thứ hai là điều kiện duy nhất chúng vi phạm, và tại $x=y=0$ cả ba hàm bằng $0$, nên phản ví dụ phải dùng $x=y>0$.
 :::
 
-::: exercise Bài tập 06.22 (Góc giữa hai véc-tơ bit; MMDS Bài 3.5.6, §3.5.7, tr.102)
+::: exercise Bài tập 06.22 (Góc giữa hai véc-tơ bit; MMDS Bài 3.5.6, §3.5.7)
 Cho hai véc-tơ $x,y\in\{0,1\}^D$ khác $0$.
 
 - (a) Chứng minh góc $\theta(x,y)$ của Định nghĩa 06.18 không vượt $\pi/2$, tức $90^\circ$.
@@ -363,7 +363,7 @@ Viết $x\cdot y=\sum_ix_iy_i$ và xét các giá trị có thể của từng t
 **Kiểm tra lại.** Cặp (d) của Bài tập 06.13 gồm hai véc-tơ bit có một vị trí cùng bit 1: góc $60^\circ\le90^\circ$ và xác suất cùng dấu $2/3\ge1/2$.
 :::
 
-::: exercise Bài tập 06.23 (Khoảng cách chỉnh sửa của ba cặp chuỗi; đọc thêm; MMDS Bài 3.5.7, §3.5.7, tr.102)
+::: exercise Bài tập 06.23 (Khoảng cách chỉnh sửa của ba cặp chuỗi; đọc thêm; MMDS Bài 3.5.7, §3.5.7)
 Chỉ dùng phép chèn và phép xóa một ký tự (Định nghĩa 06.37), tính khoảng cách chỉnh sửa $d_E$ của từng cặp chuỗi:
 
 - (a) `abcdef` và `bdaefc`;
@@ -391,7 +391,7 @@ Tìm một dãy con chung dài nhất, rồi dùng $d_E(x,y)=\lvert x\rvert+\lve
 
 ## Mức vận dụng
 
-::: exercise Bài tập 06.24 (Phân dải bằng MapReduce; MMDS Bài 3.4.4, §3.4.4, tr.96)
+::: exercise Bài tập 06.24 (Phân dải bằng MapReduce; MMDS Bài 3.4.4, §3.4.4)
 Cài phân dải (Định nghĩa 06.5) của ma trận chữ ký $\mathrm{SIG}$ cỡ $n\times C$, $n=br$, bằng các công việc MapReduce (Định nghĩa 02.8, 02.9). Ma trận lưu theo cột: mỗi phần tử đầu vào là một cặp khóa–giá trị, khóa là số hiệu cột $c$ và giá trị là cả cột $(\mathrm{SIG}_{1,c},\ldots,\mathrm{SIG}_{n,c})$.
 
 - (a) Viết hàm Map và hàm Reduce của một công việc cho ra các thùng của mọi dải.
@@ -422,7 +422,7 @@ Hàm Map phát đúng các lượt *phát cặp* của PHÁT-CẶP, nên công v
 **Kiểm tra lại.** Với chữ ký bốn hàng của Ví dụ 06.4, $b=2$, $r=2$, công việc thứ nhất phát $bC=8$ cặp và cho bảy thùng: $(1,(1,0))\!:[1,4]$, $(1,(3,2))\!:[2]$, $(1,(0,0))\!:[3]$ ở dải 1 và $(2,(0,3))\!:[1]$, $(2,(3,0))\!:[2]$, $(2,(0,1))\!:[3]$, $(2,(0,0))\!:[4]$ ở dải 2. Hai khóa $(1,(0,0))$ và $(2,(0,0))$ khác nhau nhờ chỉ số dải. Công việc thứ hai phát một cặp $(1,4)$ và cho đầu ra $(1,\{4\})$, khớp $\mathcal C=\{(1,4)\}$ và $Q=1$ của Ví dụ 06.4.
 :::
 
-::: exercise Bài tập 06.25 (Chữ ký dấu với 16 pháp tuyến $\pm1$; MMDS Bài 3.7.3, §3.7.6, tr.114)
+::: exercise Bài tập 06.25 (Chữ ký dấu với 16 pháp tuyến $\pm1$; MMDS Bài 3.7.3, §3.7.6)
 Dùng ba véc-tơ $x=(2,3,4,5)$, $y=(-2,3,-4,5)$, $z=(2,-3,4,-5)$ của Bài tập 06.19 và lấy cả 16 véc-tơ của $\mathbb R^4$ có tọa độ $\pm1$ làm pháp tuyến; quy ước $\operatorname{sign}(0)=+1$.
 
 - (a) Tính chữ ký dấu 16 vị trí của ba véc-tơ.
@@ -470,7 +470,7 @@ Với bốn pháp tuyến của Bài tập 06.19, ba góc ước lượng là $9
 **Kiểm tra lại.** Vì $z=-y$, ở 14 pháp tuyến có $v\cdot y\ne0$, dấu của $z$ ngược dấu của $y$, nên $y$, $z$ khác nhau ở đúng 14 vị trí, và ở mỗi vị trí đó $x$ khác đúng một trong hai véc-tơ. Ở hai pháp tuyến còn lại, $y$ và $z$ cùng dấu $+$, còn $x$ có một dấu $+$ và một dấu $-$. Do đó số vị trí khác của hai cặp đầu cộng lại là $14+2=16=6+10$.
 :::
 
-::: exercise Bài tập 06.26 (Mọi độ dài thùng $a$ cho từng cặp; MMDS Bài 3.7.5(d), §3.7.6, tr.114)
+::: exercise Bài tập 06.26 (Mọi độ dài thùng $a$ cho từng cặp; MMDS Bài 3.7.5(d), §3.7.6)
 Dùng ba điểm $w_1=(1,2,3)$, $w_2=(0,2,4)$, $w_3=(4,3,2)$ và ba phép chiếu lên ba trục tọa độ của Bài tập 06.20. Thùng là các khoảng nửa mở $[ka,(k+1)a)$, $k\in\mathbb Z$, với độ dài thùng $a>0$ tùy ý và biên cố định; một cặp là ứng viên khi hai điểm cùng thùng ở ít nhất một trục. Với mỗi cặp điểm, tìm mọi giá trị $a$ làm cặp đó thành ứng viên.
 :::
 
@@ -497,7 +497,7 @@ $$
 **Kiểm tra lại.** Tại $a=3/2$: $\lfloor3/1{,}5\rfloor=2\ne\lfloor2/1{,}5\rfloor=1$. Tại $a=2$: hai tọa độ $2$ và $3$ cùng thùng $1$. Tại $a=3$: $\lfloor3/3\rfloor=1\ne\lfloor2/3\rfloor=0$. Với $a=1$ và $a=2$, kết quả khớp câu (c) của Bài tập 06.20: chỉ cặp $(1,2)$ khi $a=1$, cả ba cặp khi $a=2$.
 :::
 
-::: exercise Bài tập 06.27 (Kiểm tra đối sánh mục trích dẫn bằng năm xuất bản; MMDS Bài 3.8.1, §3.8.7, tr.121)
+::: exercise Bài tập 06.27 (Kiểm tra đối sánh mục trích dẫn bằng năm xuất bản; MMDS Bài 3.8.1, §3.8.7)
 Một hệ đối sánh hồ sơ (entity resolution) trên các mục trích dẫn (bibliographic reference) chấm điểm mỗi cặp mục theo độ tương đồng của tiêu đề, danh sách tác giả và nơi xuất bản. Mọi mục có năm xuất bản, và năm này đồng khả năng là một trong mười năm gần nhất. Trong các cặp đạt điểm tối đa, độ lệch năm xuất bản trung bình là $0{,}1$. Các cặp ở một mức điểm cố định có độ lệch năm xuất bản trung bình là $2$.
 
 - (a) Tính chính xác độ lệch năm trung bình của một cặp hai mục chọn ngẫu nhiên.
@@ -528,7 +528,7 @@ $$
 **Kiểm tra lại.** $\sum_{k=1}^9k(10-k)=10\cdot45-285=165$, với $45=\sum k$ và $285=\sum k^2$. Thế ngược: $0{,}1\cdot\tfrac{13}{32}+3{,}3\cdot\tfrac{19}{32}=\tfrac{1{,}3+62{,}7}{32}=2$.
 :::
 
-::: exercise Bài tập 06.28 (Ghép ít nhất một 2 048 hàm so với hai nhóm 1 024 hàm; MMDS Bài 3.8.2, §3.8.7, tr.121)
+::: exercise Bài tập 06.28 (Ghép ít nhất một 2 048 hàm so với hai nhóm 1 024 hàm; MMDS Bài 3.8.2, §3.8.7)
 Xét kho ảnh vân tay theo mô hình của Tình huống 06.2: mỗi ô của lưới có điểm đặc trưng với xác suất $0{,}2$; với hai ảnh cùng ngón, ô có điểm đặc trưng ở ảnh này thì có ở ảnh kia với xác suất $0{,}8$. Mỗi hàm băm chọn ba ô, và hai ảnh vào thùng chung của hàm khi cả hai có điểm đặc trưng ở cả ba ô. Dùng các giả thiết độc lập của Tình huống 06.2.
 
 - (a) Với phép ghép ít nhất một 2 048 hàm, tính xác suất hai ảnh khác ngón thành ứng viên và xác suất bỏ sót hai ảnh cùng ngón.
@@ -556,7 +556,7 @@ Cùng 2 048 hàm, cách thứ nhất cho ảnh khác ngón thành ứng viên v�
 **Kiểm tra lại.** Với $p$ nhỏ, $(1-p)^m\approx e^{-mp}$: $e^{-2048\cdot0{,}000064}=e^{-0{,}131072}\approx0{,}87715$, cho $1-0{,}87715=0{,}12285$. Hai nhóm 1 024 hàm ghép ít nhất một với nhau là 2 048 hàm, nên $(1-p_T)^{2048}=0{,}0149519^2\approx0{,}000224$.
 :::
 
-::: exercise Bài tập 06.29 (Số hàm tốt nhất của phép ghép ít nhất một cho vân tay; MMDS Bài 3.8.5, §3.8.7, tr.122)
+::: exercise Bài tập 06.29 (Số hàm tốt nhất của phép ghép ít nhất một cho vân tay; MMDS Bài 3.8.5, §3.8.7)
 Với hai xác suất $p_F=0{,}000064$ và $p_T=0{,}004096$ của Bài tập 06.28, xét phép ghép ít nhất một $b$ hàm rút độc lập. Tìm $b$ làm tổng của xác suất hai ảnh khác ngón thành ứng viên và xác suất bỏ sót hai ảnh cùng ngón nhỏ nhất.
 :::
 
@@ -589,7 +589,7 @@ Vì $(1-p_F)/(1-p_T)>1$, vế trái tăng theo $b$: $\Psi(b+1)<\Psi(b)$ khi $b\l
 
 Hai nhiệm vụ dưới đây chạy gói mã `materials/lec-06/code/` ([tải `code.zip`](materials/lec-06/code.zip); Python 3.10 trở lên, chỉ thư viện chuẩn), từ thư mục đó; tệp `practice-README.md` liệt kê các tệp và các hàm, và `python3 check_practice.py` kiểm mọi con số của ghi chú. Tệp `chon_tham_so.py` chứa `duong_xac_suat`, `nguong_mot_nua`, `chon_so_dai` của Mục 3.2 và `xap_xi_nguong`, tính $(1/b)^{1/r}$; tệp `ba_ho.py` chứa `chu_ky_dau`, `uoc_luong_goc` của Mục 5.2 và `phap_tuyen_pm1(D)`, trả $2^D$ pháp tuyến có tọa độ $\pm1$. Các hàm của Mục 3.2 và `xap_xi_nguong` nhận $b$ trước $r$.
 
-::: exercise Bài tập 06.30 (Đường xác suất và chọn số dải bằng mã; MMDS Bài 3.4.1 và 3.4.2, §3.4.4, tr.96)
+::: exercise Bài tập 06.30 (Đường xác suất và chọn số dải bằng mã; MMDS Bài 3.4.1 và 3.4.2, §3.4.4)
 Dùng ba cấu hình $(r,b)=(3,10)$, $(6,20)$, $(5,50)$ của Bài tập 06.15.
 
 - (a) Dùng `duong_xac_suat` tính lại bảng của Bài tập 06.15, làm tròn sáu chữ số.
@@ -647,7 +647,7 @@ Cột thứ ba và thứ tư khớp hai cột $s_{1/2}$, $(1/b)^{1/r}$ của Bà
 **Kiểm tra lại.** `duong_xac_suat(b, r, [nguong_mot_nua(b, r)])` trả $0{,}5$ với sai số dưới $10^{-12}$ cho cả ba cấu hình, đúng định nghĩa của ngưỡng một nửa.
 :::
 
-::: exercise Bài tập 06.31 (Chữ ký dấu với 16 pháp tuyến bằng mã; MMDS Bài 3.7.3, §3.7.6, tr.114)
+::: exercise Bài tập 06.31 (Chữ ký dấu với 16 pháp tuyến bằng mã; MMDS Bài 3.7.3, §3.7.6)
 Dùng ba véc-tơ $x=(2,3,4,5)$, $y=(-2,3,-4,5)$, $z=(2,-3,4,-5)$ của Bài tập 06.25.
 
 - (a) Dùng `phap_tuyen_pm1(4)`, `chu_ky_dau` và `uoc_luong_goc` tính lại ba chữ ký dấu và ba góc ước lượng của Bài tập 06.25.

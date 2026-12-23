@@ -584,10 +584,10 @@
     <section data-slide-id="L01-D08" class="example-slide">
       <h2>PageRank: tính điểm theo liên kết</h2>
       <figure class="l01-figure l01-short"><img src="img/lec-01/ung-dung-xep-hang-web.svg" role="img" alt="Đồ thị y, a, m và quá trình đọc liên kết, cập nhật điểm, lặp lại."/></figure>
-      <p>Bài 03: mỗi vòng, trang chuyển phần $\beta$ điểm cho các trang nó trỏ tới, phần còn lại chia đều (Định nghĩa 03.8).</p>
+      <p>Bài 03: mỗi vòng, trang chuyển phần $\beta$ điểm cho các trang nó trỏ tới, phần còn lại chia đều (Định nghĩa 03.11).</p>
       <p>Bài 04: PageRank theo chủ đề, TrustRank, khối lượng rác (spam mass), HITS.</p>
       <p class="ex-takeaway">Thuộc tính cần đánh giá: điều kiện hội tụ, tiêu chuẩn dừng, chi phí mỗi vòng.</p>
-      <aside class="notes"><p>Bài 03–04 tính điểm từ đồ thị liên kết để sắp kết quả tìm kiếm. Bài 03 xếp hạng trang bằng phép lặp PageRank, xử lý nút cụt (dead end) và bẫy nhện (spider trap); ánh xạ cập nhật đầy đủ của Định nghĩa 03.8 có hằng số $0&lt;\beta&lt;1$, và điểm của nút cụt cũng được chia đều; lời giải được đánh giá theo điều kiện hội tụ, tiêu chuẩn dừng và chi phí mỗi vòng, đo bằng các đại lượng của Định nghĩa 01.13. Bài 04 xử lý hai bài toán của mạch 1: ưu tiên chủ đề, như ô tô cho truy vấn Jaguar, và hạn chế liên kết rác. Thuộc tính cần đánh giá ở Bài 04 là giả thiết về tín hiệu và giới hạn diễn giải của điểm.</p><p>Nguồn: ghi chú Bài 01, bảng Mục 4.1; MMDS §5.1–5.4; đồ thị y, a, m theo trang chiếu MMDS, <em>Link Analysis</em> 1, tr.19.</p></aside>
+      <aside class="notes"><p>Bài 03–04 tính điểm từ đồ thị liên kết để sắp kết quả tìm kiếm. Bài 03 xếp hạng trang bằng phép lặp PageRank, xử lý nút cụt (dead end) và bẫy nhện (spider trap); ánh xạ cập nhật đầy đủ của Định nghĩa 03.11 có hằng số $0&lt;\beta&lt;1$, và điểm của nút cụt cũng được chia đều; lời giải được đánh giá theo điều kiện hội tụ, tiêu chuẩn dừng và chi phí mỗi vòng, đo bằng các đại lượng của Định nghĩa 01.13. Bài 04 xử lý hai bài toán của mạch 1: ưu tiên chủ đề, như ô tô cho truy vấn Jaguar, và hạn chế liên kết rác. Thuộc tính cần đánh giá ở Bài 04 là giả thiết về tín hiệu và giới hạn diễn giải của điểm.</p><p>Nguồn: ghi chú Bài 01, bảng Mục 4.1; MMDS §5.1–5.4; đồ thị y, a, m theo trang chiếu MMDS, <em>Link Analysis</em> 1, tr.19.</p></aside>
     </section>
     <section data-slide-id="L01-D04" class="example-slide">
       <h2>MinHash và LSH: chọn cặp cần đối chiếu</h2>
@@ -605,7 +605,7 @@
       <p><em>Đồ thị thế giới nhỏ phân tầng</em> (hierarchical navigable small world, HNSW): tìm tham lam ở các tầng trên.</p>
       <p><em>Lượng tử hóa tích</em> (product quantization, PQ): thay đoạn tọa độ bằng chỉ số véc-tơ đại diện gần nhất.</p>
       <p class="ex-takeaway">Cần đánh giá: độ thu hồi, độ trễ, bộ nhớ, chi phí xây dựng.</p>
-      <aside class="notes"><p>Bài 07 còn học chỉ mục phân vùng kết hợp PQ (IVF-PQ). Truy vấn HNSW (Thuật toán 07.17) tìm tham lam ở các tầng trên, từ tầng cao nhất xuống, rồi tìm kiếm chùm (beam search) ở tầng 0. PQ (Định nghĩa 07.27) chia véc-tơ thành các đoạn tọa độ liên tiếp và thay mỗi đoạn bằng chỉ số của véc-tơ đại diện gần nó nhất trong danh sách chọn trước cho đoạn đó. Bài 07 giải bài toán $k$ hàng xóm gần nhất của mạch 1 theo cách gần đúng, nên tập đúng $\mathcal N_k(\mathbf y)$ với quy tắc phá hòa là chuẩn để đối chiếu. Bốn thuộc tính cần đánh giá là đại lượng của Định nghĩa 01.13; với ví dụ năm hàng xóm, độ thu hồi tại $k$ bằng $3/5$.</p><p>Nguồn: ghi chú Bài 01, bảng Mục 4.1; Princeton COS 597A, lớp 8–9; Stanford BIODS 271, L12.</p></aside>
+      <aside class="notes"><p>Bài 07 còn học chỉ mục phân vùng kết hợp PQ (IVF-PQ). Truy vấn HNSW (Thuật toán 07.13) tìm tham lam ở các tầng trên, từ tầng cao nhất xuống, rồi tìm kiếm chùm (beam search) ở tầng 0. PQ (Định nghĩa 07.23) chia véc-tơ thành các đoạn tọa độ liên tiếp và thay mỗi đoạn bằng chỉ số của véc-tơ đại diện gần nó nhất trong danh sách chọn trước cho đoạn đó. Bài 07 giải bài toán $k$ hàng xóm gần nhất của mạch 1 theo cách gần đúng, nên tập đúng $\mathcal N_k(\mathbf y)$ với quy tắc phá hòa là chuẩn để đối chiếu. Bốn thuộc tính cần đánh giá là đại lượng của Định nghĩa 01.13; với ví dụ năm hàng xóm, độ thu hồi tại $k$ bằng $3/5$.</p><p>Nguồn: ghi chú Bài 01, bảng Mục 4.1; Princeton COS 597A, lớp 8–9; Stanford BIODS 271, L12.</p></aside>
     </section>
     <section data-slide-id="L01-D05" class="example-slide">
       <h2>Lấy mẫu và lọc trên dòng dữ liệu</h2>
@@ -621,7 +621,7 @@
       <p>Bài 09: số người dùng khác nhau, số lần truy cập trong cửa sổ, không lưu toàn bộ lịch sử.</p>
       <figure class="l01-figure l01-short"><img src="img/lec-01/chuong-trinh-thong-ke.svg" role="img" alt="Bản ghi mới cập nhật trạng thái gọn; truy vấn đọc trạng thái để nhận ước lượng."/></figure>
       <p>Phương pháp: Flajolet–Martin, Count-Min, AMS, DGIM, suy giảm mũ.</p>
-      <p>Flajolet–Martin ước lượng bằng 2 mũ độ dài đuôi lớn nhất của giá trị băm (Định nghĩa 09.5).</p>
+      <p>Flajolet–Martin ước lượng bằng 2 mũ độ dài đuôi lớn nhất của giá trị băm (Định nghĩa 09.6).</p>
       <p class="ex-takeaway">Thuộc tính cần đánh giá: đại lượng ước lượng, cửa sổ, sai số, bộ nhớ.</p>
       <aside class="notes"><p>Hai câu hỏi đếm của nhật ký truy cập: số người dùng khác nhau đã gặp, và số lần truy cập trong cửa sổ gần nhất. Lưu mọi mã người dùng có thể vượt bộ nhớ; một bộ đếm tổng không biết lần nào đã ra khỏi cửa sổ. Flajolet–Martin băm mỗi phần tử của dòng thành một chuỗi bit, chỉ giữ độ dài đuôi lớn nhất, tức số bit 0 liên tiếp ở cuối nhiều nhất đã gặp, và ước lượng số phần tử khác nhau bằng 2 mũ độ dài đó. Bài 09 giữ vài bộ đếm làm trạng thái và trả một ước lượng, nên lời giải phải nêu đại lượng được ước lượng, phạm vi cửa sổ, sai số và bộ nhớ. Một trạng thái thống kê không dựng lại được nhật ký.</p><p>Nguồn: ghi chú Bài 01, bảng Mục 4.1 và Mục 2.2; MMDS §4.4–4.7.</p></aside>
     </section>

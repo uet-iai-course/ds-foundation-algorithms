@@ -64,7 +64,7 @@ Viết xác suất vị trí $i$ được giữ sau $r$ phần tử thành xác 
 :::
 
 ::: solution
-*Thuật toán.* Giữ bộ đếm $r$, tổng $V_r=\sum_{i\le r}x_i^2$, với $V_0=0$, và một vị trí $I$ cùng giá trị $x_I$. Khi $x_r$ đến, đặt $V_r\leftarrow V_{r-1}+x_r^2$, lấy số rút $J\leftarrow$ RÚT-VỊ-TRÍ($V_r$), tức một số nguyên đều trên $\{1,\ldots,V_r\}$, và đặt $I\leftarrow r$ khi $J\le x_r^2$. Như vậy $x_r$ được nhận với xác suất $x_r^2/V_r$; ở $r=1$, xác suất này bằng 1.
+*Thuật toán.* Thủ tục HỒ-CHỨA-TRỌNG-SỐ giữ bộ đếm $r$, tổng $V_r=\sum_{i\le r}x_i^2$, với $V_0=0$, và một vị trí $I$ cùng giá trị $x_I$. Khi $x_r$ đến, đặt $V_r\leftarrow V_{r-1}+x_r^2$, lấy số rút $J\leftarrow$ RÚT-VỊ-TRÍ($V_r$), tức một số nguyên đều trên $\{1,\ldots,V_r\}$, và khi $J\le x_r^2$ thì đặt $I\leftarrow r$, $x_I\leftarrow x_r$. Như vậy $x_r$ được nhận với xác suất $x_r^2/V_r$; ở $r=1$, xác suất này bằng 1.
 
 *Tính đúng.* Vị trí $i$ là $I$ sau bước $r\ge i$ khi nó được nhận ở bước $i$ và không bị thay ở các bước $\ell=i+1,\ldots,r$. Ở bước $\ell$, xác suất không thay là $1-x_\ell^2/V_\ell=V_{\ell-1}/V_\ell$. Các lần rút độc lập, nên tích các xác suất rút gọn từng cặp:
 
@@ -187,7 +187,7 @@ Câu (a): một mảng con có $n/k$ bit và nhận $m$ phi tiêu, mỗi khóa c
 :::
 
 ::: solution
-**Câu (a).** Xét mảng con thứ $i$, gồm $n/k$ bit. Một bit cố định của nó bằng 0 khi không khóa nào của $S$ băm vào bit đó; mỗi khóa trượt bit đó với xác suất $1-k/n$, nên xác suất là $(1-k/n)^m$. Với khóa $y\notin S$, $h_i(y)$ rơi đều trong mảng con thứ $i$, độc lập với các phi tiêu của $S$, nên bit nó đọc bằng 1 với xác suất $1-(1-k/n)^m$. Trạng thái của mảng con thứ $i$ chỉ phụ thuộc các giá trị của $h_i$, và các hàm băm độc lập, nên $k$ phép đọc độc lập, và xác suất dương giả của mảng chia phần
+**Câu (a).** Gọi $k$ mảng con là $B_1,\ldots,B_k$. Thủ tục XÂY-CHIA($S$) đặt mọi bit của $B_1,\ldots,B_k$ bằng 0, rồi với mỗi $v\in S$ và mỗi $i$ đặt bit $h_i(v)$ của $B_i$ bằng 1. Thủ tục KIỂM-TRA-CHIA($y$) trả "loại" khi có $i$ để bit $h_i(y)$ của $B_i$ bằng 0, và trả "cho qua" khi cả $k$ bit đều bằng 1. Xét mảng con thứ $i$, gồm $n/k$ bit. Một bit cố định của nó bằng 0 khi không khóa nào của $S$ băm vào bit đó; mỗi khóa trượt bit đó với xác suất $1-k/n$, nên xác suất là $(1-k/n)^m$. Với khóa $y\notin S$, $h_i(y)$ rơi đều trong mảng con thứ $i$, độc lập với các phi tiêu của $S$, nên bit nó đọc bằng 1 với xác suất $1-(1-k/n)^m$. Trạng thái của mảng con thứ $i$ chỉ phụ thuộc các giá trị của $h_i$, và các hàm băm độc lập, nên $k$ phép đọc độc lập, và xác suất dương giả của mảng chia phần
 
 $$
 p_{\parallel}=\bigl[1-(1-k/n)^m\bigr]^k

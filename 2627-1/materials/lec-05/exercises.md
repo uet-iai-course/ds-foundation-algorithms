@@ -20,7 +20,7 @@ Các bài tập củng cố 05.7–05.22 dưới đây lấy từ bài tập Ch�
 
 ## Mức nhận biết
 
-::: exercise Bài tập 05.7 (Jaccard của ba tập; MMDS Bài 3.1.1, §3.1.4, tr.78)
+::: exercise Bài tập 05.7 (Jaccard của ba tập; MMDS Bài 3.1.1, §3.1.4)
 Cho ba tập $S_A=\{1,2,3,4\}$, $S_B=\{2,3,5,7\}$ và $S_C=\{2,4,6\}$. Tính độ tương đồng Jaccard của từng cặp; trình bày giao, hợp và tỷ số của mỗi cặp trong một bảng.
 :::
 
@@ -42,7 +42,7 @@ Cặp $S_A$, $S_C$ giống nhau nhất.
 **Kiểm tra lại.** $\lvert S\cup T\rvert=\lvert S\rvert+\lvert T\rvert-\lvert S\cap T\rvert$ cho $4+4-2=6$, $4+3-2=5$, $4+3-1=6$, khớp cột hợp. Lấy $\lvert S\rvert+\lvert T\rvert$ làm mẫu số sẽ đếm hai lần các phần tử của giao.
 :::
 
-::: exercise Bài tập 05.8 (Mười 3-shingle đầu tiên; MMDS Bài 3.2.1, §3.2.5, tr.80)
+::: exercise Bài tập 05.8 (Mười 3-shingle đầu tiên; MMDS Bài 3.2.1, §3.2.5)
 Câu đầu tiên của MMDS §3.2 là
 
 > The most effective way to represent documents as sets, for the purpose of identifying lexically similar documents is to construct from the document the set of short strings that appear within it.
@@ -75,7 +75,7 @@ Bốn shingle `The`, `mos`, `ost`, `eff` của câu (a) còn lại. Sáu shingle
 **Kiểm tra lại.** Mười cửa sổ dài 3 bắt đầu tại $0,\ldots,9$ dùng đúng $10+3-1=12$ ký tự đầu, ở cả hai câu. Mỗi shingle của câu (a) không chứa `␣` là một chuỗi con của một từ, nên còn lại sau khi bỏ dấu cách.
 :::
 
-::: exercise Bài tập 05.9 (Jaccard của ba đa tập; đọc thêm; MMDS Bài 3.1.2, §3.1.4, tr.78)
+::: exercise Bài tập 05.9 (Jaccard của ba đa tập; đọc thêm; MMDS Bài 3.1.2, §3.1.4)
 Theo Định nghĩa 05.33, tính Jaccard của đa tập cho từng cặp trong ba đa tập $Q_1=\{1,1,1,2\}$, $Q_2=\{1,1,2,2,3\}$ và $Q_3=\{1,2,3,4\}$.
 :::
 
@@ -99,7 +99,7 @@ Bảng số lần:
 **Kiểm tra lại.** Cặp $Q_1$, $Q_2$ trùng Ví dụ 05.18 sau khi đổi tên $\mathrm a\to1$, $\mathrm b\to2$, $\mathrm c\to3$. Cả ba giá trị không vượt $1/2$, giá trị lớn nhất của Jaccard đa tập.
 :::
 
-::: exercise Bài tập 05.10 (Shingle theo từ dừng ba chữ cái; đọc thêm; MMDS Bài 3.2.2, §3.2.5, tr.81)
+::: exercise Bài tập 05.10 (Shingle theo từ dừng ba chữ cái; đọc thêm; MMDS Bài 3.2.2, §3.2.5)
 Dùng shingle theo từ dừng của Định nghĩa 05.34, với từ dừng là mọi từ có không quá ba chữ cái. Liệt kê các shingle của câu đầu tiên của MMDS §3.2; bỏ dấu câu khi tách từ.
 
 > The most effective way to represent documents as sets, for the purpose of identifying lexically similar documents is to construct from the document the set of short strings that appear within it.
@@ -130,7 +130,7 @@ Hai shingle "to represent documents" và "to construct from" bắt đầu bằng
 
 ## Mức tính toán hoặc chứng minh
 
-::: exercise Bài tập 05.11 (Số $k$-shingle lớn nhất; MMDS Bài 3.2.3, §3.2.5, tr.81)
+::: exercise Bài tập 05.11 (Số $k$-shingle lớn nhất; MMDS Bài 3.2.3, §3.2.5)
 Một tài liệu $D$ dài $\ell$ byte, mỗi ký tự một byte, và $k\ge1$. Giả sử bảng chữ cái đủ lớn để số chuỗi độ dài $k$ khả dĩ ít nhất bằng $\ell$.
 
 - (a) Xác định, theo $\ell$ và $k$, một cận trên của số $k$-shingle của $D$, và lập luận theo vị trí cửa sổ.
@@ -149,7 +149,7 @@ Một tài liệu $D$ dài $\ell$ byte, mỗi ký tự một byte, và $k\ge1$. 
 **Kiểm tra lại.** `abcdabd` với $\ell=7$, $k=2$ có 6 cửa sổ nhưng 5 shingle (Ví dụ 05.4), dưới cận vì `ab` lặp. Với $\ell=6$, $k=3$, chuỗi `abcdaa` có bốn ký tự đầu khác nhau và bốn cửa sổ `abc`, `bcd`, `cda`, `daa` khác nhau. Giả thiết của đề cho phép cả bảng chữ cái nhỏ hơn: với $\{0,1\}$, $k=3$, $\ell=8$, ta có $2^3=8\ge\ell$, và chuỗi `00010111` có sáu cửa sổ `000`, `001`, `010`, `101`, `011`, `111` đôi một khác nhau, đạt $\ell-k+1=6$.
 :::
 
-::: exercise Bài tập 05.12 (Jaccard và 120 hoán vị của bốn tập đặc trưng; MMDS Bài 3.3.1, §3.3.8, tr.90)
+::: exercise Bài tập 05.12 (Jaccard và 120 hoán vị của bốn tập đặc trưng; MMDS Bài 3.3.1, §3.3.8)
 Cho ma trận đặc trưng của MMDS Hình 3.2, tức bốn tập đặc trưng của Ví dụ 05.8:
 
 | Phần tử | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
@@ -196,7 +196,7 @@ Mọi tỷ lệ bằng Jaccard của câu (a), đúng Định lý 05.16.
 **Kiểm tra lại.** $120/(x+y)$ nguyên với $x+y\in\{3,4,5\}$. Với cặp $S_1,S_4$, phép đếm $10\cdot4\cdot2=80$ của Ví dụ 05.12 cho cùng số: 40 hoán vị đặt $\mathrm a$ đầu hợp, 40 đặt $\mathrm d$, và 40 còn lại đặt $\mathrm c$ đầu hợp.
 :::
 
-::: exercise Bài tập 05.13 (Hai hàng chữ ký thêm; MMDS Bài 3.3.2, §3.3.8, tr.90)
+::: exercise Bài tập 05.13 (Hai hàng chữ ký thêm; MMDS Bài 3.3.2, §3.3.8)
 Dùng dữ liệu của MMDS Hình 3.4: bốn tập đặc trưng với mã hàng $r=0,\ldots,4$ cho $\mathrm a,\ldots,\mathrm e$,
 
 | $r$ | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
@@ -252,7 +252,7 @@ Hai cặp rời nhau cho đúng $0$. Bốn cặp còn lại lệch Jaccard, nhi�
 **Kiểm tra lại.** $\gcd(2,5)=\gcd(3,5)=1$, nên $f_3$, $f_4$ là song ánh (Mệnh đề 05.27), đúng với hai hàng của bảng giá trị đều chứa đủ $0,\ldots,4$. Sắp theo $f_3$ tăng được thứ tự $\mathrm d,\mathrm b,\mathrm e,\mathrm c,\mathrm a$; MinHash của bốn tập là $\mathrm d,\mathrm c,\mathrm d,\mathrm d$, có giá trị $f_3$ là $0,3,0,0$, khớp câu (a). Sắp theo $f_4$ tăng được $\mathrm c,\mathrm e,\mathrm b,\mathrm d,\mathrm a$; MinHash là $\mathrm d,\mathrm c,\mathrm e,\mathrm c$, có giá trị $3,0,1,0$, khớp câu (b).
 :::
 
-::: exercise Bài tập 05.14 (Chữ ký với ba hàm modulo 6; MMDS Bài 3.3.3, §3.3.8, tr.90–91)
+::: exercise Bài tập 05.14 (Chữ ký với ba hàm modulo 6; MMDS Bài 3.3.3, §3.3.8)
 Cho ma trận sáu hàng của MMDS Hình 3.6:
 
 | $r$ | $S_1$ | $S_2$ | $S_3$ | $S_4$ |
@@ -318,7 +318,7 @@ Mọi ước lượng đều lớn hơn giá trị thật. Ba cặp $S_1,S_2$; $
 **Kiểm tra lại.** Hàng $f_2$ của $\mathrm{SIG}$ toàn 2 vì $f_2$ cho 2 trên mọi hàng chẵn và mỗi cột chứa ít nhất một hàng chẵn. Hàng $f_3$, của một song ánh, cho hai tập rời $S_1$, $S_2$ hai giá trị khác nhau $0$ và $1$.
 :::
 
-::: exercise Bài tập 05.15 (Tập rời luôn cho ước lượng đúng; MMDS Bài 3.3.5 (!), §3.3.8, tr.91)
+::: exercise Bài tập 05.15 (Tập rời luôn cho ước lượng đúng; MMDS Bài 3.3.5 (!), §3.3.8)
 Cho hai tập $S$, $T$ với $S\cup T\ne\varnothing$ và $\mathrm{SIM}(S,T)=0$. Chứng minh rằng với mọi bộ hoán vị $\pi_1,\ldots,\pi_n$ của $U$, ước lượng $\widehat s(S,T)$ của Định nghĩa 05.13 bằng $0$, tức MinHash luôn cho ước lượng đúng.
 :::
 
@@ -341,7 +341,7 @@ Lập luận dùng việc mỗi thành phần của chữ ký là một phần t
 
 ## Mức vận dụng
 
-::: exercise Bài tập 05.16 (Xử lý tập rỗng; MMDS Bài 3.3.8 (!), §3.3.8, tr.91)
+::: exercise Bài tập 05.16 (Xử lý tập rỗng; MMDS Bài 3.3.8 (!), §3.3.8)
 Chữ ký theo nhóm hàng (Mục 5.4) gặp cột toàn 0 trong một nhóm dù tập khác rỗng. Nếu mỗi giá trị của chữ ký được tính trên cả cột, như Định nghĩa 05.22 và TÍNH-CHỮ-KÝ (Thuật toán 05.23), một cột toàn 0 khi và chỉ khi nó biểu diễn tập rỗng.
 
 - (a) So ước lượng mà ƯỚC-LƯỢNG-JACCARD (Thuật toán 05.14) cho trên hai cột của $\mathrm{SIG}$ với Jaccard của cặp, cho ba loại cặp:
@@ -373,7 +373,7 @@ Cặp "không xác định" được loại khỏi phép so, hoặc nhận giá 
 **Kiểm tra lại.** Tình huống 05.2: hai mẩu "Mua ngay" (8 ký tự) và "Giá sốc" (7 ký tự) với $k=9$ cho hai tập rỗng. ƯỚC-LƯỢNG-JACCARD cho $\widehat s=1$ dù hai mẩu tin không chung chữ nào; ƯỚC-LƯỢNG-BỎ-VÔ-CỰC trả "không xác định", và cặp được tách ra để so trực tiếp.
 :::
 
-::: exercise Bài tập 05.17 (Tính chữ ký bằng MapReduce khi ma trận chia theo hàng; MMDS Bài 3.3.7 (!), §3.3.8, tr.91)
+::: exercise Bài tập 05.17 (Tính chữ ký bằng MapReduce khi ma trận chia theo hàng; MMDS Bài 3.3.7 (!), §3.3.8)
 **Nhắc lại:** từ ghi chú Bài 02, hàm Map nhận một cặp đầu vào và phát một dãy cặp trung gian khóa–giá trị (Định nghĩa 02.8); hệ thống nhóm các cặp theo khóa (Định nghĩa 02.10), và hàm Reduce nhận một khóa cùng danh sách mọi giá trị của khóa đó (Định nghĩa 02.9). Theo Mệnh đề 02.13, khi kết quả của Reduce không phụ thuộc thứ tự danh sách, đầu ra của công việc gồm kết quả của Reduce trên mỗi khóa trung gian phân biệt, mỗi khóa đúng một lần. Hàm Combine (Định nghĩa 02.19) chạy ở tác vụ Map, trên các cặp chờ gửi của tác vụ đó.
 
 Ma trận đặc trưng được lưu thành các khối hàng $P_1,\ldots,P_q$, rời nhau, có hợp là mọi hàng có ô 1. Mỗi tác vụ Map nhận mọi hàm băm hàng $f_1,\ldots,f_n$, số cột $C$ và một khối $P_j$ ở dạng biểu diễn theo hàng: các cặp $(r,K(r))$ với $r\in P_j$.
@@ -413,7 +413,7 @@ Trên một khối, TÍNH-CHỮ-KÝ cho giá trị nhỏ nhất trên riêng cá
 Kết quả $\begin{pmatrix}1&3&0&1\\0&2&0&0\end{pmatrix}$ đúng ma trận của Ví dụ 05.15. Số cặp $2(3+4)=14\le n\min(qC,L)=2\min(8,9)=16$, so với $nL=18$.
 :::
 
-::: exercise Bài tập 05.18 (Hoán vị vòng không đủ; MMDS Bài 3.3.6 (!!), §3.3.8, tr.91)
+::: exercise Bài tập 05.18 (Hoán vị vòng không đủ; MMDS Bài 3.3.6 (!!), §3.3.8)
 Thay vì chọn đều trong mọi hoán vị của $R$ hàng, chỉ chọn đều một hàng bắt đầu $r$ rồi xét các hàng theo thứ tự $r,r+1,\ldots,R-1,0,1,\ldots,r-1$; có $R$ hoán vị vòng như vậy. Cho một ví dụ ma trận hai cột mà trung bình qua mọi hoán vị vòng của chỉ báo "hai MinHash bằng nhau" khác Jaccard của hai cột.
 :::
 
@@ -437,7 +437,7 @@ Trung bình qua ba hoán vị vòng là $2/3\ne1/2$.
 **Kiểm tra lại.** Với chỉ hai hàng $\{0,1\}$ và cùng $S$, $T$, hai thứ tự vòng $0,1$ và $1,0$ cho trùng, không trùng, trung bình $1/2=\mathrm{SIM}$: ví dụ cần ít nhất một hàng ngoài hợp. Trên bốn tập đặc trưng của Ví dụ 05.8 với thứ tự hàng $\mathrm a,\mathrm b,\mathrm c,\mathrm d,\mathrm e$, năm hoán vị vòng cho cặp $S_1,S_3$ tỷ lệ $2/5\ne1/4$ và cặp $S_1,S_4$ tỷ lệ $3/5\ne2/3$.
 :::
 
-::: exercise Bài tập 05.19 (Kỳ vọng Jaccard của hai tập con ngẫu nhiên; MMDS Bài 3.1.3 (!!), §3.1.4, tr.78, và Bài 3.3.4 (!), §3.3.8, tr.91)
+::: exercise Bài tập 05.19 (Kỳ vọng Jaccard của hai tập con ngẫu nhiên; MMDS Bài 3.1.3 (!!), §3.1.4, và Bài 3.3.4 (!), §3.3.8)
 Vũ trụ $U$ có $R$ phần tử. Chọn hai tập con $S$, $T$ độc lập, mỗi tập chọn đều trong các tập con gồm đúng $p$ phần tử của $U$, với $1\le p\le R$.
 
 - (a) Tính kỳ vọng của $\mathrm{SIM}(S,T)$ (Bài 3.1.3).
@@ -476,7 +476,7 @@ Vế phải không phụ thuộc $\pi$, nên đúng cả khi $\pi$ ngẫu nhiên
 **Kiểm tra lại.** Với $R=4$, $p=2$: câu (a) cho $\Pr[X=0]=1/6$, $\Pr[X=1]=4/6$, $\Pr[X=2]=1/6$, nên kỳ vọng là $\tfrac46\cdot\tfrac13+\tfrac16\cdot1=\tfrac7{18}$; câu (b) cho $(3^2+2^2+1^2)/6^2=14/36=7/18$.
 :::
 
-::: exercise Bài tập 05.20 (Trung bình theo nửa trên và nửa dưới; MMDS Bài 3.3.9 (!!), §3.3.8, tr.91)
+::: exercise Bài tập 05.20 (Trung bình theo nửa trên và nửa dưới; MMDS Bài 3.3.9 (!!), §3.3.8)
 Ví dụ 05.17, tức MMDS Ví dụ 3.9, chia tám hàng thành nửa trên $P_1=\{0,1,2,3\}$ và nửa dưới $P_2=\{4,5,6,7\}$. Với cả ba cặp của ví dụ, trung bình Jaccard của hai nửa, tức kỳ vọng của ước lượng theo Mệnh đề 05.30(b), nhỏ hơn hoặc bằng Jaccard thật. Tìm một cặp cột của một ma trận tám hàng, chia như trên, có trung bình Jaccard của hai nửa lớn hơn Jaccard thật của hai cột, hoặc chứng minh không có cặp cột nào như vậy.
 :::
 
@@ -504,7 +504,7 @@ Trung bình hai nửa là $\tfrac12(1+0)=\tfrac12>\tfrac14$.
 
 Các nhiệm vụ dưới đây chạy gói mã `materials/lec-05/code/` ([tải `code.zip`](materials/lec-05/code.zip); Python 3.10 trở lên, chỉ thư viện chuẩn), từ thư mục đó; tệp `practice-README.md` liệt kê các tệp và các hàm. Trong mã, cột và tọa độ của chữ ký đánh chỉ số từ 0: cột $S_c$ là cột `c - 1`.
 
-::: exercise Bài tập 05.21 (Chữ ký của ma trận Hình 3.6 bằng gói mã; MMDS Bài 3.3.3, §3.3.8, tr.90–91)
+::: exercise Bài tập 05.21 (Chữ ký của ma trận Hình 3.6 bằng gói mã; MMDS Bài 3.3.3, §3.3.8)
 Hàm `ma_tran_hinh_3_6()` của `du_lieu.py` trả ma trận sáu hàng của Bài tập 05.14, và `ham_hinh_3_6()` trả ba hàm $f_1$, $f_2$, $f_3$ của bài đó.
 
 - (a) Lập biểu diễn theo hàng bằng cách gọi `bieu_dien_theo_hang` trên ma trận đó, rồi chạy `tinh_chu_ky_co_dem` của `quet_hang.py` với ba hàm đó và $C=4$. So ma trận $\mathrm{SIG}$ với lời giải tay của Bài tập 05.14(a).
@@ -553,7 +553,7 @@ Chương trình in `đọc ô: 24`, đúng $RC=6\cdot4$. Tổng chi phí khi ph�
 **Kiểm tra lại.** Bảng vết của Bài tập 05.14(a) có sáu lượt, mỗi lượt ba phép băm, và tổng độ dài các $K(r)$ là $2+1+2+1+2+1=9=L$, nên bước *giữ giá trị nhỏ hơn* chạy $3\cdot9=27$ lần.
 :::
 
-::: exercise Bài tập 05.22 (Chữ ký bằng MapReduce trên bốn tập đặc trưng; MMDS Bài 3.3.7, §3.3.8, tr.91)
+::: exercise Bài tập 05.22 (Chữ ký bằng MapReduce trên bốn tập đặc trưng; MMDS Bài 3.3.7, §3.3.8)
 Hàm `hang_bon_tap()` của `du_lieu.py` trả biểu diễn theo hàng của bốn tập đặc trưng (Ví dụ 05.8), và `ba_ham_bam_hang()[:2]` trả $f_1$, $f_2$ của Ví dụ 05.14. Tệp `mapreduce_chu_ky.py` chứa:
 
 - `cong_viec_mapreduce`: công việc MapReduce của Thuật toán 02.11, 02.20;

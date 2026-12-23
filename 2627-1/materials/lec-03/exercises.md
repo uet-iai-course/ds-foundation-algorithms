@@ -16,11 +16,11 @@ Các bài tập củng cố 03.6–03.12 dưới đây lấy từ bài tập Ch�
 
 ## Mức nhận biết
 
-::: exercise Bài tập 03.6 (Danh sách liên kết ra của hai đồ thị; MMDS Bài 5.2.2, §5.2.6, tr.195)
+::: exercise Bài tập 03.6 (Danh sách liên kết ra của hai đồ thị; MMDS Bài 5.2.2, §5.2.6)
 Dùng Định nghĩa 03.18, lập danh sách liên kết ra, gồm nguồn, bậc ra và các đích, cho hai đồ thị:
 
-- (a) đồ thị của MMDS Hình 5.4 (tr.184): $\mathrm A\to\mathrm B,\mathrm C,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm C\to\mathrm E$; $\mathrm D\to\mathrm B,\mathrm C$; E không có liên kết ra;
-- (b) đồ thị của MMDS Hình 5.7 (tr.188): $\mathrm a\to\mathrm a,\mathrm b,\mathrm c$; $\mathrm b\to\mathrm a,\mathrm c$; $\mathrm c\to\mathrm b,\mathrm c$.
+- (a) đồ thị của MMDS Hình 5.4: $\mathrm A\to\mathrm B,\mathrm C,\mathrm D$; $\mathrm B\to\mathrm A,\mathrm D$; $\mathrm C\to\mathrm E$; $\mathrm D\to\mathrm B,\mathrm C$; E không có liên kết ra;
+- (b) đồ thị của MMDS Hình 5.7: $\mathrm a\to\mathrm a,\mathrm b,\mathrm c$; $\mathrm b\to\mathrm a,\mathrm c$; $\mathrm c\to\mathrm b,\mathrm c$.
 
 Với mỗi đồ thị, tính thêm dung lượng $S_{\text{dense}}$ của ma trận đặc và $S_{\text{adj}}$ của danh sách liên kết ra theo Mệnh đề 03.19.
 :::
@@ -61,7 +61,7 @@ Với $n=3$, $m=7$: $S_{\text{dense}}=8\cdot3^2=72$ byte và $S_{\text{adj}}=4(3
 
 ## Mức tính toán hoặc chứng minh
 
-::: exercise Bài tập 03.7 (PageRank của ba trang không có bước dịch chuyển; MMDS Bài 5.1.1, §5.1.7, tr.187–188)
+::: exercise Bài tập 03.7 (PageRank của ba trang không có bước dịch chuyển; MMDS Bài 5.1.1, §5.1.7)
 Đồ thị của MMDS Hình 5.7 có ba trang và các cạnh $\mathrm a\to\mathrm a,\mathrm b,\mathrm c$; $\mathrm b\to\mathrm a,\mathrm c$; $\mathrm c\to\mathrm b,\mathrm c$. Tính PageRank của từng trang khi không có bước dịch chuyển:
 
 - (a) lập ma trận liên kết $M_0$ của Định nghĩa 03.3, hàng và cột theo thứ tự a, b, c;
@@ -119,7 +119,7 @@ $$
 **Kiểm tra lại.** Phương trình thứ ba: $\tfrac1{13}+\tfrac2{13}+\tfrac3{13}=\tfrac6{13}=r_{\mathrm c}$. Mỗi cột của $M_0$ có tổng 1, nên cộng ba phương trình của hệ $r=M_0r$ được đồng nhất thức; một phương trình là hệ quả của hai phương trình kia, và điều kiện tổng chọn ra một nghiệm. Đồ thị không có nút cụt, nên $r^1$ và $r^2$ là phân phối (Mệnh đề 03.9(b)): $(5+5+8)/18=1$ và $(25+34+49)/108=1$. Đồ thị còn liên thông mạnh và có khuyên, tức chu trình độ dài 1, nên thỏa điều kiện đủ để phép lặp hội tụ nêu sau Ví dụ 03.7; sau hai vòng, $r^2\approx(0{,}231;\ 0{,}315;\ 0{,}454)$ đã gần $r^*\approx(0{,}231;\ 0{,}308;\ 0{,}462)$.
 :::
 
-::: exercise Bài tập 03.8 (Ngưỡng lưu ma trận thưa; MMDS Bài 5.2.1, §5.2.6, tr.195)
+::: exercise Bài tập 03.8 (Ngưỡng lưu ma trận thưa; MMDS Bài 5.2.1, §5.2.6)
 Cần lưu một ma trận Boolean $n\times n$, tức mọi phần tử là 0 hoặc 1, với $n\ge2$. Có hai cách lưu: lưu chính các bit, hoặc liệt kê vị trí các phần tử 1 thành cặp số nguyên, mỗi số nguyên cần $\lceil\log_2n\rceil$ bit. Cách thứ nhất hợp với ma trận đặc, cách thứ hai hợp với ma trận thưa. Xác định ngưỡng của tỷ lệ phần tử 1 để cách thứ hai tốn ít bit hơn.
 :::
 
@@ -143,7 +143,7 @@ $$
 
 ## Mức vận dụng
 
-::: exercise Bài tập 03.9 (PageRank của ba trang với $\beta=0{,}8$; MMDS Bài 5.1.2, §5.1.7, tr.188)
+::: exercise Bài tập 03.9 (PageRank của ba trang với $\beta=0{,}8$; MMDS Bài 5.1.2, §5.1.7)
 Đồ thị của MMDS Hình 5.7 có ba trang và các cạnh $\mathrm a\to\mathrm a,\mathrm b,\mathrm c$; $\mathrm b\to\mathrm a,\mathrm c$; $\mathrm c\to\mathrm b,\mathrm c$. Theo Bài tập 03.7, $M_0u=(5/18,5/18,4/9)$ và điểm cố định của $M_0$ là $(3/13,4/13,6/13)$. Với hệ số đi theo liên kết $\beta=0{,}8$:
 
 - (a) tính PageRank $r^*$ của từng trang theo Định nghĩa 03.11 và so với điểm cố định của $M_0$;
@@ -235,7 +235,7 @@ nên chọn $t=66$: $2\cdot0{,}8^{65}\approx1{,}004\cdot10^{-6}>10^{-6}$, còn $
 **Kiểm tra lại.** Phương trình của $r_{\mathrm c}$ ở câu (a): $\tfrac45\big(\tfrac{7}{81}+\tfrac{25}{162}+\tfrac{35}{162}\big)+\tfrac1{15}=\tfrac45\cdot\tfrac{74}{162}+\tfrac1{15}=\tfrac{148}{405}+\tfrac{27}{405}=\tfrac{175}{405}=\tfrac{35}{81}$; tổng $(21+25+35)/81=1$. Kết quả Reduce ở câu (d) trùng $r^1$ của câu (b), như Mệnh đề 03.23 bảo đảm, và $(13+13+19)/45=1$. Ở câu (e), cận $2\beta^t$ đúng với mọi đồ thị; trên Hình 5.7, bản số thực của Thuật toán 03.12 với $\tau=2{,}5\cdot10^{-7}$ dừng sau 13 vòng, với sai số khoảng $2{,}2\cdot10^{-8}$.
 :::
 
-::: exercise Bài tập 03.10 (Cây nút cụt; câu (b) thuộc phần đọc thêm; MMDS Bài 5.1.7, §5.1.7, tr.189)
+::: exercise Bài tập 03.10 (Cây nút cụt; câu (b) thuộc phần đọc thêm; MMDS Bài 5.1.7, §5.1.7)
 Đồ thị gồm một trang gốc có khuyên, đồng thời là gốc của một cây nhị phân đầy đủ có $N\ge1$ mức như MMDS Hình 5.10: mức 0 là gốc, mỗi trang ở mức $h\le N-2$ trỏ tới hai con ở mức $h+1$, và các trang ở mức $N-1$ không có liên kết ra; khi $N=1$, đồ thị chỉ có gốc với khuyên. Ở bài này $N$ là số mức, không phải số trang.
 
 - (a) Với $N=2$, chạy hai vòng của phép lặp lũy thừa (Thuật toán 03.6) từ $u$ trên cả đồ thị. Tính tổng điểm sau mỗi vòng và xác định giới hạn của dãy $r^t$.
@@ -276,7 +276,7 @@ Mức $h$ có $2^h$ trang, nên tổng điểm của mức $h$ là $2^h/(3\cdot2
 
 Các nhiệm vụ dưới đây chạy gói mã `materials/lec-03/code/` ([tải `code.zip`](materials/lec-03/code.zip); Python 3.10 trở lên, chỉ thư viện chuẩn), từ thư mục đó; `practice-README.md` của gói mô tả từng tệp. Tệp `do_thi.py` trả mỗi đồ thị dưới dạng từ điển trang → danh sách đích; `lap_luy_thua.py` chứa các hàm của Thuật toán 03.6 và 03.12, `mot_vong_mapreduce.py` các hàm của Thuật toán 03.21, 03.26 và 03.28, cùng tên với các thủ tục trong mã giả.
 
-::: exercise Bài tập 03.11 (Số vòng lặp trên Hình 5.7 và trên đồ thị đường; MMDS Bài 5.1.1, 5.1.2, §5.1.7, tr.187–188; câu (c): đồ thị đường của Ví dụ 03.7)
+::: exercise Bài tập 03.11 (Số vòng lặp trên Hình 5.7 và trên đồ thị đường; MMDS Bài 5.1.1, 5.1.2, §5.1.7; câu (c): đồ thị đường của Ví dụ 03.7)
 Dùng `hinh_5_7()` và `do_thi_duong_ba_trang()` của `do_thi.py` cùng các hàm của `lap_luy_thua.py`.
 
 - (a) Với $u$ viết bằng `Fraction`, gọi `mot_vong` hai lần và `mot_vong_dich_chuyen` một lần với $\beta=4/5$ trên Hình 5.7; đối chiếu với $r^2$ của Bài tập 03.7 và $r^1$ của Bài tập 03.9.
@@ -337,7 +337,7 @@ $$
 **Kiểm tra lại.** $\Delta_0=\tfrac8{15}$: $r^1=\tfrac45M_0u+\tfrac1{15}\mathbf 1=(1/5,3/5,1/5)$ theo Ví dụ 03.10, và $\lvert\tfrac15-\tfrac13\rvert+\lvert\tfrac35-\tfrac13\rvert+\lvert\tfrac15-\tfrac13\rvert=\tfrac2{15}+\tfrac4{15}+\tfrac2{15}=\tfrac8{15}$. $\Delta_{79}\approx1{,}18\cdot10^{-8}>\tau$ và $\Delta_{80}\approx9{,}42\cdot10^{-9}\le\tau$. Véc-tơ trả về có sai số $\lVert r^{81}-r^*\rVert_1=0{,}8^{81}\cdot\tfrac8{27}\approx4{,}19\cdot10^{-9}$, không quá cận $\beta\tau/(1-\beta)=4\cdot10^{-8}$ của Hệ quả 03.16.
 :::
 
-::: exercise Bài tập 03.12 (Biểu diễn khối và byte theo số đoạn; MMDS Bài 5.2.3, §5.2.6, tr.195; Ví dụ 5.8, tr.193–194)
+::: exercise Bài tập 03.12 (Biểu diễn khối và byte theo số đoạn; MMDS Bài 5.2.3, §5.2.6; Ví dụ 5.8)
 Dùng `chia_khoi` và lớp `DemByte` của `mot_vong_mapreduce.py`.
 
 - (a) Gọi `chia_khoi(bien_the_c_cut(), [["A", "B"], ["C", "D"]])` và đối chiếu với lời giải Bài tập 03.3.
