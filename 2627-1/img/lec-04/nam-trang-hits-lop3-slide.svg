@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" aria-hidden="true"><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><g font-family="Arial, Helvetica, sans-serif"><path d="M156.1,103.0 Q265.0,74.0 371.0,102.3" fill="none" stroke="#233247" stroke-width="8" marker-end="url(#m-ink)"/>
+<path d="M156.1,103.0 Q265.0,74.0 363.3,100.2" fill="none" stroke="#ffffff" stroke-width="3"/>
+<line x1="130.0" y1="137.0" x2="130.0" y2="260.0" stroke="#233247" stroke-width="8" marker-end="url(#m-ink)"/>
+<line x1="130.0" y1="137.0" x2="130.0" y2="252.0" stroke="#ffffff" stroke-width="3"/>
+<line x1="152.5" y1="125.0" x2="375.0" y2="273.4" stroke="#233247" stroke-width="8" marker-end="url(#m-ink)"/>
+<line x1="152.5" y1="125.0" x2="368.4" y2="268.9" stroke="#ffffff" stroke-width="3"/>
+<line x1="130.0" y1="317.0" x2="130.0" y2="390.0" stroke="#233247" stroke-width="8" marker-end="url(#m-ink)"/>
+<line x1="130.0" y1="317.0" x2="130.0" y2="382.0" stroke="#ffffff" stroke-width="3"/>
+<rect x="183.2" y="51.0" width="33.6" height="27.0" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
+<text x="200.0" y="70.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">+1</text>
+<rect x="83.2" y="181.0" width="33.6" height="27.0" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
+<text x="100.0" y="200.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">+1</text>
+<rect x="229.0" y="143.0" width="66.0" height="27.0" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
+<text x="262.0" y="162.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">+9/10</text>
+<rect x="151.0" y="343.0" width="66.0" height="27.0" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
+<text x="184.0" y="362.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">+1/10</text>
+<rect x="97.0" y="33.0" width="66.0" height="27.0" rx="5" fill="#fff2b8" stroke="#8a5a00" stroke-width="2"/>
+<text x="130.0" y="52.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">29/10</text></g></svg>

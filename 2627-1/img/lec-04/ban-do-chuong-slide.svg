@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="t d"><title id="t">Bản đồ Bài 04</title><desc id="d">Ô trên: Bài 03, PageRank chung, ba mũi tên xuống ba bài toán: theo chủ đề, liên kết rác, hai vai trò. Cột trái: 2. PageRank theo chủ đề, cải tiến 3. Ghép véc-tơ. Cột giữa: 4. TrustRank, cải tiến 5. Khối lượng rác. Cột phải: 6. HITS, không có cải tiến. Hai cột đầu đổi nơi dịch chuyển; cột phải tách hai vai trò. Mũi tên nét đứt dùng lại từ PageRank theo chủ đề sang TrustRank. Hàng cuối: 7. Tổng kết, 8. Bài tập trên lớp.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="1200" height="600" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="170.0" y="8.0" width="1000.0" height="56.0" rx="8" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="670.0" y="46.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">Bài 03: PageRank chung</text>
+<line x1="330.0" y1="64.0" x2="330.0" y2="116.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<line x1="680.0" y1="64.0" x2="680.0" y2="116.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<line x1="1030.0" y1="64.0" x2="1030.0" y2="116.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<text x="95.0" y="176.0" font-size="28" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">bài toán</text>
+<text x="95.0" y="312.0" font-size="28" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">thuật toán</text>
+<text x="95.0" y="346.0" font-size="28" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">chính</text>
+<text x="95.0" y="476.0" font-size="28" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">cải tiến</text>
+<rect x="176.0" y="108.0" width="1008.0" height="112.0" rx="8" fill="none" stroke="#aab3c2" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="190.0" y="120.0" width="280.0" height="92.0" rx="8" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="298.0" y="176.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">Theo chủ đề</text>
+<circle cx="414.0" cy="166.0" r="8.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<circle cx="414.0" cy="166.0" r="12.0" fill="none" stroke="#2f3e7a" stroke-width="1.5"/>
+<circle cx="444.0" cy="166.0" r="8.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<circle cx="444.0" cy="166.0" r="12.0" fill="none" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="330.0" y1="214.0" x2="330.0" y2="266.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<rect x="190.0" y="270.0" width="280.0" height="92.0" rx="8" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<rect x="540.0" y="120.0" width="280.0" height="92.0" rx="8" fill="#fbefe7" stroke="#B15A2B" stroke-width="3"/>
+<text x="648.0" y="176.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">Liên kết rác</text>
+<rect x="748.0" y="146.0" width="60.0" height="40.0" rx="4" fill="none" stroke="#B15A2B" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="764.0" cy="174.0" r="6.0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<circle cx="778.0" cy="158.0" r="6.0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<circle cx="792.0" cy="174.0" r="6.0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<line x1="680.0" y1="214.0" x2="680.0" y2="266.0" stroke="#B15A2B" stroke-width="3" marker-end="url(#m-a)"/>
+<rect x="540.0" y="270.0" width="280.0" height="92.0" rx="8" fill="#fbefe7" stroke="#B15A2B" stroke-width="3"/>
+<rect x="890.0" y="120.0" width="280.0" height="92.0" rx="8" fill="#e6f4f1" stroke="#00796B" stroke-width="3"/>
+<text x="998.0" y="176.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">Hai vai trò</text>
+<circle cx="1112.0" cy="166.0" r="7.0" fill="#ffffff" stroke="#00796B" stroke-width="2"/>
+<line x1="1119.0" y1="166.0" x2="1140.0" y2="152.0" stroke="#00796B" stroke-width="1.5"/>
+<circle cx="1145.0" cy="152.0" r="5.0" fill="#ffffff" stroke="#00796B" stroke-width="2"/>
+<line x1="1119.0" y1="166.0" x2="1140.0" y2="166.0" stroke="#00796B" stroke-width="1.5"/>
+<circle cx="1145.0" cy="166.0" r="5.0" fill="#ffffff" stroke="#00796B" stroke-width="2"/>
+<line x1="1119.0" y1="166.0" x2="1140.0" y2="180.0" stroke="#00796B" stroke-width="1.5"/>
+<circle cx="1145.0" cy="180.0" r="5.0" fill="#ffffff" stroke="#00796B" stroke-width="2"/>
+<line x1="1030.0" y1="214.0" x2="1030.0" y2="266.0" stroke="#00796B" stroke-width="3" marker-end="url(#m-d)"/>
+<rect x="890.0" y="270.0" width="280.0" height="92.0" rx="8" fill="#e6f4f1" stroke="#00796B" stroke-width="3"/>
+<text x="330.0" y="308.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">2. PageRank</text>
+<text x="330.0" y="343.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">theo chủ đề</text>
+<text x="680.0" y="326.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">4. TrustRank</text>
+<text x="1030.0" y="326.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">6. HITS</text>
+<text x="505.0" y="252.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal" font-style="italic">đổi nơi dịch chuyển</text>
+<text x="1018.0" y="252.0" font-size="28" fill="#233247" text-anchor="end" font-weight="normal" font-style="italic">tách hai vai trò</text>
+<line x1="330.0" y1="364.0" x2="330.0" y2="416.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<rect x="190.0" y="420.0" width="280.0" height="92.0" rx="8" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="330.0" y="476.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">3. Ghép véc-tơ</text>
+<line x1="680.0" y1="364.0" x2="680.0" y2="416.0" stroke="#B15A2B" stroke-width="3" marker-end="url(#m-a)"/>
+<rect x="540.0" y="420.0" width="280.0" height="92.0" rx="8" fill="#fbefe7" stroke="#B15A2B" stroke-width="3"/>
+<text x="680.0" y="476.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">5. Khối lượng rác</text>
+<line x1="472.0" y1="330.0" x2="536.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#m-navy)"/>
+<text x="505.0" y="394.0" font-size="28" fill="#2f3e7a" text-anchor="middle" font-weight="normal" font-style="italic">dùng lại</text>
+<rect x="170.0" y="538.0" width="490.0" height="56.0" rx="8" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="415.0" y="576.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">7. Tổng kết</text>
+<rect x="680.0" y="538.0" width="490.0" height="56.0" rx="8" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="925.0" y="576.0" font-size="29" fill="#233247" text-anchor="middle" font-weight="bold">8. Bài tập trên lớp</text></g></svg>

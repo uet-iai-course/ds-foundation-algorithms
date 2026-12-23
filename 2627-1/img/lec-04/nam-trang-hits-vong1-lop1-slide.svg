@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" aria-hidden="true"><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><g font-family="Arial, Helvetica, sans-serif"><path d="M156.1,103.0 Q265.0,74.0 371.0,102.3" fill="none" stroke="#8a5a00" stroke-width="5" marker-end="url(#m-hl)"/>
+<line x1="130.0" y1="137.0" x2="130.0" y2="260.0" stroke="#8a5a00" stroke-width="5" marker-end="url(#m-hl)"/>
+<line x1="152.5" y1="125.0" x2="375.0" y2="273.4" stroke="#8a5a00" stroke-width="5" marker-end="url(#m-hl)"/>
+<path d="M373.9,117.0 Q265.0,146.0 159.0,117.7" fill="none" stroke="#8a5a00" stroke-width="5" marker-end="url(#m-hl)"/>
+<path d="M410.0,135.1 Q436.0,200.0 411.1,262.1" fill="none" stroke="#8a5a00" stroke-width="5" marker-end="url(#m-hl)"/>
+<line x1="130.0" y1="317.0" x2="130.0" y2="390.0" stroke="#8a5a00" stroke-width="5" marker-end="url(#m-hl)"/>
+<path d="M390.0,264.9 Q364.0,200.0 388.9,137.9" fill="none" stroke="#8a5a00" stroke-width="5" marker-end="url(#m-hl)"/>
+<line x1="373.0" y1="290.0" x2="160.0" y2="290.0" stroke="#8a5a00" stroke-width="5" marker-end="url(#m-hl)"/>
+<rect x="72.6" y="53.0" width="22.8" height="27.0" rx="5" fill="#fff2b8" stroke="#8a5a00" stroke-width="2"/>
+<text x="84.0" y="72.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">1</text>
+<rect x="438.6" y="98.0" width="22.8" height="27.0" rx="5" fill="#fff2b8" stroke="#8a5a00" stroke-width="2"/>
+<text x="450.0" y="117.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">2</text>
+<rect x="166.6" y="239.0" width="22.8" height="27.0" rx="5" fill="#fff2b8" stroke="#8a5a00" stroke-width="2"/>
+<text x="178.0" y="258.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">2</text>
+<rect x="438.6" y="278.0" width="22.8" height="27.0" rx="5" fill="#fff2b8" stroke="#8a5a00" stroke-width="2"/>
+<text x="450.0" y="297.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">2</text>
+<rect x="166.6" y="409.0" width="22.8" height="27.0" rx="5" fill="#fff2b8" stroke="#8a5a00" stroke-width="2"/>
+<text x="178.0" y="428.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">1</text>
+<rect x="442.2" y="191.0" width="195.6" height="27.0" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
+<text x="540.0" y="210.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">nhận: số cạnh vào</text></g></svg>

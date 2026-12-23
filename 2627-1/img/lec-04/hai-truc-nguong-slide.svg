@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 350" role="img" aria-labelledby="t d"><title id="t">Hai trục ngưỡng: TrustRank và khối lượng rác</title><desc id="d">Trục trên TrustRank từ 0 tới 0,25: P1, P2 0,058; C 0,131; A 0,145; Y 0,146, gần như bằng A; B, D 0,231; vạch ngưỡng 0,16, vùng gạch bị đánh dấu phủ P1, P2, C, A, Y. Trục dưới khối lượng rác, chiều ngược từ 1 bên trái tới −1,5 bên phải: P1, P2 0,62; Y 0,53; A, C −0,40; B, D −1,47; vạch ngưỡng 0, vùng gạch bị đánh dấu chỉ phủ Y, P1, P2. Mũi tên càng nghi chỉ sang trái. Mỗi trang một đoạn nối hai trục; đoạn của Y xiên sang vùng gạch cùng P1, P2; đoạn của A, C đậm, đi ra vùng trắng, nhãn hết bắt nhầm.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="1180" height="350" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><defs><pattern id="pat-tr" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#2f3e7a" stroke-width="3"/></pattern><pattern id="pat-mark" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="12" height="12" fill="#fff6d6"/><line x1="0" y1="0" x2="0" y2="12" stroke="#8a5a00" stroke-width="1.6" opacity="0.7"/></pattern></defs>
+<rect x="200.0" y="54.0" width="576.0" height="28.0" rx="0" fill="url(#pat-mark)" stroke="none" stroke-width="0"/>
+<rect x="200.0" y="264.0" width="360.0" height="28.0" rx="0" fill="url(#pat-mark)" stroke="none" stroke-width="0"/>
+<line x1="190.0" y1="68.0" x2="1120.0" y2="68.0" stroke="#233247" stroke-width="2.5"/>
+<line x1="190.0" y1="278.0" x2="1120.0" y2="278.0" stroke="#233247" stroke-width="2.5"/>
+<text x="20.0" y="75.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">TrustRank</text>
+<text x="20.0" y="273.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">khối lượng</text>
+<text x="20.0" y="299.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">rác</text>
+<line x1="200.0" y1="62.0" x2="200.0" y2="74.0" stroke="#233247" stroke-width="2"/>
+<line x1="1100.0" y1="62.0" x2="1100.0" y2="74.0" stroke="#233247" stroke-width="2"/>
+<line x1="200.0" y1="272.0" x2="200.0" y2="284.0" stroke="#233247" stroke-width="2"/>
+<text x="200.0" y="338.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<line x1="1100.0" y1="272.0" x2="1100.0" y2="284.0" stroke="#233247" stroke-width="2"/>
+<text x="1100.0" y="338.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">−1,5</text>
+<text x="200.0" y="46.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">0</text>
+<line x1="776.0" y1="28.0" x2="776.0" y2="90.0" stroke="#B15A2B" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="784.0" y="42.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="bold">ngưỡng 0,16</text>
+<line x1="560.0" y1="256.0" x2="560.0" y2="318.0" stroke="#B15A2B" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="552.0" y="336.0" font-size="20" fill="#B15A2B" text-anchor="end" font-weight="bold">ngưỡng 0</text>
+<text x="330.0" y="108.0" font-size="20" fill="#8a5a00" text-anchor="middle" font-weight="normal" font-style="italic">bị đánh dấu</text>
+<text x="270.0" y="254.0" font-size="20" fill="#8a5a00" text-anchor="middle" font-weight="normal" font-style="italic">bị đánh dấu</text>
+<line x1="150.0" y1="138.0" x2="40.0" y2="138.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<line x1="150.0" y1="216.0" x2="40.0" y2="216.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<text x="96.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">càng nghi</text>
+<text x="96.0" y="208.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">càng nghi</text>
+<line x1="408.8" y1="68.0" x2="336.8" y2="278.0" stroke="#5b6778" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="671.6" y1="68.0" x2="704.0" y2="278.0" stroke="#233247" stroke-width="4"/>
+<line x1="722.0" y1="68.0" x2="704.0" y2="278.0" stroke="#233247" stroke-width="4"/>
+<line x1="725.6" y1="68.0" x2="369.2" y2="278.0" stroke="#233247" stroke-width="3"/>
+<line x1="1031.6" y1="68.0" x2="1089.2" y2="278.0" stroke="#5b6778" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="408.8" cy="68.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="336.8" cy="278.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="671.6" cy="68.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="704.0" cy="278.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="722.0" cy="68.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="704.0" cy="278.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="725.6" cy="68.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="369.2" cy="278.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="1031.6" cy="68.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<circle cx="1089.2" cy="278.0" r="6.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<text x="408.8" y="46.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">P₁, P₂: 0,058</text>
+<text x="661.6" y="46.0" font-size="20" fill="#233247" text-anchor="end" font-weight="normal">C: 0,131</text>
+<text x="716.0" y="20.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">A: 0,145</text>
+<text x="739.6" y="98.0" font-size="20" fill="#233247" text-anchor="start" font-weight="bold">Y: 0,146</text>
+<text x="739.6" y="130.0" font-size="20" fill="#233247" text-anchor="start" font-weight="normal" font-style="italic">gần như bằng A</text>
+<text x="1031.6" y="46.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">B, D: 0,231</text>
+<text x="328.8" y="308.0" font-size="20" fill="#233247" text-anchor="end" font-weight="normal">P₁, P₂: 0,62</text>
+<text x="377.2" y="308.0" font-size="20" fill="#233247" text-anchor="start" font-weight="bold">Y: 0,53</text>
+<text x="704.0" y="308.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">A, C: −0,40</text>
+<text x="1079.2" y="308.0" font-size="20" fill="#233247" text-anchor="end" font-weight="normal">B, D: −1,47</text>
+<text x="720.0" y="236.0" font-size="20" fill="#233247" text-anchor="start" font-weight="bold">hết bắt nhầm</text></g></svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-labelledby="t d"><title id="t">Hai bảng điểm của đồ thị bốn trang</title><desc id="d">Hai nhóm cột A, B, C, D. PageRank chung: 0,321; 0,226; 0,226; 0,226, đường nét đứt ở 0,226 qua B, C, D. Dịch chuyển về S = {B, D}: 0,257; 0,281; 0,181; 0,281; cột B, D viền đậm; A, C ghi ngoài S; trên cột A ghi B trỏ tới A.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="720" height="330" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><line x1="30.0" y1="268.0" x2="700.0" y2="268.0" stroke="#5b6778" stroke-width="2"/>
+<rect x="60.0" y="88.2" width="52.0" height="179.8" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="86.0" y="80.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,321</text>
+<text x="86.0" y="294.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">A</text>
+<rect x="132.0" y="141.4" width="52.0" height="126.6" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="158.0" y="133.4" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,226</text>
+<text x="158.0" y="294.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">B</text>
+<rect x="204.0" y="141.4" width="52.0" height="126.6" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="230.0" y="133.4" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,226</text>
+<text x="230.0" y="294.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<rect x="276.0" y="141.4" width="52.0" height="126.6" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="302.0" y="133.4" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,226</text>
+<text x="302.0" y="294.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">D</text>
+<rect x="400.0" y="124.1" width="52.0" height="143.9" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="426.0" y="80.1" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-style="italic">B trỏ tới A</text>
+<text x="426.0" y="116.1" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,257</text>
+<text x="426.0" y="294.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">A</text>
+<text x="426.0" y="318.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">ngoài S</text>
+<rect x="472.0" y="110.6" width="52.0" height="157.4" rx="2" fill="#fff2b8" stroke="#233247" stroke-width="4"/>
+<text x="498.0" y="102.6" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,281</text>
+<text x="498.0" y="294.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">B</text>
+<rect x="544.0" y="166.6" width="52.0" height="101.4" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="570.0" y="158.6" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,181</text>
+<text x="570.0" y="294.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<text x="570.0" y="318.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">ngoài S</text>
+<rect x="616.0" y="110.6" width="52.0" height="157.4" rx="2" fill="#fff2b8" stroke="#233247" stroke-width="4"/>
+<text x="642.0" y="102.6" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,281</text>
+<text x="642.0" y="294.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">D</text>
+<text x="168.0" y="26.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">PageRank chung</text>
+<text x="508.0" y="26.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">về S = {B, D}</text>
+<line x1="132.0" y1="141.4" x2="332.0" y2="141.4" stroke="#5b6778" stroke-width="2" stroke-dasharray="6 5"/></g></svg>

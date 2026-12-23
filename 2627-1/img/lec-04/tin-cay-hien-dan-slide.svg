@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" role="img" aria-labelledby="t d"><title id="t">Tin cậy lan một liên kết mỗi vòng</title><desc id="d">Đồ thị bảy trang thu nhỏ, B và D viền đôi. Các lớp hiện dần cùng hàng bảng: hàng 0 tô B, D; hàng 1 hai mũi tên chấm +1/10 vào B, D, tô A, C, nhãn cạnh C tới Y nhân 4/5 nhân 1/2; hàng 2 tô Y, nhãn cạnh Y tới P1 nhân 4/5 nhân 1/2; hàng 3 tô P1, P2; hàng dừng nhãn một liên kết mỗi vòng.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="600" height="340" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><path d="M153.2,167.4 Q93.1,160.3 63.1,111.3" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M194.1,159.0 Q237.5,134.0 278.3,157.5" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="156.5" y1="181.9" x2="71.1" y2="236.5" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M71.8,92.6 Q131.9,99.7 161.9,148.7" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M59.0,110.1 Q86.0,170.0 60.3,227.2" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M280.9,181.0 Q237.5,206.0 196.7,182.5" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M41.0,229.9 Q14.0,170.0 39.7,112.8" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="71.0" y1="243.3" x2="276.2" y2="177.6" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="322.0" y1="170.0" x2="405.0" y2="170.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M439.7,150.2 Q463.8,100.9 515.3,93.5" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M451.8,173.1 Q506.2,180.9 529.0,227.5" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M530.3,109.8 Q506.2,159.1 454.7,166.5" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<path d="M518.2,246.9 Q463.8,239.1 441.0,192.5" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<circle cx="50.0" cy="90.0" r="28.0" fill="none" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="50.0" cy="90.0" r="22.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="50.0" y="97.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="50.0" cy="250.0" r="28.0" fill="none" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="50.0" cy="250.0" r="22.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="50.0" y="257.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">D</text>
+<circle cx="175.0" cy="170.0" r="22.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="175.0" y="177.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="300.0" cy="170.0" r="22.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="300.0" y="177.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<circle cx="430.0" cy="170.0" r="22.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="430.0" y="177.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">Y</text>
+<circle cx="540.0" cy="90.0" r="22.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="540.0" y="97.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">P₁</text>
+<circle cx="540.0" cy="250.0" r="22.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="540.0" y="257.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">P₂</text></g></svg>

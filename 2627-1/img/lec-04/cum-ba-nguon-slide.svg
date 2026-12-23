@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" aria-labelledby="t d"><title id="t">Ba nguồn điểm của trang đích trong cụm dạng đơn giản</title><desc id="d">Hộp từ ngoài chứa C có bình luận, mũi tên đậm x vào trang đích Y. Mũi tên từ ngoài vào trang hỗ trợ bị gạch chéo, nhãn không có. Y trỏ tới P1, P2 với nhãn beta y/m; P1, P2 trỏ về Y với nhãn beta p. Khung cụm nhãn không lối ra. Mũi tên chấm b, dịch chuyển, vào cả ba trang. Cung Y sang trang hỗ trợ rồi về Y, nhãn giữ beta bình phương = 0,64.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="820" height="440" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="290.0" y="50.0" width="440.0" height="380.0" rx="16" fill="none" stroke="#5b6778" stroke-width="2.5"/>
+<text x="510.0" y="420.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">không lối ra</text>
+<rect x="20.0" y="160.0" width="180.0" height="160.0" rx="12" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<text x="110.0" y="190.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="bold">từ ngoài</text>
+<circle cx="110.0" cy="240.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="110.0" y="248.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<text x="110.0" y="300.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">bình luận</text>
+<line x1="136.0" y1="240.0" x2="329.0" y2="240.0" stroke="#1565C0" stroke-width="6" marker-end="url(#m-b)"/>
+<text x="240.0" y="230.0" font-size="26" fill="#1565C0" text-anchor="middle" font-weight="bold" font-style="italic">x</text>
+<line x1="200.0" y1="312.0" x2="560.0" y2="372.0" stroke="#aab3c2" stroke-width="2.5" stroke-dasharray="6 5"/>
+<line x1="369.0" y1="331.0" x2="391.0" y2="353.0" stroke="#B15A2B" stroke-width="4"/>
+<line x1="369.0" y1="353.0" x2="391.0" y2="331.0" stroke="#B15A2B" stroke-width="4"/>
+<text x="330.0" y="396.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">không có</text>
+<path d="M383.2,224.4 Q478.5,160.1 591.3,144.1" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M598.4,154.5 Q501.5,219.9 390.7,235.6" fill="none" stroke="#00796B" stroke-width="4" marker-end="url(#m-d)"/>
+<path d="M387.7,243.9 Q501.5,260.1 596.0,323.8" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M594.3,336.3 Q478.5,319.9 385.7,257.3" fill="none" stroke="#00796B" stroke-width="4" marker-end="url(#m-d)"/>
+<text x="470.0" y="142.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">βy/m</text>
+<text x="548.0" y="268.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">βy/m</text>
+<text x="540.0" y="222.0" font-size="22" fill="#00796B" text-anchor="middle" font-weight="bold" font-style="italic">βp</text>
+<text x="468.0" y="346.0" font-size="22" fill="#00796B" text-anchor="middle" font-weight="bold" font-style="italic">βp</text>
+<circle cx="360.0" cy="240.0" r="28.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="360.0" y="248.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">Y</text>
+<text x="360.0" y="300.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">trang đích</text>
+<circle cx="620.0" cy="140.0" r="26.0" fill="#edf4ff" stroke="#00796B" stroke-width="3"/>
+<text x="620.0" y="148.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">P₁</text>
+<circle cx="620.0" cy="340.0" r="26.0" fill="#edf4ff" stroke="#00796B" stroke-width="3"/>
+<text x="620.0" y="348.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">P₂</text>
+<text x="776.0" y="236.0" font-size="20" fill="#00796B" text-anchor="middle" font-weight="bold">trang</text>
+<text x="776.0" y="260.0" font-size="20" fill="#00796B" text-anchor="middle" font-weight="bold">hỗ trợ</text>
+<line x1="330.0" y1="8.0" x2="352.0" y2="210.0" stroke="#B15A2B" stroke-width="3" stroke-dasharray="3 5" marker-end="url(#m-a)"/>
+<line x1="570.0" y1="8.0" x2="604.0" y2="114.0" stroke="#B15A2B" stroke-width="3" stroke-dasharray="3 5" marker-end="url(#m-a)"/>
+<line x1="690.0" y1="8.0" x2="638.0" y2="314.0" stroke="#B15A2B" stroke-width="3" stroke-dasharray="3 5" marker-end="url(#m-a)"/>
+<text x="318.0" y="30.0" font-size="24" fill="#B15A2B" text-anchor="end" font-weight="bold" font-style="italic">b</text>
+<text x="700.0" y="32.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="normal" font-style="italic">dịch chuyển</text>
+<path d="M376,212 C390,80 520,60 596,116" fill="none" stroke="#8a5a00" stroke-width="2.5" stroke-dasharray="2 4"/>
+<text x="470.0" y="84.0" font-size="20" fill="#8a5a00" text-anchor="middle" font-weight="bold">giữ β² = 0,64</text></g></svg>

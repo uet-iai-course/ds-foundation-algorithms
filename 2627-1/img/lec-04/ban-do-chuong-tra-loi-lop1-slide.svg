@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" aria-hidden="true"><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><g font-family="Arial, Helvetica, sans-serif"><line x1="330.0" y1="60.0" x2="330.0" y2="146.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<rect x="188.9" y="80.0" width="282.2" height="36.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="330.0" y="108.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal" font-style="italic">sở thích khác nhau</text>
+<rect x="190.0" y="150.0" width="280.0" height="76.0" rx="8" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="298.0" y="199.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">Theo chủ đề</text>
+<circle cx="414.0" cy="189.0" r="8.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<circle cx="414.0" cy="189.0" r="12.0" fill="none" stroke="#2f3e7a" stroke-width="1.5"/>
+<circle cx="444.0" cy="189.0" r="8.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<circle cx="444.0" cy="189.0" r="12.0" fill="none" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="330.0" y1="228.0" x2="330.0" y2="286.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<rect x="190.0" y="290.0" width="280.0" height="150.0" rx="8" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="330.0" y="324.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">PageRank</text>
+<text x="330.0" y="358.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">theo chủ đề</text>
+<text x="326.0" y="394.0" font-size="27" fill="#2f3e7a" text-anchor="middle" font-weight="normal" font-style="italic">dịch chuyển về S</text>
+<text x="334.0" y="428.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="normal">S: trang chủ đề</text>
+<line x1="310.0" y1="442.0" x2="310.0" y2="496.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<rect x="190.0" y="500.0" width="280.0" height="140.0" rx="8" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="330.0" y="536.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">Ghép véc-tơ</text>
+<text x="334.0" y="576.0" font-size="27" fill="#2f3e7a" text-anchor="middle" font-weight="normal" font-style="italic">g = Σ w<tspan baseline-shift="sub" font-size="70%">q</tspan> R[q]</text>
+<text x="324.0" y="616.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="normal">rồi xếp hạng</text>
+<line x1="350.0" y1="498.0" x2="350.0" y2="444.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<text x="360.0" y="478.0" font-size="27" fill="#2f3e7a" text-anchor="start" font-weight="normal">tính trước k lần</text>
+<line x1="330.0" y1="642.0" x2="330.0" y2="684.0" stroke="#233247" stroke-width="2.5"/>
+<text x="340.0" y="670.0" font-size="27" fill="#233247" text-anchor="start" font-weight="normal">ghép cần:</text>
+<rect x="184.0" y="686.0" width="292.0" height="58.0" rx="8" fill="#ffffff" stroke="#233247" stroke-width="3.5"/>
+<text x="330.0" y="725.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="bold">cùng β, bù chia đều</text></g></svg>

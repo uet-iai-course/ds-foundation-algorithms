@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410" role="img" aria-labelledby="t d"><title id="t">Đồ thị năm trang</title><desc id="d">Năm trang A, B, C, D, E; A trỏ tới B, C, D; B trỏ tới A, D; C trỏ tới E; D trỏ tới B, C; E viền nét đứt, không liên kết ra. Góc hình ghi vòng 1.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="600" height="410" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><path d="M175.7,86.6 Q260.0,59.0 341.5,85.7" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="150.0" y1="122.0" x2="150.0" y2="205.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="172.8" y1="109.5" x2="344.7" y2="218.9" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M344.3,103.4 Q260.0,131.0 178.5,104.3" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M382.3,119.0 Q406.0,165.0 383.7,208.3" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="150.0" y1="262.0" x2="150.0" y2="315.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M357.7,211.0 Q334.0,165.0 356.3,121.7" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="343.0" y1="235.0" x2="180.0" y2="235.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<circle cx="150.0" cy="95.0" r="27.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="150.0" y="103.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="370.0" cy="95.0" r="27.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="370.0" y="103.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="150.0" cy="235.0" r="27.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="150.0" y="243.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<circle cx="370.0" cy="235.0" r="27.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="370.0" y="243.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">D</text>
+<circle cx="150.0" cy="345.0" r="27.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="150.0" y="353.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">E</text>
+<text x="192.0" y="353.0" font-size="22" fill="#5b6778" text-anchor="start" font-weight="normal" font-style="italic">không liên kết ra</text>
+<text x="590.0" y="34.0" font-size="22" fill="#2f3e7a" text-anchor="end" font-weight="bold">vòng 1</text></g></svg>

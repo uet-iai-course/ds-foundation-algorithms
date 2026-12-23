@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" role="img" aria-labelledby="t d"><title id="t">Hai pha: tính trước và trả lời truy vấn</title><desc id="d">Hộp trái, tính trước một lần: đồ thị G vào k lần PageRank (cùng beta, bù đều; v[q] đều trên S_q), kết quả vào kho R[1..k]. Hộp phải viền đậm, mỗi truy vấn, chạy khi hỏi: trọng số w (từ trang vừa xem) và trang ứng viên (chứa từ truy vấn) vào bước ghép, rồi xếp hạng; kho R nối vào bước ghép.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="1200" height="250" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="8.0" y="8.0" width="560.0" height="234.0" rx="12" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="24.0" y="40.0" font-size="23" fill="#233247" text-anchor="start" font-weight="bold">Tính trước (một lần)</text>
+<rect x="600.0" y="8.0" width="592.0" height="234.0" rx="12" fill="#ffffff" stroke="#233247" stroke-width="4"/>
+<text x="616.0" y="40.0" font-size="23" fill="#233247" text-anchor="start" font-weight="bold">Mỗi truy vấn</text>
+<rect x="1038.0" y="20.1" width="148.1" height="28.4" rx="5" fill="#fff2b8" stroke="#233247" stroke-width="2"/>
+<text x="1112.0" y="40.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">chạy khi hỏi</text>
+<rect x="24.0" y="125.0" width="110.0" height="50.0" rx="8" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="79.0" y="157.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">đồ thị G</text>
+<line x1="136.0" y1="150.0" x2="196.0" y2="150.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<rect x="200.0" y="125.0" width="180.0" height="50.0" rx="8" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="290.0" y="157.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">k lần PageRank</text>
+<line x1="290.0" y1="70.0" x2="290.0" y2="121.0" stroke="#B15A2B" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#m-a)"/>
+<text x="300.0" y="92.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="normal">v[q] đều trên S<tspan baseline-shift="sub" font-size="70%">q</tspan></text>
+<text x="240.0" y="205.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="normal" font-style="italic">cùng β</text>
+<text x="335.0" y="205.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="normal" font-style="italic">bù đều</text>
+<line x1="382.0" y1="150.0" x2="432.0" y2="150.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M440,128 Q490,112 540,128 L540,172 Q490,188 440,172 Z" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<path d="M440,128 Q490,144 540,128" fill="none" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="490.0" y="164.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">R[1..k]</text>
+<rect x="620.0" y="66.0" width="170.0" height="42.0" rx="8" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="705.0" y="94.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">trọng số w</text>
+<text x="705.0" y="130.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">từ trang vừa xem</text>
+<rect x="620.0" y="150.0" width="170.0" height="42.0" rx="8" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="705.0" y="178.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">trang ứng viên</text>
+<text x="711.0" y="214.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">chứa từ truy vấn</text>
+<rect x="850.0" y="125.0" width="110.0" height="50.0" rx="8" fill="#fff2b8" stroke="#233247" stroke-width="3"/>
+<text x="905.0" y="157.0" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold" font-style="italic">ghép</text>
+<line x1="792.0" y1="90.0" x2="846.0" y2="138.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="792.0" y1="170.0" x2="846.0" y2="162.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="962.0" y1="150.0" x2="1012.0" y2="150.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<rect x="1016.0" y="125.0" width="160.0" height="50.0" rx="8" fill="#fff2b8" stroke="#233247" stroke-width="3"/>
+<text x="1096.0" y="157.0" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold" font-style="italic">xếp hạng</text>
+<path d="M490,182 L490,228 L905,228 L905,180" fill="none" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/></g></svg>

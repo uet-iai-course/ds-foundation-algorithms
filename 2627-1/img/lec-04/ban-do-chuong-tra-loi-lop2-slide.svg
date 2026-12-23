@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" aria-hidden="true"><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><g font-family="Arial, Helvetica, sans-serif"><line x1="680.0" y1="60.0" x2="680.0" y2="146.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<rect x="576.7" y="80.0" width="206.6" height="36.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="680.0" y="108.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal" font-style="italic">cụm thổi điểm</text>
+<rect x="540.0" y="150.0" width="280.0" height="76.0" rx="8" fill="#fbefe7" stroke="#B15A2B" stroke-width="3"/>
+<text x="648.0" y="199.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">Liên kết rác</text>
+<rect x="748.0" y="169.0" width="60.0" height="40.0" rx="4" fill="none" stroke="#B15A2B" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="764.0" cy="197.0" r="6.0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<circle cx="778.0" cy="181.0" r="6.0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<circle cx="792.0" cy="197.0" r="6.0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<line x1="680.0" y1="228.0" x2="680.0" y2="286.0" stroke="#B15A2B" stroke-width="3" marker-end="url(#m-a)"/>
+<rect x="540.0" y="290.0" width="280.0" height="150.0" rx="8" fill="#fbefe7" stroke="#B15A2B" stroke-width="3"/>
+<text x="680.0" y="340.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">TrustRank</text>
+<text x="676.0" y="382.0" font-size="27" fill="#B15A2B" text-anchor="middle" font-weight="normal" font-style="italic">dịch chuyển về T</text>
+<text x="684.0" y="420.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="normal">T: trang đã kiểm</text>
+<line x1="660.0" y1="442.0" x2="660.0" y2="496.0" stroke="#B15A2B" stroke-width="3" marker-end="url(#m-a)"/>
+<rect x="540.0" y="500.0" width="280.0" height="140.0" rx="8" fill="#fbefe7" stroke="#B15A2B" stroke-width="3"/>
+<text x="680.0" y="536.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">Khối lượng rác</text>
+<text x="676.0" y="576.0" font-size="27" fill="#B15A2B" text-anchor="middle" font-weight="normal" font-style="italic">s = 1 − ρ/r*</text>
+<text x="686.0" y="616.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="normal">s gần 1: nghi</text>
+<line x1="472.0" y1="330.0" x2="536.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#m-navy)"/>
+<text x="505.0" y="270.0" font-size="27" fill="#2f3e7a" text-anchor="middle" font-weight="normal" font-style="italic">dùng lại</text>
+<line x1="700.0" y1="498.0" x2="700.0" y2="444.0" stroke="#B15A2B" stroke-width="2.5" marker-end="url(#m-a)"/>
+<text x="710.0" y="478.0" font-size="27" fill="#B15A2B" text-anchor="start" font-weight="normal">gọi</text>
+<path d="M822.0,560 L854.0,560 L854.0,64" fill="none" stroke="#B15A2B" stroke-width="2.5" marker-end="url(#m-a)"/>
+<text x="860.0" y="266.0" font-size="27" fill="#B15A2B" text-anchor="start" font-weight="normal">gọi</text>
+<line x1="680.0" y1="642.0" x2="680.0" y2="684.0" stroke="#233247" stroke-width="2.5"/>
+<text x="690.0" y="670.0" font-size="27" fill="#B15A2B" text-anchor="start" font-weight="bold">ít trỏ vào cụm</text>
+<rect x="534.0" y="686.0" width="292.0" height="58.0" rx="8" fill="#ffffff" stroke="#233247" stroke-width="3.5"/>
+<text x="680.0" y="725.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="bold">T ngoài cụm</text></g></svg>

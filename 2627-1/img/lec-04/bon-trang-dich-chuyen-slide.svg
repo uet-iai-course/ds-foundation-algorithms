@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410" role="img" aria-labelledby="t d"><title id="t">Đồ thị bốn trang với phần dịch chuyển về S</title><desc id="d">Đồ thị bốn trang; cạnh nét liền ghi tỷ lệ điểm trang nguồn: ba cạnh ra của A nhân β/3, cạnh ra của B và của D nhân β/2, cạnh C tới A nhân β. B, D viền đôi, thuộc tập S. Ô nét đứt nhảy 1 − β có hai mũi tên nét đứt tới B và D, mỗi mũi tên cộng 1/10 mỗi vòng; không mũi tên nào tới A, C. Chú giải: nhánh β theo liên kết, nhánh 1 − β về S.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="600" height="410" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><path d="M114.7,91.9 Q200.0,64.0 282.4,91.0" fill="none" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<path d="M99.2,124.3 Q126.0,195.0 100.3,262.9" fill="none" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<line x1="109.7" y1="117.0" x2="288.1" y2="271.0" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<path d="M285.3,108.1 Q200.0,136.0 117.6,109.0" fill="none" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<path d="M319.2,124.3 Q346.0,195.0 320.3,262.9" fill="none" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<path d="M80.8,265.7 Q54.0,195.0 79.7,127.1" fill="none" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<path d="M300.8,265.7 Q274.0,195.0 299.7,127.1" fill="none" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<line x1="284.0" y1="290.0" x2="119.0" y2="290.0" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<rect x="172.5" y="38.7" width="53.5" height="24.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="199.3" y="57.7" font-size="22" fill="#1565C0" text-anchor="middle" font-weight="bold">×β/3</text>
+<rect x="108.1" y="177.3" width="53.5" height="24.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="134.9" y="196.3" font-size="22" fill="#1565C0" text-anchor="middle" font-weight="bold">×β/3</text>
+<rect x="152.1" y="211.0" width="53.5" height="24.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="178.9" y="230.0" font-size="22" fill="#1565C0" text-anchor="middle" font-weight="bold">×β/3</text>
+<rect x="174.0" y="127.3" width="53.5" height="24.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="200.7" y="146.3" font-size="22" fill="#1565C0" text-anchor="middle" font-weight="bold">×β/2</text>
+<rect x="328.1" y="177.3" width="53.5" height="24.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="354.9" y="196.3" font-size="22" fill="#1565C0" text-anchor="middle" font-weight="bold">×β/2</text>
+<rect x="30.2" y="178.7" width="29.8" height="24.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="45.1" y="197.7" font-size="22" fill="#1565C0" text-anchor="middle" font-weight="bold">×β</text>
+<rect x="238.4" y="178.7" width="53.5" height="24.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="265.1" y="197.7" font-size="22" fill="#1565C0" text-anchor="middle" font-weight="bold">×β/2</text>
+<rect x="174.7" y="295.0" width="53.5" height="24.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="201.5" y="314.0" font-size="22" fill="#1565C0" text-anchor="middle" font-weight="bold">×β/2</text>
+<circle cx="90.0" cy="100.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="90.0" y="108.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="310.0" cy="100.0" r="32.0" fill="none" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="310.0" cy="100.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="310.0" y="108.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="90.0" cy="290.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="90.0" y="298.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<circle cx="310.0" cy="290.0" r="32.0" fill="none" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="310.0" cy="290.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="310.0" y="298.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">D</text>
+<text x="352.0" y="56.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold">tập S</text>
+<text x="352.0" y="346.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold">tập S</text>
+<rect x="445.0" y="172.0" width="145.0" height="46.0" rx="8" fill="#fbefe7" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="517.0" y="202.0" font-size="22" fill="#B15A2B" text-anchor="middle" font-weight="bold">nhảy 1 − β</text>
+<line x1="480.0" y1="172.0" x2="341.3" y2="113.3" stroke="#B15A2B" stroke-width="3.5" stroke-dasharray="8 6" marker-end="url(#m-a)"/>
+<line x1="480.0" y1="218.0" x2="341.3" y2="276.7" stroke="#B15A2B" stroke-width="3.5" stroke-dasharray="8 6" marker-end="url(#m-a)"/>
+<text x="432.0" y="128.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="bold">+1/10</text>
+<text x="432.0" y="282.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="bold">+1/10</text>
+<line x1="10.0" y1="392.0" x2="44.0" y2="392.0" stroke="#1565C0" stroke-width="3" marker-end="url(#m-b)"/>
+<text x="50.0" y="399.0" font-size="22" fill="#1565C0" text-anchor="start" font-weight="normal">nhánh β: theo liên kết</text>
+<line x1="298.0" y1="392.0" x2="332.0" y2="392.0" stroke="#B15A2B" stroke-width="3.5" stroke-dasharray="8 6" marker-end="url(#m-a)"/>
+<text x="338.0" y="399.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="normal">nhánh 1 − β: về S</text></g></svg>

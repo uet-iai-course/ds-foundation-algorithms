@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1224 370" role="img" aria-labelledby="t d"><title id="t">Đồ thị bảy trang trên ba vùng</title><desc id="d">Vùng không tác động: A, B, D. Vùng tác động được: C, có ô bình luận. Vùng sở hữu: cụm thao túng Y, P1, P2 trong khung nét đứt. Cạnh: A tới B, C, D; B tới A, D; C tới A; D tới B, C; C tới Y (đậm, nhãn bình luận); Y tới P1, P2; P1, P2 tới Y.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="1224" height="370" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="0.0" y="0.0" width="400.0" height="370.0" rx="12" fill="#f1f3f6" stroke="none" stroke-width="0"/>
+<text x="200.0" y="28.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">không tác động</text>
+<rect x="410.0" y="0.0" width="230.0" height="370.0" rx="12" fill="#f1f3f6" stroke="none" stroke-width="0"/>
+<text x="525.0" y="28.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">tác động được</text>
+<rect x="650.0" y="0.0" width="574.0" height="370.0" rx="12" fill="#f1f3f6" stroke="none" stroke-width="0"/>
+<text x="937.0" y="28.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">sở hữu</text>
+<rect x="690.0" y="52.0" width="522.0" height="310.0" rx="14" fill="none" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="702.0" y="350.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="bold">cụm thao túng</text>
+<path d="M244.1,203.4 Q161.0,198.2 101.5,144.4" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M295.0,197.8 Q395.0,169.0 492.1,197.0" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="246.0" y1="215.1" x2="106.7" y2="273.7" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M105.9,126.6 Q189.0,131.8 248.5,185.6" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M90.7,148.7 Q116.0,205.0 91.9,258.6" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M495.0,212.2 Q395.0,241.0 297.9,213.0" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M69.3,261.3 Q44.0,205.0 68.1,151.4" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="105.6" y1="280.3" x2="491.5" y2="210.2" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M781.8,190.8 Q874.0,130.7 981.0,126.2" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M786.0,206.1 Q896.0,210.7 985.7,269.2" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M988.2,139.2 Q896.0,199.3 789.0,203.8" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M984.0,283.9 Q874.0,279.3 784.3,220.8" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="546.0" y1="205.0" x2="731.0" y2="205.0" stroke="#233247" stroke-width="5" marker-end="url(#m-ink)"/>
+<text x="640.0" y="190.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">bình luận</text>
+<circle cx="80.0" cy="125.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="80.0" y="133.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="80.0" cy="285.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="80.0" y="293.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">D</text>
+<circle cx="270.0" cy="205.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="270.0" y="213.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="520.0" cy="205.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="520.0" y="213.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<circle cx="760.0" cy="205.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="760.0" y="213.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">Y</text>
+<circle cx="1010.0" cy="125.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="1010.0" y="133.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">P₁</text>
+<circle cx="1010.0" cy="285.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="1010.0" y="293.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">P₂</text>
+<path d="M466.0,243.0 h24.0 v15.0 h-13.5 l-6.0,6.0 v-6.0 h-4.5 Z" fill="#ffffff" stroke="#5b6778" stroke-width="2"/>
+<circle cx="472.0" cy="250.5" r="1.5" fill="#5b6778" stroke="none" stroke-width="0"/>
+<circle cx="478.0" cy="250.5" r="1.5" fill="#5b6778" stroke="none" stroke-width="0"/>
+<circle cx="484.0" cy="250.5" r="1.5" fill="#5b6778" stroke="none" stroke-width="0"/></g></svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 480" role="img" aria-labelledby="t d"><title id="t">PageRank và TrustRank của đồ thị bảy trang theo vai trò</title><desc id="d">Biểu đồ cột nhóm. Mỗi nhóm hai cột: PageRank nền xám đặc, TrustRank gạch chéo. B, D (tập T, nhận hết dịch chuyển): 0,094 và 0,231. A: 0,103 và 0,145, phần vượt nhãn nhận thêm từ T. C: 0,094 và 0,131. Y: 0,310 và 0,146, khoảng hở nhãn không đến từ T, s &gt; 0. P1, P2: 0,153 và 0,058. Đường nét đứt ngưỡng TrustRank 0,16; bốn cột TrustRank dưới ngưỡng viền đậm. Ngoặc trên A, C: ngoài T, cả hai thấp. Ngoặc dưới trục: tập T, trang tốt, cụm.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="1180" height="480" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><defs><pattern id="pat-tr" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#2f3e7a" stroke-width="3"/></pattern><pattern id="pat-mark" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="12" height="12" fill="#fff6d6"/><line x1="0" y1="0" x2="0" y2="12" stroke="#8a5a00" stroke-width="1.6" opacity="0.7"/></pattern></defs>
+<line x1="40.0" y1="400.0" x2="1060.0" y2="400.0" stroke="#233247" stroke-width="2.5"/>
+<line x1="40.0" y1="240.0" x2="1060.0" y2="240.0" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="1068.0" y="247.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="bold">ngưỡng</text>
+<text x="1068.0" y="271.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="bold">TrustRank</text>
+<rect x="90.0" y="306.0" width="56.0" height="94.0" rx="0" fill="#b9c0cb" stroke="none" stroke-width="0"/>
+<rect x="154.0" y="169.0" width="56.0" height="231.0" rx="0" fill="url(#pat-tr)" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="88.0" y="279.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="118.0" y="297.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,094</text>
+<rect x="152.0" y="142.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="182.0" y="160.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,231</text>
+<text x="150.0" y="428.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">B, D</text>
+<rect x="320.0" y="297.0" width="56.0" height="103.0" rx="0" fill="#b9c0cb" stroke="none" stroke-width="0"/>
+<rect x="384.0" y="255.0" width="56.0" height="145.0" rx="0" fill="url(#pat-tr)" stroke="#233247" stroke-width="4"/>
+<rect x="318.0" y="270.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="348.0" y="288.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,103</text>
+<rect x="382.0" y="228.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="412.0" y="246.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">0,145</text>
+<text x="380.0" y="428.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">A</text>
+<rect x="500.0" y="306.0" width="56.0" height="94.0" rx="0" fill="#b9c0cb" stroke="none" stroke-width="0"/>
+<rect x="564.0" y="269.0" width="56.0" height="131.0" rx="0" fill="url(#pat-tr)" stroke="#233247" stroke-width="4"/>
+<rect x="498.0" y="279.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="528.0" y="297.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,094</text>
+<rect x="562.0" y="242.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="592.0" y="260.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">0,131</text>
+<text x="560.0" y="428.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<rect x="700.0" y="90.0" width="56.0" height="310.0" rx="0" fill="#b9c0cb" stroke="none" stroke-width="0"/>
+<rect x="764.0" y="254.0" width="56.0" height="146.0" rx="0" fill="url(#pat-tr)" stroke="#233247" stroke-width="4"/>
+<rect x="698.0" y="63.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="728.0" y="81.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,310</text>
+<rect x="762.0" y="227.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="792.0" y="245.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">0,146</text>
+<text x="760.0" y="428.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">Y</text>
+<rect x="890.0" y="247.0" width="56.0" height="153.0" rx="0" fill="#b9c0cb" stroke="none" stroke-width="0"/>
+<rect x="954.0" y="342.0" width="56.0" height="58.0" rx="0" fill="url(#pat-tr)" stroke="#233247" stroke-width="4"/>
+<rect x="888.0" y="220.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="918.0" y="238.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0,153</text>
+<rect x="952.0" y="315.0" width="60.0" height="22.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="982.0" y="333.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">0,058</text>
+<text x="950.0" y="428.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">P₁, P₂</text>
+<text transform="translate(355.0,392) rotate(-90)" font-size="20" fill="#233247" font-weight="bold">PageRank</text>
+<text transform="translate(419.0,392) rotate(-90)" font-size="20" fill="#233247" font-weight="bold">TrustRank</text>
+<path d="M80.0,435.0 Q80.0,444.0 89.0,444.0 L141.0,444.0 Q150.0,444.0 150.0,453.0 Q150.0,444.0 159.0,444.0 L211.0,444.0 Q220.0,444.0 220.0,435.0" fill="none" stroke="#5b6778" stroke-width="2.2"/>
+<text x="150.0" y="476.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">tập T</text>
+<path d="M310.0,435.0 Q310.0,444.0 319.0,444.0 L461.0,444.0 Q470.0,444.0 470.0,453.0 Q470.0,444.0 479.0,444.0 L621.0,444.0 Q630.0,444.0 630.0,435.0" fill="none" stroke="#5b6778" stroke-width="2.2"/>
+<text x="470.0" y="476.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">trang tốt</text>
+<path d="M690.0,435.0 Q690.0,444.0 699.0,444.0 L846.0,444.0 Q855.0,444.0 855.0,453.0 Q855.0,444.0 864.0,444.0 L1011.0,444.0 Q1020.0,444.0 1020.0,435.0" fill="none" stroke="#5b6778" stroke-width="2.2"/>
+<text x="855.0" y="476.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">cụm</text>
+<text x="150.0" y="133.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-style="italic">nhận hết dịch chuyển</text>
+<path d="M316.0,195.0 Q316.0,186.0 325.0,186.0 L461.0,186.0 Q470.0,186.0 470.0,177.0 Q470.0,186.0 479.0,186.0 L615.0,186.0 Q624.0,186.0 624.0,195.0" fill="none" stroke="#233247" stroke-width="2.2"/>
+<text x="470.0" y="168.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">ngoài T, cả hai thấp</text>
+<line x1="446.0" y1="255.0" x2="446.0" y2="297.0" stroke="#8a5a00" stroke-width="3"/>
+<text x="454.0" y="272.0" font-size="20" fill="#8a5a00" text-anchor="start" font-weight="normal" font-style="italic">nhận thêm</text>
+<text x="454.0" y="294.0" font-size="20" fill="#8a5a00" text-anchor="start" font-weight="normal" font-style="italic">từ T</text>
+<path d="M830.0,90.0 L840.0,90.0 L840.0,254.0 L830.0,254.0" fill="none" stroke="#233247" stroke-width="2.5"/>
+<text x="848.0" y="150.0" font-size="20" fill="#233247" text-anchor="start" font-weight="bold">không đến từ T</text>
+<text x="848.0" y="186.0" font-size="20" fill="#233247" text-anchor="start" font-weight="normal" font-style="italic">s &gt; 0</text></g></svg>

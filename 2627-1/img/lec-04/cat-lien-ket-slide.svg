@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 380" role="img" aria-labelledby="t d"><title id="t">Trang không tới được từ nơi dịch chuyển có điểm 0</title><desc id="d">Đồ thị bảy trang. Cạnh C tới Y nét đứt, gạch chéo, nhãn giả sử bỏ. Vùng A, B, C, D tô nền, nhãn tới được từ B, D, không lối ra, giữ trọn tổng 1. Hai mũi tên chấm dịch chuyển vào B, D, cùng nhãn đã kiểm. Y, P1, P2 xám, nhãn điểm 0.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><rect x="0" y="0" width="1260" height="380" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="110.0" y="75.0" width="660.0" height="290.0" rx="18" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3" opacity="0.9"/>
+<text x="470.0" y="104.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">tới được từ B, D</text>
+<text x="128.0" y="352.0" font-size="20" fill="#2f3e7a" text-anchor="start" font-weight="normal" font-style="italic">không lối ra</text>
+<text x="752.0" y="352.0" font-size="20" fill="#2f3e7a" text-anchor="end" font-weight="normal" font-style="italic">giữ trọn tổng 1</text>
+<path d="M444.1,233.4 Q361.0,228.2 301.5,174.4" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M495.0,227.8 Q595.0,199.0 692.1,227.0" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="446.0" y1="245.1" x2="306.7" y2="303.7" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M305.9,156.6 Q389.0,161.8 448.5,215.6" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M290.7,178.7 Q316.0,235.0 291.9,288.6" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M695.0,242.2 Q595.0,271.0 497.9,243.0" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M269.3,291.3 Q244.0,235.0 268.1,181.4" fill="none" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="305.6" y1="310.3" x2="691.5" y2="240.2" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<path d="M981.8,220.8 Q1074.0,160.7 1181.0,156.2" fill="none" stroke="#aab3c2" stroke-width="2.5" marker-end="url(#m-lgray)"/>
+<path d="M986.0,236.1 Q1096.0,240.7 1185.7,299.2" fill="none" stroke="#aab3c2" stroke-width="2.5" marker-end="url(#m-lgray)"/>
+<path d="M1188.2,169.2 Q1096.0,229.3 989.0,233.8" fill="none" stroke="#aab3c2" stroke-width="2.5" marker-end="url(#m-lgray)"/>
+<path d="M1184.0,313.9 Q1074.0,309.3 984.3,250.8" fill="none" stroke="#aab3c2" stroke-width="2.5" marker-end="url(#m-lgray)"/>
+<circle cx="280.0" cy="155.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="280.0" y="163.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">B</text>
+<circle cx="280.0" cy="315.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="280.0" y="323.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">D</text>
+<circle cx="470.0" cy="235.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="470.0" y="243.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">A</text>
+<circle cx="720.0" cy="235.0" r="26.0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="720.0" y="243.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">C</text>
+<circle cx="960.0" cy="235.0" r="26.0" fill="#f4f5f7" stroke="#aab3c2" stroke-width="3"/>
+<text x="960.0" y="243.3" font-size="23" fill="#5b6778" text-anchor="middle" font-weight="bold">Y</text>
+<circle cx="1210.0" cy="155.0" r="26.0" fill="#f4f5f7" stroke="#aab3c2" stroke-width="3"/>
+<text x="1210.0" y="163.3" font-size="23" fill="#5b6778" text-anchor="middle" font-weight="bold">P₁</text>
+<circle cx="1210.0" cy="315.0" r="26.0" fill="#f4f5f7" stroke="#aab3c2" stroke-width="3"/>
+<text x="1210.0" y="323.3" font-size="23" fill="#5b6778" text-anchor="middle" font-weight="bold">P₂</text>
+<line x1="748.0" y1="235.0" x2="930.0" y2="235.0" stroke="#5b6778" stroke-width="3" stroke-dasharray="8 6"/>
+<line x1="829.0" y1="224.0" x2="851.0" y2="246.0" stroke="#B15A2B" stroke-width="4"/>
+<line x1="829.0" y1="246.0" x2="851.0" y2="224.0" stroke="#B15A2B" stroke-width="4"/>
+<text x="840.0" y="213.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">giả sử bỏ</text>
+<line x1="24.0" y1="155.0" x2="248.0" y2="155.0" stroke="#B15A2B" stroke-width="3" stroke-dasharray="3 5" marker-end="url(#m-a)"/>
+<line x1="24.0" y1="315.0" x2="248.0" y2="315.0" stroke="#B15A2B" stroke-width="3" stroke-dasharray="3 5" marker-end="url(#m-a)"/>
+<text x="24.0" y="139.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="normal" font-style="italic">dịch chuyển</text>
+<text x="205.0" y="242.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">đã kiểm</text>
+<text x="960.0" y="289.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="bold">điểm 0</text>
+<text x="1210.0" y="117.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="bold">điểm 0</text>
+<text x="1210.0" y="369.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="bold">điểm 0</text></g></svg>

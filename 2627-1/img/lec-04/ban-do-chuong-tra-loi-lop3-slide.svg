@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" aria-hidden="true"><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-hl" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8a5a00"/></marker></defs><g font-family="Arial, Helvetica, sans-serif"><line x1="1030.0" y1="60.0" x2="1030.0" y2="146.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<rect x="881.4" y="80.0" width="297.3" height="36.0" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1030.0" y="108.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="normal" font-style="italic">dẫn đường, nội dung</text>
+<rect x="890.0" y="150.0" width="280.0" height="76.0" rx="8" fill="#e6f4f1" stroke="#00796B" stroke-width="3"/>
+<text x="998.0" y="199.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">Hai vai trò</text>
+<circle cx="1112.0" cy="189.0" r="7.0" fill="#ffffff" stroke="#00796B" stroke-width="2"/>
+<line x1="1119.0" y1="189.0" x2="1140.0" y2="175.0" stroke="#00796B" stroke-width="1.5"/>
+<circle cx="1145.0" cy="175.0" r="5.0" fill="#ffffff" stroke="#00796B" stroke-width="2"/>
+<line x1="1119.0" y1="189.0" x2="1140.0" y2="189.0" stroke="#00796B" stroke-width="1.5"/>
+<circle cx="1145.0" cy="189.0" r="5.0" fill="#ffffff" stroke="#00796B" stroke-width="2"/>
+<line x1="1119.0" y1="189.0" x2="1140.0" y2="203.0" stroke="#00796B" stroke-width="1.5"/>
+<circle cx="1145.0" cy="203.0" r="5.0" fill="#ffffff" stroke="#00796B" stroke-width="2"/>
+<line x1="1030.0" y1="228.0" x2="1030.0" y2="286.0" stroke="#00796B" stroke-width="3" marker-end="url(#m-d)"/>
+<rect x="890.0" y="290.0" width="280.0" height="350.0" rx="8" fill="#e6f4f1" stroke="#00796B" stroke-width="3"/>
+<text x="1030.0" y="330.0" font-size="28" fill="#233247" text-anchor="middle" font-weight="bold">HITS</text>
+<text x="1026.0" y="370.0" font-size="27" fill="#00796B" text-anchor="middle" font-weight="normal" font-style="italic">h, a tính lẫn nhau</text>
+<text x="990.0" y="420.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="normal">h: trung tâm</text>
+<text x="974.0" y="460.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="normal">a: uy tín</text>
+<text x="1030.0" y="512.0" font-size="27" fill="#00796B" text-anchor="middle" font-weight="normal">a ← tổng h trỏ vào</text>
+<text x="1034.0" y="552.0" font-size="27" fill="#00796B" text-anchor="middle" font-weight="normal">h ← tổng a trỏ tới</text>
+<text x="1020.0" y="592.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="normal">chia cho max</text>
+<text x="1038.0" y="628.0" font-size="27" fill="#5b6778" text-anchor="middle" font-weight="normal" font-style="italic">không dịch chuyển</text>
+<rect x="884.0" y="686.0" width="292.0" height="58.0" rx="8" fill="#ffffff" stroke="#233247" stroke-width="3.5"/>
+<text x="1030.0" y="725.0" font-size="27" fill="#233247" text-anchor="middle" font-weight="bold">ℓ ≥ 1, λ₁ đơn</text></g></svg>

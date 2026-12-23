@@ -1,3251 +1,1849 @@
-# Storyboard mới Bài 04: PageRank theo chủ đề, liên kết rác và HITS
-
-**Bản hiện hành: mục "Sửa deck theo bảng phát hiện 2026-11-13 (bản hiện hành)" ngay dưới (72 trang).** Phần còn lại của tệp là lịch sử. **Bản trước (2026-10-14).** Deck có 63 trang: 59 trang giảng (120 phút) và 4 trang bài tập (60 phút); bảy mạch 8/15/9/8/12/7/4 trang, 12/30/19/17/29/13 + 60 phút; mạch 6 tên "Tổng kết và tự kiểm tra", mạch 7 "Bài tập vận dụng"; trang Nội dung là `lec04-s01-08`. Thứ tự, quyết định, âm tiết, số dòng và thời lượng hiện hành nằm ở mục "Sửa toàn diện theo chuẩn 2026-10-14" và mục "Lượt sửa sau ba báo cáo rà (2026-10-14)". Đoạn ngày soạn ("58 trang"), quy ước "50 slide giảng … 3 slide recitation", bảng "Bản đồ phần và kiểm tra" và các phiếu chi tiết phía dưới là bản trước đợt sửa, giữ để đối chiếu.
-
-Ngày soạn: 27/09/2026; cập nhật làm rõ nội dung: 29/09/2026; duyệt từng trang: 01/10/2026. Các phiếu dưới đây phản ánh bản HTML hiện tại gồm 58 trang: 52 trang nội dung (49 trang giảng, 3 trang bài tập) và 6 trang tiêu đề mạch thêm ngày 14/10/2026. Kết quả kiểm định từng phiên được lưu trong review-log.md.
-
-Nguồn nền là sách MMDS Chương 5: §5.3 → §5.4 → §5.5. Các slide MMDS, Stanford và Cambridge chỉ đối chiếu cách minh họa; không quyết định lại mạch sách. Đọc cùng [outline.md](outline.md) để tra mã NG, MT, HT, VD và bản đồ quyết định; xem [review-log.md](review-log.md) cho sai khác nguồn và các lượt rà độc lập.
-
-## Sửa deck theo bảng phát hiện 2026-11-13 (bản hiện hành)
-
-Căn cứ: bảng phát hiện 2026-11-13 trong `review-log.md` (29 dòng) và quyết định người dùng cùng ngày (thuật ngữ "véc-tơ"); quyết định điều phối viên G1–G18, D04; ghi chú `materials/lec-04/lecture-note.md` và `exercises.md` là chuẩn nội dung. Deck 63 → 72 trang: 65 trang giảng (120 phút), 7 trang bài tập (60 phút); bảy mạch 8/16/11/10/13/7/7. Mục này thay bảng thứ tự, quyết định, âm tiết và thời lượng của mục "Sửa toàn diện theo chuẩn 2026-10-14" và các mục cũ hơn; các mục cũ giữ làm lịch sử. Quyết định cũ "lời giải thuộc ghi chú, không có trang Lời giải" (outline, 2026-10-14) bị thay theo G5: mỗi bài recitation có trang "Lời giải:" cùng tiêu đề.
-
-### Bản đồ mạch
-
-| N | Mạch (khớp trang Nội dung) | Loại | Chức năng | Đầu vào | Đầu ra | Mục tiêu | Trang tiêu đề mạch | `note-topic-id` |
-|---:|---|---|---|---|---|---|---|---|
-| 1 | Bài toán xếp hạng liên kết | giới thiệu và động lực | ba nhu cầu, dung lượng $8\cdot10^{18}$ byte (Ví dụ 04.1), ôn nhánh theo liên kết | Bài 03: $M_0$, $\bar M$, Định lý 03.15, Ví dụ 03.13 | ba nhu cầu bằng số | 1–6 (mở) | bìa `lec04-s01-01` | topic-01 |
-| 2 | PageRank theo chủ đề | khái niệm, thuật toán, chi phí | $F_v$, Thuật toán 04.3, Mệnh đề 04.4, Định lý 04.5, Ví dụ 04.5, Mệnh đề 04.6, 04.7 | dịch chuyển đều | $r^*_v$, ghép $\Theta(kc)$ | 1, 2 | `lec04-s02-00`, `id="mach-2"`, `#/2` | topic-02 … 06 |
-| 3 | Cơ chế liên kết rác | mô hình và phân tích | đồ thị bảy trang (Ví dụ 04.6, 04.7), Định nghĩa 04.9, Mệnh đề 04.10, Hệ quả 04.11 | PageRank dịch chuyển đều | $y=(x+\beta mb+b)/(1-\beta^2)$, hệ số $400/111$; giới hạn: PageRank không phân biệt cụm | 3 | `lec04-s03-00`, `id="mach-3"`, `#/3` | topic-07 |
-| 4 | TrustRank và khối lượng rác | thuật toán, diễn giải, ứng dụng | Định nghĩa 04.13, 04.14, Ví dụ 04.8–04.10, Tình huống 04.2, 04.3 | Định nghĩa 04.1, đồ thị bảy trang | $\rho$, $s_i$; ba trang của cụm có $s_i>0$ | 4 | `lec04-s04-00`, `id="mach-4"`, `#/4` | topic-08, 09, 16 |
-| 5 | HITS | thuật toán, tính đúng, giới hạn, chi phí | Ví dụ 04.11–04.13, Định nghĩa 04.17, Thuật toán 04.19, Mệnh đề 04.20, Định lý 04.22, Mệnh đề 04.23 | một điểm mỗi trang | $h^*$, $a^*$; $8n+2\ell$ mỗi vòng | 5 | `lec04-s05-00`, `id="mach-5"`, `#/5` | topic-10 … 13 |
-| 6 | Tổng kết và tự kiểm tra | tổng kết | hai bảng, trả lời có điều kiện bằng số của mở bài, năm câu tự kiểm tra, nguồn, nối Bài 05 | mọi kết quả | trả lời bài toán trung tâm | 6 | `lec04-s06-00`, `id="mach-6"`, `#/6` | topic-15, 16, 17 |
-| 7 | Bài tập vận dụng | bài tập (dọc riêng 60 phút) | Bài tập 04.9, 04.10, 04.13 (MMDS 5.3.1, 5.4.1(a, c), 5.5.2), mỗi bài trang đề và trang "Lời giải:" | phương trình của mạch 2, 3, 5 | lời giải có hướng dẫn chấm | 1, 3, 5 | `lec04-s07-00`, `id="mach-7"`, `#/7` | `exercises.md` |
-
-Phần đọc thêm của ghi chú (Định lý 04.25, Ví dụ 04.14) không có trang; ghi chú diễn giả `lec04-s05-09` nêu tốc độ phụ thuộc $\lambda_2/\lambda_1$.
-
-### Ánh xạ từng trang
-
-Âm tiết đo bằng `check_deck.py` của điều phối viên (bỏ tiêu đề, KaTeX, `pre`, hình, ô bảng chỉ có số); "trước" là số của deck 63 trang ngày 2026-11-13. Dòng đếm theo `<p>`, `<li>`, hàng bảng kể cả hàng tiêu đề, khối công thức. Trần: 60, hoặc 80 cho mục tiêu, nội dung, bảng chi phí, bảng tổng kết, trang nguồn của mạch tổng kết và đề recitation.
-
-| # | `data-slide-id` | Tiêu đề | Mạch, bước | Mục đích; đối tượng trung tâm; khối ghi chú | Quyết định 2026-11-13 | ÂT trước → sau | Trần | Dòng | Phút |
-|---:|---|---|---|---|---|---|---:|---:|---:|
-| 1 | `lec04-s01-01` | Bài 04 PageRank theo chủ đề, liên kết rác và HITS | 1, bìa | câu luận đề | giữ | 45 → 45 | — | 4 | 0,5 |
-| 2 | `lec04-s01-07` | Tiên quyết và quy ước | 1 | Nhắc lại $M_0$, phép cập nhật; Ký hiệu $\ell$, G4; Kiến thức tiên quyết, Bảng ký hiệu | sửa 2026-11-13: "véc-tơ cột"; ghi chú diễn giả bỏ "(Bài 03 viết $T_{\max}$)" và câu chỉ đường, thêm PageRank G4 của Ví dụ 03.13 | 57 → 57 | 60 | 5 | 1,5 |
-| 3 | `lec04-s01-02` | Mục tiêu học tập | 1 | sáu mục tiêu của ghi chú (note:11–16) | sửa 2026-11-13: 5 → 6 mục, đủ động từ và đối tượng của ghi chú (thêm chứng minh, ghép, chi phí, giả thiết, giới hạn qua véc-tơ riêng); ghi chú diễn giả ánh xạ mục tiêu ↔ câu kiểm tra | 78 → 77 (đếm tay `wc -w`: 79; sau kiểm lại MT5 "giải thích chuẩn hóa") | 80 | 6 | 1 |
-| 4 | `lec04-s01-08` | Nội dung | 1 | bảy mạch, Đọc trước | sửa 2026-11-13: mạch 4 "TrustRank và khối lượng rác" | 44 → 45 | 80 | 8 | 0,5 |
-| 5 | `lec04-s01-05` | Vấn đề trung tâm | 1 | bài toán dữ liệu lớn bằng số ($8\cdot10^{18}$ byte), câu trả lời từng mạch; Ví dụ 04.1 | sửa 2026-11-13: Nhu cầu có số byte; "khối lượng rác"; ghi chú diễn giả bỏ "quy mô minh họa" | 60 → 60 | 60 | 6 | 1,5 |
-| 6 | `lec04-s01-03` | Truy vấn đa nghĩa | 1, vấn đề | "jaguar"; Mục 1 | sửa 2026-11-13: ghi chú diễn giả theo note:81 (bốn nghĩa), số $9/28$ của G4 | 58 → 58 | 60 | 5 | 2 |
-| 7 | `lec04-s01-04` | Lưu PageRank riêng cho từng người dùng | 1, vấn đề | phép tính dung lượng; Ví dụ 04.1 | sửa 2026-11-13: dòng "Quy mô minh họa" thay bằng $10^9\cdot8\cdot10^9=8\cdot10^{18}$ byte; Kết luận $k=16$: $2{,}56\cdot10^{11}$ byte, ít hơn khoảng $3\cdot10^7$ lần | 47 → 30 | 60 | 4 | 2 |
-| 8 | `lec04-s01-06` | Câu hỏi về phép truyền điểm | 1, kiểm tra | Bài tập 04.1 | sửa 2026-11-13: ghi chú diễn giả dẫn Bài tập 04.1, câu dương thay "chưa phải toàn bộ điểm" | 30 → 30 | 60 | 5 | 3 |
-| 9 | `lec04-s02-00` | 2. PageRank theo chủ đề | điểm vào mạch 2 | dòng dẫn "Muốn …, phải …" | sửa 2026-11-13: từ khóa thêm "Ghép chủ đề"; ghi chú diễn giả 114 → ≤ 100 âm tiết | 36 → 36 | — | 2 | 0,5 |
-| 10 | `lec04-s02-01` | Dịch chuyển vào tập chủ đề | 2, vấn đề có hình | `hai-nhanh-di-chuyen.svg`; Mục 2.1 | sửa 2026-11-13: ghi chú diễn giả bỏ câu rào đón "giả định ý nghĩa …" | 58 → 58 | 60 | 4 | 1,5 |
-| 11 | `lec04-s02-02` | Ví dụ: đồ thị bốn trang, tập chủ đề {B, D} | 2, ví dụ | $v$, phép cập nhật; Ví dụ 04.2 | sửa 2026-11-13: dòng "Tính $r^1$, $r^2$ từ $r^0=v$"; ghi chú diễn giả bỏ "lựa chọn theo ví dụ sách" | 40 → 38 | 60 | 4 | 2 |
-| 12 | `lec04-s02-03` | Ví dụ: đồ thị bốn trang, vòng 1 | 2, ví dụ | bảng vòng 1; Ví dụ 04.2 | sửa 2026-11-13: dòng "Tính $r^1=\dots$"; ghi chú diễn giả bỏ dòng cộng tổng đã trên mặt trang | 27 → 29 | 60 | 8 | 2 |
-| 13 | `lec04-s02-04` | Ví dụ: đồ thị bốn trang, vòng 2 và điểm cố định | 2, ví dụ | $r^2$, $r^*_v$; Ví dụ 04.3 | sửa 2026-11-13: dòng "Tính"; $r^*_v$; ghi chú diễn giả thay hai câu chỉ đường và rào đón bằng cách giải $\sigma$ của ghi chú | 29 → 32 | 60 | 8 | 2 |
-| 14 | `lec04-s02-05` | Thuật toán: PageRank theo chủ đề | 2, Đầu vào/Đầu ra | $F_v$; Định nghĩa 04.1, Thuật toán 04.3 | sửa 2026-11-13: Đầu vào "danh sách kề $\mathrm{out}[j]$"; Đầu ra $(r,t,\Delta,$ trạng thái$)$ | 46 → 50 | 60 | 5 | 2 |
-| 15 | `lec04-s02-06` | Thuật toán: PageRank theo chủ đề | 2, giả mã và đọc giả mã | giả mã của note:272–284 | sửa 2026-11-13: vòng $t=1..K$, trả $(r,t,\Delta,\dots)$; dòng đọc giả mã | 12 → 14 | 60 | 1 + mã | 2,5 |
-| 16 | `lec04-s02-07` | Tính đúng: PageRank theo chủ đề | 2, tính đúng | bất biến; Mệnh đề 04.4 | sửa 2026-11-13: ghi chú diễn giả dẫn Mệnh đề 04.4, phản ví dụ $v=(0,1,0,1)$ | 34 → 34 | 60 | 7 | 2 |
-| 17 | `lec04-s02-08` | Hội tụ và cận sai số khi dừng | 2, kết quả | Định lý 04.5 | sửa 2026-11-13: "Nhắc lại:" $\bar M=M_0+u\,\mathbf 1_{\mathcal D}^{\mathsf T}$; Định lý với $F_v$, $r^*_v$, $\Delta_t$; một dòng chứng minh theo Bước 6; ghi chú diễn giả dùng $r,r'$ | 50 → 43 | 60 | 5 | 2,5 |
-| 18 | `lec04-s02-09` | Ký hiệu cho nhiều chủ đề | 2, nhu cầu và ký hiệu | $\theta$, $v^{(\theta)}$, $r^{(\theta)}$, $w_\theta$; Mục 2.4 | sửa 2026-11-13: $j\to\theta$; dòng nhu cầu $\Theta(K(n+\ell))$ mỗi truy vấn; ghi chú diễn giả bỏ câu đổi nghĩa $j$ | 41 → 49 | 60 | 6 | 1 |
-| 19 | `lec04-s02-13` | Ví dụ: ghép chủ đề {B, D} với PageRank toàn cục | 2, ví dụ | Ví dụ 04.5 | thêm 2026-11-13: ví dụ số cốt lõi của 2.4 thiếu trên deck (phát hiện tb); đặt trước mệnh đề theo thứ tự ghi chú | — → 29 | 60 | 7 | 2 |
-| 20 | `lec04-s02-09a` | Tính tuyến tính theo phân phối dịch chuyển | 2, kết quả | Mệnh đề 04.6 | sửa 2026-11-13: $\theta$, $r^*_v$; chuyển lên trước s02-11 theo thứ tự 2.4 → 2.5; Ý nghĩa theo Mệnh đề 04.6(b) | 27 → 42 | 60 | 6 | 2 |
-| 21 | `lec04-s02-11` | Tiền tính và xử lý truy vấn | 2, ứng dụng | hai pha; Mục 2.5, Nhận xét 04.8 | sửa 2026-11-13: chuyển sau mệnh đề; $\theta$; bỏ "Nhu cầu:" (trang không phải trang bài toán); ghi chú diễn giả bỏ câu rào đón và "cần được chứng minh" | 44 → 43 | 60 | 4 | 1,5 |
-| 22 | `lec04-s02-10` | Chi phí: tiền tính theo chủ đề | 2, chi phí | Mệnh đề 04.7(a), (b) | sửa 2026-11-13: câu chi phí $3n+\ell$ trước bảng; bảng đếm $3n$, $\ell$ theo ghi chú; $\theta$ | 56 → 73 | 80 | 8 | 1,5 |
-| 23 | `lec04-s02-14` | Chi phí: xử lý truy vấn | 2, chi phí | Mệnh đề 04.7(c) | sửa 2026-11-13: câu chi phí trước bảng; $c(2k-1)$; Kết luận $31c$ (Tình huống 04.1) | 53 → 57 | 80 | 6 | 1 |
-| 24 | `lec04-s02-12` | Câu hỏi về PageRank theo chủ đề | 2, kiểm tra | Ví dụ 04.4 | sửa 2026-11-13: $\Delta_1$; ghi chú diễn giả dẫn Ví dụ 04.4 | 17 → 17 | 60 | 6 | 3 |
-| 25 | `lec04-s03-00` | 3. Cơ chế liên kết rác | điểm vào mạch 3 | dòng dẫn | sửa 2026-11-13: ghi chú diễn giả nêu đồ thị bảy trang | 38 → 38 | — | 2 | 0,5 |
-| 26 | `lec04-s03-01` | Liên kết rác | 3, vấn đề có hình | `g7-cum-thao-tung.svg`; A $9/28\to3/29$, Y $9/29$; định nghĩa liên kết rác (note:654) | sửa 2026-11-13: thành trang bài toán có hình và số của Ví dụ 04.6; định nghĩa theo ghi chú; ba vùng web sang ghi chú diễn giả; bỏ câu rào đón | 59 → 42 | 60 | 3 + hình | 2 |
-| 27 | `lec04-s03-01a` | Ví dụ: cụm hai trang hỗ trợ gắn vào G4 | 3, ví dụ | hệ bảy phương trình, $r^*$; Ví dụ 04.6 | thêm 2026-11-13: ví dụ xuyên suốt cốt lõi (phát hiện nghiêm trọng) | — → 28 | 60 | 8 | 2,5 |
-| 28 | `lec04-s03-02` | Cụm thao túng liên kết | 3, định nghĩa | Định nghĩa 04.9, `hinh-5-16-cum-thao-tung.svg` | sửa 2026-11-13: tên "trại thư rác", "trang đích (target page)", "trang hỗ trợ (supporting pages)"; nhãn SVG ≥ 18 px | 44 → 55 | 60 | 5 | 2 |
-| 29 | `lec04-s03-03` | Điểm của một trang hỗ trợ | 3, kết quả | Mệnh đề 04.10(a) | sửa 2026-11-13: ghi chú diễn giả dẫn mệnh đề, số của đồ thị bảy trang | 44 → 44 | 60 | 6 | 2 |
-| 30 | `lec04-s03-04` | Ba nguồn điểm tại trang đích | 3, kết quả | Mệnh đề 04.10(b), `luong-hang-trong-cum.svg` | sửa 2026-11-13: nhãn SVG ≥ 18 px; ghi chú diễn giả $x=38/1015$ | 38 → 38 | 60 | 6 | 2 |
-| 31 | `lec04-s03-05` | Điểm cố định của trang đích | 3, kết quả | Mệnh đề 04.10(c) | sửa 2026-11-13: ghi chú diễn giả dẫn mệnh đề | 30 → 30 | 60 | 6 | 2,5 |
-| 32 | `lec04-s03-05a` | Ví dụ: điểm trang đích trên đồ thị bảy trang | 3, ví dụ | $b$, $x$, $y=9/29$, $p=31/203$; Ví dụ 04.7 | thêm 2026-11-13: kiểm công thức trên ví dụ xuyên suốt (phát hiện nghiêm trọng) | — → 25 | 60 | 6 | 2 |
-| 33 | `lec04-s03-06` | Hệ số khuếch đại của cụm | 3, hệ quả | Hệ quả 04.11 | sửa 2026-11-13: tên số hạng bị bỏ $1/(n(1+\beta))$; ghi chú diễn giả bỏ đính chính "360%" và câu rào đón, thêm xấp xỉ $422/1827$ trên đồ thị bảy trang | 36 → 36 | 60 | 7 | 2 |
-| 34 | `lec04-s03-07` | Hai hướng chống liên kết rác | 3, ứng dụng | Nhận xét 04.12 | sửa 2026-11-13: "khối lượng rác" | 48 → 55 | 60 | 4 | 1 |
-| 35 | `lec04-s03-08` | Câu hỏi về cụm thao túng liên kết | 3, kiểm tra | Bài tập 04.4(a); biến thể "Bỏ …" | sửa 2026-11-13: ghi chú diễn giả bỏ câu tóm tắt và câu chỉ đường | 42 → 42 | 60 | 4 | 2,5 |
-| 36 | `lec04-s04-00` | 4. TrustRank và khối lượng rác | điểm vào mạch 4 | dòng dẫn | sửa 2026-11-13: tên mạch theo Mục 4; từ khóa | 34 → 35 | — | 2 | 0,5 |
-| 37 | `lec04-s04-01` | TrustRank | 4, vấn đề có hình | Định nghĩa 04.13, `tap-tin-cay.svg` | sửa 2026-11-13: Nhu cầu bằng đồ thị bảy trang; tập tin cậy (trusted set) phân biệt tập hạt giống (seed set); giả thiết cách ly gần đúng; cách chọn $T$ sang ghi chú diễn giả | 59 → 55 | 60 | 4 + hình | 2 |
-| 38 | `lec04-s04-02a` | Thuật toán: TrustRank | 4, thuật toán (rút gọn) | Định nghĩa 04.13 | sửa 2026-11-13: ghi chú diễn giả rút, dẫn Mệnh đề 04.4, Định lý 04.5 | 40 → 40 | 60 | 5 | 2 |
-| 39 | `lec04-s04-03` | Ví dụ: TrustRank trên đồ thị bốn trang | 4, ví dụ | Ví dụ 04.8 | sửa 2026-11-13: dòng "Tính $\rho$"; Kết luận không dùng dấu hai chấm kép | 34 → 35 | 60 | 7 | 1 |
-| 40 | `lec04-s04-04` | Ví dụ: hiệu PageRank và TrustRank trên đồ thị bốn trang | 4, ví dụ | ngưỡng TrustRank đánh dấu C ($\rho_C=19/105$); Ví dụ 04.9 | sửa 2026-11-13: dòng ngưỡng (note:872) và "Tính $r_i-\rho_i$" thay "Nhu cầu:"; ghi chú diễn giả bỏ đính chính Hình 5.17 | 35 → 38 | 60 | 8 | 2 |
-| 41 | `lec04-s04-05` | Khối lượng rác | 4, định nghĩa | Định nghĩa 04.14, Ví dụ 04.10 | sửa 2026-11-13: tên "khối lượng rác (spam mass)"; cách đọc "phần của $r_i$ bị mất"; ghi chú diễn giả thêm $\sum_ir_is_i=0$, bỏ đính chính Ví dụ 5.12 | 41 → 43 | 60 | 5 | 2,5 |
-| 42 | `lec04-s04-06` | Chi phí: khối lượng rác | 4, chi phí | Nhận xét 04.16 | sửa 2026-11-13: tiêu đề; câu chi phí trước bảng; $3n+\ell$ mỗi vòng, $2n$ cho $s_i$ | 46 → 64 | 80 | 8 | 1,5 |
-| 43 | `lec04-s04-08` | Ví dụ: phát hiện trang đích bằng khối lượng rác | 4, ứng dụng | `g7-khoi-luong-rac.svg`; Tình huống 04.2 | thêm 2026-11-13: tình huống cốt lõi (phát hiện nghiêm trọng): $s_{\mathrm Y}=43/81$, $s_{\mathrm P}=863/1395$, bốn trang G4 âm | — → 28 | 60 | 6 + hình | 2,5 |
-| 44 | `lec04-s04-09` | Ví dụ: tập tin cậy chứa trang cho phép bình luận | 4, ứng dụng (giả thiết bị vi phạm) | Tình huống 04.3 | thêm 2026-11-13: ba tập tin cậy, $s_{\mathrm Y}=43/81, 31/81, 7/81$ | — → 59 | 60 | 8 | 2 |
-| 45 | `lec04-s04-07` | Câu hỏi về khối lượng rác | 4, kiểm tra | Nhận xét 04.15 | sửa 2026-11-13: nền "lặp thô của Bài 03 ($\beta=1$)"; câu 1 bỏ dẫn tiêu đề trang; ghi chú diễn giả có hướng dẫn | 46 → 35 | 60 | 4 | 2,5 |
-| 46 | `lec04-s05-00` | 5. HITS | điểm vào mạch 5 | dòng dẫn | sửa 2026-11-13: từ khóa "Ma trận kề", "Giới hạn" | 37 → 35 | — | 2 | 0,5 |
-| 47 | `lec04-s05-01` | Trang trung tâm và trang uy tín | 5, vấn đề có hình | `cap-vai-tro-hits.svg`; Mục 5.1 | sửa 2026-11-13: tên đầy đủ "hyperlink-induced topic search"; ghi chú diễn giả 150 → 129; nhãn SVG ≥ 18 px | 57 → 60 | 60 | 4 + hình | 1,5 |
-| 48 | `lec04-s05-02` | Định nghĩa tương hỗ của hai điểm | 5, trực giác | G5 | sửa 2026-11-13: ghi chú diễn giả bỏ "quy ước thuật toán sách" | 47 → 47 | 60 | 5 | 2 |
-| 49 | `lec04-s05-03` | Ví dụ: đồ thị năm trang, bước uy tín thứ nhất | 5, ví dụ | Ví dụ 04.11 | sửa 2026-11-13: dòng "Tính $\tilde a_j$" | 36 → 27 | 60 | 8 | 2 |
-| 50 | `lec04-s05-04` | Ví dụ: đồ thị năm trang, bước trung tâm thứ nhất | 5, ví dụ | Ví dụ 04.11 | sửa 2026-11-13: dòng "Tính $\tilde h_i$" | 34 → 33 | 60 | 8 | 2 |
-| 51 | `lec04-s05-05` | Ví dụ: đồ thị năm trang, vòng thứ hai | 5, ví dụ | Ví dụ 04.12 | sửa 2026-11-13: dòng "Tính"; Kết luận theo note:1057; ghi chú diễn giả bỏ "quan sát …, chưa phải chứng minh" | 28 → 33 | 60 | 8 | 2 |
-| 52 | `lec04-s05-06` | Ma trận kề của HITS | 5, hình thức hóa | Định nghĩa 04.17, Nhận xét 04.18 | sửa 2026-11-13: tiêu đề "Ma trận kề", "ma trận kề (adjacency matrix)" | 35 → 37 | 60 | 7 | 2 |
-| 53 | `lec04-s05-07` | Chuẩn hóa điểm HITS | 5, định nghĩa | $N(z)$ | sửa 2026-11-13: $N(q)\to N(z)$ | 43 → 41 | 60 | 4 | 1,5 |
-| 54 | `lec04-s05-08` | Thuật toán: HITS | 5, Đầu vào/Đầu ra, giả mã, đọc giả mã | Thuật toán 04.19 | sửa 2026-11-13: Đầu vào danh sách cạnh; $a'$, $h'$; trả $t$; dòng đọc giả mã; ghi chú diễn giả 186 → 138 | 15 → 33 | 60 | 3 + mã | 2,5 |
-| 55 | `lec04-s05-08a` | Tính đúng: HITS | 5, tính đúng | bất biến quy nạp; Mệnh đề 04.20 | thêm 2026-11-13: cụm HITS thiếu trang tính đúng (phát hiện tb) | — → 51 | 60 | 4 | 2 |
-| 56 | `lec04-s05-09` | Giới hạn của HITS | 5, kết quả | Bổ đề 04.21, Định lý 04.22, Ví dụ 04.13 | sửa 2026-11-13: tiêu đề theo định lý; giả thiết "$\lambda_1$ đơn; $h^0$ dương"; một dòng chứng minh; $h^*$ trên G5 lên mặt trang; bỏ "phác thảo" | 57 → 39 | 60 | 6 | 3 |
-| 57 | `lec04-s05-10` | Chi phí: HITS mỗi vòng | 5, chi phí | Mệnh đề 04.23 | sửa 2026-11-13: câu chi phí trong dòng Mô hình; bảng $8n+2\ell$ theo ghi chú | 54 → 66 | 80 | 8 | 1,5 |
-| 58 | `lec04-s05-11` | Câu hỏi về HITS | 5, kiểm tra | Bài tập 04.6 | sửa 2026-11-13: ghi chú diễn giả bỏ câu tóm tắt và chỉ đường | 45 → 45 | 60 | 5 | 2,5 |
-| 59 | `lec04-s06-00` | 6. Tổng kết và tự kiểm tra | điểm vào mạch 6 | dòng dẫn | sửa 2026-11-13: ghi chú diễn giả 109 → 88 | 40 → 40 | — | 2 | 0,5 |
-| 60 | `lec04-s06-05` | Kết quả và giả thiết không được bỏ | 6, bảng 1 | các kết quả chính | sửa 2026-11-13: $\theta$, $r^*_v$, $\Delta_t$, $\lambda_1$; "Khối lượng rác"; giả thiết HITS theo Định lý 04.22 | 75 → 66 | 80 | 7 | 2,5 |
-| 61 | `lec04-s06-01` | Thuật toán, bảo đảm và chi phí | 6, bảng 2 | Mục 6 | sửa 2026-11-13: $3n+\ell$, $8n+2\ell$; bảo đảm của khối lượng rác $s_i\le1$, $\sum_ir_is_i=0$ | 69 → 61 | 80 | 5 | 2 |
-| 62 | `lec04-s06-02` | Câu trả lời cho vấn đề trung tâm | 6, trả lời có điều kiện | Tình huống 04.1, 04.2 | sửa 2026-11-13: gạch 3 bằng số của Tình huống 04.2; Kết luận $2{,}56\cdot10^{11}$ thay $8\cdot10^{18}$ byte | 77 → 57 | 80 | 6 | 2,5 |
-| 63 | `lec04-s06-03` | Câu hỏi tự kiểm tra | 6, kiểm tra | Bài tập 04.3(a), Mục 6 | sửa 2026-11-13: ghi chú diễn giả dẫn khối | 47 → 47 | 60 | 3 | 2,5 |
-| 64 | `lec04-s06-04` | Câu hỏi tự kiểm tra | 6, kiểm tra | Bài tập 04.7(b), (c), 04.8 | sửa 2026-11-13: câu 4 thay bằng Bài tập 04.7(c) ($T=V$) | 59 → 47 | 60 | 4 | 3,5 |
-| 65 | `lec04-s06-06` | Nguồn và tài liệu đọc | 6, nguồn | tài liệu tham khảo của ghi chú | sửa 2026-11-13: bỏ Teufel; thêm trang chiếu MMDS phần hai, BHK §3.7, §3.9.4; liên kết tệp bài tập; dòng nối Bài 05 | 41 → 59 | 80 | 4 | 1 |
-| 66 | `lec04-s07-00` | 7. Bài tập vận dụng | điểm vào mạch 7 | dòng dẫn | sửa 2026-11-13: ghi chú diễn giả nêu trang lời giải | 34 → 34 | — | 2 | 0,5 |
-| 67 | `lec04-s07-01` | Bài tập: PageRank với hai tập dịch chuyển | 7, đề | Bài tập 04.9 (MMDS 5.3.1, §5.3.5, tr.199) | sửa 2026-11-13: lời giải chuyển sang trang kế; ghi chú diễn giả gợi ý và hướng dẫn chấm 10 điểm | 65 → 65 | 80 | 5 | 8 |
-| 68 | `lec04-s07-01a` | Bài tập: PageRank với hai tập dịch chuyển | 7, lời giải | Bài tập 04.9 | thêm 2026-11-13 (G5): "Lời giải:" $(3/7,4/21,4/21,4/21)$, $(27/70,6/35,19/70,6/35)$ | — → 39 | 60 | 5 | 11,5 |
-| 69 | `lec04-s07-02` | Bài tập: biến thể cụm thao túng | 7, đề | Bài tập 04.10 (MMDS 5.4.1(a, c), §5.4.6, tr.203–204) | sửa 2026-11-13: cột hình rộng 45 % để nhãn ≥ 18 px; hướng dẫn chấm | 56 → 56 | 80 | 4 + hình | 8 |
-| 70 | `lec04-s07-02a` | Bài tập: biến thể cụm thao túng | 7, lời giải | Bài tập 04.10 | thêm 2026-11-13 (G5): hai cặp phương trình, $y=x+b$, nghiệm chính xác và xấp xỉ của (c) | — → 29 | 60 | 5 | 12 |
-| 71 | `lec04-s07-03` | Bài tập: HITS trên chuỗi có khuyên | 7, đề | Bài tập 04.13 (MMDS 5.5.2, §5.5.3, tr.208) | sửa 2026-11-13: hướng dẫn chấm | 55 → 55 | 80 | 5 | 8 |
-| 72 | `lec04-s07-03a` | Bài tập: HITS trên chuỗi có khuyên | 7, lời giải | Bài tập 04.13 | thêm 2026-11-13 (G5): $LL^{\mathsf T}=\mathrm{diag}(2,1,\ldots,1,0)$, $h^t$, $a^t$, $h^*$, $a^*$, $n=1,2$ | — → 22 | 60 | 5 | 12 |
-
-Không trang nào bị bỏ hay gộp; không `data-slide-id` cũ nào đổi. Mọi "vector" trên mặt trang, ghi chú diễn giả, `alt` và nhãn SVG của deck đổi thành "véc-tơ" (quyết định người dùng 2026-11-13); tên tệp `luu-vector-theo-chu-de.svg`, `tong-vector-chu-de.svg` giữ nguyên.
-
-### Lượt sửa sau kiểm lại (2026-11-13)
-
-Mười ba mục của điều phối viên (`merge-04.md`): s03-01 (ba trang sở hữu Y, $\mathrm P_1$, $\mathrm P_2$), s01-05 (Nhu cầu "$10^9$ người dùng, mỗi người một véc-tơ"), s04-09 (Kết luận theo note:1515), s06-02 (giả thiết "$h^0$ dương"), tên trang chữ đứng ở s02-12, s02-13, s04-03, s04-04, s04-07, ghi chú diễn giả s04-01 ($m/n=2/7$, loại Y khỏi tập hạt giống), s02-13 (Kết luận thay dòng $\sigma$), s04-01 (Nhu cầu), ghi chú diễn giả s04-08, s06-06 (câu nối Bài 05 với $w_\theta$), s03-01a (dòng kiểm tổng thay Diễn giải), s03-07 (Kết luận), s01-02 (MT5 "giải thích chuẩn hóa"; MT3, MT4 rút một chữ để giữ ≤ 80). Số âm tiết trong bảng trên đã cập nhật.
-
-### Bảng thời gian
-
-| Mạch | Trang | Phút | Nhịp (phút/trang) |
-|---|---:|---:|---:|
-| 1. Bài toán xếp hạng liên kết | 8 | 12 | 1,5 |
-| 2. PageRank theo chủ đề | 16 | 29 | 1,8 |
-| 3. Cơ chế liên kết rác | 11 | 21 | 1,9 |
-| 4. TrustRank và khối lượng rác | 10 | 18,5 | 1,85 |
-| 5. HITS | 13 | 25 | 1,9 |
-| 6. Tổng kết và tự kiểm tra | 7 | 14,5 | 2,1 |
-| Phần giảng | 65 | 120 | 1,85 |
-| 7. Bài tập vận dụng | 7 | 60 | — |
-
-Phần giảng thêm sáu trang (Ví dụ 04.5, 04.6, 04.7, Tình huống 04.2, 04.3, tính đúng HITS), 59 → 65 trang, và vẫn 120 phút. So với 12/30/19/17/29/13 phút của bản 2026-10-14: mạch 2 bớt 1 phút (s02-09, s02-14 mỗi trang 1 phút), mạch 3 thêm 2, mạch 4 thêm 1,5, mạch 5 bớt 4 (ba trang vết 2 phút thay 2,5–3; s05-06, s05-08 mỗi trang bớt 1 phút), mạch 6 thêm 1,5 cho câu trả lời và câu tự kiểm tra mới. Nhịp 1,85 phút/trang cao hơn Bài 09, 10 (1,2–1,5) vì deck giữ các trang vết, chi phí và bảng của bản 2026-10-14; không trang nào được rút thêm để giữ đủ chu trình của bốn cụm. Recitation: 0,5 + (8 + 11,5) + (8 + 12) + (8 + 12) = 60 phút.
-
-### Ngoại lệ mật độ và dòng
-
-- Trang trần 80: s01-02 (77; đếm tay 79), s01-08 (45), s02-10 (73), s02-14 (57), s04-06 (64), s05-10 (66), s06-05 (66), s06-01 (61), s06-02 (57), s06-06 (59), s07-01 (65), s07-02 (56), s07-03 (55). Không trang trần 60 nào vượt 60 (s01-05, s05-01 bằng 60).
-- Dòng 7–8 vì bảng (vết, chi phí, so sánh): s02-03, s02-04, s02-10, s03-01a, s04-04, s04-06, s04-09, s05-03, s05-04, s05-05, s05-10 (8); s02-07, s02-13, s03-06, s05-06, s06-05 (7); s01-08 (8, trang Nội dung).
-- Khối công thức: s03-05 có 3 (bằng trần); các trang khác ≤ 2.
-- Ghi chú diễn giả trên 150 âm tiết chỉ ở trang chứng minh hoặc lời giải: s02-08 (151, chứng minh Định lý 04.5), s06-04 (182, lời giải ba câu), s07-02a (168), s07-03a (157).
-
-### Chu trình rút gọn có lý do
-
-- TrustRank: vết chạy tay trùng vết PageRank theo chủ đề khi cùng phân phối dịch chuyển (Ví dụ 04.8), nên "Thuật toán: TrustRank" không lặp giả mã và tính đúng (Mệnh đề 04.4, Định lý 04.5 áp dụng nguyên vẹn).
-- Khối lượng rác: chỉ số dẫn xuất, không có thuật toán lặp riêng (note:900); chu trình gồm vấn đề (s04-04), định nghĩa (s04-05), chi phí (s04-06), ứng dụng (s04-08, s04-09), kiểm tra (s04-07).
-- Cụm thao túng: không có thuật toán; chu trình là vấn đề có số (s03-01), ví dụ (s03-01a), định nghĩa (s03-02), kết quả (s03-03…s03-05), kiểm trên ví dụ (s03-05a), hệ quả (s03-06), ứng dụng (s03-07), kiểm tra (s03-08).
-
-### Hình
-
-Mới (script `tools/courses/ds-foundation-algorithms/2627-1/img/lec-04/scripts/render_figures.py`, hàm `fig_g7`): `g7-cum-thao-tung.svg` (s03-01), `g7-khoi-luong-rac.svg` (s04-08) — bản deck của `note-g4-cum-thao-tung.svg`, `note-g4-cum-tin-cay.svg` (chữ 18–19 trên viewBox 860, chỉ còn khoảng 11 px khi chiếu), nhãn 31 trên viewBox 1000 × 720, đo 18,5 px ở 1280 × 720. Sửa: `hinh-5-16-cum-thao-tung.svg` (nhãn 28, 19,7 px), `luong-hang-trong-cum.svg` (31–32, 18,5 px), `ho-tro-tu-khuyen.svg`, `ho-tro-khuyen-va-dich.svg` (32, 20,6 px với cột 45 %), `cap-vai-tro-hits.svg` (29, ≥ 18 px), `hinh-5-15.svg`, `hinh-5-15-tin-cay.svg` (chữ S/T 22 → 26), `luu-vector-theo-chu-de.svg`, `tien-tinh-va-truy-van.svg`, `tong-vector-chu-de.svg` ("véc-tơ"). Script được cập nhật để sinh lại đúng các sửa tay trước đây của `hinh-5-1-kiem-tra.svg`, `luu-vector-theo-chu-de.svg`, `hinh-5-16-cum-thao-tung.svg`.
-
-### Ánh xạ `note-topic-id` ↔ `data-slide-id` (thay bảng 2026-11-11)
-
-| `note-topic-id` | Trang chiếu |
-|---|---|
-| `lec-04-topic-01` | s01-01, s01-05, s01-03, s01-04, s01-06 |
-| `lec-04-topic-02` | s02-00, s02-01, s02-02, s02-03, s02-04 |
-| `lec-04-topic-03` | s02-05, s02-06, s02-07 |
-| `lec-04-topic-04` | s02-08, s02-12 |
-| `lec-04-topic-05` | s02-09, s02-13, s02-09a |
-| `lec-04-topic-06` | s02-11, s02-10, s02-14 |
-| `lec-04-topic-07` | s03-00, s03-01, s03-01a, s03-02 … s03-05, s03-05a, s03-06 … s03-08 |
-| `lec-04-topic-08` | s04-00, s04-01, s04-02a, s04-03 |
-| `lec-04-topic-09` | s04-04, s04-05, s04-06, s04-07 |
-| `lec-04-topic-10` | s05-00 … s05-07 |
-| `lec-04-topic-11` | s05-08, s05-08a |
-| `lec-04-topic-12` | s05-09 |
-| `lec-04-topic-13` | s05-10, s05-11 |
-| `lec-04-topic-14` (đọc thêm) | không có trang; ghi chú diễn giả s05-09 |
-| `lec-04-topic-15` | s06-00, s06-05, s06-01, s06-03, s06-04 |
-| `lec-04-topic-16` | s01-04, s01-05 (Tình huống 04.1), s04-08 (04.2), s04-09 (04.3), s06-02 |
-| `lec-04-topic-17` | s06-05, s06-02, s06-06 |
-| `exercises.md` | s07-01, s07-01a (04.9); s07-02, s07-02a (04.10); s07-03, s07-03a (04.13); s06-04 câu 5 (04.8) |
-
-## Quy ước đọc phiếu
-
-- **Nội dung hiển thị dự kiến** và **Ghi chú học thuật dự kiến** là hai vùng văn bản công khai dự kiến; chỉ chứa nội dung môn học, nhiệm vụ người học và lời giải. Các trường còn lại là metadata nội bộ, không chuyển nguyên lên slide hoặc ghi chú diễn giả.
-- Mỗi trang có một bố cục được chọn, nội dung cụ thể và trọng tâm. Bố cục đã triển khai trong HTML; lượt chỉnh29/09 đang chờ kiểm định render độc lập. Khung1280×720, thành phần chung của `lecture-style.css`, không thu nhỏ chữ để chứa thêm nội dung, không dùng `fragment`.
-- Công thức hiển thị bằng KaTeX; bảng và giả mã là văn bản/HTML; sơ đồ kỹ thuật sẽ vẽ SVG từ đúng cạnh, có nhãn ngoài màu và mô tả thay thế. HTML dùng các SVG hiện có; lượt chỉnh này không tạo hoặc sửa mã thực hành.
-- Mã đầy đủ `lec04-sxx-yy` chỉ nằm ở phiếu và metadata. Tên phần, tiêu đề slide và ghi chú học thuật không chứa mã nội bộ hoặc thời lượng.
-- Các VD1–VD4 giữ số, vai trò đại lượng, trạng thái và kiểm lỗi trong outline. Từng phiếu chỉ rõ phần dữ kiện thực sự hiển thị. Tên G4/G5 là nhãn đồ thị minh họa, không là mã quy trình.
-- Bộ bài gồm50 slide giảng/120 phút và3 slide recitation/60 phút. Thời gian của câu hỏi đã nằm trong thời lượng slide; lời giải recitation thuộc ghi chú, không đưa lên mặt slide ban đầu.
-
-## Bản đồ phần và kiểm tra
-
-| Phần | Số slide | Thời lượng | Slide kiểm tra riêng |
-|---|---:|---:|---|
-| S01. Bài toán xếp hạng liên kết | 6 | 12 phút | `lec04-s01-06` (ôn tiên quyết Bài 03; S01 là phần mở bài, không có trang kiểm đầu ra riêng) |
-| S02. PageRank theo chủ đề (mở bằng `lec04-s02-00`) | 14 | 30 phút | `lec04-s02-12` |
-| S03. Cơ chế liên kết rác (mở bằng `lec04-s03-00`) | 9 | 20 phút | `lec04-s03-08` |
-| S04. TrustRank và Spam Mass (mở bằng `lec04-s04-00`) | 8 | 18 phút | `lec04-s04-07` |
-| S05. HITS (mở bằng `lec04-s05-00`) | 12 | 30 phút | `lec04-s05-11` |
-| S06. So sánh các phương pháp xếp hạng (mở bằng `lec04-s06-00`) | 5 | 10 phút | `lec04-s06-04` |
-| S07. Bài tập (mở bằng `lec04-s07-00`) | 4 | 60 phút | `lec04-s07-03` |
-
-Từ 14/10/2026, mỗi phần S02–S07 mở bằng trang tiêu đề mạch `lec04-s0N-00` (`class="strand-title"`, `id="mach-N"`; mã `-00` chưa có trong bài). Tên mạch trùng từng chữ với danh sách trên lec04-s01-02, đã đánh số từ trước nên không sửa. Thời lượng 0,5 phút mỗi trang lấy từ trang đầu mạch; tổng 120 + 60 phút không đổi. Phiếu của sáu trang nằm ở đầu từng phần.
-
-## Sửa toàn diện theo chuẩn 2026-10-14
-
-Căn cứ: `AGENTS.md` ("Mẫu RevealJS bắt buộc", "Trang tiêu đề mạch", "Văn phong và mật độ mặt trang chiếu", "Tiêu chuẩn trang chiếu và ghi chú diễn giả"), `slide_authoring_standard.md`, deck mẫu Bài 06; quyết định của điều phối viên (mục "Bài 04" và "Chung cho mọi bài"). Deck 58 → 63 trang: 59 trang giảng (120 phút), 4 trang bài tập (60 phút); bảy mạch 8/15/9/8/12/7/4. Bảng dưới là thứ tự, quyết định, âm tiết và thời lượng hiện hành; các phiếu "Phiếu từng trang chiếu" phía dưới là bản kế hoạch trước đợt sửa, mỗi phiếu cũ có thêm dòng **Sửa 2026-10-14**. Mặt trang và ghi chú hiện hành nằm trong tệp HTML. Thời lượng chỉ ghi ở storyboard, không trong ghi chú diễn giả.
-
-| Mạch | Tên (khớp trang Nội dung) | Số trang | Phút | Vai trò chu trình của trang mở mạch |
-|---|---|---:|---:|---|
-| 1 | Bài toán xếp hạng liên kết | 8 | 12 | bìa là trang tiêu đề mạch mở đầu |
-| 2 | PageRank theo chủ đề | 15 | 30 | trang tiêu đề mạch là bước `vấn đề` của PageRank theo chủ đề |
-| 3 | Cơ chế liên kết rác | 9 | 19 | bước `vấn đề` của mô hình cụm thao túng |
-| 4 | TrustRank và Spam Mass | 8 | 17 | bước `vấn đề` của TrustRank |
-| 5 | HITS | 12 | 29 | bước `vấn đề` của HITS |
-| 6 | Tổng kết và tự kiểm tra (cũ: So sánh các phương pháp xếp hạng) | 7 | 13 | ngoài chu trình khái niệm |
-| 7 | Bài tập vận dụng (cũ: Bài tập) | 4 | 60 | ngoài chu trình khái niệm |
-
-**Phân bổ thời gian.** Phần giảng 59 trang trong 120 phút, khoảng 2 phút mỗi trang; không phần nào chuyển sang đọc thêm. Tổng 12 + 30 + 19 + 17 + 29 + 13 = 120 phút; so với trước (12/30/20/18/30/10), mạch 6 thêm 3 phút cho ba trang tổng kết, bù bằng một phút ở mỗi mạch 3, 4, 5 (rút ở trang vấn đề và trang câu hỏi, không rút ví dụ, vết chạy hay chứng minh). Bài tập 0,5 + 19,5 + 20 + 20 = 60 phút.
-
-Âm tiết đếm bằng biến thể của `scratchpad/tools/density.py` có tính trang đầu mỗi section ngoài và bỏ công thức `$…$` (`python3 -I m04.py 2627-1/lecture-04-pagerank-theo-chu-de-lien-ket-rac-va-hits.html`). Cột "trước" ghi số gồm dòng nguồn / bỏ dòng nguồn.
-
-| # | Mã | Tiêu đề hiện hành | Quyết định | Âm tiết trước → sau | Trần | Dòng | Phút | Lý do |
-|---:|---|---|---|---|---:|---:|---:|---|
-| 1 | `lec04-s01-01` | Bài 04PageRank theo chủ đề,liên kết rác và HITS | `sửa` | 13 / 13 → 45 | — | 4 | 0,5 | câu luận đề bản ngắn (quyết định 7); dòng đơn vị; học kỳ theo Bài 06; giữ "Bài 04" trong h1 vì bìa không tràn |
-| 2 | `lec04-s01-07` | Tiên quyết và quy ước | `thêm` | — → 57 | 60 | 5 | 1,5 | mạch mở đầu bắt buộc có Tiên quyết và quy ước; đổi tên bước nhảy thành dịch chuyển; \(\ell\) thay \(m\); sửa sau rà: ghi chú $T_{\max}\to K$ |
-| 3 | `lec04-s01-02` | Mục tiêu học tập | `tách` | 61 / 58 → 78 | 80 | 5 | 1 | trang gộp Nội dung và mục tiêu; năm mục tiêu quan sát được |
-| 4 | `lec04-s01-08` | Nội dung | `thêm` | — → 44 | 80 | 8 | 0,5 | Nội dung tách từ s01-02; mạch 6, 7 đổi tên; Đọc trước |
-| 5 | `lec04-s01-05` | Vấn đề trung tâm | `gộp` | 94 / 91 → 60 | 60 | 6 | 1,5 | "Ba yêu cầu xếp hạng liên kết" (91 âm tiết, nghiêm trọng) gộp vào Vấn đề trung tâm, dùng lại mã (quyết định 1); danh sách không đánh số như Bài 05, 06; sửa sau rà: Nhu cầu phủ ba giới hạn |
-| 6 | `lec04-s01-03` | Truy vấn đa nghĩa | `sửa` | 74 / 71 → 58 | 60 | 5 | 2 | bỏ bốn khung nhấn; Nhu cầu, Đầu vào, Đầu ra, một Kết luận |
-| 7 | `lec04-s01-04` | Lưu PageRank riêng cho từng người dùng | `sửa` | 60 / 57 → 47 | 60 | 3 | 2 | đổi tiêu đề vì trang không có mô hình đếm; bỏ nhãn "Phương án trực tiếp:"; khung kết luận ba câu thành một dòng; sửa sau rà: Kết luận không lặp s01-05; câu nối sang s01-06 |
-| 8 | `lec04-s01-06` | Câu hỏi về phép truyền điểm | `sửa` | 39 / 35 → 30 | 60 | 5 | 3 | tiêu đề "Câu hỏi về …"; câu hỏi tách hai ý; câu đổi tên dịch chuyển chuyển lên s01-07; sửa sau rà: ghi chú "dịch chuyển", Hình 5.1 tr.178 |
-| 9 | `lec04-s02-00` | 2.PageRank theo chủ đề | `giữ` | 36 / 36 → 36 | — | 2 | 0,5 | dòng dẫn và từ khóa đạt chuẩn; sửa sau rà: ghi chú giao đầu ra cho mạch 3 |
-| 10 | `lec04-s02-01` | Dịch chuyển vào tập chủ đề | `sửa` | 50 / 47 → 58 | 60 | 4 | 1,5 | dòng Nhu cầu có số; "Lưu ý:" có nhãn |
-| 11 | `lec04-s02-02` | Ví dụ: đồ thị bốn trang, tập chủ đề {B, D} | `sửa` | 44 / 38 → 40 | 60 | 4 | 2 | tiêu đề "Ví dụ: đồ thị bốn trang, …" (quyết định 3); "Diễn giải:" |
-| 12 | `lec04-s02-03` | Ví dụ: đồ thị bốn trang, vòng 1 | `sửa` | 32 / 27 → 27 | 60 | 7 | 2,5 | tiêu đề ví dụ; ngoại lệ bảng vết 4 hàng |
-| 13 | `lec04-s02-04` | Ví dụ: đồ thị bốn trang, vòng 2 và điểm cố định | `sửa` | 42 / 37 → 29 | 60 | 7 | 2,5 | tiêu đề ví dụ; một Kết luận; dòng $r^*$ sang ghi chú |
-| 14 | `lec04-s02-05` | Thuật toán: PageRank theo chủ đề | `sửa` | 41 / 38 → 46 | 60 | 5 | 2,5 | tiêu đề "Thuật toán: …"; Đầu vào/Đầu ra in đậm; sửa sau rà: nhãn số hạng ra ngoài công thức |
-| 15 | `lec04-s02-06` | Thuật toán: PageRank theo chủ đề | `sửa` | 25 / 22 → 12 | 60 | 1 | 3 | tiêu đề "Thuật toán: …"; câu dẫn một câu; ghi chú đọc giả mã; sửa sau rà: ghi chú giải thích out[j] |
-| 16 | `lec04-s02-07` | Tính đúng: PageRank theo chủ đề | `sửa` | 42 / 39 → 34 | 60 | 7 | 2,5 | tiêu đề "Tính đúng: …"; Bất biến; hàng Tổng; một Kết luận |
-| 17 | `lec04-s02-08` | Hội tụ và cận sai số khi dừng | `sửa` | 62 / 53 → 50 | 60 | 5 | 2,5 | khuôn trang kết quả: Nhắc lại, Mệnh đề., Chứng minh., Ý nghĩa:; tách hai dòng > 20; sửa sau rà: "Ký hiệu:" cho $\bar M$ |
-| 18 | `lec04-s02-09` | Ký hiệu cho nhiều chủ đề | `sửa` | 45 / 41 → 41 | 60 | 5 | 1 | nhãn Ký hiệu: |
-| 19 | `lec04-s02-11` | Tiền tính và xử lý truy vấn | `sửa` | 67 / 64 → 51 | 60 | 5 | 2 | Nhu cầu; hai thẻ có chữ thành cột thường; một Kết luận |
-| 20 | `lec04-s02-09a` | Tính tuyến tính theo phân phối dịch chuyển | `sửa` | 58 / 47 → 27 | 60 | 6 | 2 | Mệnh đề., Chứng minh., Ý nghĩa:; bỏ khung kết luận |
-| 21 | `lec04-s02-10` | Chi phí: tiền tính theo chủ đề | `tách` | 85 / 75 → 56 | 80 | 7 | 1,5 | bảng không theo khuôn, 10 dòng, hai thẻ có chữ; tách thành tiền tính (s02-10) và truy vấn (s02-14) (quyết định 6) |
-| 22 | `lec04-s02-14` | Chi phí: xử lý truy vấn | `thêm` | — → 53 | 80 | 5 | 1 | tách từ s02-10: bảng Bước | Số lần | Chi phí mỗi lần | Đóng góp cho xử lý truy vấn |
-| 23 | `lec04-s02-12` | Câu hỏi về PageRank theo chủ đề | `sửa` | 23 / 17 → 17 | 60 | 6 | 3 | tiêu đề "Câu hỏi về …" |
-| 24 | `lec04-s03-00` | 3.Cơ chế liên kết rác | `giữ` | 38 / 38 → 38 | — | 2 | 0,5 | dòng dẫn và từ khóa đạt chuẩn |
-| 25 | `lec04-s03-01` | Liên kết rác | `sửa` | 78 / 75 → 59 | 60 | 4 | 1,5 | 78 → ≤ 60; bỏ ba thẻ và khung "Vấn đề:"; định nghĩa liên kết rác (link spam) bằng "là" |
-| 26 | `lec04-s03-02` | Cụm thao túng liên kết | `sửa` | 33 / 29 → 44 | 60 | 4 | 2 | định nghĩa cụm thao túng liên kết (spam farm); Giả thiết in đậm |
-| 27 | `lec04-s03-03` | Điểm của một trang hỗ trợ | `sửa` | 47 / 44 → 44 | 60 | 6 | 2,5 | Ký hiệu in đậm |
-| 28 | `lec04-s03-04` | Ba nguồn điểm tại trang đích | `sửa` | 46 / 43 → 38 | 60 | 6 | 2,5 | dòng định nghĩa $x$ rút ≤ 20 |
-| 29 | `lec04-s03-05` | Điểm cố định của trang đích | `sửa` | 33 / 30 → 43 | 60 | 6 | 3 | Ý nghĩa: có nhãn; sửa sau rà: chữ ra ngoài công thức; dòng "Bước 1…; bước 2…" chuyển vào ghi chú (sửa cuối 2026-10-14); 6 dòng theo `AGENTS.md`: đoạn dẫn, khối mũi tên, đoạn "Với…", hai khối $y=\dots$, Ý nghĩa |
-| 30 | `lec04-s03-06` | Hệ số khuếch đại của cụm | `sửa` | 50 / 45 → 36 | 60 | 7 | 3 | khung kết luận thành một dòng Kết luận |
-| 31 | `lec04-s03-07` | Hai hướng chống liên kết rác | `sửa` | 86 / 83 → 56 | 60 | 4 | 1,5 | 83 → ≤ 60; thẻ có chữ thành cột thường; "Giới hạn:" thành "Lưu ý:"; sửa sau rà: "MMDS Hình 5.16" |
-| 32 | `lec04-s03-08` | Câu hỏi về cụm thao túng liên kết | `sửa` | 59 / 56 → 42 | 60 | 4 | 2,5 | tiêu đề "Câu hỏi về …"; hai câu ≤ 20 âm tiết; sửa sau rà: "của MMDS"; câu nối ra |
-| 33 | `lec04-s04-00` | 4.TrustRank và Spam Mass | `giữ` | 34 / 34 → 34 | — | 2 | 0,5 | dòng dẫn và từ khóa đạt chuẩn |
-| 34 | `lec04-s04-01` | TrustRank | `sửa` | 62 / 59 → 59 | 60 | 4 | 1,5 | Nhu cầu; định nghĩa bằng "là"; "Cơ sở:" thành "Giả thiết:"; ghi chú rút 241 → khoảng 160 |
-| 35 | `lec04-s04-02a` | Thuật toán: TrustRank | `sửa` | 40 / 29 → 40 | 60 | 5 | 3,5 | tiêu đề "Thuật toán: TrustRank"; Đầu vào/Đầu ra; chu trình rút gọn (vết dùng lại mạch 2); sửa sau rà: nhãn số hạng ra ngoài công thức |
-| 36 | `lec04-s04-03` | Ví dụ: TrustRank trên đồ thị bốn trang | `sửa` | 41 / 36 → 34 | 60 | 7 | 1 | tiêu đề "Ví dụ: …"; Kết luận ≤ 20; sửa sau rà: Kết luận viết rõ vai trò tập tin cậy |
-| 37 | `lec04-s04-04` | Ví dụ: hiệu PageRank và TrustRank trên đồ thị bốn trang | `sửa` | 47 / 40 → 35 | 60 | 7 | 2,5 | tiêu đề "Ví dụ: …"; "Ý tưởng:" thành "Nhu cầu:"; Kết luận; sửa sau rà: cột "PageRank nền (Bài 03)" |
-| 38 | `lec04-s04-05` | Chỉ số Spam Mass | `sửa` | 48 / 41 → 41 | 60 | 6 | 3 | Định nghĩa.; bảng gộp hàng B, D; Diễn giải: |
-| 39 | `lec04-s04-06` | Chi phí: Spam Mass | `sửa` | 55 / 52 → 46 | 80 | 7 | 2 | tiêu đề "Chi phí: …"; Mô hình; bảng khuôn bốn cột với $K_r$, $K_\rho$ |
-| 40 | `lec04-s04-07` | Câu hỏi về Spam Mass | `sửa` | 54 / 47 → 46 | 60 | 4 | 3 | tiêu đề "Câu hỏi về …"; tách câu > 20; sửa sau rà: $\rho_C=19/105$; "MMDS Ví dụ 5.2" |
-| 41 | `lec04-s05-00` | 5.HITS | `giữ` | 37 / 37 → 37 | — | 2 | 0,5 | dòng dẫn và từ khóa đạt chuẩn |
-| 42 | `lec04-s05-01` | Trang trung tâm và trang uy tín | `sửa` | 82 / 77 → 57 | 60 | 4 | 1,5 | 82 → ≤ 60; Nhu cầu; định nghĩa uy tín, trung tâm bằng "là"; tách ba dòng > 20 |
-| 43 | `lec04-s05-02` | Định nghĩa tương hỗ của hai điểm | `sửa` | 64 / 58 → 47 | 60 | 5 | 2 | rút dòng 21; câu nút cụt sang ghi chú |
-| 44 | `lec04-s05-03` | Ví dụ: đồ thị năm trang, bước uy tín thứ nhất | `sửa` | 48 / 43 → 36 | 60 | 8 | 3 | tiêu đề "Ví dụ: đồ thị năm trang, …"; dòng cuối ≤ 20; ngoại lệ bảng vết |
-| 45 | `lec04-s05-04` | Ví dụ: đồ thị năm trang, bước trung tâm thứ nhất | `sửa` | 39 / 34 → 34 | 60 | 8 | 3 | tiêu đề ví dụ; ngoại lệ bảng vết |
-| 46 | `lec04-s05-05` | Ví dụ: đồ thị năm trang, vòng thứ hai | `sửa` | 34 / 29 → 28 | 60 | 8 | 2,5 | tiêu đề ví dụ; một Kết luận; sửa sau rà: gộp hai dòng, 8 dòng |
-| 47 | `lec04-s05-06` | Ma trận liên kết của HITS | `sửa` | 35 / 31 → 35 | 60 | 7 | 3 | định nghĩa $L$ bằng "là"; sửa sau rà: ghi chú lý do dùng ma trận |
-| 48 | `lec04-s05-07` | Chuẩn hóa điểm HITS | `sửa` | 68 / 65 → 43 | 60 | 4 | 2 | 68 → ≤ 60; Định nghĩa., Ý nghĩa:, Ví dụ., Lưu ý: |
-| 49 | `lec04-s05-08` | Thuật toán: HITS | `sửa` | 38 / 35 → 15 | 60 | 2 | 3,5 | tiêu đề "Thuật toán: HITS"; Đầu vào/Đầu ra trước giả mã; sửa sau rà: ghi chú chuẩn cực đại |
-| 50 | `lec04-s05-09` | Điểm ổn định của HITS | `sửa` | 63 / 55 → 57 | 60 | 4 | 3 | Giả thiết rồi một Kết luận; tách dòng 35 âm tiết; sửa sau rà: vector riêng ứng với trị riêng lớn nhất; không gian riêng một chiều |
-| 51 | `lec04-s05-10` | Chi phí: HITS mỗi vòng | `sửa` | 76 / 68 → 54 | 80 | 8 | 2 | tiêu đề "Chi phí: HITS mỗi vòng"; Mô hình; bảng bốn cột với hàng Tổng $2\ell+\Theta(n)$ |
-| 52 | `lec04-s05-11` | Câu hỏi về HITS | `sửa` | 56 / 49 → 45 | 60 | 5 | 3 | tiêu đề "Câu hỏi về HITS"; câu 2 ≤ 20; sửa sau rà: câu nối ra |
-| 53 | `lec04-s06-00` | 6.Tổng kết và tự kiểm tra | `sửa` | 37 / 37 → 40 | — | 2 | 0,5 | tên mạch "Tổng kết và tự kiểm tra"; dòng dẫn, từ khóa, ghi chú; sửa sau rà: từ khóa có "Câu trả lời" |
-| 54 | `lec04-s06-05` | Kết quả và giả thiết không được bỏ | `thêm` | — → 75 | 80 | 7 | 2,5 | bảng Kết quả | Giả thiết không được bỏ | Công thức hoặc thuật toán bắt buộc; không chứa lời giải câu tự kiểm tra; sửa sau rà: $r^0$ phân phối; $v=\sum_jw_jv^{(j)}$; dịch chuyển đều $b$; HITS trị riêng lớn nhất |
-| 55 | `lec04-s06-01` | Thuật toán, bảo đảm và chi phí | `sửa` | 87 / 84 → 69 | 80 | 5 | 2 | đổi vai trò thành "Thuật toán, bảo đảm và chi phí" (bảng bốn cột); sửa sau rà: cận sai số dạng phân số |
-| 56 | `lec04-s06-02` | Câu trả lời cho vấn đề trung tâm | `sửa` | 81 / 78 → 76 | 80 | 6 | 2,5 | đổi vai trò thành "Câu trả lời cho vấn đề trung tâm"; ghi chú bỏ câu về số vòng và thời gian (lời giải câu tự kiểm tra 2); sửa sau rà: $r^*$ của $v=\sum_jw_jv^{(j)}$; đọc Spam Mass so với 1; Kết luận thu hồi các mạch |
-| 57 | `lec04-s06-03` | Câu hỏi tự kiểm tra | `sửa` | 62 / 59 → 47 | 60 | 3 | 2,5 | "Câu hỏi tự kiểm tra"; bỏ hai khung; câu ≤ 20; lời giải nêu kết quả đã dùng; sửa sau rà: câu 1 không ngắt công thức |
-| 58 | `lec04-s06-04` | Câu hỏi tự kiểm tra | `sửa` | 77 / 74 → 59 | 60 | 4 | 2,5 | như s06-03; ol start=3; sửa sau rà: "MMDS Hình 5.16"; ghi chú số hạng $b$ |
-| 59 | `lec04-s06-06` | Nguồn và tài liệu đọc | `thêm` | — → 41 | 80 | 4 | 0,5 | trang nguồn: MMDS, mmds.org, CS246, Teufel, liên kết viewer; không dòng nối Bài 05 vì `sources/source.md` không nêu quan hệ |
-| 60 | `lec04-s07-00` | 7.Bài tập vận dụng | `sửa` | 23 / 23 → 34 | — | 2 | 0,5 | tên "Bài tập vận dụng"; từ khóa là cụm danh từ chủ đề (quyết định 2) |
-| 61 | `lec04-s07-01` | Bài tập: PageRank với hai tập dịch chuyển | `sửa` | 70 / 65 → 65 | 80 | 5 | 19,5 | tiêu đề "Bài tập: …"; bỏ dòng số bài đầu trang; "Sản phẩm:" thành câu mệnh lệnh; dòng Nguồn; bỏ thời lượng; sửa sau rà: $\beta=4/5$; "MMDS Ví dụ 5.10" |
-| 62 | `lec04-s07-02` | Bài tập: biến thể cụm thao túng | `sửa` | 74 / 69 → 56 | 80 | 4 | 20 | như s07-01; sửa sau rà: "MMDS Hình 5.16"; ghi chú "dịch chuyển" |
-| 63 | `lec04-s07-03` | Bài tập: HITS trên chuỗi có khuyên | `sửa` | 61 / 55 → 55 | 80 | 5 | 20 | như s07-01 |
-
-**Mật độ (sau lượt sửa theo ba báo cáo rà, 2026-10-14).** Không trang trần 60 nào vượt 60 (s01-05 bằng 60); không trang trần 80 nào vượt 80 (s06-02 76, s06-05 75). Trang trên 60 đều có trần 80: s01-02 (mục tiêu), s06-05, s06-01, s06-02 (tổng kết), s07-01 (đề recitation). Không dòng chữ nào vượt 20 âm tiết ngoài câu luận đề (21, trần 25 của bìa) và dòng dẫn tiêu đề mạch (≤ 23). Cột "Âm tiết" ghi số trước đợt sửa → số hiện hành; cột "Dòng" đếm lại sau lượt sửa bằng `scratchpad/w07/dong.py` (đoạn, mục, hàng bảng kể cả hàng tiêu đề, hộp câu hỏi, đoạn chỉ có công thức; giả mã đếm riêng), nên số dòng đổi ở 11 trang: s02-05 3 → 5, s02-11 4 → 5, s02-09a 4 → 6, s02-12 3 → 6, s03-03 5 → 6, s03-04 5 → 6, s03-05 3 → 6, s03-06 6 → 7, s04-02a 3 → 5, s05-02 4 → 5, s05-06 5 → 7. s05-05 hiển thị 9 dòng trước lượt sửa (bản trước ghi 8), nay 8 sau khi gộp; không trang nào vượt trần dòng.
-
-**Ngoại lệ dòng (không phải ngoại lệ âm tiết), đếm lại 2026-10-14.** Trần 6 dòng chữ; trang có bảng tới 8 dòng kể cả hàng tiêu đề. Trang 7–8 dòng vì có bảng: s02-03, s02-04 (vết 4 hàng, 7), s02-07 (hàng Tổng, 7), s02-10 (7), s04-03, s04-04 (7), s04-06 (7), s05-03, s05-04 (8), s05-05 (8: dòng dữ kiện gộp với dòng "Tại A", bảng 6 hàng, Kết luận), s05-10 (8), s06-05 (7), s01-08 (8, trang Nội dung). Giả mã đứng riêng: s02-06 (12 dòng mã, một dòng giải thích), s05-08 (11 dòng mã, Đầu vào/Đầu ra). s03-05 có ba khối công thức (trần 3); s03-06 (7) và s05-06 (7) có bảng hoặc ma trận hiển thị.
-
-**Chu trình rút gọn có lý do.** Cụm thao túng: nguồn không có ví dụ dẫn nhập số; đối tượng đếm được (một đích, $m$ hỗ trợ) ở s03-02, con số ở s03-06 (Ví dụ 5.11). TrustRank: vết chạy tay trùng vết của PageRank theo chủ đề khi cùng phân phối dịch chuyển, nên "Thuật toán: TrustRank" không lặp giả mã.
-
-**Loại kiểm tra theo mạch.** Mạch 1: s01-06 (câu hỏi, lời giải trong ghi chú). Mạch 2: s02-12. Mạch 3: s03-08. Mạch 4: s04-07. Mạch 5: s05-11. Mạch 6: hai trang "Câu hỏi tự kiểm tra" s06-03, s06-04 (năm câu, lời giải trong ghi chú; ba trang tổng kết đứng trước không chứa lời giải). Mạch 7: ba trang đề recitation lấy nguyên Bài 5.3.1, 5.4.1, 5.5.2 của MMDS, gợi ý và lời giải trong ghi chú.
-
-**Ánh xạ trang mới ↔ chủ đề ghi chú.** s01-07, s01-05 ↔ `lec04-note-01`; s02-14 ↔ `lec04-note-04`; s06-05, s06-01, s06-02 ↔ `lec04-note-10` và các mục §2.4, §2.5, §3.2, §4.3, §5.5; s06-06 ↔ mục Tài liệu tham khảo.
-
-### lec04-s01-07 — Tiên quyết và quy ước (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** mở đầu; nhắc lại $M_0$ và phép cập nhật của Bài 03, ký hiệu $G$, $n$, $\ell$, G4, quy ước.
-- **Dữ kiện, ký hiệu kế thừa:** Bài 03: $M_0$, $u$, $\delta^t$, điểm cố định.
-- **Thao tác của sinh viên và sản phẩm:** nhận ra phép lặp sẽ được giữ và nhánh dịch chuyển sẽ đổi.
-- **Đối tượng trung tâm:** năm dòng nhãn.
-- **Kiến thức đầu vào:** Bài 03.
-- **Bằng chứng kiểm:** dùng đúng $(M_0)_{AB}=1/2$ ở câu hỏi s01-06.
-- **Kết nối vào–ra:** s01-01 → s01-07 → s01-02.
-- **Nguồn:** MMDS §5.1.2, §5.1.5; Bài 03.
-- **Thời lượng:** 1,5 phút.
-- **Quyết định:** `thêm`: mạch mở đầu bắt buộc có Tiên quyết và quy ước; đổi tên bước nhảy thành dịch chuyển; \(\ell\) thay \(m\); âm tiết — → 57.
-
-### lec04-s01-08 — Nội dung (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** mở đầu; bảy mạch và Đọc trước.
-- **Dữ kiện, ký hiệu kế thừa:** tên mạch.
-- **Thao tác của sinh viên và sản phẩm:** đọc trước MMDS §§5.3–5.5.
-- **Đối tượng trung tâm:** hai `ol`, dòng Đọc trước.
-- **Kiến thức đầu vào:** —.
-- **Bằng chứng kiểm:** —.
-- **Kết nối vào–ra:** s01-02 → s01-08 → s01-05.
-- **Nguồn:** MMDS §§5.3–5.5.
-- **Thời lượng:** 0,5 phút.
-- **Quyết định:** `thêm`: Nội dung tách từ s01-02; mạch 6, 7 đổi tên; Đọc trước; âm tiết — → 44.
-
-### lec04-s02-14 — Chi phí: xử lý truy vấn (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** chi phí; ghép $q_i$ trên $c$ ứng viên.
-- **Dữ kiện, ký hiệu kế thừa:** s02-11 (công thức ghép), s02-10 (mô hình).
-- **Thao tác của sinh viên và sản phẩm:** đếm $k$ phép nhân–cộng mỗi ứng viên.
-- **Đối tượng trung tâm:** bảng Bước | Số lần | Chi phí mỗi lần | Đóng góp.
-- **Kiến thức đầu vào:** s02-09a.
-- **Bằng chứng kiểm:** dòng 1 của s06-02 (mỗi người $k$ trọng số).
-- **Kết nối vào–ra:** s02-10 → s02-14 → s02-12.
-- **Nguồn:** MMDS §5.3.3–5.3.4.
-- **Thời lượng:** 1 phút.
-- **Quyết định:** `thêm`: tách từ s02-10: bảng Bước | Số lần | Chi phí mỗi lần | Đóng góp cho xử lý truy vấn; âm tiết — → 53.
-
-### lec04-s06-05 — Kết quả và giả thiết không được bỏ (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** tổng kết; sáu kết quả cạnh giả thiết quyết định.
-- **Dữ kiện, ký hiệu kế thừa:** mọi kết quả mạch 2–5.
-- **Thao tác của sinh viên và sản phẩm:** nêu phản ví dụ khi bỏ giả thiết (ghi chú).
-- **Đối tượng trung tâm:** bảng ba cột sáu hàng.
-- **Kiến thức đầu vào:** mạch 2–5.
-- **Bằng chứng kiểm:** câu tự kiểm tra 1, 3 (không chứa lời giải).
-- **Kết nối vào–ra:** s06-00 → s06-05 → s06-01.
-- **Nguồn:** MMDS §§5.3–5.5; §5.1.5.
-- **Thời lượng:** 2,5 phút.
-- **Quyết định:** `thêm`: bảng Kết quả | Giả thiết không được bỏ | Công thức hoặc thuật toán bắt buộc; không chứa lời giải câu tự kiểm tra; âm tiết — → 64.
-
-### lec04-s06-06 — Nguồn và tài liệu đọc (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** tổng kết; nguồn, ghi công mmds.org, liên kết ghi chú.
-- **Dữ kiện, ký hiệu kế thừa:** —.
-- **Thao tác của sinh viên và sản phẩm:** mở ghi chú bài giảng.
-- **Đối tượng trung tâm:** hai dòng Nguồn, ghi công, liên kết viewer.
-- **Kiến thức đầu vào:** —.
-- **Bằng chứng kiểm:** liên kết viewer mở được.
-- **Kết nối vào–ra:** s06-04 → s06-06 → s07-00.
-- **Nguồn:** outline mục nguồn (NG4, NG6).
-- **Thời lượng:** 0,5 phút.
-- **Quyết định:** `thêm`: trang nguồn: MMDS, mmds.org, CS246, Teufel, liên kết viewer; không dòng nối Bài 05 vì `sources/source.md` không nêu quan hệ; âm tiết — → 41.
-
-## Phiếu từng trang chiếu
-
-## S01. Bài toán xếp hạng liên kết
-
-Giới thiệu và động lực. PageRank Bài 03 → truy vấn đa nghĩa và giới hạn lưu trữ → ba mục tiêu xếp hạng → kiểm tra chiều truyền điểm. Đầu ra chuyển sang S02 là nhu cầu thay phân phối dịch chuyển. Tình huống “jaguar” được dùng lại ở S02-11, S06-02.
-
-Phân bổ: 6 slide, 12 phút.
-
-### lec04-s01-01 — PageRank theo chủ đề, liên kết rác và HITS
-
-- **Sửa 2026-10-14:** quyết định `sửa`: câu luận đề bản ngắn (quyết định 7); dòng đơn vị; học kỳ theo Bài 06; giữ "Bài 04" trong h1 vì bìa không tràn. Âm tiết mặt trang 13 / 13 → 45. Thời lượng mới: 0,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Mở đầu; MT1–MT5. Đầu vào: PageRank Bài 03. Sản phẩm: xác định vị trí và phạm vi Bài 04.
-
-**Luận điểm trung tâm:** Ba nhu cầu xếp hạng dẫn tới các điểm theo chủ đề, theo tập tin cậy và theo hai vai trò liên kết.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Bài 04. PageRank theo chủ đề, liên kết rác và HITS
-
-Giải thuật nền tảng của Khoa học dữ liệu
-
-Học kỳ 1, năm học 2026–2027
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Tiêu đề ở giữa phía trên, chiếm khoảng 55% chiều cao; tên học phần và học kỳ thành hai dòng dưới. Dùng thành phần trang tiêu đề chung.
-
-**Trọng tâm và thứ tự đọc:** Đọc tên ba cụm nội dung trước, sau đó tên học phần và học kỳ.
-
-**Lý do phù hợp sinh viên năm 2:** Sinh viên nhận diện đây là phần tiếp của xếp hạng liên kết; trang không đưa thêm công thức trước nhu cầu sử dụng.
-
-**Giới hạn bố cục và phân chia nội dung:** Chỉ ba khối chữ đã nêu; mục tiêu cụ thể thuộc trang nội dung kế tiếp.
-
-**Ví dụ, phiếu số và hình thức hóa:** Không có ví dụ số hoặc phát biểu hình thức ở trang tiêu đề.
-
-**Kết nối vào–ra:** Bài 03 đã tạo điểm PageRank toàn cục → bài này thay mục tiêu xếp hạng.
-
-**Nguồn và vị trí:** NG0: bài đề xuất 4, buổi gốc 5; NG1 §5.3–5.5, tr.195–208.
-
-**Thời lượng:** 1 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Bài học xét ba yêu cầu trên dữ liệu liên kết: thiên lệch điểm theo chủ đề, giảm tác động của liên kết thao túng và phân biệt hai vai trò cấu trúc. Cơ chế PageRank đã học là đầu vào của hai yêu cầu đầu; HITS xây dựng hai vector điểm trên cùng kiểu dữ liệu đồ thị.
-<!-- public-notes:end -->
-
-### lec04-s01-02 — Nội dung và mục tiêu học tập
-
-- **Sửa 2026-10-14:** quyết định `tách`: trang gộp Nội dung và mục tiêu; năm mục tiêu quan sát được. Âm tiết mặt trang 61 / 58 → 78. Tiêu đề hiện hành: “Mục tiêu học tập”. Thời lượng mới: 1 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Định vị mạch; MT1–MT5. Đầu vào: tên bài. Sản phẩm: nhận diện các năng lực và thứ tự nội dung.
-
-**Luận điểm trung tâm:** Mạch bài theo PageRank theo chủ đề, liên kết rác rồi HITS, kết thúc bằng lựa chọn và bài tập.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-1. Bài toán xếp hạng liên kết.
-2. PageRank theo chủ đề.
-3. Cơ chế liên kết rác.
-4. TrustRank và Spam Mass.
-5. HITS.
-6. So sánh các phương pháp xếp hạng.
-7. Bài tập.
-
-Mục tiêu: tính PageRank theo chủ đề, TrustRank, Spam Mass và điểm HITS; giải thích tác động của cụm thao túng liên kết; chọn phương pháp theo đầu ra cần tạo.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Bảy mục chia hai cột 55%–45%, lần lượt 1–4 và 5–7; một dòng mục tiêu ở chân trang nội dung nêu đối tượng tính, cơ chế cần giải thích và tiêu chí chọn. Dùng thành phần mục lục chung.
-
-**Trọng tâm và thứ tự đọc:** Đọc cột trái từ trên xuống, tiếp sang cột phải; dòng mục tiêu nối các phần bằng ba thao tác gắn với từng phương pháp.
-
-**Lý do phù hợp sinh viên năm 2:** Thứ tự chủ đề–liên kết rác–HITS theo sách giúp sinh viên nhận biết phần nào dùng lại PageRank, phần nào đổi mô hình điểm.
-
-**Giới hạn bố cục và phân chia nội dung:** Mặt slide giữ tên phần và một dòng năng lực; mã MT và thời lượng chỉ nằm trong hồ sơ này.
-
-**Ví dụ, phiếu số và hình thức hóa:** Không có dữ liệu số; danh mục phần khớp bảy section đã duyệt.
-
-**Kết nối vào–ra:** Phạm vi bài → tình huống truy vấn cần điểm theo chủ đề.
-
-**Nguồn và vị trí:** NG1 §5.3→§5.4→§5.5; NG0 sản phẩm học tập Bài 04.
-
-**Thời lượng:** 1 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-PageRank theo chủ đề giữ phép lặp của Bài 03 và chỉ đổi nơi đến của bước nhảy ngẫu nhiên: bước nhảy tới các trang đại diện một chủ đề thay vì mọi trang. Mô hình cụm thao túng liên kết cho thấy một cấu trúc liên kết có thể khuếch đại điểm của trang đích. TrustRank dùng cùng phép lặp, với tập trang tin cậy làm nơi đến của bước nhảy; Spam Mass so sánh TrustRank với PageRank để chọn trang cần rà soát. HITS gán mỗi trang hai điểm, trung tâm và uy tín, thay cho một điểm duy nhất. Phần bài tập áp dụng các phương trình này trên dữ liệu của giáo trình.
-<!-- public-notes:end -->
-
-**Quyết định duyệt trang 01/10/2026:** sửa. Giữ tiêu đề và bảy mục; thay dòng mục tiêu trừu tượng bằng động từ gắn với từng phương pháp; ghi chú nêu mạch bốn phương pháp và nối “bước nhảy ngẫu nhiên” của Bài 03.
-
-### lec04-s01-03 — Truy vấn đa nghĩa
-
-- **Sửa 2026-10-14:** quyết định `sửa`: bỏ bốn khung nhấn; Nhu cầu, Đầu vào, Đầu ra, một Kết luận. Âm tiết mặt trang 74 / 71 → 58. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Tình huống sử dụng; MT1. Đầu vào: PageRank toàn cục. Sản phẩm: xác định đầu ra xếp hạng có điều kiện theo chủ đề.
-
-**Luận điểm trung tâm:** Cùng truy vấn có thể cần thứ tự trang khác nhau khi chủ đề thay đổi; PageRank toàn cục chỉ cho một thứ tự, nên cần điểm phụ thuộc chủ đề.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Truy vấn: “jaguar”.
-
-- Chủ đề động vật: ưu tiên các trang về loài báo đốm.
-- Chủ đề ô tô: ưu tiên các trang về hãng xe Jaguar.
-
-Dữ liệu: trang web và liên kết. Đầu ra: thứ tự trang theo chủ đề đã xác định.
-
-PageRank toàn cục cho cùng một thứ tự trong cả hai ngữ cảnh. Khi biết chủ đề người dùng quan tâm, điểm xếp hạng cần phụ thuộc chủ đề đó.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Từ truy vấn ở dải trên; bên dưới là hai nhóm trang ngang nhau với nhãn “Động vật” và “Ô tô”. Dòng đầu vào–đầu ra nằm dưới hai thẻ; giới hạn của PageRank toàn cục đặt trong khối kết luận cuối trang. Không gán điểm minh họa.
-
-**Trọng tâm và thứ tự đọc:** Đọc cùng truy vấn, đối chiếu hai nhóm chủ đề, rồi xác định đại lượng cần thay đổi.
-
-**Lý do phù hợp sinh viên năm 2:** Ví dụ dùng hai nghĩa trong sách, không đòi kiến thức phân loại văn bản; sinh viên phân biệt truy vấn với ngữ cảnh xếp hạng.
-
-**Giới hạn bố cục và phân chia nội dung:** Chỉ hai nghĩa, không thêm sản phẩm lịch sử. Các bước xác định chủ đề không thuộc mặt slide này.
-
-**Ví dụ, phiếu số và hình thức hóa:** Ví dụ định tính NG1 §5.3.1; không tạo số liệu truy vấn hay điểm trang.
-
-**Kết nối vào–ra:** PageRank toàn cục đã có → cần điểm phụ thuộc chủ đề; ghi chú nêu phương án trực tiếp (một vector cho mỗi người dùng) mà trang sau xét chi phí lưu trữ.
-
-**Nguồn và vị trí:** NG1 §5.3.1, tr.195–196/PDF21–22.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Từ “jaguar” có thể chỉ loài vật, hãng ô tô hoặc một số đối tượng khác. MMDS nêu rằng nếu suy ra được người dùng quan tâm tới ô tô, máy tìm kiếm có thể trả các trang phù hợp hơn. Điểm PageRank toàn cục đo độ quan trọng của trang trên toàn đồ thị và không chứa thông tin về chủ đề đó. Trong bài này, chủ đề là đầu vào đã biết; cách suy ra chủ đề từ truy vấn hay lịch sử người dùng nằm ngoài phép tính PageRank theo chủ đề. Phương án trực tiếp để phản ánh sở thích là lưu một vector PageRank riêng cho mỗi người dùng; chi phí lưu trữ của phương án này quyết định cách làm được chọn.
-<!-- public-notes:end -->
-
-**Quyết định duyệt trang 01/10/2026:** sửa. Rút tiêu đề còn “Truy vấn đa nghĩa”; đưa giới hạn của PageRank toàn cục thành khối kết luận vì đây là nhu cầu dẫn sang PageRank theo chủ đề; ghi chú nêu căn cứ MMDS §5.3.1, chủ đề là đầu vào và câu nối sang phương án một vector cho mỗi người dùng.
-
-### lec04-s01-04 — Chi phí lưu PageRank riêng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: đổi tiêu đề vì trang không có mô hình đếm; bỏ nhãn "Phương án trực tiếp:"; khung kết luận ba câu thành một dòng. Âm tiết mặt trang 60 / 57 → 42. Tiêu đề hiện hành: “Lưu PageRank riêng cho từng người dùng”. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Giới hạn dữ liệu lớn; MT1, MT5. Đầu vào: nhu cầu theo ngữ cảnh. Sản phẩm: giải thích việc tiền tính số ít vector chủ đề.
-
-**Luận điểm trung tâm:** Phương án trực tiếp, mỗi người dùng một vector PageRank toàn web, không lưu được ở quy mô web; $k$ vector chủ đề và $k$ trọng số cho mỗi người dùng thay thế, đổi lại mất một phần độ chính xác.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Phương án trực tiếp: mỗi người dùng có một vector PageRank riêng trên toàn web.
-
-[Hình: mỗi người dùng → vector điểm toàn web; các chủ đề → vector điểm toàn web, mỗi người dùng → trọng số chủ đề.]
-
-Quy mô minh họa trong MMDS: khoảng một tỷ người dùng, mỗi vector có nhiều tỷ thành phần. Phương án theo chủ đề lưu $k$ vector toàn web; mỗi người dùng chỉ cần $k$ trọng số, đổi lại mất một phần độ chính xác.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Một dòng nêu phương án trực tiếp ở đầu trang, trước khi nêu giới hạn. Hai hàng so sánh theo cùng chiều ngang: hàng trên “Mỗi người dùng → vector toàn web”; hàng dưới “Các chủ đề → vector toàn web; người dùng → trọng số chủ đề”. Sơ đồ chiếm 70%, câu kết chiếm 30%.
-
-**Trọng tâm và thứ tự đọc:** So sánh đối tượng được nhân bản ở hai hàng; nhãn “toàn web” luôn gắn với vector dài.
-
-**Lý do phù hợp sinh viên năm 2:** Sinh viên đã biết mảng một chiều; sơ đồ phân biệt số vector và độ dài vector trước khi đếm bộ nhớ bằng ký hiệu.
-
-**Giới hạn bố cục và phân chia nội dung:** Dùng quy mô minh họa có sẵn trong NG1: khoảng một tỷ người dùng, mỗi vector nhiều tỷ thành phần; không trình bày như số đo hiện hành. Phép đếm theo số chủ đề nằm ở phần chi phí.
-
-**Ví dụ, phiếu số và hình thức hóa:** Bối cảnh lưu trữ NG1 §5.3.1–2; không có phiếu số riêng.
-
-**Kết nối vào–ra:** Phương án một vector cho mỗi người dùng nêu ở ghi chú trang trước → $k$ vector chủ đề; ghi chú nối sang ba nhu cầu xếp hạng ở trang sau.
-
-**Nguồn và vị trí:** NG1 §5.3.1–5.3.2, tr.195–196/PDF21–22.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Ở phương án trực tiếp, số vector dài cần lưu bằng số người dùng; ở phương án theo chủ đề, số này bằng số chủ đề $k$. Độ dài mỗi vector vẫn là số trang. Phần lưu riêng cho mỗi người dùng giảm từ một vector có nhiều tỷ thành phần xuống $k$ trọng số. Sở thích khi đó chỉ được biểu diễn qua các chủ đề đã chọn, nên một vector riêng tùy ý không còn được tái tạo đúng; MMDS ghi nhận đây là phần độ chính xác bị mất. Xếp hạng theo chủ đề là một trong ba nhu cầu mà điểm dựa trên liên kết phải đáp ứng trong bài.
-<!-- public-notes:end -->
-
-**Quyết định duyệt trang 01/10/2026:** sửa. Tiêu đề cũ dùng “xếp hạng cá nhân” trước khi khái niệm được nêu; thêm dòng phương án trực tiếp ở đầu trang rồi mới nêu quy mô và phương án thay thế. Khối kết luận nêu cái giá mất một phần độ chính xác theo MMDS §5.3.1. Dùng “$k$ vector”, chưa đưa ký hiệu trọng số $w_j$.
-
-### lec04-s01-05 — Ba yêu cầu xếp hạng liên kết
-
-- **Sửa 2026-10-14:** quyết định `gộp`: "Ba yêu cầu xếp hạng liên kết" (91 âm tiết, nghiêm trọng) gộp vào Vấn đề trung tâm, dùng lại mã (quyết định 1); danh sách không đánh số như Bài 05, 06. Âm tiết mặt trang 94 / 91 → 60. Tiêu đề hiện hành: “Vấn đề trung tâm”. Thời lượng mới: 1,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Phân biệt vấn đề; MT1, MT3–MT5. Đầu vào: điểm toàn cục. Sản phẩm: ánh xạ yêu cầu sang loại điểm cần tính.
-
-**Luận điểm trung tâm:** Mỗi yêu cầu xuất phát từ một hạn chế của PageRank toàn cục và cho điểm xếp hạng một ý nghĩa khác.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-| Hạn chế của PageRank toàn cục | Yêu cầu đối với điểm |
-|---|---|
-| Cùng truy vấn ở hai ngữ cảnh nhận cùng một thứ tự | Điểm phụ thuộc chủ đề |
-| Liên kết có thể được tạo ra để làm tăng điểm một trang | Điểm ít chịu tác động của liên kết thao túng |
-| Một điểm duy nhất không tách trang dẫn tới thông tin khỏi trang cung cấp thông tin | Hai điểm cho hai vai trò |
-
-Mỗi yêu cầu cho điểm xếp hạng một ý nghĩa riêng và cần một phép tính riêng.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Bảng hai cột chiếm khoảng 75% diện tích; một câu kết ở dưới. Ba hàng giữ cùng độ cao, không thêm công thức.
-
-**Trọng tâm và thứ tự đọc:** Đọc hạn chế ở trái rồi yêu cầu tương ứng ở phải; mỗi hàng là động cơ của một phần sau.
-
-**Lý do phù hợp sinh viên năm 2:** Bảng giúp sinh viên tránh coi mọi thuật toán đều đo một khái niệm chất lượng duy nhất; chưa yêu cầu thuật ngữ sẽ học sau.
-
-**Giới hạn bố cục và phân chia nội dung:** Chỉ ba yêu cầu; tên thuật toán chi tiết và ưu nhược điểm để cuối bài khi đã có cơ chế.
-
-**Ví dụ, phiếu số và hình thức hóa:** Không có số; phân loại theo NG1 §5.3–5.5.
-
-**Kết nối vào–ra:** Giới hạn của một vector toàn cục → ba yêu cầu, ánh xạ sang S02, S03–S04, S05; hai yêu cầu đầu dùng lại phép lặp với $M_0$ nên trang sau ôn phép truyền điểm.
-
-**Nguồn và vị trí:** NG1 §5.3.1, tr.195; §5.4.1, tr.199–200; §5.5.1, tr.204–205.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Hạn chế thứ nhất đã xuất hiện ở truy vấn “jaguar”; PageRank theo chủ đề đổi nơi đến của bước nhảy ngẫu nhiên để điểm phụ thuộc chủ đề. Hạn chế thứ hai nằm ngay trong cơ chế truyền điểm: MMDS gọi một tập trang được lập ra để tăng PageRank của một trang là cụm thao túng liên kết (spam farm). Phần cơ chế liên kết rác tính mức khuếch đại của cụm này; phần TrustRank và Spam Mass dùng đánh giá bên ngoài đồ thị để hạn chế tác động đó. Hạn chế thứ ba là PageRank chỉ có một chiều quan trọng: trang danh sách học phần có giá trị vì dẫn tới các trang học phần, còn trang học phần có giá trị vì chứa nội dung. HITS gán mỗi trang hai điểm cho hai vai trò này. Ba yêu cầu có thể cùng xuất hiện trong một hệ thống. Hai yêu cầu đầu dùng lại phép lặp PageRank với ma trận $M_0$ của Bài 03; HITS dùng cùng đồ thị nhưng cộng điểm theo cạnh, không chia theo bậc ra, rồi chuẩn hóa.
-<!-- public-notes:end -->
-
-**Quyết định duyệt trang 01/10/2026:** sửa. Hai yêu cầu liên kết rác và hai vai trò trước đây thiếu động cơ, cụm “tập trang tin cậy” xuất hiện trước khái niệm và câu kết tối nghĩa. Bảng mới đặt hạn chế của PageRank toàn cục cạnh yêu cầu, theo MMDS §5.3.1, §5.4.1 (spam farm) và §5.5.1 (một chiều quan trọng); bỏ “tập trang tin cậy”; ghi chú ánh xạ từng hạn chế sang phần tương ứng.
-
-### lec04-s01-06 — Ôn tập phép truyền điểm
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Câu hỏi về …"; câu hỏi tách hai ý; câu đổi tên dịch chuyển chuyển lên s01-07. Âm tiết mặt trang 39 / 35 → 30. Tiêu đề hiện hành: “Câu hỏi về phép truyền điểm”. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Kiểm tra tiên quyết; MT1. Đầu vào: quy tắc chia đều PageRank Bài 03. Sản phẩm: tính đúng đóng góp theo một cạnh.
-
-**Luận điểm trung tâm:** PageRank chia tại trang nguồn và cộng tại trang đích; đây là nhánh theo liên kết mà PageRank theo chủ đề giữ nguyên.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Đồ thị G4 (Hình 5.15): A trỏ tới B, C, D; B trỏ tới A, D; C trỏ tới A; D trỏ tới B, C.
-
-Giả sử $r_A=r_B=r_C=r_D=1/4$ và $\beta=4/5$.
-
-**Câu hỏi:** Tính phần điểm theo liên kết mà B chuyển tới A. Xác định phần tử tương ứng trong ma trận $M_0$ với quy ước cột là trang nguồn.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** G4 ở trái 45%, dữ kiện và hai yêu cầu ở phải 55%; cạnh B→A có nhãn bậc ra của B. Không đặt đáp án trên hình.
-
-**Trọng tâm và thứ tự đọc:** Đọc B có hai cạnh ra, theo cạnh B→A, rồi liên hệ hàng A/cột B.
-
-**Lý do phù hợp sinh viên năm 2:** Phép tính dùng kiến thức cũ và số nhỏ; tách một đóng góp khỏi toàn bộ điểm mới để phát hiện nhầm dòng/cột.
-
-**Giới hạn bố cục và phân chia nội dung:** Giữ toàn bộ tám cạnh nhìn được; chỉ yêu cầu một đóng góp. Không tính vector chủ đề chưa học.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD1: giữ G4, dùng khởi tạo đều của Bài 03; $(M_0)_{AB}$ và đóng góp $\beta r_B/d_B$.
-
-**Kết nối vào–ra:** Chiều truyền PageRank đã xác nhận → thay phân phối dịch chuyển ở S02. Ghi chú nối “bước nhảy ngẫu nhiên” của Bài 03 với thuật ngữ “dịch chuyển” của Bài 04; nhãn “Đồ thị G4” đặt tên đồ thị dùng lại ở S02, S04, S06.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “Kiểm tra chiều truyền điểm” thành “Ôn tập phép truyền điểm” vì trang kiểm tiên quyết Bài 03, không kiểm đầu ra S01; thêm nhãn G4; thêm cầu nối thuật ngữ.
-
-**Nguồn và vị trí:** NG1 Hình 5.15, tr.197; quy tắc PageRank §5.1.2; NG5 ký hiệu đã học.
-
-**Thời lượng:** 3 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Tính đóng góp B→A và xác định ô của ma trận như nội dung hiển thị.
-- Đáp án/gợi ý: $1/10$; hàng A, cột B bằng $1/2$.
-- Tiêu chí đánh giá: Đạt khi xác định đúng bậc ra2, nhân beta một lần và chọn hàng đích/cột nguồn. Lấy bậc ra của A hoặc đảo ô cho thấy nhầm chiều.
-- Phân bổ hoạt động: Suy nghĩ1 phút, trả lời1 phút, đối chiếu1 phút; nằm trong3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-B có hai liên kết ra nên $(M_0)_{AB}=1/2$. Đóng góp theo liên kết là $(4/5)(1/4)/2=1/10$. Bậc ra được lấy tại B là nguồn của cạnh, không lấy tại A. Đây chưa phải toàn bộ điểm của A vì còn các đóng góp từ trang khác và phần bước nhảy ngẫu nhiên.
-
-Phép cập nhật của Bài 03 có hai nhánh: theo liên kết với xác suất $\beta$ và bước nhảy ngẫu nhiên với xác suất $1-\beta$. Bài 04 gọi bước nhảy này là dịch chuyển (teleport). PageRank theo chủ đề giữ nguyên nhánh theo liên kết vừa tính và chỉ đổi nơi đến của bước dịch chuyển.
-<!-- public-notes:end -->
-
-## S02. PageRank theo chủ đề
-
-Khái niệm, thuật toán và chi phí. Nhu cầu chủ đề → thay nhánh dịch chuyển → G4/VD1 → HT1 → thuật toán, bảo toàn và tính co → kết hợp chủ đề, chi phí → kiểm tra. Bù nút cụt là cầu nối từ Bài 03; chứng minh gọi lại lập luận co, không tạo phần lý thuyết phổ. Kết quả v, r được chuyển sang TrustRank. Mỗi lần đổi trang giữ vị trí và thứ tự A–D.
-
-Phân bổ: 13 slide, 30 phút.
-
-### lec04-s02-00 — PageRank theo chủ đề
-
-- **Sửa 2026-10-14:** quyết định `giữ`: dòng dẫn và từ khóa đạt chuẩn. Âm tiết mặt trang 36 / 36 → 36. Thời lượng mới: 0,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Trang tiêu đề mạch, điểm vào mạch 2 (`id="mach-2"`); ngoài chu trình khái niệm. Đầu vào: Phép lặp PageRank Bài 03, truy vấn đa nghĩa, chi phí lưu điểm riêng (S01). Sản phẩm: Nhu cầu đổi nơi đến của bước dịch chuyển.
-
-**Luận điểm trung tâm:** Dòng dẫn nêu nhu cầu của mạch; tên mạch khác tiêu đề trang lec04-s02-01.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-2. PageRank theo chủ đề
-
-Muốn ưu tiên trang thuộc một chủ đề, phải đổi nơi đến của bước dịch chuyển mà giữ nguyên phép lặp.
-
-Tập dịch chuyển · Điểm cố định · Bất biến tổng điểm · Tiền tính theo chủ đề
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** `section.strand-title` theo `AGENTS.md` mục "Trang tiêu đề mạch"; kiểu trong `lecture-style.css`.
-
-**Kết nối vào–ra:** Mạch 1 → nhu cầu của mạch 2; trang lec04-s02-01 mở nội dung.
-
-**Quyết định 14/10/2026:** thêm — bổ sung trang tiêu đề mạch theo yêu cầu người dùng 2026-10-14.
-
-**Nguồn và vị trí:** Tổng hợp từ các trang của mạch; không thêm dữ kiện nguồn mới.
-
-**Thời lượng:** 0,5 phút, lấy từ lec04-s02-01.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Phép lặp của Bài 03 dịch chuyển đều tới mọi trang nên cho một điểm chung cho mọi truy vấn; truy vấn đa nghĩa và chi phí lưu điểm riêng đặt nhu cầu điểm theo chủ đề. Nơi dịch chuyển được thay bằng tập chủ đề $S$; hai vòng trên G4, đặc tả, giả mã, chứng minh bất biến tổng điểm và cận sai số khi dừng dẫn tới chi phí tiền tính và truy vấn. Phép lặp với tập dịch chuyển được dùng lại cho TrustRank.
-<!-- public-notes:end -->
-
-### lec04-s02-01 — Dịch chuyển vào tập chủ đề
-
-- **Sửa 2026-10-14:** quyết định `sửa`: dòng Nhu cầu có số; "Lưu ý:" có nhãn. Âm tiết mặt trang 50 / 47 → 58. Thời lượng mới: 1,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Trực giác; MT1. Đầu vào: hai nhánh di chuyển PageRank. Sản phẩm: chỉ ra thành phần thay đổi khi ưu tiên chủ đề.
-
-**Luận điểm trung tâm:** Thiên lệch chủ đề được đưa vào nhánh dịch chuyển, không xóa các trang ngoài tập chủ đề.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Với xác suất $\beta$: đi theo một liên kết ra, chia đều giữa các liên kết.
-
-Với xác suất $1-\beta$: dịch chuyển tới tập chủ đề $S$; Bài 03 chọn đều trong $n$ trang.
-
-Các trang ngoài $S$ vẫn có thể nhận điểm qua liên kết. Đồ thị liên kết được giữ nguyên.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Sơ đồ hai nhánh từ một trang chiếm trái 55%; hai câu giải thích và kết luận ở phải 45%. Nhánh dịch chuyển dùng nét đứt và nhãn để phân biệt cạnh thật.
-
-**Trọng tâm và thứ tự đọc:** Theo nhánh liên kết trước, nhánh dịch chuyển sau; đối chiếu đích được phép ở từng nhánh.
-
-**Lý do phù hợp sinh viên năm 2:** Sinh viên đã biết hai nhánh của PageRank; chỉ thay tập đích của một nhánh để giảm số thành phần mới cùng lúc.
-
-**Giới hạn bố cục và phân chia nội dung:** Không dựng thêm cạnh dịch chuyển thành dữ liệu đồ thị. Nút cụt được đặc tả ở S02-05.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT1 ở mức trực giác; $0<\beta<1$, $S\ne\varnothing$; chưa dùng ma trận mới.
-
-**Kết nối vào–ra:** Nhu cầu chủ đề → một thay đổi trong bước nhảy; G4 cụ thể hóa ở trang sau.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề gọi đúng thay đổi duy nhất (đích của bước dịch chuyển); mặt trang đối chiếu trực tiếp với bước nhảy đều của Bài 03; ghi chú đặt tên “tập dịch chuyển” trước khi trang sau dùng và nêu giả định trực quan của MMDS §5.3.2.
-
-**Nguồn và vị trí:** NG1 §5.3.2, tr.196/PDF22; NG3 trang8 chỉ đối chiếu hình.
-
-**Thời lượng:** 1,5 phút (0,5 phút chuyển cho trang tiêu đề mạch lec04-s02-00 ngày 14/10/2026).
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-So với Bài 03, chỉ nơi đến của bước dịch chuyển thay đổi; nhánh theo liên kết và đồ thị giữ nguyên. Tập $S$ gồm các trang đã được xác định là thuộc chủ đề và còn được gọi là tập dịch chuyển (teleport set). Dịch chuyển đưa phần điểm mới vào các trang này; các bước theo liên kết tiếp tục chuyển điểm tới những trang tới được từ $S$ qua đường đi ngắn. Vì vậy, $S$ không phải tập duy nhất có điểm dương.
-
-MMDS dựa trên giả định trực quan: trang được các trang của một chủ đề trỏ tới thường cũng thuộc chủ đề đó. Đây là giả định ý nghĩa của mô hình, không phải một phép phân loại chắc chắn.
-<!-- public-notes:end -->
-
-### lec04-s02-02 — Phân phối dịch chuyển trên G4
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Ví dụ: đồ thị bốn trang, …" (quyết định 3); "Diễn giải:". Âm tiết mặt trang 44 / 38 → 40. Tiêu đề hiện hành: “Ví dụ: đồ thị bốn trang, tập chủ đề {B, D}”. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Ví dụ dẫn nhập; MT1. Đầu vào: hai nhánh di chuyển. Sản phẩm: lập vector bước nhảy từ tập S.
-
-**Luận điểm trung tâm:** $v$ quy định phân phối đích khi dịch chuyển; $r^0=v$ chỉ là lựa chọn khởi tạo của ví dụ.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-[Hình: Đồ thị G4: A tới B, C, D; B tới A, D; C tới A; D tới B, C. B và D có viền đôi và nhãn tập S.]
-
-$\beta=4/5$, $S=\{B,D\}$; thứ tự thành phần A, B, C, D.
-
-$v$ là phân phối chọn trang đích khi thực hiện dịch chuyển:
-$$v=(0,1/2,0,1/2)^\mathsf T.$$
-
-Cập nhật trên G4 (không có nút cụt), khởi tạo $r^0=v$:
-$$r^{t+1}=\beta M_0r^t+(1-\beta)v.$$
-
-Mỗi vòng thêm $(1-\beta)v$: B, D nhận $1/10$; A, C nhận $0$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Đồ thị G4 ở trái45%; định nghĩa v, vector cụ thể và vai trò khởi tạo ở phải55%. Giữ nhãn B,D và thứ tự A–D.
-
-**Trọng tâm và thứ tự đọc:** Tập S → phân phối v → khởi tạo r0 → phần thêm trong mỗi vòng.
-
-**Lý do phù hợp sinh viên năm 2:** Nhãn chữ tách danh tính đỉnh khỏi giá trị điểm và số vòng; hai vector giúp phân biệt phân phối v với phần điểm thực sự thêm mỗi vòng.
-
-**Giới hạn bố cục và phân chia nội dung:** Giữ một vector hiển thị; ghi phần dịch chuyển bằng lời và giá trị mỗi trang. Giải thích xác suất có điều kiện trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD1; giữ số nguồn. $v$ không âm, tổng 1; $(1-\beta)v$ có tổng 1/5.
-
-**Kết nối vào–ra:** Tập chủ đề → dữ liệu khởi tạo và điểm thêm; dùng nguyên các giá trị cho vòng 1.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề gọi đúng đối tượng mới (phân phối $v$) và tên đồ thị; viết quy tắc cập nhật trên mặt trang vì s02-03 dùng hai số hạng của nó làm tiêu đề cột; chuyển câu “$v$ cố định, $r^t$ thay đổi” vào ghi chú.
-
-**Nguồn và vị trí:** NG1 VD5.10/Hình 5.15, tr.196–197/PDF22–23.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Tập $S$ có hai phần tử, nên xác suất chọn một trang trong bước dịch chuyển là $1/2$. Xác suất thực hiện nhánh dịch chuyển là $1/5$, vì thế phần điểm thêm vào mỗi trang B, D là $1/10$. $v_i$ là xác suất chọn trang $i$ với điều kiện đã thực hiện nhánh dịch chuyển; $v$ không phải kết quả PageRank. Phép cập nhật giữ nhánh theo liên kết $\beta M_0r^t$ của Bài 03 và thay phần dịch chuyển đều $(1-\beta)u$ bằng $(1-\beta)v$; G4 không có nút cụt nên không cần phần bù. Vector $v$ cố định qua mọi vòng, còn $r^t$ thay đổi. Khởi tạo bằng $v$ là lựa chọn theo ví dụ sách; trạng thái khởi tạo $r^0$ và vector $(1-\beta)v$ được thêm mỗi vòng có vai trò khác nhau.
-<!-- public-notes:end -->
-
-### lec04-s02-03 — Vòng lặp thứ nhất trên G4
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề ví dụ; ngoại lệ bảng vết 4 hàng. Âm tiết mặt trang 32 / 27 → 27. Tiêu đề hiện hành: “Ví dụ: đồ thị bốn trang, vòng 1”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Chạy tay; MT1. Đầu vào: G4, v, r0. Sản phẩm: tái tạo từng thành phần r1.
-
-**Luận điểm trung tâm:** Mỗi điểm mới là tổng phần theo liên kết và phần dịch chuyển đúng tập.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-$r^0=(0,1/2,0,1/2)^\mathsf T$, $\beta=4/5$, $S=\{B,D\}$. G4: A→B, C, D; B→A, D; C→A; D→B, C.
-
-| Trang | Theo liên kết $\beta(M_0r^0)_i$ | Dịch chuyển $(1-\beta)v_i$ | Điểm mới $r_i^1$ |
-|---|---:|---:|---:|
-| A | $1/5$ | $0$ | $1/5$ |
-| B | $1/5$ | $1/10$ | $3/10$ |
-| C | $1/5$ | $0$ | $1/5$ |
-| D | $1/5$ | $1/10$ | $3/10$ |
-
-Tại A: $(4/5)[(1/2)(1/2)+1\cdot0]=1/5$. Tổng điểm mới bằng 1.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Bảng bốn hàng chiếm75% khung giữa; vector cũ ở dải trên, phép tính tại A và tổng điểm ở dải dưới. Không đặt thêm hình nhỏ cạnh bảng.
-
-**Trọng tâm và thứ tự đọc:** Đọc vector cũ → đóng góp qua liên kết → phần dịch chuyển → điểm mới trên cùng hàng.
-
-**Lý do phù hợp sinh viên năm 2:** Một hàng được tính đủ giúp sinh viên tái tạo ba hàng còn lại; các cột tách nguồn điểm để tránh cộng1/10 cho mọi trang.
-
-**Giới hạn bố cục và phân chia nội dung:** Bốn hàng và một phép tính mẫu; giải thích từng cạnh còn lại nằm trong ghi chú. Đáp số vòng 2 chưa xuất hiện.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD1 vòng0→1; HT1 với delta=0. Các cột trước–sau phân biệt trạng thái, không dùng màu làm tín hiệu duy nhất.
-
-**Kết nối vào–ra:** Khởi tạo theo tập S → r1; r1 là đầu vào duy nhất của vòng 2.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề bỏ cụm “PageRank theo chủ đề” trùng tên phần và tránh mơ hồ “chủ đề thứ nhất”; thêm danh sách cạnh G4 để kiểm phép tính tại từng trang khi trang không có hình.
-
-**Nguồn và vị trí:** NG1 VD5.10, tr.197/PDF23; bảng phân rã là diễn giải phép tính nguồn.
-
-**Thời lượng:** 2,5 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Từ B, điểm $1/2$ chia cho A, D; từ D, điểm $1/2$ chia cho B, C. Vì vậy mỗi thành phần của $M_0r^0$ bằng $1/4$. Sau khi nhân $4/5$, mỗi trang có $1/5$; B, D nhận thêm $1/10$. Tổng là $1/5+3/10+1/5+3/10=1$. Nếu thay $v$ bằng phân phối đều, bốn điểm mới đều bằng $1/4$, khác phép tính theo tập dịch chuyển đã chọn.
-<!-- public-notes:end -->
-
-### lec04-s02-04 — Vòng thứ hai và điểm cố định
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề ví dụ; một Kết luận; dòng $r^*$ sang ghi chú. Âm tiết mặt trang 42 / 37 → 29. Tiêu đề hiện hành: “Ví dụ: đồ thị bốn trang, vòng 2 và điểm cố định”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Chạy tay và quan sát; MT1. Đầu vào: r1. Sản phẩm: tính r2 và phân biệt một vòng với giới hạn.
-
-**Luận điểm trung tâm:** Điểm cố định có thể ưu tiên B,D trong khi A,C ngoài tập vẫn nhận điểm dương.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Tại A ở vòng 2: $r_A^2=\tfrac45\big(\tfrac12\cdot\tfrac3{10}+\tfrac15\big)=\tfrac7{25}$.
-
-| Trang | $r^1$ | $r^2$ | Điểm cố định $r^*$ |
-|---|---:|---:|---:|
-| A | $1/5$ | $7/25$ | $9/35$ |
-| B | $3/10$ | $41/150$ | $59/210$ |
-| C | $1/5$ | $13/75$ | $19/105$ |
-| D | $3/10$ | $41/150$ | $59/210$ |
-
-$r^*$ là nghiệm của $r=\beta M_0r+(1-\beta)v$, $\sum_ir_i=1$: phân phối không đổi (Bài 03).
-
-B và D có điểm cố định lớn hơn A; các trang ngoài $S$ vẫn có điểm dương.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Phép tính tại A ở trên25%; bảng bốn hàng giữa60%; kết luận dưới15%. Cột điểm cố định có nhãn riêng và đường phân cách, không ám chỉ r2 đã hội tụ.
-
-**Trọng tâm và thứ tự đọc:** Kiểm một cập nhật từ r1 → đối chiếu r2 → đọc giới hạn và thứ hạng.
-
-**Lý do phù hợp sinh viên năm 2:** Tách giới hạn khỏi các vòng hữu hạn giúp sinh viên không coi bảng vài bước là chứng minh hội tụ; B,D hòa có nguyên nhân cấu trúc.
-
-**Giới hạn bố cục và phân chia nội dung:** Không thêm r3 trên mặt slide; giá trị r3 và phép kiểm điểm cố định trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD1 vòng 1→2 và nghiệm sách; giữ phân số thay số thập phân gần nhau.
-
-**Kết nối vào–ra:** Vết tính cụ thể → nhu cầu một đặc tả có điều kiện dừng và lập luận hội tụ.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề ngắn, gọi hai đối tượng của trang; định nghĩa “điểm cố định” một dòng và nối với “phân phối không đổi” của Bài 03 (G3); ghi chú nêu cách thu nghiệm (giải hệ, thế lại) làm cầu nối sang bài tập s07-01.
-
-**Nguồn và vị trí:** NG1 VD5.10, tr.197/PDF23.
-
-**Thời lượng:** 2,5 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Tại B, $r_B^2=(4/5)[(1/3)(1/5)+(1/2)(3/10)]+1/10=41/150$; tại C không có số hạng $1/10$, nên được $13/75$. Vòng 3 là $(31/125,71/250,23/125,71/250)^\mathsf T$. Nghiệm trong cột cuối thu được bằng cách giải hệ bốn phương trình tuyến tính cùng điều kiện tổng bằng $1$; phép thế lại cho thấy nó thỏa phương trình cố định. Cách giải này được dùng lại trong bài tập cuối bài. Việc các vòng đầu tiến gần nghiệm là quan sát; bảo đảm hội tụ đòi hỏi lập luận cho mọi vòng lặp.
-<!-- public-notes:end -->
-
-### lec04-s02-05 — Đặc tả PageRank theo chủ đề
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: …"; Đầu vào/Đầu ra in đậm. Âm tiết mặt trang 41 / 38 → 38. Tiêu đề hiện hành: “Thuật toán: PageRank theo chủ đề”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Hình thức hóa; MT1. Đầu vào: vết chạy và bù nút cụt Bài 03. Sản phẩm: xác định miền đầu vào và quy tắc tổng quát.
-
-**Luận điểm trung tâm:** Đổi v và giữ quy ước bù đều tạo đặc tả PageRank theo chủ đề nhất quán với Bài 03.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Đầu vào: đồ thị $G=(V,E)$, $n\ge1$; phân phối $v\ge0$, $\sum_i v_i=1$; $0<\beta<1$; ngưỡng $\tau>0$ và số vòng tối đa $K\ge1$.
-
-$$r^{t+1}=\underbrace{\beta M_0r^t}_{\text{theo liên kết}}+\underbrace{\beta\delta^t u}_{\text{bù nút cụt}}+\underbrace{(1-\beta)v}_{\text{dịch chuyển}}.$$
-
-Khi có nút cụt, $\delta^t=\sum_{j:d_j=0}r_j^t$ được bù đều theo $u_i=1/n$ như Bài 03; G4 có $\delta^t=0$.
-
-Đầu ra: vector xấp xỉ và trạng thái đạt ngưỡng hoặc hết số vòng.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Đầu vào thành dải trên25%; công thức ba số hạng giữa45%; ký hiệu và đầu ra dưới30%. Dùng một công thức trung tâm, không thêm ma trận số.
-
-**Trọng tâm và thứ tự đọc:** Chốt miền đầu vào → đọc ba nguồn điểm → xác định đầu ra và quy ước bù.
-
-**Lý do phù hợp sinh viên năm 2:** Ba số hạng nối trực tiếp với hai nhánh quen thuộc và trường hợp nút cụt; giữ bù đều tránh thay hai thành phần mô hình cùng lúc.
-
-**Giới hạn bố cục và phân chia nội dung:** Không đưa chứng minh tại trang đặc tả; chi tiết M0 cột0 và tập S đều trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT1. Ví dụ VD1 có delta=0; v tổng quát bao gồm v đều trên S. Nguồn cầu nối NG5 được công khai.
-
-**Kết nối vào–ra:** Ví dụ không nút cụt → quy tắc cho đồ thị tổng quát → giả mã áp dụng nguyên quy tắc.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề ngắn “Đặc tả PageRank theo chủ đề”; dòng giải thích $\delta^t$, $u$ nêu lý do số hạng bù xuất hiện (đồ thị tổng quát có nút cụt, giữ quy tắc Bài 03) và ghi rõ G4 có $\delta^t=0$, nối với ví dụ vừa chạy. Quy ước cột $M_0$ đã ôn ở s01-06 và có trong ghi chú.
-
-**Nguồn và vị trí:** NG1 §5.3.2, tr.196; NG1 §5.1.5; NG5 quy ước bù nút cụt. Phần bù là cầu nối đã duyệt.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Với $d_j>0$, $(M_0)_{ij}=1/d_j$ nếu có cạnh $j\to i$; cột nút cụt bằng $0$. Điểm bị thiếu trong nhánh theo liên kết là $\beta$ lần tổng điểm nút cụt, được bù đều bằng $u$. Phân phối $v$ chỉ điều khiển nhánh dịch chuyển. Khi $S$ không rỗng và chọn đều trên $S$, $v_i=1/|S|$ trên $S$ và bằng $0$ bên ngoài. Đồ thị, $\beta$, $v$ và quy tắc bù được giữ cố định suốt phép lặp.
-<!-- public-notes:end -->
-
-### lec04-s02-06 — Giả mã PageRank theo chủ đề
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: …"; câu dẫn một câu; ghi chú đọc giả mã. Âm tiết mặt trang 25 / 22 → 12. Tiêu đề hiện hành: “Thuật toán: PageRank theo chủ đề”. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Thuật toán; MT1. Đầu vào: HT1 và danh sách kề. Sản phẩm: theo dõi cập nhật đồng thời và điều kiện trả kết quả.
-
-**Luận điểm trung tâm:** Cập nhật dùng một vector cũ chung và trả trạng thái dừng rõ ràng.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-```text
-r ← v
-với t = 0, ..., K - 1:
-    delta ← tổng r[j] trên các nút cụt
-    với mỗi i: new[i] ← beta * delta / n + (1 - beta) * v[i]
-    với mỗi j có d[j] > 0:
-        với mỗi i thuộc out[j]:
-            new[i] ← new[i] + beta * r[j] / d[j]
-    Delta ← tổng |new[i] - r[i]|
-    r ← new
-    nếu Delta ≤ tau: trả về (r, đạt ngưỡng)
-trả về (r, hết số vòng)
-```
-
-`delta` là $\delta^t$, điểm ở nút cụt; `Delta` là $\|r^{t+1}-r^t\|_1$, dùng để dừng. Mọi đóng góp trong một vòng dùng cùng vector điểm cũ.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Khối giả mã chiếm85% khung, câu bất biến đọc–ghi ở đáy15%; dùng thành phần mã chung. Hai tên r/new luôn giữ nguyên.
-
-**Trọng tâm và thứ tự đọc:** Đọc khởi tạo → phần bù và dịch chuyển → cạnh → phép đo thay đổi → thay vector và trả trạng thái.
-
-**Lý do phù hợp sinh viên năm 2:** Giả mã tách r và new phù hợp kiến thức mảng/vòng lặp năm2; sinh viên thấy rõ lúc nào dữ liệu mới được phép trở thành dữ liệu cũ.
-
-**Giới hạn bố cục và phân chia nội dung:** Giữ11 dòng điều khiển như trên; giả thiết đầu vào tham chiếu ngay trang trước, không thêm mã framework.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT1; VD1 là phép chạy của cùng thuật toán. K nguyên dương; tau dương. Ký hiệu Latin trong giả mã tương ứng ký hiệu toán đã định nghĩa.
-
-**Kết nối vào–ra:** Phương trình cập nhật → thứ tự thực thi → bất biến cần chứng minh.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề gọi đúng đối tượng của trang (giả mã); thêm dòng phân biệt `delta` ($\delta^t$) với `Delta` (sai khác dùng để dừng) vì hai tên gần giống nhau.
-
-**Nguồn và vị trí:** NG1 §5.3.2, tr.196–197; giả mã cụ thể hóa phép lặp nguồn và quy ước NG5.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Vector `new` được khởi tạo bằng phần bù và phần dịch chuyển, không phụ thuộc từng cạnh. Mỗi cạnh $j\to i$ cộng một phần điểm cũ của $j$, nên tổng đóng góp không phụ thuộc thứ tự duyệt cạnh trong số học chính xác. Sau khi hoàn tất tất cả các đỉnh, `Delta` đo chênh lệch theo tổng trị tuyệt đối. Nếu hết $K$ vòng mà chưa đạt $\tau$, vector hiện tại vẫn là đầu ra tính được, nhưng trạng thái không xác nhận tiêu chí dừng đã đạt.
-<!-- public-notes:end -->
-
-### lec04-s02-07 — Bất biến tổng điểm
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Tính đúng: …"; Bất biến; hàng Tổng; một Kết luận. Âm tiết mặt trang 42 / 39 → 34. Tiêu đề hiện hành: “Tính đúng: PageRank theo chủ đề”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Lập luận đúng; MT1. Đầu vào: HT1. Sản phẩm: chứng minh điểm không âm và tổng 1 sau mỗi vòng.
-
-**Luận điểm trung tâm:** Ba nguồn điểm bảo toàn tính không âm và tổng 1 qua mọi vòng.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Giả sử $r^t\ge0$ và $\sum_i r_i^t=1$.
-
-| Thành phần | Tổng điểm đóng góp |
-|---|---:|
-| Theo cạnh từ các trang không cụt | $\beta(1-\delta^t)$ |
-| Bù nút cụt | $\beta\delta^t$ |
-| Dịch chuyển theo $v$ | $1-\beta$ |
-
-$$\sum_i r_i^{t+1}=\beta(1-\delta^t)+\beta\delta^t+(1-\beta)=1.$$
-
-Lập luận của Bài 03 giữ nguyên; điều kiện mới duy nhất là $v\ge0$, $\sum_iv_i=1$. Khởi tạo $r^0=v$ thỏa giả thiết.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Giả thiết ở trên20%; bảng ba dòng giữa50%; phép cộng và kết luận dưới30%. Ba nhãn trùng với HT1.
-
-**Trọng tâm và thứ tự đọc:** Đọc giả thiết → đếm từng nguồn điểm → cộng tổng → kiểm cơ sở r0.
-
-**Lý do phù hợp sinh viên năm 2:** Phép chứng minh dùng tổng hữu hạn và xác suất cơ bản; bảng giúp truy nguyên từng số hạng thay vì ghi một kết luận bảo toàn không có lý do.
-
-**Giới hạn bố cục và phân chia nội dung:** Chỉ chứng minh bảo toàn; không gọi bảo toàn là hội tụ. Phép kiểm số VD1 ở ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT2 phần bất biến; VD1 tổng mỗi vòng bằng 1 là phép kiểm độc lập, không thay chứng minh.
-
-**Kết nối vào–ra:** Thuật toán → bất biến ở mọi vòng; tính co tiếp tục giải thích giới hạn.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề gọi đúng kết quả (bất biến tổng điểm); câu chốt chỉ ra điểm mới so với “Bảo toàn tổng điểm” của Bài 03 là điều kiện $v\ge0$, $\sum_iv_i=1$, tránh lặp lại kết quả cũ như một mệnh đề mới.
-
-**Nguồn và vị trí:** NG1 §5.3.2 cùng mô hình §5.1.5; chứng minh từ quy tắc cập nhật đã duyệt, không trích nguyên sách.
-
-**Thời lượng:** 2,5 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Một trang không cụt chia đều điểm cho đúng $d_j$ cạnh ra, nên tổng phần điểm của trang ấy sau khi nhân $\beta$ là $\beta r_j^t$. Cộng trên mọi trang không cụt được $\beta(1-\delta^t)$. Các nút cụt trả lại $\beta\delta^t$ bằng bù đều; phân phối $v$ có tổng bằng $1$ nhận phần $1-\beta$. Mọi hệ số đều không âm và cơ sở $r^0=v$ thỏa giả thiết, hoàn thành lập luận quy nạp. Bất biến chỉ xác nhận mỗi trạng thái là phân phối hợp lệ; chưa xác nhận dãy có giới hạn.
-<!-- public-notes:end -->
-
-### lec04-s02-08 — Hội tụ và cận sai số khi dừng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: khuôn trang kết quả: Nhắc lại, Mệnh đề., Chứng minh., Ý nghĩa:; tách hai dòng > 20. Âm tiết mặt trang 62 / 53 → 50. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Hội tụ và điều kiện dừng; MT1. Đầu vào: HT2 và chuẩn1. Sản phẩm: phân biệt Delta với sai số nghiệm, nêu cơ sở duy nhất.
-
-**Luận điểm trung tâm:** Tính co bảo đảm nghiệm duy nhất và chặn sai số tới nghiệm theo chênh lệch hai vòng bằng một hệ số xác định.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-$\bar M$: $M_0$ với mỗi cột nút cụt thay bằng $u$ (ma trận $S$ của Bài 03); $\bar M\ge0$, tổng mỗi cột bằng $1$.
-
-Với $F(r)=\beta\bar Mr+(1-\beta)v$ và $0<\beta<1$: $\|F(p)-F(q)\|_1\le\beta\|p-q\|_1$ (Bài 03). Khoảng cách sau cập nhật không vượt $\beta$ lần khoảng cách trước (tính co), nên có duy nhất một điểm cố định $r^*$.
-
-Đặt $\Delta=\|r^{t+1}-r^t\|_1$; các sai khác sau đó không quá $\beta\Delta,\beta^2\Delta,\ldots$, nên
-$$\|r^{t+1}-r^*\|_1\le\beta\Delta+\beta^2\Delta+\cdots=\frac{\beta}{1-\beta}\Delta.$$
-
-Với $\beta=4/5$, cận sai số là $4\Delta$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Giả thiết về ma trận và một dòng nhắc tính co ở dải trên 30%; định nghĩa độ thay đổi và tổng đuôi cấp số nhân ở giữa 50%; ví dụ hệ số 4 ở dải dưới 20%. Cận sai số của vector mới là công thức trung tâm.
-
-**Trọng tâm và thứ tự đọc:** Nhận lại giả thiết ma trận đã bù → nhắc kết quả co của Bài 03 → theo các sai khác trong tổng đuôi → đọc cận sai số của vector mới.
-
-**Lý do phù hợp sinh viên năm 2:** Tính co đã có ở Bài 03; tổng đuôi cấp số nhân làm hiện bước mới nối độ thay đổi với sai số nghiệm. Ví dụ beta bằng 4/5 phân biệt hai đại lượng mà không thêm một phép tính dài.
-
-**Giới hạn bố cục và phân chia nội dung:** Mặt slide tập trung cận dừng trong 3 phút. Vector chỉ báo nút cụt và chứng minh co, tồn tại, duy nhất nằm trong ghi chú; không mở phần lý thuyết điểm cố định hoặc phổ mới.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT2. Chuẩn1 là tổng trị tuyệt đối; v có thể có thành phần0. Phiếu VD1 cung cấp beta, không tạo ngưỡng thực nghiệm.
-
-**Kết nối vào–ra:** Bảo toàn miền phân phối → co và điểm cố định → có thể kết hợp các vector chủ đề cùng mô hình.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề gọi hai kết quả của trang (hội tụ, cận sai số khi dừng) thay cho thuật ngữ chưa giải nghĩa; nêu $\bar M$ là ma trận $S$ của Bài 03 (G2); giải nghĩa “tính co” bằng lời và dẫn nguồn bất đẳng thức từ Bài 03 (G3); thêm bước “các sai khác sau đó không quá $\beta\Delta,\beta^2\Delta,\ldots$” trước chuỗi cấp số nhân.
-
-**Nguồn và vị trí:** NG1 §5.3.2; NG5 lập luận co kế thừa. Bất đẳng thức và cận đuôi là diễn giải toán học bổ sung đã duyệt.
-
-**Thời lượng:** 2,5 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Bài 03 ký hiệu ma trận này là $S$; Bài 04 dùng $\bar M$ vì $S$ đã chỉ tập chủ đề. Đặt $z_j=1$ nếu $j$ là nút cụt và $z_j=0$ nếu không. Khi đó $\bar M=M_0+uz^\mathsf T$ không âm và có tổng mỗi cột bằng $1$. Lập luận co kế thừa Bài 03: vector dịch chuyển cố định triệt tiêu trong $F(p)-F(q)$. Bất đẳng thức tam giác và việc đổi thứ tự tổng cho
-$$\|F(p)-F(q)\|_1\le\beta\sum_j|p_j-q_j|\sum_i\bar M_{ij}=\beta\|p-q\|_1.$$
-Các sai khác liên tiếp giảm theo cấp số nhân. Tổng khoảng cách từ một vòng tới mọi vòng sau hữu hạn và phần đuôi tiến về $0$, nên dãy hội tụ. Tính liên tục của $F$ cho phương trình cố định. Nếu hai điểm cố định cách nhau một khoảng $D$, thì $D\le\beta D$; vì $\beta<1$, suy ra $D=0$.
-
-Với $\Delta=\|r^{t+1}-r^t\|_1$, sai khác kế tiếp không quá $\beta\Delta$. Tổng phần đuôi các sai khác sau vector mới $r^{t+1}$ không quá $\beta\Delta/(1-\beta)$. Để cận sai số không quá $\varepsilon>0$, đủ chọn $\tau\le(1-\beta)\varepsilon/\beta$ và dừng khi $\Delta\le\tau$.
-<!-- public-notes:end -->
-
-### lec04-s02-09 — Ký hiệu cho nhiều chủ đề
-
-- **Sửa 2026-10-14:** quyết định `sửa`: nhãn Ký hiệu:. Âm tiết mặt trang 45 / 41 → 41. Thời lượng mới: 1 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Định nghĩa và cầu nối; MT1, MT5. Đầu vào: điểm cố định theo v. Sản phẩm: phân biệt nhãn chủ đề j, chỉ số vòng t, đầu vào v^(j), nghiệm r^(j) và trọng số w_j.
-
-**Luận điểm trung tâm:** Mỗi chủ đề có một phân phối dịch chuyển đầu vào và một vector PageRank hội tụ trên cùng n trang.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Có $k$ chủ đề. Từ đây $j=1,\ldots,k$ chỉ chủ đề, $i$ chỉ trang, $t$ chỉ vòng lặp.
-
-| Ký hiệu | Vai trò |
-| --- | --- |
-| $v^{(j)}\in\mathbb R^n$ | Phân phối dịch chuyển đầu vào của chủ đề $j$ |
-| $r^{(j)}\in\mathbb R^n$ | Điểm cố định PageRank của chủ đề $j$ trên $n$ trang |
-
-Mỗi chủ đề dùng cùng $\bar M$ và $\beta$:
-$$r^{(j)}=\beta\bar Mr^{(j)}+(1-\beta)v^{(j)}.$$
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Dòng phân biệt j và t ở trên; bảng ba hàng ở giữa; phương trình cố định ở dưới. Không dùng hình tổng trước khi định nghĩa các vector.
-
-**Trọng tâm và thứ tự đọc:** Chỉ số chủ đề → đầu vào → kết quả → trọng số → phương trình riêng từng chủ đề.
-
-**Lý do phù hợp sinh viên năm 2:** Bảng đối chiếu đầu vào và kết quả ngăn nhầm các vector cùng kích thước; tách j khỏi t trước công thức tổng.
-
-**Giới hạn bố cục và phân chia nội dung:** Phép cộng các phương trình chuyển sang trang kế tiếp. Không thêm ví dụ số.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT3; k chủ đề, n trang, j chỉ số chủ đề; cùng Mbar và beta.
-
-**Kết nối vào–ra:** Nghiệm duy nhất theo v → các nghiệm theo chủ đề → tổng có trọng số.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “Ký hiệu cho nhiều chủ đề” gọi đúng chức năng của trang; nêu rõ $j$ từ đây chỉ chủ đề vì ở đặc tả và giả mã $j$ chỉ trang nguồn; chuyển $w_j$ sang trang xử lý truy vấn, nơi nhu cầu kết hợp xuất hiện (thứ tự cụm mới: ký hiệu → quy trình tiền tính và truy vấn → tính đúng của phép ghép → chi phí).
-
-**Nguồn và vị trí:** NG1 §5.3.2 tr.196; §5.3.4 tr.199/PDF25.
-
-**Thời lượng:** 1 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Chủ đề $j$ được xác định bằng phân phối dịch chuyển $v^{(j)}$. Phép lặp PageRank với đầu vào này cho vector hội tụ $r^{(j)}$; thành phần $r_i^{(j)}$ là điểm của trang $i$ theo chủ đề $j$. Cả hai vector đều có $n$ thành phần, nhưng một vector là đầu vào, một vector là kết quả. Dấu ngoặc trong chỉ số $(j)$ phân biệt nhãn chủ đề với chỉ số vòng $t$ của $r^t$.
-
-Trong đặc tả và giả mã trước, $j$ chỉ trang nguồn; từ đây $j$ chỉ chủ đề và trang được đánh chỉ số $i$. Điều kiện cùng $\bar M$ bao gồm cùng đồ thị và cùng quy tắc bù nút cụt. Cùng $\beta$ giữ hệ số truyền theo liên kết không đổi. Mỗi chủ đề cần một vector như vậy, tính trước khi có truy vấn, thay cho một vector riêng của từng người dùng. Khi có truy vấn, $k$ vector này phải được kết hợp theo mức quan tâm tới từng chủ đề.
-<!-- public-notes:end -->
-
-### lec04-s02-11 — Tiền tính và xử lý truy vấn
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Nhu cầu; hai thẻ có chữ thành cột thường; một Kết luận. Âm tiết mặt trang 67 / 64 → 51. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Ứng dụng và thu hồi tình huống; MT1, MT5. Đầu vào: k vector và chi phí. Sản phẩm: phân biệt tiền tính với xử lý truy vấn.
-
-**Luận điểm trung tâm:** Vector chủ đề được tiền tính và dùng lại khi người dùng chọn ngữ cảnh truy vấn.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-**Trước truy vấn**
-
-Chọn các phân phối $v^{(j)}$.
-
-Tính và lưu các vector $r^{(j)}$ trên toàn bộ $n$ trang.
-
-**Khi có truy vấn**
-
-Xác định trọng số $w_j\ge0$, $\sum_jw_j=1$, theo ngữ cảnh và tập trang ứng viên $C$.
-
-Với từng $i\in C$, ghép:
-
-$$q_i=\sum_{j=1}^k w_jr_i^{(j)}.$$
-
-Với “jaguar”: trọng số lớn cho chủ đề động vật hoặc ô tô, tùy ngữ cảnh. Khi có truy vấn chỉ ghép điểm đã lưu, không lặp lại PageRank.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Hai thẻ bằng nhau: tiền tính bên trái, truy vấn bên phải; công thức theo thành phần i trong C đặt ở thẻ phải. Dòng dưới thu hồi ngữ cảnh jaguar.
-
-**Trọng tâm và thứ tự đọc:** Đọc các vector đã lưu → xác định trọng số và ứng viên → lấy từng điểm và cộng → giới hạn công việc.
-
-**Lý do phù hợp sinh viên năm 2:** Hai hàng phân biệt tính toán dùng lại với thao tác theo ngữ cảnh, nối trực tiếp giới hạn bộ nhớ ở mở đầu.
-
-**Giới hạn bố cục và phân chia nội dung:** Không dùng sơ đồ SVG cũ để tránh lặp chữ; không tạo ví dụ trọng số số học. Sắp xếp và xác định ứng viên nằm ngoài phép ghép.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT3 ở mức sử dụng; ví dụ định tính jaguar của NG1, không có điểm mới.
-
-**Kết nối vào–ra:** Ký hiệu nhiều chủ đề → quy trình hai giai đoạn, đưa vào $w_j$ và $C$ → nhu cầu chứng minh phép ghép (s02-09a) → đếm chi phí (s02-10).
-
-**Quyết định 01/10/2026:** sửa và chuyển vị trí — đặt ngay sau s02-09, trước s02-09a, theo trình tự bốn bước MMDS §5.3.3; trang tạo nhu cầu kết hợp trước khi chứng minh tính đúng của phép kết hợp. Định nghĩa $w_j$ và $C$ tại đây (G6). Chi phí $\Theta(kc)$ chỉ còn ở s02-10. Tiêu đề “Tiền tính và xử lý truy vấn”.
-
-**Nguồn và vị trí:** NG1 §5.3.1–5.3.4 tr.195–199; đặc biệt phép ghép theo tỷ lệ ở §5.3.4 tr.199.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Quy trình theo MMDS §5.3.3 gồm bốn bước: chọn các chủ đề; chọn tập dịch chuyển cho từng chủ đề và tính vector PageRank tương ứng; xác định chủ đề liên quan tới truy vấn; dùng các vector của chủ đề đó để sắp thứ tự kết quả. Hai bước đầu chạy trước khi có truy vấn, trên toàn bộ $n$ trang. Bước thứ ba có thể dựa vào lựa chọn của người dùng, từ ngữ trong các truy vấn gần đây hoặc thông tin về người dùng; cách suy ra chủ đề nằm ngoài phạm vi phép tính của bài.
-
-Trọng số $w_j$ biểu diễn mức quan tâm của truy vấn hoặc người dùng tới chủ đề $j$; mỗi người dùng chỉ cần lưu $k$ số này. $C$ là tập trang ứng viên đã được xác định cho truy vấn. Với mỗi $i\in C$, phép ghép nhân $k$ điểm đã lưu với các trọng số rồi cộng. Ví dụ “jaguar” chỉ minh họa hai ngữ cảnh, không ấn định trọng số số học. Phép ghép này chỉ hợp lệ nếu tổng có trọng số của các nghiệm chủ đề trùng với nghiệm PageRank khi phân phối dịch chuyển là $\sum_jw_jv^{(j)}$; điều này cần được chứng minh.
-<!-- public-notes:end -->
-
-### lec04-s02-09a — Tính tuyến tính theo phân phối dịch chuyển
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Mệnh đề., Chứng minh., Ý nghĩa:; bỏ khung kết luận. Âm tiết mặt trang 58 / 47 → 27. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Lập luận và ứng dụng; MT1, MT5. Đầu vào: các đại lượng của S02-09 và tính duy nhất. Sản phẩm: chứng minh đẳng thức ghép và nêu đủ điều kiện.
-
-**Luận điểm trung tâm:** Cùng toán tử và beta cho phép ghép các nghiệm PageRank theo trọng số của phân phối dịch chuyển.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Giữ cùng $\bar M$, $\beta$; $w_j\ge0$ và $\sum_jw_j=1$.
-
-$$v=\sum_{j=1}^k w_jv^{(j)}\quad\Longrightarrow\quad r^*=\sum_{j=1}^k w_jr^{(j)}.$$
-
-Nhân phương trình của chủ đề $j$ với $w_j$, rồi cộng:
-
-$$\sum_jw_jr^{(j)}=\beta\bar M\sum_jw_jr^{(j)}+(1-\beta)\sum_jw_jv^{(j)}.$$
-
-Tổng có trọng số thỏa phương trình PageRank với $v$. Điểm cố định là duy nhất, nên tổng này bằng $r^*$.
-
-Điểm ghép $q_i$ khi có truy vấn bằng đúng $r_i^*$ với $v=\sum_jw_jv^{(j)}$; mỗi người dùng chỉ cần $k$ trọng số.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Giả thiết ở trên; công thức ghép lớn giữa; một dòng cộng phương trình và kết luận duy nhất ở dưới.
-
-**Trọng tâm và thứ tự đọc:** Điều kiện chung → cặp tổng → phương trình của tổng → tính duy nhất.
-
-**Lý do phù hợp sinh viên năm 2:** Phép phân phối ma trận qua tổng dùng đại số tuyến tính đã học; các vector đã được định nghĩa ở trang trước.
-
-**Giới hạn bố cục và phân chia nội dung:** Mặt trang chỉ chứng minh cho nghiệm hội tụ. Sai số tổng ghép các xấp xỉ thuộc ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT3; giữ w không âm, tổng1; không đưa tỷ lệ số tự tạo.
-
-**Kết nối vào–ra:** Các nghiệm riêng → nghiệm cho ngữ cảnh ghép → chi phí tiền tính và chi phí truy vấn.
-
-**Quyết định 01/10/2026:** sửa — đứng sau s02-11 nên chứng minh trả lời nhu cầu vừa nêu; tiêu đề gọi tên kết quả (tính tuyến tính theo $v$); thêm khối kết luận thu hồi nhu cầu lưu trữ ở s01-04 (mỗi người dùng chỉ cần $k$ trọng số).
-
-**Nguồn và vị trí:** NG1 §5.3.2 tr.196; §5.3.4 tr.199/PDF25; diễn giải đại số từ phương trình cố định.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Đặt $q=\sum_jw_jr^{(j)}$. Mỗi $r^{(j)}$ thỏa phương trình cố định của chủ đề tương ứng. Nhân với $w_j$ rồi cộng cho $q=\beta\bar Mq+(1-\beta)v$, với $v=\sum_jw_jv^{(j)}$. Vì mọi trọng số không âm và có tổng bằng $1$, cả $q$ và $v$ đều là phân phối xác suất. Tính duy nhất của điểm cố định suy ra $q=r^*$.
-
-Đẳng thức này áp dụng cho các nghiệm hội tụ. Khi lưu các xấp xỉ $\hat r^{(j)}$, tổng ghép cũng là xấp xỉ; sai số thỏa $\|\sum_jw_j\hat r^{(j)}-r^*\|_1\le\sum_jw_j\|\hat r^{(j)}-r^{(j)}\|_1$. Nếu đổi $\beta$ hoặc cách bù nút cụt theo chủ đề, không thể dùng chung toán tử trong phép chứng minh này. Khi các điều kiện được giữ nguyên, xử lý truy vấn chỉ cần ghép các điểm đã tiền tính.
-<!-- public-notes:end -->
-
-
-### lec04-s02-10 — Chi phí tiền tính và truy vấn
-
-- **Sửa 2026-10-14:** quyết định `tách`: bảng không theo khuôn, 10 dòng, hai thẻ có chữ; tách thành tiền tính (s02-10) và truy vấn (s02-14) (quyết định 6). Âm tiết mặt trang 85 / 75 → 56. Tiêu đề hiện hành: “Chi phí: tiền tính theo chủ đề”. Thời lượng mới: 1,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Đánh giá chi phí; MT5. Đầu vào: giả mã HT1 và ghép HT3. Sản phẩm: truy nguyên số hạng thời gian và bộ nhớ.
-
-**Luận điểm trung tâm:** Chi phí mỗi vòng tuyến tính theo đỉnh/cạnh, còn lưu các kết quả tăng theo số chủ đề.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Mô hình: phép toán vô hướng chi phí đơn vị; $n$ đỉnh, $\ell$ cạnh, danh sách kề.
-
-| Công việc | Khối lượng mỗi vòng |
-| --- | --- |
-| Cộng điểm theo liên kết | $\ell$ cạnh |
-| Bù, dịch chuyển, so sánh | Số lượt cố định trên $n$ đỉnh |
-
-**Tiền tính.** Mỗi vòng $\Theta(n+\ell)$; $k$ chủ đề, tối đa $K$ vòng: $O(kK(n+\ell))$. Bộ nhớ: đầu vào $\Theta(n+\ell)$, phụ $\Theta(n)$; lưu kết quả $\Theta(kn)$ số.
-
-**Khi có truy vấn.** Mỗi $i\in C$ cần $k$ phép nhân–cộng: tổng $\Theta(kc)$, $c=|C|$. Chưa gồm tìm ứng viên, xác định $w_j$ và sắp xếp.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Mô hình trên20%, bảng hai hàng giữa35%, hai khối kết quả thời gian/bộ nhớ dưới45%. Không đặt đồ thị hoặc giả mã đầy đủ ở cùng trang.
-
-**Trọng tâm và thứ tự đọc:** Đọc đơn vị → truy hai bước giả mã → cộng → phân biệt chi phí một vector với lưu k kết quả.
-
-**Lý do phù hợp sinh viên năm 2:** Phép đếm theo cạnh phù hợp nền phân tích thuật toán; tách đầu vào/phụ/đầu ra ngăn gộp bộ nhớ sai.
-
-**Giới hạn bố cục và phân chia nội dung:** C là tập ứng viên, c=|C|. Mặt trang nêu lưu trữ và ghép chưa gồm sắp xếp; ghi chú tách tìm ứng viên, chọn trọng số, ghép và sắp xếp.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT3, VD1 có n4/ell8 chỉ đối chiếu vai trò, không coi là dữ liệu hiệu năng.
-
-**Kết nối vào–ra:** Giả mã và ghép vector → giới hạn tài nguyên của tình huống mở đầu → quy trình sử dụng.
-
-**Quyết định 01/10/2026:** sửa — nay đứng sau s02-11 nên $C$, $w_j$ đã được định nghĩa (G6); tiêu đề gọi hai giai đoạn được đếm; thay đoạn văn bốn số đo bằng hai thẻ “Tiền tính”, “Khi có truy vấn” khớp bố cục s02-11; giữ bảng đếm mỗi vòng để số hạng truy được về giả mã.
-
-**Nguồn và vị trí:** NG1 §5.2.1 tr.191–192; §5.3.2–5.3.4 tr.196–199. Phép đếm từ HT1/HT3.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Mỗi cạnh tạo đúng một đóng góp; các bước khởi tạo vector, cộng bù và đo $\Delta$ duyệt mỗi đỉnh một số lần không phụ thuộc kích thước. Danh sách kề lưu đỉnh và cạnh, còn các vector $r$, $v$ cùng vector điểm mới cần bộ nhớ tuyến tính theo $n$.
-
-Nếu chủ đề $j$ thực chạy $K_j$ vòng, tiền tính độc lập $k$ vector cần $\Theta((\sum_{j=1}^kK_j)(n+\ell))$ phép toán. Giới hạn tối đa $K$ vòng cho mỗi vector cho cận $O(kK(n+\ell))$. Nếu mọi vector đều chạy đủ $K$ vòng thì chi phí là $\Theta(kK(n+\ell))$. Tính tuần tự tiết kiệm trạng thái lặp trong bộ nhớ nhưng vẫn phải thực hiện phép lặp cho từng chủ đề.
-
-Bộ nhớ lưu kết quả tăng tuyến tính theo số chủ đề, độc lập với số người dùng; đây là lợi ích so với một vector riêng cho mỗi người dùng. Khi có truy vấn, phép ghép $q_i$ chỉ đọc $k$ số đã lưu cho mỗi ứng viên, nên không cần dựng vector ghép trên toàn bộ $n$ trang.
-<!-- public-notes:end -->
-
-### lec04-s02-12 — Kiểm tra PageRank theo chủ đề
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Câu hỏi về …". Âm tiết mặt trang 23 / 17 → 17. Tiêu đề hiện hành: “Câu hỏi về PageRank theo chủ đề”. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Kiểm tra riêng S02; MT1. Đầu vào: HT1 và VD1. Sản phẩm: tính điểm ngoài tập dịch chuyển, giải thích ý nghĩa S.
-
-**Luận điểm trung tâm:** Vận dụng phép cập nhật cho một trang ngoài tập dịch chuyển và vận dụng cận sai số khi dừng.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-G4: A→B,C,D; B→A,D; C→A; D→B,C.
-
-$\beta=4/5$, $S=\{B,D\}$.
-
-$r^1=(1/5,3/10,1/5,3/10)^\mathsf T$
-
-$r^2=(7/25,41/150,13/75,41/150)^\mathsf T$
-
-**Câu hỏi:**
-1. Tính $r_C^3$ và chỉ rõ các trang đóng góp.
-2. Tính $\Delta=\|r^2-r^1\|_1$ và cận $\beta\Delta/(1-\beta)$ cho sai số của $r^2$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Đồ thị trái45%; vector cũ, tham số và hai yêu cầu phải55%. Đáp án không xuất hiện trên các trang trước.
-
-**Trọng tâm và thứ tự đọc:** Theo các cạnh vào C → đọc điểm nguồn trong $r^2$ → quyết định phần dịch chuyển của C; sau đó tính $\Delta$ và áp dụng cận dừng.
-
-**Lý do phù hợp sinh viên năm 2:** Yêu cầu tập trung một thành phần nhưng đồng thời đo chiều cạnh, chia bậc ra và ranh giới tập dịch chuyển.
-
-**Giới hạn bố cục và phân chia nội dung:** Hai câu, không yêu cầu giải cả hệ. Đáp án và phép so sánh nằm trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD1 $r^2\to r^3$ (MMDS tr.197); cận dừng s02-08; mọi dữ kiện hiện đủ để tính lại.
-
-**Kết nối vào–ra:** Phép cập nhật đã hoàn chỉnh → khả năng đồ thị liên kết bị xây có chủ đích để thay điểm.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề ngắn “Kiểm tra PageRank theo chủ đề”; ghi chú thêm câu nối ranh giới S02→S03 (điểm do cấu trúc liên kết quyết định nên có thể bị tác động bằng cạnh mới). Sau rà lại: đổi câu hỏi vì đáp án cũ ($r_C^2=13/75$, “trang ngoài $S$ có điểm dương”) đã hiển thị ở s02-01, s02-04; câu mới kiểm vòng 3 và cận sai số khi dừng.
-
-**Nguồn và vị trí:** NG1 VD5.10, tr.197; câu hỏi áp dụng trực tiếp đúng dữ kiện ví dụ.
-
-**Thời lượng:** 3 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Hai yêu cầu như nội dung hiển thị, trên toàn bộ dữ kiện G4 và r1.
-- Đáp án/gợi ý: $r_C^3=23/125$; đóng góp từ A, D. $\Delta=4/25$, cận $16/25$; sai số thật $8/175$.
-- Tiêu chí đánh giá: Đúng hai nguồn, đúng bậc ra 3 và 2, không cộng $1/10$ vào C; tính đúng $\Delta$ theo chuẩn tổng trị tuyệt đối và hệ số $\beta/(1-\beta)=4$.
-- Phân bổ hoạt động: Tính và lập luận1,5 phút; trả lời0,5 phút; đối chiếu1 phút; tổng3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-C nhận điểm qua các cạnh A→C (A có ba cạnh ra) và D→C (D có hai cạnh ra); C không thuộc $S$ nên không nhận phần dịch chuyển: $r_C^3=(4/5)[(1/3)(7/25)+(1/2)(41/150)]=23/125$, khớp vòng 3 của MMDS. Trang ngoài $S$ vẫn có điểm dương nhờ các cạnh tới nó.
-
-$r^2-r^1=(2/25,-2/75,-2/75,-2/75)^\mathsf T$, nên $\Delta=4/25$. Với $\beta=4/5$, cận sai số là $4\Delta=16/25$. Sai số thật $\|r^2-r^*\|_1=8/175$ nhỏ hơn nhiều: cận bảo đảm sai số không vượt quá nó, không cho giá trị sai số.
-
-Điểm PageRank, kể cả theo chủ đề, do cấu trúc liên kết và phân phối dịch chuyển quyết định; khi $v$ cố định, chỉ còn các cạnh thay đổi được. Người kiểm soát một phần đồ thị có thể thêm cạnh để làm tăng điểm của một trang; cơ chế này được phân tích với PageRank dịch chuyển đều.
-<!-- public-notes:end -->
-
-## S03. Cơ chế liên kết rác
-
-Mô hình và phân tích. Liên kết có thể bị thao túng → ba vùng quyền tác động → điểm một hỗ trợ → ba nguồn điểm đích → giải phương trình và phân biệt xấp xỉ → giới hạn, kiểm tra. Đây là phân tích mô hình cân bằng, không có thuật toán thực thi riêng; giả mã không áp dụng. Đếm trang/cạnh và các giả thiết thay cho một phân tích thời gian không có đối tượng. Đầu ra là nhu cầu bổ sung thông tin tin cậy.
-
-Phân bổ: 8 slide, 20 phút.
-
-### lec04-s03-00 — Cơ chế liên kết rác
-
-- **Sửa 2026-10-14:** quyết định `giữ`: dòng dẫn và từ khóa đạt chuẩn. Âm tiết mặt trang 38 / 38 → 38. Thời lượng mới: 0,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Trang tiêu đề mạch, điểm vào mạch 3 (`id="mach-3"`); ngoài chu trình khái niệm. Đầu vào: PageRank theo chủ đề vẫn cộng điểm theo liên kết vào (S02). Sản phẩm: Nhu cầu định lượng mức khuếch đại của cụm thao túng.
-
-**Luận điểm trung tâm:** Dòng dẫn nêu nhu cầu của mạch; tên mạch khác tiêu đề trang lec04-s03-01.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-3. Cơ chế liên kết rác
-
-Muốn biết liên kết rác làm tăng điểm đến đâu, phải tính điểm cố định của trang đích trong một cụm thao túng.
-
-Cụm thao túng liên kết · Trang hỗ trợ · Ba nguồn điểm · Hệ số khuếch đại
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** `section.strand-title` theo `AGENTS.md` mục "Trang tiêu đề mạch"; kiểu trong `lecture-style.css`.
-
-**Kết nối vào–ra:** Mạch 2 → nhu cầu của mạch 3; trang lec04-s03-01 mở nội dung.
-
-**Quyết định 14/10/2026:** thêm — bổ sung trang tiêu đề mạch theo yêu cầu người dùng 2026-10-14.
-
-**Nguồn và vị trí:** Tổng hợp từ các trang của mạch; không thêm dữ kiện nguồn mới.
-
-**Thời lượng:** 0,5 phút, lấy từ lec04-s03-01.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-PageRank, kể cả theo chủ đề, cộng điểm theo liên kết vào, nên người sở hữu trang có thể thêm liên kết để đẩy điểm một trang. Mô hình cụm thao túng gồm trang đích và các trang hỗ trợ; từ điểm một trang hỗ trợ và ba nguồn điểm tại trang đích, phương trình điểm cố định cho hệ số khuếch đại. Hai hướng chống liên kết rác dẫn tới TrustRank, cách tính điểm dựa trên thông tin người tạo rác không kiểm soát.
-<!-- public-notes:end -->
-
-### lec04-s03-01 — Liên kết rác
-
-- **Sửa 2026-10-14:** quyết định `sửa`: 78 → ≤ 60; bỏ ba thẻ và khung "Vấn đề:"; định nghĩa liên kết rác (link spam) bằng "là". Âm tiết mặt trang 78 / 75 → 59. Thời lượng mới: 1,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Tình huống và vấn đề; MT2. Đầu vào: điểm phụ thuộc cạnh. Sản phẩm: xác định mục tiêu và quyền tác động của người tạo liên kết rác.
-
-**Luận điểm trung tâm:** Liên kết có thể được tạo để tăng điểm trang đích ngoài ý nghĩa chất lượng nội dung.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-PageRank cộng điểm theo liên kết vào. Liên kết rác được tạo để làm tăng điểm một trang không tương xứng với giá trị nội dung.
-
-- Dữ liệu: đồ thị liên kết; PageRank dịch chuyển đều.
-- Quyền tác động: thêm liên kết ở trang sở hữu hoặc được phép đăng.
-- Mục tiêu: tập trung điểm tại trang đích.
-
-Vấn đề: định lượng mức một cấu trúc liên kết đơn giản làm tăng điểm trang đích.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Định nghĩa trên25%; ba khối “Dữ liệu–Quyền tác động–Mục tiêu” ở giữa55%; câu giới hạn kiểm tra ở dưới20%. Không dùng ảnh trang rác.
-
-**Trọng tâm và thứ tự đọc:** Đọc điều bị thao túng → dữ liệu có thể kiểm soát → đầu ra người thao túng muốn tăng.
-
-**Lý do phù hợp sinh viên năm 2:** Sinh viên nhìn cùng đồ thị dưới giả thiết đầu vào có chủ ý đối kháng, trước khi tiếp nhận phương trình mới.
-
-**Giới hạn bố cục và phân chia nội dung:** Không mô tả thủ thuật thao tác trên hệ thống thực; mô hình đồ thị cụ thể nằm ở trang sau. Không đưa số lượng trang rác không có nguồn.
-
-**Ví dụ, phiếu số và hình thức hóa:** Khái niệm §5.4; không có ví dụ số hoặc giả mã riêng.
-
-**Kết nối vào–ra:** S02 đã thay phân phối dịch chuyển; ở đây trở lại phân phối đều u và xét tác động của việc thay cạnh → kiến trúc cụm xác định các nguồn điểm cần phân tích.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề ngắn “Liên kết rác”; câu mở nêu cơ chế làm liên kết rác có tác dụng (PageRank cộng điểm theo liên kết vào), nối với câu cuối S02; thẻ quyền tác động không dùng “cụm” trước khi định nghĩa; khối kết luận chung chung được thay bằng vấn đề định lượng mà S03 giải. Khối nội dung công khai được đồng bộ lại với HTML (bản trước còn lệch bố cục thẻ).
-
-**Nguồn và vị trí:** NG1 mở §5.4 và §5.4.1, tr.199–200/PDF25–26.
-
-**Thời lượng:** 1,5 phút (0,5 phút chuyển cho trang tiêu đề mạch lec04-s03-00 ngày 14/10/2026).
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Giáo trình xét các kỹ thuật tạo liên kết nhằm làm PageRank đánh giá cao một trang hơn mức đóng góp nội dung. Mô hình tiếp theo tách phần web không thể tác động, phần có thể đặt liên kết và phần sở hữu. Phân tích chỉ mô tả tác động của một cấu trúc xác định; không suy rằng mọi nhóm trang liên kết dày đều là liên kết rác.
-<!-- public-notes:end -->
-
-### lec04-s03-02 — Cụm thao túng liên kết
-
-- **Sửa 2026-10-14:** quyết định `sửa`: định nghĩa cụm thao túng liên kết (spam farm); Giả thiết in đậm. Âm tiết mặt trang 33 / 29 → 44. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Mô hình và trực giác; MT2. Đầu vào: quyền tạo/sửa cạnh. Sản phẩm: đọc đúng ba vùng và các giả thiết của Hình 5.16.
-
-**Luận điểm trung tâm:** Ba vùng quyền tác động và cạnh nội bộ xác định mô hình phân tích cụm thao túng.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Đích trỏ tới $m$ trang hỗ trợ; mỗi hỗ trợ chỉ trỏ lại đích.
-
-Liên kết từ ngoài cụm chỉ vào đích.
-
-Giả thiết: đồ thị không có nút cụt; $m\ge1$, $n\ge m+1$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Sơ đồ ba vùng chiếm trái65%; giả thiết thành ba dòng ngắn phải35%. Đích đặt giữa vùng sở hữu, m hỗ trợ thành cột; dấu chấm lửng có nhãn m trang.
-
-**Trọng tâm và thứ tự đọc:** Đọc ba vùng từ trái sang phải → cạnh ngoài vào đích → cặp chiều đích–hỗ trợ.
-
-**Lý do phù hợp sinh viên năm 2:** Ranh giới vùng tách quyền đặt cạnh với quyền sở hữu trang, cần trước khi gộp mọi đóng góp ngoài vào x.
-
-**Giới hạn bố cục và phân chia nội dung:** Giữ nhãn m thay số trang tự đặt. Giả thiết không nút cụt phải hiện trên mặt slide. Hình chỉ ghi “Đóng góp từ ngoài”; ký hiệu $x$ và cách gộp hệ số được định nghĩa tại S03-04.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD2/Hình 5.16; miền n,m. Các cạnh ngoài vào hỗ trợ bị loại theo mô hình đã chọn.
-
-**Kết nối vào–ra:** Mục tiêu tăng điểm → cấu trúc vòng quay điểm → điểm của một trang hỗ trợ.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề ngắn “Cụm thao túng liên kết”; bỏ cụm “nhóm sở hữu” chưa định nghĩa; ba vùng do hình thể hiện, ghi chú giải thích theo MMDS §5.4.1; tách mô tả cạnh thành hai dòng ngắn, bỏ ý lặp “hỗ trợ chỉ nhận cạnh từ đích”; sửa SVG để nhãn “đóng góp từ ngoài vào đích” không đè tiêu đề vùng giữa (SVG dùng chung với ghi chú tự học).
-
-**Nguồn và vị trí:** NG1 §5.4.1/Hình 5.16, tr.199–200/PDF25–26; giả thiết không nút cụt làm rõ phạm vi phép tính nguồn.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Hình chia web thành ba vùng theo MMDS §5.4.1: phần lớn web không thể tác động; vùng có thể tác động gồm các trang cho phép người khác đăng nội dung, như bình luận; vùng sở hữu do người tạo cụm điều khiển. Trang tác động được không đồng nghĩa trang sở hữu: một người có thể đặt liên kết ở vị trí được phép mà không điều khiển toàn bộ trang. Mô hình dùng PageRank toàn cục với dịch chuyển đều. Các liên kết ngoài đưa điểm tới đích; đích chia điểm cho mọi hỗ trợ, và các hỗ trợ trả điểm về đích. Điều kiện toàn đồ thị không có nút cụt giữ phần dịch chuyển đều bằng $b=(1-\beta)/n$, không phát sinh số hạng bù nút cụt bổ sung.
-<!-- public-notes:end -->
-
-### lec04-s03-03 — Điểm của một trang hỗ trợ
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Ký hiệu in đậm. Âm tiết mặt trang 47 / 44 → 44. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Ví dụ ký hiệu và tính đóng góp; MT2. Đầu vào: Hình 5.16. Sản phẩm: suy ra p từ hai nguồn điểm.
-
-**Luận điểm trung tâm:** Một hỗ trợ nhận phần điểm chia từ đích và phần dịch chuyển đều.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Ký hiệu: $y$, $p$ là điểm cố định của đích và của mỗi trang hỗ trợ; $b=(1-\beta)/n$.
-
-Đích có đúng $m$ liên kết ra; mỗi hỗ trợ chỉ nhận cạnh từ đích.
-
-| Nguồn điểm tại một hỗ trợ | Đóng góp |
-|---|---:|
-| Điểm theo cạnh từ đích | $\beta y/m$ |
-| Dịch chuyển đều | $b$ |
-
-$$p=\frac{\beta y}{m}+b.$$
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Một cặp đích–hỗ trợ lớn trái40%, bảng hai nguồn điểm và công thức phải60%. Trên cạnh ghi beta y/m; nguồn dịch chuyển dùng mũi tên nét đứt b.
-
-**Trọng tâm và thứ tự đọc:** Theo điểm y rời đích → chia m → cộng b → gọi tổng p.
-
-**Lý do phù hợp sinh viên năm 2:** Một hỗ trợ đại diện làm rõ mẫu số m và giữ quan hệ với phân phối đều; bảng phân biệt n tổng web với m trang hỗ trợ.
-
-**Giới hạn bố cục và phân chia nội dung:** Không đưa phương trình y ở cùng trang. Giả thiết đồ thị không nút cụt và cạnh như S03-02 được nhắc trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD2; HT4 điểm hỗ trợ. p,y là điểm; n,m là số trang; beta xác suất.
-
-**Kết nối vào–ra:** Kiến trúc cụm → điểm một hỗ trợ → tổng điểm quay về từ m hỗ trợ.
-
-**Quyết định 01/10/2026:** sửa — giữ tiêu đề; dòng ký hiệu nêu $y$, $p$ là điểm cố định (phương trình cân bằng, không phải một vòng lặp); bỏ câu thừa “Mọi trang hỗ trợ có cùng phương trình”, ý này đã có trong ghi chú.
-
-**Nguồn và vị trí:** NG1 §5.4.2, tr.201/PDF27.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Mỗi hỗ trợ nhận cùng phần $\beta y/m$ vì đích chỉ có $m$ cạnh ra. Dịch chuyển đều đưa thêm $b$ cho mỗi trang, kể cả các hỗ trợ. Các hỗ trợ không nhận điểm theo cạnh từ bên ngoài nên không có số hạng thứ ba trong $p$. Nếu thêm cạnh ngoài vào hỗ trợ hoặc thêm cạnh ra từ đích, phương trình này phải đổi; kết quả chỉ áp dụng cho kiến trúc đã nêu.
-<!-- public-notes:end -->
-
-### lec04-s03-04 — Ba nguồn điểm tại trang đích
-
-- **Sửa 2026-10-14:** quyết định `sửa`: dòng định nghĩa $x$ rút ≤ 20. Âm tiết mặt trang 46 / 43 → 38. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Gộp đóng góp; MT2. Đầu vào: p. Sản phẩm: lập y từ ngoài, hỗ trợ và dịch chuyển.
-
-**Luận điểm trung tâm:** Điểm đích nhận ba nguồn; x đã là đóng góp theo cạnh nên không nhân beta lần nữa.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-$x$ là tổng đóng góp theo các cạnh từ ngoài tới đích, đã nhân $\beta$ và chia bậc ra tại nguồn.
-
-[Hình: Ba nhánh x, beta m p và b cùng đi vào đích có điểm y.]
-
-| Nguồn điểm tại đích | Đóng góp |
-| --- | --- |
-| Liên kết từ ngoài | $x$ |
-| $m$ trang hỗ trợ, mỗi trang chỉ trỏ tới đích | $\beta mp$ |
-| Dịch chuyển đều tới đích | $b$ |
-
-$$y=x+\beta mp+b.$$
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Ba mũi tên có nhãn vào đích chiếm trái45%; bảng và phương trình phải55%. Vị trí đích/hỗ trợ khớp S03-02.
-
-**Trọng tâm và thứ tự đọc:** Đọc định nghĩa x → cộng cùng một loại đóng góp beta p qua m hỗ trợ → cộng b tại đích.
-
-**Lý do phù hợp sinh viên năm 2:** Ba nhánh làm rõ nơi phát sinh từng số hạng; số m xuất hiện do cộng các trang, beta xuất hiện do nhánh đi theo cạnh.
-
-**Giới hạn bố cục và phân chia nội dung:** Mặt slide không thế p; việc thế và giải để trang sau. Chú thích x đã tính beta phải nằm cạnh nhánh ngoài.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD2; HT4 phương trình điểm đích; không có dữ kiện số mới.
-
-**Kết nối vào–ra:** Điểm từng hỗ trợ → dòng quay lại đích → phương trình tự phụ thuộc y.
-
-**Quyết định 01/10/2026:** sửa nhẹ — giữ tiêu đề và bảng; bỏ câu cuối lặp định nghĩa $x$ ở dòng mở đầu.
-
-**Nguồn và vị trí:** NG1 §5.4.2, tr.201/PDF27.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Đối với một trang ngoài $j$ trỏ tới đích, đóng góp là $\beta r_j/d_j$. Đại lượng $x$ là tổng các đóng góp này, nên không nhân thêm $\beta$. Mỗi hỗ trợ chỉ có một cạnh ra, trả $\beta p$; $m$ hỗ trợ trả $\beta mp$. Phương trình dùng điểm cố định của hệ; ba số hạng không phải ba trạng thái thời gian khác nhau.
-<!-- public-notes:end -->
-
-### lec04-s03-05 — Điểm cố định của trang đích
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Ý nghĩa: có nhãn. Âm tiết mặt trang 33 / 30 → 30. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Hình thức hóa và giải đại số; MT2. Đầu vào: hai phương trình p,y. Sản phẩm: giải biểu thức chính xác trong mô hình.
-
-**Luận điểm trung tâm:** Hai bước đích → hỗ trợ → đích tạo beta²y; giải phương trình cân bằng cho hệ số1/(1-beta²).
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Phần điểm bắt nguồn từ đích đi qua hai bước theo liên kết:
-
-$$y\ \xrightarrow{\text{đích → hỗ trợ}}\ \frac{\beta y}{m}\text{ mỗi trang}\ \xrightarrow{\text{hỗ trợ → đích}}\ \beta m\frac{\beta y}{m}=\beta^2y.$$
-
-Với $p=\beta y/m+b$ và $y=x+\beta mp+b$:
-
-$$y=x+\beta^2y+\beta mb+b,$$
-$$y=\frac{x+\beta mb+b}{1-\beta^2},\qquad b=\frac{1-\beta}{n}.$$
-
-Hai bước tạo $\beta^2$; số hỗ trợ $m$ triệt tiêu trong phần điểm quay lại từ đích.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Luồng hai mũi tên bằng KaTeX ở trên; phương trình thay p và nghiệm phía dưới. Nhãn mũi tên nêu nguồn–đích, không thay bằng màu.
-
-**Trọng tâm và thứ tự đọc:** Điểm đích → phần mỗi hỗ trợ nhận → tổng phần quay lại → phương trình cân bằng.
-
-**Lý do phù hợp sinh viên năm 2:** Ba bước đại số không bỏ thao tác tạo beta bình phương; sinh viên thấy vòng đích–hỗ trợ gồm hai lần nhân beta.
-
-**Giới hạn bố cục và phân chia nội dung:** Giữ hai dòng đại số sau luồng; diễn giải từng số hạng và x là đóng góp cân bằng thuộc ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT4; VD2. Beta bình phương biểu diễn hai bước theo cạnh; không phải một tham số mới.
-
-**Kết nối vào–ra:** Ba nguồn điểm → hệ số tuần hoàn → xấp xỉ trong phân tích nguồn.
-
-**Quyết định 01/10/2026:** sửa tiêu đề — trang dùng vòng truyền $\beta^2$ làm trực giác để giải ra $y$; tiêu đề gọi kết quả (điểm cố định của đích, cùng thuật ngữ với s03-03) thay vì chỉ cơ chế. Nội dung giữ nguyên.
-
-**Nguồn và vị trí:** NG1 §5.4.2, tr.201; phần giữ b tại đích là diễn giải đầy đủ trước phép lược trong sách.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Trang đích chia phần theo liên kết $\beta y$ đều cho $m$ hỗ trợ, nên mỗi hỗ trợ nhận $\beta y/m$. Mỗi hỗ trợ chỉ có một cạnh quay lại đích; phần điểm này qua bước theo liên kết thứ hai được nhân thêm $\beta$. Tổng trên $m$ hỗ trợ là $m\beta(\beta y/m)=\beta^2y$. Đây là thành phần bắt nguồn từ đích, tách khỏi phần $b$ mà mỗi hỗ trợ nhận trực tiếp từ dịch chuyển.
-
-Thay $p=\beta y/m+b$ vào phương trình của đích cho $y=x+\beta^2y+\beta mb+b$. Chuyển $\beta^2y$ sang trái rồi chia cho $1-\beta^2>0$ thu được nghiệm. Hạng $\beta mb$ là phần dịch chuyển nhận tại các hỗ trợ rồi truyền về đích; hạng $b$ là dịch chuyển trực tiếp tới đích. Mô hình giả định toàn đồ thị không có nút cụt và giữ đúng kiến trúc đã nêu. Đại lượng $x$ là đóng góp ngoài ở trạng thái cân bằng, chịu ràng buộc tổng điểm toàn đồ thị.
-<!-- public-notes:end -->
-
-### lec04-s03-06 — Hệ số khuếch đại của cụm
-
-- **Sửa 2026-10-14:** quyết định `sửa`: khung kết luận thành một dòng Kết luận. Âm tiết mặt trang 50 / 45 → 36. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Xấp xỉ và diễn giải số; MT2. Đầu vào: công thức đầy đủ. Sản phẩm: phân biệt giá trị sau nhân với phần trăm tăng.
-
-**Luận điểm trung tâm:** Hệ số khuếch đại và mức tăng phần trăm là hai đại lượng khác nhau.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Bỏ hạng nhỏ do dịch chuyển trực tiếp $b$ tới đích (MMDS §5.4.2):
-
-$$y\approx\frac{x}{1-\beta^2}+\frac{\beta}{1+\beta}\frac mn.$$
-
-Với $\beta=0{,}85=17/20$:
-
-| Thành phần | Hệ số |
-| --- | --- |
-| Đóng góp từ ngoài $x$ | $400/111\approx3{,}6036$ |
-| Tỷ lệ trang hỗ trợ $m/n$ | $17/37\approx0{,}45946$ |
-
-Cụm nhân đóng góp từ ngoài khoảng $3{,}6$ lần và nhận thêm khoảng $0{,}46\,m/n$, với $m/n$ là tỷ lệ trang web thuộc cụm.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Phép xấp xỉ ở trên40%; bảng hai hệ số giữa40%; câu giải nghĩa dưới20%. Nhãn “bỏ riêng b tới đích” đặt trước công thức.
-
-**Trọng tâm và thứ tự đọc:** Xác định hạng bị bỏ → đọc hai hệ số → diễn giải “lần” và “phần tăng”.
-
-**Lý do phù hợp sinh viên năm 2:** Giữ số nguồn và phân số chính xác giúp kiểm phép tính; tách tỷ lệ m/n khỏi điểm x tránh cộng hai đại lượng khác nghĩa không có nhãn.
-
-**Giới hạn bố cục và phân chia nội dung:** Mặt trang phân biệt hệ số của x với hạng theo m/n và hạng bị bỏ. Phần tăng260,36% chỉ thuộc ghi chú, không diễn giải là tăng toàn bộ y.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD2; HT4 xấp xỉ. Bảng số giữ beta 17/20 theo VD5.11, khác beta 4/5 của G4 và có nhãn rõ.
-
-**Kết nối vào–ra:** Phương trình đầy đủ → ý nghĩa khuếch đại → giới hạn suy luận và chi phí cấu trúc.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề ngắn “Hệ số khuếch đại của cụm”; dẫn nguồn cụ thể thay cho “như phép phân tích của sách”; dùng dấu phẩy thập phân (G11); thay dòng cuối dồn hai ý bằng khối kết luận diễn giải hai hệ số theo Ví dụ 5.11; chi tiết hạng bị bỏ và cách đọc “360%” chuyển vào ghi chú.
-
-**Nguồn và vị trí:** NG1 VD5.11, tr.201/PDF27; sửa diễn đạt phần trăm để phân biệt hệ số với mức tăng.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Hạng chính xác bị bỏ trong biểu thức $y$ là $b/(1-\beta^2)=1/[n(1+\beta)]$. Phần dịch chuyển vào $m$ hỗ trợ vẫn được giữ vì tổng của chúng tạo hạng $m/n$. Với $\beta=17/20$, hệ số của $x$ là $400/111$; trừ $1$ rồi nhân $100$ cho phần tăng khoảng $260{,}36\%$; MMDS diễn đạt cùng hệ số này là khuếch đại đóng góp ngoài “360%”. Hệ số $400/111$ chỉ nhân với $x$; hạng từ hỗ trợ là $(17/37)(m/n)$. Đây là hệ số của một mô hình đại số, không phải số đo hiệu quả trên hệ tìm kiếm hiện hành.
-<!-- public-notes:end -->
-
-### lec04-s03-07 — Hai hướng chống liên kết rác
-
-- **Sửa 2026-10-14:** quyết định `sửa`: 83 → ≤ 60; thẻ có chữ thành cột thường; "Giới hạn:" thành "Lưu ý:". Âm tiết mặt trang 86 / 83 → 55. Thời lượng mới: 1,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Giới hạn và cầu nối; MT2, MT3. Đầu vào: mô hình cụm và hệ số khuếch đại. Sản phẩm: phân biệt hai hướng chống liên kết rác và nêu nhu cầu dùng tập trang tin cậy.
-
-**Luận điểm trung tâm:** Phát hiện cấu trúc bị né bằng biến thể; đổi cách tính điểm dựa trên tập trang tin cậy không cần định vị cụm.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-**Phát hiện cấu trúc.** Tìm các cấu trúc như cụm vừa phân tích và loại các trang khỏi chỉ mục. Giới hạn: người tạo rác chuyển sang biến thể khác có cùng tác dụng; số biến thể gần như không giới hạn.
-
-**Đổi cách tính điểm.** Sửa định nghĩa PageRank để tự hạ điểm trang rác, không cần định vị cụm. Dùng thêm tập trang đã được đánh giá đáng tin.
-
-Hướng thứ hai dẫn tới hai công thức: TrustRank và Spam Mass.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Hai thẻ ngang nhau “Phát hiện cấu trúc” và “Đổi cách tính điểm”; khối kết luận nối sang TrustRank, Spam Mass. Bỏ hình $2m$ cạnh nội bộ.
-
-**Trọng tâm và thứ tự đọc:** Đọc hướng phát hiện cấu trúc và giới hạn của nó → hướng đổi cách tính điểm → nhu cầu thông tin bên ngoài đồ thị.
-
-**Lý do phù hợp sinh viên năm 2:** Hai hướng đặt cạnh nhau cho thấy vì sao cần một công thức mới thay cho việc tìm mẫu đồ thị; không đòi kiến thức hệ thống tìm kiếm.
-
-**Giới hạn bố cục và phân chia nội dung:** Không xây thuật toán phát hiện cụm ngoài nguồn; không thêm nhận định ngoài MMDS §5.4.3.
-
-**Ví dụ, phiếu số và hình thức hóa:** Dùng lại cụm Hình 5.16 làm ví dụ của hướng thứ nhất; không có phép tính mới.
-
-**Kết nối vào–ra:** Mức khuếch đại của cụm → hai hướng chống liên kết rác → hướng đổi cách tính điểm mở S04 (TrustRank, Spam Mass).
-
-**Quyết định 01/10/2026:** viết lại — theo MMDS §5.4.3, trang trình bày hai hướng chống liên kết rác; hướng thứ hai tạo nhu cầu cho TrustRank và Spam Mass (cầu nối S03→S04, G8). Bỏ hình và câu “$2m$ cạnh nội bộ” vì không phục vụ luận điểm; câu “công thức áp dụng khi giữ đúng kiến trúc” đã nằm ở s03-03. SVG `hai-nhom-canh-noi-bo.svg` không còn được deck dùng.
-
-**Nguồn và vị trí:** NG1 Hình 5.16, tr.200; §5.4.3, tr.202.
-
-**Thời lượng:** 1 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-MMDS §5.4.3 nêu hai hướng. Hướng thứ nhất tìm các cấu trúc trong đó một trang trỏ tới rất nhiều trang và các trang này trỏ ngược lại, rồi loại chúng khỏi chỉ mục. Người tạo rác khi đó chuyển sang cấu trúc khác có cùng tác dụng thu điểm cho trang đích; số biến thể của Hình 5.16 gần như không giới hạn.
-
-Hướng thứ hai thay định nghĩa điểm để trang rác tự bị hạ điểm. Công thức phải dùng thông tin không do người tạo rác kiểm soát: một tập trang đã được đánh giá đáng tin. Kết quả của phân tích cụm vẫn được dùng: nó cho thấy vì sao không thể chỉ dựa vào điểm PageRank toàn cục.
-<!-- public-notes:end -->
-
-### lec04-s03-08 — Kiểm tra cụm thao túng liên kết
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Câu hỏi về …"; hai câu ≤ 20 âm tiết. Âm tiết mặt trang 59 / 56 → 40. Tiêu đề hiện hành: “Câu hỏi về cụm thao túng liên kết”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Kiểm tra riêng S03; MT2. Đầu vào: HT4. Sản phẩm: vận dụng công thức khuếch đại với tham số mới và sửa mô hình khi cấu trúc cụm thay đổi.
-
-**Luận điểm trung tâm:** Hệ số khuếch đại phụ thuộc $\beta$; phương trình điểm phụ thuộc đúng cấu trúc cạnh của cụm.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Mô hình cụm Hình 5.16, đồ thị không có nút cụt.
-
-**Câu hỏi:**
-1. Với $\beta=0{,}9$, tính hệ số của $x$ và hệ số của $m/n$ trong công thức xấp xỉ của $y$; so với $\beta=0{,}85$.
-2. Mỗi trang hỗ trợ nhận thêm cạnh từ ngoài cụm. Xác định phương trình nào trong hai phương trình của $p$, $y$ phải đổi và số hạng được thêm.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Giả thiết ngắn và hai công thức đã biết ở trên45%; hai yêu cầu ở khung kiểm tra dưới55%. Không cho sẵn phương trình sửa.
-
-**Trọng tâm và thứ tự đọc:** Kiểm ý nghĩa x → tìm điểm thiếu → giải tác động của hạng bị lược lên y.
-
-**Lý do phù hợp sinh viên năm 2:** Một lỗi nhân thừa và một hạng thiếu buộc sinh viên truy nguồn thay vì chỉ nhớ công thức cuối.
-
-**Giới hạn bố cục và phân chia nội dung:** Chỉ hai yêu cầu trên mô hình đã học; bài đổi liên kết được dành cho recitation.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD2/HT4; câu hỏi dùng phương trình nguồn và một phép sai để kiểm cơ chế.
-
-**Kết nối vào–ra:** Kiểm dòng điểm trong mô hình thao túng → lựa chọn tập trang đáng tin ở S04.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề gọi đúng đối tượng kiểm tra của phần; rút dòng dữ kiện lặp toàn bộ giả thiết s03-02…s03-04 thành dẫn chiếu Hình 5.16 và các ký hiệu cần dùng. Sau rà lại: hai câu cũ có đáp án hiển thị ở s03-04, s03-06; thay bằng câu vận dụng công thức với $\beta=0{,}9$ và câu sửa mô hình khi hỗ trợ nhận cạnh ngoài.
-
-**Nguồn và vị trí:** NG1 §5.4.2, tr.201; kiểm tra áp dụng trên cùng ký hiệu và giả thiết.
-
-**Thời lượng:** 3 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Hai yêu cầu như nội dung hiển thị.
-- Đáp án/gợi ý: $100/19\approx5{,}26$ và $9/19\approx0{,}47$ (so với $3{,}60$ và $0{,}46$); phương trình của $p$ thêm $x'$, phương trình của $y$ giữ dạng.
-- Tiêu chí đánh giá: Thay đúng $\beta$ vào hai hệ số; giải thích chiều thay đổi theo $\beta$; đặt $x'$ vào phương trình hỗ trợ, không nhân $\beta$ lần nữa.
-- Phân bổ hoạt động: Suy nghĩ1,5 phút, trả lời0,5 phút, đối chiếu1 phút; tổng3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Câu 1: hệ số của $x$ là $1/(1-\beta^2)=100/19\approx5{,}26$; hệ số của $m/n$ là $\beta/(1+\beta)=9/19\approx0{,}47$. Với $\beta=0{,}85$ hai hệ số là $3{,}60$ và $0{,}46$. Khi $\beta$ tăng, phần điểm mất ở mỗi bước theo liên kết giảm, nên vòng đích → hỗ trợ → đích giữ lại nhiều điểm hơn và đóng góp từ ngoài được nhân mạnh hơn.
-
-Câu 2: phương trình của mỗi hỗ trợ có thêm số hạng $x'$ là đóng góp từ ngoài vào hỗ trợ đó, đã nhân $\beta$ và chia bậc ra tại nguồn: $p=\beta y/m+x'+b$. Phương trình $y=x+\beta mp+b$ giữ dạng, nhưng $p$ lớn hơn nên $y$ tăng qua số hạng $\beta mp$. Lỗi thường gặp là nhân $\beta$ thêm một lần vào $x'$ hoặc quên rằng phần thêm tại hỗ trợ cũng quay về đích.
-<!-- public-notes:end -->
-
-## S04. TrustRank và Spam Mass
-
-Thuật toán và diễn giải. Tập tin cậy → tái dùng HT1 → cùng G4/VD1 → đối chiếu r/rho cùng beta → chỉ số tương đối → chi phí và giới hạn → kiểm tra. Giả mã, bảo toàn và hội tụ kế thừa S02, không lặp lại toàn bộ. Đầu ra gồm chỉ số có dấu và giới hạn suy luận; HITS tiếp tục bằng một nhu cầu điểm khác.
-
-Phân bổ: 7 slide, 18 phút (từ 01/10/2026, s04-02 gộp vào s04-02a).
-
-### lec04-s04-00 — TrustRank và Spam Mass
-
-- **Sửa 2026-10-14:** quyết định `giữ`: dòng dẫn và từ khóa đạt chuẩn. Âm tiết mặt trang 34 / 34 → 34. Thời lượng mới: 0,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Trang tiêu đề mạch, điểm vào mạch 4 (`id="mach-4"`); ngoài chu trình khái niệm. Đầu vào: Hệ số khuếch đại, hai hướng chống liên kết rác (S03). Sản phẩm: Nhu cầu so PageRank với điểm lan từ tập tin cậy.
-
-**Luận điểm trung tâm:** Dòng dẫn nêu nhu cầu của mạch; tên mạch khác tiêu đề trang lec04-s04-01.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-4. TrustRank và Spam Mass
-
-Muốn tìm trang có điểm do liên kết rác, phải so PageRank với điểm lan từ tập trang tin cậy.
-
-Tập trang tin cậy · Phép lặp TrustRank · Hiệu hai điểm · Spam Mass · Chi phí
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** `section.strand-title` theo `AGENTS.md` mục "Trang tiêu đề mạch"; kiểu trong `lecture-style.css`.
-
-**Kết nối vào–ra:** Mạch 3 → nhu cầu của mạch 4; trang lec04-s04-01 mở nội dung.
-
-**Quyết định 14/10/2026:** thêm — bổ sung trang tiêu đề mạch theo yêu cầu người dùng 2026-10-14.
-
-**Nguồn và vị trí:** Tổng hợp từ các trang của mạch; không thêm dữ kiện nguồn mới.
-
-**Thời lượng:** 0,5 phút, lấy từ lec04-s04-01.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Hệ số khuếch đại cho thấy cụm thao túng có thể tăng điểm trang đích nhiều lần. TrustRank là PageRank theo chủ đề với tập dịch chuyển $T$ gồm các trang tin cậy chọn ngoài thuật toán. Phép lặp TrustRank chạy trên G4; hiệu giữa PageRank và TrustRank dẫn tới chỉ số Spam Mass, với chi phí là hai phép lặp PageRank và TrustRank. Hai phương pháp này vẫn gán mỗi trang một điểm; HITS tách hai vai trò của một trang.
-<!-- public-notes:end -->
-
-### lec04-s04-01 — TrustRank
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Nhu cầu; định nghĩa bằng "là"; "Cơ sở:" thành "Giả thiết:"; ghi chú rút 241 → khoảng 160. Âm tiết mặt trang 62 / 59 → 59. Thời lượng mới: 1,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Vấn đề và trực giác; MT3. Đầu vào: giới hạn phát hiện cấu trúc và PageRank theo chủ đề. Sản phẩm: xác định thông tin ngoài đồ thị cần cho TrustRank.
-
-**Luận điểm trung tâm:** TrustRank cần tập tin cậy từ đánh giá bên ngoài và giả định về hướng liên kết.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-[Hình: Tập T có viền đôi được đánh giá bên ngoài; cạnh thật đi từ T tới các trang khác.]
-
-TrustRank: PageRank theo chủ đề, tập dịch chuyển $T$ là các trang tin cậy (tập hạt giống, seed set).
-
-Cơ sở: trang rác dễ đặt liên kết tới trang tin cậy, nhưng trang tin cậy hiếm khi trỏ tới trang rác.
-
-Chọn $T$ ngoài thuật toán: người xem xét các trang PageRank cao, hoặc lấy miền có kiểm soát (.edu, .gov).
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Một nhóm T có viền đôi và các cạnh ra tới phần còn lại chiếm trái55%; giả định và giới hạn phải45%. Nhãn “đánh giá bên ngoài” gắn với T.
-
-**Trọng tâm và thứ tự đọc:** Xác định nguồn thông tin chọn T → theo chiều liên kết → đọc giới hạn của điểm thấp.
-
-**Lý do phù hợp sinh viên năm 2:** Dùng lại trực giác tập dịch chuyển thay vì giới thiệu phép lặp mới; tách tin cậy được kiểm ngoài mô hình với điểm lan truyền.
-
-**Giới hạn bố cục và phân chia nội dung:** Mặt trang có nguồn đánh giá T, khác biệt ý nghĩa với tập chủ đề, giả định ít trỏ rác và độ phủ; ghi chú nêu tính không tuyệt đối.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT5; tập T không rỗng. Không có số mới, sơ đồ chỉ khái niệm.
-
-**Kết nối vào–ra:** Liên kết có thể bị thao túng → chọn nơi đưa điểm mới → đặc tả TrustRank.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “TrustRank”; câu chính đặt đầu: TrustRank là PageRank theo chủ đề với tập dịch chuyển tin cậy (MMDS §5.4.4); nêu đủ lý do về hướng liên kết; thêm hai cách chọn $T$ của nguồn (trang PageRank cao; miền có kiểm soát) để “thông tin ngoài phép lặp” có nội dung cụ thể; đặt tên “tập hạt giống (seed set)” lần đầu; đổi tỷ lệ cột thành hình 45%, chữ 55% để mỗi dòng không quá hai dòng.
-
-**Nguồn và vị trí:** NG1 §5.4.3–5.4.4, tr.202–203/PDF28–29.
-
-**Thời lượng:** 1,5 phút (0,5 phút chuyển cho trang tiêu đề mạch lec04-s04-00 ngày 14/10/2026).
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-TrustRank hiện thực hướng thứ hai chống liên kết rác: đổi cách tính điểm bằng thông tin mà người tạo rác không kiểm soát, thay vì tìm từng cụm. Các hạt giống được đánh giá từ bên ngoài trước khi chạy thuật toán; TrustRank không tự chọn hay chứng nhận chúng từ điểm đầu ra. Cách chọn theo các trang PageRank cao dựa trên nhận định của MMDS: liên kết rác có thể đưa một trang từ cuối lên giữa bảng xếp hạng nhưng gần như không đưa được lên đầu. Cách chọn theo miền dựa trên việc người tạo rác khó đưa trang vào các miền có kiểm soát; độ phủ cần được bảo đảm, vì chỉ chọn .edu thì $T$ gần như chỉ gồm trang của Mỹ và phải thêm các miền tương tự của nước khác. Các trang ngoài $T$ vẫn có thể nhận điểm qua liên kết. TrustRank giữ cơ chế PageRank theo chủ đề, nhưng ý nghĩa tập dịch chuyển là tin cậy thay cho lĩnh vực nội dung. Giả định về hướng liên kết không có tính tuyệt đối: trang cho phép người khác đăng liên kết, như trang báo có mục bình luận, không được coi là tin cậy dù nội dung chính đáng tin. Chất lượng và phạm vi bao phủ của $T$ ảnh hưởng cách diễn giải điểm; vector kết quả không chứng nhận nội dung của từng trang.
-<!-- public-notes:end -->
-
-### lec04-s04-02a — Phép lặp TrustRank
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: TrustRank"; Đầu vào/Đầu ra; chu trình rút gọn (vết dùng lại mạch 2). Âm tiết mặt trang 40 / 29 → 31. Tiêu đề hiện hành: “Thuật toán: TrustRank”. Thời lượng mới: 3,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Hình thức hóa và tái dùng thuật toán; MT3. Đầu vào: bảng ký hiệu S04-02. Sản phẩm: phân biệt ba số hạng và điều kiện dừng.
-
-**Luận điểm trung tâm:** Theo liên kết, bù nút cụt và dịch chuyển tới T có ba vai trò riêng trong phép cập nhật.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Dùng lại thuật toán PageRank theo chủ đề với $r\mapsto\rho$, $v\mapsto v_T$; các thành phần khác giữ nguyên.
-
-$T\ne\varnothing$; $(v_T)_i=1/|T|$ nếu $i\in T$, bằng $0$ ngoài $T$; khởi tạo $\rho^0=v_T$.
-
-$\rho_i^t$: điểm TrustRank của trang $i$ ở vòng $t$; $\delta_\rho^t=\sum_{j:d_j=0}\rho_j^t$; $u$ đều trên $n$ trang.
-
-$$\rho^{t+1}=\underbrace{\beta M_0\rho^t}_{\text{theo liên kết}}+\underbrace{\beta\delta_\rho^t u}_{\text{bù nút cụt}}+\underbrace{(1-\beta)v_T}_{\text{dịch chuyển}}.$$
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Phân phối vT và khởi tạo ở trên; công thức có ba nhãn ở giữa; bảng ba hàng xác định nơi nhận điểm ở dưới.
-
-**Trọng tâm và thứ tự đọc:** Khởi tạo → từng số hạng theo trái–phải → nơi nhận điểm → thuật toán kế thừa.
-
-**Lý do phù hợp sinh viên năm 2:** Nhãn dưới số hạng nối ký hiệu ở trang trước với thao tác; bảng làm rõ bù đều toàn đồ thị khác dịch chuyển vào T.
-
-**Giới hạn bố cục và phân chia nội dung:** Không chép lại giả mã; bảo toàn, co và trạng thái dừng được giải thích trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT5 dùng HT1–HT2; bù nút cụt vẫn là u, không đổi sang vT.
-
-**Kết nối vào–ra:** Các đối tượng → cập nhật rho → nghiệm cụ thể trên G4.
-
-**Quyết định 01/10/2026:** gộp — s04-02 (bảng năm ký hiệu, bốn ký hiệu đã có ở S02) được gộp vào trang này. Luận điểm “TrustRank dùng lại thuật toán PageRank theo chủ đề với $v\mapsto v_T$” đặt lên đầu; bỏ bảng “nơi nhận điểm” lặp S02; định nghĩa $\rho$, $\delta_\rho$, $v_T$ giữ trên mặt trang, còn vai trò từng thành phần và lập luận hội tụ nằm trong ghi chú.
-
-**Nguồn và vị trí:** NG1 §5.4.4 tr.202–203; quy tắc bù và dừng thống nhất với HT1.
-
-**Thời lượng:** 4 phút (gộp thời lượng của s04-02).
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Thành phần $\beta M_0\rho^t$ truyền điểm từ các trang không cụt theo cạnh thật; $\beta\delta_\rho^t u$ bù phần điểm ở các nút cụt lên toàn bộ $n$ trang; $(1-\beta)v_T$ đưa điểm dịch chuyển vào các hạt giống. Hai phân phối $u$ và $v_T$ đều có tổng bằng $1$ nhưng có vai trò khác nhau. Tổng ba thành phần bằng $\beta(1-\delta_\rho^t)+\beta\delta_\rho^t+(1-\beta)=1$.
-
-Vì $v_T\ge0$ và có tổng bằng $1$, bất biến tổng điểm và lập luận co của PageRank theo chủ đề áp dụng nguyên vẹn: với $0<\beta<1$, phép lặp có điểm cố định duy nhất $\rho$, và thuật toán trả vector xấp xỉ cùng trạng thái đạt ngưỡng hoặc hết $K$ vòng. Tham số $\beta$ được giữ như trong phép tính PageRank nền để hai vector so sánh được.
-<!-- public-notes:end -->
-
-
-### lec04-s04-03 — TrustRank trên G4
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Ví dụ: …"; Kết luận ≤ 20. Âm tiết mặt trang 41 / 36 → 33. Tiêu đề hiện hành: “Ví dụ: TrustRank trên đồ thị bốn trang”. Thời lượng mới: 1 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Ví dụ tái sử dụng; MT3. Đầu vào: VD1 và T={B,D}. Sản phẩm: liên hệ cùng phép tính với ý nghĩa tin cậy.
-
-**Luận điểm trung tâm:** B,D là hạt giống giả thiết đầu vào; cùng phân phối dịch chuyển cho cùng nghiệm số với ví dụ chủ đề.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-[Hình: Đồ thị G4: A tới B, C, D; B tới A, D; C tới A; D tới B, C. B và D có viền đôi và nhãn tập tin cậy T.]
-
-$\beta=4/5$. Giả sử B, D đã được đánh giá đáng tin: $T=\{B,D\}$, $v_T=(0,1/2,0,1/2)^\mathsf T$.
-
-| Trang | TrustRank $\rho_i$ |
-| --- | --- |
-| A | $9/35$ |
-| B | $59/210$ |
-| C | $19/105$ |
-| D | $59/210$ |
-
-Cùng $v$ nên cùng nghiệm với ví dụ theo chủ đề; chỉ ý nghĩa của tập đổi sang độ tin cậy.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** G4 trái50%, bảng bốn hàng phải50%; B,D có nhãn T và viền đôi, vị trí đỉnh giữ theo VD1.
-
-**Trọng tâm và thứ tự đọc:** Đọc T trên đồ thị → đối chiếu vT → nhận diện nghiệm đã có.
-
-**Lý do phù hợp sinh viên năm 2:** Tái dùng dữ kiện tiết kiệm phép tính lặp nhưng vẫn giữ quan hệ giữa seed và vector; sinh viên thấy thuật toán không đổi.
-
-**Giới hạn bố cục và phân chia nội dung:** Không lặp toàn bộ vết vòng 1/2; tham số và nghiệm phải có trên mặt slide để đọc độc lập.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD3 dùng nghiệm VD1; tổng rho=1. B,D hòa được giữ, không sửa số.
-
-**Kết nối vào–ra:** TrustRank là phép lặp quen thuộc → cần so sánh với PageRank toàn cục cùng tham số.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề dùng tên đồ thị đã đặt (G4); khối kết luận bỏ vế lặp dòng dữ kiện và nêu điểm sư phạm: cùng phép tính, khác ý nghĩa của tập dịch chuyển.
-
-**Nguồn và vị trí:** NG1 §5.4.4, tr.202–203; Ví dụ 5.10, tr.196–197, cung cấp G4 và tập dịch chuyển. Giữ đồ thị/tập của sách.
-
-**Thời lượng:** 1 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-B, D đã được coi là tin cậy từ đầu, nên phép dịch chuyển ưu tiên chúng. A, C không thuộc tập hạt giống nhưng vẫn nhận điểm qua các liên kết thật. Để đánh giá phần thay đổi so với điểm toàn cục, cần tính một vector PageRank nền theo cùng $\beta$ và cùng chuẩn hóa.
-<!-- public-notes:end -->
-
-### lec04-s04-04 — Hiệu giữa PageRank và TrustRank
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Ví dụ: …"; "Ý tưởng:" thành "Nhu cầu:"; Kết luận. Âm tiết mặt trang 47 / 40 → 35. Tiêu đề hiện hành: “Ví dụ: hiệu PageRank và TrustRank trên đồ thị bốn trang”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Chuẩn bị chỉ số; MT3. Đầu vào: rho. Sản phẩm: đối chiếu hai vector trên cùng mô hình.
-
-**Luận điểm trung tâm:** Hiệu của hai vector cùng mô hình mô tả thay đổi điểm; dấu hiệu không xác định thay đổi thứ hạng hoặc nhãn rác.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Ý tưởng: đo phần PageRank của trang không đến từ tập tin cậy.
-
-Cùng G4, $\beta=4/5$: $r$ dùng dịch chuyển đều $u$; $\rho$ dùng $v_T$.
-
-| Trang | PageRank $r_i$ | TrustRank $\rho_i$ | Hiệu $r_i-\rho_i$ |
-| --- | --- | --- | --- |
-| A | $9/28$ | $9/35$ | $9/140$ |
-| B | $19/84$ | $59/210$ | $-23/420$ |
-| C | $19/84$ | $19/105$ | $19/420$ |
-| D | $19/84$ | $59/210$ | $-23/420$ |
-
-A, C giảm điểm khi chuyển sang TrustRank ($r_i-\rho_i>0$); B, D tăng điểm ($r_i-\rho_i<0$).
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Bảng bốn trang giữ các giá trị chính xác; đoạn dưới diễn giải ba dấu theo chiều PageRank → TrustRank và giới hạn kết luận về thứ hạng, nhãn rác. Bỏ bảng dấu riêng để dành khoảng cho nguồn và chân trang, giữ thang chữ chung.
-
-**Trọng tâm và thứ tự đọc:** So sánh cùng mô hình → đọc r và rho → hiệu → hướng giảm/tăng/không đổi.
-
-**Lý do phù hợp sinh viên năm 2:** So sánh cùng beta loại nguyên nhân gây nhiễu; phân số giữ chính xác để chuẩn bị phép chia tương đối.
-
-**Giới hạn bố cục và phân chia nội dung:** Mặt trang giữ diễn giải cả ba dấu và giới hạn kết luận; ghi chú giải thích tổng hiệu bằng 0 và khác biệt với bảng nguồn.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD3: bảng tính lại đồng nhất beta; đây không phải số chép từ Hình 5.17. Hiệu B,D âm hợp lệ.
-
-**Kết nối vào–ra:** Hai vector cùng mô hình → hiệu điểm → chuẩn hóa hiệu theo r_i.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề gọi đúng đại lượng mới (hiệu); dòng mở nêu ý tưởng MMDS §5.4.5 (phần PageRank không đến từ tập tin cậy) để cột hiệu có nhu cầu; câu chốt đọc thẳng kết quả trên G4; câu “hiệu không xác định thứ hạng hoặc nhãn rác” chuyển vào ghi chú.
-
-**Nguồn và vị trí:** NG1 §5.4.5/VD5.12, tr.203; bảng dẫn xuất trên G4 với beta 4/5, khác bảng nguyên nguồn.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-PageRank đều thỏa $r=(4/5)M_0r+(1/5)u$ và có nghiệm $(9/28,19/84,19/84,19/84)^\mathsf T$. Vector $\rho$ đã được tính với tập tin cậy B, D. Hình 5.17 của sách dùng PageRank không dịch chuyển lấy từ Ví dụ 5.2, trong khi TrustRank dùng $\beta=4/5$; bảng này tính lại PageRank nền cùng $\beta=4/5$ để tách tác động của phân phối dịch chuyển. Tổng các hiệu bằng $0$ vì hai vector đều có tổng bằng $1$. Giá trị tuyệt đối của hiệu chưa xét quy mô điểm nền của từng trang.
-<!-- public-notes:end -->
-
-### lec04-s04-05 — Chỉ số Spam Mass
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Định nghĩa.; bảng gộp hàng B, D; Diễn giải:. Âm tiết mặt trang 48 / 41 → 41. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Hình thức hóa và chạy phép chia; MT3. Đầu vào: r,rho. Sản phẩm: tính chỉ số tương đối, giữ giá trị âm.
-
-**Luận điểm trung tâm:** Spam Mass là mức giảm tương đối so với PageRank nền; A,C cùng giảm20% dù hiệu tuyệt đối khác nhau.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Với $r_i>0$, Spam Mass là tỷ lệ của $r_i$ không được tập tin cậy giải thích:
-$$s_i=\frac{r_i-\rho_i}{r_i}=1-\frac{\rho_i}{r_i}.$$
-
-| Trang | Phép tính | $s_i$ |
-| --- | --- | --- |
-| A | $(9/140)/(9/28)$ | $1/5$ |
-| B | $(-23/420)/(19/84)$ | $-23/95$ |
-| C | $(19/420)/(19/84)$ | $1/5$ |
-| D | $(-23/420)/(19/84)$ | $-23/95$ |
-
-$s_i<0$ khi $\rho_i>r_i$. Cách đọc (MMDS §5.4.5): âm hoặc dương nhỏ thì có lẽ không phải rác; gần $1$ thì có lẽ là rác.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Định nghĩa ở trên30%; bảng giữa55%; giới hạn dưới15%. Cột phép tính giữ tử và mẫu có ngoặc rõ.
-
-**Trọng tâm và thứ tự đọc:** Đọc điều kiện r_i>0 → hiệu chia điểm nền → đối chiếu kết quả dương/âm.
-
-**Lý do phù hợp sinh viên năm 2:** Bảng cùng hàng với trang trước giúp sinh viên thấy một hiệu tuyệt đối được chuyển thành thay đổi tương đối; giá trị âm không bị coi là lỗi tính.
-
-**Giới hạn bố cục và phân chia nội dung:** Giữ bảng giá trị và diễn giải20%; không thêm ngưỡng phân loại hoặc xác suất rác.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT5/VD3. $s_i\le1$ vì rho_i không âm; không áp cận dưới0. Rho_i>r_i cho chỉ số âm.
-
-**Kết nối vào–ra:** Hiệu hai vector → Spam Mass → giới hạn diễn giải và chi phí.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “Chỉ số Spam Mass”; câu định nghĩa nêu ý tưởng trước công thức (G7); câu chốt đưa cách đọc của MMDS §5.4.5 lên mặt trang (âm hoặc nhỏ: có lẽ không rác; gần 1: có lẽ rác); “không phải xác suất” và đối chiếu với Ví dụ 5.12 chuyển vào ghi chú.
-
-**Nguồn và vị trí:** NG1 §5.4.5, tr.203/PDF29; bảng số mới cùng beta theo VD3.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Tại A, $(9/140)/(9/28)=1/5$; tại C cũng có $s_C=1/5$. Cả hai có $\rho_i=(4/5)r_i$, tức giảm $20\%$ so với điểm nền riêng. Mức giảm tuyệt đối khác nhau: $9/140$ tại A và $19/420$ tại C. Tại B, $(-23/420)/(19/84)=-23/95$. Chỉ số âm có nghĩa TrustRank vượt PageRank nền ở trang đó; đó là quan hệ giữa hai phép xếp hạng, không phải xác suất âm. Giá trị gần $1$ tương ứng $\rho_i$ nhỏ so với $r_i$ và gợi ý cần rà soát dưới giả định của mô hình. Cùng một chỉ số dương không đủ chứng minh các trang A, C là rác; chỉ số cũng không phải xác suất trang rác. MMDS Ví dụ 5.12 tính với PageRank không dịch chuyển nên được $s_A\approx0{,}229$; ở đây PageRank nền dùng cùng $\beta=4/5$ nên $s_A=1/5$, kết luận định tính không đổi.
-<!-- public-notes:end -->
-
-### lec04-s04-06 — Chi phí tính Spam Mass
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Chi phí: …"; Mô hình; bảng khuôn bốn cột với $K_r$, $K_\rho$. Âm tiết mặt trang 55 / 52 → 46. Tiêu đề hiện hành: “Chi phí: Spam Mass”. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Giới hạn và chi phí; MT3, MT5. Đầu vào: HT5. Sản phẩm: phân biệt chi phí phép lặp với chọn hạt giống.
-
-**Luận điểm trung tâm:** Chỉ số Spam Mass lớn được dùng để ưu tiên rà soát; chỉ số phụ thuộc tập hạt giống và không tự xác định nhãn rác.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-| Bước | Phạm vi chi phí |
-| --- | --- |
-| PageRank và TrustRank | Hai phép lặp thưa; mỗi vòng $\Theta(n+\ell)$ |
-| Tính Spam Mass | $\Theta(n)$ phép tính theo đỉnh |
-| Đánh giá hạt giống | Công việc ngoài mô hình phép toán đồ thị |
-
-Trang có $s_i$ gần $1$ được ưu tiên rà soát hoặc hạ điểm, không cần định vị cụm thao túng.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Một câu về hạt giống phía trên20%; bảng ba dòng giữa60%; câu giới hạn phía dưới20%.
-
-**Trọng tâm và thứ tự đọc:** Đọc đánh đổi hạt giống → phân biệt ba công việc → giới hạn kết luận.
-
-**Lý do phù hợp sinh viên năm 2:** Bảng không gộp đánh giá con người với phép toán máy; sinh viên so sánh đúng phạm vi chi phí thay vì suy nhanh hơn tuyệt đối.
-
-**Giới hạn bố cục và phân chia nội dung:** Không đưa chi phí giờ công hoặc ngưỡng không có nguồn. Không tạo thuật toán chọn hạt giống mới.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT5; nếu hai phép lặp lần lượt K_r,K_rho vòng thì thời gian tính là Theta((K_r+K_rho)(n+ell)+n).
-
-**Kết nối vào–ra:** Chỉ số đã có → nguồn sai lệch và tài nguyên → kiểm diễn giải.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “Chi phí và độ phủ tập tin cậy”; dòng mở thay câu chung chung bằng ví dụ độ phủ của MMDS §5.4.4 (.edu chủ yếu là trang Mỹ); câu chốt nêu cách dùng chỉ số theo MMDS §5.4.5 (hạ điểm trang có $s_i$ gần 1 mà không cần định vị cụm), nối lại hướng thứ hai ở s03-07; bỏ câu lặp “phụ thuộc $T$, không tự xác định nhãn rác” và câu lặp trong ghi chú. Sau rà lại: tiêu đề đổi thành “Chi phí tính Spam Mass”, dòng độ phủ chuyển vào ghi chú s04-01 để trang giữ một luận điểm.
-
-**Nguồn và vị trí:** NG1 §5.4.4–5, tr.202–203; phép đếm theo HT1. NG3 trang42 đối chiếu đánh đổi hạt giống.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Sau khi có $r$ và $\rho$, chỉ số $s_i$ đo phần điểm giảm tương đối khi chuyển sang ưu tiên hạt giống tin cậy. Đổi tập $T$ có thể đổi $\rho$ và thứ tự ưu tiên. Tập nhỏ giảm số trang phải đánh giá nhưng có thể bỏ sót các vùng nội dung. Hai phép lặp có thể cần số vòng khác nhau; chỉ bậc chi phí mỗi vòng giống nhau. Chi phí đánh giá hạt giống không được suy ra từ số cạnh hoặc số vòng.
-<!-- public-notes:end -->
-
-### lec04-s04-07 — Kiểm tra Spam Mass
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Câu hỏi về …"; tách câu > 20. Âm tiết mặt trang 54 / 47 → 43. Tiêu đề hiện hành: “Câu hỏi về Spam Mass”. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Kiểm tra riêng S04; MT3. Đầu vào: VD3 và định nghĩa s. Sản phẩm: tính giá trị âm, giới hạn kết luận.
-
-**Luận điểm trung tâm:** Dấu và độ lớn Spam Mass phải được đọc dưới giả định mô hình, không thành nhãn chắc chắn.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-MMDS Ví dụ 5.12 trên G4: $r_C=2/9$ (PageRank của Ví dụ 5.2); TrustRank với $T=\{B,D\}$: $\rho_C=38/210$.
-
-**Câu hỏi:**
-1. Tính $s_C$ và chỉ ra đại lượng làm kết quả khác $s_C=1/5$ ở trang Chỉ số Spam Mass.
-2. Từ $s_A=1/5$, xác định có thể kết luận chắc chắn A là trang rác không và nêu căn cứ.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Hai dòng dữ kiện ở trên30%; hai nhiệm vụ chiếm70% còn lại trong khung kiểm tra. Không kèm bảng đáp án trước đó.
-
-**Trọng tâm và thứ tự đọc:** Đọc cặp r/rho của B → tính hiệu có dấu → áp giới hạn diễn giải cho A.
-
-**Lý do phù hợp sinh viên năm 2:** Một tính toán và một nhận định kiểm cả cơ chế lẫn phạm vi suy luận, ngăn đồng nhất s với xác suất.
-
-**Giới hạn bố cục và phân chia nội dung:** Không hỏi xác suất hoặc ngưỡng chưa được định nghĩa; đáp án trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD3/HT5; giữ nguyên phân số đã kiểm.
-
-**Kết nối vào–ra:** Điểm tin cậy và chỉ báo thao túng → mô hình hai vai trò cấu trúc HITS.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “Kiểm tra Spam Mass”; câu 1 cũ có đáp án ($s_B=-23/95$) hiển thị ở s04-05, đổi sang tính $s_C$ từ dữ kiện MMDS Ví dụ 5.12 (đáp án $13/70$ đối chiếu được với Hình 5.17) và giải thích chênh lệch với $1/5$; câu 2 viết dạng yêu cầu.
-
-**Nguồn và vị trí:** NG1 §5.4.5, tr.203; dữ kiện VD3 tính lại đồng nhất beta.
-
-**Thời lượng:** 3 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Tính $s_C$ theo dữ kiện MMDS Ví dụ 5.12, chỉ ra đại lượng khác so với phép tính cùng $\beta$; đánh giá kết luận chắc chắn về A.
-- Đáp án/gợi ý: $s_C=13/70\approx0{,}186$; khác vì PageRank nền khác (không dịch chuyển so với cùng $\beta=4/5$). $s_A=1/5$ gần 0 hơn 1: theo MMDS có lẽ không phải rác; không thể kết luận chắc chắn.
-- Tiêu chí đánh giá: Tính đúng tỷ lệ; nêu đúng đại lượng khác nhau là vector PageRank nền; áp dụng cách đọc của MMDS và phân biệt chỉ số với xác suất.
-- Phân bổ hoạt động: Tính1 phút, giải thích1 phút, đối chiếu1 phút; tổng3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-$s_C=(2/9-38/210)/(2/9)=13/70\approx0{,}186$, khớp Hình 5.17 của MMDS. Kết quả khác $1/5$ vì PageRank nền khác: Ví dụ 5.2 của sách là PageRank không dịch chuyển, còn trang Chỉ số Spam Mass dùng PageRank nền cùng $\beta=4/5$. Spam Mass chỉ có nghĩa khi ghi rõ cách tính $r$ và $\rho$. Chỉ số $1/5$ tại A gần $0$ hơn $1$ nên theo cách đọc của MMDS, A có lẽ không phải rác. Dù giá trị lớn hay nhỏ, chỉ số chỉ mô tả chênh lệch tương đối giữa hai mô hình điểm, phụ thuộc $T$ và giả định liên kết; nó không chứng minh hay bác bỏ chắc chắn nhãn rác. HITS đánh giá một quan hệ cấu trúc khác: một trang cung cấp nội dung hay dẫn tới các trang cung cấp nội dung.
-<!-- public-notes:end -->
-
-## S05. HITS
-
-Thuật toán và ví dụ. Danh sách/nội dung học phần → hai vai trò → G5/VD4 chạy hai vòng → L, phép chuẩn hóa → giả mã, quan hệ điểm ổn định → chi phí thưa → kiểm tra. Ví dụ có trước ma trận, nhưng mỗi phép cộng đã có quy tắc cạnh vào/ra. Đầu ra hai vector hỗ trợ lựa chọn phương pháp ở S06. Điều kiện phổ giải nghĩa trong ghi chú, không thành nhiệm vụ đánh giá mới.
-
-Phân bổ: 11 slide, 30 phút.
-
-### lec04-s05-00 — HITS
-
-- **Sửa 2026-10-14:** quyết định `giữ`: dòng dẫn và từ khóa đạt chuẩn. Âm tiết mặt trang 37 / 37 → 37. Thời lượng mới: 0,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Trang tiêu đề mạch, điểm vào mạch 5 (`id="mach-5"`); ngoài chu trình khái niệm. Đầu vào: Các phương pháp một điểm mỗi trang (S02–S04). Sản phẩm: Nhu cầu hai điểm trung tâm, uy tín.
-
-**Luận điểm trung tâm:** Dòng dẫn nêu nhu cầu của mạch; tên mạch khác tiêu đề trang lec04-s05-01.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-5. HITS
-
-Muốn phân biệt trang dẫn đường với trang cung cấp thông tin, phải gán mỗi trang hai điểm định nghĩa lẫn nhau.
-
-Trang trung tâm · Trang uy tín · Ma trận liên kết · Chuẩn hóa · Điểm ổn định
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** `section.strand-title` theo `AGENTS.md` mục "Trang tiêu đề mạch"; kiểu trong `lecture-style.css`.
-
-**Kết nối vào–ra:** Mạch 4 → nhu cầu của mạch 5; trang lec04-s05-01 mở nội dung.
-
-**Quyết định 14/10/2026:** thêm — bổ sung trang tiêu đề mạch theo yêu cầu người dùng 2026-10-14.
-
-**Nguồn và vị trí:** Tổng hợp từ các trang của mạch; không thêm dữ kiện nguồn mới.
-
-**Thời lượng:** 0,5 phút, lấy từ lec04-s05-01.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-PageRank, PageRank theo chủ đề và TrustRank đều gán một điểm cho mỗi trang. HITS gán điểm trung tâm $h$ và điểm uy tín $a$: uy tín cộng điểm trung tâm của các trang trỏ tới, trung tâm cộng điểm uy tín của các trang được trỏ tới. Hai vòng trên G5 cụ thể hóa định nghĩa; phép lặp viết bằng ma trận liên kết, được chuẩn hóa thành thuật toán, rồi xét điểm ổn định và chi phí. Các phương pháp còn phải được đặt cạnh nhau theo đầu ra và thông tin bổ sung.
-<!-- public-notes:end -->
-
-### lec04-s05-01 — Trang trung tâm và trang uy tín
-
-- **Sửa 2026-10-14:** quyết định `sửa`: 82 → ≤ 60; Nhu cầu; định nghĩa uy tín, trung tâm bằng "là"; tách ba dòng > 20. Âm tiết mặt trang 82 / 77 → 57. Thời lượng mới: 1,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Tình huống sử dụng HITS; MT4. Đầu vào: đồ thị liên kết. Sản phẩm: phân biệt nội dung và đường dẫn tới nội dung.
-
-**Luận điểm trung tâm:** Mỗi trang có hai điểm; danh mục minh họa trung tâm, trang nội dung minh họa uy tín theo liên kết.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-PageRank và TrustRank gán mỗi trang một mức quan trọng. Ví dụ MMDS §5.5.1: trang danh sách học phần của một khoa có giá trị vì dẫn tới các trang học phần.
-
-[Hình: Trang danh mục học phần giữ vai trò trung tâm và trỏ tới các trang học phần giữ vai trò uy tín.]
-Thuật toán tìm kiếm theo chủ đề dựa trên siêu liên kết (HITS) gán mỗi trang hai điểm: trung tâm (hub) $h_i$ và uy tín (authority) $a_i$.
-
-Trang uy tín cung cấp thông tin về một chủ đề; trang trung tâm chỉ ra nơi tìm thông tin đó.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Đầu vào đồ thị ở trên; sơ đồ trang danh mục trỏ tới các trang học phần ở giữa; phần dưới định nghĩa hai điểm $h_i,a_i$, gắn với hai vai trò và phân biệt uy tín HITS với độ tin cậy TrustRank. Không đưa ký hiệu tích ma trận vào trang mở phần.
-
-**Trọng tâm và thứ tự đọc:** Nhận đồ thị đầu vào → đối chiếu trang danh mục với trang nội dung → nhận diện hai vai trò và hai điểm → phân biệt uy tín theo liên kết với độ tin cậy.
-
-**Lý do phù hợp sinh viên năm 2:** Ví dụ học phần của sách gần với kinh nghiệm sinh viên, không đòi kiến thức hệ tìm kiếm; hai nhu cầu tạo lý do cho hai vector.
-
-**Giới hạn bố cục và phân chia nội dung:** Mặt trang định nghĩa hai vai trò và khác biệt với TrustRank; chi phí đồ thị lớn chuyển sang ghi chú và S05-10.
-
-**Ví dụ, phiếu số và hình thức hóa:** NG1 VD5.13, định tính; hai điểm $h_i,a_i$ được giới thiệu ngay trên trang này. Trang sau diễn giải quan hệ cập nhật giữa hai điểm trên G5.
-
-**Kết nối vào–ra:** S04 phân biệt chỉ số tin cậy với vai trò cấu trúc → đầu vào đồ thị và nhu cầu hai vector HITS → chạy tay trên G5 trước khi xây phép lặp thưa; S05-10 thu hồi giới hạn tính toán.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề gọi hai vai trò thay cho cụm “mạng học phần”; câu mở nêu giới hạn tạo nhu cầu (PageRank, TrustRank cho một mức quan trọng) và nối từ S04 (G9); định nghĩa hai vai trò theo MMDS §5.5.1; câu “uy tín HITS khác độ tin cậy TrustRank” chuyển vào ghi chú và s06-01.
-
-**Nguồn và vị trí:** NG1 §5.5–5.5.2, tr.204–208/PDF30–34; Ví dụ 5.13 tr.205; phạm vi đồ thị tr.204, phép nhân thưa tr.206 và tính lặp trên web lớn tr.208.
-
-**Thời lượng:** 1,5 phút (0,5 phút chuyển cho trang tiêu đề mạch lec04-s05-00 ngày 14/10/2026).
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Đồ thị trang và liên kết được coi là đầu vào đã chọn; hai vai trò được đánh giá từ cấu trúc liên kết. Một mức quan trọng duy nhất không phân biệt được hai vai trò này: trang danh sách không thay thế nội dung một học phần, còn trang học phần không thay thế danh sách. Uy tín trong HITS không đồng nghĩa với điểm tin cậy của TrustRank; nó biểu diễn vai trò nhận liên kết từ các trang trung tâm có điểm cao. Trên đồ thị lớn, phép lặp tính hai vector cần khai thác các cạnh hiện có thay vì lưu ma trận đặc.
-<!-- public-notes:end -->
-
-### lec04-s05-02 — Định nghĩa tương hỗ của hai điểm
-
-- **Sửa 2026-10-14:** quyết định `sửa`: rút dòng 21; câu nút cụt sang ghi chú. Âm tiết mặt trang 64 / 58 → 47. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Trực giác và dữ kiện chạy tay; MT4. Đầu vào: hai vai trò. Sản phẩm: đọc quy tắc cộng theo hai chiều trên G5.
-
-**Luận điểm trung tâm:** Trung tâm và uy tín hỗ trợ lẫn nhau; mỗi trang có cả hai điểm.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-[Hình: Đồ thị G5: A tới B, C, D; B tới A, D; C tới E; D tới B, C; E không có cạnh ra.]
-Đồ thị G5
-
-Uy tín cộng trung tâm của các trang trỏ tới; trung tâm cộng uy tín của các trang được trỏ tới:
-
-$$\tilde a_j=\sum_{i\to j}h_i,\qquad \tilde h_i=\sum_{i\to j}a_j.$$
-
-Chỉ cộng thì giá trị thường tăng không giới hạn; sau mỗi bước chia cho thành phần lớn nhất.
-
-E là nút cụt nhưng không cần dịch chuyển. Khởi tạo $h^0=(1,1,1,1,1)^\mathsf T$ theo thứ tự A,…,E.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** G5 trái55%, hai quy tắc và khởi tạo phải45%. E đặt dưới C; cạnh C→E thay cạnh C→A của ví dụ G4 và có nhãn rõ.
-
-**Trọng tâm và thứ tự đọc:** Đọc đồ thị mới → theo các cạnh vào khi tính a → theo cạnh ra khi tính h.
-
-**Lý do phù hợp sinh viên năm 2:** Nêu đầy đủ cạnh mới ngăn dùng nhầm ma trận G4; hai điểm được gắn cùng mỗi trang, tránh hiểu hub/authority là hai nhóm rời nhau.
-
-**Giới hạn bố cục và phân chia nội dung:** Không chia bậc ra và không thêm bước nhảy. Hai phép cộng được chạy trước khi viết dạng ma trận.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD4/HT6 trực giác; n5,ell8; h0 không phải phân phối xác suất.
-
-**Kết nối vào–ra:** Vai trò danh mục/nội dung → quan hệ hai điểm → phép cộng uy tín từ h ở vòng đầu.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “Định nghĩa tương hỗ của hai điểm” (không trùng s05-01); thay câu chữ “hỗ trợ lẫn nhau” bằng hai công thức cộng và quy tắc chuẩn hóa kèm lý do của MMDS §5.5.2 trước khi chạy tay (G5); nêu E là nút cụt nhưng không cần dịch chuyển (MMDS Ví dụ 5.14).
-
-**Nguồn và vị trí:** NG1 §5.5.2, Ví dụ 5.14, Hình 5.18, tr.205–206/PDF31–32.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-G5 có năm trang và tám cạnh, khác G4 ở việc C trỏ E thay vì A. Uy tín cộng điểm của các nguồn liên kết, còn trung tâm cộng điểm của các đích liên kết. Mỗi trang đều có cả hai điểm; hub và authority là hai vai trò, không phải hai tập trang loại trừ nhau. Phép cập nhật luân phiên hiện thực hóa quan hệ hỗ trợ lẫn nhau: $h$ quyết định $a$, rồi $a$ mới quyết định $h$ mới. Khởi tạo toàn $1$ là quy ước thuật toán sách; tổng ban đầu bằng $5$ và không mang ý nghĩa xác suất. Theo MMDS Ví dụ 5.14, nút cụt và bẫy liên kết không ngăn phép lặp HITS hội tụ tới một cặp vector có nghĩa, nên không cần dịch chuyển hay sửa đồ thị. Sách cũng nêu phương án chuẩn hóa để tổng bằng $1$; bài dùng chuẩn hóa theo thành phần lớn nhất như các ví dụ của sách.
-<!-- public-notes:end -->
-
-### lec04-s05-03 — Bước uy tín thứ nhất
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Ví dụ: đồ thị năm trang, …"; dòng cuối ≤ 20; ngoại lệ bảng vết. Âm tiết mặt trang 48 / 43 → 36. Tiêu đề hiện hành: “Ví dụ: đồ thị năm trang, bước uy tín thứ nhất”. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Chạy tay; MT4. Đầu vào: G5,h0. Sản phẩm: cộng đúng cạnh vào và chuẩn hóa max.
-
-**Luận điểm trung tâm:** Uy tín thu điểm trung tâm từ các cạnh vào rồi chuẩn hóa toàn vector.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-$h^0=(1,1,1,1,1)^\mathsf T$; G5 giữ nguyên.
-
-| Trang | Nguồn liên kết vào | Uy tín thô $\tilde a_i$ | $a_i^1=\tilde a_i/2$ |
-|---|---|---:|---:|
-| A | B | $1$ | $1/2$ |
-| B | A,D | $2$ | $1$ |
-| C | A,D | $2$ | $1$ |
-| D | A,B | $2$ | $1$ |
-| E | C | $1$ | $1/2$ |
-
-Uy tín thô của mỗi trang là tổng $h^0$ của các trang trỏ tới; chuẩn hóa: chia cho giá trị lớn nhất, bằng $2$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Bảng năm hàng chiếm80%; khởi tạo phía trên10%, dòng chuẩn hóa dưới10%. Các hàng theo A–E như đồ thị.
-
-**Trọng tâm và thứ tự đọc:** Từ nguồn liên kết vào → tổng h0 → chia cùng mẫu2 trên mọi hàng.
-
-**Lý do phù hợp sinh viên năm 2:** Cột nguồn chỉ rõ phép cộng tạo mỗi điểm; cột thô/chuẩn hóa tránh nhầm việc chia max với chia bậc ra.
-
-**Giới hạn bố cục và phân chia nội dung:** Không đưa h mới trên trang này; E có điểm uy tín dương dù không có cạnh ra phải giữ trong bảng.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD4 lượt a1; phép cộng $\tilde a_i=\sum_{j\to i}h_j^0$. Chuẩn max thao tác trực tiếp trước định nghĩa tổng quát.
-
-**Kết nối vào–ra:** Khởi tạo h → a1 → dùng ngay a1 cho cập nhật trung tâm.
-
-**Nguồn và vị trí:** NG1 VD5.15/Hình 5.20, tr.207/PDF33.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-B nhận từ A, D nên điểm thô bằng $1+1=2$; D nhận từ A, B cũng bằng $2$. E chỉ nhận từ C, điểm thô bằng $1$. Chia từng thành phần cho giá trị lớn nhất là $2$ thu được $a^1=(1/2,1,1,1,1/2)^\mathsf T$. HITS cộng điểm trung tâm theo từng cạnh vào, không lấy trung bình và không chia số cạnh ra của nguồn. E không có cạnh ra vẫn có thể có uy tín vì có cạnh vào.
-<!-- public-notes:end -->
-
-### lec04-s05-04 — Bước trung tâm thứ nhất
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề ví dụ; ngoại lệ bảng vết. Âm tiết mặt trang 39 / 34 → 34. Tiêu đề hiện hành: “Ví dụ: đồ thị năm trang, bước trung tâm thứ nhất”. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Chạy tay; MT4. Đầu vào: a1 mới. Sản phẩm: cộng đúng uy tín mới theo cạnh ra.
-
-**Luận điểm trung tâm:** Trung tâm cộng uy tín mới của các đích rồi chuẩn hóa toàn vector.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Dùng $a^1=(1/2,1,1,1,1/2)^\mathsf T$.
-
-| Trang | Tổng uy tín theo cạnh ra | Trung tâm thô $\tilde h_i$ | $h_i^1=\tilde h_i/3$ |
-|---|---|---:|---:|
-| A | $1+1+1$ | $3$ | $1$ |
-| B | $1/2+1$ | $3/2$ | $1/2$ |
-| C | $1/2$ | $1/2$ | $1/6$ |
-| D | $1+1$ | $2$ | $2/3$ |
-| E | $0$ | $0$ | $0$ |
-
-Bước trung tâm dùng uy tín vừa cập nhật $a^1$; chuẩn hóa: chia cho giá trị lớn nhất, bằng $3$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Giữ bảng năm hàng chiếm80% và vị trí như S05-03; vector a1 phía trên; câu về thứ tự cập nhật phía dưới.
-
-**Trọng tâm và thứ tự đọc:** Đọc a1 → cộng uy tín ở đích cạnh ra → chia toàn vector cho3.
-
-**Lý do phù hợp sinh viên năm 2:** Bảng giữ khung nhưng đổi ý nghĩa nguồn tổng, giúp đối chiếu cạnh vào/cạnh ra; nhãn a1 mới ngăn dùng a0.
-
-**Giới hạn bố cục và phân chia nội dung:** Chỉ vòng 1, không thêm công thức ma trận. Tại E hiển thị0 để tránh phép chia bậc ra0 không có trong HITS.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD4 lượt h1; $\tilde h_i=\sum_{i\to j}a_j^1$. Max 3 khác max 2 ở lượt uy tín.
-
-**Kết nối vào–ra:** a1 → h1 → lặp lại cùng hai quy tắc với điểm đã cải thiện.
-
-**Nguồn và vị trí:** NG1 VD5.15/Hình 5.20, tr.207/PDF33.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-A trỏ B, C, D, ba trang có uy tín bằng $1$ nên tổng bằng $3$. B trỏ A, D và nhận $1/2+1=3/2$. C chỉ trỏ E nên nhận $1/2$; E không có cạnh ra nên tổng rỗng bằng $0$. Chia từng thành phần của vector trung tâm thô cho $3$ thu được $h^1=(1,1/2,1/6,2/3,0)^\mathsf T$. Nếu dùng $a^0$ toàn $1$, trung tâm thô sẽ bằng $(3,2,1,2,0)^\mathsf T$, khác thuật toán luân phiên đã chọn.
-<!-- public-notes:end -->
-
-### lec04-s05-05 — Vòng thứ hai trên G5
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề ví dụ; một Kết luận. Âm tiết mặt trang 34 / 29 → 31. Tiêu đề hiện hành: “Ví dụ: đồ thị năm trang, vòng thứ hai”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Chạy tay và nhận diện trạng thái; MT4. Đầu vào: h1. Sản phẩm: tái tạo một cập nhật ở vòng 2 và đọc hai vector mới.
-
-**Luận điểm trung tâm:** Hai lượt cập nhật luân phiên dùng kết quả vừa tạo ở lượt trước.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-$h^1=(1,1/2,1/6,2/3,0)^\mathsf T$.
-
-| Trang | $\tilde a$ | $a^2$ | $h^2$ |
-|---|---:|---:|---:|
-| A | $1/2$ | $3/10$ | $1$ |
-| B | $5/3$ | $1$ | $12/29$ |
-| C | $5/3$ | $1$ | $1/29$ |
-| D | $3/2$ | $9/10$ | $20/29$ |
-| E | $1/6$ | $1/10$ | $0$ |
-
-Tại A: $\tilde h_A=a_B^2+a_C^2+a_D^2=29/10$, trung tâm thô lớn nhất. Trung tâm của C và uy tín của E giảm dần; hai vector chưa ổn định.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Vector h1 phía trên15%; bảng năm hàng giữa65%; phép tính tại A dưới20%. Hàng/nhãn nhất quán hai trang trước.
-
-**Trọng tâm và thứ tự đọc:** Từ h1 tính a thô → chuẩn a2 theo max 5/3 → theo một tổng h thô → đọc h2.
-
-**Lý do phù hợp sinh viên năm 2:** Một bước đầy đủ ở vòng đầu cho phép rút gọn vòng 2 mà vẫn truy kết quả; cột thô duy trì phân biệt trước/sau chuẩn hóa.
-
-**Giới hạn bố cục và phân chia nội dung:** Không đặt cả năm vector của sách trên một trang; vector trung tâm thô đầy đủ được ghi trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD4 vòng 2. Max uy tín5/3; max trung tâm29/10. Phân số giữ chính xác.
-
-**Kết nối vào–ra:** Hai vòng cụ thể → quy tắc ma trận tổng quát và định nghĩa chuẩn hóa.
-
-**Nguồn và vị trí:** NG1 VD5.15/Hình 5.20, tr.207/PDF33.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Uy tín thô tại B bằng $h_A^1+h_D^1=1+2/3=5/3$, là giá trị lớn nhất. Tại D, điểm thô bằng $1+1/2=3/2$; chia cho $5/3$ được $9/10$. Trung tâm thô tính từ $a^2$ là $(29/10,6/5,1/10,2,0)^\mathsf T$. Chia từng thành phần cho $29/10$ thu được $h^2$ trong bảng. Hai lần chuẩn hóa dùng hai mẫu khác nhau. Các giá trị nhỏ dần ở vai trò trung tâm của C và uy tín của E là quan sát của ví dụ, chưa phải chứng minh cho mọi đồ thị.
-<!-- public-notes:end -->
-
-### lec04-s05-06 — Ma trận liên kết của HITS
-
-- **Sửa 2026-10-14:** quyết định `sửa`: định nghĩa $L$ bằng "là". Âm tiết mặt trang 35 / 31 → 35. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Hình thức hóa; MT4. Đầu vào: tổng theo hai chiều trên G5. Sản phẩm: lập L và nối với M0 của PageRank.
-
-**Luận điểm trung tâm:** L có hàng nguồn và trọng số cạnh1; nó khác ma trận PageRank chia theo bậc ra.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-$L_{ij}=1$ khi $i\to j$, bằng 0 nếu không; hàng là trang nguồn.
-
-$$L=\begin{array}{c|ccccc}&A&B&C&D&E\\\hline A&0&1&1&1&0\\B&1&0&0&1&0\\C&0&0&0&0&1\\D&0&1&1&0&0\\E&0&0&0&0&0\end{array}$$
-
-$$\tilde a=L^\mathsf Th,\qquad\tilde h=La.$$
-
-| Biểu diễn | Vị trí của cạnh $i\to j$ | Giá trị |
-| --- | --- | --- |
-| HITS: $L$ | Hàng $i$, cột $j$ | $1$ |
-| PageRank: $M_0$ | Hàng $j$, cột $i$ | $1/d_i$ |
-
-HITS cộng điểm qua cạnh; không chia bậc ra.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Ma trận có nhãn hàng/cột A–E bên trái55%; hai phép nhân và bảng đối chiếu ngắn bên phải45%. Hàng A và cột nguồn PageRank được giải thích bằng nhãn chữ.
-
-**Trọng tâm và thứ tự đọc:** Xác định hàng nguồn của L → đọc chuyển vị khi tính a → đối chiếu với M0.
-
-**Lý do phù hợp sinh viên năm 2:** Cùng cạnh có vị trí đảo và trọng số khác ở hai mô hình; bảng giúp sinh viên không dùng lại ma trận xác suất cho HITS.
-
-**Giới hạn bố cục và phân chia nội dung:** Chỉ ma trận G5; không đưa LLT lên trang này. Bảng hai hàng đủ đối chiếu, không thêm lịch sử ký hiệu nguồn.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT6; VD4 L5×5. h,a đều vector cột5×1; hai tích cùng trả vector5×1.
-
-**Kết nối vào–ra:** Phép cộng vết chạy → nhân ma trận đúng kiểu → chuẩn hóa và thuật toán tổng quát.
-
-**Nguồn và vị trí:** NG1 §5.5.2/Hình 5.19, tr.205–206/PDF31–32.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Phần tử $(L^\mathsf T)_{ji}=L_{ij}$ biểu diễn cạnh $i\to j$; khi nhân với $h_i$, đóng góp được cộng vào $a_j$. Tích $La$ cộng uy tín của các đích ở mỗi hàng nguồn. So với PageRank, $L^\mathsf T$ có giá trị $1$ tại cạnh, còn $M_0$ dùng $1/d_i$ tại cột nguồn $i$. Dùng $M_0$ cho uy tín vòng đầu cho $(1/2,5/6,5/6,5/6,1)^\mathsf T$, khác vector thô $(1,2,2,2,1)^\mathsf T$ của HITS.
-<!-- public-notes:end -->
-
-### lec04-s05-07 — Chuẩn hóa điểm HITS
-
-- **Sửa 2026-10-14:** quyết định `sửa`: 68 → ≤ 60; Định nghĩa., Ý nghĩa:, Ví dụ., Lưu ý:. Âm tiết mặt trang 68 / 65 → 43. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Cầu nối và điều kiện biên; MT4. Đầu vào: hai vector thô. Sản phẩm: giải thích chuẩn max và phạm vi định nghĩa.
-
-**Luận điểm trung tâm:** Chuẩn max giữ tỷ lệ và thứ hạng, nhưng không đặt tổng điểm bằng 1.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Phép chia trong các vết trên là chuẩn hóa theo thành phần lớn nhất. Với vector không âm $q$ có $\max_iq_i>0$:
-$$N(q)=\frac{q}{\max_iq_i}.$$
-
-Chuẩn hóa giữ tỷ lệ và thứ hạng các thành phần; giá trị lớn nhất trở thành 1.
-
-Ví dụ: $N\big((1,2,2,2,1)^\mathsf T\big)=(1/2,1,1,1,1/2)^\mathsf T$; tổng kết quả bằng 4.
-
-Điểm HITS không là phân phối xác suất. Với đồ thị không cạnh, vector thô bằng 0 nên phép chuẩn hóa không xác định.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Định nghĩa chuẩn hóa phía trên35%; cặp vector thô/chuẩn hóa giữa40%; ý nghĩa tổng và biên dưới25%.
-
-**Trọng tâm và thứ tự đọc:** Đọc điều kiện max dương → thao tác chia cùng số → kiểm tỷ lệ và tổng.
-
-**Lý do phù hợp sinh viên năm 2:** Ví dụ tổng 4 chống nhầm điểm HITS phải tổng 1; điều kiện max dương gắn phép chia với ca biên cụ thể.
-
-**Giới hạn bố cục và phân chia nội dung:** Chỉ chuẩn max đã chọn; các chuẩn khác không cần lên slide. Đồ thị ít nhất một cạnh là giả thiết của giả mã kế tiếp.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT6/VD4 a1; giá trị 0,1 và hòa có ý nghĩa, giữ nguyên.
-
-**Kết nối vào–ra:** Hai phép nhân → phép N xác định → thuật toán lặp đủ điều kiện vào/ra.
-
-**Quyết định 01/10/2026:** sửa nhẹ — giữ vị trí vì quy tắc chuẩn hóa đã nêu ở s05-02; trang này hình thức hóa $N(q)$, tính chất và trường hợp biên. Câu mở nối với các phép chia đã dùng trong vết chạy.
-
-**Nguồn và vị trí:** NG1 §5.5.2, tr.205–207; ca không cạnh suy trực tiếp từ phép chuẩn hóa.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Chia tất cả thành phần cho cùng một số dương giữ mọi tỷ lệ $q_i/q_j$ khi mẫu khác $0$, đồng thời giữ thứ tự lớn nhỏ. Do đó chuẩn hóa kiểm soát độ lớn số mà không thay ý nghĩa thứ hạng trong từng vector. Sách dùng giá trị lớn nhất; chuẩn tổng bằng $1$ hoặc chuẩn Euclid tạo giá trị khác nên không thể trộn các vết số.
-<!-- public-notes:end -->
-
-### lec04-s05-08 — Thuật toán HITS
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: HITS"; Đầu vào/Đầu ra trước giả mã. Âm tiết mặt trang 38 / 35 → 15. Tiêu đề hiện hành: “Thuật toán: HITS”. Thời lượng mới: 3,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Đặc tả và thuật toán; MT4. Đầu vào: L và N. Sản phẩm: đọc đúng trạng thái cũ/mới, ngưỡng và ca biên.
-
-**Luận điểm trung tâm:** HITS trả hai vector, dùng uy tín mới khi cập nhật trung tâm và kiểm cả hai thay đổi.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Đầu vào: đồ thị có ít nhất một cạnh; $\tau>0$, số vòng tối đa $K\ge1$.
-
-```text
-h ← vector toàn 1; a ← vector toàn 1
-với t = 0, ..., K - 1:
-    a_new ← N(L chuyển vị * h)
-    h_new ← N(L * a_new)
-    Delta_a ← max |a_new[i] - a[i]|
-    Delta_h ← max |h_new[i] - h[i]|
-    a ← a_new; h ← h_new
-    nếu max(Delta_a, Delta_h) ≤ tau:
-        trả về (h, a, đạt ngưỡng)
-trả về (h, a, hết số vòng)
-```
-
-Đầu ra gồm hai vector và trạng thái dừng. Đồ thị không cạnh nằm ngoài điều kiện trước vì $N(0)$ không xác định.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Dòng đầu vào trên15%; giả mã giữa70%; đầu ra và biên dưới15%. Dùng khối mã chung, a_new được nhắc rõ tại dòng tính h_new.
-
-**Trọng tâm và thứ tự đọc:** Đọc điều kiện → khởi tạo → a mới từ h cũ → h mới từ a mới → kiểm cả hai vector.
-
-**Lý do phù hợp sinh viên năm 2:** Sinh viên đã biết vòng lặp/mảng; tên cũ/mới làm hiện phụ thuộc tuần tự khác với hai cập nhật dùng chung trạng thái cũ.
-
-**Giới hạn bố cục và phân chia nội dung:** Giữ10 dòng giả mã; chi tiết thực hiện nhân bằng cạnh thuộc S05-10. Không đưa framework hay chương trình mới.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT6, chuẩn vô cùng=max trị tuyệt đối. Khởi tạo a0=h0=1; hai ngưỡng dùng cùng tau.
-
-**Kết nối vào–ra:** Vết chạy và ma trận → quy trình có đầu ra/điều kiện dừng → lập luận đúng và giới hạn.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề ngắn “Thuật toán HITS” (cập nhật luân phiên đã thể hiện trong giả mã); ghi chú giải thích vì sao khởi tạo cả `a` dù vết chạy chỉ cần $h^0$.
-
-**Nguồn và vị trí:** NG1 §5.5.2, tr.206–207; giả mã cụ thể hóa thứ tự sách, điều kiện dừng và biên được nêu tường minh.
-
-**Thời lượng:** 4 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-HITS cập nhật uy tín trước, rồi tính trung tâm từ uy tín vừa cập nhật. Vector `a` khởi tạo toàn $1$ chỉ dùng để đo thay đổi ở vòng đầu; giá trị của nó không đi vào phép tính $a^1$. Chuẩn hóa sau từng phép nhân tạo đúng vết chạy của Ví dụ 5.15. Với ít nhất một cạnh và khởi tạo dương, mỗi trang có cạnh ra đóng góp dương cho ít nhất một đích, rồi nhận lại một giá trị dương qua cạnh ấy. Lập luận này tiếp tục ở mọi vòng, nên các vector thô không bằng $0$ và phép chuẩn hóa hợp lệ. Mỗi vòng giữ $h$, $a$ không âm và có giá trị lớn nhất bằng $1$. Điều kiện dừng kiểm tra thay đổi của cả hai vector; hết $K$ vòng không đồng nghĩa đã đạt ngưỡng hoặc có chứng nhận sai số tới giới hạn.
-<!-- public-notes:end -->
-
-### lec04-s05-09 — Điểm ổn định của HITS
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Giả thiết rồi một Kết luận; tách dòng 35 âm tiết. Âm tiết mặt trang 63 / 55 → 53. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Lập luận đúng và phạm vi bảo đảm; MT4. Đầu vào: HT6. Sản phẩm: giải thích quan hệ hai bước, tránh duy nhất vô điều kiện.
-
-**Luận điểm trung tâm:** Quan hệ vector riêng giải thích điểm ổn định nhưng không tự bảo đảm duy nhất trên mọi đồ thị.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Ở điểm ổn định, chuẩn hóa chỉ đổi độ lớn ($\propto$: tỷ lệ với, hệ số dương):
-$$a\propto L^\mathsf Th,\qquad h\propto La.$$
-
-Thế quan hệ này vào quan hệ kia:
-$$h\propto LL^\mathsf Th,\qquad a\propto L^\mathsf TLa.$$
-
-$h$ là vector riêng của $LL^\mathsf T$, $a$ là vector riêng của $L^\mathsf TL$. Giới hạn duy nhất khi trị riêng lớn nhất chỉ có một hướng riêng và khởi tạo có thành phần theo hướng ấy.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Sơ đồ một cạnh và hai chiều đóng góp trái35%; chuỗi hai dòng tỷ lệ phải65%; giới hạn kết luận nằm đáy. Hệ số chuẩn hóa được giải thích trong ghi chú.
-
-**Trọng tâm và thứ tự đọc:** Theo đóng góp cạnh → ghép hai quan hệ → đọc điều kiện giới hạn của mệnh đề.
-
-**Lý do phù hợp sinh viên năm 2:** Sinh viên đã biết phép nhân ma trận; quan hệ ghép nối cơ chế với đại số mà không yêu cầu kiểm tra kiến thức phổ chưa chuẩn bị.
-
-**Giới hạn bố cục và phân chia nội dung:** Không đặt định lý phổ hoặc đa thức trên mặt slide. Điều kiện đủ và nghiệm G5 nằm trong ghi chú học thuật; không hỏi thi thuật ngữ phổ ở đây.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT6; tỷ lệ biểu diễn cùng hướng sau nhân số dương. Không xem LLT là cấu trúc cần tạo để thực thi.
-
-**Kết nối vào–ra:** Giả mã đúng phép cộng → quan hệ điểm ổn định → cách thực thi thưa và chi phí.
-
-**Quyết định 01/10/2026:** viết lại — tiêu đề “Điểm ổn định của HITS”; bỏ câu mở và hình đóng góp theo cạnh (cơ chế đã có ở s05-02, s05-06; `dong-gop-hits.svg` không còn được deck dùng); định nghĩa $\propto$; gọi tên vector riêng (đại số tuyến tính là tiên quyết) và nêu điều kiện giới hạn duy nhất trên mặt trang; dấu phẩy thập phân trong ghi chú.
-
-**Nguồn và vị trí:** NG1 §5.5.2, tr.206–208; NG3 trang56–58 chỉ đối chiếu, sửa khẳng định duy nhất quá mạnh.
-
-**Thời lượng:** 3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Ở điểm cố định, $h=\lambda La$ và $a=\mu L^\mathsf Th$, với $\lambda,\mu>0$ là các hệ số chuẩn hóa. Thế một quan hệ vào quan hệ kia cho $h=\lambda\mu LL^\mathsf Th$ và tương tự cho $a$.
-
-Một điều kiện đủ để phép lặp có hướng giới hạn duy nhất là trị riêng lớn nhất của ma trận đối xứng nửa xác định dương $LL^\mathsf T$ chỉ có một hướng riêng độc lập, và khởi tạo có thành phần khác $0$ theo hướng ấy. Trong phân tích theo các hướng riêng, phần gắn với trị riêng nhỏ hơn tăng chậm hơn, nên tỷ lệ của nó giảm sau chuẩn hóa. Nếu trị riêng lớn nhất có nhiều hướng độc lập, hướng giới hạn có thể phụ thuộc khởi tạo. Đây là phác thảo điều kiện đủ, không phải chứng minh phổ tổng quát.
-
-Trên G5, giới hạn theo thứ tự A, B, C, D, E là $h\approx(1;\,0{,}3583;\,0;\,0{,}7165;\,0)^\mathsf T$ và $a\approx(0{,}2087;\,1;\,1;\,0{,}7913;\,0)^\mathsf T$.
-<!-- public-notes:end -->
-
-### lec04-s05-10 — Chi phí HITS
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Chi phí: HITS mỗi vòng"; Mô hình; bảng bốn cột với hàng Tổng $2\ell+\Theta(n)$. Âm tiết mặt trang 76 / 68 → 54. Tiêu đề hiện hành: “Chi phí: HITS mỗi vòng”. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Đánh giá chi phí; MT5. Đầu vào: hai phép cập nhật. Sản phẩm: đếm hai lượt cạnh và lý giải không lập tích ma trận.
-
-**Luận điểm trung tâm:** Hai phép nhân thưa được thực thi bằng hai lượt cạnh, không cần tạo tích ma trận.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-Mô hình: danh sách cạnh, $n$ đỉnh, $\ell$ cạnh; phép toán vô hướng chi phí đơn vị.
-
-| Công việc mỗi vòng | Phép đếm |
-|---|---:|
-| Cộng $h$ tại nguồn vào $a$ tại đích | $\ell$ cạnh |
-| Cộng $a$ mới tại đích vào $h$ tại nguồn | $\ell$ cạnh |
-| Chuẩn hóa, so sánh các vector | Số lượt cố định trên $n$ đỉnh |
-
-Thời gian $\Theta(n+\ell)$ mỗi vòng; bộ nhớ phụ $\Theta(n)$, đầu vào $\Theta(n+\ell)$.
-
-Không dựng $LL^\mathsf T$ hoặc $L^\mathsf TL$ để chạy vì chúng có thể đặc hơn $L$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Mô hình trên15%; bảng ba hàng giữa60%; kết quả và lưu ý tích ma trận dưới25%.
-
-**Trọng tâm và thứ tự đọc:** Gắn mỗi phép nhân với một lượt cạnh → cộng phần đỉnh → tách bộ nhớ phụ/đầu vào.
-
-**Lý do phù hợp sinh viên năm 2:** Cùng mô hình chi phí PageRank giúp so sánh trực tiếp; hai lượt cạnh được đếm trước khi rút gọn bậc tiệm cận.
-
-**Giới hạn bố cục và phân chia nội dung:** Không suy cùng bậc là cùng thời gian thực hay cùng số vòng. K vòng và nguy cơ đặc hóa giải thích trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT6; VD4 n5,ell8 chỉ là kiểm số đối tượng, không số đo hiệu năng. K vòng Theta(K(n+ell)).
-
-**Kết nối vào–ra:** Quan hệ điểm ổn định → thực thi bằng hai lượt cạnh, thu hồi giới hạn đồ thị lớn ở S05-01 → kiểm một vòng HITS và lựa chọn phương pháp theo cùng mô hình chi phí.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề ngắn “Chi phí HITS” (mô hình danh sách cạnh đã ghi trên mặt trang); bỏ vế rỗng nghĩa “hai lượt cạnh đáp ứng nhu cầu…”.
-
-**Nguồn và vị trí:** NG1 §5.5.2, tr.206; phép đếm trực tiếp theo giả mã đã đặc tả.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Mỗi cạnh $i\to j$ được dùng một lần để cộng $h_i$ vào $a_j$, sau đó một lần để cộng $a_j$ mới vào $h_i$. Hai lượt này cần $2\ell$ phép cộng trọng số, còn chuẩn hóa và kiểm thay đổi cần số lượt cố định theo $n$. Hệ số $2$ biến mất trong bậc tiệm cận nhưng vẫn mô tả lượng công việc khác PageRank. Tích $LL^\mathsf T$ có thể nối nhiều cặp trang cùng chung đích, nên số phần tử khác $0$ có thể tăng. Hai phép nhân luân phiên khai thác cạnh trực tiếp, tránh lưu tích ấy khi tính hai vector trên đồ thị lớn.
-<!-- public-notes:end -->
-
-### lec04-s05-11 — Kiểm tra HITS
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Câu hỏi về HITS"; câu 2 ≤ 20. Âm tiết mặt trang 56 / 49 → 45. Tiêu đề hiện hành: “Câu hỏi về HITS”. Thời lượng mới: 3 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Kiểm tra riêng S05; MT4. Đầu vào: G5, $h^2$. Sản phẩm: tính một bước uy tín mới, so với cách chia bậc ra, giải thích uy tín của nút cụt.
-
-**Luận điểm trung tâm:** Tổng HITS không chia bậc ra; chuẩn hóa dùng một số chung cho toàn vector.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-[Hình: Đồ thị G5.]
-
-Từ vòng thứ hai: $h^2=(1,\,12/29,\,1/29,\,20/29,\,0)^\mathsf T$.
-
-**Câu hỏi:**
-1. Tính uy tín thô $\tilde a_D$ và điểm chuẩn hóa $a_D^3$.
-2. Nếu mỗi nguồn chia $h_i$ cho số liên kết ra của nó, tính lại $\tilde a_D$ và nêu định nghĩa nào bị thay.
-3. Tính $a_E^3$; giải thích vì sao E có uy tín dương dù không có cạnh ra.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** G5 trái 45%, không tô cạnh; vector $h^2$ và ba yêu cầu phải 55%.
-
-**Trọng tâm và thứ tự đọc:** Theo các cạnh vào D → cộng $h^2$ của nguồn → chuẩn hóa chung theo max (B, C); so với phép chia bậc ra; xét E chỉ có cạnh vào.
-
-**Lý do phù hợp sinh viên năm 2:** Phép tính dùng lại đúng quy tắc vừa học trên dữ kiện mới; so sánh hai cách truyền điểm làm rõ khác biệt HITS–PageRank bằng số cụ thể.
-
-**Giới hạn bố cục và phân chia nội dung:** Ba nhiệm vụ ngắn cùng một vòng, không hỏi phổ. Giữ toàn bộ dữ kiện để không phụ thuộc trí nhớ bảng trước.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD4/HT6; không dùng M0 hoặc bước nhảy trong HITS.
-
-**Kết nối vào–ra:** Cơ chế HITS đã kiểm → đối chiếu ba mục tiêu xếp hạng ở S06.
-
-**Quyết định 01/10/2026:** sửa — ba câu cũ hỏi giá trị đã hiện trong bảng s05-04 ($h_B^1$, $h_E^1$); câu mới tính bước uy tín của vòng 3 từ $h^2$ (đáp án không có trên trang nào), giữ câu “không chia bậc ra” và thêm câu uy tín của nút cụt. Dùng hình G5 không tô nét đứt (nét đứt dành cho bước không phải cạnh dữ liệu); `hinh-5-18-kiem-tra.svg` không còn được tham chiếu. Tiêu đề “Kiểm tra HITS”. Sau rà lại: câu 2 cũ có đáp án ở câu chốt s05-06, đổi thành tính lại $\tilde a_D$ theo cách chia bậc ra ($47/87$).
-
-**Nguồn và vị trí:** NG1 VD5.15, tr.207; câu hỏi áp dụng trực tiếp.
-
-**Thời lượng:** 3 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Ba yêu cầu như nội dung hiển thị trên G5 và $h^2$.
-- Đáp án/gợi ý: $\tilde a_D=41/29$, $a_D^3=41/49$; chia bậc ra cho $47/87$, thay định nghĩa HITS; $a_E^3=1/49$.
-- Tiêu chí đánh giá: Cộng đúng hai trung tâm của nguồn, chia cho max của cả vector (B, C), phân biệt uy tín (cạnh vào) với trung tâm (cạnh ra).
-- Phân bổ hoạt động: Tính1 phút, giải thích1 phút, đối chiếu1 phút; tổng3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-D nhận cạnh từ A và B: $\tilde a_D=h_A^2+h_B^2=1+12/29=41/29$. Uy tín thô lớn nhất thuộc B và C, cùng bằng $h_A^2+h_D^2=49/29$, nên $a_D^3=41/49$. Vector đầy đủ là $a^3=(12/49,\,1,\,1,\,41/49,\,1/49)^\mathsf T$.
-
-Nếu chia theo bậc ra, $\tilde a_D=h_A^2/3+h_B^2/2=1/3+6/29=47/87$, khác $41/29$. Phép chia này thay định nghĩa của HITS (uy tín là tổng điểm trung tâm của các trang trỏ tới) bằng cách truyền điểm kiểu PageRank. E chỉ nhận cạnh từ C nên $\tilde a_E=h_C^2=1/29$ và $a_E^3=1/49$: uy tín phụ thuộc cạnh vào, còn việc thiếu cạnh ra chỉ làm điểm trung tâm của E bằng $0$. Giá trị này tiếp tục giảm vì $h_C$ giảm qua các vòng.
-<!-- public-notes:end -->
-
-## S06. So sánh các phương pháp xếp hạng
-
-Tổng hợp và kết luận. Đầu ra các cụm → đối chiếu cùng tiêu chí → giải quyết lại ba tình huống của sách → năm nhiệm vụ tự kiểm. Hai nhiệm vụ ở S06-03, ba nhiệm vụ ở S06-04; S06-04 là slide kiểm tra riêng. Không đưa khái niệm trọng tâm mới.
-
-Phân bổ: 4 slide, 10 phút.
-
-### lec04-s06-00 — So sánh các phương pháp xếp hạng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tên mạch "Tổng kết và tự kiểm tra"; dòng dẫn, từ khóa, ghi chú. Âm tiết mặt trang 37 / 37 → 40. Tiêu đề hiện hành: “6.Tổng kết và tự kiểm tra”. Thời lượng mới: 0,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Trang tiêu đề mạch, điểm vào mạch 6 (`id="mach-6"`); ngoài chu trình khái niệm. Đầu vào: Bốn phương pháp cùng khung lặp (S02–S05). Sản phẩm: Nhu cầu chọn phương pháp theo đầu ra và thông tin bổ sung.
-
-**Luận điểm trung tâm:** Dòng dẫn nêu nhu cầu của mạch; tên mạch khác tiêu đề trang lec04-s06-01.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-6. So sánh các phương pháp xếp hạng
-
-Muốn chọn phương pháp xếp hạng, phải đối chiếu đầu ra, thông tin bổ sung và chi phí của từng phương pháp.
-
-Ý nghĩa của điểm · Thông tin bổ sung · Chọn phương pháp · Câu hỏi kiểm tra
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** `section.strand-title` theo `AGENTS.md` mục "Trang tiêu đề mạch"; kiểu trong `lecture-style.css`.
-
-**Kết nối vào–ra:** Mạch 5 → nhu cầu của mạch 6; trang lec04-s06-01 mở nội dung.
-
-**Quyết định 14/10/2026:** thêm — bổ sung trang tiêu đề mạch theo yêu cầu người dùng 2026-10-14.
-
-**Nguồn và vị trí:** Tổng hợp từ các trang của mạch; không thêm dữ kiện nguồn mới.
-
-**Thời lượng:** 0,5 phút, lấy từ lec04-s06-01.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Các phương pháp đã học dùng cùng một khung lặp trên đồ thị liên kết nhưng khác nơi dịch chuyển hoặc số điểm của mỗi trang. Bảng đối chiếu đặt PageRank theo chủ đề, TrustRank, Spam Mass và HITS theo đầu ra và thông tin bổ sung cần có; cách chọn đi theo đầu ra cần tạo, và câu hỏi tự kiểm tra xét mô hình, chi phí và so sánh. Phương trình của từng phương pháp được dùng trực tiếp trong ba bài tập.
-<!-- public-notes:end -->
-
-### lec04-s06-01 — Ý nghĩa của các điểm xếp hạng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: đổi vai trò thành "Thuật toán, bảo đảm và chi phí" (bảng bốn cột). Âm tiết mặt trang 87 / 84 → 69. Tiêu đề hiện hành: “Thuật toán, bảo đảm và chi phí”. Thời lượng mới: 2 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Tổng hợp; MT5. Đầu vào: HT1,HT5,HT6. Sản phẩm: phân biệt đầu ra và thông tin thêm của mỗi phương pháp.
-
-**Luận điểm trung tâm:** Các phương pháp khác nhau ở ý nghĩa đầu ra và thông tin điều khiển.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-| Phương pháp | Đầu ra | Thông tin bổ sung cần có |
-|---|---|---|
-| PageRank theo chủ đề | Một phân phối điểm theo ngữ cảnh | Phân phối dịch chuyển $v$ |
-| TrustRank | Một phân phối điểm từ tập tin cậy | Hạt giống được đánh giá bên ngoài |
-| Spam Mass | Chênh lệch tương đối giữa $r$ và $\rho$ | Hai vector cùng mô hình, $r_i>0$ |
-| HITS | Hai vector trung tâm và uy tín | Không cần; chỉ dùng cấu trúc liên kết |
-
-Điểm uy tín HITS và điểm tin cậy TrustRank có ý nghĩa khác nhau.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Bảng ba cột chiếm85%; câu phân biệt thuật ngữ ở đáy15%. Mọi hàng so cùng ba tiêu chí, không gán màu tốt/xấu.
-
-**Trọng tâm và thứ tự đọc:** Đọc đầu ra của từng phương pháp → thông tin điều khiển → phân biệt hai từ uy tín/tin cậy.
-
-**Lý do phù hợp sinh viên năm 2:** Bảng thống nhất tiêu chí sau khi học cơ chế giúp sinh viên chọn theo nhu cầu, không xếp thuật toán thành mức nâng cấp chung.
-
-**Giới hạn bố cục và phân chia nội dung:** Không thêm thuộc tính hiệu năng chưa phân tích. Chi phí và tình huống thu hồi ở trang sau.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT1,HT5,HT6; không có ví dụ số mới.
-
-**Kết nối vào–ra:** Ba cụm kiến thức → bảng đầu ra → quyết định trên tình huống mở bài.
-
-**Quyết định 01/10/2026:** sửa nhẹ — tiêu đề “Ý nghĩa của các điểm xếp hạng”; đổi tên cột “Thông tin quyết định” (mơ hồ) thành “Thông tin bổ sung cần có”.
-
-**Nguồn và vị trí:** NG1 §5.3.2,§5.4.4–5,§5.5.1–2, tr.196–207.
-
-**Thời lượng:** 1,5 phút (0,5 phút chuyển cho trang tiêu đề mạch lec04-s06-00 ngày 14/10/2026).
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-PageRank theo chủ đề và TrustRank dùng cùng họ phương trình nhưng nhận hai loại thông tin ưu tiên khác nhau. Spam Mass cần cặp điểm để tính chỉ số chênh lệch, không phải phép lặp riêng. HITS đổi từ một phân phối sang hai vai trò cấu trúc.
-<!-- public-notes:end -->
-
-### lec04-s06-02 — Chọn phương pháp xếp hạng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: đổi vai trò thành "Câu trả lời cho vấn đề trung tâm"; ghi chú bỏ câu về số vòng và thời gian (lời giải câu tự kiểm tra 2). Âm tiết mặt trang 81 / 78 → 68. Tiêu đề hiện hành: “Câu trả lời cho vấn đề trung tâm”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Thu hồi tình huống; MT5. Đầu vào: bảng so sánh. Sản phẩm: chọn phương pháp kèm điều kiện và giới hạn tài nguyên.
-
-**Luận điểm trung tâm:** Lựa chọn phương pháp phụ thuộc yêu cầu và giả thiết, không chỉ bậc chi phí.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-| Yêu cầu đã xét | Phương pháp và điều kiện |
-|---|---|
-| “jaguar” theo động vật hoặc ô tô | PageRank theo chủ đề, khi đã có chủ đề hoặc trọng số |
-| Đánh giá ảnh hưởng liên kết thao túng | TrustRank và Spam Mass, khi có tập tin cậy phù hợp |
-| Danh sách và nội dung học phần | HITS, khi cần cả điểm trung tâm và uy tín |
-
-Các phép lặp đều khai thác đồ thị thưa, mỗi vòng tuyến tính theo $n+\ell$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Bảng hai cột ba hàng giữa80%; câu chi phí dưới20%. Tên tình huống trùng mở đầu và nguồn sách.
-
-**Trọng tâm và thứ tự đọc:** Xác định yêu cầu → chọn đầu ra → kiểm điều kiện đầu vào → đọc giới hạn chi phí.
-
-**Lý do phù hợp sinh viên năm 2:** Ba tình huống quen được dùng lại, không thêm lĩnh vực ứng dụng phải học; điều kiện kèm lựa chọn ngăn học thuộc tên thuật toán.
-
-**Giới hạn bố cục và phân chia nội dung:** Không bổ sung thuật toán mới hoặc kết luận thực nghiệm. Thời gian hoàn thành hệ tìm kiếm nằm ngoài mô hình.
-
-**Ví dụ, phiếu số và hình thức hóa:** HT3,HT5,HT6; ví dụ định tính đã dùng. Không có phiếu số mới.
-
-**Kết nối vào–ra:** Đối chiếu các phương pháp → áp vào vấn đề đầu bài → tự kiểm khả năng tính và giải thích.
-
-**Quyết định 01/10/2026:** sửa tiêu đề — “yêu cầu dữ liệu” không khớp nội dung (yêu cầu về đầu ra); tiêu đề mới ngắn và gọi đúng thao tác của trang. Nội dung giữ: bảng thu hồi ba tình huống mở bài.
-
-**Nguồn và vị trí:** NG1 §5.3.1,§5.4.3–5,VD5.13; phép đếm đã xây ở S02 và S05.
-
-**Thời lượng:** 2 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Nhu cầu theo chủ đề còn phụ thuộc độ phù hợp của tập dịch chuyển hoặc trọng số. TrustRank cần hạt giống đáng tin và đủ độ phủ; Spam Mass không tự tạo nhãn đúng chắc chắn. HITS cần đầu ra hai vai trò nên không thay thế trực tiếp chỉ số tin cậy. Chi phí tuyến tính theo $n+\ell$ mỗi vòng chỉ là một tiêu chí; số vòng, độ chính xác dừng và chi phí chuẩn bị thông tin bên ngoài vẫn khác nhau.
-<!-- public-notes:end -->
-
-### lec04-s06-03 — Câu hỏi về mô hình và chi phí
-
-- **Sửa 2026-10-14:** quyết định `sửa`: "Câu hỏi tự kiểm tra"; bỏ hai khung; câu ≤ 20; lời giải nêu kết quả đã dùng. Âm tiết mặt trang 62 / 59 → 46. Tiêu đề hiện hành: “Câu hỏi tự kiểm tra”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Tự kiểm tổng hợp1–2; MT1,MT5. Đầu vào: phân phối dịch chuyển và phép đếm. Sản phẩm: phân biệt thay mô hình/biểu diễn và hiểu phạm vi chi phí.
-
-**Luận điểm trung tâm:** Thay phân phối dịch chuyển không thay đồ thị; cùng chi phí tiệm cận không đồng nhất thời gian thực.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-**Câu hỏi:**
-1. Trên cùng G4, giữ $\beta=4/5$ và đổi tập dịch chuyển từ {B,D} sang {C}. Xác định đại lượng phải đổi và đại lượng được giữ nguyên trong $r'=\beta M_0r+(1-\beta)v$.
-2. PageRank theo chủ đề và HITS đều có chi phí mỗi vòng $\Theta(n+\ell)$. Đánh giá kết luận: “Hai thuật toán luôn có cùng thời gian chạy”. Nêu những đại lượng còn thiếu.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Hai khung nhiệm vụ xếp dọc, mỗi khung khoảng50%; công thức ở trong khung1. Không đặt bảng đáp án bên cạnh.
-
-**Trọng tâm và thứ tự đọc:** Nhiệm vụ1 xét mô hình điểm; nhiệm vụ2 xét phạm vi phép đếm; không ghép hai câu vào một lập luận dài.
-
-**Lý do phù hợp sinh viên năm 2:** Hai thao tác khác nhau nhưng dùng đầu vào đã học; câu2 kiểm khả năng bảo toàn giả thiết khi chuyển từ tiệm cận sang hiệu năng.
-
-**Giới hạn bố cục và phân chia nội dung:** Đây là hai trong năm nhiệm vụ tự kiểm S06; quiz riêng của phần là trang kế tiếp. Mỗi câu có lời giải trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD1/HT1 và HT3/HT6; không cần tính lại nghiệm S={A}.
-
-**Kết nối vào–ra:** Lựa chọn phương pháp → tự kiểm mô hình/chi phí → kiểm tra tổng hợp các giới hạn.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “Câu hỏi về mô hình và chi phí” thay nhãn quy trình “Tự kiểm”; câu 1 đổi tập dịch chuyển sang {C} để không trùng dữ kiện Bài tập 5.3.1(a) (tập {A}) ở s07-01.
-
-**Nguồn và vị trí:** NG1 §5.3.2,§5.5.2; nhiệm vụ suy trực tiếp từ đặc tả và phép đếm đã dạy.
-
-**Thời lượng:** 3 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Nhiệm vụ tự kiểm; slide kiểm tra riêng của phần được chỉ định trong bản đồ.
-
-- Câu hỏi/đề: Hai câu hỏi như nội dung hiển thị.
-- Đáp án/gợi ý: Câu1 đổi v và khởi tạo theo v, giữ M0/beta. Câu2 kết luận không được bảo đảm, còn thiếu số vòng/hằng số/điều kiện thực thi.
-- Tiêu chí đánh giá: Nêu đúng thành phần thay đổi, không sửa cạnh; phân biệt một vòng với toàn thuật toán và tiệm cận với số đo.
-- Phân bổ hoạt động: Suy nghĩ1 phút, trao đổi lời giải1 phút, đối chiếu1 phút; tổng3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Ở câu 1, đồ thị và $M_0$ giữ nguyên, $\beta=4/5$; $v$ đổi từ $(0,1/2,0,1/2)^\mathsf T$ sang $(0,0,1,0)^\mathsf T$. Nếu khởi tạo theo $v$ thì $r^0$ cũng đổi. G4 không có nút cụt nên không có số hạng bù. Ở câu 2, hai thuật toán có thể khác số vòng, hệ số công việc, tiêu chí dừng và cách thực thi; chuẩn bị tập chủ đề hoặc tập tin cậy cũng không nằm trong chi phí một vòng. Cùng bậc tiệm cận không suy ra cùng thời gian chạy.
-<!-- public-notes:end -->
-
-### lec04-s06-04 — Câu hỏi so sánh các phương pháp
-
-- **Sửa 2026-10-14:** quyết định `sửa`: như s06-03; ol start=3. Âm tiết mặt trang 77 / 74 → 58. Tiêu đề hiện hành: “Câu hỏi tự kiểm tra”. Thời lượng mới: 2,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Kiểm tra riêng S06; câu 3–5; MT2–MT5. Đầu vào: ba mô hình. Sản phẩm: chọn và diễn giải điểm dưới đúng giả thiết.
-
-**Luận điểm trung tâm:** Kết hợp hai phần đã học (cụm thao túng với TrustRank; định nghĩa Spam Mass với cách đọc) và chọn phương pháp theo đầu ra.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-**Câu hỏi:**
-3. Tính TrustRank cho cụm Hình 5.16 (đồ thị không có nút cụt) khi không trang nào của cụm thuộc $T$. Viết lại phương trình của $p$ và $y$; chỉ ra số hạng của công thức PageRank bị mất.
-4. Một hệ thống thay mọi giá trị Spam Mass âm bằng $0$. Đánh giá thay đổi này theo định nghĩa và cách đọc của chỉ số.
-5. Trên G4, tính $a^1$ từ $h^0=(1,1,1,1)^\mathsf T$ và so với PageRank nền $(9/28,19/84,19/84,19/84)^\mathsf T$; giải thích khác biệt.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Ba nhiệm vụ thành ba hàng đủ rộng, khoảng1/3 mỗi hàng; dữ kiện số chỉ ở câu4. Không có hình phụ.
-
-**Trọng tâm và thứ tự đọc:** Theo từng câu: định nghĩa đóng góp → dấu chỉ số → lựa chọn đầu ra hai vai trò.
-
-**Lý do phù hợp sinh viên năm 2:** Mỗi nhiệm vụ đo một ranh giới thường nhầm; ba câu bao phủ các mục tiêu còn lại mà không giới thiệu dữ kiện mới.
-
-**Giới hạn bố cục và phân chia nội dung:** Năm nhiệm vụ tự kiểm được phân bố giữa hai trang cuối S06, không dồn thành bảng chữ nhỏ. Đáp án chỉ trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** VD2,VD3,VD4/HT4–HT6. Không hỏi điều kiện phổ chưa được kiểm tra ở tuyến chính.
-
-**Kết nối vào–ra:** Tổng hợp ba mục tiêu → ba bài nguồn tính và chứng minh trong recitation.
-
-**Quyết định 01/10/2026:** sửa — tiêu đề “Câu hỏi so sánh các phương pháp”; câu 3 cũ lặp s03-08 và câu 4 cũ lặp số liệu s04-05 (G10), nay câu 3 kết hợp cụm thao túng với TrustRank (đặt $b=0$ trong phương trình S03), câu 4 đánh giá việc cắt giá trị âm theo cách đọc của MMDS; câu 5 bỏ cụm “mạng học phần”. Sau rà lại: câu 5 cũ có đáp án ở bảng s06-02, đổi sang so sánh HITS với PageRank trên G4; câu 3 thêm giả thiết không có nút cụt. Sửa khoảng trắng thừa “$\beta$ $x$”.
-
-**Nguồn và vị trí:** NG1 §5.4.2,§5.4.5,VD5.13; câu hỏi áp dụng dữ kiện đã học.
-
-**Thời lượng:** 3 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Ba câu 3–5 như nội dung hiển thị.
-- Đáp án/gợi ý: $p=\beta y/m$, $y=x_\rho/(1-\beta^2)$, mất số hạng $\frac{\beta}{1+\beta}\frac mn$; cắt giá trị âm về 0 đổi định nghĩa, mất thông tin trang được tập tin cậy hỗ trợ nhưng không đổi thứ tự rà soát trang gần 1; $a^1=(1,1,1,1)^\mathsf T$ vì mọi trang có hai cạnh vào; PageRank ưu tiên A do chia theo bậc ra.
-- Tiêu chí đánh giá: Đặt $b=0$ tại mọi trang của cụm và giải lại; nêu đúng ý nghĩa giá trị âm và cách đọc; tính đúng $a^1$ và nêu vai trò của việc chia theo bậc ra.
-- Phân bổ hoạt động: Suy nghĩ1 phút, trả lời1 phút, đối chiếu1 phút; tổng3 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Câu 3: dịch chuyển chỉ vào $T$ nên mọi trang của cụm có phần dịch chuyển bằng $0$, tức $b$ được thay bằng $0$ tại đích và tại mỗi hỗ trợ: $p=\beta y/m$, $y=x_\rho+\beta mp$, với $x_\rho$ là đóng góp TrustRank từ ngoài. Do đó $y=x_\rho/(1-\beta^2)$: cụm chỉ khuếch đại phần điểm đã tới từ liên kết ngoài, còn số hạng $\frac{\beta}{1+\beta}\frac mn$ do dịch chuyển vào các hỗ trợ bị mất. Nếu các trang ngoài trỏ vào đích ít nhận TrustRank, $\rho$ của đích nhỏ so với $r$ và Spam Mass của đích gần $1$.
-
-Câu 4: giá trị âm cho biết TrustRank lớn hơn PageRank nền, tức trang được tập tin cậy hỗ trợ. Thay bằng $0$ là đổi định nghĩa và mất thông tin này; theo cách đọc của MMDS, mọi giá trị âm hay dương nhỏ đều thuộc nhóm có lẽ không phải rác, nên thứ tự ưu tiên rà soát các trang có giá trị gần $1$ không đổi. Câu 5: mỗi trang của G4 có đúng hai cạnh vào, nên uy tín thô đều bằng $2$ và $a^1=(1,1,1,1)^\mathsf T$. PageRank xếp A cao nhất vì C có một cạnh ra duy nhất và chuyển toàn bộ điểm cho A, còn A chia điểm cho ba trang; HITS cộng điểm theo cạnh, không chia theo bậc ra, nên không phân biệt điều này ở bước đầu. Hai phương pháp đo hai khái niệm khác nhau trên cùng đồ thị.
-<!-- public-notes:end -->
-
-## S07. Bài tập
-
-Recitation sau phần giảng, thành section dọc riêng. Ba bài nguồn, mỗi bài20 phút gồm giải và đối chiếu lời giải. Bài 5.3.1 giữ cả(a,b); Bài 5.4.1 giữ(a,c), lược(b) có lý do bù nút cụt; Bài 5.5.2 giữ khuyên Hình 5.9. S07-03 đồng thời là kiểm tra riêng của phần, thời gian chỉ tính một lần.
-
-Phân bổ: 3 slide, 60 phút.
-
-### lec04-s07-00 — Bài tập
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tên "Bài tập vận dụng"; từ khóa là cụm danh từ chủ đề (quyết định 2). Âm tiết mặt trang 23 / 23 → 34. Tiêu đề hiện hành: “7.Bài tập vận dụng”. Thời lượng mới: 0,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Trang tiêu đề mạch, điểm vào mạch 7 (`id="mach-7"`); ngoài chu trình khái niệm. Đầu vào: Phương trình PageRank theo chủ đề, cụm thao túng, HITS. Sản phẩm: Ba bài MMDS 5.3.1, 5.4.1, 5.5.2 cần giải.
-
-**Luận điểm trung tâm:** Dòng dẫn nêu nhu cầu của mạch; tên mạch khác tiêu đề trang lec04-s07-01.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-7. Bài tập
-
-Muốn kiểm các phương trình đã học, phải giải lại chúng trên dữ liệu và biến thể của giáo trình.
-
-Bài 5.3.1 · Bài 5.4.1 · Bài 5.5.2
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** `section.strand-title` theo `AGENTS.md` mục "Trang tiêu đề mạch"; kiểu trong `lecture-style.css`.
-
-**Kết nối vào–ra:** Mạch 6 → nhu cầu của mạch 7; trang lec04-s07-01 mở nội dung.
-
-**Quyết định 14/10/2026:** thêm — bổ sung trang tiêu đề mạch theo yêu cầu người dùng 2026-10-14.
-
-**Nguồn và vị trí:** Tổng hợp từ các trang của mạch; không thêm dữ kiện nguồn mới.
-
-**Thời lượng:** 0,5 phút, lấy từ lec04-s07-01.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Phương trình điểm cố định của PageRank theo chủ đề, mô hình cụm thao túng và phép lặp HITS đã có. Ba bài của MMDS kiểm lại từng kết quả: Bài 5.3.1(a, b) tính PageRank theo chủ đề trên G4 với hai tập dịch chuyển; Bài 5.4.1(a, c) giải điểm trang đích khi đổi cạnh ra của trang hỗ trợ; Bài 5.5.2 tính hai vector trung tâm và uy tín trên chuỗi có khuyên. Mỗi lời giải nêu hệ phương trình, nghiệm và phép kiểm.
-<!-- public-notes:end -->
-
-### lec04-s07-01 — Bài tập PageRank theo chủ đề
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Bài tập: …"; bỏ dòng số bài đầu trang; "Sản phẩm:" thành câu mệnh lệnh; dòng Nguồn; bỏ thời lượng. Âm tiết mặt trang 70 / 65 → 64. Tiêu đề hiện hành: “Bài tập: PageRank với hai tập dịch chuyển”. Thời lượng mới: 19,5 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Recitation BT1; MT1. Đầu vào: HT1 và G4. Sản phẩm: hai vector điểm và phép kiểm nghiệm.
-
-**Luận điểm trung tâm:** Hai tập dịch chuyển được giải bằng cùng ma trận với hai vector v khác nhau.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-**Bài 5.3.1(a, b), MMDS §5.3.5, trang 199.**
-
-$\beta=0{,}8$, kế thừa Ví dụ 5.10; tám cạnh của G4 giữ nguyên.
-
-**Câu hỏi:** Tính PageRank theo chủ đề khi tập dịch chuyển là (a) chỉ A; (b) A và C.
-
-Sản phẩm: hai phân phối dịch chuyển, hệ phương trình, hai vector điểm theo thứ tự A, B, C, D; kiểm tra tổng bằng 1 và nghiệm thỏa phương trình cố định.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** G4 có đầy đủ tám cạnh trái45%; nguồn, hai yêu cầu và sản phẩm phải55%. Tham số beta nằm cạnh tên đồ thị. Lời giải không xuất hiện trên mặt slide.
-
-**Trọng tâm và thứ tự đọc:** Đọc nguồn dữ kiện → dựng v cho từng trường hợp → giải cùng phương trình → kiểm nghiệm.
-
-**Lý do phù hợp sinh viên năm 2:** Dùng lại G4 giảm thời gian học dữ liệu mới; hai tập dịch chuyển khác nhau cho phép kiểm việc chỉ đổi v mà giữ M0.
-
-**Giới hạn bố cục và phân chia nội dung:** Không đổi số/cạnh hoặc yêu cầu nguồn. Các bước giảm hệ và đáp án ở ghi chú; slide chỉ đủ đề và sản phẩm.
-
-**Ví dụ, phiếu số và hình thức hóa:** BT1; VD1. $r=(4/5)M_0r+(1/5)v$. Hình 5.15 có n4,ell8; không có nút cụt.
-
-**Kết nối vào–ra:** Lý thuyết theo chủ đề → bài giải độc lập → phân tích đổi cấu trúc liên kết ở BT2.
-
-**Quyết định 01/10/2026:** sửa nhẹ — giữ tiêu đề và bài nguồn; dòng sản phẩm thay cụm “tổng 1/điểm cố định” (dấu gạch chéo mơ hồ) bằng hai phép kiểm tách rời.
-
-**Nguồn và vị trí:** NG1 Bài 5.3.1(a,b), tr.199/PDF25; Hình 5.15 tr.197/PDF23; beta kế thừa VD5.10 tr.196–197.
-
-**Thời lượng:** 19,5 phút (0,5 phút chuyển cho trang tiêu đề mạch lec04-s07-00 ngày 14/10/2026).
-
-**Nhiệm vụ và tiêu chí nội bộ:** Bài tập nguồn; không phải slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Giữ nguyên hai ý(a,b) của bài nguồn như nội dung hiển thị.
-- Đáp án/gợi ý: (a) $(3/7,4/21,4/21,4/21)^\mathsf T$; (b) $(27/70,6/35,19/70,6/35)^\mathsf T$.
-- Tiêu chí đánh giá: Phân phối v đúng2 điểm; hệ đúng chiều2 điểm; hai nghiệm4 điểm; kiểm tổng và phương trình2 điểm. Chấp nhận phép lặp đủ chính xác khi có tiêu chí dừng và kiểm phần dư.
-- Phân bổ hoạt động: Thiết lập3 phút, tính12 phút, đối chiếu5 phút; tổng20 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Đặt các thành phần nghiệm là $r_A,r_B,r_C,r_D$.
-
-(a) $v=(1,0,0,0)^\mathsf T$. Hệ:
-$$r_A=\frac25r_B+\frac45r_C+\frac15,\quad r_B=\frac4{15}r_A+\frac25r_D,$$
-$$r_C=\frac4{15}r_A+\frac25r_D,\quad r_D=\frac4{15}r_A+\frac25r_B.$$
-Hai phương trình tại B, D cho $r_B-r_D=(2/5)(r_D-r_B)$, nên $r_B=r_D$; hai phương trình tại B, C cho $r_B=r_C$. Đặt giá trị chung là $q$; khi đó $q=4r_A/9$. Điều kiện tổng bằng $1$ cho $r_A=3/7$ và $q=4/21$.
-
-(b) $v=(1/2,0,1/2,0)^\mathsf T$. So với (a), phần dịch chuyển tại A đổi từ $1/5$ thành $1/10$, tại C đổi từ $0$ thành $1/10$; tại B, D vẫn bằng $0$. Do đó $r_B=r_D=q$, $r_C=q+1/10$ và $q=4r_A/9$. Điều kiện $r_A+3q+1/10=1$ cho
-$$r=(27/70,6/35,19/70,6/35)^\mathsf T.$$
-
-Hai nghiệm đều có tổng bằng $1$. Phép thế vào cả bốn phương trình kiểm thêm điều kiện điểm cố định; tổng bằng $1$ riêng lẻ chưa đủ xác nhận nghiệm.
-<!-- public-notes:end -->
-
-### lec04-s07-02 — Bài tập biến thể cụm thao túng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: như s07-01. Âm tiết mặt trang 74 / 69 → 55. Tiêu đề hiện hành: “Bài tập: biến thể cụm thao túng”. Thời lượng mới: 20 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Recitation BT2; MT2. Đầu vào: HT4. Sản phẩm: hai mô hình cân bằng và biểu thức y theo tham số.
-
-**Luận điểm trung tâm:** Thay liên kết của hỗ trợ đổi dòng quay lại đích và hệ số khuếch đại.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-**Bài 5.4.1(a, c), MMDS §5.4.6, trang 203–204.**
-
-Giữ mô hình Hình 5.16, trừ cạnh ra của các hỗ trợ; $x$ đã gồm $\beta$; $b=(1-\beta)/n$.
-
-**Câu hỏi:** Lặp lại phân tích khi mỗi trang hỗ trợ (a) chỉ trỏ tới chính nó thay vì đích; (c) trỏ tới cả chính nó và đích.
-
-Sản phẩm: phương trình điểm hỗ trợ $p$ và điểm đích $y$; biểu thức của $y$ theo $x,m,n,\beta$; chỉ rõ công thức chính xác hay xấp xỉ.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Dải giả thiết trên35%; hai sơ đồ cấu trúc(a),(c) đặt ngang ở dưới trái40% tổng khung; đề và sản phẩm ở dưới phải60%. Đích→hỗ trợ giữ nguyên; khuyên/cạnh quay lại có nhãn.
-
-**Trọng tâm và thứ tự đọc:** Đọc các điều kiện không đổi → đối chiếu đúng cạnh thay ở(a)/(c) → lập p và y.
-
-**Lý do phù hợp sinh viên năm 2:** Hình cạnh thay đổi giúp sinh viên suy mẫu số 1 hoặc2 theo từng trường hợp; vẫn dùng biến nguồn để không phát sinh bài toán mới.
-
-**Giới hạn bố cục và phân chia nội dung:** Trên mặt slide không đặt lời giải hay số beta mới. Ý(b) lược có lý do trong metadata, không biến thành đề khác.
-
-**Ví dụ, phiếu số và hình thức hóa:** BT2/VD2/HT4; n≥m+1,m≥1,0<beta<1; cả hai cấu trúc giữ không nút cụt.
-
-**Kết nối vào–ra:** BT1 đổi bước nhảy → BT2 đổi cạnh và quy tắc chia → BT3 tính hai vai trò trên chuỗi nguồn.
-
-**Quyết định 01/10/2026:** sửa nhẹ — tiêu đề dùng thuật ngữ “cụm thao túng” thống nhất với S03; dòng giả thiết lặp toàn bộ mô hình được rút còn phần khác biệt (cạnh ra của hỗ trợ). Bài nguồn, dữ kiện và lời giải giữ nguyên.
-
-**Nguồn và vị trí:** NG1 Bài 5.4.1(a,c), tr.203–204/PDF29–30; Hình 5.16 và §5.4.2 tr.200–201. Lược ý(b) để không mở thêm bù nút cụt trong bài20 phút.
-
-**Thời lượng:** 20 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Bài tập nguồn; không phải slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Hai ý(a,c) của bài nguồn như nội dung hiển thị.
-- Đáp án/gợi ý: (a) $y=x+b\approx x$. (c) $y=[(2-\beta)(x+b)+\beta mb]/[(1-\beta)(2+\beta)]$; xấp xỉ như ghi chú.
-- Tiêu chí đánh giá: Đúng cạnh và phương trình(a)2 điểm; chia đôi và hai phương trình(c)3 điểm; giải y3 điểm; giữ nghĩa x, b và dấu xấp xỉ2 điểm.
-- Phân bổ hoạt động: Lập mô hình4 phút, biến đổi11 phút, đối chiếu5 phút; tổng20 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Trong cả hai ý, $x$ chỉ gồm các đóng góp ngoài vào đích, đã nhân $\beta$ và chia bậc ra; không có cạnh ngoài vào hỗ trợ.
-
-(a) Hỗ trợ giữ toàn phần theo liên kết tại chính nó:
-$$p=\frac{\beta y}{m}+\beta p+b,\qquad y=x+b.$$
-Vì không còn cạnh hỗ trợ→đích, dòng quay lại bằng 0. Do đó $p=(\beta y/m+b)/(1-\beta)$; theo phép lược bước nhảy trực tiếp tới đích của sách, $y\approx x$.
-
-(c) Hỗ trợ có hai cạnh ra nên mỗi cạnh nhận một nửa:
-$$p=\frac{\beta y}{m}+\frac\beta2p+b,\qquad
- y=x+\frac{\beta m}{2}p+b.$$
-Từ phương trình $p$, $(2-\beta)p=2\beta y/m+2b$. Thế vào $y$:
-$$(2-\beta)y=(2-\beta)(x+b)+\beta^2y+\beta mb.$$
-Vì $2-\beta-\beta^2=(1-\beta)(2+\beta)>0$,
-$$y=\frac{(2-\beta)(x+b)+\beta mb}{(1-\beta)(2+\beta)}.$$
-Bỏ riêng phần dịch chuyển trực tiếp tới đích:
-$$y\approx\frac{2-\beta}{(1-\beta)(2+\beta)}x+\frac{\beta}{2+\beta}\frac mn.$$
-Không bỏ phần $b$ nhận tại hỗ trợ, vì tổng $m$ phần ấy tạo hạng $m/n$. Hai cách chính xác/xấp xỉ đều hợp lệ nếu giả thiết và dấu quan hệ nhất quán.
-<!-- public-notes:end -->
-
-### lec04-s07-03 — Bài tập HITS trên chuỗi có khuyên
-
-- **Sửa 2026-10-14:** quyết định `sửa`: như s07-01. Âm tiết mặt trang 61 / 55 → 55. Tiêu đề hiện hành: “Bài tập: HITS trên chuỗi có khuyên”. Thời lượng mới: 20 phút.
-
-**Vai trò, mục tiêu, đầu vào và sản phẩm:** Recitation BT3 và kiểm tra riêng S07; MT4. Đầu vào: HT6. Sản phẩm: vector theo n, chứng minh giới hạn và xử lý biên.
-
-**Luận điểm trung tâm:** Khuyên tại đỉnh 1 quyết định thành phần chi phối và hai vector giới hạn của chuỗi.
-
-**Nội dung hiển thị dự kiến:**
-
-<!-- public-slide:start -->
-**Bài 5.5.2, MMDS §5.5.3, trang 208; Hình 5.9, trang 189.**
-
-Đồ thị có $n$ đỉnh, cạnh $1\to1$ và $i\to i+1$ với $1\le i<n$; $n\ge1$.
-
-Khởi tạo $h^0=a^0=\mathbf1$; sau mỗi phép nhân, chuẩn hóa phần tử lớn nhất bằng 1.
-
-**Câu hỏi:** Tính các vector trung tâm và uy tín theo $n$.
-
-Sản phẩm: hai vector giới hạn, lập luận từ phép lặp hoặc ma trận, và các trường hợp biên $n=1$, $n=2$.
-<!-- public-slide:end -->
-
-**Bố cục đã chọn:** Chuỗi ngang với khuyên tại1 chiếm dải trên40%; dữ kiện và yêu cầu dưới60%. Dấu chấm lửng chỉ các đỉnh giữa; nhãn cạnh1→1 riêng ngoài khuyên.
-
-**Trọng tâm và thứ tự đọc:** Kiểm khuyên nguồn → xác định hàng 1/hàng giữa/hàng cuối → suy công thức lặp và giới hạn.
-
-**Lý do phù hợp sinh viên năm 2:** Hình làm khuyên nổi bằng đường nét và nhãn, không chỉ màu; lời giải theo nhóm chỉ số phù hợp quy nạp, tránh nhân ma trận kích thước n bằng tay.
-
-**Giới hạn bố cục và phân chia nội dung:** Không thay chuỗi thành dạng không khuyên. Đáp án, ma trận đường chéo và công thức theo vòng nằm trong ghi chú.
-
-**Ví dụ, phiếu số và hình thức hóa:** BT3/HT6; dữ kiện giữ Hình 5.9. Không thêm tham số beta, không xử lý nút cuối bằng bước nhảy.
-
-**Kết nối vào–ra:** Ba mô hình đã học → nghiệm và chứng minh trên bài nguồn → hoàn tất sản phẩm recitation.
-
-**Nguồn và vị trí:** NG1 Bài 5.5.2, tr.208/PDF34; Hình 5.9 tr.189/PDF15 đã kiểm trực tiếp khuyên tại1.
-
-**Thời lượng:** 20 phút.
-
-**Nhiệm vụ và tiêu chí nội bộ:** Bài tập nguồn; không phải slide kiểm tra riêng của phần.
-
-- Câu hỏi/đề: Tính hai vector giới hạn của chuỗi có khuyên theo đúng đề nguồn.
-- Đáp án/gợi ý: $n\ge2$: $h^*=(1,0,\ldots,0)^\mathsf T$, $a^*=(1,1,0,\ldots,0)^\mathsf T$; $n=1$: h=a=(1).
-- Tiêu chí đánh giá: Giữ khuyên và lập L/LLT đúng2 điểm; vết vòng đầu và công thức quy nạp3 điểm; hai giới hạn3 điểm; xử lý n1/n2 và chuẩn max 2 điểm.
-- Phân bổ hoạt động: Lập ma trận4 phút, suy luận11 phút, đối chiếu5 phút; tổng20 phút.
-
-**Ghi chú học thuật dự kiến:**
-
-<!-- public-notes:start -->
-Với $n\ge2$, hàng 1 của $L$ có hai số $1$ tại cột 1, 2; mỗi hàng $2\le i<n$ có một số $1$ tại cột $i+1$; hàng cuối bằng $0$. Các hàng khác nhau có tập vị trí cột khác $0$ rời nhau, nên
-$$LL^\mathsf T=\operatorname{diag}(2,\underbrace{1,\ldots,1}_{n-2},0).$$
-Khởi tạo $h^0$ toàn $1$ cho $a^1$ toàn $1$. Vector trung tâm thô đầu là $(2,1,\ldots,1,0)^\mathsf T$; chuẩn hóa bằng giá trị lớn nhất cho $h^1=(1,1/2,\ldots,1/2,0)^\mathsf T$.
-
-Quy nạp: nếu $h^t=(1,2^{-t},\ldots,2^{-t},0)^\mathsf T$, thì $a^{t+1}$ có hai thành phần đầu bằng $1$ và phần còn lại bằng $2^{-t}$, vì có hai cạnh từ đỉnh 1 tới đỉnh 1 và đỉnh 2. Trung tâm thô kế tiếp là $(2,2^{-t},\ldots,2^{-t},0)^\mathsf T$; chia từng thành phần cho $2$ thu được công thức ở vòng $t+1$. Vì vậy, với $t\ge1$:
-$$h^t=(1,\underbrace{2^{-t},\ldots,2^{-t}}_{n-2},0)^\mathsf T,$$
-$$a^t=(1,1,\underbrace{2^{-(t-1)},\ldots,2^{-(t-1)}}_{n-2})^\mathsf T.$$
-Lấy giới hạn cho $h^*=(1,0,\ldots,0)^\mathsf T$ và $a^*=(1,1,0,\ldots,0)^\mathsf T$.
-
-Khi $n=2$, phần giữa rỗng; hai vector đạt giới hạn ngay sau vòng 1. Khi $n=1$, vẫn còn khuyên $1\to1$, $L=[1]$ và $h=a=(1)$; không có phép chia cho $0$. Khuyên khiến hàng 1 có chuẩn lớn hơn các hàng giữa, nên bỏ khuyên sẽ thay bài toán và nghiệm.
-<!-- public-notes:end -->
-
-## Tự kiểm của tác tử soạn trước vòng rà độc lập và giới hạn
-
-- Đã đối chiếu53 phiếu với số trang từng phần6/13/8/8/11/4/3; phần giảng50 trang/120 phút, recitation3 trang/60 phút. Mã duy nhất; hai trang bổ sung có hậu tố a để giữ các mã cũ; bảy slide kiểm tra riêng đã chỉ định.
-- Mỗi phiếu có đầu vào/sản phẩm, luận điểm, nội dung hiển thị, bố cục chọn, thứ tự đọc, lý do năm2, giới hạn, nguồn, thời lượng và ghi chú học thuật. Các câu hỏi có dữ kiện, đáp án, tiêu chí và thời gian nằm trong thời lượng trang.
-- Mạch theo sách §5.3→§5.4→§5.5. G4 được giữ xuyên PageRank–TrustRank–Spam Mass; G5 được khai báo khác G4 trước HITS; chuỗi bài5.5.2 giữ khuyên. Chỉ có các bổ sung toán học/cầu nối đã duyệt trong outline.
-- Áp dụng `no-ai-slop` chế độ Edit và tự kiểm `eval.md`: loại tiêu đề tu từ, lời kể tiến trình, lời chỉ dẫn tác giả và khẳng định quá mạnh khỏi hai vùng công khai. Giữ yêu cầu Tính/Xác định/Giải thích đúng chức năng kiểm tra. Văn phong học thuật ưu tiên hơn giọng nói hay câu rời; không có điểm phát hiện AI.
-- Áp dụng `quill` để rà đồ thị tiên quyết và tính liên tục ký hiệu: M0 cột nguồn, L hàng nguồn; beta là xác suất theo cạnh; rho là TrustRank; h/a chuẩn max; b khác delta của nút cụt. Không khởi tạo dự án sách.
-- Đây là kiểm nội bộ của bản soạn để bàn giao các lượt đọc độc lập; chưa thay thế báo cáo toán học, sư phạm, nguồn và văn phong độc lập. HTML đã cập nhật; tác tử soạn chưa kiểm render, tràn khung, bàn phím hoặc bản in của lượt chỉnh29/09. Các kết quả ấy không được suy từ độ đầy đủ của phiếu.
-
-## Ánh xạ triển khai ngày 28/09/2026
-
-53 phiếu phía trên là đặc tả hiện hành, gồm hai trang tách mới. HTML giữ các mã cũ và bổ sung hậu tố a; các vùng văn bản được dựng bằng bảng, công thức, khối mã, danh sách nhiệm vụ và sơ đồ theo chức năng của từng phiếu. Tài sản do generator sinh; không có ảnh raster hoặc tài sản từ mạng trong thành phần cốt lõi.
-
-### Ánh xạ ghi chú tự học
-
-Các mã dưới đây chỉ là metadata. Mỗi chủ đề giữ thứ tự vai trò → định nghĩa → ví dụ → trực quan → mệnh đề/thuật toán/chứng minh khi áp dụng → vận dụng và kiểm tra. Nguồn đều là sách MMDS và những suy luận đã được duyệt trong bản đồ chủ đề của outline.
-
-| note-topic-id | Vị trí; vai trò và nguồn | Kiến thức đầu vào → sản phẩm học tập | Kết nối vào–ra và thành phần áp dụng | Slide liên quan |
-|---|---|---|---|---|
-| `lec04-note-01` | §1; cầu nối; §5.3.1 và Bài 03 | PageRank → phân biệt nhu cầu và chiều cạnh | Bài 03 → phân phối dịch chuyển; định nghĩa/đồ thị/kiểm tra; thuật toán và định lý mới không áp dụng | S01-01–06 |
-| `lec04-note-02` | §2.1–2.2; cốt lõi; §5.3.2, VD5.10 | Phân phối, ma trận → cập nhật và nghiệm trên G4 | Nhu cầu → dữ kiện cho thuật toán; định nghĩa trước ví dụ, hình và bảng vết chạy, giải hệ điểm cố định | S02-01–05 |
-| `lec04-note-03` | §2.3–2.4; cầu nối/bổ sung; §5.1.5, §5.3.2 | Phép cập nhật → thuật toán, bất biến, cận sai số | Ví dụ → bảo đảm cho mọi vòng; giả mã, chứng minh đầy đủ về bảo toàn/co, biên toàn nút cụt | S02-05–08 |
-| `lec04-note-04` | §2.5; cốt lõi/bổ sung; §5.3.2–3 và phép đếm | Điểm cố định → ghép điểm và đánh giá chi phí | Tính duy nhất → tổ hợp có trọng số → truy vấn; chứng minh tuyến tính và chi phí; không có thuật toán mới độc lập | S02-09–12 |
-| `lec04-note-05` | §3; cốt lõi; §5.4.1–2, Hình5.16, VD5.11 | Luồng PageRank → phương trình hỗ trợ/đích và xấp xỉ | Đổi về dịch chuyển đều → tác động cạnh → nhu cầu tin cậy; định nghĩa, hình, dẫn xuất đầy đủ, hệ số nguồn và kiểm tra; giả mã không áp dụng cho mô hình cân bằng | S03-01–08 |
-| `lec04-note-06` | §4.1–4.2; cốt lõi; §5.4.3–4 | Chủ đề và mô hình thao túng → phép lặp TrustRank | Tập hạt giống → cùng nghiệm G4 → so điểm nền; đặc tả, hình, ví dụ, tái sử dụng thuật toán và chứng minh §2 | S04-01–04 |
-| `lec04-note-07` | §4.3–4.4; cốt lõi/bổ sung; §5.4.5 | Hai vector cùng mô hình → chỉ số và giới hạn | Hiệu tuyệt đối → hiệu tương đối → phân biệt với uy tín HITS; bảng tính, giá trị âm, độ phủ, chi phí và kiểm tra; không đặt định lý phân loại chắc chắn | S04-04–07 |
-| `lec04-note-08` | §5.1–5.3; cốt lõi/cầu nối; §5.5.1–2 | Tổng theo cạnh → hai vai trò và hai vòng HITS | Ý nghĩa đầu ra → ma trận/chuẩn hóa → vết số; định nghĩa đặt trước ví dụ theo chu trình ghi chú | S05-01–07 |
-| `lec04-note-09` | §5.4–5.6; cốt lõi/bổ sung; §5.5.2 | Vết chạy → thuật toán, bất biến và chi phí | Uy tín mới → trung tâm → dừng → quan hệ ổn định; giả mã, lập luận phép chia hợp lệ, phác thảo phổ có điều kiện, hai lượt cạnh và kiểm tra | S05-08–11 |
-| `lec04-note-10` | §6; tổng hợp; §5.3–5.5 | Các đầu ra đã định nghĩa → lựa chọn theo yêu cầu | Ba tình huống mở → lựa chọn → bài tập; bảng so sánh và năm nhiệm vụ; không tạo thuật toán/định lý mới | S06-01–04 |
-| `lec04-note-11` | §7.1; bài nguồn 5.3.1(a,b), tr.199 | G4 và phương trình → hai nghiệm chính xác | Đổi bước nhảy → kiểm hệ và tổng; đề, gợi ý, lời giải gập; 20 phút | S07-01 |
-| `lec04-note-12` | §7.2; bài nguồn 5.4.1(a,c), tr.203–204 | Phương trình cụm → phân tích hai biến thể | Giữ giả thiết nền → đổi cạnh → nghiệm chính xác/xấp xỉ; hai hình, gợi ý và lời giải gập; 20 phút | S07-02 |
-| `lec04-note-13` | §7.3; bài nguồn 5.5.2, tr.208, Hình5.9 tr.189 | HITS → hai giới hạn theo $n$ | Khuyên → ma trận → quy nạp và biên; đề/hình/gợi ý/lời giải gập; 20 phút | S07-03 |
-
-### Điều chỉnh bố cục khi dựng
-
-- S01-04 và S02-11: hai hàng luồng được dựng thành SVG; câu văn trùng nhãn trong hình được gộp thành chú thích, không đổi luận điểm hoặc thêm dữ kiện.
-- S01-06, S02-02, S02-12, S04-03 và S07-01: danh sách tám cạnh được thể hiện đầy đủ bằng G4; không đặt lại một đoạn liệt kê cạnh cạnh hình. S05-02/11 tương tự với G5; S05-02 có nhãn công khai G5 trước trang gọi lại tên này.
-- S03-07: dùng `hai-nhom-canh-noi-bo.svg` để thể hiện hai nhóm $m$ cạnh. Bản dựng thử dùng hình một hỗ trợ chưa cho thấy chiều quay lại; đã thay trước bàn giao rà độc lập.
-- S05-06: ma trận có nhãn hàng/cột A–E; các phép nhân và bảng đối chiếu được tách khỏi ma trận đúng tỷ lệ 55%–45%.
-- S06-04: ba câu 3–5 dùng một khung nhiệm vụ và danh sách ba hàng. Ba khung riêng làm nguồn chạm chân trang ở bản render đầu; gộp khung giữ nguyên câu hỏi và thứ tự.
-- S07-02: chữ trong hai SVG biến thể được tăng bằng generator; giá trị nhỏ nhất trong SVG là 30px, không thu nhỏ chữ HTML. Dữ kiện và hai cấu trúc giữ nguyên.
-- S07-03: nguồn được giữ ở đầu trang và trong ghi chú; bỏ lần lặp ở chân trang. Hình chuỗi dùng lớp `.l04-chain-diagram` cao 160px để dành vùng cho dữ kiện và sản phẩm. CSS chỉ thêm quy tắc bố cục dưới `.reveal.lecture-pagerank-advanced`; không sửa thang chữ.
-- Các câu hỏi nhiều ý được dựng bằng `ol/li` trong cùng khung; không đổi số câu. Mã giả giữ ngôn ngữ plaintext và `data-trim`; hai thuật toán không bị rút bớt bước.
-
-Bản hiện hành gồm50 trang giảng/120 phút và ba bài/60 phút. Ba ghi chú bài tập có thời lượng 20 phút; mặt slide không có thời lượng. Chi tiết nguồn và lời giải nằm trong từng ghi chú diễn giả; ghi chú tự học được soạn thành mạch riêng thay vì sao chép các trang chiếu.
-
-### Ánh xạ SVG thực tế
-
-| Slide | Tài sản SVG trong `img/lec-04/` |
-|---|---|
-| `lec04-s01-04` | `luu-vector-theo-chu-de.svg` |
-| `lec04-s01-06` | `hinh-5-1-kiem-tra.svg` |
-| `lec04-s02-01` | `hai-nhanh-di-chuyen.svg` |
-| `lec04-s02-02` | `hinh-5-15.svg` |
-| Không dùng trong bản slide29/09 | `tong-vector-chu-de.svg` được giữ làm tài sản hiện có |
-| Không dùng trong bản slide29/09 | `tien-tinh-va-truy-van.svg` được giữ làm tài sản hiện có |
-| `lec04-s02-12` | `hinh-5-1-trung-tinh.svg` |
-| `lec04-s03-02` | `hinh-5-16-cum-thao-tung.svg` |
-| `lec04-s03-03` | `diem-mot-ho-tro.svg` |
-| `lec04-s03-04` | `luong-hang-trong-cum.svg` |
-| `lec04-s03-07` | Không dùng hình từ 01/10/2026; `hai-nhom-canh-noi-bo.svg` giữ trong kho, không được tham chiếu |
-| `lec04-s04-01` | `tap-tin-cay.svg` |
-| `lec04-s04-03` | `hinh-5-15-tin-cay.svg` |
-| `lec04-s05-01` | `cap-vai-tro-hits.svg` |
-| `lec04-s05-02` | `hinh-5-18.svg` |
-| `lec04-s05-09` | Không dùng hình từ 01/10/2026; `dong-gop-hits.svg` giữ trong kho, không được tham chiếu |
-| `lec04-s05-11` | `hinh-5-18.svg` (từ 01/10/2026; `hinh-5-18-kiem-tra.svg` không còn được tham chiếu) |
-| `lec04-s07-01` | `hinh-5-1-trung-tinh.svg` |
-| `lec04-s07-02` | `ho-tro-tu-khuyen.svg`, `ho-tro-khuyen-va-dich.svg` |
-| `lec04-s07-03` | `chuoi-co-khuyen.svg` |
-
-Các trang không liệt kê dùng bảng HTML, KaTeX, danh sách hoặc giả mã như phiếu đã duyệt. Toàn bộ 20 SVG có vai trò ảnh, tiêu đề và mô tả trong tệp; mỗi nơi nhúng có văn bản thay thế riêng.
-
-## Đồng bộ sau phản biện bản triển khai ngày 28/09/2026
-
-| Vị trí | Nội dung chỉnh và lý do | Kết nối được giữ |
-|---|---|---|
-| S01-04, notes; `lec04-note-01`, §1 | Thay câu mô tả chiều dài chung bằng quy mô minh họa MMDS: khoảng một tỷ người dùng, mỗi vector nhiều tỷ thành phần (§5.3.1, tr.195–196). Giữ sơ đồ, câu về vector chủ đề và trọng số; không thêm ước lượng byte hoặc thời gian. | Ngữ cảnh cá nhân → giới hạn lưu trữ → dùng lại vector chủ đề → chi phí S02-10. |
-| S02-01 | `desc` của `hai-nhanh-di-chuyen.svg` nêu đích của một cạnh ra từ trang hiện tại; không đặt điều kiện có cạnh ra cho trang đích. | Trực giác hai nhánh → G4 → mô hình có nút cụt. |
-| S03-02; `lec04-note-05`, §3.1 | Hình kiến trúc dùng “Đóng góp từ ngoài”; bỏ $x$ cả trong nhãn và mô tả thay thế. Mã sinh hình đã đồng bộ. | Kiến trúc/giả thiết → điểm hỗ trợ S03-03 → định nghĩa $x$ và phương trình ở S03-04. |
-| S04-02/03 | Nguồn HTML và notes dùng §5.4.4, tr.202–203; S04-03 giữ Ví dụ 5.10, tr.196–197 cho G4. Phiếu nguồn đã đồng bộ. | Tập tin cậy → tái sử dụng phép lặp → so hai vector cùng mô hình. |
-| S05-02/06 | S05-02 dùng §5.5.2, Ví dụ 5.14, Hình 5.18, tr.205–206; S05-06 dùng §5.5.2, Hình 5.19, tr.206. Giữ §5.5.1 tại S05-01. | Trực giác hai vai trò → G5 → vết chạy → ma trận. |
-| S05-05/07/08; §5.4 ghi chú | Sửa cách dùng “max” trong câu văn/trạng thái trả về thành “giá trị lớn nhất”; giữ toán tử `max` và công thức. | Hai mẫu số của vòng lặp → miền xác định của chuẩn hóa → giả mã. |
-
-Số trang, thứ tự, mã, thời lượng và sản phẩm học tập không thay đổi. Các quyết định trên đã được điều phối viên duyệt sau khi đọc đủ năm báo cáo triển khai; không dùng kết quả rà dàn bài cũ thay cho rà học liệu. Editor kiểm đồng bộ nội dung và cấu trúc; render cuối, hồi quy viewer, kiểm toán học/mạch sau sửa và công bố thuộc bước kiểm định tiếp theo của điều phối viên.
-
-## Phân bổ lại sau khi tách ký hiệu và phép suy luận ngày29/09/2026
-
-S02 có13 trang: thời lượng lần lượt2;2;2,5;2,5;3;3;2,5;2,5;1;2;2;2;3 phút (S02-09a nằm sau S02-09), tổng30 phút. S04 có8 trang:2;2;2;1;3;3;2;3 phút (S04-02a nằm sau S04-02), tổng18 phút. Các phần khác và60 phút bài tập giữ nguyên. Tách định nghĩa vector chủ đề khỏi chứng minh tổng, tách bảng ký hiệu TrustRank khỏi phép cập nhật để giảm số đối tượng mới trên cùng trang. Không thêm chủ đề, ví dụ số hoặc bài tập.
-
-## Lượt sửa sau ba báo cáo rà (2026-10-14)
-
-Căn cứ: quyết định hợp nhất của điều phối viên (`fix-d04.md`) từ ba báo cáo rà toán, mạch truyện và sinh viên; không có phát hiện nghiêm trọng. Quyết định cho từng phát hiện nằm trong `review-log.md`, mục cùng tên. Số trang, thứ tự, thời lượng không đổi.
-
-| Mã | Thay đổi | Lý do | Kết nối vào → ra |
+# Storyboard Bài 04 — PageRank theo chủ đề, liên kết rác và HITS (dựng lại theo NT-DSFA-14, NT-DSFA-16)
+
+Tệp này thay toàn bộ storyboard cũ của Bài 04 (3 251 dòng, theo bộ quy tắc trước NT34); bản cũ còn trong lịch sử git. Deck dựng lại từ ghi chú; deck cũ (72 trang) chỉ dùng để tham khảo hình, không giữ mặt trang.
+
+- **Deck:** `2627-1/lecture-04-pagerank-theo-chu-de-lien-ket-rac-va-hits.html` (viết lại toàn bộ ở bước dựng deck).
+- **Nguồn nội dung (P1):** `materials/lec-04/lecture-note.md` (commit b4c07e7, 16 954 từ theo `wc -w`); `materials/lec-04/exercises.md` (commit a5b51ce; Bài tập 04.6–04.11); gói mã `materials/lec-04/code/` (`pagerank_chu_de.py`, `lien_ket_rac.py`, `hits.py`, `do_thi.py`, `diem_co_dinh.py`, `ham_bai_03.py`, `check_practice.py`). Ghi chú là chuẩn; MMDS 3e Chương 5 (§5.3–5.5) và slide MMDS/CS246 chỉ để đối chiếu.
+- **Quy tắc áp dụng:** `NGUYEN-TAC-HOC-PHAN.md`: NT-DSFA-14 (trình tự mười bước, listing, chạy tay bằng fragment), NT-DSFA-16 (72 + 14 trang, tối đa 8 mạch, không mã trên trang), NT-DSFA-7, -8, -10, -12, VP-DSFA-1, -4, -9, -10, GC-DSFA-9; `NGUYEN-TAC-TRANG-CHIEU.md` NT1–NT34; P1–P11 trong `AGENTS.md`; `NGUYEN-TAC-VAN-PHONG.md` VP1–VP25. Trần mật độ lấy theo `deck_lint.py` (40; 30 khi có hình; 60 cho tiêu đề `CAP60_TITLE` và đề bài tập), không ngoại lệ, kể cả trang "Tính đúng:".
+- **Kế hoạch gốc:** `planning/lec-04/outline.md` §4.3 (bảy mạch, 68 + 12 trang), §5 (thuật ngữ), §11.4 (hình H1–H15), §12–§14. Chỗ storyboard lệch kế hoạch ghi ở mục 12.
+- **Vai lập tệp:** tác tử viết storyboard (Opus 5.5, `high`), `no-ai-slop` chế độ Edit cho mọi dòng mặt trang và ghi chú diễn giả. Mọi số đã tính lại bằng gói mã (mục 9). Bản vòng 2 (2026-12-23) sửa theo bảng phân loại vòng 1 đã duyệt; năm tác tử sửa mạch (Opus 5.5, `high`) viết từng mạch, tác tử viết storyboard ghép, đo và viết các mục chung (mục 16).
+
+## 0. Tóm tắt quyết định
+
+**Câu hỏi trung tâm** (`s01-05`, chép đúng ghi chú): "ngoài một điểm PageRank chung, liên kết giữa các trang còn cho những điểm xếp hạng nào?"; ba câu con trên mặt trang: "Điểm theo chủ đề?", "Điểm chống rác?", "Hai điểm mỗi trang?"; `s07-03` chép lại đúng câu này.
+
+1. **Tám mạch theo bố cục NT-DSFA-14 (NT-DSFA-16(d): tối đa 8):** 1 Mở đầu (khung NT11 cộng ba bài toán, mỗi bài một ví dụ có số, một bảng ứng dụng chung); 2 Xếp hạng theo chủ đề: PageRank theo chủ đề (thuật toán chính, vòng đầy đủ); 3 Ghép các véc-tơ chủ đề tính trước (cải tiến, vòng ngắn); 4 Phát hiện liên kết rác: TrustRank (thuật toán chính); 5 Khối lượng rác (cải tiến, vòng ngắn); 6 Xếp hạng theo hai vai trò: HITS (thuật toán chính); 7 Tổng kết; 8 Bài tập trên lớp.
+2. **Số trang: 71 + 12** (trần 72 + 14). Mạch 1: 12; mạch 2: 11; mạch 3: 9; mạch 4: 12; mạch 5: 8; mạch 6: 12; mạch 7: 7; mạch 8 (recitation): 12. Thời lượng 120 + 60 phút (mục 10).
+3. **Bài toán, thuật toán chính, cải tiến:**
+   - xếp hạng theo chủ đề: cách làm thô là lưu một véc-tơ cho mỗi người dùng ($8\cdot10^{18}$ byte, mạch 1); thuật toán chính PAGERANK-THEO-CHỦ-ĐỀ (MỘT-VÒNG-THEO-CHỦ-ĐỀ); cải tiến TRẢ-LỜI-TRUY-VẤN trên $k$ véc-tơ tính trước (Mệnh đề 04.8);
+   - liên kết rác: cách làm thô là PageRank đều, bị cụm thao túng khuếch đại (Hệ quả 04.13); thuật toán chính TRUSTRANK; cải tiến KHỐI-LƯỢNG-RÁC;
+   - hai vai trò: thuật toán chính HITS (LƯỢT-UY-TÍN, LƯỢT-TRUNG-TÂM, CHUẨN-HÓA-MAX, ĐỘ-THAY-ĐỔI-MAX); không có cải tiến trong deck (tốc độ hội tụ ở mục Đọc thêm của ghi chú, không lên deck).
+4. **Listing (NT-DSFA-14 bước 6):** năm thuật toán của ghi chú (04.4, 04.9, 04.16, 04.20, 04.24) mỗi cái một listing, tên viết hoa và nhãn bước in nghiêng trùng khối thuật toán của ghi chú và trùng tên hàm của gói (`pagerank_theo_chu_de`, `mot_vong_theo_chu_de`, `trustrank`, `khoi_luong_rac`, `hits`, `luot_uy_tin`, `luot_trung_tam`, `chuan_hoa_max`, `do_thay_doi_max`). Mỗi cột `<pre>` ≤ 13 dòng, mỗi dòng ≤ 40 ký tự (mục 4). Listing TRẢ-LỜI-TRUY-VẤN đứng sau một vòng tính trước không tên (T4).
+5. **Ví dụ chạy tay (▶):** 6 trang, mỗi ví dụ ngay sau listing của nó: `s02-05` (Ví dụ 04.4), `s03-06` (Ví dụ 04.7), `s04-06` (Ví dụ 04.10), `s05-04` (Ví dụ 04.12), `s06-05` và `s06-06` (Ví dụ 04.13, vòng 1 và vòng 2). Dữ liệu chỉ lấy từ ghi chú: đồ thị bốn trang (MMDS Hình 5.1 và 5.15), đồ thị bảy trang (bốn trang cộng cụm Y, P₁, P₂), đồ thị năm trang (MMDS Hình 5.18). Ngoài sáu trang này, `s01-09`, `s01-11` (mạch mở đầu) và `s07-04` (Tổng kết) cũng mang `data-handrun="true"` vì hiện từng bước một ví dụ hay một lời giải (NT-DSFA-16(c)).
+6. **Cài đặt (bước 7) và đánh giá (bước 8):** ba trang "Cài đặt PageRank theo chủ đề" (`s02-06`), "Cài đặt TrustRank" (`s04-07`), "Cài đặt HITS" (`s06-07`), lấy từ §2.3, §4.3, §6.3 của ghi chú và mã gói; không mã Python trên mặt trang (NT-DSFA-16(e)). TrustRank có trang "Đánh giá TrustRank" riêng (`s04-08`: bất biến, thời gian, bộ nhớ, số vòng). Hai cải tiến (mạch 3, 5) đi vòng ngắn, không có trang cài đặt.
+7. **Ứng dụng (bước 3):** một bảng `s01-12` cột `Bài toán | Hệ thống | Vai trò`, mỗi bài toán một hệ thống có nguồn ở ghi chú diễn giả và trang "Tài liệu tham khảo": Pinterest Pixie (xếp hạng theo chủ đề, Eksombatchai và cộng sự 2018), Google Search (chính sách liên kết rác, Google Search Central), Twitter WTF (hai vai trò, Gupta và cộng sự 2013). AltaVista và Yahoo! (dữ liệu đánh giá của Gyöngyi 2004, 2006) và NetworkX chỉ ở ghi chú diễn giả. Bảng chung thay cho một trang ứng dụng sau mỗi ví dụ (T8, lý do ở mục 12).
+8. **Câu hỏi của mạch (NT33):** mạch 1 `s01-09` (trang đứng đầu đồ thị bảy trang; lời giải ở fragment); mạch 2 ▶ `s02-05` (điểm của A sau vòng 1; lời giải ở fragment); mạch 3 `s03-03` (ô dấu hỏi khi bù nút cụt theo $v$, ba phương án; lời giải `s03-04`); mạch 4 `s04-09` (cách nào tăng được $y_\rho$; lời giải `s04-10`); mạch 5 ▶ `s05-04` (ngưỡng $s>0$ bắt trang nào; lời giải ở fragment cuối); mạch 6 ▶ `s06-05` ($h_{\mathrm C}$ qua các vòng; lời giải ở fragment cuối của ▶ `s06-06`); mạch 7 `s07-05` (câu hỏi tự kiểm tra, NT15); recitation mỗi bài một "Câu hỏi (Bài tập 04.k):".
+9. **Ví dụ của mạch (NT23), đúng một ví dụ tính tay mỗi mạch:** mạch 1 đồ thị bảy trang (`s01-09`; hai ví dụ bốn trang và năm trang chỉ để kết quả trên hình và bảng); mạch 2 Ví dụ 04.4; mạch 3 Ví dụ 04.7; mạch 4 Ví dụ 04.10; mạch 5 Ví dụ 04.12; mạch 6 Ví dụ 04.13; mạch 7 bài tập tổng hợp (câu hỏi ôn cuối chương, câu 1). Ví dụ khác (04.5, 04.6, 04.8, 04.9, 04.11, 04.14, 04.15) để lại một dòng kết quả hay vào ghi chú diễn giả.
+10. **Bài tập cuối mạch (bước 10):** 04.1 (`s02-10`), 04.2 (`s03-08`), 04.3 (`s04-11`), 04.4 (`s05-07`), 04.5 (`s06-11`) chỉ đề trên mặt trang, không dòng nguồn (NT-DSFA-8), lời giải ở ghi chú diễn giả; 04.10, 04.11 (thực hành) ở câu bài tập về nhà của `s07-06`; 04.6–04.9 là recitation (mạch 8).
+11. **VP-DSFA-10:** tên tiếng Việt đứng trước, tiếng Anh trong ngoặc ở lần đầu trên mặt trang hay trên nhãn hình (mục 3); giữ nguyên tên riêng PageRank, TrustRank, HITS; dấu thập phân phẩy.
+12. **Mật độ (đo bằng bộ mô phỏng `deck_lint.py`, mục 10):** 75 trang được đếm (bỏ bìa và 7 trang tiêu đề mạch); trung vị **30** (vòng 3, đúng trần NT17 của deck); **0 trang vượt trần** của công cụ; 35 trang có hình, trung vị 28. Số đếm ghi ở mỗi trang là số đo, không phải số ước tay. Trung vị đã ở trần: mọi chữ thêm khi dựng deck phải kèm phần bù.
+13. **Hình:** 35 hình mới `*-slide.svg` trong `img/lec-04/` (mục 5; chưa vẽ ở bước này), không hình dùng lại; 35 trang có hình; mọi mạch, kể cả Tổng kết, có ít nhất một hình (NT29). Hình mới gồm bản đồ chương (`s01-04`) và bản có câu hỏi trung tâm, nhãn "vì sao cần", nhãn ý tưởng, ký hiệu, mũi tên gọi và giả thiết ở đáy cột (`s07-03`, không lộ lời giải của `s07-04`); đồ thị bốn trang có mũi tên dịch chuyển; người kẹt ở C (`s03-04`); ba phương án lưu (hai bản); nhóm người lướt; hai pha; cụm ba nguồn điểm; thanh phân rã điểm của Y; tin cậy trên đồ thị bảy trang; trục số TrustRank; cột PageRank/TrustRank; hai trục ngưỡng; HITS vòng 1 và vòng 2; sai số HITS; ba hình lời giải và chuỗi có khuyên của recitation. Không hình nào mang số hình MMDS hay nhãn (a)/(b)/(c) trong `<title>`.
+14. **Màu (NT32):** `\tA` phần dịch chuyển, `\tB` phần đi theo liên kết và đóng góp từ ngoài, `\tD` số trang hỗ trợ $m$ và phần vào trang hỗ trợ; chỉ tô trên trang có hình mang cùng đại lượng: `s02-03`, `s04-01`, `s04-02` (mục 2); `\tC` (bù nút cụt) không dùng.
+15. **Rà soát kế tiếp:** vòng 3 của `codex_review.py` trên storyboard (toàn bài, rồi từng `### Mạch k`, `--prev` là báo cáo vòng 2), bảy tiêu chí và điều kiện dừng; mạch 1 miễn ba tiêu chí, mạch 7 miễn "Hiểu trực quan thuật toán".
+
+## 1. Bảng mạch
+
+| Mạch | Tên trên trang tiêu đề | Loại | Chức năng | Đầu vào | Đầu ra | Đóng góp vào câu hỏi trung tâm | Mục ghi chú, `note-topic-id` | Trang tiêu đề | Số trang | Phút | Câu hỏi của mạch / trang trả lời |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Mở đầu (trên "Nội dung": "Ba bài toán xếp hạng liên kết") | giới thiệu | bìa, tiên quyết, mục tiêu, nội dung (danh sách và bản đồ chương), vấn đề trung tâm; ba bài toán (đầu vào, đầu ra, giới hạn), mỗi bài một ví dụ có số; bảng ứng dụng | Bài 03: $F$, $\bar M$, PAGERANK, $4n+\ell$, Định lý 03.15 | $8\cdot10^{18}$ byte cho mỗi người dùng; Y đứng đầu với $9/29\approx0{,}310$, gấp 3 lần A; trang danh mục có hai vai trò | đặt ba câu hỏi con: điểm theo chủ đề, điểm chống rác, hai điểm cho mỗi trang | §1, Mục tiêu, Tiên quyết; `topic-01` đến `-04` | không (bìa) | 12 | 15 | `s01-09`: trang nào đứng đầu? / fragment cùng trang |
+| 2 | Xếp hạng theo chủ đề: PageRank theo chủ đề | thuật toán | định nghĩa $F_v$; tính chất giữ phân phối (một trang); ý tưởng so với Thuật toán 03.12; listing; chạy tay; cài đặt; tính đúng; hội tụ; chi phí; Bài tập 04.1 | $8\cdot10^{18}$ byte; $F$ của Bài 03 | $r^*_v=(9/35,59/210,19/105,59/210)$; $5n+\ell$ mỗi vòng; $\le2\beta^t$; $1{,}3\cdot10^{12}$ phép toán mỗi truy vấn | trả lời "điểm theo chủ đề" cho một $v$ | §2; `topic-05` đến `-09` | `s02-00` | 11 | 25 | ▶ `s02-05`: A sau vòng 1 / fragment cùng trang |
+| 3 | Ghép các véc-tơ chủ đề tính trước | thuật toán (cải tiến) | ba phương án lưu và tính; tính tuyến tính; phản ví dụ; listing có vòng tính trước; chạy tay; chi phí; Bài tập 04.2 | $r^*_v$ và chi phí của mạch 2 | $g=(3/10,13/60,4/15,13/60)$; tính trước $2{,}06\cdot10^{13}$, $1{,}28\cdot10^{11}$ byte; truy vấn 31 000 phép toán | trả lời "điểm theo chủ đề" cho mọi truy vấn với chi phí chịu được | §3; `topic-10` đến `-12` | `s03-00` | 9 | 12 | `s03-03`: ô dấu hỏi khi bù theo $v$ / `s03-04` |
+| 4 | Phát hiện liên kết rác: TrustRank | thuật toán | cụm thao túng, ba nguồn điểm và hệ số khuếch đại; trang không tới được có điểm 0; tập tin cậy; listing; chạy tay; cài đặt; đánh giá; TrustRank của trang đích; giới hạn ngưỡng; Bài tập 04.3 | Y $0{,}310$ (mạch 1); PAGERANK-THEO-CHỦ-ĐỀ (mạch 2) | $y=x/(1-\beta^2)+\dots$; $\rho$ của bảy trang, Y $38/261$; $y_\rho$ không phụ thuộc $m$; ngưỡng 0,16 bắt cụm Y, P₁, P₂ cùng A, C | trả lời một nửa "điểm chống rác": điểm tin cậy | §4; `topic-13` đến `-17` | `s04-00` | 12 | 22 | `s04-09`: cách nào tăng được $y_\rho$ / `s04-10` |
+| 5 | Khối lượng rác | thuật toán (cải tiến) | TrustRank thấp chưa chắc là rác (ý tưởng); định nghĩa $s_i$; listing; chạy tay; ngưỡng $s>0$; giả thiết cách ly bị vi phạm; Bài tập 04.4 | $r^*$ (Ví dụ 04.2), $\rho$ (mạch 4); ngưỡng TrustRank bắt cả A, C | $s$ của bảy trang; $s>0$ đúng Y, P₁, P₂; $K(9n+2\ell)+2n$ | trả lời nửa còn lại: trang có điểm chủ yếu từ rác | §5, Tình huống 04.3; `topic-18`, `-25` | `s05-00` | 8 | 12 | ▶ `s05-04`: ngưỡng $s>0$ bắt trang nào / fragment cuối |
+| 6 | Xếp hạng theo hai vai trò: HITS | thuật toán | phép lặp không chia tăng 6, 29, 139; định nghĩa $L$, $N$, $(a,h)$; ý tưởng so với Thuật toán 03.6; listing; chạy tay hai vòng; cài đặt; tính đúng; giới hạn; chi phí; Bài tập 04.5 | trang danh mục (mạch 1); MỘT-VÒNG, ĐỘ-THAY-ĐỔI (Bài 03) | $a^2$, $h^2$; $h^*\approx(1;0{,}358;0;0{,}717;0)$; $8n+2\ell$ | trả lời "hai điểm cho mỗi trang" | §6; `topic-19` đến `-23` | `s06-00` | 12 | 24 | ▶ `s06-05`: $h_{\mathrm C}$ qua các vòng / fragment cuối của ▶ `s06-06` |
+| 7 | Tổng kết | tổng kết | bảng kết quả; bảng thuật toán; vấn đề trung tâm trên bản đồ chương; bài tập tổng hợp; câu hỏi tự kiểm tra; tài liệu tham khảo | đầu ra mạch 1–6 | chọn phương pháp theo đầu ra; giả thiết không được bỏ | trả lời có điều kiện | Tóm tắt, Tình huống 04.1–04.2; `topic-26`, `-25` | `s07-00` | 7 | 10 | `s07-05` (NT15) |
+| 8 | Bài tập trên lớp | thực hành (recitation) | Bài tập 04.6–04.9 (MMDS 5.4.1(a), (c), (b); 5.5.2) | Hệ quả 04.13 (mạch 4); Định lý 04.28 (mạch 6) | ba hệ số của $x$: 1; $460/171$; $\to1$; $h^*=(1,0,\dots,0)$ | luyện mục tiêu 3 và 5 | `exercises.md` | `s08-00` | 12 | 60 | mỗi bài một "Câu hỏi (Bài tập 04.k):" |
+
+Tổng: 71 trang bài giảng (120 phút) + 12 trang recitation (60 phút) = 83 trang.
+
+**Liên kết giữa các mạch:**
+
+- 1 → 2: lưu một véc-tơ cho mỗi người dùng tốn $8\cdot10^{18}$ byte, nên cần tính $r^*_v$ theo yêu cầu; mạch 2 nhận $F$ và PAGERANK của Bài 03, chỉ đổi phần dịch chuyển.
+- 2 → 3: một lần tính $r^*_v$ tốn $86(5n+\ell)\approx1{,}3\cdot10^{12}$ phép toán, quá chậm khi người dùng đang chờ; mạch 3 dùng tính tuyến tính để ghép $k$ véc-tơ tính trước.
+- 2 → 4: TrustRank là PageRank theo chủ đề với $S=T$, tập các trang đã kiểm; mạch 4 gọi lại PAGERANK-THEO-CHỦ-ĐỀ với $v=v_T$.
+- 4 → 5: ngưỡng TrustRank 0,16 bắt cụm Y, P₁, P₂ nhưng cũng bắt A, C (Ví dụ 04.11); mạch 5 so TrustRank với PageRank của chính trang.
+- 5 → 6: ba phương pháp trên cho mỗi trang một điểm; trang danh mục của mạch 1 cần hai điểm. Mạch 6 tách hai vai trò, vẫn dùng phép lặp có đo thay đổi.
+- 6 → 7: bốn thuật toán, ba loại đầu ra; mạch 7 so chúng trên hai bảng và trả lời câu hỏi trung tâm trên bản đồ chương.
+- 7 → 8: recitation luyện mục tiêu 3 (ba biến thể cụm) và mục tiêu 5 (giới hạn HITS).
+
+## 2. Quy ước chung
+
+- **Khung:** `lecture-template.html`, 1280 × 720, `<html lang="vi" data-lecture="04">`, lớp gốc `course-deck lecture-04`; không `<style>`. `data-slide-id` dạng `lec04-sKK-mm`; trang tiêu đề mạch `lec04-sKK-00` với `id="mach-K"`, mạch $K$ mở ở `#/K`. Chân trang: "Giải thuật nền tảng của Khoa học dữ liệu · Học kỳ 1, 2026–2027 · Bài 04".
+- **Fragment:** chỉ trên các trang mang `data-handrun="true"`: sáu trang ▶ (`s02-05`, `s03-06`, `s04-06`, `s05-04`, `s06-05`, `s06-06`) và ba trang hiện từng bước theo NT-DSFA-16(c) (`s01-09`, `s01-11` của mạch mở đầu, `s07-04` của Tổng kết). `deck_lint.py` (`fragments: handrun-only`) chấp nhận cả chín trang, nên không cần ngoại lệ.
+  - mỗi fragment là một bước, gọi theo nhãn bước in nghiêng của ghi chú (*khởi tạo*, *một vòng*, *chia điểm*, *dịch chuyển*, *đo thay đổi*, *dừng*, *ghép*, *xếp hạng*, *tập tin cậy*, *lan tin cậy*, *PageRank*, *TrustRank*, *so sánh*, *lượt uy tín*, *lượt trung tâm*, *chuẩn hóa*);
+  - phần đổi ở bước đó được tô bằng viền đậm hay nền nhạt kèm nhãn chữ, không chỉ màu, không dùng bốn màu `term-a` … `term-d`;
+  - fragment chỉ thêm, không ẩn hay thay phần đã hiện; khi hiện hết, trang chứa đủ mọi bước (NT23), nên ảnh chụp `Reveal.slide(h, v, 99)` là bản đầy đủ;
+  - hàng bảng dùng `<tr class="fragment">`; hình hiện dần dùng `figure.handrun-stack` (các lớp SVG cùng viewBox chồng lên nhau, mỗi lớp một fragment) ở `s01-09`, `s01-11`, `s02-05`, `s04-06`, `s06-05`, `s06-06`; dòng chữ hay hàng bảng và lớp hình đi cùng mang chung `data-fragment-index` (`s01-09`, `s01-11`: 3 lượt; `s02-05`: lớp 1, 2, 3 đi cùng fragment 1, 2, 5; `s06-05`: 4 lượt; `s06-06`: 6 lượt, hàng $h^1$ hiện sẵn; `s07-04`: 3 ô lời giải, mỗi ô kèm số lý do, fragment đặt trên `td` (deck_lint chỉ đòi `data-handrun`); `s03-06`: bảng $R$ hiện sẵn, bảng $g$ dùng `tr.fragment`); CSS của `figure.handrun-stack`, nếu `lecture-course.css` chưa có, thêm theo lớp gốc `lecture-04` ở bước dựng deck;
+  - câu hỏi của mạch 2, 5 và 6 đứng sẵn trên mặt trang ▶, lời giải hiện ở fragment (NT33); câu hỏi của mạch 3 và 4 có lời giải ở trang kế.
+- **Số đếm (NT17), theo `deck_lint.py`:** từ có chữ cái hay số đứng riêng, ngoài KaTeX, cộng 1 cho mỗi `$…$`, cộng đủ âm tiết của nhãn SVG dài hơn 5 âm tiết; trong ô bảng chỉ tính từ có chữ cái; tiêu đề, công thức hiển thị, `<pre>`, ghi chú diễn giả không tính. Trần 40 (trang không hình), 30 (trang có hình; nhắm 20), 60 (tiêu đề khớp `CAP60_TITLE`: "Mục tiêu học tập", "Nội dung", "Bảng tổng kết", "Bảng tổng kết (tiếp)", "Tài liệu tham khảo"; trang "Bài tập …" không có "Lời giải:"). Trang "Tính đúng:" theo trần 40 của công cụ. Trung vị deck ≤ 30. Không ngoại lệ trần. Số đo bằng bộ mô phỏng `lec04/sb2/dem.py` (các hàm `unit`, `words`, `svg_labels`, `CAP60_TITLE` lấy thẳng từ `deck_lint.py`); nhãn của hình mới chưa vẽ tính 0, nên mọi nhãn hình mới ≤ 5 âm tiết.
+- **Mật độ trang listing:** chữ trong `<pre>` không tính; mỗi thủ tục ≤ 20 dòng; mỗi trang tối đa hai cột (`div.ex-grid2`), mỗi cột ≤ 14 dòng, mỗi dòng ≤ 40 ký tự; không thu cỡ chữ; chữ ngoài `<pre>` tính bình thường.
+- **Chỉ số ngoài KaTeX:** trong `<pre>` dùng chữ chỉ số Unicode khi có (`rᵢ`, `vᵢ`, `zᵢ`, `aⱼ`, `hᵢ`, `gᵢ`, `sᵢ`, `ρᵢ`), $r^*$ viết `r*`; chỉ số chạy khác viết trong ngoặc vuông (`R[q][i]`, `v[q]`).
+- **Mặt trang:** `Đầu vào:` và `Đầu ra:` mỗi nhãn một dòng; mỗi dòng hay câu trong hộp ≤ 20 đơn vị (LINE20); không đoạn hai câu ngoài hộp (PARA2); không công thức nội dòng có từ hai quan hệ ngoài bảng (INLINEREL): đưa vào công thức hiển thị hay ô bảng; trang bài tập trong mạch không dòng nguồn (NT-DSFA-8).
+- **Ghi chú diễn giả (NT22):** 40–150 âm tiết, tới khoảng 250 cho tính đúng, bài tập và lời giải; không "chúng ta", "ta thấy", "rõ ràng"; không "Mạch này …", không mã trang, không "Bước k"; gọi trang khác bằng tên đối tượng; kết bằng `<p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §k (…); Leskovec, Rajaraman và Ullman 2020, §5.x</p>`. Ghi chú diễn giả không gửi cho người rà, nên ý cần cho câu hỏi của mạch nằm trên mặt trang.
+- **Văn phong mặt trang:** nhãn được phép `Đầu vào:`, `Đầu ra:`, `Mô hình:`, `Giả thiết:`, `Kết luận:`, `Bất biến:`, `Câu hỏi:`, `Lời giải:`, `Nhắc lại:`, `Ký hiệu:`, `Trường hợp biên:`, `Diễn giải:`, `Trực quan.`, `Định nghĩa.`, `Mệnh đề.`, `Định lý.`, `Hệ quả.`, `Nhận xét.`, `Ví dụ.`, `Ý tưởng chứng minh.`; không nhãn "Ý tưởng" (bước ý tưởng là câu thường hay tiêu đề dạng câu ≤ 16 âm tiết); tiêu đề không mở bằng "Định lý:", "Mệnh đề:", "Hệ quả:", "Định nghĩa:", "Phản ví dụ:"; không "→" nối hai cụm chữ (NT18); không mã nội bộ, không định danh mã (`personalization`, `hits`, `ugc`); số hiệu kết quả của ghi chú ("Mệnh đề 04.8") tối đa một lần mỗi trang, sau câu phát biểu.
+- **Ba đồ thị mẫu (dùng ở mọi mạch, gọi theo đối tượng, VP-DSFA-6):**
+  - *đồ thị bốn trang* A, B, C, D: A → B, C, D; B → A, D; C → A; D → B, C (Bài 03, Ví dụ 03.1; MMDS Hình 5.1); $\beta=4/5$; không nút cụt;
+  - *đồ thị bảy trang*: đồ thị bốn trang thêm C → Y, Y → P₁, P₂, P₁ → Y, P₂ → Y (C có bậc ra 2); $n=7$, $m=2$; không nút cụt;
+  - *đồ thị năm trang* A, …, E: A → B, C, D; B → A, D; C → E; D → B, C; E không có liên kết ra (MMDS Hình 5.18).
+- **Bảng màu (NT32):** `\tA` (term-a) cho phần dịch chuyển $(1-\beta)v_i$, $b$ và mọi số hạng đến từ dịch chuyển; `\tB` (term-b) cho phần đi theo liên kết $\beta\sum r_j/d_j$ và đóng góp từ ngoài $x$, $x_\rho$; `\tC` (term-c) cho phần bù nút cụt $\beta\delta/n$; `\tD` (term-d) cho số trang hỗ trợ $m$ và số hạng $\beta m/((1+\beta)n)$. Chỉ tô khi trang có biểu diễn thứ hai của cùng đại lượng: `s02-03` (`\tA`, `\tB` với `bon-trang-dich-chuyen-slide.svg`), `s04-01` (`\tA`, `\tB`, `\tD` với `cum-ba-nguon-slide.svg`) và `s04-02` (`\tA`, `\tB`, `\tD` với `thanh-phan-ra-y-slide.svg`); `\tC` không dùng trong bài. Các trang công thức không hình (`s02-01`, `s04-09`, `s05-02`) không tô; không bao giờ chỉ dựa vào màu.
+
+## 3. Thuật ngữ và ký hiệu (VP-DSFA-10, NT9, NT32)
+
+| Tiếng Việt | Tiếng Anh | Trang đầu tiên trên mặt trang (hay nhãn hình) | Ký hiệu |
 |---|---|---|---|
-| s01-05 | Nhu cầu: "một tỷ người dùng cần thứ hạng theo ngữ cảnh, khó thao túng, tách hai vai trò." | dòng 2 và 4 trả lời các nhu cầu chưa đặt trên mặt trang; `sources/source.md` nêu giới hạn "có thể bị thao túng" | s01-08 → s01-05 → s01-03; thu hồi ở s06-02 |
-| s01-04 | Kết luận "số vector dài cần lưu giảm từ số người dùng xuống số chủ đề $k$"; ghi chú nối sang câu hỏi ôn nhánh theo liên kết | Kết luận cũ lặp dòng 1 của s01-05; thiếu nối ra | s01-03 → s01-04 → s01-06 |
-| s06-02 | dòng 1 nêu $v=\sum_jw_jv^{(j)}$ và $r^*$ của $v$; dòng 3 đọc Spam Mass so với 1; dòng 4 vector riêng ứng với trị riêng lớn nhất; Kết luận thu hồi mạch 2, 4, 5 | trả lời từng nhu cầu của s01-05 bằng kết luận, không chỉ bằng con số | s06-01 → s06-02 → s06-03 |
-| s06-05 | thêm "$r^0$ là phân phối", "$v=\sum_jw_jv^{(j)}$", "dịch chuyển đều, $b=(1-\beta)/n$"; HITS: không gian riêng một chiều, $LL^\mathsf Th=\lambda_{\max}h$ | giả thiết quyết định phải có trên bảng | s06-00 → s06-05 → s06-01 |
-| s05-09 | Giả thiết "trị riêng lớn nhất có không gian riêng một chiều"; Kết luận "vector riêng ứng với trị riêng lớn nhất" | mọi trị riêng đều có vector riêng; cách nói chuẩn của đại số tuyến tính | s05-08 → s05-09 → s05-10 |
-| s05-05 | gộp dòng dữ kiện với dòng "Tại A" (8 dòng) | trần 8 dòng của trang có bảng | không đổi |
-| s02-05, s04-02a, s03-05 | nhãn số hạng và mũi tên ra ngoài `\text{}` | 18 cảnh báo KaTeX; nay 0 | không đổi |
-| s04-04 | cột "$r_i$, PageRank nền (Bài 03)" | gọi tên PageRank nền trước s04-06 | s04-03 → s04-04 → s04-05 |
-| s03-07, s03-08, s04-07, s06-04, s07-01, s07-02 | "MMDS Hình 5.16", "MMDS Ví dụ 5.2/5.10"; s07-01 $\beta=4/5$; s04-07 $\rho_C=19/105$ | dẫn số hình của sách phải ghi rõ nguồn; thống nhất cách viết số | không đổi |
-| s06-00, s06-01, s06-03 | từ khóa có "Câu trả lời"; cận sai số dạng phân số; câu 1 bỏ công thức nội dòng bị ngắt | gọi tên trang trọng tâm; công thức không ngắt dòng | không đổi |
+| tập chủ đề | topic set | `s01-06` | $S$ |
+| phân phối dịch chuyển | teleport distribution | `s02-01` | $v$, $v_S$ |
+| PageRank theo chủ đề | topic-sensitive PageRank | `s02-01` (tiêu đề) | $r^*_v$ |
+| tập trang ứng viên | candidate page | `s03-05` | $C$, $c$ |
+| liên kết rác | link spam | `s01-08` | |
+| cụm thao túng | spam farm | `s01-08` (nhãn hình) | |
+| trang đích; trang hỗ trợ | target page; supporting page | `s01-08` (nhãn hình) | $y$, $p$, $m$ |
+| hệ số khuếch đại | (thuật ngữ của học phần, không ghi tiếng Anh) | `s04-02` | $1/(1-\beta^2)$ |
+| tập tin cậy | trusted set | `s04-04` | $T$, $v_T$ |
+| giả thiết cách ly gần đúng | approximate isolation | `s04-04` | |
+| tập hạt giống | seed set | `s04-08` | |
+| TrustRank | (tên riêng) | `s04-04` | $\rho$ |
+| khối lượng rác | spam mass | `s05-02` | $s_i$ |
+| trang trung tâm; điểm trung tâm | hub | `s01-10` (nhãn hình) | $h$ |
+| trang uy tín; điểm uy tín | authority | `s01-10` (nhãn hình) | $a$ |
+| HITS | hyperlink-induced topic search | `s06-02` | |
+| ma trận kề | adjacency matrix | `s06-01` | $L$ |
+| chuẩn hóa theo giá trị lớn nhất | (không lên mặt trang; chỉ ký hiệu) | `s06-02` | $N(z)$ |
+| trị riêng lớn nhất; véc-tơ riêng | (không ghi tiếng Anh: thuật ngữ đại số tuyến tính đã có) | `s06-09` | $\lambda_1$, $\psi_1$ |
 
-Ghi chú diễn giả sửa ở s01-04, s01-05, s01-06, s01-07, s02-00, s02-06, s03-08, s04-04, s04-07, s05-05, s05-06, s05-08, s05-11, s06-00, s06-02, s06-04, s06-05, s07-02.
+"Tập dịch chuyển (teleport set)" và "PageRank cá nhân hóa (personalized PageRank)" không lên mặt trang (#26, #45); ghi chú diễn giả dùng khi cần. Thuật ngữ của Bài 03 dùng lại không ghi tiếng Anh: nút cụt, bẫy liên kết, bù nút cụt, ma trận liên kết, điểm cố định, phép lặp lũy thừa, ánh xạ co, bước dịch chuyển. Ký hiệu $d_j$ (bậc ra) và $\delta(r)$ (tổng điểm nút cụt) có ở dòng "Ký hiệu:" của `s01-02`.
 
-### Sửa cuối sau rà lại (2026-10-14)
+## 4. Listing, công thức trung tâm, kết quả chính
 
-- **s03-05:** bỏ dòng "Bước 1: …; bước 2: …" khỏi mặt trang, nội dung chuyển vào ghi chú. Đếm theo `AGENTS.md` (mỗi khối công thức hiển thị một dòng), trang trước sửa có 7 dòng, nay 6; số "6" ghi ở bảng mật độ trước đó đếm hai khối $y=\dots$ trong một đoạn là một dòng, nên sai.
-- **s06-02:** dòng 3 tách $s_A=s_C=1/5$ (xa 1: chưa cần rà soát) khỏi $s_B=s_D=-23/95$; Kết luận "Spam Mass chỉ trang cần rà soát". Âm tiết 77/80.
-- **Ghi chú s06-05, s01-05:** bỏ câu nêu $b=0$ tại cụm (lời giải câu tự kiểm tra 3); thay câu mô tả cấu trúc trang ở s01-05 bằng bốn câu trả lời có điều kiện.
+**Listing (khớp ghi chú, mục "Các bước" của mỗi khối thuật toán):**
 
-## Ánh xạ chủ đề của ghi chú (2026-11-11)
+| Thuật toán của ghi chú | Thủ tục trên deck | Trang | Hàm của gói |
+|---|---|---|---|
+| 04.4 | PAGERANK-THEO-CHỦ-ĐỀ; MỘT-VÒNG-THEO-CHỦ-ĐỀ | `s02-04` (hai cột) | `pagerank_theo_chu_de`; `mot_vong_theo_chu_de` |
+| 04.9 | vòng tính trước không tên; TRẢ-LỜI-TRUY-VẤN | `s03-05` | (`check_practice.py`, phép ghép trong `kiem_muc_3`) |
+| 04.16 | TRUSTRANK | `s04-05` | `trustrank` |
+| 04.20 | KHỐI-LƯỢNG-RÁC | `s05-03` | `khoi_luong_rac` |
+| 04.24 | HITS; LƯỢT-UY-TÍN, LƯỢT-TRUNG-TÂM, CHUẨN-HÓA-MAX, ĐỘ-THAY-ĐỔI-MAX | `s06-04` (hai cột, 13 + 13 dòng) | `hits`; `luot_uy_tin`, `luot_trung_tam`, `chuan_hoa_max`, `do_thay_doi_max` |
 
-Ghi chú `materials/lec-04/lecture-note.md` viết lại theo chuẩn giáo trình. Mục này thay "Ánh xạ ghi chú tự học" ở trên; các mục `lec04-note-*` chỉ giữ làm lịch sử. Chú thích `<!-- note-topic-id: … -->` đặt trước tiêu đề mục tương ứng. Thứ tự trong ghi chú: nhu cầu có số → ví dụ dẫn nhập → định nghĩa → ví dụ có lời giải → kết quả hoặc thuật toán → chứng minh → vai trò giả thiết → trong thực hành → bài tập.
+**Công thức trung tâm (NT31; ≤ 4 số hạng gắn nhãn, nhãn ≤ 6 âm tiết, một dòng thế số, một dòng "Trực quan." hay một biểu diễn trực quan thay nó):**
 
-| Mã | note-topic-id | Mục ghi chú | Trang chiếu (`data-slide-id`) | Khối số hiệu | Vào → ra |
+| Trang | Công thức | Số hạng gắn nhãn | Dòng thế số (ví dụ của mạch) |
+|---|---|---|---|
+| `s01-02` | $F(r)=\beta\bar Mr+(1-\beta)u$ (nhắc lại, Bài 03) | (1) theo liên kết, (2) dịch chuyển đều | — |
+| `s02-01` | $F_v(r)_i=\beta\sum_{j\to i}r_j/d_j+\beta\delta(r)/n+(1-\beta)v_i$ | (1) đi theo liên kết, (2) bù nút cụt, (3) dịch chuyển về $S$ | hàng B: $\tfrac45(\tfrac13\cdot\tfrac9{35}+\tfrac12\cdot\tfrac{59}{210})+0+\tfrac15\cdot\tfrac12=\tfrac{59}{210}$ |
+| `s02-08` | $\lVert r^{t+1}-r^*_v\rVert_1\le\frac{\beta}{1-\beta}\Delta_t$ | (1) hệ số phóng đại, (2) đo được sau mỗi vòng | $t=1$: $4\cdot\tfrac4{25}=\tfrac{16}{25}$, sai số thật $\tfrac8{175}$ |
+| `s03-02` | $r^*_{\sum_qw_qv_q}=\sum_qw_q\,r^*_{v_q}$ | (1) PageRank với dịch chuyển trộn, (2) véc-tơ chủ đề $q$ | A: $\tfrac12\cdot\tfrac{12}{35}+\tfrac12\cdot\tfrac9{35}=\tfrac3{10}$ |
+| `s04-02` | $y=\frac{x}{1-\beta^2}+\frac{\beta}{1+\beta}\cdot\frac mn+\frac1{n(1+\beta)}$ | (1) từ ngoài, khuếch đại; (2) dịch chuyển vào hỗ trợ; (3) dịch chuyển vào đích | $\tfrac{190}{1827}+\tfrac8{63}+\tfrac5{63}=\tfrac9{29}$; thanh 0,104 / 0,127 / 0,079 |
+| `s04-09` | $y_\rho=\frac{x_\rho}{1-\beta^2}$, $p_\rho=\beta y_\rho/m$ (công thức chồng, hai số hạng dịch chuyển bị gạch) | (1) từ ngoài, khuếch đại | $\tfrac{38/725}{9/25}=\tfrac{38}{261}$ |
+| `s05-02` | $s_i=\frac{r^*_i-\rho_i}{r^*_i}=1-\rho_i/r^*_i$ | (1) phần không đến từ $T$, (2) toàn bộ PageRank | Y: $1-\tfrac{38}{81}=\tfrac{43}{81}\approx0{,}53$ |
+| `s06-02` | $a=N(L^{\mathsf T}h)$, $h=N(La)$ | (1) cộng $h$ trang nguồn, (2) cộng $a$ trang đích, (3) chia cho số lớn nhất | $La^*=(2{,}791;1;0;2;0)\to h^*$ |
+
+**Kết quả chính trên deck:** Định nghĩa 04.1, 04.2, 04.15, 04.19, 04.23; Mệnh đề 04.3, 04.5, 04.7, 04.8, 04.10, 04.12, 04.14, 04.17, 04.21, 04.26, 04.29; Bổ đề 04.27; Định lý 04.6, 04.28; Hệ quả 04.13. Không lên deck: Định lý 04.30 (Đọc thêm); Nhận xét 04.11, 04.18, 04.22, 04.25 chỉ ở ghi chú diễn giả hay trang cài đặt.
+
+## 5. Kế hoạch hình (NT25, NT29, NT30)
+
+Hình mới vẽ ở bước dựng deck bằng script trong `../tools/courses/ds-foundation-algorithms/2627-1/img/lec-04/scripts/`; chữ trong hình ≥ 22 px khi hiển thị ở 1600 × 900 (đo ở kích thước thật, bài học Bài 13); mọi nhãn ≤ 5 âm tiết, đặt trên phần tử; `<title>` và `<desc>` không mang số hình MMDS hay nhãn (a)/(b)/(c); `role="img"` và `alt` theo `<desc>`. Mô tả đủ (nhãn, phần tô, lớp chồng) ở trường **Hình:** của từng trang trong mục 6.
+
+| Tệp | Trang | Trạng thái | Nội dung chính |
+|---|---|---|---|
+| `ban-do-chuong-slide.svg` | `s01-04` | mới (từ `note-cau-truc-chuong-04.svg`, #16) | ba cột bài toán; hàng thuật toán chính và cải tiến; mũi tên "dùng lại" từ PageRank theo chủ đề sang TrustRank; không liên kết trong hình |
+| `hinh-5-15-slide.svg`, `hai-bang-diem-slide.svg` | `s01-07` | mới | đồ thị bốn trang, B, D viền đôi; hai nhóm cột "PageRank chung" / "về S = {B, D}"; nhãn "ngoài S" ở A, C |
+| `hinh-5-16-cum-thao-tung-slide.svg` | `s01-08` | mới (thay `hinh-5-16-cum-thao-tung.svg`, #9) | ba vùng trang; tên tiếng Anh của cụm thao túng, trang đích, trang hỗ trợ trên nhãn; vùng $T$ "đã kiểm tốt" |
+| `cum-thao-tung-slide.svg` (+ ba lớp `cum-thao-tung-lop1/2/3-slide.svg`) | `s01-09` | mới (#22, #23) | đồ thị bảy trang trên ba dải nền như `s01-08`; ba lớp: lời giải, thế số, vòng quanh cụm |
+| `cap-vai-tro-hits-slide.svg` | `s01-10` | mới | hai danh mục cùng trỏ tới ba trang học phần; nhãn "trung tâm (hub)", "uy tín (authority)" |
+| `hinh-5-18-slide.svg` (+ ba lớp `hinh-5-18-lop1/2/3-slide.svg`) | `s01-11`; nền của `s06-05`, `s06-06` (`s06-01` dùng `hinh-5-18-hang-cot-slide.svg`) | mới | đồ thị năm trang; E nhãn "không liên kết ra"; ba lớp của `s01-11`: "vòng 1", "góc trái: trung tâm" (lớp 1), "góc phải: uy tín", "= số cạnh vào" (lớp 2) |
+| `bon-trang-dich-chuyen-slide.svg` | `s02-03` (lớn), `s02-05` (nhỏ) | mới (H1, thay `hai-nhanh-di-chuyen-slide.svg`, #32) | đồ thị bốn trang, cạnh `term-b` mang "×1/3", "×1/2", "×1"; mũi tên dịch chuyển `term-a` "+1/10" vào B, D |
+| `ba-phuong-an-slide.svg` | `s03-01` | mới (thay `luu-vector-theo-chu-de.svg`, #47) | "lưu từng người" $8\cdot10^{18}$ byte; "tính khi hỏi" $1{,}3\cdot10^{12}$ phép toán; "chủ đề rồi ghép" $1{,}28\cdot10^{11}$ byte, ô "?" |
+| `hai-pha-slide.svg` | `s03-05` | mới (#55) | "Tính trước (một lần)" và "Mỗi truy vấn"; nhãn "cùng β", "chứa từ truy vấn" |
+| `cum-ba-nguon-slide.svg` | `s04-01` | mới (#60, #61) | cụm Y, P₁, P₂; mũi tên $x$ từ ngoài, $\beta y/m$, $\beta p$; "không có" vào trang hỗ trợ; vòng "giữ β²" |
+| `thanh-phan-ra-y-slide.svg` | `s04-02` | mới (#62) | thanh 0,310 chia 0,104 / 0,127 / 0,079; "dịch chuyển: 0,206" |
+| `cat-lien-ket-slide.svg` | `s04-03` | mới | C → Y gạch; "tới được từ B, D", "không lối ra", "dịch chuyển đều: 0,206" |
+| `tin-cay-bay-trang-slide.svg` | `s04-04` | mới (#64) | $T$ viền đôi; "đường tin cậy"; "cửa duy nhất"; cụm không nhận dịch chuyển |
+| `tin-cay-hien-dan-slide.svg` (năm lớp) | `s04-06` | mới (#67) | đồ thị bảy trang tô dần theo hàng; nhãn cạnh "½·⅕", "½·2/25"; "một liên kết mỗi vòng" (T5) |
+| `trustrank-truc-so-slide.svg` | `s04-10` | mới (thay `note-trustrank-truc-so.svg`, #9, #70) | trục 0–0,25; ngưỡng 0,16 bắt Y, P₁, P₂, A, C |
+| `cot-pr-tr-slide.svg` | `s05-01` | mới (#73) | cột nhóm PageRank/TrustRank bảy trang; ngưỡng 0,16; khoảng hở 0,164 ở Y |
+| `hai-truc-nguong-slide.svg` | `s05-05` | mới (thay `g7-khoi-luong-rac.svg`, #79) | trục TrustRank và trục $s$; ngưỡng 0,16 và ngưỡng 0 |
+| `t-c-vi-pham-slide.svg` | `s05-06` | mới (#80) | $T=\{\mathrm C\}$; nhãn "$s$ cũ / $s$ mới" (B, D −1,47 / 0,41); "nghi nhất" |
+| `nam-trang-hits-slide.svg` (lớp) | `s06-06` | mới (H2, #88) | đồ thị năm trang hiện cùng từng hàng; "trung tâm nhất", "uy tín nhất", "chỉ tới E" |
+| `sai-so-hits-slide.svg` | `s06-10` | mới (H3, #92) | cột sai số 0,167; 0,056; 0,023; "×0,42", "≈ λ₂/λ₁"; "τ = 10⁻³: vòng 7" |
+| `ban-do-chuong-tra-loi-slide.svg` | `s07-03` | mới (#97) | bản đồ chương thêm lớp trả lời: ô được chọn, chi phí trên Web, giả thiết ở đáy cột |
+| `ho-tro-tu-khuyen-slide.svg` | `s08-01` | mới (thay `ho-tro-tu-khuyen.svg`) | trang hỗ trợ có khuyên; "x từ ngoài", "m trang" |
+| `ho-tro-khuyen-va-dich-slide.svg` | `s08-03` | mới (thay `ho-tro-khuyen-va-dich.svg`) | như trên, thêm "về đích" |
+| `ho-tro-nut-cut-slide.svg` | `s08-06` | mới (thay `note-ho-tro-nut-cut.svg`) | trang hỗ trợ nét đứt, "không liên kết ra" |
+| `nhom-nguoi-luot-slide.svg` | `s03-02` | mới (vòng 2, #32) | người lướt chia nhóm theo trọng số $w_q$; thay dòng "Trực quan." |
+| `ba-phuong-an-dien-slide.svg` | `s03-07` | mới (vòng 2, #37) | bản đầy đủ của ba phương án: ô "?" điền 31 000 |
+| `hinh-5-18-hang-cot-slide.svg` | `s06-01` | mới (vòng 2, #55) | đồ thị năm trang tĩnh, nhãn "hàng A", "cột B" |
+| `nam-trang-hits-vong1-slide.svg` (lớp 0–4) | `s06-05` | mới (vòng 2, #57) | "khởi tạo: h = 1"; "nhận: số cạnh vào" 1, 2, 2, 2, 1; "÷2"; "+1, +1, +1"; "÷3", "h = 1/6" trên C |
+| `dong-gop-hits-slide.svg` | `s06-03` | mới (vòng 2, #62; thay `dong-gop-hits.svg`) | cạnh $i\to j$ và nút $k$; "một vòng: k → j → i" |
+| `ho-tro-tu-khuyen-loi-giai-slide.svg`, `ho-tro-khuyen-va-dich-loi-giai-slide.svg`, `ho-tro-nut-cut-loi-giai-slide.svg` | `s08-02`, `s08-04`, `s08-07` | mới (vòng 2, #8) | hình đề thêm nhãn cạnh "βy/m", "βp", "βp/2", "b", "không quay về" |
+| `chuoi-co-khuyen-slide.svg` | `s08-09` | mới (vòng 3, thay `chuoi-co-khuyen.svg`) | chuỗi năm nút, khuyên ở nút 1; "trang 1", "trang giữa", "trang n"; "2 đích", "1 đích", "0 đích" |
+| `nguoi-ket-o-c-slide.svg` | `s03-04` | mới (vòng 3) | hai khung cùng đồ thị bốn trang; cạnh C → A mờ, "đã bỏ"; cụm chấm ở C, "người kẹt" |
+
+Tổng: 35 tệp hình mới (không kể các tệp lớp chồng), không hình dùng lại; 35 trang có hình. Nhãn bổ sung ở vòng 3 (mô tả đủ ở trường **Hình:** của từng trang): `hinh-5-16-cum-thao-tung-slide` "liên kết rác (link spam)"; lớp 3 của `cum-thao-tung` bảy mũi tên "1/35", "cụm hứng 3/35"; `cap-vai-tro-hits-slide` "ít nội dung riêng"; `ba-phuong-an-slide` "đúng PageRank?", "thể thao", "động vật"; `nhom-nguoi-luot-slide` "R[1]", "R[2]"; `ba-phuong-an-dien-slide` "không phụ thuộc n"; `cum-ba-nguon-slide` "giữ β² = 0,64"; `thanh-phan-ra-y-slide` khúc 0,037 | 0,024 | 0,015 | …, "mỗi vòng giữ β²"; `trustrank-truc-so-slide` mốc "x_ρ: 0,052", "×25/9", "T không trỏ vào cụm", "ngoài T"; `hai-truc-nguong-slide` trục dưới đảo chiều; `dong-gop-hits-slide` "k, i cùng trỏ j", "h_k tới h_i"; `nam-trang-hits-vong1-slide` "+1/2" (C → E), "h¹ = (6,3,1,4,0)/6"; `nam-trang-hits-slide` thêm lớp 0, "+1", "+2/3", "+1/10"; `sai-so-hits-slide` trục "sai số so với h*", "×0,41"; `ban-do-chuong-tra-loi-slide` mũi tên gọi "tính trước k lần", "gọi", ký hiệu "S: trang chủ đề", "T: trang đã kiểm", "s = 1 − ρ/r*", "dịch chuyển đều", "bù chia đều", "ghép cần:"; hai hình lời giải `ho-tro-*` mũi tên "b" vào cả trang đích. Nhãn bổ sung ở vòng 2 (mô tả đủ ở trường **Hình:** của từng trang): `hai-bang-diem-slide` "về S = {B, D}", "ngoài S"; `hinh-5-16-cum-thao-tung-slide` "liên kết rác"; lớp 2–3 của `cum-thao-tung` 19/203, 31/203, "1/35", "dịch chuyển vào cụm"; `ban-do-chuong-slide` "tách hai vai trò"; `hinh-5-18-slide` "vòng 1"; `bon-trang-dich-chuyen-slide` "×1/3", "×1/2", "×1", "+1/10"; `ba-phuong-an-slide` "k = 16 chủ đề", "từ trang vừa xem"; `hai-pha-slide` "bù đều", "đều trên S_q"; `thanh-phan-ra-y-slide` "x: 0,037", "×25/9", "tăng theo m", thanh mờ "A: 0,103"; `cat-lien-ket-slide` "giả sử bỏ", "giữ trọn tổng 1"; `tin-cay-bay-trang-slide` "mất (2), (3)", "ngoài T"; `trustrank-truc-so-slide` "sát nhau"; `cot-pr-tr-slide` "tập T", "nhận thêm từ T"; `hai-truc-nguong-slide` cùng tỷ lệ với trục số TrustRank, "gần như bằng"; `t-c-vi-pham-slide` "trỏ tới rác", "có bình luận", "tin cậy qua A", "vẫn bắt, yếu"; `nam-trang-hits-slide` "5/3", "h = 1/29"; `sai-so-hits-slide` khoảng ngắt, "λ₂ gần λ₁: chậm", "Δ không cho cận"; `ban-do-chuong-tra-loi-slide` bỏ lớp "chọn" và nhãn chi phí. Không còn dùng trên deck: `hinh-5-16-cum-thao-tung.svg`, `note-trustrank-truc-so.svg`, `g7-khoi-luong-rac.svg`, `tap-tin-cay.svg`, `luu-vector-theo-chu-de.svg`, `hai-nhanh-di-chuyen.svg`, `luong-hang-trong-cum.svg`, `dong-gop-hits.svg` (các hình này vẫn ở ghi chú). Không vẽ hình cho Định lý 04.6: trang công thức sẽ chuyển sang trần 30.
+
+## 6. Từng trang
+
+Mỗi trang ghi: chức năng và bước NT-DSFA-14; việc của sinh viên và sản phẩm kiểm được; nguồn trong ghi chú; mặt trang (chữ gần bản cuối); hình; ghi chú diễn giả (tóm tắt); dòng cuối gom loại nội dung NT30, số đếm đo bằng bộ mô phỏng (NT17), fragment, mục tiêu (NT34), `note-topic-id`, quyết định.
+
+### Mạch 1 — Mở đầu (`#/1`, 12 trang, 15 phút)
+
+Khung NT11 (bìa, tiên quyết, mục tiêu học tập, nội dung, vấn đề trung tâm), rồi ba bài toán theo thứ tự của ghi chú §1.1–1.3, mỗi bài một trang bài toán (đầu vào, đầu ra, giới hạn) và một trang ví dụ có số; bảng ứng dụng chung ở cuối (`s01-12`, lý do ở §12). Trang "Nội dung" có danh sách tám mạch (liên kết `#/k`) cạnh hình bản đồ chương `ban-do-chuong-slide.svg`. Ví dụ tính tay của mạch (NT23) là đồ thị bảy trang (`s01-09`), đồng thời là câu hỏi của mạch; hai ví dụ bốn trang và năm trang chỉ để kết quả trên hình và bảng, phần tính ở mạch 2 và mạch 6. Mạch mở đầu được dùng fragment (NT-DSFA-16(c)): `s01-09` và `s01-11` mang `data-handrun="true"`, mỗi lượt bấm thêm một dòng hay một lớp hình chồng (`figure.handrun-stack`, CSS theo lớp gốc `lecture-04`).
+
+#### `lec04-s01-01` — PageRank theo chủ đề, liên kết rác và HITS (bìa)
+
+- **Chức năng:** bìa NT11; luận điểm một câu.
+- **Mặt trang:**
+  - `h1` "PageRank theo chủ đề, liên kết rác và HITS"; dòng phụ "Bài 04".
+  - `p.thesis`: "Đổi nơi dịch chuyển hoặc tách hai vai trò của trang để giải ba bài toán xếp hạng mới." (19 âm tiết ≤ 22, `THESIS22`; một câu, không `<br>`; từ đã có từ Bài 03: "dịch chuyển", "xếp hạng", "vai trò").
+  - dòng học phần, học kỳ, đơn vị theo `lecture-template.html`: "Giải thuật nền tảng của Khoa học dữ liệu"; "Học kỳ 1 · Năm học 2026–2027"; "Trường Đại học Công nghệ · Đại học Quốc gia Hà Nội".
+  - dòng nguồn (NT-DSFA-8, chỉ ở bìa): "Dựa trên Leskovec, Rajaraman, Ullman, *Mining of Massive Datasets*, ấn bản 3, Chương 5 (mmds.org)."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** Ba bài toán: xếp hạng theo chủ đề, phát hiện liên kết rác, xếp hạng theo hai vai trò. Đổi nơi dịch chuyển về một tập trang thuộc chủ đề cho PageRank theo chủ đề. Đổi nơi dịch chuyển về một tập trang đã kiểm cho TrustRank; so TrustRank với PageRank của chính trang cho khối lượng rác. Tách mỗi trang thành hai vai trò cho HITS. Cả bốn phương pháp vẫn là phép lặp có đo thay đổi như Bài 03. Nguồn: ghi chú bài giảng Bài 04, phần mở đầu; Leskovec, Rajaraman và Ullman 2020, §5.3–5.5.
+- **NT30:** —. **Số đếm:** không tính (bìa). **Fragment:** không. **Mục tiêu:** —. **note-topic-id:** `lec-04-topic-01`. **Quyết định:** thêm; luận điểm khớp năm phương pháp (#13).
+
+#### `lec04-s01-02` — Tiên quyết và quy ước
+
+- **Chức năng:** NT11; nhắc kết quả Bài 03 dùng lại, gắn nhãn hai số hạng của $F$ (số hạng (2) là chỗ bài này đổi); quy ước ký hiệu.
+- **Việc của sinh viên; sản phẩm:** nhớ lại $F$, $d_j$, $\delta(r)$ và chi phí $4n+\ell$; dùng lại ở `s02-01`, `s02-04`, `s02-09`.
+- **Nguồn:** ghi chú, Kiến thức tiên quyết và Bảng ký hiệu (Định nghĩa 03.10, 03.11, Thuật toán 03.12, Định lý 03.15).
+- **Mặt trang:**
+  - "**Nhắc lại:** $F$ có đúng một điểm cố định $r^*$; PAGERANK tốn $4n+\ell$ phép toán mỗi vòng."
+  - $$r^*=F(r^*),\qquad F(r)=\underbrace{\beta\bar Mr}_{(1)}+\underbrace{(1-\beta)u}_{(2)}$$
+  - `p.formula-legend`: "(1) theo liên kết; (2) dịch chuyển đều."
+  - "**Ký hiệu:** $\ell$ liên kết; $d_j$ bậc ra; $\delta(r)$ tổng điểm nút cụt; $\beta=4/5$."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 150 âm tiết):** Số hạng (1) chia điểm theo liên kết, phần của nút cụt chia đều cho $n$ trang; số hạng (2) là bước dịch chuyển đều. Bài này đổi số hạng (2) cho hai bài toán đầu và tách điểm làm hai cho bài toán thứ ba. Bài 03 viết $m$ cho số liên kết; bài này dùng $\ell$, vì $m$ dành cho số trang hỗ trợ của cụm thao túng. Điểm cố định duy nhất theo Định lý 03.15; PAGERANK là Thuật toán 03.12; mọi ví dụ của bài dùng $\beta=4/5$. Kết quả về ma trận đối xứng chỉ dùng cho HITS và được nhắc lại ở đó. Ba câu ôn nhanh: một vòng từ $u$ cho A điểm $7/20$; số hạng $(1-\beta)u$ triệt tiêu trong $F(x)-F(y)$; ma trận $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ có trị riêng 3 và 1. Nguồn: ghi chú bài giảng Bài 04, Kiến thức tiên quyết, Bảng ký hiệu.
+- **NT30:** công thức có nhãn số hạng (NT31). **Số đếm:** 39 (đo; trần 40). **Fragment:** không. **Mục tiêu:** —. **note-topic-id:** `lec-04-topic-01`. **Quyết định:** sửa (#14): $F$ thành công thức hiển thị có nhãn (1)(2), không chữ Việt trong `\text{}`; dòng Ký hiệu bỏ $m$, $k$, thêm $d_j$, $\delta(r)$.
+
+#### `lec04-s01-03` — Mục tiêu học tập
+
+- **Chức năng:** NT11, NT34; sáu mục tiêu của ghi chú, mỗi dòng động từ cộng đối tượng, ≤ 12 âm tiết (`OBJ12`).
+- **Mặt trang:** danh sách đánh số:
+  1. "Tính PageRank theo một tập chủ đề"
+  2. "Ghép véc-tơ chủ đề cho một truy vấn"
+  3. "Tính điểm trang đích của cụm thao túng"
+  4. "Tính TrustRank và khối lượng rác"
+  5. "Chạy tay hai vòng HITS"
+  6. "Chọn phương pháp theo đầu ra cần có"
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 70 âm tiết):** Mục tiêu 1 và 2 ứng với PageRank theo chủ đề và phép ghép véc-tơ tính trước; mục tiêu 3 và 4 ứng với TrustRank, khối lượng rác và ba bài cụm thao túng trên lớp; mục tiêu 5 ứng với HITS và bài giới hạn của HITS trên lớp; mục tiêu 6 ứng với phần Tổng kết. Nguồn: ghi chú bài giảng Bài 04, Mục tiêu học tập.
+- **NT30:** —. **Số đếm:** 42 (đo; trần 60). **Fragment:** không. **Mục tiêu:** 1–6. **note-topic-id:** `lec-04-topic-01`. **Quyết định:** sửa tiêu đề "Mục tiêu học tập" (#8).
+
+#### `lec04-s01-04` — Nội dung
+
+- **Chức năng:** NT11; danh sách đánh số tám mạch (cột trái, mỗi mục là liên kết `#/k`, tên trùng trang tiêu đề mạch, đúng yêu cầu `<li>` của `deck_lint.py`) cạnh bản đồ chương (cột phải, #16, NT30): ba cột bài toán, hàng thuật toán chính và cải tiến, mũi tên "dùng lại".
+- **Việc của sinh viên; sản phẩm:** chỉ trên hình bài toán nào dẫn tới thuật toán nào, và thuật toán nào dùng lại thuật toán khác.
+- **Nguồn:** ghi chú §1 (hình bản đồ chương và đoạn sau hình); `lec-04-topic-01`.
+- **Mặt trang (`div.ex-grid2`, cột trái 40 %, cột phải 60 %):**
+  - cột trái, `<ol>` tám mục, mỗi mục `<a href="#/k">`:
+    1. "Ba bài toán xếp hạng liên kết"
+    2. "Xếp hạng theo chủ đề: PageRank theo chủ đề"
+    3. "Ghép các véc-tơ chủ đề tính trước"
+    4. "Phát hiện liên kết rác: TrustRank"
+    5. "Khối lượng rác"
+    6. "Xếp hạng theo hai vai trò: HITS"
+    7. "Tổng kết"
+    8. "Bài tập trên lớp"
+  - dưới danh sách: "**Đọc trước:** ghi chú bài giảng Bài 04, §1."
+  - cột phải: hình `ban-do-chuong-slide.svg` (`<img>`, không chứa liên kết, để dãy `#/k` của trang chỉ đến từ danh sách).
+- **Hình:** `ban-do-chuong-slide.svg` (mới, dựng từ hình ghi chú note-cau-truc-chuong-04.svg; bỏ "Mục k"). viewBox 1200 × 600; hình rộng khoảng 740 px trên trang 1280, nên chữ ≥ 29 đơn vị viewBox để đạt ≥ 22 px ở 1600 × 900; người vẽ nới chiều rộng ô (tới 330) và ngắt nhãn ô thành hai dòng khi cần, giữ tỷ lệ bố cục dưới đây. Bố cục (tọa độ viewBox, để bản `ban-do-chuong-tra-loi-slide.svg` của mạch 7 dựng chồng lên, giữ nguyên mọi phần tử và tọa độ):
+  - ô trên cùng `id="o-bai03"`, x 215–1185, y 10–64, nền xám: "Bài 03: PageRank chung"; ba mũi tên xuống ba cột.
+  - cột nhãn hàng bên trái, x = 105, chữ nghiêng: "1. Ba bài toán" (y 166), "thuật toán chính" (y 316), "cải tiến" (y 466).
+  - ba cột, tâm x = 340 (xanh lam, như bản ghi chú), 700 (cam), 1060 (lục); mỗi ô rộng 250, cao 92; chữ ô ở dòng trên (y ô + 36); dòng dưới (y ô + 72) để trống, dành cho lớp trả lời của mạch 7.
+  - hàng bài toán (y 120–212): `o-bt1` "Theo chủ đề" kèm biểu tượng hai đỉnh viền đôi; `o-bt2` "Liên kết rác" kèm biểu tượng ba đỉnh trong khung nét đứt; `o-bt3` "Hai vai trò" kèm biểu tượng một đỉnh trỏ tới ba đỉnh; cả hàng trong một khung nét đứt.
+  - hàng thuật toán chính (y 270–362): `o-m2` "2. PageRank theo chủ đề", `o-m4` "4. TrustRank", `o-m6` "6. HITS".
+  - hàng cải tiến (y 420–512): `o-m3` "3. Ghép véc-tơ", `o-m5` "5. Khối lượng rác"; cột phải để trống (HITS không có cải tiến trong bài).
+  - mũi tên dọc hàng bài toán → hàng thuật toán chính: một nhãn chung "đổi nơi dịch chuyển" đặt giữa hai mũi tên cột trái và cột giữa (x ≈ 520, y 244); nhãn "tách hai vai trò" cạnh mũi tên cột phải (x ≈ 1150, y 244; cùng chữ với luận điểm bìa).
+  - mũi tên ngang nét đứt `o-dung-lai` từ cạnh phải `o-m2` (x 465, y 316) tới cạnh trái `o-m4` (x 575, y 316), nhãn "dùng lại" phía trên (y 302).
+  - hàng cuối (y 536–590): `o-m7` "7. Tổng kết" (x 215–690), `o-m8` "8. Bài tập trên lớp" (x 710–1185).
+  - nhãn hàng và nhãn ô cách nhau theo chiều dọc hơn 1,5 cỡ chữ, nên công cụ không gộp hai nhãn thành một nhãn dài; mọi nhãn ≤ 5 âm tiết; tô: không có phần tô riêng (trang mục lục); `<title>` "Bản đồ Bài 04", `<desc>` kể ba cột, các số mạch và mũi tên "dùng lại", không số hình MMDS.
+- **Ghi chú diễn giả (khoảng 70 âm tiết):** Mỗi cột đọc từ trên xuống: bài toán, thuật toán chính, cải tiến. Hai cột đầu đổi nơi dịch chuyển; cột phải tách hai vai trò của trang thành hai điểm. Mũi tên "dùng lại": TrustRank là PageRank theo chủ đề với tập dịch chuyển là các trang đã kiểm. Phép ghép véc-tơ và khối lượng rác là hai cải tiến ngắn. Nguồn: ghi chú bài giảng Bài 04, §1.
+- **NT30:** cấu trúc (bản đồ chương thay danh sách tám dòng). **Số đếm:** 55 (đo; trần 60). **Fragment:** không. **Mục tiêu:** —. **note-topic-id:** `lec-04-topic-01`. **Quyết định:** sửa (#16, T3): thêm hình bản đồ cạnh danh sách; danh sách tám mục giữ lại vì NT11 đòi tên mục trùng tên trang tiêu đề mạch và `deck_lint.py` đếm `<li>` của trang "Nội dung" (STRUCT).
+
+#### `lec04-s01-05` — Vấn đề trung tâm
+
+- **Chức năng:** NT11; một hộp "Câu hỏi:" chép đúng câu hỏi trung tâm của ghi chú (dòng 3), ≤ 20 đơn vị (`LINE20`); dưới hộp ba câu hỏi con, mỗi câu ứng một cột của bản đồ chương và một câu trả lời của trang "Vấn đề trung tâm" ở Tổng kết; quy mô và câu trả lời từng phần chỉ ở ghi chú diễn giả.
+- **Mặt trang:** một hộp, rồi danh sách đánh số 1–3 ngoài hộp, theo thứ tự ba cột của bản đồ chương:
+  - "**Câu hỏi:** ngoài một điểm PageRank chung, liên kết giữa các trang còn cho những điểm xếp hạng nào?"
+  - "Điểm theo chủ đề?"
+  - "Điểm chống rác?"
+  - "Hai điểm mỗi trang?"
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 125 âm tiết, câu trả lời từng phần chỉ ở đây):** Ba câu hỏi con: điểm theo chủ đề người dùng quan tâm; điểm mà trang tự dựng không nâng được; hai điểm cho mỗi trang. Web có $n=10^9$ trang, $\ell=10^{10}$ liên kết. Điểm theo chủ đề: $r^*_v$, khoảng $1{,}3\cdot10^{12}$ phép toán cho một phân phối $v$; ghép 16 véc-tơ tính trước, $1{,}28\cdot10^{11}$ byte, 31 000 phép toán mỗi truy vấn. Điểm chống rác: TrustRank và khối lượng rác, $K(9n+2\ell)+2n\approx2{,}50\cdot10^{12}$ phép toán. Hai điểm cho mỗi trang: HITS, $8n+2\ell$ phép toán mỗi vòng. Mỗi câu trả lời có điều kiện: hai phép lặp dùng cùng $\beta$, $v$ là phân phối, tập tin cậy không trỏ vào cụm, $\lambda_1$ đơn. Nguồn: ghi chú bài giảng Bài 04, phần mở đầu và Tóm tắt chương.
+- **NT30:** —. **Số đếm:** 30 (đo; trần 40). **Fragment:** không. **Mục tiêu:** —. **note-topic-id:** `lec-04-topic-01`. **Quyết định:** sửa (#17 vòng 1): đúng câu của ghi chú, bỏ vế quy mô và chi phí; sửa (#17 vòng 2): thêm ba câu hỏi con dưới hộp; sửa (vòng 3, M1 góp ý s01-05): đánh số 1–3 theo ba cột của bản đồ.
+
+#### `lec04-s01-06` — Bài toán: xếp hạng theo chủ đề
+
+- **Chức năng:** bước 1 (bài toán) cho bài toán theo chủ đề: đầu vào, đầu ra, giới hạn có số; cách làm thô.
+- **Việc của sinh viên; sản phẩm:** tính dung lượng của cách lưu một véc-tơ cho mỗi người dùng; nêu được vì sao cần tính theo yêu cầu.
+- **Nguồn:** §1.1, Ví dụ 04.1 (quy mô); `lec-04-topic-02`.
+- **Mặt trang:**
+  - "Tìm «jaguar» về xe: trang về xe lên trước."
+  - "**Đầu vào:** tập chủ đề (topic set) $S$: trang về xe."
+  - "**Đầu ra:** điểm cao cho $S$ và trang $S$ trỏ tới."
+  - "Mỗi người một véc-tơ điểm; $10^9$ người:"
+  - $$10^9\cdot8n=10^9\cdot\underbrace{8\cdot10^9}_{8\ \text{GB}}=8\cdot10^{18}\ \text{byte}\qquad(n=10^9)$$
+- **Hình:** không (một phép nhân; hình hai phương án lưu ở `s03-01`, nơi có phương án thứ hai để so).
+- **Ghi chú diễn giả (khoảng 120 âm tiết):** «Jaguar» có thể là con báo đốm, một hãng ô tô hay một phiên bản hệ điều hành. PageRank của Bài 03 chỉ phụ thuộc đồ thị, nên mọi người dùng nhận cùng một thứ tự. Đầu vào còn có đồ thị web và $\beta$. Tập chủ đề là tập trang đã biết thuộc chủ đề, không phải tập tên chủ đề. Mỗi người cần cả một véc-tơ cỡ PageRank chung, 8 GB; lưu sẵn cho mọi người cần $8\cdot10^{18}$ byte. Giới hạn thứ hai: mỗi véc-tơ cần một lần lặp trên cả đồ thị, nên tính khi người dùng gửi truy vấn cũng tốn. Nguồn: ghi chú bài giảng Bài 04, §1.1, Ví dụ 04.1; Leskovec, Rajaraman và Ullman 2020, §5.3.1.
+- **NT30:** quy mô (công thức hiển thị). **Số đếm:** 38 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-02`. **Quyết định:** sửa (#18): ví dụ «jaguar», $S$ là tập trang, Đầu vào và Đầu ra mỗi nhãn một dòng (#4), đầu ra khớp §1.1; sửa (#19 vòng 2): tiêu đề "Bài toán: xếp hạng theo chủ đề", mốc 8 GB trong công thức hiển thị; vế "mỗi véc-tơ một lần lặp trên cả đồ thị" không lên mặt trang (đo 47 > 40), để ở ghi chú diễn giả.
+
+#### `lec04-s01-07` — Ví dụ: dịch chuyển về B và D
+
+- **Chức năng:** bước 2 (ví dụ) cho bài toán theo chủ đề; hai nhóm cột "PageRank chung" và "về S = {B, D}"; phép tính ở mạch 2 (NT23: ví dụ tính tay của mạch 1 là `s01-09`).
+- **Việc của sinh viên; sản phẩm:** đọc hai nhóm cột; chỉ ra trang tăng, trang giảm, và vì sao A vẫn cao.
+- **Nguồn:** §1.1, Ví dụ 04.1 và đoạn sau Định nghĩa 04.1 ($r^*_v$ với $S=\{\mathrm B,\mathrm D\}$); `lec-04-topic-02`.
+- **Mặt trang:**
+  - "Đồ thị bốn trang: PageRank chung cho B, C, D cùng $0{,}226$."
+  - "Người quan tâm B, D cần B, D vượt C."
+- **Hình:** hai hình cạnh nhau: `hinh-5-15-slide.svg` (mới: đồ thị bốn trang; B, D viền đôi, nhãn "tập S") và `hai-bang-diem-slide.svg` (mới: hai nhóm cột, mỗi nhóm bốn cột A, B, C, D, số trên đầu cột; nhóm trái nhãn "PageRank chung" 0,321; 0,226; 0,226; 0,226, một đường ngang nét đứt ở mức 0,226 qua ba cột B, C, D; nhóm phải nhãn "về S = {B, D}" 0,257; 0,281; 0,181; 0,281; tô: cột B, D nhóm phải viền đậm; nhãn "ngoài S" ở chân cột A và cột C nhóm phải; nhãn "B trỏ tới A" trên đỉnh cột A nhóm phải, cách nhãn "ngoài S" hơn 1,5 cỡ chữ (không gộp nhãn); không nhãn chỉ mạch).
+- **Ghi chú diễn giả (khoảng 110 âm tiết):** Nhóm trái là PageRank của Bài 03 trên đồ thị này: $(9/28,19/84,19/84,19/84)$, B, C, D đồng hạng. Nhóm phải là điểm khi bước dịch chuyển chỉ về B, D: $(9/35,59/210,19/105,59/210)$. B, D lên đầu; C xuống $0{,}181$ vì không nhận phần dịch chuyển; A không thuộc $S$ nhưng vẫn $0{,}257$ vì B trỏ tới A và A nhận trọn điểm của C. Cách tính và phép kiểm hai hàng ở phần PageRank theo chủ đề. Câu tự kiểm tra: với $S=\{\mathrm A\}$, $v_S=(1,0,0,0)$ và thành phần A của $F_{v_S}(u)$ là $\tfrac45\cdot\tfrac38+\tfrac15=\tfrac12$. Nguồn: ghi chú bài giảng Bài 04, §1.1; Leskovec, Rajaraman và Ullman 2020, §5.3.2, Hình 5.15.
+- **NT30:** so sánh (biểu đồ cột) và cấu trúc (đồ thị). **Số đếm:** 22 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-02`. **Quyết định:** sửa (#19 vòng 1): hai nhóm cột, nhãn "B trỏ tới A", bỏ nhãn chỉ mạch; sửa (#16 vòng 2): nhãn nhóm phải "về S = {B, D}", nhãn "ngoài S" trên A, C.
+
+#### `lec04-s01-08` — Bài toán: liên kết rác và cụm thao túng
+
+- **Chức năng:** bước 1 cho bài toán liên kết rác: đầu vào $T$, đầu ra, giới hạn; ba vùng trang người dựng cụm tác động được; ra mắt bốn thuật ngữ (liên kết rác, cụm thao túng, trang đích, trang hỗ trợ); tiếng Anh của cả bốn thuật ngữ ở lần đầu, trên nhãn hình.
+- **Việc của sinh viên; sản phẩm:** chỉ trên hình vùng nào người dựng cụm đặt được liên kết, và các trang $T$ nằm ở vùng nào.
+- **Nguồn:** §1.2, Định nghĩa 04.2 (ý), Hình 5.16 của MMDS; `lec-04-topic-03`.
+- **Mặt trang:**
+  - "**Đầu vào:** tập nhỏ $T$ trang tốt đã kiểm."
+  - "**Đầu ra:** điểm cụm không nâng được; thứ tự rà soát."
+  - "Người kiểm xem ít trang; cụm lớn tùy ý."
+- **Hình:** `hinh-5-16-cum-thao-tung-slide.svg` (mới, thay hinh-5-16-cum-thao-tung.svg theo #9: bỏ nhãn "đóng góp từ ngoài vào đích", `<title>` không mang số hình MMDS, chữ ≥ 22 px). Ba vùng nền nhạt trái sang phải; tên vùng ở đầu vùng, ví dụ ở chân vùng, cách nhau hơn 1,5 cỡ chữ (không gộp nhãn):
+  - vùng "không tác động", chân vùng "phần lớn Web"; ba đỉnh viền đôi, nhãn "T: đã kiểm tốt".
+  - vùng "tác động được", chân vùng "blog, diễn đàn"; một đỉnh có biểu tượng bình luận.
+  - vùng "sở hữu", chân vùng "trang tự dựng"; khung nét đứt nhãn "cụm thao túng (spam farm)" quanh trang đích nhãn "trang đích (target page)" và $m$ trang hỗ trợ nhãn "trang hỗ trợ (supporting page)"; trang đích trỏ tới mọi trang hỗ trợ, mỗi trang hỗ trợ trỏ lại.
+  - mũi tên đậm từ đỉnh bình luận vào trang đích, nhãn "liên kết rác (link spam)" (5 đơn vị theo `syll` của `deck_lint.py`, mỗi từ cách nhau bằng khoảng trắng tính một); tô: mũi tên này.
+- **Ghi chú diễn giả (khoảng 145 âm tiết):** Liên kết rác là liên kết tạo ra chủ yếu để tăng thứ hạng của một trang, như mũi tên đậm trên hình. Người dựng rác không chạm tới phần lớn Web; ở blog, diễn đàn, họ đặt được liên kết trong bình luận; các trang tự dựng họ điều khiển hoàn toàn. Trang hỗ trợ trỏ về trang đích. $T$ là các trang người kiểm đã xác nhận là tốt, nên nằm ngoài vùng sở hữu. Đầu ra là một điểm cho mỗi trang cùng thứ tự rà soát, trang nghi vấn nhất đứng đầu. Câu tự kiểm tra: trên đồ thị bảy trang, A, B, D không tác động được, C tác động được, Y, P₁, P₂ là trang sở hữu; cụm có dạng đơn giản. Nguồn: ghi chú bài giảng Bài 04, §1.2, Định nghĩa 04.2; Leskovec, Rajaraman và Ullman 2020, §5.4.1.
+- **NT30:** cấu trúc (hình ba vùng mang ví dụ vùng và $T$). **Số đếm:** 29 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 3. **note-topic-id:** `lec-04-topic-03`. **Quyết định:** sửa (#20, #21, #9): thêm Đầu vào $T$ và giới hạn, bỏ nhãn 6 âm tiết, ví dụ mỗi vùng, đỉnh "đã kiểm" là $T$; tiêu đề giữ tiếng Việt, tiếng Anh ra mắt trong thân trang; sửa (#18 vòng 2): tiêu đề theo tên §1.2, nhãn "liên kết rác" trên mũi tên, "(link spam)" xuống ghi chú diễn giả, Đầu ra có thứ tự rà soát; sửa (vòng 3, M1-2): nhãn mũi tên "liên kết rác (link spam)", tiếng Anh trở lại mặt trang, không tốn số đếm.
+
+#### `lec04-s01-09` — Ví dụ: một bình luận trên trang C
+
+- **Chức năng:** bước 2 cho bài toán liên kết rác; ví dụ tính tay của mạch (NT23) và câu hỏi của mạch 1 (NT33); ví dụ là một trường hợp của hình ba vùng; `data-handrun="true"`, ba lượt bấm.
+- **Việc của sinh viên; sản phẩm:** dự đoán trang đứng đầu trước khi xem lời giải; thế điểm của C, P₁, P₂ vào hàng Y và ra lại $9/29$.
+- **Nguồn:** §1.2, Ví dụ 04.2; `lec-04-topic-03`.
+- **Mặt trang:**
+  - "**Câu hỏi:** trang nào có PageRank lớn nhất: A, B, Y hay P₁?"
+  - bố cục: hình ở nửa trên, trọn chiều ngang (ba dải nền trái sang phải, cao khoảng 280 px); câu hỏi, lời giải và công thức ở nửa dưới; không đặt hình và công thức cạnh nhau.
+  - bấm 1 (`data-fragment-index` = 1): "**Lời giải:** Y, gấp 3 lần A." cùng lớp hình chồng thanh điểm.
+  - bấm 2 (`data-fragment-index` = 2): "Kiểm hàng Y của $r^*=F(r^*)$:" rồi công thức (cùng lớp hình 2). Công thức hiển thị hai dòng, dòng dưới là dòng thế số giữ hệ số $\tfrac45$ của $\beta$; nhãn dưới số hạng là tên cạnh, không chữ Việt):
+    $$\begin{aligned}r^*_{\mathrm Y}&=\tfrac45\Big(\underbrace{\tfrac12\,r^*_{\mathrm C}}_{\mathrm C\to\mathrm Y}+\underbrace{r^*_{\mathrm P_1}+r^*_{\mathrm P_2}}_{\mathrm P_1,\mathrm P_2\to\mathrm Y}\Big)+\underbrace{\tfrac15\cdot\tfrac17}_{(1-\beta)/n}\\&=\tfrac45\Big(\tfrac12\cdot\tfrac{19}{203}+2\cdot\tfrac{31}{203}\Big)+\tfrac1{35}=\tfrac9{29}\approx0{,}310\end{aligned}$$
+  - bấm 3 (`data-fragment-index` = 3): chỉ lớp hình 3 (dịch chuyển vào cụm và vòng quanh cụm, nhãn trên hình).
+- **Hình:** `cum-thao-tung-slide.svg` (mới, thay note-g4-cum-thao-tung.svg trên deck): đồ thị bảy trang không ghi điểm trên ba dải nền nhạt giống `s01-08`: "không tác động" (A, B, D), "tác động được" (C, có biểu tượng bình luận), "sở hữu" (Y, P₁, P₂ trong khung nét đứt "cụm thao túng"); cạnh C → Y đậm, nhãn "bình luận". Ba lớp chồng (`figure.handrun-stack`, mỗi lớp một `img.fragment` mang `data-fragment-index` của lượt bấm, cùng viewBox):
+  - `cum-thao-tung-lop1-slide.svg` (bấm 1): cạnh mỗi đỉnh một thanh ngang ngắn ghi điểm: A 0,103; B, C, D 0,094; Y 0,310; P₁, P₂ 0,153; tô: thanh Y; thanh A dài một phần ba thanh Y.
+  - `cum-thao-tung-lop2-slide.svg` (bấm 2): tô ba cạnh C → Y (nhãn "½"), P₁ → Y, P₂ → Y (nhãn "toàn bộ"); phân số cạnh đỉnh nguồn: "19/203" cạnh C, "31/203" cạnh P₁ và cạnh P₂.
+  - `cum-thao-tung-lop3-slide.svg` (bấm 3): bảy mũi tên ngắn nét chấm từ mép trên hình vào mọi đỉnh, mỗi mũi tên nhãn "1/35"; bốn mũi tên vào A, B, C, D mờ, không tô; ba mũi tên vào Y, P₁, P₂ đậm, tô, nhãn chung "cụm hứng 3/35"; mũi tên vòng cong quanh Y, P₁, P₂, nhãn "điểm quay về Y". Cùng cách vẽ với hình ba nguồn điểm của trang đích ở mạch 4 (`cum-ba-nguon-slide.svg`).
+- **Ghi chú diễn giả (khoảng 145 âm tiết):** Ba phương án sai và hiểu nhầm đứng sau: A, vì A đứng đầu đồ thị bốn trang và người chọn nghĩ thêm trang không đổi thứ tự; B, vì người chọn nghĩ trang có nhiều liên kết vào nhất thắng; P₁, vì người chọn nghĩ trang hỗ trợ giữ nửa điểm của Y nên cao hơn Y. Y chia điểm cho P₁, P₂, và hai trang này trả toàn bộ về Y; mọi trang hứng cùng $1/35$, nên cụm ba trang hứng $3/35$ rồi dồn về Y; dịch chuyển về tập trang đã kiểm cắt nguồn điểm này. C có bậc ra 2 nên chỉ chia nửa điểm cho Y. Dòng thế số là phép kiểm điểm cố định: thế điểm đã có vào vế phải, ra lại đúng điểm của Y. Nguồn: ghi chú bài giảng Bài 04, §1.2, Ví dụ 04.2.
+- **NT30:** cấu trúc (đồ thị trên ba vùng) và quá trình (ba lớp chồng). **Số đếm:** 25 (đo; trần 30). **Fragment:** 3 lượt bấm (`data-fragment-index` 1–3; `data-handrun="true"`, mạch mở đầu, NT-DSFA-16(c)). **Mục tiêu:** 3. **note-topic-id:** `lec-04-topic-03`. **Quyết định:** sửa (#22, #23): ba dải nền, ba lượt bấm, dòng thế số có $\tfrac45$ và ra $9/29$ (kiểm bằng `Fraction`), tên $r^*_{\mathrm C}$, $r^*_{\mathrm P_1}$ trên dòng ký hiệu của công thức; câu kết thành nhãn hình; sửa (#15 vòng 2): dòng "Kiểm hàng Y của $r^*=F(r^*)$:", phân số trên lớp 2, mũi tên dịch chuyển vào cụm ở lớp 3, hình nửa trên, `data-fragment-index`; sửa (vòng 3, M1-3): lớp 3 có mũi tên "1/35" mờ vào A, B, C, D, nhãn chung "cụm hứng 3/35"; dòng thế số thêm $\approx0{,}310$.
+
+#### `lec04-s01-10` — Bài toán: trang danh mục có hai vai trò
+
+- **Chức năng:** bước 1 cho bài toán hai vai trò: vì sao PageRank không đủ, đầu vào, đầu ra, giới hạn; định nghĩa qua lại của hai điểm nằm trên hình.
+- **Việc của sinh viên; sản phẩm:** phân biệt trang trỏ tới nguồn tốt với chính nguồn tốt; chỉ trên hình trang học phần được cả hai danh mục trỏ tới.
+- **Nguồn:** §1.3; `lec-04-topic-04`.
+- **Mặt trang:**
+  - "PageRank gộp hai vai trò."
+  - "**Đầu vào:** các trang liên quan tới một truy vấn."
+  - "**Đầu ra:** hai điểm mỗi trang."
+  - "Mỗi vòng duyệt liên kết hai lần."
+- **Hình:** `cap-vai-tro-hits-slide.svg` (mới, thay cap-vai-tro-hits.svg): cột trái hai trang "Danh mục khoa" và "Danh mục trường", cột phải ba trang "Học phần 1", "Học phần 2", "Học phần 3"; cả hai danh mục trỏ tới "Học phần 2", mỗi danh mục trỏ thêm một trang khác; tô: "Học phần 2" viền đậm. Đầu cột trái nhãn "trung tâm (hub)", chân cột trái "trỏ tới uy tín"; đầu cột phải nhãn "uy tín (authority)", chân cột phải "được trung tâm trỏ"; cạnh hai trang danh mục nhãn "ít nội dung riêng", đặt bên trái hai đỉnh, khác hoành độ với nhãn chân cột; nhãn đầu cột và chân cột cách nhau hơn 1,5 cỡ chữ (không gộp nhãn).
+- **Ghi chú diễn giả (khoảng 115 âm tiết):** Trang danh mục ít nội dung riêng nhưng dẫn tới nhiều trang học phần tốt; trang học phần có nội dung và được nhiều danh mục trỏ tới. PageRank cho mỗi trang một số, nên trộn hai vai trò. Điểm uy tín cao khi nhiều trang trung tâm tốt trỏ tới; điểm trung tâm cao khi trang trỏ tới nhiều trang uy tín tốt. Hai định nghĩa dùng lẫn nhau, nên cần một phép lặp. Đồ thị con gồm các trang liên quan tới một truy vấn có khoảng 1000–5000 trang (Kleinberg); mỗi vòng duyệt danh sách liên kết một lần theo mỗi chiều. Nguồn: ghi chú bài giảng Bài 04, §1.3; Leskovec, Rajaraman và Ullman 2020, §5.5.1; Kleinberg 1999.
+- **NT30:** cấu trúc (hai danh mục, ba trang học phần). **Số đếm:** 28 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-04`. **Quyết định:** sửa (#24): câu so với PageRank, Đầu vào, Đầu ra hai điểm, giới hạn hai lượt duyệt mỗi vòng; định nghĩa qua lại và tiếng Anh vào nhãn hình; sửa (#20 vòng 2): Đầu vào "các trang liên quan tới một truy vấn"; sửa (vòng 3, M1-6): nhãn hình "ít nội dung riêng" cạnh hai trang danh mục.
+
+#### `lec04-s01-11` — Ví dụ: hai điểm trên đồ thị năm trang
+
+- **Chức năng:** bước 2 cho bài toán hai vai trò; vòng 1 từ điểm trung tâm ban đầu 1, hàng bảng mang nhãn bước *khởi tạo*, *lượt uy tín*, *lượt trung tâm* của listing mạch 6 (GC29); "lượt" chỉ nghĩa lượt duyệt, "vòng" chỉ một bước lặp; `data-handrun="true"`, mỗi hàng bảng cùng lớp hình của nó là một lượt bấm (`data-fragment-index` 1, 2, 3).
+- **Việc của sinh viên; sản phẩm:** kiểm hàng "trung tâm" của A: $2+2+2=6$.
+- **Nguồn:** §1.3, Ví dụ 04.3; `lec-04-topic-04`.
+- **Mặt trang:** bảng `Vòng 1 | Cách tính | A | B | C | D | E` (mỗi ô ≤ 6 chữ, `CELL6`):
+  - bấm 1 (`<tr class="fragment" data-fragment-index="1">`): "khởi tạo | trung tâm bằng 1 | 1 | 1 | 1 | 1 | 1"
+  - bấm 2 (`<tr class="fragment" data-fragment-index="2">`): "lượt uy tín | cộng trung tâm trỏ vào | 1 | 2 | 2 | 2 | 1"
+  - bấm 3 (`<tr class="fragment" data-fragment-index="3">`): "lượt trung tâm | cộng uy tín trang mình trỏ | 6 | 3 | 1 | 4 | 0"
+- **Hình:** `hinh-5-18-slide.svg` (mới, thay hinh-5-18.svg): đồ thị năm trang; E viền nét đứt, nhãn "không liên kết ra"; nhãn "vòng 1" ở góc hình. Ba lớp chồng (`figure.handrun-stack`, cùng viewBox, lớp $k$ mang `data-fragment-index="k"` cùng hàng bảng thứ $k$, số của các lớp đặt ở ba phía khác nhau của đỉnh, không chồng nhau):
+  - `hinh-5-18-lop1-slide.svg` (bấm 1): số 1 ở phía trên bên trái mỗi đỉnh; chú giải góc dưới bên trái hình "góc trái: trung tâm".
+  - `hinh-5-18-lop2-slide.svg` (bấm 2): số liên kết vào ở phía trên bên phải mỗi đỉnh (A 1; B, C, D 2; E 1); tô: B, C, D, nhãn "uy tín nhất"; chú giải góc dưới bên phải hình "góc phải: uy tín", ngay bên phải trên cùng dòng chữ "= số cạnh vào" (khác hoành độ, công cụ không gộp hai nhãn).
+  - `hinh-5-18-lop3-slide.svg` (bấm 3): tô ba cạnh ra của A, mỗi cạnh nhãn "2"; A nhãn "trung tâm nhất".
+- **Ghi chú diễn giả (khoảng 135 âm tiết):** Mọi trang bắt đầu với điểm trung tâm 1, nên lượt uy tín cho mỗi trang đúng số liên kết vào. Lượt trung tâm cộng điểm uy tín của các trang được trỏ tới: A trỏ tới B, C, D nên được 6; E không trỏ tới đâu nên được 0. Đây mới là vòng 1. Lặp tiếp, các số tăng nhanh (6, 29, 139 cho A), nên HITS chia cho phần tử lớn nhất ở mỗi vòng; sau khi lặp, điểm trung tâm của C về 0, vì C chỉ trỏ tới E. Câu tự kiểm tra: từ $(6,3,1,4,0)$, lượt uy tín của vòng 2 cho $(3,10,10,9,1)$ chưa chuẩn hóa. Nguồn: ghi chú bài giảng Bài 04, §1.3, Ví dụ 04.3; Leskovec, Rajaraman và Ullman 2020, §5.5.2, Hình 5.18.
+- **NT30:** cấu trúc (đồ thị), quá trình (ba lớp chồng) và bảng. **Số đếm:** 30 (đo; trần 30). **Fragment:** 3 lượt bấm (`data-fragment-index` 1–3; `data-handrun="true"`, mạch mở đầu, NT-DSFA-16(c)). **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-04`. **Quyết định:** sửa (#25): hàng "trung tâm ban đầu", ba lượt bấm kèm lớp chồng, kết luận thành nhãn hình; sửa (#20 vòng 2): nhãn "vòng 1", hàng mang tên lượt và phép cộng, `data-fragment-index`; sửa (vòng 3, M1-5): chú giải "góc trái: trung tâm", "góc phải: uy tín", "= số cạnh vào".
+
+#### `lec04-s01-12` — Ứng dụng của ba bài toán
+
+- **Chức năng:** bước 3 (ứng dụng), một bảng chung cho ba bài toán (lý do ở §12, T8); mỗi hàng một hệ thống thật và vai trò của phép xếp hạng trong hệ thống; mọi hệ thống có nguồn ở ghi chú diễn giả.
+- **Việc của sinh viên; sản phẩm:** nối mỗi hệ thống với bài toán của nó và nói thuật toán làm gì trong hệ thống.
+- **Nguồn:** khối ứng dụng của §1.1, §1.2, §1.3; `lec-04-topic-02`, `-03`, `-04`.
+- **Mặt trang:** bảng `Bài toán | Hệ thống | Vai trò`, mỗi bài toán một hệ thống, mỗi ô ≤ 6 chữ (`CELL6`):
+  - "theo chủ đề | Pinterest Pixie | gợi ý, quay về ảnh gốc"
+  - "liên kết rác | Google Search | nhãn: liên kết người dùng đăng"
+  - "hai vai trò | Twitter WTF | uy tín: tài khoản gợi ý"
+- **Hình:** không (bảng).
+- **Ghi chú diễn giả (khoảng 150 âm tiết):** WTF của Twitter đi ngẫu nhiên có quay về người dùng để tìm vòng tin cậy, rồi dùng SALSA, cùng họ với HITS: vòng tin cậy là bên trung tâm, tài khoản có điểm uy tín cao được gợi ý. Pixie của Pinterest đi ngắn nhiều lần, quay về các ghim (pin, ảnh người dùng lưu) của truy vấn, gợi ý ghim được ghé nhiều. Chính sách chống nội dung rác của Google Search coi bình luận chứa liên kết tối ưu hóa là liên kết rác và đề nghị gắn giá trị `ugc`. TrustRank được đánh giá trên AltaVista 2003, khoảng 31 triệu website; khối lượng rác trên Yahoo! 2004, khoảng 73,3 triệu máy chủ. Nguồn: ghi chú bài giảng Bài 04, §1.1–1.3; Gupta và cộng sự 2013, §5.1–5.2; Eksombatchai và cộng sự 2018, §3.1; Google Search Central; Gyöngyi và cộng sự 2004, §6.1; 2006, §4.1.
+- **NT30:** so sánh (bảng). **Số đếm:** 39 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 6. **note-topic-id:** `lec-04-topic-02`, `-03`, `-04`. **Quyết định:** sửa (#26, #7): cột vai trò; bỏ NetworkX, TrustRank, SALSA, PageRank cá nhân hóa và định danh mã khỏi mặt trang; hàng liên kết rác là Google Search; AltaVista, Yahoo! xuống ghi chú diễn giả; sửa (#21 vòng 2): cột vai trò nói thuật toán làm gì, tên hệ thống rút gọn, không định danh mã; sửa (vòng 3, M1-4, TB-10): tên hệ thống đầy đủ, ô vai trò Pixie, Google, WTF mới (≤ 6 chữ).
+
+### Mạch 2 — Xếp hạng theo chủ đề: PageRank theo chủ đề (`#/2`, 11 trang, 25 phút)
+
+Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán theo chủ đề: định nghĩa (`s02-01`), tính chất có chứng minh và hệ quả cho thuật toán (`s02-02`, gộp hai trang cũ), ý tưởng so với Thuật toán 03.12 có hình đồ thị bốn trang (`s02-03`), listing (`s02-04`), chạy tay ▶ mang câu hỏi của mạch (`s02-05`), cài đặt (`s02-06`), tính đúng (`s02-07`), hội tụ (`s02-08`), chi phí gồm bộ nhớ, số vòng xấu nhất và thực tế (`s02-09`), bài tập (`s02-10`). Ví dụ của mạch: Ví dụ 04.4. Hình của mạch: `bon-trang-dich-chuyen-slide.svg`, cỡ lớn ở `s02-03` (tô `\tA`, `\tB`), cỡ nhỏ ba lớp chồng (`figure.handrun-stack`) ở `s02-05`.
+
+#### `lec04-s02-00` — Xếp hạng theo chủ đề: PageRank theo chủ đề (trang tiêu đề mạch, điểm vào mạch 2)
+
+- **Mặt trang:** "2." trong `span.strand-number`; `h2` "Xếp hạng theo chủ đề: PageRank theo chủ đề"; `p.strand-lead` "Người quan tâm B, D cần B, D lên đầu mà không lưu sẵn một véc-tơ cho mỗi người." (19 âm tiết ≤ 25; không công thức); `p.strand-keys` "phân phối dịch chuyển · giữ phân phối · chạy tay · hội tụ · chi phí một vòng".
+- **Ghi chú diễn giả (khoảng 60 âm tiết):** PageRank chung xếp A đầu, còn B, C, D đồng hạng 0,226. Lưu sẵn một véc-tơ cho mỗi người dùng tốn $8\cdot10^{18}$ byte. Phần tiếp giữ phép lặp của Bài 03 và chỉ đổi nơi người lướt dịch chuyển tới, chứng minh phép lặp đúng và hội tụ với mọi phân phối, rồi đếm $1{,}3\cdot10^{12}$ phép toán cho mỗi phân phối mới. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §1.1 (Ví dụ 04.1), §2; Leskovec, Rajaraman và Ullman 2020, §5.3</p>
+- **NT30:** —. **Số đếm:** 0 (trang tiêu đề; dòng dẫn 19 âm tiết). **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-05`. **Quyết định:** sửa (vòng 2 #22: «lên đầu» thay «vượt C», khớp ghi chú và hàng PageRank chung ở trang chạy tay; vòng 1 #29: câu dẫn nêu vấn đề, thay khuôn cũ).
+
+#### `lec04-s02-01` — PageRank theo chủ đề (topic-sensitive PageRank)
+
+- **Chức năng:** bước 4, phần định nghĩa; công thức trung tâm của mạch (NT31).
+- **Việc của sinh viên; sản phẩm:** đọc ba số hạng; kiểm hàng B của $r^*_v$ bằng dòng thế số.
+- **Nguồn:** §1.1, Định nghĩa 04.1; `lec-04-topic-02` (định nghĩa đứng ở §1.1 của ghi chú, lên deck ở mạch 2 để mạch 1 chỉ đặt bài toán).
+- **Mặt trang:**
+  - "**Định nghĩa.** $r^*_v$ là điểm cố định của $F_v$:"
+  - $$F_v(r)_i=\underbrace{\beta\textstyle\sum_{j\to i}r_j/d_j}_{(1)}+\underbrace{\beta\,\delta(r)/n}_{(2)}+\underbrace{(1-\beta)\,v_i}_{(3)}$$
+  - `.formula-legend`: "(1) theo liên kết, chia $d_j$ · (2) nút cụt $\delta$, chia đều · (3) về $S$"
+  - "Phân phối dịch chuyển (teleport distribution) của $S$:"
+  - $$(v_S)_i=\begin{cases}1/\lvert S\rvert, & i\in S\\ 0, & i\notin S\end{cases}$$
+  - dòng thế số, một khối `aligned` hai dòng, không nhãn chữ:
+    $$\begin{aligned}S=\{\mathrm B,\mathrm D\},\ \beta=\tfrac45:\quad r^*_v&=\Big(\tfrac9{35},\tfrac{59}{210},\tfrac{19}{105},\tfrac{59}{210}\Big)\\ r^*_{v,\mathrm B}&=\tfrac45\Big(\underbrace{\tfrac13\cdot\tfrac9{35}}_{\mathrm A\to\mathrm B}+\underbrace{\tfrac12\cdot\tfrac{59}{210}}_{\mathrm D\to\mathrm B}\Big)+\underbrace{0}_{(2)}+\underbrace{\tfrac15\cdot\tfrac12}_{(3)}=\tfrac{59}{210}\end{aligned}$$
+  - "**Trực quan.** Người lướt nhảy về $S$."
+- **Hình:** không (trang công thức; hình đồ thị bốn trang có mũi tên dịch chuyển ở trang ý tưởng, nơi so với Thuật toán 03.12). Không tô màu (không có biểu diễn thứ hai trên trang).
+- **Ghi chú diễn giả (khoảng 110 âm tiết):** người lướt web đi theo liên kết với xác suất $\beta$ và nhảy về một trang chọn đều trong $S$ với xác suất $1-\beta$. $d_j$ là bậc ra của $j$, $\delta(r)$ là tổng điểm trên nút cụt, như Bài 03; người lướt không nhảy về mọi trang như ở Bài 03. Dòng thế số kiểm hàng B của điểm cố định: A có ba liên kết ra nên B nhận một phần ba điểm của A; D có hai nên B nhận nửa điểm của D; đồ thị không có nút cụt nên số hạng (2) bằng 0; $v_{\mathrm B}=1/2$. Khi $v=u$, $F_v$ là $F$ của Bài 03. Khi $v$ không đều trên một tập, $r^*_v$ còn gọi là PageRank cá nhân hóa. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §1.1 (Định nghĩa 04.1); Leskovec, Rajaraman và Ullman 2020, §5.3.2</p>
+- **NT30:** công thức có nhãn. **Số đếm:** 39 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-02`. **Quyết định:** sửa (vòng 3, M2-Đ4: $\beta$ vào đầu dòng thế số; legend nêu $d_j$, $\delta$; Trực quan rút còn «Người lướt nhảy về $S$.», vế tương phản xuống ghi chú diễn giả; vòng 2 #23: dòng thế số thành khối hiển thị hai dòng có véc-tơ đủ, nhãn ký hiệu $\mathrm A\to\mathrm B$, $\mathrm D\to\mathrm B$, (2), (3), không chữ Việt trong `\text{}`; không thêm câu hẹn trước định lý hội tụ (cấm chỉ đường); vòng 1 #30: dòng $v_S$ thay cụm «với $v$ là một phân phối dịch chuyển», thuật ngữ tiếng Anh chuyển sang dòng $v_S$; Trực quan theo người lướt; legend rút).
+
+#### `lec04-s02-02` — $F_v$ biến phân phối thành phân phối
+
+- **Chức năng:** bước 4, tính chất của bài toán (Mệnh đề 04.3) với chứng minh một dòng và hệ quả cho thuật toán; gộp hai trang cũ (mệnh đề có câu hỏi, lời giải). Câu hỏi của mạch chuyển sang trang chạy tay ▶.
+- **Việc của sinh viên; sản phẩm:** đọc chứng minh bằng ba số hạng (1)(2)(3) của định nghĩa; nêu vì sao thuật toán khởi tạo $r^0=v$.
+- **Nguồn:** §2.1, Mệnh đề 04.3 và chứng minh; `lec-04-topic-06`.
+- **Mặt trang:**
+  - "**Mệnh đề.** Với phân phối $v$, $r$: $F_v(r)$ là phân phối."
+  - $$\sum_iF_v(r)_i=\underbrace{\textstyle\sum_i\big[(1)+(2)\big]}_{=\ \beta\sum_jr_j\ =\ \beta}+\underbrace{\textstyle\sum_i(3)}_{=\ (1-\beta)\sum_iv_i\ =\ 1-\beta}=1,\qquad F_v(r)_i\ge0$$
+  - "**Trực quan.** Mỗi trang, cả nút cụt (2), gửi đi $\beta$ phần điểm."
+  - "**Hệ quả.** Mọi $r^t$ là phân phối:"
+  - $$r^0=v,\qquad r^{t+1}=F_v(r^t)$$
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 90 âm tiết):** Trang $j$ có liên kết gửi $\beta r_j/d_j$ cho mỗi trang nó trỏ tới, tổng là $\beta r_j$; nút cụt $j$ góp $\beta r_j$ vào $\delta$, chia đều cho $n$ trang. Theo liên kết hay chia đều khi cụt, mỗi trang gửi đi đúng $\beta$ phần điểm, nên tổng của (1) và (2) là $\beta$ lần tổng của $r$. Phần dịch chuyển (3) thêm $(1-\beta)$ lần tổng của $v$. Mọi số hạng không âm, nên $F_v(r)$ không âm. Do đó tổng là $\beta+(1-\beta)=1$. Thuật toán khởi tạo bằng $v$ để mọi vòng là phân phối; tính chất này là bước duy trì của phần tính đúng. Nếu quên chia cho $\lvert S\rvert$, $v=(0,1,0,1)$ có tổng 2 và mọi vòng có tổng 2. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.1 (Mệnh đề 04.3); Leskovec, Rajaraman và Ullman 2020, §5.3.2</p>
+- **NT30:** công thức có nhãn (chứng minh trong công thức hiển thị). **Số đếm:** 31 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-06`. **Quyết định:** gộp (vòng 3, M2-Đ3: Trực quan nêu nút cụt cũng gửi đi $\beta$ qua số hạng (2); phép lặp định nghĩa $r^t$ chuyển vào công thức hiển thị; câu đầy đủ «qua liên kết (1), hay chia đều nếu là nút cụt (2)» vượt LINE20 và đẩy trung vị mạch quá 30, nên rút; vòng 2 #26: chứng minh viết bằng (1)(2)(3) của định nghĩa, bỏ $\bar M$; vế không âm trong công thức hiển thị; Trực quan nói vì sao (1) + (2) bằng $\beta$; vòng 1 #34, #35, #36: gộp hai trang cũ; câu hỏi với $v=(0,1,0,1)$ bỏ; hệ quả $r^0=v$ lên mặt trang; Trực quan bằng lời).
+
+#### `lec04-s02-03` — Lặp $F_v$ như PageRank, chỉ đổi nơi dịch chuyển
+
+- **Chức năng:** bước 5 (ý tưởng; tiêu đề dạng câu 12 âm tiết), so với Thuật toán 03.12 «tương tự … nhưng khác ở hai chỗ».
+- **Việc của sinh viên; sản phẩm:** chỉ hai chỗ khác Thuật toán 03.12 (dòng cập nhật và khởi tạo); đọc trên hình phần mỗi đỉnh nhận.
+- **Nguồn:** §1.1 (đoạn mô hình người lướt), §2.2 (đoạn ý tưởng); `lec-04-topic-07`.
+- **Mặt trang:**
+  - hai cột `div.ex-grid2`: cột trái là hai công thức **chồng dọc**, mỗi hàng một nhãn ở ô trái và một công thức hiển thị căn trái; hai công thức có cùng phần đầu nên số hạng `\tA` thẳng cột; cột phải là hình:
+    - "Bài 03:" $$r'_i\leftarrow\tB{\beta z_i}+\tfrac{\beta\delta}{n}+\tA{\tfrac{1-\beta}{n}}$$
+    - "Theo chủ đề:" $$r'_i\leftarrow\tB{\beta z_i}+\tfrac{\beta\delta}{n}+\tA{(1-\beta)v_i}$$
+  - "Khởi tạo $r\leftarrow v$ thay cho $r\leftarrow u$."
+  - "Trang của $S$ nhận phần dịch chuyển; trang $S$ trỏ tới nhận theo liên kết."
+- **Hình:** `bon-trang-dich-chuyen-slide.svg` (mới, thay `hai-nhanh-di-chuyen-slide.svg`), cỡ lớn bên phải hai công thức. Đồ thị bốn trang theo bố cục của `hinh-5-15-slide.svg`; B, D viền đôi, nhãn "tập S". Cạnh nét liền (`term-b`) ghi tỷ lệ của điểm trang nguồn: ba cạnh ra của A "×1/3", hai cạnh ra của B và của D "×1/2", cạnh C → A "×1". Một ô nét đứt nhãn "nhảy 1 − β" với hai mũi tên nét đứt (`term-a`) tới B và D, mỗi mũi tên ghi lượng cố định mỗi vòng "+1/10"; không mũi tên nào tới A, C. Chú giải: "nhánh β: theo liên kết", "nhánh 1 − β: về S" (5 âm tiết mỗi nhãn). Màu trùng `\tB{\beta z_i}` và `\tA{(1-\beta)v_i}` của công thức; hai loại mũi tên còn phân biệt bằng nét. Câu khẳng định của hình: dòng cuối của mặt trang.
+- **Ghi chú diễn giả (khoảng 90 âm tiết):** Thuật toán 03.12 cộng cho mọi trang cùng một phần chung: phần bù và phần dịch chuyển chia đều cho $n$ trang. Ở đây phần bù vẫn chia đều, còn phần dịch chuyển đi theo $v$, nên chỉ B, D nhận $\tfrac15\cdot\tfrac12=\tfrac1{10}$ mỗi vòng. A không thuộc $S$ nhưng vẫn có điểm, vì B trỏ tới A. Cộng riêng từng trang tốn thêm $n$ phép toán mỗi vòng. Thủ tục MỘT-VÒNG-DỊCH-CHUYỂN của Bài 03 chỉ đổi dòng cập nhật; khởi tạo đổi từ $u$ sang $v$. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §1.1, §2.2; Leskovec, Rajaraman và Ullman 2020, §5.3.2</p>
+- **NT30:** quá trình và cấu trúc (đồ thị có mũi tên dịch chuyển), so sánh (hai công thức cạnh nhau). **Số đếm:** 26 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-07`. **Quyết định:** sửa (vòng 2 #30: hai công thức chồng dọc, thẳng cột ở số hạng khác nhau; nhãn hình «×1/3» là tỷ lệ, «+1/10» là lượng; vòng 1 #32, #37: hình H1 thay hình hai nhánh, tô `\tA`/`\tB`; hai dòng công thức thay bảng ba hàng; câu về trang của $S$ và trang $S$ trỏ tới).
+
+#### `lec04-s02-04` — Thuật toán: PageRank theo chủ đề
+
+- **Chức năng:** bước 6 (listing); hai thủ tục, nhãn bước trùng ghi chú.
+- **Việc của sinh viên; sản phẩm:** chỉ ba dòng khác Thuật toán 03.12; nói mỗi hàm con trả gì.
+- **Nguồn:** §2.2, Thuật toán 04.4; `lec-04-topic-07`.
+- **Mặt trang:**
+  - "**Đầu vào:** $G,\beta,v,\tau,K$."
+  - "**Đầu ra:** $r$ và số vòng đã chạy."
+  - hai cột `div.ex-grid2`:
+
+```
+PAGERANK-THEO-CHỦ-ĐỀ(G, β, v, τ, K)
+  r ← v                 ▷ khởi tạo
+  với t = 0, 1, …, K − 1:
+    r′ ← MỘT-VÒNG-THEO-CHỦ-ĐỀ(
+            G, r, β, v) ▷ một vòng
+    Δ ← ĐỘ-THAY-ĐỔI(r, r′) ▷ đo thay đổi
+    r ← r′
+    nếu Δ ≤ τ:
+      trả (r, t + 1)    ▷ dừng
+  trả (r, K)
+```
+
+```
+MỘT-VÒNG-THEO-CHỦ-ĐỀ(G, r, β, v)
+  δ ← TỔNG-NÚT-CỤT(G, r)
+                    ▷ tổng nút cụt
+  z ← MỘT-VÒNG(G, r)  ▷ chia điểm
+  e ← βδ/n            ▷ phần bù
+  với mọi trang i:    ▷ dịch chuyển
+    r′ᵢ ← βzᵢ + e + (1 − β)vᵢ
+  trả r′
+```
+
+  - hai khung viền đậm, nhãn chữ đặt ngoài `<pre>`: khung quanh dòng `r ← v` của cột trái, nhãn "thay $r\leftarrow u$"; khung quanh dòng `e ← βδ/n` và hai dòng *dịch chuyển* của cột phải, nhãn "khác Bài 03"
+  - "**Nhắc lại:** TỔNG-NÚT-CỤT: tổng $r$ ở nút cụt; MỘT-VÒNG: $z_i=\sum_{j\to i}r_j/d_j$; ĐỘ-THAY-ĐỔI: $\lVert r'-r\rVert_1$."
+- **Hình:** không (listing).
+- **Ghi chú diễn giả (khoảng 80 âm tiết):** đọc listing theo nhãn: $v$ là phân phối dịch chuyển; *khởi tạo* từ $v$ chứ không từ $u$; *một vòng* gọi thủ tục bên phải; *đo thay đổi* lấy chuẩn $\ell_1$ của hiệu hai vòng; *dừng* khi độ thay đổi không quá $\tau$, nhiều nhất $K$ vòng. Bên phải, *phần bù* tính một lần mỗi vòng và chỉ còn $\beta\delta/n$; Bài 03 gộp nó với $(1-\beta)/n$ thành một phần chung. *Dịch chuyển* cộng $(1-\beta)v_i$ riêng cho từng trang. Ba hàm con gọi lại nguyên văn từ Bài 03. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.2 (Thuật toán 04.4); Leskovec, Rajaraman và Ullman 2020, §5.3.2</p>
+- **NT30:** listing. **Số đếm:** 28 ngoài `<pre>` (đo; trần 40); `<pre>` 10 và 8 dòng (≤ 14 mỗi cột), mọi dòng ≤ 40 ký tự. **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-07`. **Quyết định:** sửa (vòng 3, M2-Đ7: «▷ đo thay đổi» lên dòng `Δ ←` (40 ký tự); «▷ một vòng» giữ ở dòng đối số, vì đặt lên dòng gọi hàm thì dòng dài 42 ký tự, quá 40; vòng 2 #27: hai khung khớp hai chỗ khác ở trang ý tưởng, khung thứ nhất quanh `r ← v`, khung thứ hai thêm dòng `e`; vòng 1 #4: Đầu vào, Đầu ra mỗi nhãn một dòng; #38: Nhắc lại nêu giá trị trả, khung có nhãn chữ quanh dòng *dịch chuyển*, dòng `<pre>` ≤ 40 ký tự).
+
+#### `lec04-s02-05` — Ví dụ: chạy tay trên đồ thị bốn trang ▶
+
+- **Chức năng:** bước 6, chạy tay ngay sau listing (`data-handrun="true"`); ví dụ của mạch (NT23); câu hỏi của mạch (NT33), lời giải ở fragment.
+- **Việc của sinh viên; sản phẩm:** chọn phương án cho A sau vòng 1 trước khi fragment 2 hiện; tính vòng 1 từ trọng số trên cạnh của hình; đọc ra vì sao B hơn C đúng $\tfrac1{10}$.
+- **Nguồn:** §2.2, Ví dụ 04.4; §1.1 (giới hạn $r^*_v$); `lec-04-topic-07`.
+- **Mặt trang:**
+  - bố cục hai cột: cột trái là hình nhỏ và, dưới hình, công thức của vòng 1; cột phải là bảng.
+  - "$\beta=\tfrac45$, $\tau=\tfrac1{10}$"
+  - "**Câu hỏi:** A sau vòng 1: (a) 0; (b) $\tfrac15$; (c) $\tfrac14$."
+  - bảng `$t$ | $\mathrm A$ | $\mathrm B=\mathrm D$ | $\mathrm C$ | $\Delta_{t-1}$` (cột cuối là $\Delta_{t-1}=\lVert r^t-r^{t-1}\rVert_1$, thay đổi so với hàng trên, cùng quy ước với các bảng chạy tay khác), mỗi hàng một fragment: "0 | 0 | 1/2 | 0 | —"; "1 | 1/5 | 3/10 | 1/5 | $\tfrac45>\tau$"; "2 | 7/25 | 41/150 | 13/75 | $\tfrac4{25}>\tau$"; "3 | 31/125 | 71/250 | 23/125 | $\tfrac8{125}\le\tau$, *dừng*"; hai hàng cuối ghi số thập phân: "$r^*_v$ | 0,257 | **0,281** | 0,181 | —" và "PageRank chung | **0,321** | 0,226 | 0,226 | —"; ô đứng đầu mỗi hàng in đậm và có viền, không chỉ dựa vào màu.
+  - fragment 1, *khởi tạo*: hàng $t=0$ ($r^0=v$).
+  - fragment 2, vòng 1: "*chia điểm:*" và "*dịch chuyển:*" đứng đầu hai cột của công thức hiển thị
+    $$\delta=0,\ e=0;\qquad z_{\mathrm A}=\tfrac12\cdot\tfrac12=\tfrac14,\quad r^1_{\mathrm A}=\tfrac45\cdot\tfrac14=\tfrac15;\qquad z_{\mathrm B}=\tfrac12\cdot\tfrac12=\tfrac14,\quad r^1_{\mathrm B}=\tfrac45\cdot\tfrac14+\tfrac15\cdot\tfrac12=\tfrac3{10}$$
+    (nhãn *tổng nút cụt*, *phần bù* ứng với $\delta=0$, $e=0$ ở đầu công thức; ba dòng `aligned` ở 390 px), hàng $t=1$ và "**Lời giải:** (b)."
+  - fragment 3: hàng $t=2$; fragment 4: hàng $t=3$ với ô *dừng*.
+  - fragment 5: hai hàng $r^*_v$, PageRank chung và "PageRank chung: $\mathrm B=\mathrm C$; còn $r_{\mathrm B}-r_{\mathrm C}=\tfrac1{10}$."
+- **Hình:** `bon-trang-dich-chuyen-slide.svg` cỡ nhỏ trong `figure.handrun-stack` (thêm `s02-05` vào danh sách trang dùng lớp chồng ở mục 2 của `storyboard-chung.md`); các lớp chỉ thêm, không ẩn:
+  - lớp nền, đứng sẵn: đồ thị với nhãn cạnh "×1/3", "×1/2", "×1" như hình cỡ lớn, hai mũi tên dịch chuyển nét đứt "+1/10";
+  - lớp 1, cùng fragment 1 (*khởi tạo*): ô nhỏ cạnh mỗi đỉnh ghi $r^0$: "0" ở A, C, "1/2" ở B, D;
+  - lớp 2, cùng fragment 2 (vòng 1): viền đậm hai cạnh vào A (B → A, C → A), nhãn "z_A = 1/4" và "không +1/10" cạnh A; không ghi điểm vòng mới lên đỉnh;
+  - lớp 3, cùng fragment 5: tô nền nhạt hai cặp cạnh vào B và C (từ A, từ D), viền và nhãn "cùng nguồn vào" giữa B và C, nhãn "B hơn 1/10" cạnh B.
+  - Mọi nhãn ≤ 5 âm tiết; phần được tô có viền và nhãn, không chỉ màu. Công thức trên trang không tô màu.
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** hiểu nhầm sau mỗi phương án sai: (a) nghĩ trang ngoài $S$ có điểm 0, trong khi B trỏ tới A nên A nhận nửa điểm của B; (c) lấy $z_{\mathrm A}=\tfrac14$ mà quên nhân $\beta$. Phân số của $r^*_v$ là $(9/35,59/210,19/105,59/210)$, PageRank chung là $(9/28,19/84,19/84,19/84)$. Cột cuối ở hàng $t$ là $\Delta_{t-1}$, đo ngay khi tính xong vòng $t$; ở vòng 3, $\Delta_2=\tfrac8{125}=0{,}064$ không quá $\tau$, nên thuật toán trả $(r^3,3)$. B và C nhận cùng phần theo liên kết, vì cả hai nhận $\tfrac13$ điểm của A và $\tfrac12$ điểm của D; từ vòng 1, B hơn C đúng phần dịch chuyển $\tfrac15\cdot\tfrac12$. PageRank chung xếp A đầu, B, C, D bằng nhau; ở đây B, D lên đầu, C xuống $0{,}181$. Kiểm: $r^3$ có tổng $\tfrac{62+71+46+71}{250}=1$. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.2 (Ví dụ 04.4), §1.1; Leskovec, Rajaraman và Ullman 2020, §5.3.2</p>
+- **NT30:** vết thực thi (bảng một hàng mỗi vòng) và cấu trúc (đồ thị có trọng số cạnh). **Số đếm:** 29 (đo; trần 30). **Fragment:** 5. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-07`. **Quyết định:** sửa (vòng 3, M2-Đ5: hai hàng cuối ghi số thập phân, ô đứng đầu in đậm có viền; TB-1: tiêu đề cột $\Delta_{t-1}$; vòng 2 #22: hàng PageRank chung, dòng cuối nêu B = C ở PageRank chung; #24: hình thành lớp chồng ba lớp, ô thay đổi ghi «> τ» ở mọi hàng, $\delta=0$, $e=0$ vào công thức; #30: hai cột, hình và công thức vòng 1 bên trái, bảng bên phải; dòng cuối bỏ «từ vòng 1» (hàng $t=1$ và nhãn «B hơn 1/10» mang ý này) để giữ ≤ 30; vòng 1 #39: hình H1 nhỏ thay dòng «chia điểm… các $z_i$ khác»; cột thay đổi so với hàng trên; hàng giới hạn và dòng B − C; câu hỏi mạch chuyển tới đây; dòng tính có hai quan hệ đưa vào công thức hiển thị, #3).
+
+#### `lec04-s02-06` — Cài đặt PageRank theo chủ đề
+
+- **Chức năng:** bước 7; chỉ điểm cần lưu ý, không mã (NT-DSFA-16(e)).
+- **Việc của sinh viên; sản phẩm:** nêu cách phát hiện mỗi lỗi.
+- **Nguồn:** §2.3, §2.4 (chứng minh Mệnh đề 04.5, «không ghi vào $r$»); `pagerank_chu_de.py` (`mot_vong_theo_chu_de`, `pagerank_theo_chu_de`); `lec-04-topic-08`.
+- **Mặt trang:** ba lỗi, mỗi lỗi một hậu quả:
+  - "$v$ thiếu một trang: phép tra $v_i$ báo lỗi."
+  - "Quên chia cho $\lvert S\rvert$: tổng điểm thành $\lvert S\rvert$."
+  - "Ghi đè $r$ giữa vòng: kết quả không còn là $F_v(r)$."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 110 âm tiết):** hàm của gói giữ đúng tên thủ tục, viết thường không dấu, và gọi lại ba hàm tổng nút cụt, một vòng, độ thay đổi của Bài 03. Đồ thị là từ điển trang tới danh sách đích; nút cụt có danh sách rỗng; $v$ là từ điển trên mọi trang; thiếu một trang thì phép tra trọng số báo lỗi khóa. Với $S=\{\mathrm B,\mathrm D\}$ mà quên chia, $v=(0,1,0,1)$ và mọi vòng có tổng 2. Ghi đè $r$ giữa vòng làm các trang sau đọc điểm mới, nên $z$ trộn điểm cũ và mới, bất biến hỏng. Phép tự kiểm rẻ: tổng $r$ bằng 1 sau mỗi vòng. Truyền phân số cho kết quả khớp bảng chạy tay; số thực chạy nhanh. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.3, §2.4</p>
+- **NT30:** —(ba lỗi, mỗi lỗi một hậu quả). **Số đếm:** 28 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-08`. **Quyết định:** sửa (vòng 2 #29: mỗi lỗi một hậu quả cụ thể, ba dòng; «tổng thành $\lvert S\rvert$» thay số 2 chỉ đúng khi $\lvert S\rvert=2$; vòng 1 #8: tiêu đề; #40: còn hai ý, bỏ ý từ điển và số vòng; số vòng chuyển sang trang chi phí).
+
+#### `lec04-s02-07` — Tính đúng: PageRank theo chủ đề
+
+- **Chức năng:** bước 8 (đánh giá: bất biến, khởi tạo–duy trì–kết thúc); trần 40 theo công cụ.
+- **Việc của sinh viên; sản phẩm:** gắn mỗi số hạng của $F_v$ với một phần của dòng *dịch chuyển*.
+- **Nguồn:** §2.4, Mệnh đề 04.5 và chứng minh; `lec-04-topic-09`.
+- **Mặt trang:**
+  - "**Bất biến** (số học chính xác): sau vòng $t$, $r=r^t$ là phân phối, với"
+  - $$r^0=v,\qquad r^{t+1}=F_v(r^t).$$
+  - danh sách ba ý:
+    - "*khởi tạo:* $r^0=v$, phân phối."
+    - "*duy trì:* $F_v$ giữ phân phối; *dịch chuyển* cộng đủ ba số hạng:"
+    - $$\underbrace{\beta z_i}_{(1)}+\underbrace{e}_{(2)}+\underbrace{(1-\beta)v_i}_{(3)}=F_v(r)_i$$
+    - "*kết thúc:* dừng khi $\Delta\le\tau$; $\Delta=0$ cho $r=r^*_v$."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 80 âm tiết):** *chia điểm* trả $z_i=\sum_{j\to i}r_j/d_j$, nên $\beta z_i$ là số hạng (1); *phần bù* $e=\beta\delta/n$ là số hạng (2); $(1-\beta)v_i$ là số hạng (3). Một vòng ghi vào $r'$ và không đọc điểm mới, nên $r'=F_v(r^t)=r^{t+1}$. Mệnh đề về tính giữ phân phối cho phần còn lại của bước duy trì. Khi $\Delta=0$, vòng mới trùng vòng cũ, tức $r=F_v(r)$, nên $r$ là điểm cố định $r^*_v$. Dừng với $\Delta\le\tau$ và $\tau>0$ thì $r$ chỉ xấp xỉ $r^*_v$. Một vòng không ghi vào $r$, nên bước duy trì đúng. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.4 (Mệnh đề 04.5)</p>
+- **NT30:** công thức có nhãn (ba số hạng gắn với dòng *dịch chuyển*). **Số đếm:** 40 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-09`. **Quyết định:** sửa (vòng 3, M2-Đ2: *kết thúc* giữ điều kiện dừng thật, trường hợp $\Delta=0$ cho $r=r^*_v$ (Mệnh đề 04.5(b)); bỏ cận $\tfrac{\beta}{1-\beta}\tau$ vì chưa phát biểu, cận ở trang hội tụ; cụm «không ghi vào $r$» ở ghi chú diễn giả vì trang ở 40; vòng 2 #25: *kết thúc* xét điều kiện dừng thật $\Delta\le\tau$ và cho cận sai số, không câu chỉ đường; trần 40 theo công cụ; vòng 1 #41: bước duy trì nối (1)(2)(3) với $\beta z_i$, $e$, $(1-\beta)v_i$; bỏ «$\Delta\le\tau>0$» và dòng chỉ đường; định nghĩa bất biến chuyển vào công thức hiển thị để về ≤ 40).
+
+#### `lec04-s02-08` — Hội tụ với mọi phân phối dịch chuyển
+
+- **Chức năng:** bước 8 (hội tụ, cận sai số); công thức trung tâm thứ hai (NT31).
+- **Việc của sinh viên; sản phẩm:** tính cận từ $\Delta_1=\tfrac4{25}$ ở hàng $t=2$ của bảng chạy tay và so với sai số thật.
+- **Nguồn:** §2.4, Định lý 04.6, Ví dụ 04.5; `lec-04-topic-09`.
+- **Mặt trang:**
+  - "**Định lý.** Với mọi phân phối $v$, $r^0$: $r^*_v$ duy nhất và"
+  - $$\lVert r^t-r^*_v\rVert_1\le\beta^t\underbrace{\lVert r^0-r^*_v\rVert_1}_{\le\,1+1},\qquad\lVert r^{t+1}-r^*_v\rVert_1\le\underbrace{\frac{\beta}{1-\beta}}_{(1)\;=\;\beta+\beta^2+\cdots}\;\underbrace{\Delta_t}_{(2)\;=\;\lVert r^{t+1}-r^t\rVert_1}$$
+  - `.formula-legend`: "(1) cộng các vòng sau · (2) đo được mỗi vòng"
+  - $$\Delta_t\le\tau\ \Longrightarrow\ \lVert r^{t+1}-r^*_v\rVert_1\le4\tau\ \ \big(\beta=\tfrac45\big);\qquad \lVert r^2-r^*_v\rVert_1=\tfrac8{175}\approx0{,}046\ \le\ 4\underbrace{\tfrac4{25}}_{\Delta_1\,(t=2)}=0{,}64$$
+  - "**Trực quan.** Hai véc-tơ nhận cùng phần dịch chuyển, nên khác biệt nhân $\beta$ mỗi vòng."
+- **Hình:** không (dòng thế số mang cặp sai số–cận).
+- **Ghi chú diễn giả (khoảng 90 âm tiết):** $r^{t+1}=F_v(r^t)$ là phép lặp của thuật toán. $F_v(x)-F_v(y)=\beta\bar M(x-y)$: phần dịch chuyển triệt tiêu, và $\bar M$ không tăng chuẩn $\ell_1$, nên khoảng cách giảm ít nhất $\beta$ lần mỗi vòng. Hai phân phối cách nhau không quá 2, nên sai số sau $t$ vòng không quá $2\beta^t$. Cận theo $\Delta_t$: thay đổi ở mỗi vòng sau nhỏ hơn vòng trước ít nhất $\beta$ lần, nên phần còn đi được không quá $(\beta+\beta^2+\cdots)\Delta_t$; hệ số $\beta/(1-\beta)$ bằng 4 khi $\beta=4/5$. $\Delta_1=\tfrac4{25}$ nằm ở hàng $t=2$ của bảng chạy tay. Vậy nên khi thuật toán dừng ở $\Delta_t\le\tau$, sai số không quá $4\tau$; muốn sai số $10^{-3}$ thì chọn $\tau=2{,}5\cdot10^{-4}$. Cận $0{,}64$ lớn gấp 14 lần sai số thật nhưng đúng với mọi đồ thị cùng $\beta$ và mọi $v$. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.4 (Định lý 04.6, Ví dụ 04.5); Leskovec, Rajaraman và Ullman 2020, §5.3.2</p>
+- **NT30:** công thức có nhãn. **Số đếm:** 38 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-09`. **Quyết định:** sửa (vòng 3, M2-Đ1, TB-1, TB-4: nhãn (1) $=\beta+\beta^2+\cdots$, nhãn (2) định nghĩa $\Delta_t$, nhãn $\le1+1$; legend (1) «cộng các vòng sau»; dòng thế số ghi $\beta=\tfrac45$ và nhãn $\Delta_1\,(t=2)$, chỉ ký hiệu, không chữ Việt trong `\text{}`; không làm hình H2 tùy chọn vì trần 30 buộc bỏ legend; vòng 2 #25: $2\beta^t$ thành công thức hiển thị có nhãn $\le2$ dưới khoảng cách ban đầu; «$\Delta_t\le\tau\Rightarrow$ sai số $\le4\tau$» trong công thức hiển thị cạnh dòng thế số; vòng 1 #8: tiêu đề bỏ tiền tố «Định lý:»; #42: giả thiết «mọi phân phối $v$, $r^0$», legend nêu vai trò, Trực quan về khác biệt nhân $\beta$; không thêm «khoảng cách ≤ 2», để ở ghi chú diễn giả).
+
+#### `lec04-s02-09` — Chi phí: PageRank theo chủ đề
+
+- **Chức năng:** bước 8 (chi phí): bảng bước × phép toán mỗi vòng, bộ nhớ, số vòng xấu nhất, đủ chính xác và thực tế, quy mô Web; câu nối sang cải tiến.
+- **Việc của sinh viên; sản phẩm:** cộng bảng ra $5n+\ell$; giải $2\beta^K\le\varepsilon$ ra 86; nhân hai số ra $1{,}3\cdot10^{12}$.
+- **Nguồn:** §2.2 (bảng chi phí của Thuật toán 04.4), §2.4 (Mệnh đề 04.7 và đoạn sau), §2.3 (số vòng số thực); `lec-04-topic-09`.
+- **Mặt trang:**
+  - bảng `Mục | Chi phí`: "*tổng nút cụt*, *đo thay đổi* | $2n$"; "*chia điểm* | $n+\ell$"; "*phần bù*, *dịch chuyển* | $2n$ (Bài 03: $n$)"; "một vòng | $5n+\ell$"; "bộ nhớ | $16n$ byte cho $r,r'$, cộng $v$"; "số vòng tốt nhất | 1 ($\Delta_0\le\tau$)"; "xấu nhất, bảo đảm $\varepsilon$ | 86"; "thường gặp, bốn trang, $\tau=10^{-8}$ | 20–23 (B, D: 21)".
+  - $$2\beta^{K}\le\varepsilon\iff K\ge\frac{\ln(2/\varepsilon)}{\ln(1/\beta)},\qquad K_\varepsilon=86\ \ \big(\lVert r^{K}-r^*_v\rVert_1\le10^{-8},\ \forall v\big)$$
+  - "Mỗi truy vấn:"
+  - $$86\,(5n+\ell)=86\cdot1{,}5\cdot10^{10}\approx1{,}3\cdot10^{12}\quad(n=10^9,\ \ell=10^{10})$$
+- **Hình:** không (bảng).
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** mô hình đếm phép toán trên số thực trong một vòng. Nhiều hơn $4n+\ell$ của Bài 03 đúng $n$ phép, cho phần dịch chuyển khác nhau giữa các trang; $e$ và $1-\beta$ tính một lần mỗi vòng. Bộ nhớ ngoài danh sách kề là $16n$ byte cho hai véc-tơ, cộng $v$. 86 là số vòng bảo đảm trước khi chạy, cho mọi $v$; giới hạn $K$ của đầu vào thường đặt bằng số này. Số vòng đo được thì đổi theo $v$: 20 vòng với $v=u$, 21 với $S=\{\mathrm B,\mathrm D\}$, 22 với $\{\mathrm A\}$, 23 với $\{\mathrm C\}$. Tốt nhất một vòng, khi $r^0=v$ đã gần điểm cố định. Với $\tau=10^{-3}$, cùng ví dụ dừng sau 8 vòng. Mỗi truy vấn tốn $1{,}3\cdot10^{12}$ phép toán trong lúc người dùng đang chờ: quá chậm để tính lại cho mỗi người. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.2 (Thuật toán 04.4), §2.3, §2.4 (Mệnh đề 04.7)</p>
+- **NT30:** bảng chi phí. **Số đếm:** 40 (đo; trần 40; bảng 37, ngoài bảng 3). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-09`. **Quyết định:** sửa (vòng 3, TB-6, M2-Đ6: ba hàng tốt nhất / xấu nhất, bảo đảm $\varepsilon$ / thường gặp; bỏ hàng $K$; $K_\varepsilon$ ghi điều kiện sai số bằng ký hiệu; bỏ «tùy $S$» để giữ ≤ 40, khoảng 20–23 và «B, D: 21» mang ý này; vòng 2 #28: so sánh với Bài 03 chuyển vào ô *phần bù*, *dịch chuyển*; $K_\varepsilon$ thành công thức hiển thị suy từ $2\beta^K\le\varepsilon$, bỏ hàng $K_\varepsilon$ của bảng; hàng tốt nhất; hàng thực tế «20–23 tùy $S$ (B, D: 21)»; câu nối «Mỗi truy vấn:» là dòng chữ ngoài công thức, «lúc người dùng chờ» ở ghi chú diễn giả để giữ ≤ 40; vòng 1 #44: thêm bộ nhớ theo ghi chú, «$16n$ byte cho $r$, $r'$, cộng $v$»; số vòng xấu nhất $K$, $K_\varepsilon=86$, thực tế 21; «Bài 03: $4n+\ell$» trong ô hàng một vòng; bỏ dòng Mô hình, mô hình ở ghi chú diễn giả; câu nối «Mỗi $v$ mới»; $K_\varepsilon$ có hai quan hệ chuyển vào công thức hiển thị, #3).
+
+#### `lec04-s02-10` — Bài tập: tập chủ đề gồm một trang
+
+- **Chức năng:** bước 10 (bài tập cuối mạch), chỉ đề; lời giải trong ghi chú diễn giả.
+- **Nguồn:** §2.4, Bài tập 04.1 (MMDS Bài 5.3.1(a), §5.3.5, tr.199); `lec-04-topic-09`.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 04.1):** tính PageRank theo chủ đề với $S=\{\mathrm A\}$."
+  - "Đồ thị bốn trang, $\beta=4/5$."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 60 âm tiết):** gợi ý: với $v=(1,0,0,0)$, viết bốn phương trình của $r=F_v(r)$; trừ hàng D khỏi hàng B thì $r_{\mathrm B}=r_{\mathrm D}$, hàng B và hàng C cùng vế phải, nên còn hai ẩn. Lời giải: $(3/7,4/21,4/21,4/21)$; A cao hơn $9/28$ của PageRank chung vì mọi phần dịch chuyển về A. Lỗi hay gặp: quên nhân $1-\beta$ vào $v_{\mathrm A}=1$. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Bài tập 04.1; Leskovec, Rajaraman và Ullman 2020, Bài 5.3.1(a), §5.3.5, tr.199</p>
+- **NT30:** —. **Số đếm:** 17 (đo; trần 60, trang chỉ đề). **Fragment:** không. **Mục tiêu:** 1. **note-topic-id:** `lec-04-topic-09`. **Quyết định:** sửa (#45: «tập chủ đề $S=\{\mathrm A\}$» thay «tập dịch chuyển (teleport set)», cả tiêu đề; không thêm câu dự đoán; #6: dòng nguồn sách xuống ghi chú diễn giả).
+
+### Mạch 3 — Ghép các véc-tơ chủ đề tính trước (`#/3`, 9 trang, 12 phút)
+
+Vòng rút gọn của cải tiến (NT-DSFA-14 bước 9): hai giới hạn có số và ý tưởng, hình ba phương án (`s03-01`); tính chất làm cải tiến đúng, có ý tưởng chứng minh và hình nhóm người lướt (`s03-02`); giả thiết không được bỏ, bằng phản ví dụ có bảng đối chứng và câu hỏi của mạch (`s03-03`), lời giải nêu cơ chế bằng hình người kẹt ở C (`s03-04`); listing có vòng tính trước trong `<pre>` và hình hai pha (`s03-05`); chạy tay ▶ (`s03-06`); chi phí đặt cạnh cách tính khi hỏi, hình ba phương án bản điền (`s03-07`); bài tập (`s03-08`). Ví dụ của mạch: Ví dụ 04.7. Ký hiệu tập trang ứng viên giữ $C$ (Chờ tác giả T6, mặc định).
+
+#### `lec04-s03-00` — Ghép các véc-tơ chủ đề tính trước (trang tiêu đề mạch, điểm vào mạch 3)
+
+- **Mặt trang:** "3."; `h2` "Ghép các véc-tơ chủ đề tính trước"; `p.strand-lead` "Trả lời truy vấn trộn nhiều chủ đề bằng tổng có trọng số của các véc-tơ tính trước." (18 âm tiết); `p.strand-keys` "tính trước · điều kiện ghép · phản ví dụ · ghép · chi phí truy vấn".
+- **Ghi chú diễn giả (khoảng 60 âm tiết):** PageRank theo chủ đề tốn $1{,}3\cdot10^{12}$ phép toán cho mỗi phân phối mới, quá chậm khi người dùng đang chờ; lưu sẵn cho mỗi người dùng tốn $8\cdot10^{18}$ byte. Phần tiếp tính trước $k$ véc-tơ, một véc-tơ cho mỗi chủ đề, chứng minh phép ghép cho đúng PageRank theo chủ đề của phân phối trộn, rồi đếm chi phí mỗi truy vấn. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.4 (đoạn cuối), §3; Leskovec, Rajaraman và Ullman 2020, §5.3.3</p>
+- **NT30:** —. **Số đếm:** 0 (trang tiêu đề; dòng dẫn 18 âm tiết). **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-10`. **Quyết định:** sửa (vòng 3, M3-Q7: khóa «điều kiện ghép» thay «tính tuyến tính», cụm này không còn trên mặt trang nào); sửa (#46: «tính sẵn» thành «tính trước»; #5: ghi chú diễn giả không mở bằng «Mạch này»).
+
+#### `lec04-s03-01` — Tính trước một véc-tơ cho mỗi chủ đề
+
+- **Chức năng:** giới hạn của thuật toán chính (thời gian) và của cách lưu cho mỗi người (bộ nhớ), ý tưởng cải tiến (tiêu đề dạng câu 10 âm tiết).
+- **Việc của sinh viên; sản phẩm:** ước tỷ số bộ nhớ giữa cột trái và cột phải của hình, $8\cdot10^{18}/1{,}28\cdot10^{11}\approx6\cdot10^7$.
+- **Nguồn:** §2.4 (đoạn cuối), §3 (đoạn mở), §3.2 (số liệu Web); `lec-04-topic-10`.
+- **Mặt trang:**
+  - "Hai cột đầu: quá nhiều byte hoặc quá nhiều phép toán."
+  - "Mỗi chủ đề một véc-tơ tính trước; truy vấn chỉ mang $k$ trọng số."
+- **Hình:** `ba-phuong-an-slide.svg` (mới, thay `luu-vector-theo-chu-de.svg` trên deck), ba cột ngang hàng:
+  - cột "lưu từng người": chồng nhiều thanh véc-tơ, nhãn "8·10¹⁸ byte";
+  - cột "tính khi hỏi": một thanh véc-tơ cạnh hình đồng hồ, nhãn "1,3·10¹² phép toán";
+  - cột "chủ đề rồi ghép": 16 thanh véc-tơ, nhãn "k = 16 chủ đề", hai thanh đầu ghi "thể thao", "động vật", rồi "…"; một hộp "trọng số w" có nhãn phụ "từ trang vừa xem"; mũi tên từ chồng thanh và hộp $w$ tới một thanh kết quả viền nét đứt, nhãn "đúng PageRank?"; nhãn "1,28·10¹¹ byte" và "? phép toán".
+  - tô: cột thứ ba viền đôi kèm nhãn "tính trước"; hai cột đầu nền xám nhạt; không chỉ dựa vào màu. Mọi nhãn ≤ 5 âm tiết; bỏ nhãn 6 âm tiết của hình cũ. Ô "?" (chi phí) được điền ở trang chi phí; nhãn "đúng PageRank?" được trả lời ở trang kế. Câu khẳng định của hình: dòng thứ hai của mặt trang.
+- **Ghi chú diễn giả (khoảng 110 âm tiết):** cột trái là $10^9$ người dùng nhân $8n$ byte với $n=10^9$. Cột giữa chạy lại phép lặp 86 vòng cho mỗi truy vấn. Hai cột đầu: quá nhiều byte, hoặc quá nhiều phép toán khi người dùng đang chờ. Cột phải lưu $k=16$ véc-tơ, một cho mỗi chủ đề cấp một của danh mục web Open Directory (DMOZ): $16\cdot8n=1{,}28\cdot10^{11}$ byte, nhỏ hơn cột trái khoảng $6\cdot10^7$ lần. Trọng số $w$ lấy từ lựa chọn trên thực đơn, từ các trang người dùng vừa xem hay từ sở thích đã khai. Câu hỏi còn lại: tổng có trọng số của các véc-tơ chủ đề có là PageRank theo chủ đề của một phân phối không. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.4, §3, §3.2 (Nhận xét 04.11); Leskovec, Rajaraman và Ullman 2020, §5.3.3–5.3.4</p>
+- **NT30:** so sánh (hình ba phương án, số trên nhãn). **Số đếm:** 25 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-10`. **Quyết định:** sửa (vòng 3, M3-Q1: nhãn hình «đúng PageRank?», «thể thao», «động vật»; không đổi chữ trên mặt trang); sửa (#47: hai giới hạn; hình ba phương án thay hình hai phương án; việc của sinh viên là ước tỷ số; vòng 2 #35: nhãn «k = 16 chủ đề», «từ trang vừa xem»).
+
+#### `lec04-s03-02` — Ghép theo trọng số cho đúng PageRank của phân phối trộn
+
+- **Chức năng:** tính chất làm cải tiến đúng (Mệnh đề 04.8, tính tuyến tính theo $v$) với ý tưởng chứng minh bằng công thức hiển thị; công thức trung tâm (NT31). Tiêu đề trả lời câu hỏi còn treo từ hình ba phương án.
+- **Việc của sinh viên; sản phẩm:** chỉ số hạng đánh dấu (3), $\bar M$ chung, trong chuỗi; đọc trên thanh của A phép thế số $\tfrac12\cdot\tfrac{12}{35}+\tfrac12\cdot\tfrac9{35}=\tfrac3{10}$.
+- **Nguồn:** §3.1, Mệnh đề 04.8 và chứng minh; Ví dụ 04.7 (số $R[1]$, $R[2]$); `lec-04-topic-11`.
+- **Mặt trang:**
+  - "**Mệnh đề.** Cùng $\beta$:"
+  - $$\underbrace{r^*_{\,\sum_qw_qv_q}}_{(1)}=\sum_qw_q\,\underbrace{r^*_{v_q}}_{(2)},\qquad w_q\ge0,\ \ \textstyle\sum_qw_q=1$$
+  - `.formula-legend`: "(1) PageRank với dịch chuyển trộn · (2) véc-tơ chủ đề $q$ · (3) $\bar M$ chung"
+  - "Vế phải là điểm cố định của $F_v$; $F_v$ chỉ có một:"
+  - một khối `aligned` hai dòng (dòng nhắc, rồi chuỗi):
+    $$\begin{aligned}F_{v_q}(r)&=\underbrace{\beta\bar Mr}_{(3)}+\underbrace{(1-\beta)v_q}_{\times\,w_q}\\ F_v\Big(\sum_qw_qr^*_{v_q}\Big)&=\sum_qw_q\underbrace{\big(\beta\bar Mr^*_{v_q}+(1-\beta)v_q\big)}_{F_{v_q}(r^*_{v_q})\,=\,r^*_{v_q}}=\sum_qw_qr^*_{v_q}\;\Rightarrow\;\sum_qw_qr^*_{v_q}=r^*_v,\quad v=\textstyle\sum_qw_qv_q\end{aligned}$$
+- **Hình:** `nhom-nguoi-luot-slide.svg` (mới; thay dòng «Trực quan.», NT31 cho phép biểu diễn trực quan thay dòng này). Đồ thị bốn trang ở giữa, cạnh nét xám, nhãn chung "chung liên kết". Hai nhóm người lướt rải trên cùng các cạnh: chấm đặc, nhãn "nhóm C · ½"; chấm rỗng, nhãn "nhóm B, D · ½". Mũi tên dịch chuyển nét liền từ khung "nhóm C" về C; nét đứt từ khung "nhóm B, D" về B và D; nhãn "chỉ khác nơi nhảy". Bên phải, thanh điểm của A gồm hai đoạn chồng: "½ · 12/35" (đặc, nhãn phụ "R[1]"), "½ · 9/35" (rỗng, nhãn phụ "R[2]"), nhãn tổng "3/10". Hai nhóm phân biệt bằng chấm đặc/rỗng và nét liền/đứt, không dùng màu. Mọi nhãn ≤ 5 âm tiết. Câu khẳng định của hình: các nhóm đi chung liên kết, chỉ khác nơi nhảy về; gộp các nhóm được điểm của phân phối trộn. Thanh của A là dòng thế số (dòng thế số cũ bỏ khỏi mặt trang).
+- **Ghi chú diễn giả (khoảng 130 âm tiết):** tính chất này gọi là tính tuyến tính theo phân phối dịch chuyển. Chia người lướt thành nhóm theo chủ đề: nhóm $q$ chiếm tỷ lệ $w_q$ và nhảy về $S_q$. Mọi nhóm đi theo cùng liên kết và cùng cách bù nút cụt; đó là số hạng (3), $\beta\bar Mr$ với $\bar M$ chung cho mọi $q$. Nhãn dưới ngoặc: mỗi $r^*_{v_q}$ là điểm cố định của ánh xạ của chủ đề $q$. Chỉ phần dịch chuyển khác nhau, và phần này nhân đúng với $w_q$. Vì vậy vế phải là một điểm cố định của $F_v$; điểm cố định là duy nhất theo định lý hội tụ, nên hai vế bằng nhau. Chuỗi dùng hai điều: cùng $\beta$, và phần bù nút cụt chia đều. Trên hình, $\tfrac{12}{35}$ là điểm của A khi dịch chuyển về C, $\tfrac9{35}$ khi dịch chuyển về B, D. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §3.1 (Mệnh đề 04.8); Leskovec, Rajaraman và Ullman 2020, §5.3.3</p>
+- **NT30:** công thức có nhãn, chuỗi chứng minh trong công thức hiển thị, hình nhóm người lướt thay dòng Trực quan. **Số đếm:** 30 (đo; trần 30, trang có hình). **Fragment:** không. **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-11`. **Quyết định:** sửa (vòng 3, M3-Q2, TB-2, M3-Q8: câu dẫn «$F_v$ chỉ có một»; nhãn dưới ngoặc $F_{v_q}(r^*_{v_q})=r^*_{v_q}$ và vế $\Rightarrow\sum_qw_qr^*_{v_q}=r^*_v$; nhãn $\forall q$ đổi thành (3) với legend «(3) $\bar M$ chung», vì «chung» là chữ Việt, không đặt trong `\text{}`; nhãn hình «R[1]», «R[2]»; vòng 2 #31: tiêu đề trả lời câu hỏi; #32: dòng nhắc $F_{v_q}$ với nhãn ký hiệu $\forall q$, $\times w_q$, không chữ Việt trong `\text{}`; câu «điểm cố định … duy nhất»; hình H1 thay dòng Trực quan và mang dòng thế số. Vòng 1: #8, #48).
+
+#### `lec04-s03-03` — Bù nút cụt theo $v$
+
+- **Chức năng:** giả thiết không được bỏ của Mệnh đề 04.8 (phản ví dụ); câu hỏi của mạch (NT33), ba phương án, lời giải ở trang sau.
+- **Việc của sinh viên; sản phẩm:** đoán chiều của ô dấu hỏi so với $\tfrac3{10}$, bằng lập luận điểm kẹt ở C đi đâu khi trộn, trước khi sang trang sau.
+- **Nguồn:** §3.1, Ví dụ 04.6; `lec-04-topic-11`.
+- **Mặt trang:**
+  - "Đồ thị bốn trang, bỏ cạnh $\mathrm C\to\mathrm A$, nên C cụt; $\beta=\tfrac12$; trộn $w=(\tfrac12,\tfrac12)$."
+  - bảng `Bù nút cụt (điểm A) | $\{\mathrm A\}$ | $\{\mathrm C\}$ | trung bình | trực tiếp`: "chia đều | 5/9 | 1/9 | 1/3 | 1/3"; "theo $v$ | 3/5 | 0 | 3/10 | ?".
+  - "**Câu hỏi:** ô dấu hỏi (a) bằng, (b) lớn hơn, (c) nhỏ hơn $\tfrac3{10}$."
+- **Hình:** không (bảng đối chứng; trần 30 không đủ chỗ cho bảng và câu hỏi nếu thêm đồ thị).
+- **Ghi chú diễn giả (khoảng 120 âm tiết):** biến thể C cụt của Bài 03. NetworkX mặc định chia điểm nút cụt theo phân phối dịch chuyển. $\beta=\tfrac12$ giữ đúng dữ kiện của ví dụ trong ghi chú; mọi số của bảng đã tính với giá trị này. C cụt nên phần bù quyết định điểm. Hàng trên dùng phần bù chia đều của định nghĩa: trung bình và tính trực tiếp trùng nhau. Hàng dưới chia điểm của nút cụt theo $v$: ánh xạ một vòng là $\beta M_0r+\beta\delta(r)v+(1-\beta)v$. Theo chủ đề $\{\mathrm C\}$, mọi điểm ở C. Hiểu nhầm sau mỗi phương án sai: (a) nghĩ phép ghép đúng với mọi cách bù nút cụt; (c) nghĩ điểm kẹt ở C vẫn quay về C như khi tính riêng $\{\mathrm C\}$. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §3.1 (Ví dụ 04.6)</p>
+- **NT30:** so sánh (bảng hai quy tắc bù, thay hai dòng chữ). **Số đếm:** 39 (đo; trần 40; bảng 12). **Fragment:** không. **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-11`. **Quyết định:** sửa (vòng 3, M3-Q5: câu hỏi hỏi chiều so với $\tfrac3{10}$, vì $\tfrac{18}{47}$ không tính tay được; «Điểm của A:» vào ô đầu tiêu đề bảng để giữ ≤ 40); sửa (vòng 2 #34: «nên C cụt», trộn ghi bằng $w$ để giữ ≤ 40, câu về thư viện ở ghi chú diễn giả; vòng 1 #8; #50: bảng hai quy tắc, câu hỏi ba phương án, gọi chủ đề là $\{\mathrm A\}$, $\{\mathrm C\}$, $\beta=\tfrac12$ giữ, lý do ở ghi chú diễn giả, không thêm hình H2).
+
+#### `lec04-s03-04` — Bù nút cụt theo $v$, lời giải
+
+- **Chức năng:** lời giải câu hỏi của mạch; cơ chế làm phép ghép hỏng; giả thiết pha tính trước phải giữ.
+- **Việc của sinh viên; sản phẩm:** chỉ bước của chuỗi chứng minh bị hỏng; nêu hai điều kiện để ghép được.
+- **Nguồn:** §3.1, Ví dụ 04.6 và đoạn sau; Nhận xét 04.11 (ý thứ hai); `lec-04-topic-11`.
+- **Mặt trang:**
+  - "**Lời giải:** (b)."
+  - $$\tfrac{18}{47}\approx0{,}383\;>\;\tfrac3{10}$$
+  - $$\underbrace{\beta\,\delta(r)/n}_{u}\;\longrightarrow\;\underbrace{\beta\,\delta(r)\,v_i}_{v}$$
+  - "Phần bù tùy nơi kẹt, nên bước «$\bar M$ chung» hỏng."
+  - "**Kết luận:** cùng $\beta$, bù nút cụt chia đều."
+- **Hình:** `nguoi-ket-o-c-slide.svg` (mới; mang câu cơ chế bằng chữ đã bỏ). Hai khung ngang hàng, cùng đồ thị bốn trang; cạnh C → A vẽ nét mờ, nhãn "đã bỏ"; nút C có cụm chấm đặc, nhãn "người kẹt" (kiểu chấm như hình nhóm người lướt).
+  - khung trái "tính riêng {C}": mũi tên bù từ C vòng về C (nét liền), nhãn "về C"; dưới A nhãn "A: 0";
+  - khung phải "trộn": từ C hai mũi tên bù dày bằng nhau, một tới A (nét đứt, viền đậm) nhãn "½ sang A", một về C nhãn "½ về C"; dưới A nhãn "A: 18/47";
+  - đáy hình: hai thanh ngang cùng thang cho điểm của A, "trung bình 3/10" (rỗng) và "trực tiếp 18/47" (đặc); phần chênh có ngoặc, nhãn "+0,083".
+  - Phân biệt bằng nét liền/đứt và đặc/rỗng, không chỉ màu; mọi nhãn ≤ 5 âm tiết. Câu khẳng định của hình: tính riêng thì người kẹt ở C quay về C; khi trộn thì nửa sang A, nên A được hơn trung bình.
+- **Ghi chú diễn giả (khoảng 120 âm tiết):** tính trực tiếp với $v=(\tfrac12,0,\tfrac12,0)$ cho $(18/47,4/47,21/47,4/47)$, A có $\tfrac{18}{47}\approx0{,}383$; kiểm hàng C: $\tfrac12(\tfrac13\cdot\tfrac{18}{47}+\tfrac12\cdot\tfrac4{47})+(\tfrac12\cdot\tfrac{21}{47}+\tfrac12)\cdot\tfrac12=\tfrac{21}{47}$. Theo chủ đề $\{\mathrm C\}$, C giữ cả điểm của mình vì phần bù trả về C. Khi trộn, phần bù chia điểm của C theo $v$ mới, nửa sang A, nên A được hơn trung bình $\tfrac3{10}$. Với NetworkX, truyền phân phối đều cho phần bù thì phép ghép đúng. Mỗi nhóm luôn dịch chuyển đúng $1-\beta$ phần điểm, nên phần dịch chuyển chia sẵn theo $w_q$; phần gửi đi từ nút cụt phụ thuộc lượng điểm đang kẹt, tức phụ thuộc $r$. Bước hỏng là số hạng (3), $\bar M$ chung, của chuỗi chứng minh: với bù theo $v$, mỗi chủ đề có một ma trận riêng. Chia đều chính là bù theo $u$ của định nghĩa. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §3.1 (Ví dụ 04.6), §3.2 (Nhận xét 04.11); tài liệu NetworkX, `networkx.pagerank`</p>
+- **NT30:** quá trình (hình người kẹt ở C thay câu cơ chế), công thức số hạng bù đổi từ $u$ sang $v$. **Số đếm:** 22 (đo; trần 30, trang có hình). **Fragment:** không. **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-11`. **Quyết định:** sửa (vòng 3, M3-Q3: hình H3 thay câu «Theo $\{\mathrm C\}$ …»; công thức số hạng bù $u\to v$ với nhãn ký hiệu; dòng cơ chế dùng tên bước «$\bar M$ chung» của legend trang tính chất; không thêm câu về thư viện (vượt 30), câu này ở ghi chú diễn giả trang trước); sửa (vòng 2 #33: lời giải với $\tfrac{18}{47}\approx0{,}383>\tfrac3{10}$ trong công thức hiển thị; cơ chế «người kẹt nhảy theo $v$» và «phần nút cụt tùy nơi kẹt»; Kết luận viết «chia đều» cho khớp hàng bảng; vòng 1: #52: cơ chế điểm kẹt ở C và bước «$\bar M$ chung» thay dòng «phụ thuộc cả $r$ lẫn $v$»; #51: câu NetworkX ở ghi chú diễn giả, không nêu tên tham số; không còn công thức nội dòng hai quan hệ, #3).
+
+#### `lec04-s03-05` — Thuật toán: trả lời truy vấn bằng các véc-tơ chủ đề
+
+- **Chức năng:** listing của cải tiến, gồm vòng tính trước không tên và thủ tục trả lời truy vấn; hình hai pha.
+- **Việc của sinh viên; sản phẩm:** chỉ bước dùng Mệnh đề 04.8; nói pha nào chạy một lần, pha nào chạy mỗi truy vấn.
+- **Nguồn:** §3.2, đoạn mở, Thuật toán 04.9 (mục Giả thiết cho vòng tính trước); `lec-04-topic-12`.
+- **Mặt trang:**
+  - "**Đầu vào (mỗi truy vấn):** $R[1..k]$ tính trước, trọng số $w$, tập trang ứng viên (candidate pages) $C$."
+  - "**Đầu ra:** $C$ theo $g$ giảm dần."
+  - hai cột `div.ex-grid2`:
+
+```
+với q = 1, …, k:      ▷ tính trước
+  R[q] ← PAGERANK-THEO-CHỦ-ĐỀ(
+           G, β, v[q], τ, K)
+```
+
+```
+TRẢ-LỜI-TRUY-VẤN(R, w, C)
+  với mỗi trang i ∈ C:     ▷ ghép
+    gᵢ ← w₁·R[1][i] + … + wₖ·R[k][i]
+  trả C theo g giảm dần ▷ xếp hạng
+```
+
+- **Hình:** `hai-pha-slide.svg` (mới; thay hình `tien-tinh-va-truy-van.svg` của ghi chú, vốn ghi «Tiền tính»), dưới hai cột listing, hai hộp ngang hàng:
+  - hộp trái "Tính trước (một lần)": "đồ thị G" → "k lần PageRank" (nhãn "cùng β", "bù đều"; nhãn "đều trên S_q" ở mũi tên v[q]) → kho "R[1..k]";
+  - hộp phải "Mỗi truy vấn": "trọng số w" (nhãn phụ "từ trang vừa xem") và "trang ứng viên" (nhãn phụ ngay dưới: "chứa từ truy vấn", định nghĩa trang ứng viên) → *ghép* → *xếp hạng*;
+  - mũi tên từ kho sang *ghép*; nhãn bước in nghiêng trùng tên trong listing; mọi nhãn ≤ 5 âm tiết; tô: hộp phải viền đậm kèm nhãn "chạy khi hỏi", không chỉ màu. Câu khẳng định của hình: mỗi truy vấn chỉ chạy *ghép* và *xếp hạng*.
+- **Ghi chú diễn giả (khoảng 70 âm tiết):** vòng tính trước gọi thuật toán chính một lần cho mỗi chủ đề, cùng $G$, $\beta$, $\tau$, $K$; trường hợp $q$ dùng $v_q$ đều trên $S_q$. Bước *ghép* đúng nhờ Mệnh đề 04.8: $g$ trùng PageRank theo chủ đề của $v=\sum_qw_qv_q$ trên các trang ứng viên. Chỉ tính $g$ cho $c$ trang ứng viên, không cho cả $n$ trang. Trường hợp biên: $w$ dồn vào một chủ đề $q$ cho $g=R[q]$. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §3.2 (Thuật toán 04.9); Leskovec, Rajaraman và Ullman 2020, §5.3.3</p>
+- **NT30:** listing và quá trình (hình hai pha). **Số đếm:** 25 (đo; trần 30); `<pre>` 3 và 4 dòng, mọi dòng ≤ 36 ký tự. **Fragment:** không. **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-12`. **Quyết định:** sửa (vòng 3, M3-Q8: «candidate pages» số nhiều cho khớp «tập trang ứng viên»); sửa (vòng 2 #35: «Đầu vào (mỗi truy vấn)», «$R[1..k]$ tính trước»; nhãn «bù đều», «đều trên S_q», «từ trang vừa xem»; vòng 1: định nghĩa trang ứng viên chuyển thành nhãn phụ trên hình, NT30; #53: vòng tính trước không tên trong `<pre>`, nhãn ▷ *tính trước* (T4 mặc định); #55: hình hai pha thay dòng chữ, định nghĩa trang ứng viên; #54: giữ $C$, viết «tập trang ứng viên $C$»; #4: Đầu vào, Đầu ra mỗi nhãn một dòng).
+
+#### `lec04-s03-06` — Ví dụ: truy vấn trộn hai chủ đề ▶
+
+- **Chức năng:** chạy tay ngay sau listing (`data-handrun="true"`); ví dụ của mạch (NT23); kiểm khép vòng với Mệnh đề 04.8.
+- **Việc của sinh viên; sản phẩm:** tính $g_{\mathrm C}$ từ bảng trái trước khi ô $g$ của hàng C hiện; đọc hạng trong ngoặc của ba cột.
+- **Nguồn:** §3.2, Ví dụ 04.7; `lec-04-topic-12`.
+- **Mặt trang:**
+  - "Đồ thị bốn trang, $\beta=\tfrac45$, $w=(\tfrac12,\tfrac12)$; mọi trang là ứng viên."
+  - hai bảng đặt cạnh nhau, cùng chiều cao hàng (`div.ex-grid2`):
+    - bảng trái, hiện sẵn (đầu vào đã tính trước): bảng `Trang | $R[1]$: $S_1=\{\mathrm C\}$ (hạng) | $R[2]$: $S_2=\{\mathrm B,\mathrm D\}$ (hạng)`: "A | 12/35 (2) | 9/35 (2)"; "B = D | 16/105 (3) | 59/210 (1)"; "C | 37/105 (1) | 19/105 (3)".
+    - bảng phải, mỗi hàng một `<tr class="fragment">` (*ghép*): bảng `$g$ (hạng)`: "$\tfrac12\cdot\tfrac{12}{35}+\tfrac12\cdot\tfrac9{35}=\tfrac3{10}$ (1) |"; "$\tfrac12\cdot\tfrac{16}{105}+\tfrac12\cdot\tfrac{59}{210}=\tfrac{13}{60}$ (3) |"; "$\tfrac12\cdot\tfrac{37}{105}+\tfrac12\cdot\tfrac{19}{105}=\tfrac4{15}$ (2) |".
+  - fragment *xếp hạng*: "A không đứng đầu ở chủ đề nào, nhưng đứng đầu khi trộn."
+  - fragment cuối, kiểm: "Hàng A của $r=F_v(r)$:" $$v=\tfrac12v_{S_1}+\tfrac12v_{S_2}=\big(0,\tfrac14,\tfrac12,\tfrac14\big),\qquad \tfrac45\Big(\underbrace{\tfrac12\cdot\tfrac{13}{60}}_{\mathrm B\to\mathrm A}+\underbrace{\tfrac4{15}}_{\mathrm C\to\mathrm A}\Big)+\underbrace{0}_{v_{\mathrm A}}=\tfrac3{10}$$
+- **Hình:** không (bảng).
+- **Ghi chú diễn giả (khoảng 80 âm tiết):** $R[2]$ là véc-tơ của ví dụ dịch chuyển về B, D; $R[1]$ thỏa $r=F_v(r)$ với $v=(0,0,1,0)$, kiểm hàng C: $\tfrac45(\tfrac13\cdot\tfrac{12}{35}+\tfrac12\cdot\tfrac{16}{105})+\tfrac15=\tfrac{37}{105}$. $R[1]$ đặt C đầu, $R[2]$ đặt B, D đầu; tổng đặt A đầu, vì A nhận điểm từ cả B và C. Số thập phân: A $0{,}300$, C $0{,}267$, B = D $0{,}217$. Phép kiểm dùng chính định nghĩa: A nhận nửa điểm của B và cả điểm của C, còn $v_{\mathrm A}=0$; $g$ thỏa $r=F_v(r)$ ở hàng A. Bước *ghép* tốn $c(2k-1)=4\cdot3=12$ phép toán. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §3.2 (Ví dụ 04.7)</p>
+- **NT30:** vết thực thi (bảng, phép tính trong ô $g$). **Số đếm:** 36 (đo; trần 40). **Fragment:** 5 (ba ô $g$, *xếp hạng*, kiểm). **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-12`. **Quyết định:** sửa (vòng 3, M3-Q4: cột $R[1]$, $R[2]$ hiện sẵn ở bảng trái, mỗi fragment *ghép* chỉ thêm ô $g$ ở bảng phải (`<tr class="fragment">`, không cần `<td class="fragment">`); số fragment giữ 5; câu hỏi của mạch không chuyển sang đây, để tác giả quyết); sửa (vòng 2 #36: dòng kiểm thành công thức hiển thị, nhãn ký hiệu $\mathrm B\to\mathrm A$, $\mathrm C\to\mathrm A$, $v_{\mathrm A}$ thay «từ B», «từ C» để không có chữ Việt trong `\text{}`; vòng 1: #56: hạng trong ngoặc, phép tính trong ô $g$, câu về A ở fragment *xếp hạng*, kiểm $F_v$ hàng A; nguồn của $R[2]$ ghi bằng $S_2$, không ghi tên mạch; #54: «mọi trang là ứng viên»; $c(2k-1)=12$ xuống ghi chú diễn giả, trang chi phí giữ công thức).
+
+#### `lec04-s03-07` — Chi phí: tính trước và trả lời truy vấn
+
+- **Chức năng:** chi phí của cải tiến (Mệnh đề 04.10), quy mô Web, đặt cạnh cách tính lại mỗi truy vấn; giới hạn của phép ghép. Điền ô «?» của hình ba phương án.
+- **Việc của sinh viên; sản phẩm:** ước tỷ số tính khi hỏi chia cho *ghép* ($\approx4\cdot10^7$) và số truy vấn để pha tính trước hoàn vốn (16); cả hai số không có trên trang.
+- **Nguồn:** §3.2, Thuật toán 04.9 (bảng chi phí), Mệnh đề 04.10, đoạn số liệu Web và đoạn cuối §3; `lec-04-topic-12`.
+- **Mặt trang:**
+  - bảng `Bước | Chi phí | Web`: "tính trước | $kK(5n+\ell)$ | $2{,}06\cdot10^{13}$"; "bộ nhớ | $8kn$ | $1{,}28\cdot10^{11}\,\mathrm B$"; "*ghép* | $c(2k-1)$ | $31\,000$"; "*xếp hạng* | $O(c\log c)$ xấu nhất | $\approx10^4$"; "tính khi hỏi | $K(5n+\ell)$ | $1{,}3\cdot10^{12}$".
+  - $$k=16,\quad K=86,\quad n=10^9,\quad \ell=10^{10},\quad c=\lvert C\rvert=1000;\qquad c(2k-1)=\underbrace{ck}_{\times}+\underbrace{c(k-1)}_{+}$$
+  - "Chỉ ghép được $v$ trộn từ $k$ chủ đề."
+- **Hình:** `ba-phuong-an-dien-slide.svg` (mới, bản nhỏ của hình ba phương án): ô "? phép toán" của cột "chủ đề rồi ghép" thay bằng "31 000 phép toán" viền đậm, ngay dưới ô nhãn "không phụ thuộc n"; hai cột kia giữ nhãn cũ. Tô: ô vừa điền viền đậm kèm chữ, không chỉ màu. Câu khẳng định của hình: hàng *ghép* của bảng.
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** pha tính trước đếm một lần cho mọi truy vấn: 16 lần thuật toán chính, chạy ngoài giờ truy vấn, nên hoàn vốn sau 16 truy vấn; với MapReduce, mỗi vòng một công việc, tổng $16\cdot86=1376$ công việc. *Ghép* cần $k$ phép nhân và $k-1$ phép cộng cho mỗi trang ứng viên; *xếp hạng* đếm phép so sánh của sắp xếp trộn trong trường hợp xấu nhất. Mỗi truy vấn nhanh hơn tính khi hỏi khoảng $1{,}3\cdot10^{12}/31\,000\approx4\cdot10^7$ lần. *Xếp hạng* trên $c=1000$ trang cỡ $1000\log_21000\approx10^4$ phép so sánh. Chi phí truy vấn không phụ thuộc $n$. Sở thích hẹp hơn mọi chủ đề, như của một người dùng, cần một phép đi bộ ngẫu nhiên riêng, như WTF và Pixie. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §3.2 (Thuật toán 04.9, Mệnh đề 04.10, Tình huống 04.1), §3 (đoạn cuối)</p>
+- **NT30:** bảng chi phí (mỗi ô một số) và so sánh (hình ba phương án bản điền). **Số đếm:** 25 (đo; trần 30, trang có hình; bảng 16). **Fragment:** không. **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-12`. **Quyết định:** sửa (vòng 3, M3-Q6: $c=\lvert C\rvert$ trong công thức tham số; ô Web của *xếp hạng* $\approx10^4$; giới hạn «Chỉ ghép được $v$ trộn từ $k$ chủ đề»; «không phụ thuộc $n$» chuyển thành nhãn hình); sửa (vòng 2 #37: hàng «tính khi hỏi» trùng nhãn cột giữa của hình; ô dấu hỏi điền bằng hình H2 bản điền (đo ≤ 30), không thêm dòng chữ; tách $c(2k-1)=ck+c(k-1)$ trong công thức hiển thị; việc của sinh viên đổi; giới hạn rút còn «Chỉ ghép được trộn từ $k$ chủ đề»; «bộ nhớ» bỏ «(byte)», đơn vị B trong ô; ô *xếp hạng* thêm «xấu nhất»; vòng 1: #57: bỏ dòng Mô hình, mô hình ở ghi chú diễn giả; cột «Web», mỗi ô một số; hàng «tính lại» (tính lại cho mỗi truy vấn, không ghi tên mạch); dòng số viết bằng chữ bỏ, tham số Web thành công thức hiển thị; giữ «không phụ thuộc $n$» và giới hạn; hoàn vốn xuống ghi chú diễn giả).
+
+#### `lec04-s03-08` — Bài tập: tập chủ đề gồm hai trang
+
+- **Chức năng:** bước 10, chỉ đề; lời giải trong ghi chú diễn giả.
+- **Nguồn:** §3.2, Bài tập 04.2 (MMDS Bài 5.3.1(b), §5.3.5, tr.199); `lec-04-topic-12`.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 04.2):** trên đồ thị bốn trang, $\beta=4/5$, tính PageRank theo chủ đề với $S=\{\mathrm A,\mathrm C\}$."
+  - "Dùng $r^*_{\{\mathrm A\}}=(\tfrac37,\tfrac4{21},\tfrac4{21},\tfrac4{21})$ và $r^*_{\{\mathrm C\}}=(\tfrac{12}{35},\tfrac{16}{105},\tfrac{37}{105},\tfrac{16}{105})$ ($=R[1]$ của ví dụ)."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 50 âm tiết):** gợi ý: $v_{\{\mathrm A,\mathrm C\}}=\tfrac12v_{\{\mathrm A\}}+\tfrac12v_{\{\mathrm C\}}$, rồi dùng Mệnh đề 04.8; đồ thị không có nút cụt và hai véc-tơ cùng $\beta$. Lời giải: $\tfrac12(\tfrac37,\tfrac4{21},\tfrac4{21},\tfrac4{21})+\tfrac12R[1]=(27/70,6/35,19/70,6/35)$; kiểm hàng A: $\tfrac25\cdot\tfrac6{35}+\tfrac45\cdot\tfrac{19}{70}+\tfrac1{10}=\tfrac{27}{70}$. Tổng $\tfrac{81+36+57+36}{210}=1$. $r^*_{\{\mathrm C\}}$ là $R[1]$ của ví dụ truy vấn trộn hai chủ đề. Lỗi hay gặp: giải lại hệ bốn ẩn thay cho ghép. <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Bài tập 04.2; Leskovec, Rajaraman và Ullman 2020, Bài 5.3.1(b), §5.3.5, tr.199</p>
+- **NT30:** —. **Số đếm:** 26 (đo; trần 60, trang chỉ đề). **Fragment:** không. **Mục tiêu:** 2. **note-topic-id:** `lec-04-topic-12`. **Quyết định:** sửa (vòng 2 #38: «($=R[1]$ của ví dụ)»; vòng 1: #58: kết quả Bài tập 04.1 và $R[1]$, viết $r^*_{\{\mathrm C\}}$, ghi thẳng trên mặt trang; #6: dòng nguồn sách xuống ghi chú diễn giả; «tập chủ đề» thay «tập dịch chuyển», cả tiêu đề).
+
+### Mạch 4 — Phát hiện liên kết rác: TrustRank (`#/4`, 12 trang, 22 phút)
+
+Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán liên kết rác. Tính chất (bước 4): cụm dạng đơn giản và ba nguồn điểm của trang đích, định nghĩa trong hình (`s04-01`); hệ số khuếch đại và phân rã điểm của Y (`s04-02`); trang không tới được từ nơi dịch chuyển có điểm 0 (`s04-03`, quan sát dẫn tới ý tưởng). Ý tưởng gộp định nghĩa TrustRank (`s04-04`); listing (`s04-05`); chạy tay ▶ ngay sau listing (`s04-06`); cài đặt (`s04-07`); đánh giá: bất biến, thời gian, bộ nhớ, số vòng, chi phí người kiểm (`s04-08`), TrustRank của trang đích với câu hỏi của mạch (`s04-09`), lời giải cùng giới hạn của quy tắc ngưỡng (`s04-10`); bài tập (`s04-11`). Ví dụ của mạch: Ví dụ 04.10. Trang Đánh giá được trả bằng phép gộp định nghĩa cụm với Mệnh đề 04.12 vào một hình (phân loại #60, #66; T2 mặc định).
+
+#### `lec04-s04-00` — Phát hiện liên kết rác: TrustRank (trang tiêu đề mạch, điểm vào mạch 4)
+
+- **Mặt trang:** "4."; `h2` "Phát hiện liên kết rác: TrustRank"; `p.strand-lead` "Cụm ba trang đưa Y lên đầu PageRank: cần điểm mà cụm không nâng được." (16 âm tiết); `p.strand-keys` "cụm thao túng · hệ số khuếch đại · tập tin cậy · lan tin cậy · ngưỡng".
+- **Ghi chú diễn giả (khoảng 50 âm tiết):** Trên đồ thị bảy trang, Y đứng đầu PageRank với $0{,}310$, gấp 3 lần A, chỉ nhờ một bình luận trên C. Hệ số khuếch đại của cụm giải thích con số đó. TrustRank dùng lại PAGERANK-THEO-CHỦ-ĐỀ với phân phối dịch chuyển đều trên các trang người kiểm đã xác nhận là tốt. Nguồn: ghi chú bài giảng Bài 04, §4 (đoạn mở); Leskovec, Rajaraman và Ullman 2020, §5.4.
+- **NT30:** —. **Số đếm:** 0 (trang tiêu đề mạch không đếm). **Mục tiêu:** 3, 4. **note-topic-id:** `lec-04-topic-13`. **Quyết định:** sửa câu dẫn (#59); vòng 2: câu dẫn nêu vấn đề (#39).
+
+#### `lec04-s04-01` — Cụm dạng đơn giản và ba nguồn điểm của trang đích
+
+- **Chức năng:** bước 4: định nghĩa cụm dạng đơn giản (Định nghĩa 04.2) gộp với tính chất (Mệnh đề 04.12); ba điều kiện của định nghĩa nằm trong hình, không viết thành ba dòng chữ.
+- **Việc của sinh viên; sản phẩm:** đọc trên hình ba điều kiện của cụm Y, P₁, P₂; giải thích vì sao $m$ mất trong $\beta^2y$ nhưng còn trong $\beta mb$.
+- **Nguồn:** §1.2, Định nghĩa 04.2; §4.1, Mệnh đề 04.12 và chứng minh; `lec-04-topic-14`.
+- **Mặt trang:**
+  - "**Định nghĩa.** Cụm dạng đơn giản: một trang đích và $m\ge1$ trang hỗ trợ, nối như hình."
+  - "**Ký hiệu:** $J$ là các trang ngoài trỏ tới trang đích."
+  - $$\tB x=\sum_{j\in J}\frac{\beta\,r^*_j}{d_j},\qquad \tA b=\frac{1-\beta}{n}$$
+  - $$p=\frac{\beta y}{\tD m}+\tA b,\qquad y=\tB x+\beta\,\tD m\,p+\tA b$$
+  - $$y=\tB x+\beta^2y+\beta\,\tD m\,\tA b+\tA b\quad\Longrightarrow\quad y=\frac{\tB x+\beta\,\tD m\,\tA b+\tA b}{1-\beta^2}$$
+- **Hình:** `cum-ba-nguon-slide.svg` (mới, vẽ lại từ hình ba nguồn điểm của ghi chú, luong-hang-trong-cum; thay luong-hang-trong-cum-slide của bản trước). Nút trang đích ghi "Y", nhãn "trang đích"; khối hai nút "P₁", "P₂", nhãn "trang hỗ trợ"; mũi tên trang đích → mỗi trang hỗ trợ, nhãn "$\beta y/m$"; mũi tên mỗi trang hỗ trợ → trang đích, nhãn "$\beta p$" (`term-d`, nét liền); hộp "từ ngoài" chứa nút C nhãn "bình luận", mũi tên "$x$" vào trang đích (`term-b`, nét đậm); mũi tên từ hộp ngoài vào khối hỗ trợ bị gạch chéo, nhãn "không có"; viền khung cụm nhãn "không lối ra"; mũi tên chấm "$b$" vào cả ba trang, nhãn "dịch chuyển" (`term-a`, nét chấm); cung vòng trang đích → trang hỗ trợ → trang đích, nhãn "giữ β² = 0,64" (#61; vòng 3, TB-3). Mọi nhãn ≤ 5 âm tiết; ba loại mũi tên khác nét, không chỉ khác màu. Tô: `\tB` trên $x$, `\tD` trên $m$, `\tA` trên $b$, trùng màu và nét của hình. Khẳng định của hình: ba nguồn điểm của trang đích, đọc ra hai phương trình.
+- **Ghi chú diễn giả (khoảng 120 âm tiết):** Ba điều kiện của cụm dạng đơn giản: trang đích chỉ trỏ tới $m$ trang hỗ trợ; mỗi trang hỗ trợ chỉ trỏ về trang đích; liên kết từ ngoài vào cụm chỉ tới trang đích. Cụm Y, P₁, P₂ của đồ thị bảy trang thỏa cả ba, với $m=2$ và $J=\{\mathrm C\}$. Đồ thị không có nút cụt, nên mọi trang có $r^*_i=\beta\sum_{j\to i}r^*_j/d_j+b$. Trang hỗ trợ chỉ nhận từ trang đích, có bậc ra $m$: $p=\beta y/m+b$. Trang đích nhận $x$ từ $J$ và $\beta p$ từ mỗi trang hỗ trợ. Thế $p$ vào phương trình của $y$: $y=x+\beta^2y+\beta mb+b$. Điểm đi từ trang đích sang trang hỗ trợ rồi quay về sau hai liên kết, còn lại phần $\beta^2=0{,}64$; $m$ mất vì $m$ trang hỗ trợ chia rồi gộp lại, còn phần dịch chuyển $mb$ vào trang hỗ trợ thì tăng theo $m$. Nguồn: ghi chú bài giảng Bài 04, §1.2 (Định nghĩa 04.2), §4.1 (Mệnh đề 04.12); Leskovec, Rajaraman và Ullman 2020, §5.4.1–5.4.2.
+- **NT30:** cấu trúc và dòng điểm (hình) cộng công thức; định nghĩa trong hình. **Số đếm:** 28 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 3. **note-topic-id:** `lec-04-topic-14`. **Quyết định:** gộp `s04-01` cũ với `s04-02` cũ (#60, #61); dòng thế số sang trang sau; vòng 2: dòng trung gian có $\beta^2y$, khớp cung "giữ β²" (#41); sửa (vòng 3, M4-P5, TB-3): việc của sinh viên hỏi vì sao $m$ mất trong $\beta^2y$; nhãn cung "giữ β² = 0,64".
+
+#### `lec04-s04-02` — Hệ số khuếch đại của cụm
+
+- **Chức năng:** bước 4, công thức trung tâm của mạch (Hệ quả 04.13, NT31); phân rã điểm của Y thành ba nguồn, móc nối sang ý tưởng (hai số hạng dịch chuyển là phần TrustRank cắt bỏ).
+- **Việc của sinh viên; sản phẩm:** cộng ba số hạng ra $9/29$; đọc trên thanh phần điểm của Y đến từ dịch chuyển.
+- **Nguồn:** §4.1, Hệ quả 04.13, đoạn sau Hệ quả, Ví dụ 04.8; §4.4, Ví dụ 04.11 (đoạn PageRank); `lec-04-topic-14`.
+- **Mặt trang:**
+  - $$y=\underbrace{\tB{\frac{x}{1-\beta^2}}}_{(1)}+\underbrace{\tD{\frac{\beta}{1+\beta}\cdot\frac mn}}_{(2)}+\underbrace{\tA{\frac1{n(1+\beta)}}}_{(3)}$$
+  - `.formula-legend`: "(1) từ ngoài, khuếch đại · (2) dịch chuyển vào hỗ trợ · (3) dịch chuyển vào đích"
+  - $$\tB{\frac{x}{1-\beta^2}}=\tB x+\beta^2\tB x+\beta^4\tB x+\dots$$
+  - $$\tfrac{38}{1015}\cdot\tfrac{25}{9}+\tfrac8{63}+\tfrac5{63}=\tfrac{190}{1827}+\tfrac{13}{63}=\tfrac9{29}\qquad(\beta=\tfrac45,\ m=2,\ n=7)$$
+  - "**Trực quan.** Hai phần ba điểm của Y đến từ dịch chuyển."
+- **Hình:** `thanh-phan-ra-y-slide.svg` (mới): một thanh ngang dài $0{,}310$, nhãn "Y: 0,310" ở đầu thanh; ba đoạn: "0,104" (`term-b`, gạch chéo, nhãn "(1) từ ngoài"), "0,127" (`term-d`, chấm, nhãn "(2) vào hỗ trợ"), "0,079" (`term-a`, nền nhạt, nhãn "(3) vào đích"); ngoặc dưới đoạn (2) và (3), nhãn "dịch chuyển: 0,206"; dưới đoạn (2) nhãn "tăng theo m"; đoạn (1) chia thành các khúc giảm dần "0,037" (khúc đầu, nhãn "x"), "0,024", "0,015", "…" (phần còn lại 0,027), các cung nối khúc này sang khúc sau, nhãn chung "mỗi vòng giữ β²" (vòng 3, TB-3; số kiểm bằng `Fraction`: $x\beta^{2k}$ với $x=38/1015$); ngoặc trên cả đoạn (1), nhãn "×25/9" (#40); dưới thanh Y một thanh mờ ngắn "A: 0,103", nhãn "trang tốt cao nhất" (#39). Mọi nhãn ≤ 5 âm tiết; ba đoạn khác hoa văn, không chỉ khác màu. Tô: `\tB`, `\tD`, `\tA` trên ba số hạng của công thức, trùng ba đoạn của thanh (trang có biểu diễn thứ hai của cùng đại lượng; thêm vào danh sách trang tô của §2). Khẳng định của hình: dòng "Trực quan." của trang.
+- **Ghi chú diễn giả (khoảng 110 âm tiết):** Số hạng (1) nhân đóng góp từ ngoài với hệ số khuếch đại $1/(1-\beta^2)$, bằng $25/9\approx2{,}78$ khi $\beta=4/5$: mỗi vòng Y, trang hỗ trợ, Y giữ lại $\beta^2=0{,}64$, nên $x=0{,}037$ quay về thành $0{,}024$, rồi $0{,}015$, cộng lại $0{,}104$. Số hạng (2) và (3) là phần dịch chuyển đều rơi vào cụm; trên đồ thị bảy trang tổng của chúng là $13/63\approx0{,}206$. Trên Web, với $\beta=0{,}85$, $n=10^9$ và $m=10^6$, hệ số khuếch đại là $400/111\approx3{,}60$; số hạng (2) khoảng $4{,}6\cdot10^{-4}$, gấp $4{,}6\cdot10^5$ lần điểm trung bình $10^{-9}$. Số hạng (2) tăng tuyến tính theo $m$, và người dựng cụm thêm trang hỗ trợ với giá rẻ. Trên thanh, A, trang tốt cao nhất, chỉ có $0{,}103$, bằng một phần ba Y. Kiểm trang hỗ trợ: $p=\tfrac25\cdot\tfrac9{29}+\tfrac1{35}=\tfrac{31}{203}$. Nguồn: ghi chú bài giảng Bài 04, §4.1 (Hệ quả 04.13, Ví dụ 04.8), §4.4 (Ví dụ 04.11); Leskovec, Rajaraman và Ullman 2020, §5.4.2.
+- **NT30:** công thức có nhãn cộng thanh phân rã (hình). **Số đếm:** 28 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 3. **note-topic-id:** `lec-04-topic-14`. **Quyết định:** sửa (#62): legend nói rõ (2), (3) là dịch chuyển; thêm thanh phân rã; dòng thế số giữ bằng phân số; ví dụ quy mô Web xuống ghi chú diễn giả; vòng 2: số hạng (1) viết $x\cdot\tfrac{25}9$, mốc "×25/9", nhãn "tăng theo m", thanh mờ của A (#39, #40); sửa (vòng 3, TB-3): dòng hiển thị $x/(1-\beta^2)=x+\beta^2x+\beta^4x+\dots$, đoạn (1) chia khúc giảm dần, nhãn "mỗi vòng giữ β²"; dòng tùy chọn $\beta mb/(1-\beta^2)$ (M4-P5) không thêm, để trang không quá ba công thức hiển thị.
+
+#### `lec04-s04-03` — Trang không tới được từ nơi dịch chuyển có điểm 0
+
+- **Chức năng:** bước 4, quan sát cấu trúc dẫn tới ý tưởng (Mệnh đề 04.14, Ví dụ 04.9), kèm lý do một dòng; tiêu đề dạng câu 11 âm tiết.
+- **Việc của sinh viên; sản phẩm:** chỉ trên hình vùng tới được từ B, D và nêu vì sao điểm không rời vùng đó.
+- **Nguồn:** §4.1, Mệnh đề 04.14 và chứng minh, Ví dụ 04.9; `lec-04-topic-14`.
+- **Mặt trang:**
+  - "**Mệnh đề.** Vùng tới được từ $\{i:v_i>0\}$ không có nút cụt thì trang ngoài vùng có điểm 0."
+  - "Vùng không có lối ra và nhận mọi dịch chuyển."
+- **Hình:** `cat-lien-ket-slide.svg` (mới, đã có trong §5; sửa nhãn): đồ thị bảy trang; cạnh C → Y nét đứt có dấu gạch, nhãn "giả sử bỏ"; vùng A, B, C, D tô nền, nhãn "tới được từ B, D"; B, D nhãn "đã kiểm" (vòng 3, M4-P5); "không lối ra" và "giữ trọn tổng 1" trên viền vùng; hai mũi tên chấm "dịch chuyển" chỉ vào B, D; Y, P₁, P₂ xám, nhãn "điểm 0"; cạnh Y một thẻ nhỏ "dịch chuyển đều: 0,206" (đối chứng của Ví dụ 04.9, thay bảng "đều / về B, D"). Mọi nhãn ≤ 5 âm tiết. Khẳng định của hình: câu thứ hai của trang.
+- **Ghi chú diễn giả (khoảng 120 âm tiết):** Chứng minh có ba bước. Vùng $U$ tới được từ nơi dịch chuyển đóng với liên kết: trang trong $U$ chỉ trỏ tới trang trong $U$. Mỗi vòng, $U$ giữ toàn bộ điểm của nó và nhận toàn bộ phần dịch chuyển, nên tổng điểm trên $U$ ở điểm cố định bằng 1, và trang ngoài $U$ có điểm 0. Ví dụ trên hình: bỏ C → Y, dịch chuyển về B, D; bốn trang đầu giữ $(9/35,59/210,19/105,59/210)$. Với dịch chuyển đều, cụm vẫn có điểm chỉ nhờ dịch chuyển: Y được $13/63\approx0{,}206$, mỗi trang hỗ trợ $1/9$. Điều kiện không nút cụt trở lại ở trang cài đặt. Ý tưởng TrustRank: dịch chuyển chỉ về trang tốt, để cụm chỉ nhận điểm qua vài liên kết từ trang tốt. Nguồn: ghi chú bài giảng Bài 04, §4.1 (Mệnh đề 04.14, Ví dụ 04.9); Leskovec, Rajaraman và Ullman 2020, §5.4.3.
+- **NT30:** cấu trúc (đồ thị, vùng tới được). **Số đếm:** 28 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-14`. **Quyết định:** sửa (#63): thêm dòng lý do; bỏ dòng "Bỏ C → Y…" vì hình mang; đối chứng dịch chuyển đều là nhãn hình; vòng 2: nhãn "giả sử bỏ", "giữ trọn tổng 1" (#41); sửa (vòng 3, M4-P5): B, D nhãn "đã kiểm".
+
+#### `lec04-s04-04` — TrustRank: dịch chuyển về các trang đã kiểm
+
+- **Chức năng:** bước 5 (ý tưởng) gộp định nghĩa (Định nghĩa 04.15) và giả thiết cách ly gần đúng; tiêu đề dạng câu 10 âm tiết.
+- **Việc của sinh viên; sản phẩm:** chỉ trên hình các đường tin cậy từ $T$ tới Y (D → C → Y, B → A → C → Y) và cạnh duy nhất vào cụm.
+- **Nguồn:** §4.2, Định nghĩa 04.15, đoạn giả thiết cách ly gần đúng, đoạn đường tin cậy; `lec-04-topic-15`.
+- **Mặt trang:**
+  - "**Định nghĩa.** TrustRank: PageRank theo chủ đề với tập tin cậy (trusted set) $T$:"
+  - $$\rho=r^*_{v_T},\qquad (v_T)_i=\begin{cases}1/\lvert T\rvert, & i\in T\\ 0, & i\notin T\end{cases}$$
+  - "**Giả thiết:** cách ly gần đúng (approximate isolation): trang tốt ít trỏ vào cụm."
+- **Hình:** `tin-cay-bay-trang-slide.svg` (mới, thay hình tap-tin-cay dùng lại của bản trước): đồ thị bảy trang; B, D viền đôi, nhãn "tập T"; hai mũi tên chấm "dịch chuyển" chỉ vào B, D, không vào trang nào khác; các đường D → C → Y và B → A → C → Y tô đậm, nhãn "đường tin cậy"; C nhãn "ngoài T" và "có bình luận"; cạnh C → Y nhãn "cửa duy nhất"; cụm Y, P₁, P₂ trong khung nét đứt, nhãn "mất (2), (3)" (nối với chú giải của trang hệ số khuếch đại); cạnh nhãn hai ô mẫu nhỏ cùng hoa văn với đoạn (2) (chấm) và đoạn (3) (nền nhạt) của `thanh-phan-ra-y-slide.svg`, có gạch ngang (vòng 3, M4-P5). Tô bằng nét đậm và viền đôi, không chỉ màu. Khẳng định của hình: tin cậy tới cụm chỉ qua một cạnh từ trang tốt.
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** TrustRank là PageRank theo chủ đề với tập chủ đề là các trang đã kiểm, nên mọi kết quả của PageRank theo chủ đề dùng lại: hội tụ, duy nhất, chi phí mỗi vòng. Khi $T$ không chứa trang nào của cụm, hai số hạng dịch chuyển của hệ số khuếch đại biến mất; chỉ còn phần từ ngoài. Giả thiết cách ly gần đúng cho phép vài liên kết từ trang tốt vào cụm, như bình luận trên C. Với $T=\{\mathrm B,\mathrm D\}$, mọi đường từ $T$ tới Y đi qua C → Y. Vì vậy trang cho người dùng đăng liên kết không được vào tập tin cậy. Nguồn: ghi chú bài giảng Bài 04, §4.2 (Định nghĩa 04.15); Leskovec, Rajaraman và Ullman 2020, §5.4.4; Gyöngyi, Garcia-Molina và Pedersen 2004.
+- **NT30:** quá trình (lan tin cậy trên đồ thị, hình). **Số đếm:** 28 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-15`. **Quyết định:** sửa (#64): hình bảy trang thay hình chung; định nghĩa rút gọn, $v_T$ trong công thức hiển thị; vòng 2: dịch chuyển chỉ vào B, D, nhãn "mất (2), (3)", "ngoài T" (#42); sửa (vòng 3, M4-P5): hai ô mẫu hoa văn gạch ngang cạnh "mất (2), (3)".
+
+#### `lec04-s04-05` — Thuật toán: TrustRank
+
+- **Chức năng:** bước 6 (listing); gọi lại thủ tục của PageRank theo chủ đề; một dòng tính đúng kế thừa.
+- **Việc của sinh viên; sản phẩm:** nêu TRUSTRANK khác PAGERANK-THEO-CHỦ-ĐỀ ở bước nào.
+- **Nguồn:** §4.3, Thuật toán 04.16; §4.4 (câu mở); `lec-04-topic-16`.
+- **Mặt trang:**
+  - "**Đầu vào:** như PAGERANK-THEO-CHỦ-ĐỀ, thay $v$ bằng tập tin cậy $T\ne\varnothing$."
+  - "**Đầu ra:** $\rho$ và số vòng."
+
+```
+TRUSTRANK(G, T, β, τ, K)
+  ▷ tập tin cậy
+  với mọi trang i:
+    vᵢ ← 1/|T| nếu i ∈ T, 0 nếu không
+  ▷ lan tin cậy
+  trả PAGERANK-THEO-CHỦ-ĐỀ(G,β,v,τ,K)
+```
+
+  - "Đúng, hội tụ như PAGERANK-THEO-CHỦ-ĐỀ với $v=v_T$."
+  - "**Trường hợp biên:** $T=V$ cho PageRank của Bài 03."
+- **Hình:** không (listing).
+- **Ghi chú diễn giả (khoảng 60 âm tiết):** Bước *tập tin cậy* lập $v_T$ đều trên $T$; bước *lan tin cậy* gọi lại PAGERANK-THEO-CHỦ-ĐỀ, không viết phép lặp mới. TrustRank chỉ khác PageRank theo chủ đề ở cách lập $v$, nên tính đúng và hội tụ kế thừa Mệnh đề 04.5 và Định lý 04.6. Khi $T=V$, $v_T$ là phân phối đều $u$. Đầu ra gồm $\rho$ và số vòng đã chạy, như Thuật toán 04.4. Nguồn: ghi chú bài giảng Bài 04, §4.3 (Thuật toán 04.16), §4.4; Leskovec, Rajaraman và Ullman 2020, §5.4.4.
+- **NT30:** listing. **Số đếm:** 33 ngoài `<pre>` (đo; trần 40); `<pre>` 6 dòng, mọi dòng ≤ 40 ký tự (một cột). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-16`. **Quyết định:** sửa (#65): bỏ dòng chi phí (sang trang Đánh giá); thêm dòng tính đúng; "▷ lan tin cậy" trên dòng `trả`; Đầu vào, Đầu ra hai dòng (#4); vòng 2: nhãn bước trên dòng riêng, mọi dòng ≤ 40 ký tự; gọi tên PAGERANK-THEO-CHỦ-ĐỀ thay số hiệu thuật toán (#43); không chép vòng ngoài của hàm con.
+
+#### `lec04-s04-06` — Ví dụ: chạy tay TrustRank trên đồ thị bảy trang ▶
+
+- **Chức năng:** chạy tay ngay sau listing (`data-handrun="true"`); ví dụ của mạch (NT23); hình nhỏ hiện dần cùng bảng.
+- **Việc của sinh viên; sản phẩm:** tính $\rho^2_{\mathrm Y}$ từ nhãn cạnh C → Y trước khi hàng 2 hiện; nêu vì sao Y có điểm từ vòng 2, P₁ từ vòng 3.
+- **Nguồn:** §4.3, Ví dụ 04.10; §4.4 (TrustRank và PageRank của Y); `lec-04-topic-16`.
+- **Mặt trang:**
+  - "$T=\{\mathrm B,\mathrm D\}$, $\beta=\tfrac45$, $\tau=10^{-8}$; *tập tin cậy*: $\rho^0=v_T$."
+  - "*dịch chuyển*: B, D thêm $\tfrac15\cdot\tfrac12=\tfrac1{10}$ mỗi vòng."
+  - bảng `t | A | B, D | C | Y | P₁, P₂ | $\lVert\rho^t-\rho^{t-1}\rVert_1$`, mỗi hàng một fragment (*lan tin cậy*, một vòng; hàng *dừng* và hàng đối chứng PageRank ở cuối; cặp $0{,}310$, $0{,}146$ của cột Y in đậm):
+    - "0 | 0 | 1/2 | 0 | 0 | 0 | —"
+    - "1 | 1/5 | 3/10 | 1/5 | 0 | 0 | 4/5"
+    - "2 | 1/5 | 41/150 | 13/75 | 2/25 | 0 | 4/25"
+    - "3 | 67/375 | 197/750 | 61/375 | 26/375 | 4/125 | 16/125"
+    - "74 (dừng) | 0,145 | 0,231 | 0,131 | **0,146** | 0,058 | $<10^{-8}$"
+    - "PageRank | 0,103 | 0,094 | 0,094 | **0,310** | 0,153 | —"
+- **Hình:** `tin-cay-hien-dan-slide.svg` (mới, nhỏ, bên phải bảng; bản thu nhỏ của `tin-cay-bay-trang-slide.svg` không mang nhãn đường): đồ thị bảy trang, B, D viền đôi; năm lớp chồng (`figure.handrun-stack`), mỗi lớp hiện cùng một hàng bảng và chỉ thêm; nhãn hệ số cạnh hiện trước hàng dùng nó: hàng 0 tô nền B, D; hàng 1 hiện hai mũi tên chấm "+1/10" vào B, D (không dùng màu `term-a`; vòng 3, M4-P4: chuyển từ lớp hàng 0 sang lớp hàng 1, để không đọc $\tfrac12$ của hàng 0 là đã gồm $\tfrac1{10}$), tô A, C và hiện nhãn cạnh C → Y "×⅘·½"; hàng 2 tô Y và hiện nhãn cạnh Y → P₁ "×⅘·½"; hàng 3 tô P₁, P₂; hàng *dừng* hiện nhãn chung "một liên kết mỗi vòng" (5 âm tiết; T5 mặc định: bất biến khoảng cách chỉ làm nhãn hình). Phần đổi ở mỗi lượt tô nền kèm viền đậm, không chỉ màu. Khẳng định của hình: tin cậy tiến một liên kết mỗi vòng, nên Y có điểm từ vòng 2, P₁ từ vòng 3.
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** Vòng 1 trùng chạy tay PageRank theo chủ đề trên bốn trang đầu: Y chưa có điểm vì $\rho^0_{\mathrm C}=0$. Vòng 2: C có bậc ra 2, nên Y nhận $\tfrac45\cdot\tfrac12\cdot\tfrac15=\tfrac2{25}$, còn A chỉ nhận nửa điểm của C: $\rho^2_{\mathrm A}=\tfrac45(\tfrac12\cdot\tfrac3{10}+\tfrac12\cdot\tfrac15)=\tfrac15$. Vòng 3: tin cậy tới P₁, P₂, $\tfrac45\cdot\tfrac12\cdot\tfrac2{25}=\tfrac4{125}$. Cụm không nhận dịch chuyển, nên tin cậy chỉ đi thêm một liên kết mỗi vòng. Giới hạn: $(21/145,67/290,19/145,67/290,38/261,76/1305,76/1305)$; kiểm hàng Y: $\tfrac45(\tfrac12\cdot\tfrac{19}{145}+2\cdot\tfrac{76}{1305})=\tfrac{38}{261}$. Cột cuối ghi $\lVert\rho^t-\rho^{t-1}\rVert_1$, cùng quy ước với hàng dừng. Với số thực, $\lVert\rho^{74}-\rho^{73}\rVert_1\approx9{,}6\cdot10^{-9}\le\tau$, nên phép lặp dừng sau 74 vòng; ba chữ số thập phân của $\rho^{74}$ trùng giới hạn. Y từ $0{,}310$ của PageRank xuống $0{,}146$. Nguồn: ghi chú bài giảng Bài 04, §4.3 (Ví dụ 04.10), §4.4.
+- **NT30:** vết thực thi (bảng một hàng mỗi vòng) cộng đồ thị hiện dần (hình). **Số đếm:** 25 (đo; trần 30). **Fragment:** 6 (mỗi hàng một lượt; lớp hình đi cùng hàng). **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-16`. **Quyết định:** sửa (#67): hình nhỏ hiện dần; hai dòng chữ thành nhãn cạnh; thêm dòng *dịch chuyển* và hàng PageRank; dòng dừng 74 vòng xuống ghi chú diễn giả; cột "B, D", "P₁, P₂" thay "B = D"; vòng 2 (#44): nhãn cạnh "×⅘·½" hiện trước hàng dùng nó, mũi tên "+1/10"; hàng "74 (dừng)" thay "giới hạn" (đã kiểm bằng gói mã: dừng sau 74 vòng, $\Delta_{73}\approx9{,}6\cdot10^{-9}$, ba chữ số trùng giới hạn); in đậm $0{,}310$, $0{,}146$; sửa (vòng 3, TB-1, M4-P4): cột cuối $\lVert\rho^t-\rho^{t-1}\rVert_1$, hàng 0 "—", hàng 1–3 là $\tfrac45$, $\tfrac4{25}$, $\tfrac{16}{125}$ (kiểm bằng `Fraction` và gói mã), bỏ $\tfrac{176}{1875}$, hàng dừng "$<10^{-8}$"; dòng dữ kiện thêm $\tau=10^{-8}$; mũi tên "+1/10" sang lớp hàng 1 (số fragment giữ 6).
+
+#### `lec04-s04-07` — Cài đặt TrustRank
+
+- **Chức năng:** bước 7; điểm cần lưu ý, không mã (NT-DSFA-16(e)).
+- **Việc của sinh viên; sản phẩm:** nêu lỗi khi $T$ rỗng và đường rò của phần bù nút cụt vào cụm.
+- **Nguồn:** §4.1 (đoạn sau Ví dụ 04.9: C cụt), §4.3 (hàm `trustrank`), Nhận xét 04.18; `lien_ket_rac.py`; `lec-04-topic-16`, `-17`.
+- **Mặt trang:** hai ý (danh sách):
+  - "Lập $v_T$ đủ $n$ trang, kiểm $T\ne\varnothing$ vì chia cho $\lvert T\rvert$, rồi gọi lại hàm PageRank theo chủ đề."
+  - "Nút cụt: phần bù chia đều cho mọi trang, kể cả cụm; bỏ $\mathrm C\to\mathrm Y$ và $\mathrm C\to\mathrm A$, Y vẫn được $0{,}120$."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 110 âm tiết):** Hàm `trustrank` của gói lập $v_T$ đủ mọi trang rồi gọi `pagerank_theo_chu_de`; tham số `mot` chọn kiểu số như Bài 03. Với $T=\{\mathrm B,\mathrm D\}$, số hữu tỷ, $\tau=0$ và 3 vòng, hàm trả Y bằng $26/375$, khớp bảng chạy tay. Khi C thành nút cụt, phần bù $\beta\delta/n$ chia đều cho mọi trang, kể cả ba trang của cụm, nên Y có $988/8235\approx0{,}120$ dù không trang nào trỏ tới Y. Chọn tập hạt giống theo hai cách: các trang có PageRank cao nhất, hay các miền cấp tên có kiểm soát như `.edu`, `.gov`, `.mil`. Tập hạt giống cần nhỏ để người kiểm xem hết, và đủ lớn để mọi trang tốt tới được từ $T$ bằng đường ngắn. Nguồn: ghi chú bài giảng Bài 04, §4.1, §4.3, Nhận xét 04.18; Leskovec, Rajaraman và Ullman 2020, §5.4.4.
+- **NT30:** —(danh sách hai ý). **Số đếm:** 39 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-16`. **Quyết định:** sửa (#68): tiêu đề "Cài đặt TrustRank" (#8); kiểm $T\ne\varnothing$ và nút cụt lên mặt trang; ý chọn tập hạt giống xuống ghi chú diễn giả (ba ý đo 52 > 40); vòng 2: ý hai nêu cơ chế rò (#45); cách xử lý rò không lên trang (C3, chờ sửa ghi chú §4.3).
+
+#### `lec04-s04-08` — Đánh giá TrustRank
+
+- **Chức năng:** bước 8 (NT-DSFA-14): bất biến và cách giữ; thời gian; bộ nhớ; số vòng (tốt nhất, xấu nhất, trung bình chỉ khác ở số vòng); chi phí người kiểm. Trang mới, trả bằng phép gộp ở `s04-01` (#60, #66).
+- **Việc của sinh viên; sản phẩm:** nêu vì sao $\rho^t$ luôn là phân phối; so chi phí với PageRank theo chủ đề.
+- **Nguồn:** §2.4, Mệnh đề 04.5, Mệnh đề 04.7 và đoạn $K_\varepsilon=86$; §4.3, Thuật toán 04.16 (bảng chi phí, câu về tập hạt giống), Ví dụ 04.10 (74 vòng); §4.4 (câu mở); `lec-04-topic-16`, `-17`.
+- **Mặt trang:**
+  - "**Bất biến:** $\rho^t$ là phân phối ($\rho^0=v_T$; $F_{v_T}$ giữ phân phối)."
+  - bảng `Đại lượng | TrustRank`:
+    - "Thời gian | $n+K(5n+\ell)$ (thêm $n$)"
+    - "Bộ nhớ | $16n$ byte, cộng $v_T$"
+    - "Số vòng | tốt nhất 1; ví dụ 74; xấu nhất 86"
+    - "Người kiểm | xem hết tập hạt giống (seed set) để chọn $T$"
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 110 âm tiết):** Bất biến giữ vì $\rho^0=v_T$ là phân phối và $F_{v_T}$ biến phân phối thành phân phối (Mệnh đề 04.5). Thời gian: $n$ phép gán cho bước *tập tin cậy*, mỗi vòng $5n+\ell$ như PageRank theo chủ đề. Mọi vòng tốn như nhau, nên các trường hợp chỉ khác ở số vòng. Tốt nhất 1 vòng, khi $v_T$ đã là điểm cố định, chẳng hạn $T=V$ trên một chu trình. Xấu nhất $K_\varepsilon=\lceil\ln(2/\varepsilon)/\ln(1/\beta)\rceil$, bằng 86 với $\beta=4/5$, $\varepsilon=10^{-8}$, với mọi $T$. Số vòng thực đổi theo $T$: đồ thị bảy trang dừng sau 74 vòng. Bộ nhớ ngoài danh sách kề: $16n$ byte cho $\rho$, $\rho'$, cộng $v_T$. Chi phí lớn nhất không nằm trong phép tính: người kiểm phải xem mọi trang của tập hạt giống để chọn $T$. Nguồn: ghi chú bài giảng Bài 04, §2.4 (Mệnh đề 04.5, Mệnh đề 04.7), §4.3 (Thuật toán 04.16, Ví dụ 04.10); Leskovec, Rajaraman và Ullman 2020, §5.4.4.
+- **NT30:** —(bảng chi phí). **Số đếm:** 40 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-17`. **Quyết định:** thêm (#66, T2 mặc định); bất biến khoảng cách không lên mặt trang (T5 mặc định); bộ nhớ ghi theo ghi chú; vòng 2: hàng "Xấu nhất / ví dụ", ô thời gian "(thêm $n$)", cặp $(\beta,\varepsilon)$ xuống ghi chú diễn giả (#46); sửa (vòng 3, TB-6, M4-P3): một hàng "Số vòng | tốt nhất 1; ví dụ 74; xấu nhất 86" (tốt nhất 1 kiểm bằng gói mã: chu trình ba trang, $T=V$, dừng sau 1 vòng); trung bình không phân tích riêng vì mỗi vòng tốn như nhau, chỉ số vòng đổi theo $T$; hàng Người kiểm thêm "để chọn $T$", bù bằng bỏ "cho $\rho$, $\rho'$" ở hàng Bộ nhớ và rút dòng bất biến (bỏ "vì", "và").
+
+#### `lec04-s04-09` — TrustRank của trang đích
+
+- **Chức năng:** bước 8 (đánh giá chất lượng đầu ra; Mệnh đề 04.17); câu hỏi của mạch 4 (NT33), ba phương án dựng trên hiểu nhầm; công thức chồng có gạch thay dòng "Trực quan." bằng chữ (#69).
+- **Việc của sinh viên; sản phẩm:** đọc hai công thức chồng nhau, chỉ số hạng biến mất; chọn phương án.
+- **Nguồn:** §4.4, Mệnh đề 04.17 và chứng minh, Ví dụ 04.11; `lec-04-topic-17`.
+- **Mặt trang:**
+  - "**Mệnh đề.** Không nút cụt, $T$ không chứa trang của cụm thì:"
+  - $$\begin{aligned}y&=\frac{x}{1-\beta^2}+\cancel{\frac{\beta}{1+\beta}\cdot\frac mn}+\cancel{\frac1{n(1+\beta)}}\\[2pt] \xrightarrow{\;b_{\mathrm Y}\,=\,b_{\mathrm P_k}\,=\,0\;}\quad y_\rho&=\underbrace{\frac{x_\rho}{1-\beta^2}}_{(1)},\qquad p_\rho=\frac{\beta\,y_\rho}{m}\end{aligned}$$
+  - $$\begin{aligned}x_\rho&=\sum_{j\in J}\frac{\beta\,\rho_j}{d_j}=\tfrac45\cdot\tfrac12\cdot\underbrace{\tfrac{19}{145}}_{\rho_{\mathrm C}\,\approx\,0{,}131}=\tfrac{38}{725}\\ x&=\tfrac45\cdot\tfrac12\cdot\underbrace{\tfrac{19}{203}}_{r^*_{\mathrm C}\,\approx\,0{,}094}=\tfrac{38}{1015}\;<\;x_\rho\end{aligned}$$
+  - $$y_\rho=\frac{38/725}{9/25}=\frac{38}{261}\approx0{,}146$$
+  - `.formula-legend`: "(1) từ ngoài, khuếch đại"
+  - "**Câu hỏi:** cách nào tăng $y_\rho$?" (`<p>`), ba phương án là ba mục `<li>`:
+    - "(a) thêm 1000 trang hỗ trợ"
+    - "(b) xin liên kết $\mathrm D\to\mathrm Y$"
+    - "(c) cả hai như nhau"
+- **Hình:** không (hai công thức chồng có gạch là biểu diễn trực quan của trang; không tô màu).
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** Lập luận ba nguồn điểm lặp lại với $b=0$ trên cụm: các trang của cụm không thuộc $T$, nên không nhận dịch chuyển. Giả thiết không nút cụt cần thiết: khi C cụt, phần bù chia đều cho cả cụm. Hai số hạng bị gạch là phần dịch chuyển vào cụm; chỉ còn phần từ ngoài, vẫn nhân hệ số khuếch đại. C ở cạnh $T$ nên có TrustRank $0{,}131$, lớn hơn PageRank $0{,}094$; vì vậy $x_\rho>x$, và Y vẫn được $0{,}146$. Hiểu nhầm sau các phương án: (a) mang số hạng chứa $m$ của PageRank sang TrustRank; (c) nghĩ mỗi cách đều thêm chút điểm như nhau. Lời giải ở trang sau. Nguồn: ghi chú bài giảng Bài 04, §4.4 (Mệnh đề 04.17, Ví dụ 04.11); Leskovec, Rajaraman và Ullman 2020, §5.4.4.
+- **NT30:** công thức có nhãn, công thức chồng có gạch, câu hỏi. **Số đếm:** 39 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 3, 4. **note-topic-id:** `lec-04-topic-17`. **Quyết định:** sửa (#69): tiêu đề bỏ tiền tố (#8); $x_\rho$ vào công thức hiển thị; legend ≤ 6 âm tiết; câu hỏi mới ba phương án; vòng 2: công thức $x_\rho>x$; câu hỏi bỏ "gấp đôi" (chưa có số kiểm), phương án (b) là liên kết D → Y (#47; đã kiểm bằng gói mã: thêm D → Y thì $y_\rho$ tăng, thêm trang hỗ trợ thì không đổi; không ghi số lên trang); sửa (vòng 3, M4-P2): mệnh đề thêm giả thiết không nút cụt (khớp Mệnh đề 04.12, gỡ mâu thuẫn với $0{,}120$ ở trang cài đặt); nhãn mũi tên $b_{\mathrm Y}=b_{\mathrm P_k}=0$ (không chữ Việt trong `\text{}`); dòng $x$ có ngoặc dưới $r^*_{\mathrm C}\approx0{,}094$ đặt dưới dòng $x_\rho$; câu hỏi bỏ chữ "được" để bù.
+
+#### `lec04-s04-10` — TrustRank của trang đích, lời giải
+
+- **Chức năng:** lời giải câu hỏi của mạch; giới hạn của quy tắc ngưỡng TrustRank, dẫn sang khối lượng rác.
+- **Việc của sinh viên; sản phẩm:** đọc trên trục số các trang bị ngưỡng bắt.
+- **Nguồn:** §4.4, đoạn sau Mệnh đề 04.17, Ví dụ 04.11, đoạn thứ tự và quy tắc ngưỡng, câu cuối §4; `lec-04-topic-17`.
+- **Mặt trang:**
+  - "**Lời giải:** (b); $y_\rho$ chỉ tăng theo $x_\rho$, không theo $m$."
+  - "Ngưỡng nào bắt Y cũng bắt A, C."
+  - "Trang tốt ngoài $T$ cũng thấp: một số không tách được."
+- **Hình:** `trustrank-truc-so-slide.svg` (mới, bản `-slide` của note-trustrank-truc-so, #9; chữ ≥ 22 px khi hiển thị ở 1600 × 900): trục 0–0,25; điểm P₁, P₂ (0,058), C (0,131), A (0,145), Y (0,146), B, D (0,231); vạch nét đứt "ngưỡng 0,16"; ngoặc "bị đánh dấu" phủ P₁, P₂, C, A, Y; Y, P₁, P₂ trong khung nét đứt nhãn "cụm"; A, C viền đậm nhãn "bắt nhầm" và "ngoài T"; phía trên trục một mốc mờ "$x_\rho$: 0,052" ở vị trí 0,052, ngay trái P₁, P₂, cung mũi tên từ mốc tới Y nhãn "×25/9", cùng dạng với ngoặc "×25/9" của `thanh-phan-ra-y-slide.svg`; dưới mốc nhãn "T không trỏ vào cụm" (5 âm tiết; vòng 3, TB-12: mặt trang đã ở trần 30, vế giả thiết thành nhãn hình) (vòng 3, M4-P1; $38/725\approx0{,}052$, $\tfrac{38}{725}\cdot\tfrac{25}9=\tfrac{38}{261}$); ngoặc nhỏ giữa A và Y, nhãn "sát nhau" (#48; không ghi "hơn 0,001": hiệu đúng $29/37845\approx0{,}0008$). Mọi nhãn ≤ 5 âm tiết; phân biệt bằng nét và viền, không chỉ màu. Khẳng định của hình: dòng thứ hai của trang.
+- **Ghi chú diễn giả (khoảng 130 âm tiết):** Hai số hạng dịch chuyển của hệ số khuếch đại, tổng $13/63$ trên đồ thị bảy trang, biến mất vì $v_T$ bằng 0 trên cụm, nên người dựng cụm không còn lợi khi thêm trang hỗ trợ. $y_\rho$ chỉ tăng theo $x_\rho$, tức theo liên kết từ trang gần $T$, và giả thiết cách ly gần đúng giữ $x_\rho$ nhỏ. Ngưỡng $0{,}16$ trên hình bắt cụm Y, P₁, P₂ và cả A, C. A ($0{,}145$) đứng sát dưới Y ($0{,}146$), C ở $0{,}131$, nên mọi ngưỡng bắt được Y đều bắt cả A và C. A, C ở ngoài $T$, không nhận dịch chuyển, nên TrustRank thấp; cụm vẫn nhân $x_\rho\approx0{,}052$ lên $25/9$ lần, đẩy Y lên ngang A. Một con số không tách được hai nguyên nhân. Phương án (b) thắng vì D thuộc $T$: liên kết từ $T$ vào cụm phá giả thiết cách ly. Nguồn: ghi chú bài giảng Bài 04, §4.4 (Mệnh đề 04.17, Ví dụ 04.11); Leskovec, Rajaraman và Ullman 2020, §5.4.4.
+- **NT30:** so sánh trên trục số (hình). **Số đếm:** 30 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-17`. **Quyết định:** sửa (#70, #12): hình trục số bản `-slide`; vòng 2 (#48): câu tổng quát "Ngưỡng nào bắt Y cũng bắt A, C"; bỏ chữ "xa"; phát biểu ngưỡng 0,16 đủ Y, P₁, P₂ cùng A, C còn ở trang ý tưởng khối lượng rác và ở ghi chú diễn giả; sửa (vòng 3, M4-P1): lời giải thêm "không theo $m$"; dòng ba "Trang tốt ngoài $T$ cũng thấp: một số không tách được."; hình thêm mốc $x_\rho$, cung "×25/9" tới Y, nhãn "ngoài T" ở A, C; sửa (vòng 3, TB-12): vế "T không trỏ vào cụm" là nhãn dưới mốc $x_\rho$ (thêm vào mặt trang sẽ vượt 30).
+
+#### `lec04-s04-11` — Bài tập: TrustRank với một trang tin cậy
+
+- **Chức năng:** bước 10, chỉ đề; không dòng nguồn trên mặt trang (#6, NT-DSFA-8).
+- **Nguồn:** §4.4, Bài tập 04.3 (MMDS Bài 5.4.2(a), §5.4.6, tr.204); `lec-04-topic-17`.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 04.3):** chỉ B là trang tin cậy của đồ thị bốn trang."
+  - "Tính TrustRank của mỗi trang với $\beta=\tfrac45$."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 40 âm tiết):** Gợi ý: $v_T=(0,1,0,0)$; giải bốn phương trình $\rho=F_{v_T}(\rho)$, để ý hàng C bằng hàng B trừ $\tfrac15$. Lời giải: $\rho=(198,263,116,158)/735$; B cao nhất, C thấp nhất vì B không trỏ tới C. Lỗi hay gặp: chia $1-\beta$ cho bốn trang thay cho dồn cả vào B. Nguồn: ghi chú bài giảng Bài 04, Bài tập 04.3; Leskovec, Rajaraman và Ullman 2020, Bài 5.4.2(a), §5.4.6, tr.204.
+- **NT30:** —. **Số đếm:** 23 (đo; trần 60, trang chỉ đề). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-17`. **Quyết định:** sửa (#6): bỏ dòng nguồn; tách đề thành hai dòng (PARA2).
+
+### Mạch 5 — Khối lượng rác (`#/5`, 8 trang, 12 phút)
+
+Vòng rút gọn của cải tiến (NT-DSFA-14 bước 9: lặp lại từ ý tưởng): giới hạn của ngưỡng TrustRank và ý tưởng so với PageRank, có hình cột (`s05-01`); định nghĩa (`s05-02`); listing kèm chi phí (`s05-03`); chạy tay ▶ có câu hỏi của mạch (`s05-04`); đánh giá: ngưỡng $s>0$ so với ngưỡng TrustRank, Mệnh đề 04.21 và hệ quả (nghi vấn khi $s$ gần 1) (`s05-05`); giả thiết không được bỏ: tập tin cậy chứa trang có bình luận (`s05-06`, Tình huống 04.3); bài tập (`s05-07`). Ví dụ của mạch: Ví dụ 04.12. Trang ý tưởng là trang thêm (phân loại #73, T1 mặc định), trả bằng phép gộp hai trang ở mạch 2 (#34).
+
+#### `lec04-s05-00` — Khối lượng rác (trang tiêu đề mạch, điểm vào mạch 5)
+
+- **Mặt trang:** "5."; `h2` "Khối lượng rác"; `p.strand-lead` "TrustRank thấp vì trang ở xa T hay vì trang là rác; so với PageRank của chính trang để tách hai lý do." (23 âm tiết; chữ T thường, không KaTeX); `p.strand-keys` "hai lý do TrustRank thấp · khối lượng rác · s gần 1 · cùng hệ số β · cách ly gần đúng". (Chữ "β" là ký tự thường, không công thức; nếu lint coi là công thức, thay "cùng hệ số".)
+- **Ghi chú diễn giả (khoảng 40 âm tiết):** Ngưỡng TrustRank $0{,}16$ bắt cụm Y, P₁, P₂ và cả A, C. Trang tốt nằm xa $T$ có TrustRank thấp, nhưng PageRank của nó cũng thấp; trang của cụm có TrustRank thấp mà PageRank cao. So hai điểm của cùng một trang tách được hai trường hợp. Nguồn: ghi chú bài giảng Bài 04, §4.4 (câu cuối), §5 (đoạn mở); Leskovec, Rajaraman và Ullman 2020, §5.4.5.
+- **NT30:** —. **Số đếm:** 0 (trang tiêu đề mạch không đếm). **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-18`. **Quyết định:** sửa câu dẫn và khóa (#71, #72); sửa (vòng 3, M5-P1): khóa "ngưỡng 0" thành "s gần 1" (chữ s thường, không KaTeX).
+
+#### `lec04-s05-01` — TrustRank thấp chưa chắc là rác
+
+- **Chức năng:** bước 9, mở vòng cải tiến từ giới hạn của thuật toán chính; ý tưởng (so TrustRank với PageRank của chính trang), bằng hình cột; tiêu đề dạng câu 7 âm tiết.
+- **Việc của sinh viên; sản phẩm:** đọc trên hình trang nào có hai cột cùng thấp, trang nào có khoảng hở lớn giữa hai cột.
+- **Nguồn:** §4.4 (thứ tự TrustRank, quy tắc ngưỡng, câu cuối); §5, đoạn mở; Ví dụ 04.2 ($r^*$), Ví dụ 04.10 ($\rho$); `lec-04-topic-18`.
+- **Mặt trang:**
+  - "Ngưỡng TrustRank $0{,}16$ bắt cụm Y, P₁, P₂ và cả A, C."
+  - "So TrustRank với PageRank của chính trang thì bỏ được yếu tố khoảng cách."
+- **Hình:** `cot-pr-tr-slide.svg` (mới; cùng kiểu với hình cột hai bảng điểm của trang ví dụ dịch chuyển về B, D): biểu đồ cột nhóm, năm nhóm xếp theo vai trò "B, D", A, C, Y, "P₁, P₂" (vòng 3, M5-P4); dưới trục ba ngoặc "tập T" (B, D, viền đôi; #49), "trang tốt" (A, C), "cụm" (Y, P₁, P₂); trên nhóm B, D nhãn "nhận hết dịch chuyển" (5 âm tiết); mỗi nhóm hai cột, "PageRank" (nền xám đặc) và "TrustRank" (gạch chéo), tên cột ghi trực tiếp trên hai cột của nhóm A; số trên đầu cột: A 0,103 / 0,145; B, D 0,094 / 0,231; C 0,094 / 0,131; Y 0,310 / 0,146; P₁, P₂ 0,153 / 0,058; đường nét đứt ngang ở 0,16, nhãn "ngưỡng TrustRank"; chỉ bốn cột TrustRank dưới ngưỡng (A, C, Y, nhóm P₁, P₂) có viền đậm, cột PageRank không viền; ở Y một ngoặc phủ khoảng hở 0,164 giữa hai cột, nhãn "không đến từ T" và cạnh đó "s > 0" (vòng 3, TB-11); một ngoặc trên hai nhóm liền nhau A, C, nhãn "ngoài T, cả hai thấp" (5 âm tiết; không còn mũi tên vượt qua nhóm B, D); ở A, phần cột TrustRank vượt cột PageRank có nhãn "nhận thêm từ T" (#51). Mọi nhãn ≤ 5 âm tiết; phân biệt bằng nền và gạch chéo, không chỉ màu. Khẳng định của hình: A, C ở ngoài $T$, hai cột cùng thấp; Y có PageRank gấp đôi TrustRank vì điểm đến từ cụm.
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** A và C ở ngoài $T$ nên có TrustRank thấp, nhưng PageRank của chúng cũng thấp, và phần lớn PageRank đó đến từ các trang tốt. B, D nhận hết phần dịch chuyển của TrustRank, nên cột TrustRank của chúng cao hơn cột PageRank. Y có PageRank $0{,}310$, gấp đôi TrustRank $0{,}146$: khoảng hở $0{,}164$ là phần không đến từ $T$. PageRank của Y có phần dịch chuyển đều rơi vào cụm, $13/63\approx0{,}206$; TrustRank không có phần đó. Chia TrustRank cho PageRank của chính trang đưa mọi trang về cùng thang, nên trang xa $T$ không còn bị phạt vì khoảng cách. Nguồn: ghi chú bài giảng Bài 04, §4.4 (Ví dụ 04.11), §5 (đoạn mở); Leskovec, Rajaraman và Ullman 2020, §5.4.5.
+- **NT30:** so sánh (hình cột). **Số đếm:** 26 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-18`. **Quyết định:** thêm (#73, T1 mặc định); vòng 2: nhãn "tập T", "ngoài T, cả hai thấp", "nhận thêm từ T", chỉ viền cột TrustRank dưới ngưỡng (#49, #51); phát biểu ngưỡng ghi đủ Y, P₁, P₂ cùng A, C, trùng câu ở trang lời giải TrustRank (#12); sửa (vòng 3, M5-P4, TB-11): nhóm cột xếp B, D | A | C | Y | P₁, P₂ với ba ngoặc vai trò; nhãn "nhận hết dịch chuyển" trên B, D; nhãn "s > 0" ở Y; mô tả sửa "năm cột" thành "bốn cột".
+
+#### `lec04-s05-02` — Khối lượng rác của một trang
+
+- **Chức năng:** định nghĩa (Định nghĩa 04.19); công thức trung tâm của mạch (NT31).
+- **Việc của sinh viên; sản phẩm:** tính $s$ của P₁ từ hình cột: $1-0{,}058/0{,}153\approx0{,}62$ (#54; không chọn A, để không lộ lời giải câu hỏi của mạch).
+- **Nguồn:** §5, Định nghĩa 04.19, hai đoạn sau định nghĩa; Ví dụ 04.12 (hàng Y); `lec-04-topic-18`.
+- **Mặt trang:**
+  - "**Định nghĩa.** Khối lượng rác (spam mass), với PageRank $r^*$ và TrustRank $\rho$ cùng $\beta$:"
+  - $$s_i=\frac{\overbrace{r^*_i-\rho_i}^{(1)}}{\underbrace{r^*_i}_{(2)}}=1-\frac{\rho_i}{r^*_i}$$
+  - `.formula-legend`: "(1) PageRank trừ TrustRank · (2) toàn bộ PageRank"
+  - $$s_{\mathrm Y}=\frac{0{,}310-0{,}146}{0{,}310}\approx0{,}53,\qquad 1-\frac{38/261}{9/29}=1-\frac{38}{81}=\frac{43}{81}$$
+  - $$s_{\mathrm P_1}=1-\frac{0{,}058}{0{,}153}\approx\;?$$
+  - "**Trực quan.** $s_i$ gần 1: nghi vấn; $s_i<0$: trang nhận thêm từ $T$."
+- **Hình:** không (trang công thức; không tô màu vì không có biểu diễn thứ hai).
+- **Ghi chú diễn giả (khoảng 90 âm tiết):** $r^*_i\ge(1-\beta)/n>0$ vì mọi trang nhận phần dịch chuyển đều, nên $s_i$ xác định. Hiệu $r^*_i-\rho_i$ là phần PageRank vượt quá phần nhận được khi mọi bước dịch chuyển đi tới $T$; $s_i$ là tỷ lệ của phần đó trong PageRank. Trang có $s_i$ gần 1, tức hầu hết PageRank không đến từ $T$, là trang nghi vấn; trang có $s_i$ âm hay gần 0 không nghi vấn. Tử số âm khi trang nhận từ $T$ nhiều hơn PageRank của nó, như A; vì vậy chú giải gọi tử số là hiệu, không gọi là một phần. Nguồn: ghi chú bài giảng Bài 04, §5 (Định nghĩa 04.19); Leskovec, Rajaraman và Ullman 2020, §5.4.5.
+- **NT30:** công thức có nhãn. **Số đếm:** 36 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-18`. **Quyết định:** sửa (#76): tiêu đề bỏ tiền tố (#8); nhãn mới cho tử và mẫu; dòng thế số thập phân kèm $43/81$; Trực quan nêu $s<0$; vòng 2: Trực quan nêu cả "$s$ gần 1: nghi vấn" (#50); sửa (vòng 3, TB-11, M5 điểm nhỏ): chú giải (1) "PageRank trừ TrustRank" (đúng cả khi âm); dòng hiển thị $s_{\mathrm P_1}$ để trống kết quả cho việc của sinh viên; vế sau của Trực quan "trang nhận thêm từ $T$", cùng chữ với nhãn hình cột.
+
+#### `lec04-s05-03` — Thuật toán: khối lượng rác
+
+- **Chức năng:** listing của cải tiến, kèm chi phí (vòng rút gọn: ý tưởng, mã giả, độ phức tạp); chi phí ở lại trang này (#77 bác bỏ việc chuyển).
+- **Việc của sinh viên; sản phẩm:** câu hỏi miệng: thử hai tập $T$ tốn bao nhiêu, khi PageRank không phụ thuộc $T$; đáp: $K(4n+\ell)+2\big(K(5n+\ell)+2n\big)$ (#54).
+- **Nguồn:** §5, Thuật toán 04.20 (đầu vào, giả thiết, trường hợp biên, bảng chi phí); `lec-04-topic-18`.
+- **Mặt trang:**
+  - "**Đầu vào:** như TrustRank."
+  - "**Đầu ra:** véc-tơ $s$."
+
+```
+KHỐI-LƯỢNG-RÁC(G, T, β, τ, K)
+  r* ← PAGERANK(G, β, τ, K)        ▷ PageRank
+  ρ ← TRUSTRANK(G, T, β, τ, K)     ▷ TrustRank
+  với mọi trang i:                 ▷ so sánh
+    sᵢ ← 1 − ρᵢ / r*ᵢ
+  trả s
+```
+
+  - "**Trường hợp biên:** $T=V$ cho $\rho=r^*$ và $s=0$, nhờ cùng $\beta$."
+  - $$\underbrace{K(4n+\ell)}_{(1)}+\underbrace{K(5n+\ell)+n}_{(2)}+\underbrace{n}_{(3)}=K(9n+2\ell)+2n$$
+  - `.formula-legend`: "(1) PageRank · (2) TrustRank, kể lập $v_T$ · (3) so sánh"
+  - "phép toán, tối đa; bộ nhớ $24n$ byte."
+- **Hình:** không (listing).
+- **Ghi chú diễn giả (khoảng 80 âm tiết):** PAGERANK là Thuật toán 03.12, mỗi vòng $4n+\ell$; TRUSTRANK tốn thêm $n$ phép gán cho bước *tập tin cậy* và $5n+\ell$ mỗi vòng. Bước *so sánh* chia hợp lệ vì $r^*_i\ge(1-\beta)/n>0$. Hai phép lặp dùng cùng $\beta$: khác $\beta$ thì $T=V$ vẫn cho $s\ne0$. Công thức chi phí là cận tối đa, khi mỗi phép lặp chạy đủ $K$ vòng. Bộ nhớ $24n$ byte cho ba véc-tơ $r^*$, $\rho$, $s$, cộng các véc-tơ làm việc của phép lặp. Với $n=10^9$, $\ell=10^{10}$, $K=86$: khoảng $2{,}50\cdot10^{12}$ phép toán; thử nhiều tập tin cậy thì PageRank chỉ cần tính một lần. Nguồn: ghi chú bài giảng Bài 04, §5 (Thuật toán 04.20); Leskovec, Rajaraman và Ullman 2020, §5.4.5.
+- **NT30:** listing cộng công thức chi phí có nhãn. **Số đếm:** 37 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-18`. **Quyết định:** sửa: Đầu vào, Đầu ra hai dòng (#4); chi phí gắn nhãn theo bước; "cùng $\beta$" vào dòng Đầu vào; vòng 2: nhãn (2) "TrustRank, kể lập $v_T$"; việc của sinh viên là hai tập $T$ (#54); sửa (vòng 3, M5-P2): "cùng $\beta$" chuyển từ Đầu vào sang Trường hợp biên làm lý do; dòng chi phí thêm "tối đa", bỏ "cho $r^*$, $\rho$, $s$" (xuống ghi chú diễn giả).
+
+#### `lec04-s05-04` — Ví dụ: khối lượng rác trên đồ thị bảy trang ▶
+
+- **Chức năng:** chạy tay ngay sau listing (`data-handrun="true"`); ví dụ của mạch (NT23); câu hỏi của mạch 5 (NT33) đứng sẵn, lời giải ở fragment cuối. Bảng chuyển vị: cột là trang, hàng là bước của listing (#78).
+- **Việc của sinh viên; sản phẩm:** sau hàng *TrustRank*, so hai hàng theo từng cột và đoán dấu của $s$ ($\rho<r^*$ thì $s>0$), rồi chọn phương án (#53).
+- **Nguồn:** §5, Ví dụ 04.12; `lec-04-topic-18`.
+- **Mặt trang:**
+  - "**Câu hỏi:** với $T=\{\mathrm B,\mathrm D\}$, ngưỡng $s_i>0$ bắt: (a) chỉ Y; (b) Y, P₁, P₂; (c) Y, P₁, P₂, A, C?"
+  - bảng ` | B, D | A | C | Y | P₁, P₂` (ô đầu để trống; cột xếp theo vai trò như hình cột, vòng 3, M5-P4), mỗi hàng một fragment; trên tiêu đề cột một hàng nhóm, ô gộp trên hai cột cuối ghi «cụm», hai cột đó viền đậm chung (#53):
+    - " | | | | cụm" (hàng nhóm, không phải fragment)
+    - "*PageRank* $r^*$ | 0,094 | 0,103 | 0,094 | 0,310 | 0,153"
+    - "*TrustRank* $\rho$ | 0,231 | 0,145 | 0,131 | 0,146 | 0,058"
+    - "*so sánh* $s$ | −1,47 | −0,40 | −0,40 | 0,53 | 0,62"
+  - hiện cùng hàng *so sánh*: $$\frac{\rho_{\mathrm A}}{r^*_{\mathrm A}}=\frac{21/145}{3/29}=\frac75,\qquad\frac{\rho_{\mathrm C}}{r^*_{\mathrm C}}=\frac{19/145}{19/203}=\frac75,\qquad s_{\mathrm A}=s_{\mathrm C}=-\frac25$$
+  - fragment cuối: "**Lời giải:** (b); A, C có $s=-0{,}40$."
+- **Hình:** không (bảng; hình hai trục ngưỡng ở trang sau).
+- **Ghi chú diễn giả (khoảng 110 âm tiết):** Hai hàng đầu lấy từ PageRank của đồ thị bảy trang và từ bảng chạy tay TrustRank, cùng $\beta=4/5$. Hàng Y: $\tfrac{38}{261}\cdot\tfrac{29}9=\tfrac{38}{81}$, $s_{\mathrm Y}=\tfrac{43}{81}$. Hàng *so sánh* tính từ giá trị đúng (phân số của ghi chú), không từ hai hàng số thập phân: chia hai số đã làm tròn, chẳng hạn $0{,}231:0{,}094$, cho $s\approx-1{,}46$ thay cho $-1{,}47$. Dòng mẫu tính A và C bằng phân số đúng: cả hai có tỷ số $7/5$, nên cùng $s=-2/5$. Hiểu nhầm sau các phương án: (a) nghĩ chỉ trang đích bị đẩy điểm, trong khi trang hỗ trợ cũng nhận điểm từ Y; (c) mang ngưỡng TrustRank sang. B, D có $s\approx-1{,}47$ vì thuộc $T$: tin cậy của chúng gồm cả phần dịch chuyển. Nguồn: ghi chú bài giảng Bài 04, §5 (Ví dụ 04.12).
+- **NT30:** vết thực thi (bảng một hàng mỗi bước). **Số đếm:** 39 (đo; trần 40). **Fragment:** 4 (ba hàng, lời giải). **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-18`. **Quyết định:** sửa (#78): chuyển vị bảng, gộp B, D và P₁, P₂ còn năm cột; bỏ hàng $\rho/r^*$; dòng mẫu A bằng công thức hiển thị; tỷ số của C tính bằng phân số; câu hỏi rút gọn; vòng 2: câu hỏi ghi $T=\{\mathrm B,\mathrm D\}$ (#49); hàng $r^*$, $\rho$ số thập phân, dòng mẫu A giữ phân số, việc của sinh viên là đoán dấu, ô "cụm" (#53); sửa (vòng 3, M5-P3, M5-P4): dòng mẫu thêm tỷ số của C (kiểm bằng `Fraction`: cả hai bằng $7/5$); cột xếp B, D | A | C | Y | P₁, P₂, hàng *so sánh* tăng dần, dấu đổi ở biên ô «cụm».
+
+#### `lec04-s05-05` — Trên đồ thị bảy trang, $s>0$ tách đúng cụm
+
+- **Chức năng:** đánh giá cải tiến: so ngưỡng $s>0$ với ngưỡng TrustRank trên hai trục; tính chất Mệnh đề 04.21 giải thích dấu âm của bốn trang tốt; hệ quả: $s>0$ chưa đủ để kết luận rác, nghi vấn khi $s$ gần 1.
+- **Việc của sinh viên; sản phẩm:** đọc trên hình trang nào đổi phía khi chuyển từ trục TrustRank sang trục khối lượng rác.
+- **Nguồn:** §5, Ví dụ 04.12 (kết quả), Mệnh đề 04.21 và chứng minh, Nhận xét 04.22; `lec-04-topic-18`.
+- **Mặt trang:**
+  - "Ngưỡng $s_i>0$ đánh dấu đúng Y, P₁, P₂."
+  - "**Mệnh đề.** $s_i\le1$ và $\sum_ir^*_is_i=0$."
+  - $$s_i=1-\frac{\rho_i}{r^*_i}\le1,\qquad \sum_ir^*_is_i=\sum_i\big(r^*_i-\rho_i\big)=\underbrace{\textstyle\sum_ir^*_i}_{1}-\underbrace{\textstyle\sum_i\rho_i}_{1}=0$$
+  - "$s\ne0$ thì luôn có trang $s_i>0$, có thể là trang tốt; nghi vấn khi $s_i$ gần 1."
+- **Hình:** `hai-truc-nguong-slide.svg` (mới, thay hình g7-khoi-luong-rac dùng lại của bản trước, bỏ chú giải 9 âm tiết; #79): hai trục số song song. Trục trên, nhãn "TrustRank", 0–0,25: P₁, P₂ 0,058; C 0,131; A 0,145; Y 0,146; B, D 0,231; vạch "ngưỡng 0,16", vùng "bị đánh dấu" phủ P₁, P₂, C, A, Y; trục trên cùng tỷ lệ và cùng vị trí ngưỡng với hình trục số TrustRank của trang lời giải TrustRank; A (0,145) và Y (0,146) dời ngang một chút, nhãn A trên trục, nhãn Y dưới trục, đường dẫn ngắn, nhãn "gần như bằng". Trục dưới, nhãn "khối lượng rác", chiều ngược: 1 ở bên trái, −1,5 ở bên phải (vòng 3, M5-P4): P₁, P₂ 0,62; Y 0,53; A, C −0,40; B, D −1,47; vạch "ngưỡng 0", vùng "bị đánh dấu" chỉ phủ Y, P₁, P₂, nằm bên trái như vùng của trục trên; mũi tên "càng nghi" chỉ sang trái trên cả hai trục; vùng bị đánh dấu trên hai trục tô cùng một kiểu gạch, thay ngoặc (#52). Mỗi trang một đoạn nối giữa hai trục: đoạn của P₁, P₂, A, C và B, D gần thẳng đứng, chỉ đoạn của Y xiên, rời A, C để vào vùng gạch cùng P₁, P₂; đoạn của A, C nét đậm, đi từ vùng gạch xuống vùng trắng, nhãn "hết bắt nhầm". Mọi nhãn ≤ 5 âm tiết; phân biệt bằng nét, không chỉ màu. Khẳng định của hình: dòng thứ nhất của trang (A, Y sát nhau trên trục trên, xa nhau trên trục dưới).
+- **Ghi chú diễn giả (khoảng 130 âm tiết):** Chứng minh mệnh đề: $r^*_is_i=r^*_i-\rho_i$, và $r^*$, $\rho$ đều là phân phối, nên tổng bằng $1-1=0$. Trung bình của $s$ theo trọng số PageRank bằng 0, nên khi $s\ne0$ luôn có trang dương và trang âm; trên đồ thị bảy trang, bốn trang A, B, C, D âm. Trên đồ thị không có rác, trang tốt vẫn có $s>0$: ở Bài tập 04.4, A, C, D dương nhưng đều gần 0, nên không trang nào nghi vấn. Cân bằng đọc được trên hình cột: tổng khoảng hở ở cụm $0{,}164+2\cdot0{,}095\approx0{,}35$ bằng tổng phần vượt ở trang tốt $0{,}042+2\cdot0{,}137+0{,}037\approx0{,}35$. Hai phép lặp phải cùng $\beta$: với $T=V$, cùng $\beta$ cho $\rho=r^*$ và $s=0$, không trang nào bị nghi khi mọi trang được tin cậy. Trên đồ thị bốn trang với $T=V$, TrustRank với $\beta=4/5$ là $(9/28,19/84,19/84,19/84)$, còn phép lặp không dịch chuyển ($\beta=1$) cho $(1/3,2/9,2/9,2/9)$, nên $s_{\mathrm A}=\tfrac1{28}\ne0$. Nguồn: ghi chú bài giảng Bài 04, §5 (Ví dụ 04.12, Mệnh đề 04.21, Nhận xét 04.22); Leskovec, Rajaraman và Ullman 2020, §5.4.5.
+- **NT30:** so sánh trên hai trục số (hình). **Số đếm:** 30 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-18`. **Quyết định:** sửa (#79): hình hai trục; Mệnh đề 04.21 một dòng; ví dụ khác $\beta$ xuống ghi chú diễn giả; vòng 2: chứng minh $1-1=0$ bằng công thức hiển thị, hình tách nhãn A, Y, cùng tỷ lệ, tô vùng (#52); dòng đầu nói rõ ngưỡng 0 của ví dụ, vế "A, C không còn bị bắt nhầm" để cho nhãn hình "hết bắt nhầm" (#50); sửa (vòng 3, M5-P1, M5-P4): tiêu đề "Trên đồ thị bảy trang, $s>0$ tách đúng cụm"; dòng đầu bỏ vế đã ở tiêu đề; mệnh đề rút gọn, thêm dòng hệ quả "$s\ne0$ thì luôn có trang $s_i>0$, có thể là trang tốt; nghi vấn khi $s_i$ gần 1" (đúng vì $r^*_i>0$ và $\sum_ir^*_is_i=0$; viết "$s\ne0$" vì $T=V$ cho $s=0$); hai số 1 của chứng minh có ngoặc dưới; trục dưới đổi chiều, mũi tên "càng nghi".
+
+#### `lec04-s05-06` — Tập tin cậy chứa trang có bình luận
+
+- **Chức năng:** giả thiết không được bỏ (cách ly gần đúng) bằng một tình huống có số (Tình huống 04.3).
+- **Việc của sinh viên; sản phẩm:** giải thích vì sao B, D bị nghi nhất khi $T=\{\mathrm C\}$.
+- **Nguồn:** Tình huống 04.3; §4.2 (giả thiết cách ly gần đúng); `lec-04-topic-25`.
+- **Mặt trang:**
+  - "**Giả thiết:** cách ly gần đúng; $T=\{\mathrm C\}$ vi phạm."
+  - "$\rho_{\mathrm Y}=0{,}284$, cao nhất; B, D bị nghi nhất."
+  - "Trang có bình luận của người dùng không vào $T$."
+- **Hình:** `t-c-vi-pham-slide.svg` (mới, đã có trong §5; sửa nhãn theo #80): đồ thị bảy trang; C viền đôi, nhãn "tập T"; cạnh C → Y đậm, nhãn "trỏ tới rác"; C thêm nhãn "có bình luận"; đường C → A → B và A → D tô đậm, nhãn "tin cậy qua A"; khung cụm nhãn "vẫn bắt, yếu"; dưới mỗi đỉnh nhãn "$s$ cũ / $s$ mới", $s$ cũ nhạt và nhỏ, $s$ mới đậm (vòng 3, M5 điểm nhỏ): A −0,40 / −0,20; B, D −1,47 / 0,41; C −0,40 / −1,73; Y 0,53 / 0,09; P₁, P₂ 0,62 / 0,26; khóa đọc ở góc "s cũ: T = {B, D}" và "s mới"; B, D viền đậm, nhãn "nghi nhất". Mọi nhãn ≤ 5 âm tiết. Khẳng định của hình: dòng thứ hai của trang.
+- **Ghi chú diễn giả (khoảng 100 âm tiết):** Giả thiết cách ly gần đúng: trang tốt hiếm khi trỏ tới trang rác. C có nội dung tốt nhưng có ô bình luận chứa liên kết C → Y, nên chọn $T=\{\mathrm C\}$ vi phạm giả thiết. Mệnh đề về TrustRank của trang đích vẫn đúng vì C không thuộc cụm, nhưng $x_\rho=\tfrac45\cdot\tfrac12\cdot\tfrac{37}{145}=\tfrac{74}{725}$ lớn, nên Y có TrustRank $74/261\approx0{,}284$, trên cả C ($37/145$). B, D chỉ nhận tin cậy gián tiếp qua A, nên $s=39/95\approx0{,}41$, đứng đầu thứ tự nghi rác; rồi P₁, P₂ ($359/1395$), rồi Y ($7/81$). Cách sửa: loại khỏi $T$ trang có nội dung do người dùng đăng, như trang có liên kết gắn `ugc` theo chính sách của Google Search. Nguồn: ghi chú bài giảng Bài 04, Tình huống 04.3, §1.2; Leskovec, Rajaraman và Ullman 2020, §5.4.4.
+- **NT30:** cấu trúc có nhãn số (hình). **Số đếm:** 27 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-25`. **Quyết định:** sửa (#80, #7): tên giả thiết và $\rho_{\mathrm Y}$ lên mặt trang (không ghi $\rho$ của trang khác); nhãn hình $s$ cũ / $s$ mới với $s$ cũ của B, D là $-1{,}47$; bỏ định danh `ugc` khỏi mặt trang; vòng 2: nhãn "trỏ tới rác", "có bình luận", "tin cậy qua A", "vẫn bắt, yếu" (#54); sửa (vòng 3, M5 điểm nhỏ): $s$ cũ nhạt, $s$ mới đậm; khóa đọc "s cũ: T = {B, D}".
+
+#### `lec04-s05-07` — Bài tập: khối lượng rác với một trang tin cậy
+
+- **Chức năng:** bước 10, chỉ đề; không dòng nguồn trên mặt trang (#6); ghi thẳng $r^*$ (#81).
+- **Nguồn:** §5, Bài tập 04.4 (MMDS Bài 5.4.2(b), §5.4.6, tr.204); `lec-04-topic-18`.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 04.4):** đồ thị bốn trang, tập tin cậy $\{\mathrm B\}$, $\beta=\tfrac45$."
+  - "Tính khối lượng rác mỗi trang; chỉ ra trang nghi vấn."
+  - "PageRank cùng $\beta$: $r^*=(\tfrac9{28},\tfrac{19}{84},\tfrac{19}{84},\tfrac{19}{84})$."
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 90 âm tiết):** Gợi ý: TrustRank của Bài tập 04.3 là $\rho=(66/245,263/735,116/735,158/735)$; tính $\rho_i/r^*_i$ cho từng trang. Lời giải: A $17/105\approx0{,}162$, B $-387/665\approx-0{,}582$, C $201/665\approx0{,}302$, D $33/665\approx0{,}050$; không trang nào nghi vấn. Ngưỡng 0 đánh dấu ba trang A, C, D, nhưng cả bốn giá trị gần 0 hơn gần 1, nên không trang nào nghi vấn; ngưỡng 0 chỉ là ngưỡng của ví dụ bảy trang. Kiểm lại: $\sum_ir^*_is_i=0$. B, trang tin cậy, có khối lượng rác âm; C lớn nhất vì B không trỏ tới C. Lỗi hay gặp: dùng $\beta=1$ cho PageRank, trong khi hai phép lặp phải cùng $\beta$. Nguồn: ghi chú bài giảng Bài 04, Bài tập 04.4; Leskovec, Rajaraman và Ullman 2020, Bài 5.4.2(b), §5.4.6, tr.204.
+- **NT30:** —. **Số đếm:** 29 (đo; trần 60, trang chỉ đề). **Fragment:** không. **Mục tiêu:** 4. **note-topic-id:** `lec-04-topic-18`. **Quyết định:** sửa (#6, #81); vòng 2: thêm "đồ thị bốn trang" (#54), bỏ "như Bài tập 04.3" khỏi mặt trang (TrustRank của bài đó ở gợi ý) để giữ trung vị mạch; ghi chú diễn giả gỡ mâu thuẫn ngưỡng 0 với lời giải (#50); sửa (vòng 3, M5-P1): thêm "Trang nào nghi vấn?" (lời giải của ghi chú đã kết luận không trang nào nghi vấn).
+
+### Mạch 6 — Xếp hạng theo hai vai trò: HITS (`#/6`, 12 trang, 24 phút)
+
+Vòng đầy đủ của NT-DSFA-14 cho thuật toán chính của bài toán hai vai trò: tính chất (ma trận kề cạnh đồ thị năm trang, phép lặp không chia, `s06-01`), định nghĩa và công thức trung tâm có phép kiểm điểm cố định (`s06-02`), ý tưởng so với Thuật toán 03.6 (`s06-03`), listing (`s06-04`), chạy tay ▶ hai trang, mỗi trang một hình hiện dần theo hàng bảng (`s06-05` vòng 1 với câu hỏi của mạch về $h_{\mathrm C}$, `s06-06` vòng 2 với đo thay đổi của hai vòng và lời giải), cài đặt (`s06-07`), tính đúng (`s06-08`), giới hạn (`s06-09`), chi phí và tốc độ có hình H3 (`s06-10`), bài tập (`s06-11`). Không có cải tiến trên deck. Ví dụ của mạch: Ví dụ 04.13 (hai trang vì bảng vết bảy hàng mỗi vòng; NT23 cho phép trang tiếp).
+
+#### `lec04-s06-00` — Xếp hạng theo hai vai trò: HITS (trang tiêu đề mạch, điểm vào mạch 6)
+
+- **Mặt trang:** "6."; `h2` "Xếp hạng theo hai vai trò: HITS"; `p.strand-lead` "Ba phương pháp trước cho mỗi trang một điểm; HITS cho mỗi trang hai: trung tâm và uy tín." (19 âm tiết; NT12: nêu đầu ra của mạch); `p.strand-keys` "ma trận kề · chuẩn hóa · hai lượt cộng · lặp lũy thừa · chi phí một vòng" (khóa viết bằng chữ, không KaTeX).
+- **Ghi chú diễn giả (82 âm tiết ngoài công thức):** PageRank, PageRank theo chủ đề, TrustRank và khối lượng rác cho mỗi trang một điểm. Trang danh mục học phần cần hai điểm, và mỗi điểm tính từ điểm kia. HITS giữ khung lặp của Bài 03 (một lượt, đo thay đổi, dừng), thay một véc-tơ bằng hai và thay phép chia cho bậc ra bằng phép chia cho phần tử lớn nhất. Đầu ra là cặp $(a,h)$ và chi phí một vòng $8n+2\ell$. Nguồn: ghi chú bài giảng Bài 04, §6; Kleinberg 1999.
+- **NT30:** —. **Số đếm:** 0 (trang tiêu đề mạch, không đếm). **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-19`. **Quyết định:** sửa (dòng dẫn nêu hai vai trò, #82; vòng 3, TB-9: dòng dẫn nối với ba phương pháp một điểm).
+
+#### `lec04-s06-01` — Ma trận kề và phép lặp không chia
+
+- **Chức năng:** bước 4 (tính chất): ma trận $L$ đọc trên đồ thị; phép lặp hai lượt cộng không chia làm điểm tăng nhanh, nên cần chuẩn hóa (định nghĩa $N$ ở trang sau).
+- **Việc của sinh viên; sản phẩm:** đọc hàng A, cột B của $L$ trên hình: hàng A ghi B, C, D; cột B ghi A, D.
+- **Nguồn:** §6 (đoạn mở), §6.1, Định nghĩa 04.23 (phần ma trận kề), đoạn sau Định nghĩa 04.23; `lec-04-topic-20`.
+- **Mặt trang:** hai cột, hình bên trái, ma trận bên phải.
+  - "**Định nghĩa.** Ma trận kề (adjacency matrix): $L_{ij}=1$ khi $i\to j$, 0 khi không."
+  - $$L=\begin{array}{c|ccccc}&\mathrm A&\mathbf B&\mathrm C&\mathrm D&\mathrm E\\\hline\mathbf A&0&\mathbf 1&\mathbf 1&\mathbf 1&0\\\mathrm B&1&0&0&1&0\\\mathrm C&0&0&0&0&1\\\mathrm D&0&\mathbf 1&1&0&0\\\mathrm E&0&0&0&0&0\end{array}$$ (hàng A và cột B in đậm, nền nhạt bằng lớp CSS của học phần, không dùng `term-a`…`term-d`)
+  - "Lặp như vòng 1, không chia, điểm trung tâm tăng nhanh:"
+  - $$h:\quad(6,3,1,4,0)\ \to\ (29,12,1,20,0)\ \to\ (139,53,1,98,0)$$
+  - $$\frac{h_{\mathrm B}}{h_{\mathrm A}}:\ 0{,}50\to0{,}41\to0{,}38\to\cdots\to0{,}358,\qquad\frac{h_{\mathrm D}}{h_{\mathrm A}}:\ 0{,}67\to0{,}69\to0{,}71\to\cdots\to0{,}717$$
+- **Hình:** `hinh-5-18-hang-cot-slide.svg` (mới, biến thể tĩnh của `hinh-5-18-slide.svg`, không fragment): đồ thị năm trang cùng bố cục trang ví dụ hai điểm; ba cạnh A → B, C, D viền đậm, nhãn "hàng A" ở gốc chùm cạnh gần A; hai cạnh A → B, D → B nét đôi, nhãn "cột B" sát đầu mũi tên vào B; cạnh A → B mang cả hai kiểu tô (viền đậm và nét đôi); E viền nét đứt, nhãn "không liên kết ra". Nhãn ≤ 5 âm tiết, đặt trên phần tử; tô bằng viền và nét, không dùng màu `term-*`; khớp phần in đậm trên ma trận.
+- **Ghi chú diễn giả (117 âm tiết ngoài công thức):** hàng A của $L$ là $(0,1,1,1,0)$: A trỏ tới B, C, D. Cột B là $(1,0,0,1,0)$: A và D trỏ tới B. $L$ khác ma trận liên kết $M_0$ của Bài 03 ở hai chỗ: $M_0$ đặt nguồn ở cột, và chia cho bậc ra; $L$ đặt nguồn ở hàng, và A chuyển nguyên $h_{\mathrm A}$ tới mỗi trang nó trỏ tới. Dãy $h$ lặp ba lần vòng 1 của ví dụ hai điểm, xuất phát từ $h=\mathbf 1$: số lớn nhất tăng gần năm lần mỗi vòng. Dòng tỷ số cho thấy tỷ số giữa các trang dừng dần, nên chia cho một số dương sau mỗi lượt không làm mất thứ tự. Nguồn: ghi chú bài giảng Bài 04, §6, §6.1; Leskovec, Rajaraman và Ullman 2020, §5.5.2.
+- **NT30:** cấu trúc (hình) và bảng (ma trận). **Số đếm:** 24 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-20`. **Quyết định:** sửa (#83: hình, dãy $h$ đủ véc-tơ, $N$ sang trang sau; vòng 2 #55: dòng tỷ số, tô «hàng A», «cột B» trên hình, "như vòng 1"; vòng 3, M6-s06-01: dòng tỷ số dẫn tới giới hạn 0,358 và 0,717 của $h^*$, vị trí hai nhãn hình).
+
+#### `lec04-s06-02` — Điểm uy tín và điểm trung tâm
+
+- **Chức năng:** bước 4, định nghĩa (Định nghĩa 04.23, phần chuẩn hóa và hai vai trò); công thức trung tâm của mạch (NT31); phép kiểm điểm cố định trên đồ thị năm trang làm dòng thế số.
+- **Việc của sinh viên; sản phẩm:** kiểm thành phần A của $La^*$: $1+1+0{,}791=2{,}791$; chia cho 2,791 ra $h^*$; kiểm nửa còn lại: $L^{\mathsf T}h^*=(0{,}358;\,1{,}717;\,1{,}717;\,1{,}358;\,0)$, chia cho 1,717 ra $a^*$.
+- **Nguồn:** §6.1, Định nghĩa 04.23 và đoạn sau; Bổ đề 04.27 (chứng minh, ý "chuẩn hóa bỏ qua hệ số dương"); Ví dụ 04.14 (số $a^*$, $h^*$); `lec-04-topic-20`.
+- **Mặt trang:**
+  - "**Định nghĩa.** HITS (hyperlink-induced topic search) tìm cặp $(a,h)$ không âm thỏa"
+  - $$a=N\big(\underbrace{L^{\mathsf T}h}_{(1)}\big),\qquad h=\underbrace{N}_{(3)}\big(\underbrace{La}_{(2)}\big),\qquad N(z)=\frac{z}{\max_iz_i},\qquad N(cz)=\frac{cz}{c\max_iz_i}=N(z)\ \ (c>0)$$
+  - `.formula-legend`: "(1) cộng $h$ trang nguồn · (2) cộng $a$ trang đích · (3) chia cho số lớn nhất"
+  - $$\overbrace{a^*\approx(\underbrace{0{,}209}_{a^*_{\mathrm A}};\,1;\,1;\,0{,}791;\,0):\qquad La^*=(2{,}791;\,1;\,0;\,2;\,0)\ \xrightarrow{\ N\ }\ (\underbrace{1}_{h^*_{\mathrm A}};\,0{,}358;\,0;\,0{,}717;\,0)=h^*}^{(a^*,\,h^*)\,=\,\lim_{t\to\infty}(a^t,\,h^t)}$$
+  - "**Trực quan.** Điểm này tính từ điểm kia, nên phải lặp."
+- **Hình:** không.
+- **Ghi chú diễn giả (113 âm tiết ngoài công thức):** thành phần $j$ của $L^{\mathsf T}h$ là tổng $h_i$ trên các trang $i$ trỏ tới $j$; thành phần $i$ của $La$ là tổng $a_j$ trên các trang $j$ mà $i$ trỏ tới: đúng hai tổng của trang danh mục. Sau $N$, phần tử lớn nhất bằng 1. $N(cz)=N(z)$ với mọi $c>0$, nên $N$ chỉ đổi thang đo, giữ tỷ số giữa các trang. Cặp $(a^*,h^*)$ là giới hạn của HITS trên đồ thị năm trang, tính ở trang giới hạn. Dòng kiểm: A trỏ tới B, C, D nên nhận $1+1+0{,}791$; D nhận $a_{\mathrm B}+a_{\mathrm C}=2$; chia cho 2,791 ra đúng $h^*$. A có điểm trung tâm 1 nhưng điểm uy tín chỉ 0,209. Nguồn: ghi chú bài giảng Bài 04, §6.1, Định nghĩa 04.23, Ví dụ 04.14; Leskovec, Rajaraman và Ullman 2020, §5.5.2.
+- **NT30:** công thức có nhãn. **Số đếm:** 39 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-20`. **Quyết định:** sửa (#84: nhãn (3) cho $N$, phép kiểm điểm cố định thay dòng thế số cũ; "Trực quan." không mã trang; vòng 2 #56: nhãn $a^*_{\mathrm A}$, $h^*_{\mathrm A}$ bằng ký hiệu dưới 0,209 và 1; câu "Trực quan." mới đo 43/40 nên giữ câu cũ; vòng 3, M6-s06-02: nhãn "đích của phép lặp" viết bằng ký hiệu $\lim_{t\to\infty}(a^t,h^t)$, tính chất $N(cz)=N(z)$ thành công thức hiển thị, nửa kiểm $L^{\mathsf T}h^*$ vào việc của sinh viên; nhãn chữ "A: uy tín" không làm vì không đặt chữ Việt trong `\text{}`).
+
+#### `lec04-s06-03` — Hai lượt cộng xen kẽ, chia cho phần tử lớn nhất
+
+- **Chức năng:** bước 5 (ý tưởng; tiêu đề dạng câu 12 âm tiết), so với Thuật toán 03.6 "tương tự … nhưng khác ở ba chỗ".
+- **Việc của sinh viên; sản phẩm:** nêu ba chỗ khác; chỉ trên hình chiều đi của mỗi lượt.
+- **Nguồn:** §6.2, đoạn ý tưởng; `lec-04-topic-21`.
+- **Mặt trang:**
+  - bảng `| Thuật toán 03.6 | HITS`: "véc-tơ | một: $r$ | hai: $h$, $a$"; "qua cạnh $i\to j$ | $r_i/d_i$ | nguyên $h_i$ sang $a_j$, nguyên $a_j$ về $h_i$"; "sau mỗi lượt | giữ tổng bằng 1 | chia cho phần tử lớn nhất".
+- **Hình:** `dong-gop-hits-slide.svg` (mới, từ `dong-gop-hits.svg`): hai cạnh $i\to j$ và $k\to j$ vào cùng đích $j$; mũi tên "$h_i$ → $a_j$" (lượt uy tín) và "$a_j$ mới → $h_i$" (lượt trung tâm) như hình cũ; thêm nút $k$ với mũi tên "$h_k$ → $a_j$"; nhãn "k, i cùng trỏ j" (5 âm tiết) ở đích $j$, cùng nghĩa với legend "(1) A, D cùng trỏ B, C" ở trang tính đúng; nhãn "$h_k$ tới $h_i$" dọc đường cong viền đậm từ $k$ qua $j$ về $i$. Nhãn ≤ 5 âm tiết, đặt trên phần tử; tô bằng viền đậm, không chỉ màu.
+- **Ghi chú diễn giả (89 âm tiết ngoài công thức):** Thuật toán 03.6 lặp MỘT-VÒNG trên một véc-tơ và chia điểm theo bậc ra. HITS mỗi vòng chạy hai lượt trên cùng danh sách liên kết, theo hai chiều; lượt trung tâm dùng $a$ vừa tính, không dùng $a$ của vòng trước. Phép đo thay đổi lấy hiệu lớn nhất, khớp phép chuẩn hóa theo phần tử lớn nhất. Trong một vòng, điểm trung tâm của $k$ tới $h_i$ qua đích chung $j$: hai trang cùng trỏ tới một trang thì góp điểm cho nhau. Nguồn: ghi chú bài giảng Bài 04, §6.2, §6.4.
+- **NT30:** so sánh (bảng) và quá trình (hình). **Số đếm:** 24 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-21`. **Quyết định:** sửa (vòng 2 #62: nút $k$ trên hình; vòng 3, M6-s06-03: ô PageRank "giữ tổng bằng 1", nhãn «k, i cùng trỏ j» và «$h_k$ tới $h_i$» thay «một vòng: k → j → i»).
+
+#### `lec04-s06-04` — Thuật toán: HITS
+
+- **Chức năng:** bước 6 (listing); thủ tục chính và bốn thủ tục con, hai cột; mỗi dòng `<pre>` ≤ 40 ký tự.
+- **Việc của sinh viên; sản phẩm:** chỉ dòng dùng $a$ vừa tính.
+- **Nguồn:** §6.2, Thuật toán 04.24; `lec-04-topic-21`.
+- **Mặt trang:**
+  - "**Đầu vào:** $G$ có ít nhất một liên kết; ngưỡng $\tau$; số vòng tối đa $K$."
+  - "**Đầu ra:** $h$, $a$ và số vòng đã chạy."
+  - hai cột `div.ex-grid2`:
+
+```
+HITS(G, τ, K)
+  hᵢ ← 1 với mọi trang i ▷ khởi tạo
+  với t = 0, 1, …, K − 1:
+    ▷ lượt uy tín
+    a ← CHUẨN-HÓA-MAX(LƯỢT-UY-TÍN(G, h))
+    ▷ lượt trung tâm
+    h′ ← CHUẨN-HÓA-MAX(
+          LƯỢT-TRUNG-TÂM(G, a))
+    ▷ đo thay đổi
+    Δ ← ĐỘ-THAY-ĐỔI-MAX(h, h′)
+    h ← h′
+    nếu Δ ≤ τ: trả (h, a, t + 1) ▷ dừng
+  trả (h, a, K)
+```
+
+```
+LƯỢT-UY-TÍN(G, h)
+  aⱼ ← 0 với mọi trang j
+  với mỗi liên kết i → j:
+    aⱼ ← aⱼ + hᵢ
+  trả a
+LƯỢT-TRUNG-TÂM(G, a)
+  với mọi trang i:
+    hᵢ ← tổng aⱼ trên các j mà i → j
+  trả h
+CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
+  μ ← maxᵢ zᵢ; trả z/μ
+ĐỘ-THAY-ĐỔI-MAX(h, h′)
+  trả maxᵢ |h′ᵢ − hᵢ|
+```
+
+- **Hình:** không (listing).
+- **Ghi chú diễn giả (76 âm tiết ngoài công thức):** đọc theo nhãn: *khởi tạo* $h=\mathbf 1$; *lượt uy tín* đẩy $h_i$ qua mỗi liên kết sang đích; *lượt trung tâm* cộng $a$ của các trang được trỏ tới; *chuẩn hóa* chia cho phần tử lớn nhất; *đo thay đổi* lấy hiệu lớn nhất. Phép quyết định là dòng lượt trung tâm: nó dùng $a$ của chính vòng đó. Giả thiết có ít nhất một liên kết loại trường hợp $\mu=0$. Nguồn: ghi chú bài giảng Bài 04, §6.2, Thuật toán 04.24.
+- **NT30:** listing. **Số đếm:** 25 (đo; trần 40); `<pre>` 13 và 13 dòng, dòng dài nhất 40 ký tự. **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-21`. **Quyết định:** sửa (#4: Đầu vào, Đầu ra mỗi nhãn một dòng; #85: "với mọi trang i" ở LƯỢT-TRUNG-TÂM, mỗi dòng ≤ 40 ký tự, nhãn bước dòng riêng).
+
+#### `lec04-s06-05` — Ví dụ: chạy tay HITS trên đồ thị năm trang, vòng 1 ▶
+
+- **Chức năng:** chạy tay ngay sau listing (`data-handrun="true"`); ví dụ của mạch (NT23), phần 1; câu hỏi của mạch 6 (NT33) đứng sẵn trên mặt trang, lời giải ở fragment cuối của trang vòng 2; hình vòng 1 hiện cùng từng hàng bảng.
+- **Việc của sinh viên; sản phẩm:** chọn phương án; đếm trên hình liên kết vào của mỗi trang; tính hàng *lượt trung tâm* của A từ hàng $a^1$.
+- **Nguồn:** §6.2, Ví dụ 04.13 (khởi tạo, vòng 1); `lec-04-topic-21`.
+- **Mặt trang:** hình bên trái, bảng bên phải.
+  - "**Câu hỏi:** $h_{\mathrm C}$ qua các vòng:"
+  - danh sách: "(a) 0 từ vòng 1;" "(b) giảm dần về 0;" "(c) giữ nguyên."
+  - bảng `| $\mathrm A$ | $\mathrm B$ | $\mathrm C$ | $\mathrm D$ | $\mathrm E$` (ô góc trống; tên trang viết bằng KaTeX như trong $h_{\mathrm A}$), hàng $h^0$ hiện sẵn, mỗi hàng sau một fragment: "$h^0$ | 1 | 1 | 1 | 1 | 1"; "*lượt uy tín* | 1 | 2 | 2 | 2 | 1"; "*chuẩn hóa* $\div2$, $a^1$ | 1/2 | 1 | 1 | 1 | 1/2"; "*lượt trung tâm* | 3 | 3/2 | 1/2 | 2 | 0"; "*chuẩn hóa* $\div3$, $h^1$ | 1 | 1/2 | 1/6 | 2/3 | 0".
+- **Hình:** `nam-trang-hits-vong1-slide.svg` (mới): đồ thị năm trang cùng bố cục `hinh-5-18-slide.svg`, nhỏ hơn; lớp 0 hiện sẵn, mỗi lớp sau là một fragment hiện cùng hàng bảng, chỉ thêm, không ẩn:
+  - lớp 0 (cùng hàng $h^0$): nhãn góc "khởi tạo: h = 1";
+  - lớp 1 (cùng *lượt uy tín*): mỗi cạnh viền đậm; ô nhỏ bên phải mỗi đỉnh ghi số nhận được "1", "2", "2", "2", "1"; nhãn góc "nhận: số cạnh vào";
+  - lớp 2 (cùng *chuẩn hóa*, $a^1$): nhãn góc "÷2";
+  - lớp 3 (cùng *lượt trung tâm*): ba cạnh A → B, C, D nét đôi, nhãn "+1", "+1", "+1" gần đầu nguồn; ô trên A ghi "3"; cạnh C → E nét đôi, nhãn "+1/2"; ô trên C ghi "1/2";
+  - lớp 4 (cùng *chuẩn hóa*, $h^1$): nhãn góc "÷3"; ô trên C ghi "h = 1/6", viền đậm (đặt cạnh ô "1/2", không đè); nhãn góc "h¹ = (6,3,1,4,0)/6".
+  - mọi nhãn ≤ 5 âm tiết, đặt trên phần tử, không đè nhãn lớp trước; tô bằng viền đậm, nét đôi kèm nhãn chữ, không chỉ màu, không dùng `term-a`…`term-d`. Câu khẳng định của hình: bảng vết.
+- **Ghi chú diễn giả (90 âm tiết ngoài công thức):** *khởi tạo* $h^0=\mathbf 1$. *Lượt uy tín* từ $h^0$ đếm liên kết vào. *Lượt trung tâm*: A trỏ tới B, C, D nên được $a^1_{\mathrm B}+a^1_{\mathrm C}+a^1_{\mathrm D}=1+1+1=3$; B được $\tfrac12+1=\tfrac32$ từ A, D; C chỉ trỏ tới E nên được $\tfrac12$; E không có liên kết ra nên được 0. Phép đo thay đổi của vòng này ở trang vòng 2, cạnh $\Delta_1$. Hiểu nhầm của câu hỏi: (a) coi C như nút cụt; (c) cho rằng trang có liên kết ra thì giữ nguyên điểm trung tâm. Nguồn: ghi chú bài giảng Bài 04, §6.2, Ví dụ 04.13.
+- **NT30:** vết thực thi (bảng một hàng mỗi bước) và trạng thái trên đồ thị (hình). **Số đếm:** 29 (đo; trần 30). **Fragment:** 4 (bốn hàng tính, mỗi hàng cùng một lớp hình). **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-21`. **Quyết định:** sửa (#86 câu hỏi về C thay câu về E; #87 khởi tạo thành hàng đầu, dòng mẫu A xuống ghi chú diễn giả; #85 nhãn hàng trùng nhãn listing; vòng 2 #57: hình xếp lớp vòng 1, hàng *đo thay đổi* và $\tau$ sang trang vòng 2, nhãn *khởi tạo* lên hình; vòng 3, M6-s06-05: cạnh C → E ở lớp 3, phương án (c) "giữ nguyên" không lộ $h^1_{\mathrm C}$; TB-8: nhãn $h^1=(6,3,1,4,0)/6$ ở lớp 4).
+
+#### `lec04-s06-06` — Ví dụ: chạy tay HITS trên đồ thị năm trang, vòng 2 ▶
+
+- **Chức năng:** trang tiếp của ví dụ của mạch (NT23); cùng `data-handrun="true"`; *đo thay đổi* của hai vòng; lời giải câu hỏi của mạch ở fragment cuối; hình H2 hiện cùng từng hàng.
+- **Việc của sinh viên; sản phẩm:** tính hàng *lượt uy tín* của B từ $h^1$; đọc kết quả hai vòng; giải thích vì sao $h_{\mathrm C}$ về 0.
+- **Nguồn:** §6.2, Ví dụ 04.13 (vòng 2, kết quả, vòng thứ ba); §6.1 (dãy không chia); `lec-04-topic-21`.
+- **Mặt trang:** hình bên trái, bảng bên phải.
+  - bảng `| $\mathrm A$ | $\mathrm B$ | $\mathrm C$ | $\mathrm D$ | $\mathrm E$` (ô góc trống, như trang vòng 1); hàng $h^1$ hiện sẵn, mỗi hàng sau một fragment: "$h^1$, $\Delta_0=1$ ở E | 1 | 1/2 | 1/6 | 2/3 | 0"; "*lượt uy tín* | 1/2 | 5/3 | 5/3 | 3/2 | 1/6"; "*chuẩn hóa* $\div\tfrac53$, $a^2$ | 3/10 | 1 | 1 | 9/10 | 1/10"; "*lượt trung tâm* | 29/10 | 6/5 | 1/10 | 2 | 0"; "*chuẩn hóa* $\div\tfrac{29}{10}$, $h^2$ | 1 | 12/29 | 1/29 | 20/29 | 0".
+  - fragment: "*đo thay đổi:*" $$\Delta_1=\max_i\lvert h^2_i-h^1_i\rvert=\tfrac{23}{174}\approx0{,}13\ (\mathrm C)>\tau=10^{-3}$$
+  - fragment cuối: "**Lời giải:** (b); không chia, $h_{\mathrm C}$ luôn bằng 1, còn $h_{\mathrm A}$ tăng."
+  - cùng fragment cuối: $$h^2=\tfrac1{29}(29,12,1,20,0),\qquad h^t_{\mathrm C}=\tfrac16,\ \tfrac1{29},\ \tfrac1{139}\ \longrightarrow\ 0$$
+- **Hình:** `nam-trang-hits-slide.svg` (mới, H2): đồ thị năm trang cùng bố cục `hinh-5-18-slide.svg`, nhỏ hơn; mỗi lớp là một fragment hiện cùng hàng bảng, chỉ thêm, không ẩn:
+  - lớp 0 (hiện sẵn, cùng hàng $h^1$): "h = 1", "h = 1/2", "h = 1/6", "h = 2/3", "h = 0" bên trái mỗi đỉnh;
+  - lớp 1 (cùng *lượt uy tín*): hai cạnh A → B, D → B viền đậm, nhãn trên cạnh "+1" và "+2/3"; "5/3" trong ô nhỏ bên phải B, sát đầu hai mũi tên vào (không đặt dưới B, chỗ của nhãn lớp 2);
+  - lớp 2 (cùng *chuẩn hóa*, $a^2$): nhãn dưới mỗi đỉnh "a = 3/10", "a = 1", "a = 1", "a = 9/10", "a = 1/10";
+  - lớp 3 (cùng *lượt trung tâm*): ba cạnh A → B, C, D nét đôi, nhãn "+1", "+1", "+9/10"; nhãn trên A "29/10"; cạnh C → E nét đôi, nhãn "+1/10";
+  - lớp 3b (cùng *chuẩn hóa*, $h^2$): ô trên C ghi "h = 1/29", viền đậm;
+  - lớp 4 (cùng lời giải): khung nhãn "trung tâm nhất" quanh A, "uy tín nhất" quanh B, C; khung nhãn "chỉ tới E" cạnh C (không vẽ lại cạnh C → E).
+  - mọi nhãn ≤ 5 âm tiết, đặt trên phần tử; tô bằng viền đậm, nét đôi, nét đứt kèm nhãn chữ, không chỉ màu, không dùng `term-a`…`term-d`. Câu khẳng định của hình: dòng lời giải.
+- **Ghi chú diễn giả (116 âm tiết ngoài công thức):** *lượt uy tín* từ $h^1$: B nhận từ A và D $1+\tfrac23=\tfrac53$; E nhận từ C $\tfrac16$. *Lượt trung tâm*: A được $1+1+\tfrac9{10}=\tfrac{29}{10}$. *Đo thay đổi*: $\Delta_0=1$ ở E, vì $h_{\mathrm E}$ từ 1 xuống 0; $\Delta_1$ lớn nhất ở C, còn lớn hơn $\tau$, nên chạy tiếp. Lời giải: không chia thì điểm trung tâm của C luôn là 1, vì C chỉ trỏ tới E và E chỉ nhận điểm từ C; điểm của A tăng 6, 29, 139. Sau chuẩn hóa, $h_{\mathrm C}$ dương nhưng giảm về 0. Vòng 3: $h^3=(1,\tfrac{53}{139},\tfrac1{139},\tfrac{98}{139},0)$. A là trang trung tâm lớn nhất; B, C là hai trang uy tín lớn nhất, còn A chỉ có uy tín $\tfrac3{10}$. Nguồn: ghi chú bài giảng Bài 04, §6.1, §6.2, Ví dụ 04.13.
+- **NT30:** vết thực thi (bảng) và trạng thái trên đồ thị (hình). **Số đếm:** 27 (đo; trần 30). **Fragment:** 6 (bốn hàng, dòng đo thay đổi, lời giải cùng lớp 4). **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-21`. **Quyết định:** sửa (#88: H2 hiện theo hàng; "B nhận từ A, D" thành nhãn cạnh; lời giải câu hỏi về C ở fragment cuối; kết quả hai vai trò thành khung nhãn trên hình; vòng 2 #58: $\Delta_0$, $\Delta_1$ đủ dạng max, «5/3» bên phải B, lớp «h = 1/29» trên C, "không chia"; vòng 3, M6-s06-06: hàng $h^1$ hiện sẵn mang $\Delta_0$ (đo thay đổi của vòng 1 đứng trước vòng 2, không thêm fragment), lớp 0 của hình, cạnh C → E ở lớp 3, nhãn "+1", "+2/3").
+
+#### `lec04-s06-07` — Cài đặt HITS
+
+- **Chức năng:** bước 7; ba điểm cần lưu ý, không mã.
+- **Việc của sinh viên; sản phẩm:** nêu vì sao đẩy điểm không cần danh sách liên kết ngược, và vì sao HITS không cần bù nút cụt.
+- **Nguồn:** §6.2 (đoạn sau Ví dụ 04.13, dòng 1226), §6.3, Nhận xét 04.25; `hits.py`; `lec-04-topic-22`.
+- **Mặt trang:** danh sách ba ý:
+  - "*Lượt uy tín* đẩy $h_i$ từ nguồn sang đích: không cần liên kết ngược."
+  - "Chia cho tổng thay cho số lớn nhất: cùng thứ tự trang, vì $N(cz)=N(z)$ khi $c>0$."
+  - "Nút cụt không cản phép lặp: E chỉ có $h_{\mathrm E}=0$."
+- **Hình:** không.
+- **Ghi chú diễn giả (140 âm tiết ngoài công thức):** hàm `luot_uy_tin` duyệt danh sách kề theo nguồn. Một hệ cho mỗi nút kéo điểm từ các nút trỏ tới nó cần thêm chỉ mục theo chiều ngược; thủ tục HITS của Neo4j cần chỉ mục này. Hàm `hits` của NetworkX chia cho tổng, Kleinberg chia cho căn tổng bình phương; hai cách khác phép chia cho số lớn nhất một hệ số dương. PageRank phải bù nút cụt vì tổng điểm phải giữ bằng 1; HITS chia cho phần tử lớn nhất sau mỗi lượt, nên E không làm mất điểm: E vẫn có điểm uy tín từ C, chỉ có điểm trung tâm 0. Kleinberg chạy HITS trên đồ thị con của truy vấn, khoảng 1000–5000 trang (Kleinberg 1999, §2–3). Nguồn: ghi chú bài giảng Bài 04, §6.2, §6.3, Nhận xét 04.25; Leskovec, Rajaraman và Ullman 2020, §5.5.2.
+- **NT30:** —(danh sách). **Số đếm:** 40 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-22`. **Quyết định:** sửa (#89: lý do cho ý 2, tên NetworkX, Kleinberg xuống ghi chú diễn giả; tiêu đề "Cài đặt HITS", #8; vòng 2 #59: ý "không lập $LL^{\mathsf T}$" chuyển sang trang tính đúng, thay bằng ý nút cụt).
+
+#### `lec04-s06-08` — Tính đúng: HITS
+
+- **Chức năng:** bước 8 (bất biến; Mệnh đề 04.26, Bổ đề 04.27); trần 40 của công cụ; cho $LL^{\mathsf T}$ hiện trên mặt trang và nối bất biến với dãy không chia ở trang ma trận kề.
+- **Việc của sinh viên; sản phẩm:** viết bước duy trì bằng tính chất $N(cz)=N(z)$; đọc $LL^{\mathsf T}\mathbf 1$ là tổng hàng; kiểm $(LL^{\mathsf T})^2\mathbf 1$ chia cho 29 ra $h^2$; nêu lý do của Mệnh đề: trang có liên kết ra luôn có $h>0$, nên trang có liên kết vào luôn có $a>0$.
+- **Nguồn:** §6.4, Mệnh đề 04.26, Bổ đề 04.27, đoạn sau Bổ đề 04.27; Ví dụ 04.14 (ma trận $LL^{\mathsf T}$); câu tự kiểm tra 3 của §6; `lec-04-topic-23`.
+- **Mặt trang:**
+  - "**Mệnh đề.** Khi $\ell\ge1$, CHUẨN-HÓA-MAX chia cho số dương."
+  - "**Bất biến:** $h^t=N\big((LL^{\mathsf T})^th^0\big)$, $t\ge0$."
+  - danh sách ba ý:
+    - "*khởi tạo:* $h^0=\mathbf 1$;"
+    - "*duy trì:* $N(cz)=N(z)$ với $c>0$, nên" $$h^{t+1}=N\big(L\,N(L^{\mathsf T}h^t)\big)=N(LL^{\mathsf T}h^t)=N\big((LL^{\mathsf T})^{t+1}h^0\big)$$
+    - "*kết thúc:* trả bước $t$ của lặp lũy thừa trên $LL^{\mathsf T}$."
+  - $$LL^{\mathsf T}=\begin{pmatrix}3&1&0&\underbrace{2}_{(1)}&0\\1&2&0&0&0\\0&0&1&0&0\\2&0&0&2&0\\0&0&0&0&0\end{pmatrix},\qquad LL^{\mathsf T}\mathbf 1=(6,3,1,4,0),\qquad(LL^{\mathsf T})^2\mathbf 1=(29,12,1,20,0)\ \xrightarrow{\ N\ }\ h^2$$
+  - `.formula-legend`: "(1) A, D cùng trỏ B, C"
+- **Hình:** không.
+- **Ghi chú diễn giả (119 âm tiết ngoài công thức):** Mệnh đề 04.26: có ít nhất một liên kết; quy nạp cho mọi trang có liên kết ra có $h_i>0$, nên trang có liên kết vào có tổng dương, và phần tử lớn nhất của mỗi véc-tơ sau chuẩn hóa bằng 1. Bước duy trì: $h^t$ là bội dương của $(LL^{\mathsf T})^th^0$, và $N$ bỏ qua hệ số dương. Phần tử $(i,k)$ của $LL^{\mathsf T}$ đếm số trang mà $i$ và $k$ cùng trỏ tới; $LL^{\mathsf T}\mathbf 1$ là tổng hàng, đúng dãy không chia đã thấy. Khi dừng sau $t$ vòng, thuật toán trả $N((LL^{\mathsf T})^t\mathbf 1)$. Thuật toán không lập $LL^{\mathsf T}$: ma trận này có thể dày hơn $L$ nhiều, còn hai lượt chỉ duyệt $\ell$ liên kết hai lần. Nguồn: ghi chú bài giảng Bài 04, §6.4, Mệnh đề 04.26, Bổ đề 04.27, Ví dụ 04.14.
+- **NT30:** —(chứng minh ba phần). **Số đếm:** 40 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-23`. **Quyết định:** sửa (#90: chuỗi duy trì đủ trong công thức hiển thị, dòng kiểm, bước kết thúc; trần 40 theo công cụ, #2; vòng 2 #59: ma trận $LL^{\mathsf T}$ và tổng hàng hiển thị, nhãn (1) thành legend, *kết thúc* nêu "không lập $LL^{\mathsf T}$", bất biến từ $t\ge0$; vòng 3, TB-7: *kết thúc* là kết luận khi dừng, "không lập $LL^{\mathsf T}$" xuống ghi chú diễn giả).
+
+#### `lec04-s06-09` — Giới hạn của HITS
+
+- **Chức năng:** bước 8 (giới hạn; Định lý 04.28) với ý tưởng chứng minh bằng khai triển theo véc-tơ riêng, đường từ $LL^{\mathsf T}h=\nu h$ tới $\lambda_1$, $\lambda_2$ trên đồ thị năm trang (Ví dụ 04.14) và trường hợp biên (Ví dụ 04.15).
+- **Việc của sinh viên; sản phẩm:** chỉ số hạng nào còn lại khi $t$ lớn; thế $h_{\mathrm B}$, $h_{\mathrm D}$ vào hàng A của $LL^{\mathsf T}$ để được $\nu^2-5\nu+1=0$; thấy nghiệm nhỏ 0,209 của phương trình này nhỏ hơn 2, nên $\lambda_2=2$.
+- **Nguồn:** §6.4, Định lý 04.28 và chứng minh, Ví dụ 04.14, 04.15; `lec-04-topic-23`.
+- **Mặt trang:**
+  - "**Định lý.** Nếu trị riêng lớn nhất $\lambda_1$ của $LL^{\mathsf T}$ đơn, với véc-tơ riêng $\psi_1\ge0$, thì $h^t\to N(\psi_1)$."
+  - $$\mathbf 1=\sum_i\underbrace{\gamma_i}_{(1)}\psi_i\ \Rightarrow\ \frac{(LL^{\mathsf T})^t\mathbf 1}{\lambda_1^t}=\underbrace{\gamma_1\psi_1}_{(2)}+\sum_{i\ge2}\gamma_i\underbrace{\Big(\frac{\lambda_i}{\lambda_1}\Big)^t}_{(3)}\psi_i,\qquad h^t=N\Big(\frac{(LL^{\mathsf T})^t\mathbf 1}{\lambda_1^t}\Big)\longrightarrow N(\psi_1)=h^*$$
+  - `.formula-legend`: "(1) phần $\psi_i$ trong $\mathbf 1$ · (2) phần còn lại · (3) co về 0 khi $\lambda_i<\lambda_1$"
+  - $$\begin{aligned}&LL^{\mathsf T}h=\nu h:\ \ h_{\mathrm C}=h_{\mathrm E}=0,\ h_{\mathrm B}=\tfrac{h_{\mathrm A}}{\nu-2},\ h_{\mathrm D}=\tfrac{2h_{\mathrm A}}{\nu-2}\ \Rightarrow\ \nu^2-5\nu+1=0,\ \ \lambda_1\approx4{,}791\approx\tfrac{139}{29}\\&\mathrm{tr}\,(LL^{\mathsf T})_{\mathrm{ABD}}=3+2+2=7=\underbrace{5}_{\nu^2-5\nu+1}+\lambda_2\ \Rightarrow\ \lambda_2=2\end{aligned}$$ (hai hàng căn trái, không vượt bề ngang 1280 px)
+  - "**Trường hợp biên:** giới hạn tùy $h^0$."
+  - $$\mathrm A\to\mathrm B,\ \mathrm C\to\mathrm D:\ \ \lambda_1=\lambda_2=1;\qquad h^0=(1,1,1,1)\mapsto(1,0,1,0),\qquad h^0=(1,1,\tfrac12,1)\mapsto(1,0,\tfrac12,0)$$
+- **Hình:** không.
+- **Ghi chú diễn giả (114 âm tiết ngoài công thức):** $LL^{\mathsf T}$ đối xứng, có cơ sở trực chuẩn gồm véc-tơ riêng $\psi_i$. Khai triển $\mathbf 1$ theo cơ sở này; nhân $t$ lần với $LL^{\mathsf T}$ rồi chia cho $\lambda_1^t$, mọi số hạng $i\ge2$ co về 0; $\gamma_1>0$ vì $\psi_1\ge0$ khác 0. Theo bất biến, $h^t$ là $N$ của vế trái, nên $h^t\to N(\psi_1)$; tương tự $a^t\to N(L^{\mathsf T}\psi_1)$. Đồ thị năm trang: với $\nu\notin\{0,1,2\}$, hàng C, E, B, D cho các quan hệ trên; thế vào hàng A được $\nu=3+5/(\nu-2)$. Các trị riêng là $\lambda_1\approx4{,}791$, 2, 1, $(5-\sqrt{21})/2$, 0; $\lambda_2=2$ ứng với véc-tơ riêng $(0,-2,0,1,0)$. $h^*$ là véc-tơ ở trang điểm uy tín; $h^3$ đã gần nó. Trường hợp biên: $LL^{\mathsf T}=\mathrm{diag}(1,0,1,0)$, hai véc-tơ khởi tạo cho hai giới hạn. Nguồn: ghi chú bài giảng Bài 04, §6.4, Định lý 04.28, Ví dụ 04.14, 04.15; Leskovec, Rajaraman và Ullman 2020, §5.5.2.
+- **NT30:** công thức có nhãn (giới hạn). **Số đếm:** 39 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-23`. **Quyết định:** sửa (#91: bỏ "Nhắc lại", ý tưởng chứng minh có nhãn, thế số $\nu^2-5\nu+1=0$, trường hợp biên đủ số trong công thức hiển thị; tiêu đề không tiền tố, #8; vòng 2 #60: khai triển $\mathbf 1=\sum\gamma_i\psi_i$ có nhãn, đường tới $\nu^2-5\nu+1=0$, $\lambda_1$, $\lambda_2=2$ thay dòng $h^*$, bỏ vế $a^t$ khỏi định lý; vòng 3, M6-s06-09 và TB-5: mắt nối $h^t=N(\cdot)\to N(\psi_1)=h^*$, nguồn của $\lambda_2$ qua vết khối A, B, D, $139/29\approx\lambda_1$).
+
+#### `lec04-s06-10` — Chi phí: HITS
+
+- **Chức năng:** bước 8 (chi phí; Mệnh đề 04.29) và tốc độ: chi phí một vòng như nhau với mọi đồ thị, số vòng do $\lambda_2/\lambda_1$ quyết định (NT-DSFA-14 bước 8).
+- **Việc của sinh viên; sản phẩm:** cộng bảng ra $8n+2\ell$; đọc trên hình hệ số giảm sai số mỗi vòng.
+- **Nguồn:** §6.2 (bảng chi phí của Thuật toán 04.24), §6.4, Mệnh đề 04.29, đoạn sau Mệnh đề 04.29 (dòng 1395); `lec-04-topic-23`.
+- **Mặt trang:** bảng bên trái, hình bên phải.
+  - bảng `Bước | Phép toán ($n$ trang, $\ell$ liên kết)`: "LƯỢT-UY-TÍN | $n+\ell$"; "LƯỢT-TRUNG-TÂM | $n+\ell$"; "*chuẩn hóa*, hai lần | $4n$"; "*đo thay đổi* | $2n$"; "một vòng, mọi đồ thị | $8n+2\ell$"; "bộ nhớ | $24n$ byte".
+  - $$K\,(8n+2\ell),\qquad\max_i\lvert h^{t+1}_i-h^*_i\rvert\approx\frac{\lambda_2}{\lambda_1}\max_i\lvert h^t_i-h^*_i\rvert=\frac{2}{4{,}791}\max_i\lvert h^t_i-h^*_i\rvert$$
+  - "Tốt khi $\lambda_2\ll\lambda_1$, xấu khi $\lambda_2\approx\lambda_1$."
+- **Hình:** `sai-so-hits-slide.svg` (mới, H3): biểu đồ cột, trục ngang "vòng" 1, 2, 3, trục dọc "sai số so với h*"; ba cột 0,167; 0,056; 0,023, số ghi trên đầu cột; mũi tên cong từ cột 2 sang cột 3 nhãn "×0,41"; nhãn cạnh mũi tên "≈ λ₂/λ₁"; trục ngang có khoảng ngắt "⋯" sau vòng 3 rồi vạch ở vòng 7, nhãn "τ = 10⁻³: vòng 7" (vạch dừng của thuật toán, không vẽ thành đường ngang trên trục sai số); góc trên phải "λ₂ gần λ₁: chậm"; góc dưới "Δ không cho cận". Nhãn ≤ 5 âm tiết, không chỉ dựa vào màu. `<desc>`: sai số lớn nhất của $h^t$ so với $h^*$ trên đồ thị năm trang sau ba vòng.
+- **Ghi chú diễn giả (118 âm tiết ngoài công thức):** mô hình như Thuật toán 04.4, đếm cho một vòng: mỗi lượt gán $n$ lần và cộng $\ell$ lần; mỗi lần chuẩn hóa một phép so sánh và một phép chia cho mỗi trang; bộ nhớ là ba véc-tơ $h$, $a$, $h'$, mỗi phần tử 8 byte. Một vòng PageRank tốn $4n+\ell$, nên một vòng HITS gấp đôi. Chi phí một vòng như nhau với mọi đồ thị; số vòng thì khác. Khác Định lý 04.6, HITS không có hệ số co chọn trước, và $\Delta$ nhỏ không cho cận sai số. Trên đồ thị năm trang, $\lambda_2/\lambda_1=5-\sqrt{21}\approx0{,}417$; bản số thực dừng sau 7 vòng. Trường hợp xấu là $\lambda_2$ gần $\lambda_1$; khi $\lambda_1=\lambda_2$ giới hạn tùy $h^0$. Nguồn: ghi chú bài giảng Bài 04, §6.2, §6.4, Mệnh đề 04.29.
+- **NT30:** bảng chi phí và biểu đồ (so sánh qua các vòng). **Số đếm:** 29 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-23`. **Quyết định:** sửa (#92: bỏ cột "Số lần" và dòng Mô hình; thêm H3; vòng 2 #61: hàng "một vòng, mọi đồ thị", tiêu đề cột định nghĩa $n$, $\ell$, nhãn «Δ không cho cận», «λ₂ gần λ₁: chậm», trục có khoảng ngắt; "gấp đôi PageRank" xuống ghi chú diễn giả vì đo 33/30; vòng 3, M6-s06-10 và TB-3.2 6(c): tổng $K(8n+2\ell)$ và hệ số sai số trong công thức hiển thị, tốt nhất / xấu nhất thành câu trên mặt trang, nhãn trục "sai số so với h*", "×0,41" khớp hai cột).
+
+#### `lec04-s06-11` — Bài tập: HITS trên đồ thị bốn trang
+
+- **Chức năng:** bước 10, chỉ đề; đề tách hai ý, không đổi yêu cầu.
+- **Nguồn:** §6.4, Bài tập 04.5 (MMDS Bài 5.5.1, §5.5.3, tr.208); `lec-04-topic-23`.
+- **Mặt trang:**
+  - "**Câu hỏi:** trên đồ thị bốn trang (Bài tập 04.5):"
+  - $$\mathrm A\to\mathrm B,\mathrm C,\mathrm D;\qquad\mathrm B\to\mathrm A,\mathrm D;\qquad\mathrm C\to\mathrm A;\qquad\mathrm D\to\mathrm B,\mathrm C$$
+  - danh sách: "(a) chạy hai vòng HITS: $h^2$, $a^2$;" "(b) giải $LL^{\mathsf T}h=\nu h$: $\lambda_1$, $h^*$, $a^*$, bốn chữ số thập phân."
+- **Hình:** không.
+- **Ghi chú diễn giả (48 âm tiết ngoài công thức):** lời giải: (a) $a^1=(1,1,1,1)$, $h^1=(1,\tfrac23,\tfrac13,\tfrac23)$; $a^2=(\tfrac35,1,1,1)$, $h^2=(1,\tfrac8{15},\tfrac15,\tfrac23)$. (b) $h_{\mathrm C}=h_{\mathrm B}/(\nu-1)$, $h_{\mathrm D}=2h_{\mathrm A}/(\nu-2)$; thế vào hàng A được $\nu^3-8\nu^2+17\nu-8=0$, đổi dấu trên $[4,5]$; $\lambda_1\approx4{,}8136$, $h^*\approx(1;0{,}3919;0{,}1028;0{,}7108)$, $a^*\approx(0{,}2892;1;1;0{,}8136)$. Kiểm: $(LL^{\mathsf T})^2\mathbf 1=(30,16,6,20)$, chia cho 30 ra $h^2$. Lỗi hay gặp: dùng $a$ của vòng trước trong lượt trung tâm. Nguồn: ghi chú bài giảng Bài 04, §6.4, Bài tập 04.5; Leskovec, Rajaraman và Ullman 2020, Bài 5.5.1, §5.5.3, tr.208.
+- **NT30:** —. **Số đếm:** 28 (đo; trần 60, trang chỉ đề). **Fragment:** không. **Mục tiêu:** 5. **note-topic-id:** `lec-04-topic-23`. **Quyết định:** sửa (#6: dòng nguồn sách xuống ghi chú diễn giả; đề tách hai ý theo LINE20; danh sách liên kết hiển thị).
+
+### Mạch 7 — Tổng kết (`#/7`, 7 trang, 10 phút)
+
+Khung NT15: trang tiêu đề, bảng kết quả, bảng thuật toán (P4), vấn đề trung tâm có hình bản đồ chương và lớp trả lời, bài tập tổng hợp có lời giải (câu hỏi ôn cuối chương 1 của ghi chú, mục tiêu 6; lý do ở §12), câu hỏi tự kiểm tra, tài liệu tham khảo gộp câu bài tập về nhà (như Bài 13). Không khái niệm mới. Chỉ `s07-04` dùng fragment và mang `data-handrun="true"` (NT-DSFA-16(c)): lời giải hiện theo hàng.
+
+#### `lec04-s07-00` — Tổng kết (trang tiêu đề mạch, điểm vào mạch 7)
+
+- **Mặt trang:** "7."; `h2` "Tổng kết"; `p.strand-lead` "Chọn phương pháp xếp hạng theo đầu ra cần có và nêu giả thiết không được bỏ." (17 âm tiết); `p.strand-keys` "bảng kết quả · bảng thuật toán · bản đồ chương · chọn phương pháp · tự kiểm tra".
+- **Ghi chú diễn giả (khoảng 55 âm tiết):** năm thuật toán cho ba loại đầu ra: điểm theo chủ đề, điểm nghi rác, hai điểm trung tâm và uy tín. Phần tổng kết đặt chúng cạnh nhau trên hai bảng và một hình, rồi trả lời câu hỏi trung tâm kèm giả thiết của từng câu trả lời. Nguồn: ghi chú, Tóm tắt chương.
+- **NT30:** —. **Số đếm:** 0 (trang tiêu đề mạch, không đếm). **Mục tiêu:** 6. **note-topic-id:** `lec-04-topic-26`. **Quyết định:** sửa danh mục khóa theo bố cục mới (vòng 2 #5: "bản đồ chương").
+
+#### `lec04-s07-01` — Bảng tổng kết
+
+- **Chức năng:** NT15, bảng kết quả và giả thiết không được bỏ.
+- **Nguồn:** Tóm tắt chương; Mệnh đề 04.14, 04.17, 04.21; `lec-04-topic-26`.
+- **Mặt trang:** bảng `Kết quả | Giả thiết cần giữ | Công thức` năm hàng:
+  - "$r^t$ hội tụ về $r^*_v$ | $v$ là phân phối, $0<\beta<1$ | $\lVert r^{t+1}-r^*_v\rVert_1\le\frac{\beta}{1-\beta}\Delta_t$"
+  - "ghép véc-tơ | cùng $\beta$, bù nút cụt chia đều | $r^*_{\sum_qw_qv_q}=\sum_qw_qr^*_{v_q}$"
+  - "cụm thao túng | cụm đơn giản, không nút cụt, $T$ ngoài cụm; $x$: từ ngoài, $m$: số trang hỗ trợ | $y=\frac{x}{1-\beta^2}+\frac{\beta}{1+\beta}\frac mn+\frac1{n(1+\beta)}$; $y_\rho=\frac{x_\rho}{1-\beta^2}$; Y: $0{,}310\to0{,}146$"
+  - "khối lượng rác | $r^*$, $\rho$ là phân phối | $s_i=1-\rho_i/r^*_i$; $\sum_ir^*_is_i=0$: luôn có trang $s\le0$"
+  - "giới hạn HITS | $\ell\ge1$, $\lambda_1$ đơn | $h^*=N(\psi_1)$, $\psi_1$ của $LL^{\mathsf T}$"
+- **Hình:** không (bảng).
+- **Ghi chú diễn giả (khoảng 145 âm tiết):** ở hàng cụm thao túng, TrustRank bỏ hai số hạng đến từ dịch chuyển, có số hạng chứa $m$; trang ngoài tầm $T$ có điểm 0. Mỗi giả thiết ở cột giữa có một phản ví dụ trong bài. $v$ không là phân phối cho tổng 2 sau một vòng. Bù nút cụt theo $v$ cho A điểm $18/47$ thay cho $3/10$ của phép ghép. Bỏ liên kết C → A để C thành nút cụt thì phần bù đưa Y lên $988/8235$. $T=\{\mathrm C\}$ trỏ thẳng vào Y và đẩy B, D lên đầu thứ tự nghi rác. Đẳng thức $\sum_ir^*_is_i=0$ chỉ cần $r^*$ và $\rho$ là hai phân phối; để ngưỡng $s>0$ bắt đúng cụm còn cần tập tin cậy không trỏ vào cụm, như ô đáy của bản đồ chương. Khác $\beta$ cho $s_{\mathrm A}=1/28$ dù $T=V$. $\lambda_1$ không đơn cho giới hạn phụ thuộc véc-tơ khởi tạo; $a^*=N(L^{\mathsf T}\psi_1)$. Nguồn: ghi chú, Tóm tắt chương; Mệnh đề 04.14, 04.17, 04.21.
+- **NT30:** bảng tổng kết. **Số đếm:** 54 (đo; trần 60). **Fragment:** không. **Mục tiêu:** 1–5. **note-topic-id:** `lec-04-topic-26`. **Quyết định:** sửa (#95; vòng 2 #2: giả thiết của hàng khối lượng rác, $\psi_1$ của $LL^{\mathsf T}$); sửa (vòng 3, M7 §4.3, TB-13): gộp hàng hệ số khuếch đại và TrustRank thành "cụm thao túng", thêm định nghĩa $s_i$, "bù nút cụt chia đều".
+
+#### `lec04-s07-02` — Bảng tổng kết (tiếp)
+
+- **Chức năng:** NT15, P4 (bài nhiều thuật toán): bảng `Thuật toán | Đầu vào | Bảo đảm | Chi phí, bộ nhớ`; chi phí cùng đơn vị "mỗi vòng" như bảng của ghi chú.
+- **Nguồn:** bảng của Tóm tắt chương; Mệnh đề 04.7, 04.10, 04.29; chi phí của Thuật toán 04.16, 04.20; `lec-04-topic-26`.
+- **Mặt trang:**
+  - bảng `Thuật toán | Đầu vào | Bảo đảm | Chi phí mỗi vòng, bộ nhớ` năm hàng:
+    - "PAGERANK-THEO-CHỦ-ĐỀ | $G$, $\beta$, $v$ | $r^*_v$, sai số $\le2\beta^t$ | $5n+\ell$; $16n$"
+    - "TRẢ-LỜI-TRUY-VẤN | $k$ véc-tơ tính trước, $w$, $C$ | đúng $r^*_{\sum_qw_qv_q}$ trên $C$ | $c(2k-1)$ mỗi truy vấn; $8kn$"
+    - "TRUSTRANK | $G$, $\beta$, $T$ | thêm trang hỗ trợ không tăng $y_\rho$ | $5n+\ell$, cộng $n$; $16n$"
+    - "KHỐI-LƯỢNG-RÁC | $G$, $\beta$, $T$ | $\sum_ir^*_is_i=0$, $s_i\le1$ | $9n+2\ell$, cộng $2n$; $24n$"
+    - "HITS | $G$, $\ell\ge1$ | $h^*=N(\psi_1)$ khi $\lambda_1$ đơn; không cận sai số từ $\Delta$ | $8n+2\ell$; $24n$"
+  - dòng dưới bảng: "Tối đa $K$ vòng, dừng sớm khi thay đổi $\Delta\le\tau$; «cộng»: một lần; bộ nhớ tính bằng byte."
+- **Hình:** không (bảng).
+- **Ghi chú diễn giả (khoảng 120 âm tiết):** mọi chi phí đếm phép toán trên số thực theo cùng một mô hình; bộ nhớ không kể danh sách kề, và PageRank theo chủ đề, TrustRank cần thêm $8n$ byte cho véc-tơ $v$. PageRank theo chủ đề và TrustRank có cùng $5n+\ell$ mỗi vòng; TrustRank thêm $n$ phép gán cho tập tin cậy. Khối lượng rác chạy hai phép lặp, $4n+\ell$ cộng $5n+\ell$ mỗi vòng, rồi $2n$ cho tập tin cậy và bước so sánh. TRẢ-LỜI-TRUY-VẤN cần pha tính trước $kK(5n+\ell)$ phép toán, chạy một lần cho mọi truy vấn, và $8kn$ byte cho $k$ véc-tơ. PageRank theo chủ đề có cận sai số $2\beta^t$ chọn trước; HITS không có hệ số co, nên $\Delta$ nhỏ không cho cận sai số. Nguồn: ghi chú, Tóm tắt chương, §2.4, §3.2, §5, §6.4.
+- **NT30:** bảng so sánh. **Số đếm:** 60 (đo; trần 60). **Fragment:** không. **Mục tiêu:** 6. **note-topic-id:** `lec-04-topic-26`. **Quyết định:** sửa (#96; vòng 2 #3: "mỗi vòng" lên tiêu đề cột, dừng sớm, bảo đảm của TrustRank bằng lời); tiêu đề "Bảng tổng kết (tiếp)" để trang thuộc trần 60 của `CAP60_TITLE`; sửa (vòng 3, M7 §4.4): chú thích «cộng» và $\Delta$, bộ nhớ của $v$ xuống ghi chú diễn giả.
+
+#### `lec04-s07-03` — Vấn đề trung tâm
+
+- **Chức năng:** NT15; trả lời câu hỏi trung tâm bằng hình bản đồ chương (cùng nền với trang Nội dung) có thêm lý do cần mỗi bài toán, ý tưởng của mỗi phương pháp và giả thiết không được bỏ. Hình không chỉ ra phương pháp nào được chọn: phần đó là lời giải của bài tập tổng hợp ở trang kế.
+- **Nguồn:** phần mở đầu, Tóm tắt chương; `lec-04-topic-26`.
+- **Mặt trang:**
+  - "**Câu hỏi:** ngoài một điểm PageRank chung, liên kết giữa các trang còn cho những điểm xếp hạng nào?"
+  - hình bản đồ (dưới);
+  - "Mỗi cột đúng khi giả thiết ở đáy cột còn giữ."
+- **Hình:** `ban-do-chuong-tra-loi-slide.svg` (mới, dựng trên `ban-do-chuong-slide.svg` của trang Nội dung, từ `img/lec-04/note-cau-truc-chuong-04.svg`, bỏ số mục):
+  - nền giữ nguyên: ô trên "PageRank chung"; ba cột bài toán "Theo chủ đề", "Liên kết rác", "Hai vai trò"; hàng thuật toán chính "PageRank theo chủ đề", "TrustRank", "HITS"; hàng cải tiến "Ghép véc-tơ", "Khối lượng rác"; mũi tên nét đứt "dùng lại"; nhãn hàng bên trái "bài toán", "thuật toán chính", "cải tiến", "giả thiết";
+  - ô trên cùng thêm nhãn phụ "dịch chuyển đều";
+  - nhãn "vì sao cần" trên ba mũi tên từ ô "PageRank chung" xuống ba ô bài toán: "sở thích khác nhau", "cụm thổi điểm", "dẫn đường, nội dung"; hình đọc thành câu "PageRank chung → sở thích khác nhau → Theo chủ đề";
+  - nhãn ý tưởng in nghiêng trong mỗi ô thuật toán: "dịch chuyển về S", "dịch chuyển về T", "h, a tính lẫn nhau", "cộng k véc-tơ", "so ρ với r*";
+  - ký hiệu cạnh ô, mỗi nhãn một phần tử `<text>` riêng: "S: trang chủ đề" cạnh "dịch chuyển về S"; "T: trang đã kiểm" cạnh "dịch chuyển về T"; "s = 1 − ρ/r*" dưới "so ρ với r*"; trong ô HITS "h: trung tâm", "a: uy tín", "N: chia cho max";
+  - mũi tên gọi, nét liền (khác mũi tên nét đứt "dùng lại"): "Ghép véc-tơ" → "PageRank theo chủ đề", nhãn "tính trước k lần"; "Khối lượng rác" → "TrustRank", nhãn "gọi"; "Khối lượng rác" → ô "PageRank chung", vòng qua lề trái cột giữa, nhãn "gọi";
+  - đáy mỗi cột một ô viền đậm: "cùng β, bù chia đều"; "T không trỏ vào cụm"; "λ₁ đơn"; vạch ngắn nối ô đáy cột trái với ô "Ghép véc-tơ", nhãn "ghép cần:";
+  - không ô nào bị làm nhạt, không nhãn "chọn", không nhãn chi phí;
+  - mọi nhãn ≤ 5 âm tiết; nhãn ý tưởng và nhãn "vì sao cần" là phần tử `<text>` riêng, không cùng x và không liền dòng với tên ô, để công cụ không gộp thành nhãn dài; phần tô: viền đậm và nhãn chữ, không dùng bốn màu `term-a` … `term-d`; câu khẳng định của hình là dòng cuối mặt trang.
+- **Ghi chú diễn giả (khoảng 135 âm tiết):** câu hỏi ở đầu bài hỏi liên kết còn cho điểm xếp hạng nào. Khối lượng rác gọi PageRank chung và TrustRank, rồi so hai kết quả; ghép dùng $k$ véc-tơ PageRank theo chủ đề tính trước. Ba câu trả lời theo ba cột: đổi nơi dịch chuyển về một tập chủ đề, rồi ghép các véc-tơ tính trước; đổi nơi dịch chuyển về các trang đã kiểm, rồi so TrustRank với PageRank của chính trang; tách mỗi trang thành hai vai trò, điểm trung tâm và điểm uy tín tính lẫn nhau. Mỗi câu trả lời chỉ đúng khi giả thiết ở đáy cột còn giữ: ghép cần cùng $\beta$ và bù nút cụt chia đều; khối lượng rác cần tập tin cậy không trỏ vào cụm; giới hạn HITS cần $\lambda_1$ đơn. Nguồn: ghi chú, phần mở đầu, Tóm tắt chương.
+- **NT30:** cấu trúc (hình thay bảng). **Số đếm:** 30 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 6. **note-topic-id:** `lec-04-topic-26`. **Quyết định:** sửa (vòng 2 #1): bỏ lớp "chọn" và nhãn chi phí khác đơn vị; thêm nhãn "vì sao cần" và nhãn ý tưởng; sửa (vòng 3, M7 §4.2, TB-13): câu hỏi chép đúng `s01-05`, mũi tên gọi, ký hiệu cạnh ô, nhãn "dịch chuyển đều", "bù chia đều", nối giả thiết với ô Ghép.
+
+#### `lec04-s07-04` — Bài tập: chọn phương pháp theo đầu ra
+
+- **Chức năng:** NT15, bài tập tổng hợp có lời giải; ví dụ của mạch 7. Đề là câu hỏi ôn cuối chương 1 của ghi chú, vì không bài nào của `exercises.md` kiểm mục tiêu 6 (lý do ở §12, đề xuất ở §13). Trang mang `data-handrun="true"`; lời giải hiện bằng ba fragment, mỗi fragment là ô phải của một hàng: phương pháp, đầu ra và số lý do lấy từ các mạch trước.
+- **Việc của sinh viên; sản phẩm:** chọn phương pháp và đầu ra cho mỗi danh sách trên bản đồ chương của trang trước, rồi so với ô lời giải.
+- **Nguồn:** Tóm tắt chương, câu hỏi ôn cuối chương 1 và lời giải; Tình huống 04.1; Ví dụ 04.2, 04.10, 04.12; `lec-04-topic-26`.
+- **Mặt trang:**
+  - "**Câu hỏi:** chọn phương pháp, đầu ra."
+  - bảng `Danh sách | Lời giải:`; ô phải mỗi hàng một fragment:
+    - "chủ đề «thể thao» | ghép, $g$: $31\,000\ll1{,}3\cdot10^{12}$ nếu tính lại"
+    - "trang nghi rác | khối lượng rác, $s$: $\rho_{\mathrm Y}\approx\rho_{\mathrm A}$, $s_{\mathrm Y}=0{,}53$, $s_{\mathrm A}=-0{,}40$"
+    - "trang tổng hợp cho truy vấn | HITS trên đồ thị con, $h$: trang trung tâm"
+- **Hình:** không (bảng; trang trước mang bản đồ).
+- **Ghi chú diễn giả (khoảng 155 âm tiết):** một cổng thông tin cần ba danh sách. Danh sách thứ nhất: trọng số $w$ dồn vào chủ đề thể thao, nên $g$ là véc-tơ tính trước của chủ đề đó. Ghép tốn $c(2k-1)=31\,000$ phép toán mỗi truy vấn với $c=1000$, $k=16$; tính lại $r^*_v$ khi người dùng đang chờ tốn khoảng $1{,}3\cdot10^{12}$. Danh sách thứ hai dành cho người kiểm: TrustRank của Y là $0{,}146$, ngang A với $0{,}145$, nên ngưỡng TrustRank bắt cả A; khối lượng rác tách theo dấu, Y $0{,}53$, A $-0{,}40$. Danh sách thứ ba: trang tổng hợp là trang trung tâm, nên xếp theo $h$ của HITS chạy trên đồ thị con của truy vấn, như Kleinberg đề xuất. Lỗi hay gặp: chọn PageRank theo chủ đề cho danh sách thứ ba. Nguồn: ghi chú, Tóm tắt chương, Tình huống 04.1.
+- **NT30:** bảng. **Số đếm:** 39 (đo; trần 40). **Fragment:** 3 (ô phải của ba hàng). **Mục tiêu:** 6. **note-topic-id:** `lec-04-topic-26`. **Quyết định:** sửa (vòng 2 #1): lời giải mang số lý do; ba lớp "chọn" của bản đồ chuyển về đây; sửa (vòng 3, M7 §4.5): lý do của hàng (a), (c) trên ô lời giải. Fragment đặt trên ô `td`; `deck_lint` chỉ đòi `data-handrun` cho trang có fragment, nên chấp nhận (§2 cần ghi ngoại lệ so với `<tr class="fragment">`).
+
+#### `lec04-s07-05` — Câu hỏi tự kiểm tra
+
+- **Chức năng:** NT15; câu hỏi của mạch 7 (NT33). Ba câu buộc nối hai kết quả hay vận dụng sang tình huống mới; lời giải ở ghi chú diễn giả.
+- **Nguồn:** câu hỏi ôn cuối chương 2; câu hỏi tự kiểm tra 3 của §5; Tình huống 04.2; `lec-04-topic-26`, `-25`.
+- **Mặt trang:**
+  - "**Câu hỏi:** nêu căn cứ."
+  - danh sách đánh số:
+    1. "Y với $S=\{\mathrm B,\mathrm D\}$: PageRank theo chủ đề trùng kết quả nào?"
+    2. "$T=\{\mathrm B\}$: ngưỡng $s>0$, ngưỡng TrustRank còn tách cụm không?"
+    3. "Hai tập tin cậy trên Web: tính PageRank một lần tiết kiệm bao nhiêu?"
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 145 âm tiết):** 1. Với $T=S=\{\mathrm B,\mathrm D\}$, PageRank theo chủ đề chính là TrustRank, nên Y được $38/261\approx0{,}146$ của ví dụ chạy tay TrustRank. 2. Với $T=\{\mathrm B\}$, khối lượng rác của Y là $0{,}59$, của P₁, P₂ là $0{,}67$, mọi trang khác âm: ngưỡng $s>0$ vẫn bắt đúng ba trang của cụm. TrustRank của Y là $8/63\approx0{,}127$, vẫn trên C với $4/35\approx0{,}114$: ngưỡng TrustRank bắt Y thì bắt cả C. 3. Với $n=10^9$, $\ell=10^{10}$, $K=86$, mỗi lần gọi KHỐI-LƯỢNG-RÁC tốn $86(4n+\ell)+86(5n+\ell)+2n\approx2{,}50\cdot10^{12}$ phép toán, hai lần $\approx4{,}99\cdot10^{12}$. PageRank không phụ thuộc $T$; tính một lần thì còn $1{,}204\cdot10^{12}+2(1{,}29\cdot10^{12}+2\cdot10^9)\approx3{,}79\cdot10^{12}$, tiết kiệm khoảng $1{,}2\cdot10^{12}$: phép so là với gọi KHỐI-LƯỢNG-RÁC hai lần, và phần tiết kiệm bằng một phép lặp PageRank $K(4n+\ell)\approx1{,}2\cdot10^{12}$. Nguồn: ghi chú, Tóm tắt chương, §5 (câu hỏi tự kiểm tra 3), Tình huống 04.2.
+- **NT30:** —. **Số đếm:** 39 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 1, 4, 6. **note-topic-id:** `lec-04-topic-26`. **Quyết định:** sửa (#100; vòng 2 #4: câu 3 về hai tập tin cậy, số kiểm với ghi chú §5); sửa (vòng 3, M7 §4.6): ghi chú diễn giả nêu rõ phép so.
+
+#### `lec04-s07-06` — Tài liệu tham khảo
+
+- **Chức năng:** NT15, trang cuối của phần bài giảng; câu bài tập về nhà gộp vào trang tài liệu như Bài 13 (ngân sách 72 trang). Đủ nguồn cho mọi hệ thống trong bảng ứng dụng của mạch 1 (NT-DSFA-14 bước 3) và ghi công MMDS (NT-DSFA-6).
+- **Nguồn:** Hướng dẫn đọc thêm và tài liệu tham khảo của ghi chú; `exercises.md`.
+- **Mặt trang:**
+  - danh sách tài liệu:
+    - "Leskovec, Rajaraman, Ullman (2020), *Mining of Massive Datasets*, §5.3–5.5, mmds.org."
+    - "Gyöngyi và cộng sự (2004), *Combating Web Spam*; (2006), *Link Spam Detection*."
+    - "Kleinberg (1999), *Authoritative Sources*."
+    - "Gupta và cộng sự (2013), *WTF*."
+    - "Eksombatchai và cộng sự (2018), *Pixie*."
+    - "Tài liệu hệ thống: NetworkX, Google Search Central."
+  - "Bài tập 04.1–04.5 trong ghi chú; 04.6–04.11 trong tệp bài tập (04.6–04.9 trên lớp)." («ghi chú» là liên kết `material-viewer.html?doc=materials/lec-04/lecture-note.md&deck=lecture-04-pagerank-theo-chu-de-lien-ket-rac-va-hits.html`; «tệp bài tập» là liên kết tới `materials/lec-04/exercises.md` qua trình xem; không nhãn đậm.)
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 145 âm tiết):** bài tập theo mục: 04.1 PageRank theo chủ đề, 04.2 ghép véc-tơ, 04.3 TrustRank, 04.4 khối lượng rác, 04.5 HITS; 04.6–04.9 làm trên lớp; 04.10 viết lượt trung tâm và chạy HITS, 04.11 khối lượng rác bằng gói mã, chạy bằng Python 3.10 trở lên. Tên đầy đủ: Gyöngyi, Garcia-Molina, Pedersen (2004), *Combating Web Spam with TrustRank*; Gyöngyi, Berkhin, Garcia-Molina, Pedersen (2006), *Link Spam Detection Based on Mass Estimation*; Kleinberg (1999), *Authoritative Sources in a Hyperlinked Environment*, J. ACM; Gupta và cộng sự (2013), *WTF: The Who to Follow Service at Twitter*; Eksombatchai và cộng sự (2018), Pixie của Pinterest. Tài liệu hệ thống: NetworkX `pagerank`, `hits`; chính sách liên kết rác của Google Search. Blum, Hopcroft, Kannan, Neo4j ở danh mục của ghi chú. Nguồn: ghi chú, Hướng dẫn đọc thêm và tài liệu tham khảo.
+- **NT30:** tài liệu. **Số đếm:** 60 (đo; trần 60). **Fragment:** không. **Mục tiêu:** —. **note-topic-id:** `lec-04-topic-26`. **Quyết định:** sửa (#101): tiêu đề "Tài liệu tham khảo"; thêm Gupta 2013, Eksombatchai 2018, tài liệu hệ thống; bỏ dòng "Bài tiếp"; bảng bài tập theo mục xuống ghi chú diễn giả.
+
+### Mạch 8 — Bài tập trên lớp (`#/8`, 12 trang, 60 phút)
+
+Recitation sau Tổng kết (NT-DSFA-10), Bài tập 04.6–04.9 của `exercises.md` (commit a5b51ce), thứ tự theo mức: 04.6 nhận biết, 04.7 và 04.8 tính toán, 04.9 vận dụng. Mỗi bài một trang đề có "Câu hỏi (Bài tập 04.k):" và dòng nguồn sách (NT-DSFA-8), rồi một đến hai trang lời giải. Trang đề chỉ ghi điều kiện mà hình không mang; các câu (a), (b), (c) là ba mục danh sách. Ghi chú diễn giả chỉ có gợi ý, lời giải, lỗi hay gặp và nguồn sách (NT-DSFA-12). Không fragment. Đề dịch từ MMDS, không đổi nhiệm vụ toán; các biến thể (a), (b), (c) của MMDS 5.4.1 xếp lại theo độ khó (04.6 = (a), 04.7 = (c), 04.8 = (b)), như `exercises.md`.
+
+#### `lec04-s08-00` — Bài tập trên lớp (trang tiêu đề mạch, điểm vào mạch 8)
+
+- **Mặt trang:** "8."; `h2` "Bài tập trên lớp"; `p.strand-lead` "Cách trang hỗ trợ trỏ ra đổi hệ số khuếch đại ra sao, và HITS dồn điểm về đâu?" (19 âm tiết); `p.strand-keys` "chỉ khuyên · khuyên và về đích · không liên kết ra · chuỗi có khuyên".
+- **Ghi chú diễn giả (khoảng 60 âm tiết):** ba bài đầu đổi cách trang hỗ trợ trỏ đi và so hệ số của $x$ với $1/(1-\beta^2)$ của Hệ quả 04.13; bài cuối kiểm Định lý 04.28 trên chuỗi có khuyên, một đồ thị có $LL^{\mathsf T}$ chéo. Mỗi bài có một trang đề, rồi một hay hai trang lời giải; lời giải khớp tệp bài tập. Nguồn: MMDS Bài 5.4.1, 5.5.2.
+- **NT30:** —. **Số đếm:** 0 (trang tiêu đề mạch, không đếm). **Mục tiêu:** 3, 5. **note-topic-id:** — (`exercises.md`). **Quyết định:** sửa (vòng 3, M8 §4.3): `strand-lead` thành câu hỏi của mạch; khóa "không liên kết ra" như tiêu đề `s08-06`.
+
+#### `lec04-s08-01` — Bài tập: trang hỗ trợ chỉ trỏ tới chính nó
+
+- **Chức năng:** đề Bài tập 04.6 (MMDS Bài 5.4.1(a), §5.4.6, tr.203–204).
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 04.6):** cụm như hình, đồ thị không nút cụt, $b=(1-\beta)/n$."
+  - "Trang hỗ trợ chỉ trỏ tới chính nó."
+  - danh sách:
+    - "(a) Viết hai phương trình điểm cố định."
+    - "(b) Giải ra $y$, $p$ theo $x,m,n,\beta$."
+    - "(c) So hệ số của $x$ với hệ số khuếch đại $1/(1-\beta^2)$, $\beta=0{,}85$."
+  - "**Nguồn:** MMDS, Bài 5.4.1(a), tr.203–204."
+- **Hình:** `ho-tro-tu-khuyen-slide.svg`: mũi tên nhãn "x từ ngoài" vào ô "trang đích y"; trang đích trỏ tới các ô "trang hỗ trợ p" (nhãn "m trang"); mỗi trang hỗ trợ có khuyên; không nhãn (a), không số hình sách. Nhãn nút $y$, $p$ thay dòng ký hiệu: $y$, $p$ là PageRank của trang đích và của một trang hỗ trợ.
+- **Ghi chú diễn giả (khoảng 70 âm tiết):** gợi ý: liệt kê các trang trỏ tới mỗi trang và bậc ra của chúng, như chứng minh Mệnh đề 04.12. Mỗi trang hỗ trợ chỉ nhận liên kết từ trang đích và từ chính nó; $x$ là tổng $\beta r^*_j/d_j$ trên các trang ngoài cụm trỏ tới trang đích. Nguồn: MMDS Bài 5.4.1(a); Bài tập 04.6.
+- **NT30:** cấu trúc (hình mang cấu trúc cụm và mũi tên $x$). **Số đếm:** 55 (đo; trần 60, đề recitation). **Fragment:** không. **Mục tiêu:** 3. **Quyết định:** sửa (#103; vòng 2 #7: $y$, $p$ thành nhãn nút, (c) có $\beta=0{,}85$).
+
+#### `lec04-s08-02` — Bài tập: trang hỗ trợ chỉ trỏ tới chính nó, lời giải
+
+- **Chức năng:** lời giải 04.6.
+- **Mặt trang:**
+  - "**Lời giải:** (a)"
+  - $$p=\frac{\beta y}{m}+\beta p+b,\qquad y=x+b$$
+  - "(b)" $$p=\frac{\beta(x+b)/m+b}{1-\beta}$$
+  - "(c) Hệ số của $x$ là 1; dạng đơn giản: $\tfrac{400}{111}\approx3{,}60$."
+  - "**Trực quan.** Trang hỗ trợ không trả gì về trang đích."
+- **Hình:** `ho-tro-tu-khuyen-loi-giai-slide.svg` (mới, từ hình đề `ho-tro-tu-khuyen-slide.svg`): cùng bố cục; nhãn cạnh đích → hỗ trợ "βy/m", nhãn khuyên "βp", mũi tên dịch chuyển "b" vào trang đích và vào mỗi trang hỗ trợ; một mũi tên mờ, gạch chéo, từ trang hỗ trợ về trang đích, nhãn "không quay về". Mỗi số hạng của hai phương trình có một cạnh mang đúng ký hiệu đó.
+- **Ghi chú diễn giả (khoảng 175 âm tiết):** (a): trang hỗ trợ nhận $\beta y/m$ từ trang đích và $\beta p$ từ khuyên; trang đích chỉ nhận $x$ và phần dịch chuyển $b$. (c): $\tfrac{400}{111}$ là hệ số khuếch đại $1/(1-\beta^2)$ của cụm dạng đơn giản khi $\beta=0{,}85$. $y$ không chứa $m$, nên thêm trang hỗ trợ không tăng điểm trang đích. Mỗi trang hỗ trợ là một bẫy liên kết, nên $p$ có mẫu số $1-\beta$. Kiểm trên đồ thị bảy trang, thay P₁ → Y, P₂ → Y bằng hai khuyên: $x=38/1015$, $y=\tfrac{38}{1015}+\tfrac{29}{1015}=\tfrac{67}{1015}$, $p=\tfrac{279}{1015}$; tổng $\tfrac{390}{1015}+\tfrac{67+558}{1015}=1$. Cụm dạng đơn giản cho Y $9/29$. Lỗi hay gặp: cho trang hỗ trợ bậc ra 2. Nguồn: MMDS Bài 5.4.1(a); Bài tập 04.6.
+- **NT30:** công thức và hình (nhãn cạnh). **Số đếm:** 26 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 3. **Quyết định:** sửa (#104; vòng 2 #8: hình lời giải có nhãn cạnh; dòng Trực quan lấy ý của lời giải 04.7 trong `exercises.md`); sửa (vòng 3, M8 §4.4): mũi tên "b" vào cả trang đích.
+
+#### `lec04-s08-03` — Bài tập: trang hỗ trợ trỏ tới chính nó và trang đích
+
+- **Chức năng:** đề Bài tập 04.7 (MMDS Bài 5.4.1(c), §5.4.6, tr.203–204).
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 04.7):** cụm như hình; ký hiệu như trước."
+  - "**Nhắc lại (dạng đơn giản):**" $$y=\underbrace{\frac{x}{1-\beta^2}}_{(1)}+\underbrace{\frac{\beta}{1+\beta}\cdot\frac mn}_{(2)}+\underbrace{\frac1{n(1+\beta)}}_{(3)}$$
+  - `.formula-legend` "(1) từ ngoài · (2) vào hỗ trợ · (3) vào đích"
+  - danh sách:
+    - "(a) Viết hai phương trình điểm cố định."
+    - "(b) Viết $y$ theo dạng trên."
+    - "(c) $\beta=0{,}85$: so hai hệ số với dạng đơn giản, Bài tập 04.6."
+  - "**Nguồn:** MMDS, Bài 5.4.1(c), tr.203–204."
+- **Hình:** `ho-tro-khuyen-va-dich-slide.svg`: như hình trước, thêm liên kết từ mỗi trang hỗ trợ về trang đích, nhãn "về đích"; không nhãn (c).
+- **Ghi chú diễn giả (khoảng 95 âm tiết):** công thức nhắc lại là Hệ quả 04.13, cụm dạng đơn giản; ba số hạng: đóng góp từ ngoài nhân hệ số khuếch đại, phần dịch chuyển vào trang hỗ trợ rồi chuyển về đích, phần dịch chuyển vào chính trang đích. Đề đầy đủ: như Bài tập 04.6, nhưng mỗi trang hỗ trợ trỏ tới đúng hai trang, chính nó và trang đích, và chỉ nhận liên kết từ trang đích và từ chính nó. Gợi ý: mỗi trang hỗ trợ có bậc ra 2, nên mỗi liên kết ra mang $\beta p/2$; giải $p$ theo $y$ trước. Nguồn: MMDS Bài 5.4.1(c); Bài tập 04.7.
+- **NT30:** cấu trúc (hình). **Số đếm:** 59 (đo; trần 60, đề recitation). **Fragment:** không. **Mục tiêu:** 3. **Quyết định:** sửa (#103; vòng 2 #9: "Nhắc lại:" Hệ quả 04.13 có ba nhãn số hạng; rút "đồ thị và"). Nhãn số hạng dùng `\underbrace{…}_{(k)}` và dòng `.formula-legend`, không chữ Việt trong `\text{}`.
+
+#### `lec04-s08-04` — Bài tập: trỏ tới chính nó và trang đích, lời giải (a), (b)
+
+- **Chức năng:** lời giải 04.7(a)(b).
+- **Mặt trang:**
+  - "**Lời giải:** (a)" $$p=\frac{\beta y}m+\frac{\beta p}2+b,\qquad y=x+\frac{\beta mp}2+b$$
+  - "(b) Phương trình đầu cho:" $$\frac{\beta mp}{2}=\frac{\beta^2}{2-\beta}\,y+\frac{\beta mb}{2-\beta}$$
+  - "Thế vào, dùng $2-\beta-\beta^2=(1-\beta)(2+\beta)$:" $$y=\underbrace{\frac{2-\beta}{(1-\beta)(2+\beta)}\,x}_{(1)}+\underbrace{\frac{\beta}{2+\beta}\cdot\frac mn}_{(2)}+\underbrace{\frac{2-\beta}{n(2+\beta)}}_{(3)}$$
+  - "**Trực quan.** Mỗi trang hỗ trợ trả về đích một nửa, nửa kia theo khuyên."
+- **Hình:** `ho-tro-khuyen-va-dich-loi-giai-slide.svg` (mới, từ hình đề `ho-tro-khuyen-va-dich-slide.svg`): nhãn cạnh đích → hỗ trợ "βy/m", khuyên "βp/2", cạnh hỗ trợ → đích "βp/2", mũi tên dịch chuyển "b" vào trang đích và vào mỗi trang hỗ trợ; mũi tên "x từ ngoài". Mỗi số hạng của hai phương trình (a) có một cạnh mang đúng ký hiệu đó.
+- **Ghi chú diễn giả (khoảng 90 âm tiết):** bước trung gian: $(2-\beta)y=(2-\beta)(x+b)+\beta^2y+\beta mb$, nên $y=\frac{(2-\beta)(x+b)+\beta mb}{(1-\beta)(2+\beta)}$. Ba số hạng ứng với ba nguồn điểm như Hệ quả 04.13: đóng góp từ ngoài được nhân lên, dịch chuyển vào $m$ trang hỗ trợ, dịch chuyển vào chính trang đích. Lỗi hay gặp: quên $\beta p/2$ trong phương trình của chính trang hỗ trợ. Nguồn: MMDS Bài 5.4.1(c); Bài tập 04.7.
+- **NT30:** công thức và hình (nhãn cạnh). **Số đếm:** 27 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 3. **Quyết định:** sửa tiêu đề (#8: 13 âm tiết ≤ 15); vòng 2 #8: hình lời giải có nhãn cạnh; sửa (vòng 3, M8 §4.3–§4.4): (b) tách hệ số của $y$ thành công thức hiển thị, ba nhãn $(1)$–$(3)$ như trang đề, dòng Trực quan theo lời giải 04.7 của `exercises.md`, mũi tên "b" vào cả trang đích.
+
+#### `lec04-s08-05` — Bài tập: trỏ tới chính nó và trang đích, lời giải (c)
+
+- **Chức năng:** lời giải 04.7(c), bảng so ba cụm.
+- **Mặt trang:**
+  - "**Lời giải:** (c) $\beta=0{,}85$, tức $\tfrac{17}{20}$:"
+  - bảng `Cụm | Hệ số của $x$ | Hệ số của $m/n$`: "dạng đơn giản | $400/111\approx3{,}60$ | $17/37\approx0{,}46$"; "khuyên và về đích | $460/171\approx2{,}69$ | $17/57\approx0{,}30$"; "chỉ khuyên | 1 | 0".
+- **Hình:** không (bảng).
+- **Ghi chú diễn giả (khoảng 140 âm tiết):** mỗi trang hỗ trợ trả về trang đích $\beta p/2$ thay cho $\beta p$, nên cụm vẫn khuếch đại $x$, nhưng ít hơn cụm dạng đơn giản. $\beta=0{,}85$; Hệ quả 04.13 cho hai hệ số $1/(1-\beta^2)$ và $\beta/(1+\beta)$, câu (b) cho $\tfrac{2-\beta}{(1-\beta)(2+\beta)}$ và $\beta/(2+\beta)$. Kiểm với $\beta=\tfrac45$ trên đồ thị bảy trang (P₁ trỏ tới P₁, Y; P₂ trỏ tới P₂, Y): ba hệ số $\tfrac{15}7$, $\tfrac27$, $\tfrac37$; $y=\tfrac{15}7\cdot\tfrac{38}{1015}+\tfrac27\cdot\tfrac27+\tfrac37\cdot\tfrac17=\tfrac{317}{1421}\approx0{,}223$; $p=\tfrac{279}{1421}$; tổng $\tfrac{546+875}{1421}=1$. Bài tập 04.6 là trường hợp trang hỗ trợ không trả gì về trang đích. Nguồn: MMDS Bài 5.4.1(c); Bài tập 04.7.
+- **NT30:** bảng so sánh. **Số đếm:** 22 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 3. **Quyết định:** sửa (#104; vòng 2 #10: ghi $\beta=0{,}85$ cạnh $\tfrac{17}{20}$, hai công thức riêng để tránh INLINEREL).
+
+#### `lec04-s08-06` — Bài tập: trang hỗ trợ không có liên kết ra
+
+- **Chức năng:** đề Bài tập 04.8 (MMDS Bài 5.4.1(b), §5.4.6, tr.203–204).
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 04.8):** cụm như hình, $m<n$; ký hiệu như Bài tập 04.6."
+  - "Chỉ trang hỗ trợ là nút cụt, bù đều cho $n$ trang."
+  - danh sách:
+    - "(a) Viết hai phương trình điểm cố định."
+    - "(b) Giải ra $y$ theo $x,m,n,\beta$."
+    - "(c) Hệ số của $x$ khi $n\to\infty$; so với ba cụm trước."
+  - "**Nguồn:** MMDS, Bài 5.4.1(b), tr.203–204."
+- **Hình:** `ho-tro-nut-cut-slide.svg`: mũi tên "x từ ngoài" vào trang đích; trang đích trỏ tới các trang hỗ trợ viền nét đứt, nhãn "không liên kết ra"; không nhãn (b).
+- **Ghi chú diễn giả (khoảng 85 âm tiết):** đề đầy đủ: như Bài tập 04.6, với $1\le m<n$, nhưng trang hỗ trợ không trỏ tới trang nào; ngoài chúng, đồ thị không có nút cụt, và điểm của nút cụt chia đều cho $n$ trang (Định nghĩa 03.11). Gợi ý: các trang hỗ trợ là nút cụt duy nhất, nên $\delta=mp$ và mọi trang, kể cả trang đích, nhận thêm $\beta mp/n$ (Định nghĩa 03.11). Nguồn: MMDS Bài 5.4.1(b); Bài tập 04.8.
+- **NT30:** cấu trúc (hình). **Số đếm:** 58 (đo; trần 60, đề recitation). **Fragment:** không. **Mục tiêu:** 3. **Quyết định:** sửa (#103); "$1\le m<n$" viết "$m<n$" (INLINEREL).
+
+#### `lec04-s08-07` — Bài tập: trang hỗ trợ không có liên kết ra, lời giải (a), (b)
+
+- **Chức năng:** lời giải 04.8(a)(b).
+- **Mặt trang:**
+  - "**Lời giải:** (a) $\delta=mp$:" $$p=\frac{\beta y}m+\frac{\beta mp}n+b,\qquad y=x+\frac{\beta mp}n+b$$
+  - "(b) Khử $p$; vế phải có $b(n-\beta m)+\beta mb=1-\beta$:" $$y=\frac{n-\beta m}{n-\beta m-\beta^2}\,x+\frac{1-\beta}{n-\beta m-\beta^2}$$
+  - "Mẫu số dương, vì $m\le n-1$:" $$n-\beta m-\beta^2\ge m(1-\beta)+(1-\beta^2)>0$$
+  - "**Trực quan.** Điểm của trang hỗ trợ chia đều cho $n$ trang."
+- **Hình:** `ho-tro-nut-cut-loi-giai-slide.svg` (mới, từ hình đề `ho-tro-nut-cut-slide.svg`): trang hỗ trợ viền nét đứt; nhãn cạnh đích → hỗ trợ "βy/m"; từ các trang hỗ trợ một mũi tên rải ra ô "n trang", nhãn "βmp/n mỗi trang"; mũi tên từ ô "n trang" về trang đích, nhãn "chỉ phần 1/n"; mũi tên "x từ ngoài".
+- **Ghi chú diễn giả (khoảng 125 âm tiết):** (a): mọi trang, kể cả trang đích, nhận thêm phần bù $\beta mp/n$. Phương trình đầu cho $\frac{\beta mp}n=\frac{\beta^2y+\beta mb}{n-\beta m}$; thế vào phương trình sau và nhân với $n-\beta m$; vế phải $b(n-\beta m)+\beta mb=bn$. Kiểm trên đồ thị bảy trang bỏ P₁ → Y, P₂ → Y: phần bù tới cả A, B, C, D nên phải giải đủ bảy phương trình: $r^*_{\mathrm C}=\tfrac{475}{2843}$, $x=\tfrac{190}{2843}$, $y=\tfrac{335}{2843}$, $p=\tfrac{279}{2843}$; công thức cho cùng $y$. Lỗi hay gặp: giữ $x=38/1015$ của Bài tập 04.6. Nguồn: MMDS Bài 5.4.1(b); Bài tập 04.8.
+- **NT30:** công thức và hình (nhãn cạnh). **Số đếm:** 28 (đo; trần 30). **Fragment:** không. **Mục tiêu:** 3. **Quyết định:** sửa dòng (b) (INLINEREL); vòng 2 #8: hình lời giải, dòng Trực quan theo lời giải 04.8(c) của `exercises.md`; sửa (vòng 3, M8 §4.3): ghi giả thiết $m\le n-1$, bất đẳng thức thành công thức hiển thị.
+
+#### `lec04-s08-08` — Bài tập: trang hỗ trợ không có liên kết ra, lời giải (c)
+
+- **Chức năng:** lời giải 04.8(c), so bốn cụm.
+- **Mặt trang:**
+  - "**Lời giải:** (c) với $m\le n-1$:" $$\frac{n-\beta m}{n-\beta m-\beta^2}=1+\frac{\beta^2}{n-\beta m-\beta^2}\le1+\frac{\beta^2}{(1-\beta)(n+\beta)}\xrightarrow[n\to\infty]{}1$$
+  - "Với $n$ lớn, $y\approx x$: cụm không khuếch đại."
+  - "$\beta=0{,}85$, $n=10^9$, $m=10^6$:"
+  - bảng `Cụm | Hệ số của $x$`: "dạng đơn giản | $400/111\approx3{,}60$"; "khuyên và về đích | $460/171\approx2{,}69$"; "không liên kết ra | $\approx1+7{,}2\cdot10^{-10}$"; "chỉ khuyên | 1".
+- **Hình:** không (bảng).
+- **Ghi chú diễn giả (khoảng 115 âm tiết):** với $n$ lớn, cụm không khuếch đại, như Bài tập 04.6. Số hạng thứ hai của $y$ khoảng $1{,}5\cdot10^{-10}$, so với $4{,}6\cdot10^{-4}$ của cụm dạng đơn giản. Với $m\le n-1$, mẫu số $n-\beta m-\beta^2\ge(1-\beta)(n+\beta)$. Số hạng thứ hai không quá $1/(n+\beta)$, nhỏ hơn điểm trung bình $1/n$. Điểm trang đích gửi tới trang hỗ trợ dừng ở đó rồi chia đều cho $n$ trang, nên trang đích chỉ nhận lại phần $1/n$. Hệ số của $x$ khi $\beta=0{,}85$: $3{,}60$ (dạng đơn giản), $2{,}69$ (Bài tập 04.7), nhỉnh hơn 1 (bài này), đúng 1 (Bài tập 04.6). Nguồn: MMDS Bài 5.4.1(b); Bài tập 04.8.
+- **NT30:** công thức và số. **Số đếm:** 33 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 3. **Quyết định:** sửa (vòng 2 #10): bảng so đủ bốn cụm như đề (c) yêu cầu; sửa (vòng 3, M8 §5): ghi giả thiết $m\le n-1$ của bất đẳng thức.
+
+#### `lec04-s08-09` — Bài tập: HITS trên chuỗi có khuyên
+
+- **Chức năng:** đề Bài tập 04.9 (MMDS Bài 5.5.2, §5.5.3, tr.208; Hình 5.9, tr.189).
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 04.9):** chuỗi $n\ge1$ trang như hình: khuyên $1\to1$ và liên kết $i\to i+1$, $i<n$."
+  - danh sách:
+    - "(a) Lập $LL^{\mathsf T}$ với $n\ge2$."
+    - "(b) Tính $h^t$, $a^t$ của thuật toán HITS theo $t$ và $n$."
+    - "(c) Tìm $h^*$, $a^*$, kể cả $n=1$ và $n=2$; đối chiếu với Định lý 04.28."
+  - "**Nguồn:** MMDS, Bài 5.5.2, tr.208; Hình 5.9, tr.189."
+- **Hình:** `chuoi-co-khuyen-slide.svg` (mới, thay `chuoi-co-khuyen.svg` dùng lại): chuỗi năm nút, khuyên ở nút 1; ngoặc dưới các nút, nhãn "trang 1", "trang giữa", "trang n"; dưới mỗi nút số đích: "2 đích", "1 đích", "0 đích". Số đích là dữ kiện của đề, không lộ $LL^{\mathsf T}$.
+- **Ghi chú diễn giả (khoảng 60 âm tiết):** trang $n$ không có liên kết ra khi $n\ge2$. Gợi ý: chạy một vòng từ $h^0=\mathbf 1$, đoán dạng của $h^t$ rồi quy nạp theo $t$; ở (a), hai hàng khác nhau của $L$ có số 1 ở các cột khác nhau. Nguồn: MMDS Bài 5.5.2; Bài tập 04.9.
+- **NT30:** cấu trúc (hình). **Số đếm:** 57 (đo; trần 60, đề recitation). **Fragment:** không. **Mục tiêu:** 5. **Quyết định:** sửa (vòng 3, M8 §4.3–§4.4): hình mới định nghĩa "trang giữa" và số đích; sửa trước: "$1\le i<n$" viết "$i<n$" (INLINEREL); (a)(b)(c) thành danh sách (PARA2).
+
+#### `lec04-s08-10` — Bài tập: HITS trên chuỗi có khuyên, lời giải (a), (b)
+
+- **Chức năng:** lời giải 04.9(a)(b).
+- **Mặt trang:**
+  - "**Lời giải:** (a) phần tử $(i,k)$ của $LL^{\mathsf T}$ đếm đích chung của $i$, $k$; không hai trang nào chung đích:" $$LL^{\mathsf T}=\mathrm{diag}(2,\underbrace{1,\ldots,1}_{n-2},0)$$
+  - "**Nhắc lại:**" $$a^t=N(L^{\mathsf T}h^{t-1}),\quad h^t=N(La^t),\quad N(z)=\frac{z}{\max_iz_i}$$
+  - "(b) $n\ge3$, Bổ đề 04.27:" $$h^t=N\big((LL^{\mathsf T})^t\mathbf 1\big)=N(2^t,1,\ldots,1,0)$$
+  - $$h^t=(1,\underbrace{2^{-t},\ldots,2^{-t}}_{n-2},0),\qquad a^t=(1,1,\underbrace{2^{-(t-1)},\ldots,2^{-(t-1)}}_{n-2})$$
+- **Hình:** không.
+- **Ghi chú diễn giả (khoảng 170 âm tiết):** (a): đường chéo là bậc ra, $(2,1,\dots,1,0)$. (b): chia $(2^t,1,\dots,1,0)$ cho $2^t$ được $h^t$; $a^t=N(L^{\mathsf T}h^{t-1})$, vì mỗi trang có đúng một liên kết vào, và $a^1=\mathbf 1$. Kiểm bằng quy nạp: lượt uy tín cho trang 1 và trang 2 cùng nhận $h_1=1$, trang $i\ge3$ nhận $2^{-t}$; lượt trung tâm cho trang 1 tổng $1+1=2$, trang $i$ giữa nhận $a_{i+1}=2^{-t}$, trang $n$ được 0; chia cho 2. Kiểm $n=4$: $h=(1,\tfrac12,\tfrac12,0)$, $(1,\tfrac14,\tfrac14,0)$, $(1,\tfrac18,\tfrac18,0)$; $a=(1,1,1,1)$, $(1,1,\tfrac12,\tfrac12)$, $(1,1,\tfrac14,\tfrac14)$. Lỗi hay gặp: chuẩn hóa theo tổng. Nguồn: MMDS Bài 5.5.2; Bài tập 04.9.
+- **NT30:** công thức. **Số đếm:** 27 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 5. **Quyết định:** sửa (vòng 2 #11): lý do của (a) lên mặt trang; (b) theo Bổ đề 04.27; sửa (vòng 3, M8 §5): nhắc lại $N$ và hai lượt của HITS. Trang chạy tay $n=5$ không làm (chờ tác giả, v2 #12).
+
+#### `lec04-s08-11` — Bài tập: HITS trên chuỗi có khuyên, lời giải (c)
+
+- **Chức năng:** lời giải 04.9(c), đối chiếu Định lý 04.28; bảng ba trường hợp của $n$.
+- **Mặt trang:**
+  - "**Lời giải:** (c)"
+  - bảng `$n$ | $\lambda_1$ | $\lambda_2$ | $h^*$ | $a^*$ | hội tụ`: "1 | 1 | — | $(1)$ | $(1)$ | ngay"; "2 | 2 | 0 | $(1,0)$ | $(1,1)$ | từ vòng 1"; "$\ge3$ | 2 | 1 | $(1,0,\dots,0)$ | $(1,1,0,\dots,0)$ | $(\lambda_2/\lambda_1)^t=2^{-t}$".
+  - "Ma trận chéo: $\psi_1=e_1$, véc-tơ đơn vị của trang 1."
+  - "Mọi $n$, $\lambda_1$ đơn, Định lý 04.28: $h^*=N(e_1)$, $a^*=N(L^{\mathsf T}e_1)$."
+  - "**Kết luận:** trang giữa dương ở mọi vòng, về 0 ở giới hạn."
+- **Hình:** không (bảng).
+- **Ghi chú diễn giả (khoảng 130 âm tiết):** $n=1$: $LL^{\mathsf T}=(1)$, nên $\lambda_1=1$; khuyên là liên kết duy nhất, $\ell=1$, và Mệnh đề 04.26 áp dụng được. $n=2$: $LL^{\mathsf T}=\mathrm{diag}(2,0)$, $\lambda_2=0$, nên $h^t$, $a^t$ đứng yên từ vòng 1. $n\ge3$: $\lambda_2=1$, và trang giữa có $h^t_i=(\lambda_2/\lambda_1)^t=2^{-t}$. $L^{\mathsf T}e_1$ là hàng 1 của $L$, nên $a^*=(1,1,0,\dots,0)$. Trang 1 là trang trung tâm duy nhất vì chỉ nó trỏ tới hai trang; trang 1 và 2 là hai trang uy tín vì cùng được trang 1 trỏ tới. Thực hành: Bài tập 04.10 chạy `hits` trên chuỗi $n=1,\dots,5$ (1, 2, 10, 10, 10 vòng với $\tau=10^{-3}$). Nguồn: MMDS Bài 5.5.2; Bài tập 04.9.
+- **NT30:** bảng và số. **Số đếm:** 40 (đo; trần 40). **Fragment:** không. **Mục tiêu:** 5. **Quyết định:** sửa (vòng 2 #13): $\lambda_1=1$ khi $n=1$, bảng ba trường hợp; định nghĩa $e_1$; dòng Kết luận; sửa (vòng 3, M8 §4.3, §5): $\psi_1=e_1$ nêu trước Định lý, có lý do (ma trận chéo); Định lý áp dụng cho mọi $n$ ($n=1$: trị riêng duy nhất, đơn); ô hội tụ ghi $(\lambda_2/\lambda_1)^t$.
+
+## 7. Bản đồ mục tiêu (NT34)
+
+| Mục tiêu (ghi chú) | Trang dạy | Trang luyện, kiểm | Bài tập |
+|---|---|---|---|
+| 1. Tính PageRank theo một tập chủ đề | `s01-06`, `s01-07`, `s02-01`, `s02-03`, `s02-04`, `s02-08` | `s02-02`, `s02-05` | 04.1 (`s02-10`); 04.11 (về nhà) |
+| 2. Ghép véc-tơ chủ đề cho một truy vấn | `s03-01`, `s03-02`, `s03-05` | `s03-03`, `s03-06` | 04.2 (`s03-08`) |
+| 3. Tính điểm trang đích của cụm thao túng | `s01-08`, `s04-01`, `s04-02` | `s01-09`, `s04-09` | 04.6, 04.7, 04.8 (`s08-01`–`s08-08`) |
+| 4. Tính TrustRank và khối lượng rác | `s04-04`, `s04-05`, `s05-01`, `s05-02`, `s05-03` | `s04-06`, `s05-04` | 04.3 (`s04-11`), 04.4 (`s05-07`); 04.11 (về nhà) |
+| 5. Chạy tay hai vòng HITS | `s01-10`, `s06-02`, `s06-03`, `s06-04` | `s01-11`, `s06-05`, `s06-06` | 04.5 (`s06-11`), 04.9 (`s08-09`–`s08-11`); 04.10 (về nhà) |
+| 6. Chọn phương pháp theo đầu ra cần có | `s01-12`, `s07-01`, `s07-02`, `s07-03` | `s07-04` | câu hỏi ôn cuối chương, câu 1 (`s07-04`) |
+
+Không ô trống. Trang không phục vụ mục tiêu nào là khung bắt buộc: bìa, tiên quyết, nội dung, vấn đề trung tâm (NT11), tài liệu tham khảo (NT15). Mọi trang khác ghi mục tiêu ở dòng cuối của mục 6.
+
+## 8. Câu hỏi của mạch (NT33)
+
+| Mạch | Trang | Câu hỏi | Phương án | Hiểu nhầm nhắm tới | Lời giải trên mặt trang |
 |---|---|---|---|---|---|
-| L04-N01 | `lec-04-topic-01` | Mục 1 | s01-01, s01-05, s01-03, s01-04, s01-06 | Ví dụ 04.1; Bài tập 04.1 | Định lý 03.15, Ví dụ 03.13 → ba nhu cầu, $8\cdot10^{18}$ byte |
-| L04-N02 | `lec-04-topic-02` | Mục 2 mở, 2.1 | s02-00, s02-01, s02-02, s02-03, s02-04 | Ví dụ 04.2, 04.3; Định nghĩa 04.1; Nhận xét 04.2 | dịch chuyển đều → $F_v$, $r^*_v=(9/35,59/210,19/105,59/210)$ |
-| L04-N03 | `lec-04-topic-03` | 2.2 | s02-05, s02-06, s02-07 | Thuật toán 04.3; Mệnh đề 04.4 | Thuật toán 03.10 → $3n+\ell$ mỗi vòng, bảo toàn |
-| L04-N04 | `lec-04-topic-04` | 2.3 | s02-08 | Định lý 04.5; Ví dụ 04.4 | Định lý 03.15, Hệ quả 03.16, Nhận xét 03.18 → cận $4\Delta_1=16/25$, sai số $8/175$ |
-| L04-N05 | `lec-04-topic-05` | 2.4 | s02-09, s02-09a | Ví dụ 04.5; Mệnh đề 04.6 | một chủ đề → ghép tuyến tính |
-| L04-N06 | `lec-04-topic-06` | 2.5 | s02-11, s02-10, s02-14, s02-12 | Mệnh đề 04.7; Nhận xét 04.8; Bài tập 04.2, 04.3 | ghép → tiền tính $\Theta((\sum_\theta K_\theta)(n+\ell))$, truy vấn $\Theta(kc)$ |
-| L04-N07 | `lec-04-topic-07` | Mục 3 | s03-00 … s03-08 | Ví dụ 04.6, 04.7; Định nghĩa 04.9; Mệnh đề 04.10; Hệ quả 04.11; Nhận xét 04.12; Bài tập 04.4 | liên kết vào → $y=(x+\beta mb+b)/(1-\beta^2)$, hệ số $400/111$ |
-| L04-N08 | `lec-04-topic-08` | Mục 4 mở, 4.1 | s04-00, s04-01, s04-02a, s04-03 | Định nghĩa 04.13; Ví dụ 04.8 | Định nghĩa 04.1 → TrustRank |
-| L04-N09 | `lec-04-topic-09` | 4.2 | s04-04, s04-05, s04-06, s04-07 | Ví dụ 04.9, 04.10; Định nghĩa 04.14; Nhận xét 04.15, 04.16; Bài tập 04.5 | $r$, $\rho$ → $s=(1/5,-23/95,1/5,-23/95)$ |
-| L04-N10 | `lec-04-topic-10` | Mục 5 mở, 5.1 | s05-00 … s05-07 | Ví dụ 04.11, 04.12; Định nghĩa 04.17; Nhận xét 04.18 | một điểm → hai điểm $h$, $a$ |
-| L04-N11 | `lec-04-topic-11` | 5.2 | s05-08 | Thuật toán 04.19; Mệnh đề 04.20 | hai vòng tay → thuật toán, chuẩn hóa xác định |
-| L04-N12 | `lec-04-topic-12` | 5.3 | s05-09 | Bổ đề 04.21; Định lý 04.22; Ví dụ 04.13 | phép lặp → véc-tơ riêng của $LL^{\mathsf T}$, $h^*\approx(1;0{,}3583;0;0{,}7165;0)$ |
-| L04-N13 | `lec-04-topic-13` | 5.4 | s05-10, s05-11 | Mệnh đề 04.23; Nhận xét 04.24; Bài tập 04.6 | → $8n+2\ell$ mỗi vòng |
-| L04-N14 | `lec-04-topic-14` | Đọc thêm (thu gọn) | không có trang (ghi chú diễn giả s05-09 nêu "phác thảo") | Định lý 04.25; Ví dụ 04.14 | Định lý 04.22 → công bội $\lambda_2/\lambda_1$ |
-| L04-N15 | `lec-04-topic-15` | Mục 6 | s06-00, s06-05, s06-01, s06-03, s06-04 | Bài tập 04.7 | ba phép lặp và một chỉ số → bảng so sánh |
-| L04-N16 | `lec-04-topic-16` | Tình huống và ứng dụng | s01-05, s06-02 | Tình huống 04.1–04.3 | toàn chương → Bài 05, Bài 14 |
-| L04-N17 | `lec-04-topic-17` | Tóm tắt chương | s06-05, s06-02, s06-06 | — | toàn chương |
-| — | (`exercises.md`) | Bài tập 04.8–04.14 | s07-00 … s07-03 (04.9, 04.10, 04.13) | Bài tập 04.8–04.14 | MMDS 5.3.1, 5.4.1, 5.4.2, 5.5.1, 5.5.2 |
+| 1 | `s01-09` | Trang nào có PageRank lớn nhất trên đồ thị bảy trang? | A, B, Y, P₁ | A đứng đầu đồ thị bốn trang nên vẫn đứng đầu; trang nhiều liên kết vào thắng; trang hỗ trợ cao hơn trang đích | fragment: Y, $9/29\approx0{,}310$, gấp 3 lần A; dòng thế số có hệ số $\tfrac45$ |
+| 2 | ▶ `s02-05` | Điểm của A sau vòng 1 | (a) 0; (b) $\tfrac15$; (c) $\tfrac14$ | trang ngoài $S$ có điểm 0; quên nhân $\beta$ | fragment hàng $t=1$: (b) |
+| 3 | `s03-03` | Ô dấu hỏi (bù nút cụt theo $v$, tính trực tiếp) bằng | (a) $\tfrac3{10}$; (b) $\tfrac{18}{47}$; (c) $\tfrac35$ | tính tuyến tính đúng với mọi cách bù nút cụt; lấy điểm của một chủ đề, quên trọng số | `s03-04`: (b) |
+| 4 | `s04-09` | Cách nào tăng được $y_\rho$ | (a) thêm 1000 trang hỗ trợ; (b) xin liên kết $\mathrm D\to\mathrm Y$; (c) cả hai như nhau | mang số hạng chứa $m$ của PageRank sang TrustRank; mỗi trang mới đều thêm điểm như nhau | `s04-10`: (b), $y_\rho=x_\rho/(1-\beta^2)$ không chứa $m$ |
+| 5 | ▶ `s05-04` | Ngưỡng $s_i>0$ bắt trang nào? | (a) chỉ Y; (b) Y, P₁, P₂; (c) Y, P₁, P₂, A, C | chỉ trang đích bị đẩy điểm; mang ngưỡng TrustRank sang | fragment cuối: (b); A, C có $s=-0{,}40$ |
+| 6 | ▶ `s06-05` | $h_{\mathrm C}$ qua các vòng | (a) 0 từ vòng 1; (b) giảm dần về 0; (c) giữ $\tfrac16$ | trỏ tới một trang thì còn điểm trung tâm; HITS giữ điểm như PageRank | fragment cuối của ▶ `s06-06`: (b), $\tfrac16\to\tfrac1{29}\to0$ |
+| 7 | `s07-05` | Ba câu tự kiểm tra (NT15) | — | dùng sai giả thiết cùng $\beta$; lẫn TrustRank với PageRank theo chủ đề; tập tin cậy trỏ vào cụm | ghi chú diễn giả (NT15) |
 
-Các trang mở đầu không mang `note-topic-id` riêng: `s01-02` (Mục tiêu) ứng với "Mục tiêu học tập"; `s01-07` (Tiên quyết và quy ước) ứng với "Kiến thức tiên quyết" và "Bảng ký hiệu"; `s01-08` (Nội dung) ứng với hình cấu trúc chương ở Mục 1. Phần đọc thêm nằm giữa Mục 5 và Mục 6, tiêu đề "Đọc thêm: Tốc độ hội tụ của HITS", thu gọn mặc định bằng `<!-- note-collapsed -->`.
+Câu hỏi của mạch 3 và 4 có lời giải ở trang kế, cùng tiêu đề thêm ", lời giải", vì fragment chỉ được dùng trên trang mang `data-handrun`.
 
-Vòng sửa 1 (2026-11-11): số hiệu không đổi; Mệnh đề 04.4 thêm ý (c); Bài tập 04.2 (vòng thứ tư), 04.3 (thêm ghép và chi phí, phục vụ mục tiêu 2), 04.5 ($T=\{\mathrm C\}$), 04.7 (bốn câu mới) đổi nội dung nhưng giữ số; ánh xạ `data-slide-id` không đổi.
+## 9. Số đã tính lại
+
+Gói mã chép vào thư mục tạm của phiên (`/tmp/claude-1000/s/763206321260/scratchpad/lec04/sb/code/`), chạy `python -B check_practice.py` bằng venv chung ngày 2026-12-23: "Mọi phép kiểm của Bài 04 đều đạt." Cổng storyboard kiểm 101 số của bản vòng 1 (`chk-sb-so.py`, 0 lệch); người phân loại kiểm 54 số mới do các báo cáo vòng 1 đề xuất (`chk-tl-1.py`, 54/54 khớp) và chỉ ra ba số đề xuất sai, bản này dùng số đúng: dòng thế số `s01-09` có hệ số $\tfrac45$ và ra $9/29$; tỷ số của C ở `s05-04` là $\tfrac{19}{145}:\tfrac{19}{203}=\tfrac75$ (thập phân $0{,}131/0{,}094\approx1{,}39$); $s$ cũ của B với $T=\{\mathrm B,\mathrm D\}$ là $-1{,}47$ (`s05-06`).
+
+| Số | Trang | Cách kiểm |
+|---|---|---|
+| $r^*=(9/28,19/84,19/84,19/84)$; $r^*_v=(9/35,59/210,19/105,59/210)$ | `s01-07`, `s02-01` | `check_practice.py`, mục 1 |
+| $r^*$ đồ thị bảy trang $(3/29,19/203,19/203,19/203,9/29,31/203,31/203)$; $\tfrac45(\tfrac12\cdot\tfrac{19}{203}+2\cdot\tfrac{31}{203})+\tfrac1{35}=\tfrac9{29}$ | `s01-09`, `s05-04` | `giai_pagerank` độc lập; `chk-tl-1.py` |
+| $8\cdot10^{18}$ byte; $1{,}28\cdot10^{11}$ byte; $2{,}06\cdot10^{13}$; 31 000; tỷ số $6{,}25\cdot10^7$ | `s01-06`, `s03-01`, `s03-07` | `check_practice.py`, mục 3; `chk-tl-1.py` |
+| tổng 2 khi $v=(0,1,0,1)$ | `s02-02` | `check_practice.py`, mục 1 |
+| Ví dụ 04.4: $r^1$–$r^3$, $r^1_{\mathrm A}=\tfrac15$, $\Delta=4/5,4/25,8/125$, B − C $=1/10$ ở mọi hàng; 8 và 21 vòng số thực | `s02-05`, `s02-09` | `check_practice.py`, mục 2; `chk-tl-1.py` |
+| cận $16/25$, sai số $8/175$; $K_\varepsilon=86$ | `s02-08`, `s02-09` | `check_practice.py`, mục 2 |
+| $86\cdot1{,}5\cdot10^{10}\approx1{,}3\cdot10^{12}$ | `s02-09`, `s03-01` | tính tay: $5\cdot10^9+10^{10}=1{,}5\cdot10^{10}$ |
+| Bài tập 04.1 $(3/7,4/21,4/21,4/21)$; 04.2 $(27/70,6/35,19/70,6/35)$ | `s02-10`, `s03-08` | `check_practice.py`; 04.2 tính lại bằng trung bình với $R[1]$ |
+| bù chia đều: $5/9$, $1/9$, $1/3$; bù theo $v$: $3/5$, 0, $3/10$ so với $18/47$ | `s03-03`, `s03-04` | `check_practice.py`, mục 3; `chk-tl-1.py` |
+| Ví dụ 04.7: $g=(3/10,13/60,4/15,13/60)$; hạng ba véc-tơ; $F_v$ hàng A $=3/10$ | `s03-06` | `check_practice.py`, mục 3; `chk-tl-1.py` |
+| $x=38/1015$, $y=9/29$, $p=31/203$; $190/1827+8/63+5/63$; thanh 0,104 / 0,127 / 0,079, dịch chuyển 0,206 | `s04-01`, `s04-02`, `s04-03` | `check_practice.py`, mục 1; `chk-tl-1.py` |
+| Ví dụ 04.9: Y, P điểm 0 khi dịch chuyển về B, D | `s04-03` | `check_practice.py`, mục 1 |
+| Ví dụ 04.10: $\rho^0$–$\rho^3$, $\Delta$, giới hạn $\rho$; 74 vòng; C cụt thì Y được $988/8235\approx0{,}120$ | `s04-06`, `s04-07`, `s04-08` | `check_practice.py`, mục 4; `chk-tl-1.py` |
+| $x_\rho=38/725$, $y_\rho=38/261$; ngưỡng 0,16 bắt Y, P₁, P₂ (0,058), A, C; Bài tập 04.3 $(198,263,116,158)/735$ | `s04-09`, `s04-10`, `s04-11` | `check_practice.py`, mục 4; `chk-tl-1.py` |
+| Ví dụ 04.12: hàng $r^*$, $\rho$, $s$; $\sum r^*_is_i=0$; Bài tập 04.4 | `s05-01`–`s05-07` | `check_practice.py`, mục 5 |
+| $T=\{\mathrm C\}$: $\rho_{\mathrm Y}=74/261\approx0{,}284$; $s_{\mathrm B}=s_{\mathrm D}=39/95\approx0{,}41$, $s_{\mathrm Y}=7/81\approx0{,}09$ | `s05-06` | `check_practice.py`, Tình huống; `chk-tl-1.py` |
+| $K(9n+2\ell)+2n\approx2{,}50\cdot10^{12}$; HITS $8n+2\ell$ mỗi vòng | `s05-03`, `s06-10`, `s07-02`, `s07-03` | `check_practice.py`, mục 5 và Tình huống |
+| HITS không chia: $(6,3,1,4,0)$, $(29,12,1,20,0)$, $(139,53,1,98,0)$ | `s06-01`, `s06-08` | `check_practice.py`, mục 6; `chk-tl-1.py` |
+| Ví dụ 04.13: $a^1,h^1,a^2,h^2$, A uy tín $3/10$; $\Delta_0=1$, $\Delta_1=23/174$; 7 vòng | `s06-05`, `s06-06`, `s06-07` | `check_practice.py`, mục 6; `chk-tl-1.py` |
+| $\lambda_1=(5+\sqrt{21})/2\approx4{,}791$, $\nu^2-5\nu+1=0$, $h^*$, $a^*$; $h^3\approx(1;0{,}381;0{,}007;0{,}705;0)$; sai số 0,167 / 0,056 / 0,023, tỷ số 0,42 | `s06-02`, `s06-09`, `s06-10` | `check_practice.py`, mục 6; `chk-tl-1.py` |
+| Bài tập 04.5: $h^2=(1,8/15,1/5,2/3)$, $\lambda_1\approx4{,}8136$ | `s06-11` | `check_practice.py`, mục 6 |
+| Câu tự kiểm tra 2 ($T=\{\mathrm B\}$): $\rho_{\mathrm Y}=8/63\approx0{,}127$, $\rho_{\mathrm C}=4/35\approx0{,}114$; chỉ Y, P₁, P₂ có $s>0$ | `s07-05` | `chk-tl-1.py` |
+| 04.6: $67/1015$, $279/1015$; 04.7: $317/1421$, $460/171$, $17/57$; 04.8: $335/2843$ | `s08-02`, `s08-05`, `s08-07` | `check_practice.py`, bài tập củng cố |
+| 04.8, $n=10^9$, $m=10^6$, $\beta=0{,}85$: hệ số $1+7{,}23\cdot10^{-10}$; số hạng sau $1{,}50\cdot10^{-10}$ | `s08-08` | tính độc lập bằng `Fraction` |
+| 04.9: $h^t$, $a^t$ theo $t$; chuỗi $n=1,\dots,5$ | `s08-10`, `s08-11` | `check_practice.py`, bài tập củng cố, thực hành |
+
+## 10. Ngân sách và mật độ
+
+| Mạch | Trang | Phút | Trang có hình | Trang ▶ | Trung vị đo |
+|---|---|---|---|---|---|
+| 1 Mở đầu | 12 | 15 | 6 | — | 30 |
+| 2 PageRank theo chủ đề | 11 | 25 | 2 | 1 | 30 |
+| 3 Ghép véc-tơ chủ đề | 9 | 12 | 5 | 1 | 25,5 |
+| 4 TrustRank | 12 | 22 | 6 | 1 | 28 |
+| 5 Khối lượng rác | 8 | 12 | 3 | 1 | 30 |
+| 6 HITS | 12 | 24 | 5 | 2 | 29 |
+| 7 Tổng kết | 7 | 10 | 1 | — | 46,5 |
+| Bài giảng | 71 (trần 72) | 120 | 28 | 6 | 30 |
+| 8 Bài tập trên lớp | 12 (trần 14) | 60 (04.6: 8; 04.7: 16; 04.8: 16; 04.9: 18; trang tiêu đề 2) | 7 | — | 33 |
+
+**Số đếm đo (NT17), vòng 3:** bộ mô phỏng `lec04/sb2/dem.py` (các hàm `unit`, `words`, `svg_labels`, `CAP60_TITLE` lấy thẳng từ `deck_lint.py`) trên toàn tệp: 75 trang được đếm (bỏ bìa và 7 trang tiêu đề mạch); trung vị **30** (64 trang giảng: 30), đúng trần trung vị của deck; **0 trang vượt trần** của công cụ; 35 trang có hình, trung vị 28. Trung vị mạch 7 cao vì bốn trong sáu trang đếm có trần 60 hay là trang Vấn đề trung tâm và câu hỏi tự kiểm tra; mạch 8 có bốn trang đề trần 60. Vòng 3 thêm chữ ở mạch 2, 5, 7, 8 và bớt ở mạch 3, nên trung vị deck lên 30 (vòng 2: 29).
+
+**Trang sát trần, đo lại trước tiên khi dựng deck:** đúng trần: `s02-07`, `s02-09`, `s04-08`, `s06-07`, `s06-08`, `s08-11` (40/40), `s01-11`, `s03-02`, `s04-10`, `s05-05`, `s07-03` (30/30), `s07-02`, `s07-06` (60/60). Trung vị deck đúng 30: một trang ≤ 30 lên quá 30 thì trung vị vượt. Hình mới tính 0 nhãn dài trong bộ mô phỏng: nhãn > 5 âm tiết trên hình vẽ thật sẽ cộng vào số đếm, nên người vẽ giữ mọi nhãn ≤ 5 âm tiết. Nếu số đo trên deck vượt, chuyển chữ xuống ghi chú diễn giả, không thu chữ, không đổi chữ thành ký hiệu.
+
+**Listing:** mọi cột `<pre>` ≤ 13 dòng, mỗi dòng ≤ 40 ký tự, tối đa hai cột (`s02-04`, `s06-04`).
+
+## 11. Ngoại lệ lint dự kiến
+
+| Mã | Trang | Lý do |
+|---|---|---|
+| STRUCT | `s01-01` | bìa mang `-01`, không `-00` (mạch mở đầu không có trang tiêu đề), như Bài 13; tham số P7 của học phần (`NGUYEN-TAC-HOC-PHAN.md` mục 3) |
+| STRUCT | mạch 8, `s08-11` | mạch cuối là recitation sau Tổng kết (NT-DSFA-10); trang cuối của deck không phải "Tài liệu tham khảo" |
+
+Không còn ngoại lệ mật độ (`SYLL40`, `FIG30`), ngoại lệ `STRANDFIG` (mạch 7 có hình ở `s07-03`), `INLINEREL` (công thức nhiều quan hệ ở công thức hiển thị hay ô bảng) hay fragment (chín trang có fragment đều mang `data-handrun`). Ghi chú diễn giả giữ trong 150 âm tiết, 250 ở trang tiêu đề có "Bài tập", "Lời giải", "Chứng minh", nên không cần ngoại lệ `NOTES150`.
+
+## 12. Chỗ lệch kế hoạch và nguồn
+
+1. **Tên mạch theo ghi chú (b4c07e7):** mạch 4 "Phát hiện liên kết rác: TrustRank" (outline: "Chống liên kết rác: TrustRank"); mạch 6 "Xếp hạng theo hai vai trò: HITS" (outline: "Hai vai trò của trang: HITS"). Tên mạch trùng tiêu đề `##` của ghi chú để mạch và mục khớp nhau.
+2. **Số trang 71 + 12 thay 68 + 12:**
+   - mạch 1: 12 thay 10, vì mỗi bài toán có một trang bài toán và một trang ví dụ có số (NT-DSFA-14 bước 1–2), thêm bảng ứng dụng;
+   - mạch 2: 11; tính chất giữ phân phối và lời giải câu hỏi cũ gộp một trang, câu hỏi của mạch chuyển sang trang chạy tay (#34);
+   - mạch 3: 9 thay 7, vì câu hỏi phản ví dụ và lời giải tách hai trang để giữ trần 40;
+   - mạch 4: 12 thay 13; định nghĩa cụm gộp vào hình ba nguồn điểm (#60), thêm trang "Đánh giá TrustRank" (#66);
+   - mạch 5: 8, thêm trang ý tưởng "TrustRank thấp chưa chắc là rác" (#73), giữ 12 phút;
+   - mạch 6: 12 thay 13, chạy tay trải hai trang; không trang riêng cho tốc độ hội tụ (Đọc thêm của ghi chú);
+   - mạch 7: 7 thay 6, vì NT15 cần bài tập tổng hợp có lời giải; câu bài tập về nhà nằm trên trang tài liệu như Bài 13, bảng bài tập theo mục ở ghi chú diễn giả.
+3. **Mục tiêu:** dùng sáu mục tiêu của ghi chú, không dùng bảy mục tiêu M1–M7 của outline (ghi chú là chuẩn, P1).
+4. **Câu hỏi của mạch:** mạch 2 hỏi điểm của A sau vòng 1 trên trang chạy tay (TB vòng 1); mạch 3 dùng phản ví dụ bù nút cụt theo $v$ (Ví dụ 04.6) với ba phương án có số, thay câu về hai $\beta$ của outline (câu đó thành câu tự kiểm tra); mạch 4 hỏi cách gấp đôi $y_\rho$ (M4 vòng 1); mạch 6 hỏi $h_{\mathrm C}$ thay $h_{\mathrm E}$ (#86).
+5. **Hình:** H5 (`note-pr-chu-de-cac-vong.svg`) không dùng, vì vết chạy tay là bảng (NT30); H6 (`tien-tinh-va-truy-van.svg`) thay bằng `hai-pha-slide.svg` vì ghi "Tiền tính" (mục 13); H3 (`luu-vector-theo-chu-de.svg`) thay bằng `ba-phuong-an-slide.svg` có thêm phương án "tính khi hỏi"; `note-cau-truc-chuong-04.svg` thành bản đồ chương ở `s01-04` và `s07-03` (T3); các hình dùng lại có chữ nhỏ hay nhãn dài được vẽ lại thành bản `-slide` (#9). Hình mới `t-c-vi-pham-slide.svg` cho Tình huống 04.3 (không có trong outline).
+6. **Ý tưởng chứng minh:** không trang "Ý tưởng chứng minh:" riêng; ý chứng minh của Định lý 04.6, Mệnh đề 04.8 và Định lý 04.28 nằm trên chính trang phát biểu bằng công thức hiển thị (chuỗi chứng minh ở `s03-02`, $(\lambda_i/\lambda_1)^t$ ở `s06-09`), phần lời ở ghi chú diễn giả; chứng minh đầy đủ ở ghi chú (NT4, NT6). `s03-02` không gắn nhãn "Ý tưởng chứng minh." để giữ ≤ 40 (#48).
+7. **Số của outline khác ghi chú:** outline (§3.1, §4.3) ghi chi phí một truy vấn $86(4n+\ell)\approx1{,}2\cdot10^{12}$, tức chi phí một vòng PageRank của Bài 03; storyboard dùng $86(5n+\ell)\approx1{,}3\cdot10^{12}$ của ghi chú (Thuật toán 04.4, Mệnh đề 04.7: phần dịch chuyển riêng từng trang thêm $n$ phép mỗi vòng). Bộ nhớ ghi theo ghi chú: "$16n$ byte cho $r$, $r'$, cộng $v$" (#44, #96).
+8. **Thứ tự recitation:** 04.6, 04.7, 04.8 là MMDS 5.4.1 (a), (c), (b), theo thứ tự của `exercises.md` (mức nhận biết trước); không đổi nhiệm vụ toán.
+9. **Bài 03 dẫn theo bản đã commit:** Thuật toán 03.12 (PAGERANK, MỘT-VÒNG-DỊCH-CHUYỂN, TỔNG-NÚT-CỤT; $4n+\ell$ mỗi vòng), Định nghĩa 03.10–03.11, Mệnh đề 03.13, Định lý 03.15, Bổ đề 03.14, Hệ quả 03.16.
+10. **T4, vòng tính trước không tên:** Thuật toán 04.9 của ghi chú chỉ có pha truy vấn; `s03-05` thêm trong `<pre>` một vòng không tên "với q = 1..k: R[q] ← PAGERANK-THEO-CHỦ-ĐỀ(G, β, v[q], τ, K)", nhãn ▷ *tính trước*, thay cho thủ tục TÍNH-TRƯỚC mà ghi chú không có; đề xuất sửa ghi chú ở mục 13.
+11. **T5, bất biến khoảng cách:** "$\rho^t_i>0$ chỉ khi $i$ cách $T$ không quá $t$ liên kết" đúng khi không có nút cụt, nhưng ghi chú không có; deck không đưa lên làm "Bất biến:", chỉ để nhãn hình "một liên kết mỗi vòng" ở `s04-06`. Bất biến trên trang "Đánh giá TrustRank" là $\rho^t$ là phân phối (như Thuật toán 04.4).
+12. **T6, ký hiệu tập ứng viên:** giữ $C$ như ghi chú; mặt trang viết "tập trang ứng viên $C$" và "mọi trang là ứng viên", để không lẫn với trang C.
+13. **T7, bài tập tổng hợp `s07-04`:** lấy câu hỏi ôn cuối chương (câu 1) của ghi chú, không lấy từ `exercises.md`, sau khi xét đủ 04.6–04.11 theo NT-DSFA-10: 04.6–04.9 là bài recitation (không được trùng); 04.10 là nhiệm vụ chạy mã HITS, chỉ phủ mạch 6; 04.11 chỉ phủ mạch 4–5, câu (b) cần chạy mã và câu (c) trùng Tình huống 04.3 đã có ở `s05-06`. Không bài nào của `exercises.md` kiểm mục tiêu 6 (bảng mục tiêu của `exercises.md` ghi "—"); đề xuất thêm bài ở mục 13.
+14. **T8, một bảng ứng dụng chung:** NT-DSFA-14 bước 3 đặt ứng dụng sau mỗi ví dụ; mạch 1 gom ứng dụng của ba bài toán vào một bảng `s01-12` vì mỗi bài toán chỉ có một hệ thống tiêu biểu, ba trang riêng sẽ vượt ngân sách 72 trang, và ba trang ví dụ đã sát trần 30. Hàng liên kết rác ghi Google Search (chính sách liên kết rác); AltaVista và Yahoo! là dữ liệu đánh giá của bài báo, nên xuống ghi chú diễn giả.
+15. **Trang "Nội dung" (`s01-04`):** giữ danh sách tám mục có liên kết `#/k` (NT11: tên mục trùng tên trang tiêu đề mạch; `deck_lint.py` đếm `<li>` của trang "Nội dung") và đặt hình bản đồ chương bên cạnh (#16), thay cho phương án chỉ có hình mà người sửa mạch 1 đề xuất; hình không chứa liên kết để dãy `#/k` của trang đúng thứ tự.
+16. **Thời lượng mạch 5:** lên 8 trang nhưng giữ 12 phút; trang ý tưởng mới thay phần lời dẫn của trang định nghĩa.
+
+## 13. Đề xuất sửa ghi chú (không sửa trong bước này; chờ tác giả, NT3)
+
+| Mức độ | Vị trí | Vấn đề | Bằng chứng | Đề xuất sửa |
+|---|---|---|---|---|
+| nhẹ | `img/lec-04/tien-tinh-va-truy-van.svg` (ghi chú §3.2) | nhãn "Tiền tính" lệch thuật ngữ "tính trước" của ghi chú | nhãn SVG "Tiền tính"; ghi chú viết "pha tính trước", "véc-tơ tính trước" | đổi nhãn thành "Tính trước" |
+| nhẹ | ghi chú §3.2, Thuật toán 04.9 | khối thuật toán chỉ có pha truy vấn; pha tính trước chỉ có trong lời (T4) | mục "Các bước" của Thuật toán 04.9 | thêm bước *tính trước* "với $q=1,\dots,k$: $R[q]\leftarrow$ PAGERANK-THEO-CHỦ-ĐỀ$(G,\beta,v_q,\tau,K)$" vào khối thuật toán, để listing của deck khớp ghi chú |
+| nhẹ | ghi chú §4.4 | bất biến "$\rho^t_i>0$ chỉ khi $i$ cách $T$ không quá $t$ liên kết" (đúng khi không có nút cụt) giải thích vì sao TrustRank lan một liên kết mỗi vòng, nhưng ghi chú không nêu (T5) | `chk-tl-1.py`; Ví dụ 04.10 | thêm một nhận xét ngắn sau Ví dụ 04.10, nếu tác giả muốn deck đưa lên làm bất biến |
+| nhẹ | `<title>` của `hinh-5-15.svg`, `hinh-5-16-cum-thao-tung.svg`, `hinh-5-18.svg`, `cap-vai-tro-hits.svg` | tên truy cập mang số hình, số ví dụ của MMDS ("Hình 5.15", "Ví dụ 5.13") không có trong ghi chú; "Ví dụ 5.13" không khớp Ví dụ 04.3 | `grep '<title' img/lec-04/*.svg` | đặt tên theo đối tượng ("Đồ thị bốn trang với tập chủ đề", "Trang danh mục và hai trang học phần") |
+| nhẹ | `<title>` của `ho-tro-tu-khuyen.svg`, `ho-tro-khuyen-va-dich.svg`, `note-ho-tro-nut-cut.svg` (`exercises.md`) | nhãn "(a)", "(c)", "(b)" theo MMDS 5.4.1, lệch số Bài tập 04.6, 04.7, 04.8 | `<title>` "(a) Chỉ tự liên kết", "(c) Khuyên và liên kết tới đích", "(b) Hỗ trợ không có cạnh ra" | bỏ nhãn chữ cái khỏi `<title>` |
+| nhẹ | `exercises.md`, bảng "Mục tiêu và bài tập" | mục tiêu 2 và mục tiêu 6 không có bài trong tệp bài tập; deck dùng Bài tập 04.2 của ghi chú cho mục tiêu 2 và câu hỏi ôn cuối chương (câu 1) cho bài tập tổng hợp (T7) | dòng "2. Ghép véc-tơ chủ đề … \| 04.2 \| —" và "6. Chọn phương pháp … \| câu hỏi ôn cuối chương (câu 1) \| —" | thêm vào `exercises.md` một bài sách cho mục tiêu 6 (chọn phương pháp theo đầu ra), nếu MMDS Chương 5 có bài phù hợp, để bài tập tổng hợp của deck lấy từ đó |
+
+| nhẹ | `exercises.md`, lời giải 04.6–04.8 (C1, vòng 2) | bốn cụm của recitation không có chung một thước đo; người đánh giá mạch 8 đề nghị trang "Bốn cụm, một thước đo" với hệ số $1/(1-g)$, nhưng `exercises.md` không có $g$ (NT3) | `nhan-xet-claude-storyboard-mach8-…-vong2.md`, mục 3; `s08-08` nay dùng bảng bốn cụm theo hệ số của $x$ | thêm vào lời giải 04.6–04.8 dòng "hệ số của $x$ bằng $1/(1-g)$, $g$ là phần điểm cụm giữ lại sau một vòng"; khi đó deck có thể thêm trang so sánh |
+| nhẹ | `exercises.md`, đề 04.6(c) | đề không ghi $\beta=0{,}85$ nhưng lời giải dùng số này | đề 04.6(c) và lời giải | ghi $\beta=0{,}85$ ngay trong đề |
+| nhẹ | `exercises.md`, Bài tập 04.9 (C2, vòng 2) | lời giải chỉ có dạng tổng quát; không bảng chạy tay với $n$ cụ thể | đề nghị của người đánh giá mạch 8: trang chạy tay $n=5$ | thêm bảng $h^t$, $a^t$ với $n=5$, $t=0,1,2,3$ vào lời giải; khi đó `s08-10` có thể thành trang chạy tay |
+| nhẹ | ghi chú §4.3 (C3, vòng 2) | ghi chú nêu nút cụt làm rò điểm TrustRank nhưng không nêu cách bù (bù theo $v_T$ như PageRank theo chủ đề) | `s04-07` nêu cơ chế rò trên mặt trang | thêm một câu về cách bù chỗ rò theo $v_T$ sau Thuật toán 04.16 |
+| nhẹ | ghi chú §6.4, đoạn sau Mệnh đề 04.29 (dòng 1395) | ghi chú viết mỗi vòng nhân sai số "khoảng $0{,}42$", nhưng hai cột $0{,}056$, $0{,}023$ của chính đoạn đó cho $0{,}41$ | tính lại: $0{,}05554\to0{,}02304$, tỷ số $0{,}4148$; $\lambda_2/\lambda_1\approx0{,}4174$ | viết "khoảng $0{,}41$, gần $\lambda_2/\lambda_1\approx0{,}417$"; `s06-10` đã dùng "×0,41" |
+
+Không thấy sai số hay sai lập luận trong ghi chú khi tính lại (mục 9).
+
+## 14. Điểm chờ điều phối viên hay tác giả
+
+1. Ngân sách 71/72 và trung vị đo 30/30 (vòng 3): còn một trang giảng; mười ba trang đúng trần (mục 10) phải đo lại trên deck; trung vị không còn chỗ.
+2. Câu hỏi của mạch 3 và 4 có lời giải ở trang kế, không dùng fragment.
+3. Mạch 1 có 12 trang trong 15 phút: ba bài toán, mỗi bài hai trang; nếu thời gian không đủ, gộp `s01-10` và `s01-11`.
+4. T4, T5 (mục 12, 13): chờ tác giả quyết có sửa Thuật toán 04.9 và §4.4 của ghi chú hay không; deck đã theo phương án mặc định.
+5. T7: chờ tác giả quyết có thêm bài cho mục tiêu 6 vào `exercises.md` hay không; nếu có, bài tập tổng hợp `s07-04` đổi sang bài đó.
+6. `figure.handrun-stack` dùng ở sáu trang (`s01-09`, `s01-11`, `s02-05`, `s04-06`, `s06-05`, `s06-06`): kiểm `lecture-course.css` đã có lớp này hay phải thêm theo lớp gốc `lecture-04` ở bước dựng deck.
+
+## 15. Nhật ký
+
+- 2026-12-23: tác tử viết storyboard (Opus 5.5, `high`) dựng mới toàn bộ tệp theo NT-DSFA-14, NT-DSFA-16, mẫu Bài 13 và mục III.1 của `prompt-mau-xay-dung-bai-giang.md`; ghi chú b4c07e7, bài tập a5b51ce; chạy `check_practice.py` (đạt) và tính lại độc lập các số ở mục 9; `no-ai-slop` chế độ Edit cho mặt trang và ghi chú diễn giả. Chưa vẽ hình, chưa qua cổng NT và Codex.
+- 2026-12-23, vòng 2: sửa theo bảng phân loại vòng 1 đã duyệt (`lec04/phan-loai-sb-v1.md`, nguồn: `lec04/cong-storyboard.md` và tám báo cáo `nhan-xet-claude-storyboard-*-vong1.md`). Năm tác tử sửa mạch (general-purpose, Opus 5.5, `high`, mỗi tác tử một tệp phần trong `lec04/sb2/`: mạch 1; mạch 2–3; mạch 4–5; mạch 6; mạch 7–8) viết lại mục 6 theo bản giao việc `lec04/sb2/brief-sua-mach.md`; tác tử viết storyboard ghép (`merge.py`), sửa trang "Nội dung", ba chỗ PARA2/LINE20 (`s03-03`, `s04-09`, `s05-07`), đo lại toàn tệp (`dem.py`: trung vị 28, 0 trang vượt trần), kiểm lại các số đề xuất sai (`s01-09`, `s05-04`, `s05-06`) và viết lại mục 0–5, 7–16. `chk-sb-inl.py`: 0 công thức nội dòng nhiều quan hệ. Chưa vẽ hình; chờ vòng 2 của Codex.
+- 2026-12-23, vòng 3 (sửa theo phân loại vòng 2): bảng `lec04/phan-loai-sb-v2.md` (62 dòng; nguồn chín báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong2.md`). Năm tác tử sửa mạch như vòng trước (general-purpose, Opus 5.5, `high`, tiếp tục bằng SendMessage, mỗi tác tử một tệp phần, không hai tác tử cùng một đoạn) sửa mục 6; tác tử viết storyboard ghép, rút một chữ ở `s01-08`, `s01-10`, `s02-02`, `s03-07`, cập nhật mục 0, 2, 5, 10, 13, 14 và thêm mục 17. Không thêm trang (71 + 12). `dem.py`: 75 trang đếm, trung vị 29, 0 trang vượt trần; `chk-sb-inl.py` 0 lỗi; PARA2/LINE20 0 lỗi; `git diff --check` sạch. Hai mục chờ tác giả theo mặc định: không trang $1/(1-g)$, không chạy tay $n=5$; C3 không lên trang. Chưa vẽ hình; chờ vòng 3 của Codex.
+- 2026-12-23, vòng 4 (lượt sửa cuối sau vòng rà 3): theo chín báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong3.md`; điều phối viên dừng rà sau ba vòng (mạch 1 đạt; toàn bài 8,5–9; mạch 2–6: 8–9; mạch 7: 6–8; mạch 8: 7–7,5). Năm tác tử sửa mạch như trước (general-purpose, Opus 5.5, `high`, tiếp tục bằng SendMessage, bản giao việc `lec04/sb2/brief-vong3.md`) chỉ sửa nội dung, số, nhãn, câu khẳng định; không thêm trang, không đổi cấu trúc. Tác tử viết storyboard ghép, đổi dòng dẫn `s06-00` để nêu đầu ra (NT12), tách câu ở `s05-07` (PARA2), sửa bốn chỗ kế hoạch chung lệch mặt trang (báo cáo toàn bài §3.3), cập nhật mục 0, 2, 5, 10, 13, 14 và thêm mục 18, 19. `dem.py`: 75 trang đếm, trung vị 30, 0 trang vượt trần; `chk-sb-inl.py` 0; PARA2 0; `git diff --check` sạch. Đề xuất cấu trúc ở mục 18, chờ tác giả.
+
+## 16. Phản hồi vòng 1
+
+Theo thứ tự của bảng phân loại `lec04/phan-loai-sb-v1.md`. "Đã làm" kèm trang (ID mới); dòng bác bỏ không làm.
+
+| # | Kết quả |
+|---|---|
+| 1 | đã làm: số đếm mỗi trang là số đo bằng bộ mô phỏng; trung vị 28, 0 trang vượt trần (mục 10) |
+| 2 | đã làm: mục 11 chỉ còn hai ngoại lệ cấu trúc của học phần; không ngoại lệ mật độ, `STRANDFIG`, `INLINEREL`, fragment; trang "Tính đúng:" ≤ 40 |
+| 3 | đã làm: không còn công thức nội dòng nhiều quan hệ ngoài bảng (`chk-sb-inl.py`: 0) |
+| 4 | đã làm: Đầu vào, Đầu ra mỗi nhãn một dòng; `s01-05` 19 đơn vị; tách câu ở `s03-03`, `s04-09`, `s05-07` |
+| 5 | đã làm: ghi chú diễn giả không còn "Mạch này …" và mã trang |
+| 6 | đã làm: bỏ dòng nguồn ở `s02-10`, `s03-08`, `s04-11`, `s05-07`, `s06-11` |
+| 7 | đã làm: `personalization`, `hits`, `ugc` chỉ còn ở ghi chú diễn giả |
+| 8 | đã làm: "Mục tiêu học tập"; "Cài đặt PageRank theo chủ đề / TrustRank / HITS"; bỏ tiền tố "Định lý:/Mệnh đề:/Hệ quả:/Định nghĩa:/Phản ví dụ:"; tiêu đề `s08-04` 13 âm tiết |
+| 9 | đã làm: `hinh-5-16-cum-thao-tung-slide.svg` (`s01-08`), `trustrank-truc-so-slide.svg` (`s04-10`); `g7-khoi-luong-rac` thay bằng `hai-truc-nguong-slide.svg` |
+| 10 | đã làm: liên kết 2 → 4 "TrustRank là PageRank theo chủ đề với $S=T$" (mục 1) |
+| 11 | đã làm: liên kết 1 → 2 ghi $8\cdot10^{18}$ byte |
+| 12 | đã làm: `s04-10` và `s05-01` cùng phát biểu "ngưỡng 0,16 bắt cụm Y, P₁, P₂ và cả A, C" |
+| 13 | đã làm: luận điểm bìa 19 âm tiết theo năm phương pháp; thêm dòng học phần, học kỳ, đơn vị |
+| 14 | đã làm: `s01-02` $F$ hiển thị có nhãn (1)(2), legend ngắn; Ký hiệu có $d_j$, $\delta(r)$, bỏ $m$, $k$; 39/40 |
+| 15 | không làm: bác bỏ |
+| 16 | đã làm, có điều chỉnh: hình bản đồ chương ở `s01-04` đặt cạnh danh sách tám mạch (mục 12, điểm 15) |
+| 17 | đã làm: hộp `s01-05` chép đúng câu hỏi trung tâm của ghi chú; quy mô xuống ghi chú diễn giả |
+| 18 | đã làm: `s01-06` theo bản nháp M1 (ví dụ "jaguar", Đầu ra khớp §1.1); 39/40 |
+| 19 | đã làm: `s01-07` hai nhóm cột; bỏ nhãn chỉ đường |
+| 20 | đã làm: `s01-08` Đầu vào $T$, giới hạn, ví dụ mỗi vùng; 30/30 |
+| 21 | đã làm: tiêu đề giữ thuật ngữ Việt; tiếng Anh trên nhãn hình `s01-08` |
+| 22 | đã làm: `s01-09` ba dải nền như `s01-08` |
+| 23 | đã làm: ba lượt bấm; dòng thế số có $\tfrac45$, ra $9/29$; legend gọi tên $r^*_{\mathrm C}$ và $p$ |
+| 24 | đã làm: `s01-10` câu so với PageRank, Đầu vào, Đầu ra hai điểm, hình hai danh mục; 28/30 |
+| 25 | đã làm: `s01-11` thêm hàng trung tâm ban đầu, ba fragment kèm hình chồng |
+| 26 | đã làm: `s01-12` cột `Bài toán \| Hệ thống \| Vai trò trong hệ thống`; Pixie, Google Search, WTF; AltaVista, Yahoo!, NetworkX xuống ghi chú diễn giả (T8) |
+| 27, 28 | không làm: bác bỏ |
+| 29 | đã làm: câu dẫn `s02-00` một câu ≤ 25 âm tiết |
+| 30 | đã làm: `s02-01` dòng $v_S$ thay chữ cũ, Trực quan ≤ 15; 39/40 |
+| 31 | không làm: bác bỏ |
+| 32 | đã làm: H1 `bon-trang-dich-chuyen-slide.svg` lớn ở `s02-03` (tô `\tA`, `\tB`), nhỏ ở `s02-05` |
+| 33 | không làm: bác bỏ |
+| 34, 35, 36 | đã làm: gộp hai trang thành `s02-02` (mệnh đề, chứng minh hiển thị, hệ quả $r^0=v$); câu hỏi chuyển sang ▶ `s02-05` |
+| 37 | đã làm: `s02-03` hai công thức đặt cạnh nhau cùng H1 |
+| 38 | đã làm: `s02-04` dòng Nhắc lại, khung "khác Bài 03" có nhãn chữ, dòng `<pre>` ≤ 40 ký tự |
+| 39 | đã làm: ▶ `s02-05` H1 nhỏ, cột thay đổi, fragment cuối "B − C = 1/10", câu hỏi của mạch; 26/30 |
+| 40 | đã làm: `s02-06` hai ý; số vòng sang trang chi phí |
+| 41 | đã làm: `s02-07` bước duy trì nối (1)(2)(3); "Với $\tau>0$ và $\Delta\le\tau$"; 39/40 |
+| 42 | đã làm: `s02-08` "Với mọi phân phối $v$ và $r^0$", legend vai trò, Trực quan |
+| 43 | không làm: bác bỏ |
+| 44 | đã làm: `s02-09` bộ nhớ "$16n$ cộng $v$", ba trường hợp số vòng, bỏ dòng Mô hình |
+| 45 | đã làm, một phần: "tập chủ đề $S=\{\mathrm A\}$"; câu dự đoán không thêm (theo phân loại) |
+| 46, 47 | đã làm: "tính trước"; `s03-01` hình ba phương án, hai giới hạn, việc ước tỷ số |
+| 48 | đã làm: `s03-02` chuỗi chứng minh hiển thị, underbrace chỉ $S_1=\{\mathrm C\}$; không nhãn "Ý tưởng chứng minh." để giữ ≤ 40 |
+| 49 | không làm: bác bỏ |
+| 50 | đã làm: `s03-03` bảng hai quy tắc bù, câu hỏi ba phương án; 38/40 |
+| 51 | đã làm: câu về thư viện ở ghi chú diễn giả `s03-04` |
+| 52 | đã làm: `s03-04` cơ chế điểm kẹt ở C và bước "$\bar M$ chung" hỏng |
+| 53 | đã làm: vòng tính trước không tên trong `<pre>` (T4) |
+| 54 | đã làm theo mặc định T6: giữ $C$, "tập trang ứng viên $C$" |
+| 55 | đã làm: `s03-05` hình hai pha |
+| 56 | đã làm: ▶ `s03-06` hạng trong ngoặc, fragment "A đứng đầu khi trộn", kiểm $F_v$ hàng A $=3/10$; $c(2k-1)=12$ xuống ghi chú diễn giả |
+| 57 | đã làm: `s03-07` số vào ô bảng, bỏ dòng Mô hình |
+| 58 | đã làm: `s03-08` ghi thẳng $R[1]$ |
+| 59 | đã làm: câu dẫn `s04-00` một câu ≤ 25 âm tiết |
+| 60, 61 | đã làm: `s04-01` gộp định nghĩa và mệnh đề vào hình `cum-ba-nguon-slide.svg` có nhãn "giữ β²" |
+| 62 | đã làm: `s04-02` thanh phân rã 0,104 / 0,127 / 0,079, legend ≤ 6 âm tiết, tô màu, giữ dòng thế số phân số |
+| 63 | đã làm: `s04-03` nhãn hình thay dòng chữ và bảng đối chứng |
+| 64 | đã làm: `s04-04` hình `tin-cay-bay-trang-slide.svg`, định nghĩa rút gọn |
+| 65 | đã làm: `s04-05` bỏ dòng chi phí, thêm dòng tính đúng như Thuật toán 04.4 |
+| 66 | đã làm: trang mới `s04-08` "Đánh giá TrustRank"; bất biến khoảng cách chỉ làm nhãn hình `s04-06` (T5) |
+| 67 | đã làm: ▶ `s04-06` hình hiện dần năm lớp, nhãn cạnh; dòng dừng 74 vòng xuống ghi chú diễn giả |
+| 68 | đã làm, một phần: `s04-07` hai ý trên mặt trang (kiểm $T\ne\varnothing$, nút cụt rò vào cụm 0,120); ý tập hạt giống xuống ghi chú diễn giả vì ba ý đo 52 |
+| 69 | đã làm: `s04-09` công thức chồng có gạch, $x_\rho$ hiển thị, câu hỏi ba phương án; 38/40 |
+| 70 | đã làm: `s04-10` lời giải, ngưỡng có đủ P₁, P₂, hình trục số bản `-slide` |
+| 71, 72 | đã làm: câu dẫn và danh mục khóa `s05-00` |
+| 73 | đã làm: trang mới `s05-01` với hình cột PageRank/TrustRank (T1) |
+| 74, 75 | không làm: bác bỏ |
+| 76 | đã làm: `s05-02` $s=(r^*-\rho)/r^*$, legend mới, Trực quan có $s<0$ |
+| 77 | không làm: bác bỏ |
+| 78 | đã làm: ▶ `s05-04` bảng chuyển vị năm cột, ba hàng; tỷ số của C bằng phân số $\tfrac75$ (không dùng 1,40) |
+| 79 | đã làm: `s05-05` hình hai trục ngưỡng; Mệnh đề $\sum_ir^*_is_i=0$ một dòng |
+| 80 | đã làm: `s05-06` nhãn "$s$ cũ / $s$ mới" với B −1,47 / 0,41; chỉ ghi $\rho_{\mathrm Y}$ |
+| 81 | đã làm: `s05-07` ghi thẳng $r^*$ |
+| 82 | đã làm: câu dẫn `s06-00` 19 âm tiết |
+| 83 | đã làm: `s06-01` dùng `hinh-5-18-slide.svg`, tô hàng A và cột B trên ma trận, dãy $h$ không chia |
+| 84 | đã làm: `s06-02` phép kiểm $La^*\to h^*$, nhãn (3) cho $N$; 39/40 |
+| 85 | đã làm: nhãn bước khớp listing; "với mọi trang i"; dòng ≤ 40 ký tự |
+| 86 | đã làm: câu hỏi về $h_{\mathrm C}$ ở ▶ `s06-05`, lời giải ở fragment cuối của ▶ `s06-06` |
+| 87 | đã làm: ▶ `s06-05` khởi tạo thành hàng đầu, dòng mẫu A xuống ghi chú diễn giả, không hình; 39/40 (đã thay ở vòng 2, #57: nay có hình, 29/30) |
+| 88 | đã làm: ▶ `s06-06` H2 hiện cùng hàng; 27/30 |
+| 89 | đã làm: `s06-07` ba ý, lý do $N(cz)=N(z)$, không lập $LL^{\mathsf T}$ |
+| 90 | đã làm: `s06-08` chuỗi duy trì đủ, dòng kiểm $(LL^{\mathsf T})^2\mathbf 1$; 35/40 |
+| 91 | đã làm: `s06-09` $(\lambda_i/\lambda_1)^t$, $\nu^2-5\nu+1=0$, trường hợp biên đủ số |
+| 92 | đã làm: `s06-10` hình sai số H3, bỏ cột "Số lần" và dòng Mô hình |
+| 93 | đã làm: danh mục khóa `s07-00` |
+| 94 | không làm: bác bỏ |
+| 95 | đã làm: `s07-01` hàng khối lượng rác $\sum_ir^*_is_i=0$, Mệnh đề 04.14 ở hàng TrustRank, tên giả thiết thống nhất |
+| 96 | đã làm: `s07-02` "Bảng tổng kết (tiếp)", chi phí mỗi vòng, bộ nhớ theo ghi chú |
+| 97 | đã làm: `s07-03` bản đồ chương có lớp trả lời; dòng Y xuống ghi chú diễn giả |
+| 98 | không làm: bác bỏ |
+| 99 | đã làm: `s07-04` thêm "Lời giải:", `data-handrun="true"`; giữ câu ôn của ghi chú sau khi xét `exercises.md` (T7, mục 12) |
+| 100 | đã làm: `s07-05` ba câu ≤ 12 từ, câu 2 theo $T=\{\mathrm B\}$ |
+| 101 | đã làm: `s07-06` "Tài liệu tham khảo" đủ nguồn ứng dụng (Gupta 2013, Eksombatchai 2018, Google Search Central, NetworkX) cùng MMDS, Gyöngyi 2004, 2006, Kleinberg 1999; 60/60 |
+| 102 | không làm: bác bỏ |
+| 103 | đã làm: `s08-01`, `s08-03`, `s08-06` ≤ 60 |
+| 104 | đã làm: `s08-02` 20, `s08-05` 20; mọi trang lời giải của mạch 8 ≤ 30 |
+| T1–T8 | đã làm theo phương án mặc định; riêng T7 xét `exercises.md` trước, không bài nào tổng hợp được, nên giữ câu ôn (mục 12, điểm 13) |
+
+## 17. Phản hồi vòng 2
+
+Theo bảng `lec04/phan-loai-sb-v2.md`; số đếm là số đo của `dem.py` sau khi ghép.
+
+| # | Kết quả |
+|---|---|
+| 1 | đã làm: `s07-03` bỏ lớp "chọn" và nhãn chi phí, thêm ba nhãn "vì sao cần" và năm nhãn ý tưởng, 22/30; `s07-04` ba ô lời giải thành fragment (`data-handrun="true"`, NT-DSFA-16(c)), mỗi ô kèm số lý do: $31\,000\ll1{,}3\cdot10^{12}$; $\rho_{\mathrm Y}\approx\rho_{\mathrm A}$, $s_{\mathrm Y}=0{,}53$, $s_{\mathrm A}=-0{,}40$; đồ thị con; 37/40 |
+| 2 | đã làm: `s07-01` giả thiết "$r^*$, $\rho$ là phân phối" ở hàng khối lượng rác, HITS "$\psi_1$ của $LL^{\mathsf T}$"; $a^*$ xuống ghi chú diễn giả; 58/60 |
+| 3 | đã làm: `s07-02` ô bảo đảm TrustRank "… không tăng $y_\rho$"; 58/60 |
+| 4 | đã làm: `s07-05` kiểm với ghi chú ($4{,}99\cdot10^{12}$ và $3{,}79\cdot10^{12}$, tiết kiệm $\approx1{,}2\cdot10^{12}$); mục tiêu 1, 4, 6; 39/40 |
+| 5 | đã làm: danh mục khóa `s07-00` có "bản đồ chương" |
+| 6 | không làm: bác bỏ |
+| 7 | đã làm: `s08-01` nhãn nút "trang đích y", "trang hỗ trợ p"; $b$ lên dòng câu hỏi; 55/60 |
+| 8 | đã làm: ba hình lời giải mới ở `s08-02` (26/30), `s08-04` (18/30), `s08-07` (27/30); dòng Trực quan theo lời giải của `exercises.md` |
+| 9 | đã làm: `s08-03` Nhắc lại có ba nhãn `\underbrace{}_{(k)}` và `.formula-legend`; 59/60 |
+| 10 | đã làm: `s08-08` bảng đủ bốn cụm (dạng đơn giản, khuyên và về đích, không liên kết ra, chỉ khuyên), 31/40; `s08-05` ghi "$\beta=0{,}85$, tức $\tfrac{17}{20}$", 22/40 |
+| 11 | đã làm: `s08-10` lý do bằng đích chung; Bổ đề 04.27 $h^t=N(2^t,1,\dots,1,0)$; 25/40 |
+| 12 | không làm: chờ tác giả, theo mặc định (C2); đề xuất bảng $n=5$ cho `exercises.md` ở mục 13 |
+| 13 | đã làm: `s08-11` bảng $n=1$ ($\lambda_1=1$), $n=2$, $n\ge3$; "$n\ge2$" trước Định lý 04.28; định nghĩa $e_1$; dòng Kết luận; 38/40 |
+| 14 | không làm: chờ tác giả, theo mặc định (C1); thay bằng bảng bốn cụm (#10) và nhãn trên hình lời giải (#8); đề xuất $1/(1-g)$ cho `exercises.md` ở mục 13 |
+| 15 | đã làm: `s01-09` dòng "Kiểm hàng Y của $r^*=F(r^*)$:"; lớp 2 ghi 19/203, 31/203; lớp 3 ba mũi tên "1/35", "dịch chuyển vào cụm"; 25/30 |
+| 16 | đã làm: `s01-07` nhãn "về S = {B, D}", "ngoài S"; 22/30 |
+| 17 | đã làm, có điều chỉnh: `s01-05` ba câu con rút còn "Điểm theo chủ đề?", "Điểm chống rác?", "Hai điểm mỗi trang?" để trung vị ≤ 30; câu đầy đủ ở ghi chú diễn giả; 30/40 |
+| 18 | đã làm: `s01-08` tiêu đề theo §1.2, nhãn "liên kết rác"; "(link spam)" xuống ghi chú diễn giả; Đầu ra thêm thứ tự rà soát; 29/30 |
+| 19 | đã làm, một phần: `s01-06` đổi tiêu đề, thêm mốc 8 GB vào công thức; vế "mỗi véc-tơ một lần lặp trên cả đồ thị" đo 47/40 nên ở ghi chú diễn giả; 38/40 |
+| 20 | đã làm: "tách hai vai trò" (`s01-04`), Đầu vào mới (`s01-10`, 28/30), "vòng 1" và bảng thêm cột "Cách tính" vì CELL6 (`s01-11`, 30/30) |
+| 21 | đã làm: `s01-12` ba ô vai trò ≤ 6 chữ; Pixie, Google, WTF; không `ugc`; 36/40 |
+| 22 | đã làm: ▶ `s02-05` hàng PageRank chung; câu dẫn `s02-00` "lên đầu"; 29/30 |
+| 23 | đã làm: `s02-01` nhãn $\mathrm A\to\mathrm B$, $\mathrm D\to\mathrm B$, (2), (3) |
+| 24 | đã làm: ▶ `s02-05` hình chồng ba lớp (fragment 1, 2, 5), ô "> τ", $\delta=0$ |
+| 25 | đã làm: `s02-07` "$\Delta\le\tau$ thì sai số $\le\frac{\beta}{1-\beta}\tau$"; `s02-08` hiển thị "≤ 2" và "⇒ 4τ" |
+| 26 | đã làm: `s02-02` ý cơ chế xuống ghi chú diễn giả; 29/40 |
+| 27 | đã làm: `s02-04` hai khung |
+| 28 | đã làm: `s02-09` câu nối "Mỗi truy vấn:"; "người dùng chờ" ở ghi chú diễn giả |
+| 29 | đã làm: `s02-06` ba lỗi, mỗi lỗi một hậu quả |
+| 30 | đã làm: nhãn "×1/3", "×1/2", "×1", "+1/10" trên `bon-trang-dich-chuyen-slide.svg` |
+| 31, 32 | đã làm: `s03-02` tiêu đề theo quy ước, nhãn $\forall q$, $\times w_q$; hình mới `nhom-nguoi-luot-slide.svg` thay dòng Trực quan; 27/30 |
+| 33 | đã làm: `s03-04`; 39/40 |
+| 34 | đã làm: `s03-03` trộn ghi bằng $w$; 38/40 |
+| 35, 36 | đã làm: nhãn "k = 16 chủ đề", "từ trang vừa xem", "bù đều", "đều trên S_q" (`s03-01`, `s03-05`); ▶ `s03-06` 36/40 |
+| 37 | đã làm: `s03-07` dòng "Ô ?" thay bằng hình `ba-phuong-an-dien-slide.svg`; 29/30 |
+| 38 | đã làm: `s03-08`; 26/60 |
+| 39–43 | đã làm: câu dẫn `s04-00`; `s04-02` thanh có "x: 0,037", "×25/9", thanh mờ "A: 0,103" (28/30); `s04-01`, `s04-03` nhãn mới (28/30); `s04-04` "mất (2), (3)", "ngoài T" (28/30); `s04-05` không chép vòng lặp của hàm con (33/40) |
+| 44 | đã làm: ▶ `s04-06` nhãn cạnh "×⅘·½" hiện trước hàng dùng nó; hàng "74 (dừng)", ô "$\Delta_{73}<10^{-8}$" (gói mã: $\Delta_{73}\approx9{,}6\cdot10^{-9}$); 25/30 |
+| 45 | đã làm: `s04-07` cơ chế rò của nút cụt lên trang; cách bù (C3) không lên, đề xuất ở mục 13; 39/40 |
+| 46 | đã làm: `s04-08` "$K_\varepsilon=86$ mọi $T$ / 74 vòng", thời gian "$n+K(5n+\ell)$"; 39/40 |
+| 47 | đã làm: `s04-09` lời giải theo gói mã (thêm D → Y: $y_\rho$ từ 0,146 lên 0,239; thêm trang hỗ trợ: $y_\rho$ không đổi), số không lên trang; 37/40 |
+| 48 | đã làm, có điều chỉnh: `s04-10` nhãn "sát nhau" thay "hơn 0,001", vì hiệu đúng là $29/37845\approx0{,}0008$; 26/30 |
+| 49–54 | đã làm: `s05-01` "tập T", "nhận thêm từ T" (26/30); `s05-02` 36/40; `s05-03` 39/40; ▶ `s05-04` thêm hàng nhóm "cụm" không phải fragment (39/40); `s05-05` cùng tỷ lệ với trục số TrustRank, bỏ vế "A, C không còn bị bắt nhầm" vì nhãn hình mang (25/30); `s05-06` "trỏ tới rác", "có bình luận", "tin cậy qua A", "vẫn bắt, yếu" (27/30); `s05-07` bỏ "như Bài tập 04.3" (25/60) |
+| 55 | đã làm: `s06-01` dòng tỷ số $h_{\mathrm B}/h_{\mathrm A}$, $h_{\mathrm D}/h_{\mathrm A}$, hình tĩnh `hinh-5-18-hang-cot-slide.svg`; 24/30 |
+| 56 | đã làm, một phần: `s06-02` nhãn $a^*_{\mathrm A}$, $h^*_{\mathrm A}$; câu Trực quan mới đo 43/40 nên giữ câu cũ; 39/40 |
+| 57 | đã làm: ▶ `s06-05` hình `nam-trang-hits-vong1-slide.svg` (lớp 0–4, 4 fragment); *đo thay đổi* và $\tau$ sang `s06-06`; tiêu đề cột ghi tên trang bằng KaTeX; 29/30 |
+| 58 | đã làm: ▶ `s06-06` $\Delta_0$, $\Delta_1$ dạng max, "5/3", lớp "h = 1/29", "không chia"; 6 fragment; 25/30 |
+| 59 | đã làm: `s06-07` ý nút cụt thay ý $LL^{\mathsf T}$ (40/40); `s06-08` ma trận $LL^{\mathsf T}$ và tổng hàng, $t\ge0$, *kết thúc* "HITS lặp lũy thừa trên $LL^{\mathsf T}$, không lập $LL^{\mathsf T}$" (40/40) |
+| 60 | đã làm: `s06-09` khai triển $\mathbf 1=\sum\gamma_i\psi_i$ có nhãn, đường tới $\nu^2-5\nu+1=0$; bỏ vế $a^t$; $h^*$ xuống ghi chú diễn giả; 39/40 |
+| 61 | đã làm: `s06-10` "gấp đôi PageRank" xuống ghi chú diễn giả (trên mặt trang đo 33/30); 30/30 |
+| 62 | đã làm: `s06-03` hình mới `dong-gop-hits-slide.svg`, nút $k$, "một vòng: k → j → i"; 23/30 |
+| C3 | không lên trang, theo mặc định; đề xuất sửa ghi chú §4.3 ở mục 13 |
+
+## 18. Đề xuất vòng 3 chưa làm (cho tác giả)
+
+Các đề xuất cấu trúc của vòng rà 3: lượt sửa cuối không thêm trang, không đổi thứ tự hay cấu trúc, nên giữ lại để tác giả quyết.
+
+| Nguồn | Trang | Đề xuất | Lý do để tác giả quyết |
+|---|---|---|---|
+| TB §4 đề xuất 2 | `s03-03`, `s03-04` | gộp hai trang phản ví dụ thành một trang có hình "Bù nút cụt phải chia đều" (mạch 3 bớt một trang, 71 → 70) | vòng rút gọn của cải tiến đang dài 8 trang nội dung; `s03-04` đã có hình `nguoi-ket-o-c-slide.svg` và 22/30, nên gộp khả thi |
+| TB §4 đề xuất 2 | ▶ `s03-06` | chuyển câu hỏi của mạch 3 sang trang chạy tay: "trang nào đứng đầu khi trộn?" ((a) C; (b) B, D; (c) A) | câu hỏi hiện ở `s03-03` hỏi trên nhánh phụ (đồ thị khác, $\beta$ khác); đổi kéo theo mục 0 điểm 8 và mục 8 |
+| M7 §4.1 | `s07-01`–`s07-04` | đổi thứ tự mạch 7: Vấn đề trung tâm, bài tập chọn phương pháp, rồi hai bảng tổng kết | sinh viên thấy câu hỏi trước 116 đơn vị ký hiệu; NT15 nêu khung theo thứ tự bảng kết quả, bảng thuật toán, vấn đề trung tâm, nên cần tác giả quyết |
+| M7 §4.6 | `s07-06` | thêm Blum, Hopcroft, Kannan (nguồn chứng minh Định lý 04.28) | trang đang 60/60; phải bỏ một dòng khác |
+| M8 §4.1–§4.2 (C1, vòng 2) | `s08-05`, `s08-08` | trang "Bốn cụm, một thước đo" với $g$ và $1/(1-g)$ | `exercises.md` chưa có $g$ (NT3); đề xuất sửa `exercises.md` ở mục 13 |
+| M8 §4.3 (C2, vòng 2) | `s08-10` | trang chạy tay $n=5$, bốn fragment | lời giải trong `exercises.md` chỉ có dạng tổng quát; đề xuất ở mục 13 |
+| M1 trình tự | mạch 1 | ghi rõ mạch giới thiệu không có bài tập cuối mạch (miễn bước 10) và `s01-07` xem trước ý tưởng của mạch 2 là có chủ ý | chỉ là ghi chép, cần tác giả xác nhận cách đọc NT-DSFA-14 cho mạch mở đầu |
+| M1 | `s01-04` | chụp thử 1280 × 720 khi dựng deck để xem cột trái (danh sách tám mạch, 55/60) có tràn không | không kiểm được ở bước storyboard |
+
+## 19. Phản hồi vòng 3
+
+Nguồn: M1–M8 là báo cáo mạch, TB là báo cáo toàn bài; số đếm đo bằng `dem.py` sau khi ghép.
+
+| Nguồn | Trang | Kết quả |
+|---|---|---|
+| M1-1 | `s01-02` | không làm: chú thích "(2) … sẽ đổi nơi đến" là câu chỉ đường, trùng v1 #15 đã bác |
+| M1-2 | `s01-08` | đã làm: nhãn "liên kết rác (link spam)"; tiêu đề giữ tiếng Việt (v1 #21); 29/30 |
+| M1-3 | `s01-09` | đã làm: lớp 3 bảy mũi tên "1/35", "cụm hứng 3/35"; dòng thế số thêm $\approx0{,}310$; 25/30 |
+| M1-4, TB-10 | `s01-12` | đã làm, có điều chỉnh: ô WTF "uy tín: tài khoản gợi ý" thay "trung tâm: vòng tin cậy", để ô nói hệ thống gợi ý gì; vòng tin cậy ở ghi chú diễn giả; 39/40 |
+| M1-5, M1-6 | `s01-11`, `s01-10` | đã làm: "góc trái: trung tâm", "góc phải: uy tín", "= số cạnh vào"; "ít nội dung riêng" |
+| M1-7 | mạch 1 | đã làm: ghi chú diễn giả thêm "C có bậc ra 2" và ba câu tự kiểm tra của §1 |
+| M1 | `s01-05` | đã làm: ba câu con đánh số theo ba cột của bản đồ |
+| M2-Đ1, TB-1, TB-4 | `s02-05`, `s02-08` | đã làm: chỉ số $\Delta$ thống nhất; underbrace $\Delta_1\,(t=2)$; $\frac{\beta}{1-\beta}=\beta+\beta^2+\dots$, legend "cộng các vòng sau"; hình H2 tùy chọn không làm (trần 30) |
+| M2-Đ2 | `s02-07` | đã làm: "dừng khi Δ ≤ τ; Δ = 0 cho r = r*_v"; 40/40 |
+| M2-Đ3 | `s02-02` | đã làm, rút gọn: "Mỗi trang, cả nút cụt (2), gửi đi β phần điểm."; 31/40 |
+| M2-Đ4, Đ5, Đ8 | `s02-01`, `s02-05`, `s02-06` | đã làm |
+| M2-Đ6, TB-6 | `s02-09` | đã làm: tốt nhất / xấu nhất / thường gặp có nhãn; bỏ "tùy S"; 40/40 |
+| M2-Đ7 | `s02-04` | một phần: dòng $\Delta$ sửa; dòng gọi hàm không đổi vì dài 42 ký tự (> 40) |
+| M3-Q1–Q8, TB-2 (nhãn) | `s03-00`–`s03-07` | đã làm: "$\bar M$ chung" ở legend (3) của `s03-02` (chữ Việt không vào `\underbrace`); hình mới `nguoi-ket-o-c-slide.svg` ở `s03-04` (22/30); ▶ `s03-06` bảng $R$ hiện sẵn, bảng $g$ dùng `tr.fragment`; các số 8/175, 0,257 / 0,281 / 0,181 / 0,321 / 0,226, 39/470 đã kiểm |
+| TB-2 (cấu trúc) | `s03-03`, `s03-04`, `s03-06` | không làm: mục 18 |
+| TB-1, M4-P4 | ▶ `s04-06` | đã làm: cột cuối $\lVert\rho^t-\rho^{t-1}\rVert_1$: "—", $\tfrac45$, $\tfrac4{25}$, $\tfrac{16}{125}$; hàng 74 "$<10^{-8}$"; 25/30 |
+| TB-3 | `s04-01`, `s04-02` | đã làm: $x/(1-\beta^2)=x+\beta^2x+\beta^4x+\dots$; thanh khúc 0,037 / 0,024 / 0,015 (tổng 0,104); "mỗi vòng giữ β²", "giữ β² = 0,64" |
+| TB-6, M4-P3 | `s04-08` | đã làm: "tốt nhất 1; ví dụ 74; xấu nhất 86" (tốt nhất kiểm bằng gói mã); 40/40 |
+| M4-P1, TB-12 | `s04-10` | đã làm: "không theo m", mốc $x_\rho$: 0,052 với "×25/9"; vế giả thiết của TB-12 thành nhãn hình "T không trỏ vào cụm"; 30/30 |
+| M4-P2, M4-P5 | `s04-09`, `s04-01`, `s04-03`, `s04-04` | đã làm; dòng $\beta mb/(1-\beta^2)$ tùy chọn ở `s04-02` không làm (đã ba công thức hiển thị) |
+| M5-P1–P4, TB-11 | `s05-00`–`s05-07` | đã làm: legend (1) "PageRank trừ TrustRank"; "s > 0" trên `s05-01`; hệ quả "s ≠ 0 thì luôn …" vì $T=V$ cho $s=0$; `s05-07` câu đề tách thành một câu (PARA2) |
+| TB-9 | `s06-00` | đã làm, có điều chỉnh: "Ba phương pháp trước cho mỗi trang một điểm; HITS cho mỗi trang hai: trung tâm và uy tín." (nêu đầu ra, NT12) |
+| M6 | `s06-01`–`s06-03` | đã làm: tỷ số tới 0,358 và 0,717; $\lim_{t\to\infty}(a^t,h^t)$, $N(cz)=N(z)$ hiển thị; "giữ tổng bằng 1", "k, i cùng trỏ j", "$h_k$ tới $h_i$"; nhãn chữ Việt trong `\text{}` không làm (NT32) |
+| M6, TB-8 | ▶ `s06-05`, ▶ `s06-06` | đã làm: "+1/2", phương án (c) "giữ nguyên", "h¹ = (6,3,1,4,0)/6"; hàng $h^1$ hiện sẵn mang $\Delta_0$, lớp 0, "+1/10" |
+| TB-7 | `s06-08` | đã làm: *kết thúc* "trả bước $t$ của lặp lũy thừa trên $LL^{\mathsf T}$"; "không lập" xuống ghi chú diễn giả; 40/40 |
+| M6, TB-5 | `s06-09` | đã làm: $\lambda_2=2$ suy từ vết khối A, B, D; $139/29\approx\lambda_1$ (kiểm bằng numpy) |
+| M6, TB-3.2 | `s06-10` | đã làm: $K(8n+2\ell)$, hệ số sai số hiển thị; "Tốt khi …, xấu khi …"; "×0,41" (tính lại 0,4148; đề xuất sửa ghi chú ở mục 13) |
+| M6 tùy chọn | `s06-11` | không làm: thêm 12 đơn vị, đẩy trung vị |
+| M7-4.2, TB-13 | `s07-03` | đã làm: câu hỏi chép đúng `s01-05`; mũi tên gọi, ký hiệu cạnh ô, "dịch chuyển đều", "bù chia đều", "ghép cần:"; 30/30 |
+| M7-4.3, TB-13 | `s07-01` | đã làm: hàng "cụm thao túng" gộp hai công thức, Y: $0{,}310\to0{,}146$; $s_i=1-\rho_i/r^*_i$; "bù nút cụt chia đều"; 54/60 |
+| M7-4.4 | `s07-02` | đã làm; bộ nhớ của $v$ xuống ghi chú diễn giả; 60/60 |
+| M7-4.5 | `s07-04` | đã làm, rút: hàng (c) "cho truy vấn", "$h$: trang trung tâm"; bỏ "$w$ dồn vào «thể thao»" để vừa trần; fragment trên `td` ghi ở mục 2; 39/40 |
+| M7-4.5, 4.6 | `s07-05`, `s07-06` | `s07-05` đã làm (ghi chú diễn giả so với gọi hai lần, $K(4n+\ell)$); `s07-06` không làm: mục 18 |
+| M7-4.1 | mạch 7 | không làm: mục 18 |
+| M8-4.3, §5 | `s08-00`, `s08-03`, `s08-04`, `s08-07`–`s08-11` | đã làm: `s08-04` tách hệ số của $y$ với `\underbrace` (1)–(3); "với $m\le n-1$" ở `s08-08`; "Nhắc lại:" $N$ và hai lượt ở `s08-10`; hình mới `chuoi-co-khuyen-slide.svg` (`s08-09`); `s08-11` 40/40 |
+| M8-4.4 | `s08-02`, `s08-04` | đã làm: mũi tên "b" vào cả trang đích |
+| M8-4.1, 4.2, 4.3 (chạy tay) | `s08-05`, `s08-08`, `s08-10` | không làm: chờ tác giả (v2 #12, #14), mục 18 |
+| TB §3.3 | mục 0, 5, 8, 16 | đã làm: câu hỏi mạch 4 "cách nào tăng được $y_\rho$" ở mục 0 và mục 8; hàng `hinh-5-18-slide.svg` ở mục 5; câu hỏi trung tâm ở đầu mục 0; dòng #87 của mục 16 ghi đã thay |
