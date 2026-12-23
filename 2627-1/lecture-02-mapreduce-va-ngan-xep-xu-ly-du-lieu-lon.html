@@ -55,7 +55,7 @@
 <section data-slide-id="lec02-s01-04" class="agenda-slide">
 <h2>Nội dung</h2>
 <ol>
-<li><a href="#/1">Ba bài toán trên nhiều máy</a></li>
+<li><a href="#/1">Mô hình MapReduce: ba bài toán trên nhiều máy</a></li>
 <li><a href="#/2">Đếm từ bằng MapReduce</a></li>
 <li><a href="#/3">Hàm Combine và trạng thái gộp</a></li>
 <li><a href="#/4">Nhân ma trận–véc-tơ theo hàng</a></li>
@@ -74,20 +74,20 @@
 <thead><tr><th scope="col">Kho web</th><th scope="col">một máy</th><th scope="col">$1\,000$ máy</th></tr></thead>
 <tbody>
 <tr><td>dung lượng</td><td>$400\ \mathrm{TB}$</td><td>$400\ \mathrm{GB}$ mỗi máy</td></tr>
-<tr><td>đọc đĩa $35\ \mathrm{MB/s}$</td><td>132 ngày</td><td>3,2 giờ</td></tr>
-<tr><td>mạng $1\ \mathrm{Gb/s}$</td><td>—</td><td>nhiều máy dùng chung</td></tr>
+<tr class="fragment" data-fragment-index="1"><td>đọc đĩa $35\ \mathrm{MB/s}$</td><td>132 ngày</td><td>3,2 giờ</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>mạng $1\ \mathrm{Gb/s}$</td><td>—</td><td>$\ge8$ máy chung đường $125\ \mathrm{MB/s}$: $\ge7$ giờ</td></tr>
 </tbody>
 </table>
-<div class="box question-box">
+<div class="box question-box fragment" data-fragment-index="3">
 <p><strong>Câu hỏi:</strong> tính đúng tổng có số hạng ở nhiều máy, ít dữ liệu qua mạng nhất, bằng cách nào?</p>
 </div>
-<aside class="notes"><p>Kho web: $2\cdot10^{10}$ trang, mỗi trang $2\cdot10^4$ B, tổng $4\cdot10^{14}$ B. Chia cho $3{,}5\cdot10^7$ B/s được khoảng $1{,}14\cdot10^7$ s, tức 132 ngày; với 30 MB/s là khoảng 154 ngày. Một nghìn máy đọc song song, mỗi máy $4\cdot10^{11}$ B tại chỗ, mất khoảng $1{,}14\cdot10^4$ s, tức 3,2 giờ. Phép chia cho 1 000 cần dữ liệu đặt sẵn trên các máy và phép tính chạy ở máy giữ dữ liệu. Mỗi tủ có 8–64 máy nối bằng Ethernet gigabit; mạng thường khoảng một gigabit mỗi giây cho nhiều máy dùng chung, nên dữ liệu qua mạng là đại lượng cần làm nhỏ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Ví dụ 02.1; Leskovec và cộng sự, trang chiếu Chương 2, tr. 4.</p></aside>
+<aside class="notes"><p>Kho web: $2\cdot10^{10}$ trang, mỗi trang $2\cdot10^4$ B, tổng $4\cdot10^{14}$ B. Chia cho $3{,}5\cdot10^7$ B/s được khoảng $1{,}14\cdot10^7$ s, tức 132 ngày; với 30 MB/s là khoảng 154 ngày. Một nghìn máy đọc song song, mỗi máy $4\cdot10^{11}$ B tại chỗ, mất khoảng $1{,}14\cdot10^4$ s, tức 3,2 giờ. Phép chia cho 1 000 cần dữ liệu đặt sẵn trên các máy và phép tính chạy ở máy giữ dữ liệu. Mỗi tủ có 8–64 máy nối bằng Ethernet gigabit; mạng thường khoảng một gigabit mỗi giây cho nhiều máy dùng chung, nên dữ liệu qua mạng là đại lượng cần làm nhỏ. Hàng mạng: $1\ \mathrm{Gb/s}=125\ \mathrm{MB/s}$ chia cho ít nhất 8 máy, mỗi máy không quá $125/8\approx15{,}6\ \mathrm{MB/s}$; gửi $400\ \mathrm{GB}$ qua mạng mất ít nhất $4\cdot10^{11}/1{,}56\cdot10^7\approx25\,600$ s, khoảng 7 giờ, lâu hơn 3,2 giờ đọc tại chỗ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Ví dụ 02.1; Leskovec và cộng sự, trang chiếu Chương 2, tr. 4.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s01-06" class="example-slide">
 <h2>Cụm máy và hệ thống tệp phân tán</h2>
 <div class="mr-split">
-<figure class="mr-figure"><img src="img/lec-02/tu-may-ban-sao-slide.svg" role="img" alt="Hai ô con cùng sơ đồ: tủ 1 gồm máy 1, 2; tủ 2 gồm máy 3, 4; khối A có bản sao ở máy 1, 3, 4; khối B ở máy 1, 2, 3. Ô khi hỏng: dấu X trên máy 1, nhãn máy hỏng; tủ 1 viền đứt, nhãn mất cả tủ; bản A ở máy 3, 4 và bản B ở máy 3 viền đậm, nhãn vẫn còn. Ô khi đọc: một tác vụ chạy ngay trên máy 3, mũi tên ngắn từ bản A ở máy 3, nhãn đọc tại chỗ, đọc một bản; hai bản A ở máy 1 và máy 4 tô xám, nhãn đọc thêm: đếm trùng."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/tu-may-ban-sao-slide.svg" role="img" alt="Hai ô con cùng sơ đồ: tủ 1 gồm máy 1, 2; tủ 2 gồm máy 3, 4; ở ô trên, mỗi tủ ghi chung đường mạng; khối A có bản sao ở máy 1, 3, 4; khối B ở máy 1, 2, 3. Ô khi hỏng: dấu X trên máy 1, nhãn máy hỏng; tủ 1 viền đứt, nhãn mất cả tủ; bản A ở máy 3, 4 và bản B ở máy 3 viền đậm, nhãn vẫn còn. Ô khi đọc: hộp tác vụ nằm trong máy 3, mũi tên ngắn từ bản A của máy 3 lên hộp, nhãn đọc tại chỗ, một bản; hai bản A ở máy 1 và máy 4 tô xám, nét đứt nối tới nhãn đọc thêm: đếm trùng."/></figure>
 <div>
 <p>Cụm máy (computing cluster): máy trong tủ (rack).</p>
 <p>Hệ thống tệp phân tán: khối (chunk), ba bản sao (replica).</p>
@@ -100,14 +100,14 @@
 <section data-slide-id="lec02-s01-07" class="example-slide">
 <h2>Chi phí truyền thông</h2>
 <div class="mr-split">
-<figure class="mr-figure"><img src="img/lec-02/chi-phi-i-h-slide.svg" role="img" alt="Ba hộp đợt 1: Map, nhãn tách số hạng, ghi m = 3, và hai hộp đợt 2: Reduce, nhãn cộng số hạng, ghi r = 2. Từ đĩa ngay dưới mỗi hộp Map có mũi tên vào hộp, nhãn (1) đọc vào Map, đĩa vào bộ nhớ, ngoặc ghi ít nhất cả kho. Giữa hai đợt là dải ngang mạng; các mũi tên H màu xanh lam cắt qua dải, nhãn (2) gửi tới Reduce, ngoặc ghi tùy thiết kế. Mũi tên đầu ra của Reduce bị gạch, nhãn không tính, nhãn phụ đếm ở tác vụ sau."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/chi-phi-i-h-slide.svg" role="img" alt="Hai hộp đợt 1: Map, nhãn tách số hạng, ghi m = 2, và hai hộp đợt 2: Reduce, nhãn cộng số hạng, ghi r = 2. Từ đĩa d1, d2 ngay trên mỗi hộp Map có mũi tên vào hộp, ghi 3 từ và 2 từ, nhãn I = 3 + 2 = 5 từ, (1) đọc vào Map, đĩa vào bộ nhớ, ngoặc ghi ít nhất cả kho. Giữa hai đợt là dải ngang mạng; các mũi tên H màu xanh lam cắt qua dải, nhãn (2) gửi tới Reduce, ngoặc ghi tùy thiết kế. Mũi tên đầu ra của Reduce bị gạch, nhãn không tính, nhãn phụ đếm ở tác vụ sau."/></figure>
 <div>
 <p><strong>Định nghĩa.</strong> Chi phí truyền thông (communication cost): tổng đầu vào các tác vụ.</p>
 <div class="ex-equation">$$C=\underbrace{\tA{I}}_{(1)}+\underbrace{\tB{H}}_{(2)}$$</div>
 <p><strong>Trực quan.</strong> Mỗi dữ liệu tính một lần, khi vào tác vụ dùng nó.</p>
 </div>
 </div>
-<aside class="notes"><p>Hai nhãn (1), (2) trên hình là chú giải của công thức. Map đọc phần dữ liệu của mình, Reduce nhận các cặp qua mạng. Kho web: $I\ge4\cdot10^{14}$ B, vì mọi văn bản phải được đọc một lần; khi ước lượng kho, $I$ và $H$ đếm bằng byte, khi chạy tay bằng số bản ghi hay số cặp. Đọc khối nằm ngay trên máy vẫn tính, vì khối phải chuyển từ đĩa vào bộ nhớ; $H$ do thiết kế quyết định, và phần còn lại của bài đo nó. Đầu ra không tính vì nó là đầu vào của tác vụ sau hay của người dùng. Quy ước CS246 đếm $I+2H+O$; bài này đếm $H$ một lần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Định nghĩa 02.2, câu hỏi tự kiểm tra 1 của §1; Leskovec và cộng sự 2020, §2.5.1, tr. 53–54; CS246, bài 01-intro, trang chiếu 67–68.</p></aside>
+<aside class="notes"><p>Nhãn (1), (2) trên hình chú giải công thức. Hình: $d_1$ có 3 từ, $d_2$ có 2 từ (trang sau), nên $I=5$ từ. Map đọc phần dữ liệu của mình, Reduce nhận các cặp qua mạng. Kho web: $I\ge4\cdot10^{14}$ B, vì mọi văn bản phải được đọc một lần; khi ước lượng kho, $I$ và $H$ đếm bằng byte, khi chạy tay bằng số bản ghi hay số cặp. Đọc khối nằm ngay trên máy vẫn tính, vì khối phải chuyển từ đĩa vào bộ nhớ; $H$ do thiết kế quyết định, và phần còn lại của bài đo nó. Đầu ra không tính vì nó là đầu vào của tác vụ sau hay của người dùng. Quy ước CS246 đếm $I+2H+O$; bài này đếm $H$ một lần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Định nghĩa 02.2, câu hỏi tự kiểm tra 1 của §1; Leskovec và cộng sự 2020, §2.5.1, tr. 53–54; CS246, bài 01-intro, trang chiếu 67–68.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s01-08" class="example-slide">
@@ -131,13 +131,13 @@
 <h2>Bài toán 2: nhân ma trận–véc-tơ</h2>
 <div class="mr-split mr-rev">
 <div>
-<p><strong>Đầu vào:</strong> $n$ bản ghi $(i,j,a_{ij})$ của $A$ cấp $N$; $v\in\mathbb R^N$.</p>
+<p><strong>Đầu vào:</strong> $n$ bản ghi $(i,j,a_{ij})$ của $A$ cấp $N$; ${v\in\mathbb R^N}$.</p>
 <p><strong>Đầu ra:</strong> $y=Av$.</p>
 <div class="ex-equation">$$y_i=\sum_{j=1}^Na_{ij}v_j$$</div>
 <div class="ex-equation">$$\begin{aligned}y_4&amp;=1\cdot1+1\cdot2+0\cdot3+2\cdot4\\&amp;=11\end{aligned}$$</div>
 </div>
 <div>
-<figure class="mr-figure"><img src="img/lec-02/ma-tran-nhieu-may-slide.svg" role="img" alt="Ma trận 4 × 4 chia bốn phần 2 × 2, ghi máy 1, máy 2, máy 3, máy 4; nhãn n = 16 bản ghi. Trên các cột là thanh v = 1, 2, 3, 4, tách đôi; trên hai cột trái ghi cần v1, v2, trên hai cột phải ghi cần v3, v4. Hàng 4 viền đậm, nằm ở máy 3 và máy 4; bốn số hạng 1·1, 1·2, 0·3, 2·4 chạy theo nét xanh lam về hộp y4 = 11."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/ma-tran-nhieu-may-slide.svg" role="img" alt="Ma trận 4 × 4 chia bốn phần 2 × 2, ghi máy 1, máy 2, máy 3, máy 4; nhãn n = 16 bản ghi, giữ cả số 0. Trên các cột là thanh v = 1, 2, 3, 4, tách đôi; trên hai cột trái ghi cần v1, v2, trên hai cột phải ghi cần v3, v4. Hàng 4 viền đậm, nằm ở máy 3 và máy 4; bốn số hạng 1·1, 1·2, 0·3, 2·4 chạy theo nét xanh lam về hộp y4 = 11, nhãn qua mạng đặt cạnh các nét."/></figure>
 <p>Hàng 4 nằm ở hai máy; máy nào cũng cần một phần $v$.</p>
 </div>
 </div>
@@ -150,7 +150,7 @@
 <p><strong>Đầu vào:</strong> $(\mathrm A,i,j,a_{ij})$, $(\mathrm B,j,k,b_{jk})$.</p>
 <p><strong>Đầu ra:</strong> $AB$.</p>
 </div>
-<div class="ex-equation">$$(AB)_{ik}=\textstyle\sum_{j=1}^Na_{ij}b_{jk},\qquad\begin{bmatrix}1&amp;2\\3&amp;4\end{bmatrix}\begin{bmatrix}5&amp;6\\7&amp;8\end{bmatrix}=\begin{bmatrix}19&amp;22\\43&amp;50\end{bmatrix}$$</div>
+<div class="ex-equation">$$(AB)_{ik}=\textstyle\sum_{j=1}^Na_{ij}b_{jk},\qquad\begin{bmatrix}1&amp;2\\3&amp;4\end{bmatrix}\begin{bmatrix}5&amp;6\\7&amp;8\end{bmatrix}=\begin{bmatrix}19&amp;22\\43&amp;50\end{bmatrix},\ A,B\in\mathbb R^{N\times N}$$</div>
 <div class="box question-box">
 <p><strong>Câu hỏi:</strong> $b_{21}=7$ góp vào ô nào? (A) $(AB)_{21}$ (B) $(AB)_{11}$, $(AB)_{21}$ (C) cả bốn ô</p>
 </div>
@@ -169,15 +169,15 @@
 <section data-slide-id="lec02-s01-11" class="example-slide">
 <h2>So sánh ba bài toán và ứng dụng</h2>
 <table class="ex-table mr-compact">
-<thead><tr><th scope="col">Bài toán</th><th scope="col">Giới hạn</th><th scope="col">Ứng dụng</th><th scope="col">Chỉ số tổng</th><th scope="col">Một số đầu vào góp vào</th></tr></thead>
+<thead><tr><th scope="col">Bài toán</th><th scope="col">Giới hạn</th><th scope="col">Ứng dụng</th><th scope="col">Chỉ số tổng</th><th scope="col">Mỗi số đầu vào góp vào</th></tr></thead>
 <tbody>
-<tr><td>đếm từ</td><td>đọc một máy 132 ngày</td><td>Zeitgeist: đếm truy vấn</td><td>$w$</td><td>1 tổng</td></tr>
-<tr><td>ma trận–véc-tơ</td><td>$A$ vượt bộ nhớ</td><td>PageRank: lặp $y=Av$, $N\approx10^{12}$</td><td>$i$</td><td>$a_{ij}$: 1; $v_j$: $\le N$</td></tr>
-<tr><td>hai ma trận</td><td>$A$, $B$ vượt bộ nhớ</td><td>MLlib: nhân theo khối con</td><td>$(i,k)$</td><td>$N$ tổng</td></tr>
+<tr class="fragment"><td>đếm từ</td><td>đọc một máy 132 ngày</td><td>Zeitgeist: đếm truy vấn</td><td>$w$</td><td>1 tổng</td></tr>
+<tr class="fragment"><td>ma trận–véc-tơ</td><td>$A$ vượt bộ nhớ</td><td>PageRank: một $y=Av$ mỗi vòng</td><td>$i$</td><td>$a_{ij}$: 1; $v_j$: $\le N$</td></tr>
+<tr class="fragment"><td>hai ma trận</td><td>$A$, $B$ vượt bộ nhớ</td><td>MLlib: nhân ma trận khối</td><td>$(i,k)$</td><td>$N$ tổng</td></tr>
 </tbody>
 </table>
-<p>Mỗi đầu ra: một tổng, số hạng ở nhiều máy.</p>
-<aside class="notes"><p>Cột cuối đếm mỗi số đầu vào góp vào mấy tổng: mỗi lần xuất hiện của từ góp vào 1 tổng; $a_{ij}$ góp vào 1 tổng, còn $v_j$ góp vào mọi $y_i$ có $a_{ij}\ne0$, tức $N$ tổng khi cột $j$ đặc; ở tích hai ma trận mỗi phần tử góp vào $N$ ô, nên bài thứ ba gửi nhiều hơn. Giới hạn theo Định nghĩa 02.3–02.5: kho vượt đĩa và thời gian đọc của một máy; bộ nhớ mỗi tác vụ nhỏ hơn nhiều so với $A$. Google Zeitgeist cần số lần mỗi truy vấn xuất hiện, một phép đếm theo khóa; hệ thống lập chỉ mục của Google chạy 5–10 công việc MapReduce trên hơn 20 TB. Véc-tơ của PageRank cỡ $10^{12}$ thành phần. Spark MLlib, <code>BlockMatrix.multiply</code>, gửi mỗi khối tới các khối kết quả cần nó.</p><p class="note-source"><strong>Nguồn:</strong> Dean, Ghemawat 2004, §6, §6.1; Leskovec và cộng sự 2020, §2.3, tr. 31, chú thích 3; Apache Spark, mã nguồn <code>BlockMatrix.scala</code>.</p></aside>
+<p class="fragment">Góp vào 1 tổng: chỉ cần gom; vào $N$ tổng: gửi nhiều bản.</p>
+<aside class="notes"><p>Mỗi đầu ra là tổng có số hạng ở nhiều máy. Cột cuối đếm mỗi số đầu vào góp vào mấy tổng: mỗi lần xuất hiện của từ góp vào 1 tổng; $a_{ij}$ góp vào 1 tổng, còn $v_j$ góp vào mọi $y_i$ có $a_{ij}\ne0$, nên số tổng của $v_j$ bằng số phần tử khác 0 của cột $j$, không quá $N$; ở tích hai ma trận mỗi phần tử góp vào $N$ ô, nên bài thứ ba gửi nhiều hơn. Giới hạn theo Định nghĩa 02.3–02.5: kho vượt đĩa và thời gian đọc của một máy; bộ nhớ mỗi tác vụ nhỏ hơn nhiều so với $A$. Google Zeitgeist cần số lần mỗi truy vấn xuất hiện, một phép đếm theo khóa. PageRank: $N$ cỡ $10^{12}$. Spark MLlib, <code>BlockMatrix.multiply</code>, gửi mỗi khối tới các khối kết quả cần nó.</p><p class="note-source"><strong>Nguồn:</strong> Dean, Ghemawat 2004, §6, §6.1; Leskovec và cộng sự 2020, §2.3, tr. 31, chú thích 3; Apache Spark, mã nguồn <code>BlockMatrix.scala</code>.</p></aside>
 </section>
 </section>
 
@@ -194,10 +194,10 @@
 <section data-slide-id="lec02-s02-01" class="example-slide">
 <h2>Tổng bộ phận gộp theo thứ tự bất kỳ</h2>
 <div class="mr-split mr-r13">
-<figure class="mr-figure"><img src="img/lec-02/cong-sau-so-slide.svg" role="img" alt="Ba máy giữ (2, 1), (4, 3), (9, 5); tổng bộ phận 3, 7, 14. Hai thứ tự gộp khác nhau, (3 + 7) + 14 và 3 + (7 + 14), cùng ra 24. Dải dưới cùng ba ô: ô đổi chỗ kề với chuỗi 3, 7, 14 = 7, 3, 14 = 7, 14, 3, nhãn mọi thứ tự, nhãn nhỏ Reduce dùng; ô đổi nhóm; ô bản sao: 26 khi số 2 bị đếm hai lần, nhãn mỗi số một lần."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/cong-sau-so-slide.svg" role="img" alt="Nhãn trên cùng: 6 giá trị một khóa. Ba máy giữ (2, 1), (4, 3), (9, 5); tổng bộ phận 3, 7, 14 nối bằng dấu cộng, = 24 ở cuối hàng. Dải dưới cùng ba ô: ô đổi chỗ kề với chuỗi 3, 7, 14 = 7, 3, 14 = 7, 14, 3, trên mỗi dấu bằng ghi (1)(2), nhãn mọi thứ tự, nhãn nhỏ Reduce nhận tùy thứ tự; ô đổi nhóm: (3 + 7) + 14, ghi (1), 3 + (7 + 14), cùng 24, nhãn nhỏ cộng tại máy; ô bản sao: 26 khi số 2 bị đếm hai lần, nhãn mỗi số một lần."/></figure>
 <div>
 <div class="ex-equation">$$\begin{aligned}&amp;(x\oplus y)\oplus z=x\oplus(y\oplus z)&amp;&amp;(1)\\&amp;x\oplus y=y\oplus x&amp;&amp;(2)\end{aligned}$$</div>
-<p class="formula-legend"><span class="legend-item">(1) kết hợp (associative)</span> · <span class="legend-item">(2) giao hoán (commutative)</span></p>
+<p class="formula-legend"><span class="legend-item">(1) kết hợp (associative)</span> <span class="legend-item">(2) giao hoán (commutative)</span></p>
 <p><strong>Bổ đề.</strong> $\oplus$ có (1), (2), mỗi số góp một lần: mọi cách gộp như nhau.</p>
 <p>Trung bình $\mathrm{tb}(x,x')=\tfrac{x+x'}{2}$ không kết hợp:</p>
 <div class="ex-equation">$$\begin{aligned}\mathrm{tb}(\mathrm{tb}(2,4),9)&amp;=6\\\mathrm{tb}(2,\mathrm{tb}(4,9))&amp;=4{,}25\\\tfrac{2+4+9}{3}&amp;=5\end{aligned}$$</div>
@@ -208,7 +208,7 @@
 
 <section data-slide-id="lec02-s02-02" class="example-slide">
 <h2>Map, nhóm theo khóa, Reduce</h2>
-<figure class="mr-figure"><img src="img/lec-02/y-tuong-mapreduce-slide.svg" role="img" alt="Dải trên: lệnh một máy gồm bốn bước rời một máy, tách từ, sắp xếp, đếm; ba nhãn sau đứng thẳng trên ba cột bên dưới, nối nét đứt. Ba cột: Map (nhãn người viết), nhóm theo khóa (nhãn hệ thống), Reduce (nhãn người viết). Hai tác vụ Map phát các cặp; hai cặp (chó, 1) từ hai tác vụ đi qua hàm phân phối h, nhãn cùng khóa, cùng đích, tới tác vụ Reduce 1, nơi reducer của chó nhận Lκ: [1, 1]. Tác vụ Reduce 0 có hai reducer riêng cho hai khóa κ2, κ3 tô xám."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/y-tuong-mapreduce-slide.svg" role="img" alt="Dải trên: lệnh một máy gồm bốn bước rời một máy, tách từ, sắp xếp, đếm; ba nhãn sau đứng thẳng trên ba cột bên dưới, nối nét đứt. Ba cột: Map (nhãn người viết), nhóm theo khóa (nhãn hệ thống), Reduce (nhãn người viết). Tác vụ Map 1 phát hai cặp (mèo, 1) và (chó, 1), tác vụ Map 2 phát (chim, 1) và (chó, 1); hai mũi tên đậm đi từ hai ô (chó, 1) qua hàm phân phối h, nhãn cùng khóa, cùng đích, nhãn h(chó) = 1, tới tác vụ Reduce 1, nơi reducer của chó nhận L chó = [1, 1]. Tác vụ Reduce 0 có hai reducer riêng cho mèo và chim, tô xám."/></figure>
 <p>Map phát cặp khóa–giá trị (key-value pair).</p>
 <p>Hàm phân phối (partitioning function) $h$ gửi khóa $\kappa$ tới tác vụ Reduce $h(\kappa)$.</p>
 <p>Reducer: một lần gọi Reduce trên $(\kappa,L_\kappa)$.</p>
@@ -283,7 +283,7 @@ REDUCE-CỘNG(κ, L)
    ▷ L khác rỗng: từ vắng không có nhóm
 1  tổng ← phần tử đầu của L
 2  với mỗi phần tử x còn lại của L:
-3      tổng ← tổng + x
+3      tổng ← tổng + x   ▷ |L| − 1 lần
 4  phát (κ, tổng)
 </code></pre>
 </div>
@@ -299,7 +299,7 @@ REDUCE-CỘNG(κ, L)
 <p><strong>Câu hỏi:</strong> REDUCE được gọi mấy lần? (A) 2 (B) 3 (C) 5</p>
 </div>
 <figure class="handrun-stack">
-<img class="fragment" data-fragment-index="1" src="img/lec-02/vet-hai-van-ban-run-1-slide.svg" role="img" alt="Chạy tay công việc MapReduce trên hai văn bản, năm lớp. Chia đầu vào (dòng 1): tác vụ Map 1 giữ mèo chó mèo, tác vụ Map 2 giữ chó chim. Chạy Map (dòng 2–3): Z1 = (mèo, 1), (chó, 1), (mèo, 1); Z2 = (chó, 1), (chim, 1); nhãn 5 cặp. Phân phối và nhóm (dòng 4): h gửi mèo, chim tới tác vụ Reduce 0, chó tới tác vụ 1; G0 = mèo: [1, 1], chim: [1]; G1 = chó: [1, 1], nhãn giữ c(w) số; hai cặp chó từ hai máy viền đậm. Chạy Reduce (dòng 5–6): Y0 = (mèo, 2), (chim, 1); Y1 = (chó, 2), nhãn chó đủ 2. Lớp cuối đánh số ba lần gọi REDUCE: mèo, chim, chó."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-02/vet-hai-van-ban-run-1-slide.svg" role="img" alt="Chạy tay công việc MapReduce trên hai văn bản, năm lớp. Chia đầu vào (dòng 1): tác vụ Map 1 giữ mèo chó mèo, tác vụ Map 2 giữ chó chim. Chạy Map (dòng 2–3, MAP-ĐẾM-TỪ): Z1 = (mèo, 1), (chó, 1), (mèo, 1); Z2 = (chó, 1), (chim, 1); nhãn 5 cặp = H. Phân phối và nhóm (dòng 4): h gửi mèo, chim tới tác vụ Reduce 0, chó tới tác vụ 1; G0 = mèo: [1, 1], chim: [1]; G1 = chó: [1, 1], nhãn giữ c(w) số; hai cặp chó từ hai máy viền đậm. Chạy Reduce (dòng 5–6, REDUCE-CỘNG): Y0 = (mèo, 2), (chim, 1); Y1 = (chó, 2), nhãn chó đủ 2. Lớp cuối đánh số ba lần gọi REDUCE: mèo, chim, chó."/>
 <img class="fragment" data-fragment-index="2" src="img/lec-02/vet-hai-van-ban-run-2-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-02/vet-hai-van-ban-run-3-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="4" src="img/lec-02/vet-hai-van-ban-run-4-slide.svg" alt="" aria-hidden="true"/>
@@ -349,15 +349,15 @@ REDUCE-CỘNG(κ, L)
 <section data-slide-id="lec02-s02-09" class="example-slide">
 <h2>Thời gian pha</h2>
 <div class="mr-split">
-<figure class="mr-figure"><img src="img/lec-02/thoi-gian-pha-slide.svg" role="img" alt="Trên, nhãn bốn máy: bốn thanh 1, 1, 1, 5 giây, vạch pha xong ở 5 giây. Dưới: sáu số 2, 4, 9, 1, 3, 5 của một khóa trên ba máy, ba dải cùng trục đơn vị τ. Dải một máy: thanh 5τ, nhãn 6 số, 5 lần cộng, T1 = 5τ. Dải không cộng tại máy: một reducer nhận 6 giá trị, thanh 5τ, nhãn vẫn 5τ. Dải cộng tại máy, dưới đó nhãn đúng nhờ đổi nhóm: pha Map ba thanh song song dài 1τ ra 3, 7, 14; pha Reduce hai phép cộng ra 10 rồi 24, dài 2τ; nhãn T3 = 3τ."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/thoi-gian-pha-slide.svg" role="img" alt="Trên, nhãn bốn tác vụ Reduce: bốn thanh 1τ, 1τ, 1τ, 5τ; thanh 5τ ghi giữ từ w*; vạch pha xong ở 5τ. Dưới: sáu số 2, 4, 9, 1, 3, 5 của một khóa trên ba máy, ba dải cùng trục đơn vị τ. Dải một máy: thanh 5τ, nhãn 6 số, 5 lần cộng, T1 = 5τ. Dải không cộng tại máy: một reducer nhận 6 giá trị, thanh 5τ, nhãn vẫn 5τ. Dải cộng tại máy, dưới đó nhãn đúng nhờ đổi nhóm: pha Map ba thanh song song dài 1τ ra 3, 7, 14; pha Reduce hai phép cộng ra 10 rồi 24, dài 2τ; nhãn T3 = 3τ."/></figure>
 <div>
-<p><strong>Mô hình:</strong> mỗi phép cộng $\tau$; một pha xong khi máy chậm nhất xong; $T_P$ cộng các pha.</p>
+<p><strong>Mô hình:</strong> $P$ máy, mỗi phép cộng $\tau$, bỏ qua truyền.</p>
+<p>Pha xong khi máy chậm nhất xong; $T_P$ cộng các pha.</p>
 <p>Mức tăng tốc (speedup) $S_P=T_1/T_P$.</p>
-<p>Sáu số:</p>
 <div class="ex-equation">$$\begin{aligned}T_1&amp;=5\tau,\ T_3=3\tau\\S_3&amp;=5/3\end{aligned}$$</div>
 </div>
 </div>
-<aside class="notes"><p>Bốn máy mất 1, 1, 1 và 5 giây thì pha mất 5 giây. Một máy cộng sáu số bằng 5 phép cộng. Ba máy: pha Map mỗi máy một phép cộng, pha Reduce hai phép cộng, $3+7$ rồi $10+14$, tổng $3\tau$. Mô hình này là một tổng như ở trang Bổ đề: Map cộng các số của máy mình, khác Map của đếm từ. Đếm từ chưa cộng ở Map, nên thời gian Reduce vẫn $5\tau$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Định nghĩa 02.16, Ví dụ 02.5, Ví dụ 02.7; Leskovec và cộng sự 2020, §2.5.2, tr. 55–56.</p></aside>
+<aside class="notes"><p>Bốn tác vụ Reduce mất $1\tau$, $1\tau$, $1\tau$ và $5\tau$ thì pha mất $5\tau$; tác vụ chậm giữ từ $w^\ast$ có nhiều lần xuất hiện nhất. Một máy cộng sáu số bằng 5 phép cộng. Ba máy: pha Map mỗi máy một phép cộng, pha Reduce hai phép cộng, $3+7$ rồi $10+14$, tổng $3\tau$. Mô hình này là một tổng như ở trang Bổ đề: Map cộng các số của máy mình, khác Map của đếm từ. Đếm từ chưa cộng ở Map, nên thời gian Reduce vẫn $5\tau$. Sáu số trên hình là sáu giá trị của một khóa; cộng tại máy trên $d_1$ nghĩa là máy 1 tính mèo: $1+1=2$ trước khi gửi.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Định nghĩa 02.16, Ví dụ 02.5, Ví dụ 02.7; Leskovec và cộng sự 2020, §2.5.2, tr. 55–56.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s02-10" class="example-slide">
@@ -373,9 +373,10 @@ REDUCE-CỘNG(κ, L)
 <tr><td>$S_P$</td><td>1</td><td>1,875</td><td>2,5</td><td>1,875</td><td>1</td></tr>
 </tbody>
 </table>
+<div class="ex-equation">$$\tfrac nP+P-2\sqrt n=\big(\sqrt{n/P}-\sqrt P\big)^2\ge0$$</div>
 <p><strong>Trực quan.</strong> Nhỏ nhất khi hai pha bằng nhau, $P=\sqrt n$.</p>
-<p><strong>Nhận xét.</strong> Lệch tải (skew), xấu nhất: không cộng tại máy, Reduce $\ge(c(w^\ast)-1)\tau$, $c(w^\ast)=\max_wc(w)$.</p>
-<aside class="notes"><p>Bảng với $n=16$. Cộng $k$ số cần $k-1$ phép, nên có hai số hạng "$-1$"; tổng số phép cộng vẫn là $n-1$, và theo bất đẳng thức giữa trung bình cộng và trung bình nhân, $n/P+P\ge2\sqrt n$. Trường hợp xấu nhất: Map không cộng trước, như đếm từ hiện nay, thì reducer của một từ xuất hiện 16 lần cộng 15 lần ở mọi $P$, tức $T_P=15\tau$ (Nhận xét 02.18 với $c(w^\ast)=16$). Khi Map đã cộng tại máy, reducer của $w^\ast$ chỉ nhận $P$ tổng. Bộ nhớ: reducer nhận $c(w)$ giá trị, REDUCE-CỘNG chỉ giữ một biến tổng. Trường hợp trung bình: giao khóa ngẫu nhiên cho nhiều tác vụ làm thời gian các tác vụ Reduce gần nhau hơn.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.17, Nhận xét 02.18; Leskovec và cộng sự 2020, §2.5.2.</p></aside>
+<p><strong>Nhận xét.</strong> Lệch tải (skew): không cộng tại máy, $w^\ast$ nhiều nhất cần $\ge(c(w^\ast)-1)\tau$.</p>
+<aside class="notes"><p>Bảng với $n=16$. Cộng $k$ số cần $k-1$ phép, nên có hai số hạng "$-1$"; tổng số phép cộng vẫn là $n-1$, và theo bất đẳng thức giữa trung bình cộng và trung bình nhân, $n/P+P\ge2\sqrt n$. Ở đây $w^\ast$ là từ xuất hiện nhiều nhất, $c(w^\ast)=\max_wc(w)$, và cận đúng ở mọi $P$. Trường hợp xấu nhất: Map không cộng trước, như đếm từ hiện nay, thì reducer của một từ xuất hiện 16 lần cộng 15 lần ở mọi $P$, tức $T_P=15\tau$ (Nhận xét 02.18 với $c(w^\ast)=16$). Khi Map đã cộng tại máy, reducer của $w^\ast$ chỉ nhận $P$ tổng. Bộ nhớ: reducer nhận $c(w)$ giá trị, REDUCE-CỘNG chỉ giữ một biến tổng. Trường hợp trung bình: giao khóa ngẫu nhiên cho nhiều tác vụ làm thời gian các tác vụ Reduce gần nhau hơn.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.17, Nhận xét 02.18; Leskovec và cộng sự 2020, §2.5.2.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s02-11" class="example-slide">
@@ -402,12 +403,12 @@ REDUCE-CỘNG(κ, L)
 <h2>Hàm Combine gộp trước khi gửi</h2>
 <p>Tác vụ Map 1 gửi (mèo, 1) hai lần.</p>
 <div class="mr-split">
-<figure class="mr-figure"><img src="img/lec-02/combine-y-tuong-slide.svg" role="img" alt="Một tác vụ Map phát sáu cặp: bốn thẻ (the, 1), nhãn từ phổ biến, và hai thẻ (a, 1). Hộp Combine viền đậm gộp thành (the, 4) và (a, 2), nhãn 6 cặp còn 2. Dưới hình, dải năm ô Map, Combine, phân phối, nhóm, Reduce; ô Combine viền đậm, nhãn chèn sau Map."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/combine-y-tuong-slide.svg" role="img" alt="Tác vụ Map 1 đọc d1 và phát ba cặp (mèo, 1), (chó, 1), (mèo, 1); hai thẻ mèo tô nhạt, nhãn mèo hai lần. Hộp Combine viền đậm gộp thành (mèo, 2) và (chó, 1), nhãn 3 cặp còn 2. Dưới hình, dải năm ô Map, Combine, phân phối, nhóm, Reduce; ô Combine viền đậm, nhãn chèn sau Map."/></figure>
 <div>
 <p><strong>Định nghĩa.</strong> Hàm Combine (combiner) gộp cặp cùng khóa tại tác vụ Map; được gọi 0, 1 hay nhiều lần.</p>
 </div>
 </div>
-<aside class="notes"><p>Bổ đề về tổng bộ phận cho phép gộp các giá trị cùng khóa theo nhóm bất kỳ, kể cả nhóm nằm trong một tác vụ Map. Combine khác Reduce ở chỗ chỉ thấy cặp của một tác vụ, nên hai cặp (chó, 1) từ hai tác vụ chỉ gặp nhau ở Reduce. Ví dụ trên hình theo Dean, Ghemawat: từ "the" lặp nhiều lần trong một tác vụ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Định nghĩa 02.19; Dean, Ghemawat 2004, §4.3; Leskovec và cộng sự 2020, §2.2.4, tr. 27.</p></aside>
+<aside class="notes"><p>Bổ đề về tổng bộ phận cho phép gộp các giá trị cùng khóa theo nhóm bất kỳ, kể cả nhóm nằm trong một tác vụ Map. Combine khác Reduce ở chỗ chỉ thấy cặp của một tác vụ, nên hai cặp (chó, 1) từ hai tác vụ chỉ gặp nhau ở Reduce. Hình dùng $d_1=$ "mèo chó mèo" của ví dụ chạy: Combine gộp hai cặp (mèo, 1) thành (mèo, 2), nên tác vụ 1 gửi 2 cặp thay 3. Dean, Ghemawat nêu cùng tình huống với từ "the" lặp rất nhiều lần trong một tác vụ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Định nghĩa 02.19; Dean, Ghemawat 2004, §4.3; Leskovec và cộng sự 2020, §2.2.4, tr. 27.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s03-02" class="example-slide">
@@ -447,13 +448,13 @@ CHẠY-MAP-CÓ-COMBINE(Xₚ, MAP, COMBINE)
 <p><strong>Giả thiết:</strong></p>
 <ul>
 <li>$\oplus$ kết hợp, giao hoán; Reduce phát $\phi(\bigoplus L)$; đếm từ: $\oplus$ là $+$, $\phi$ giữ nguyên.</li>
-<li>Combine thay nhóm $G$ bằng $\bigoplus G$.</li>
+<li>Combine thay nhóm $M$ trong tác vụ bằng $\bigoplus M$.</li>
 </ul>
-<p><strong>Bất biến:</strong> $L'_\kappa$, các giá trị đang chờ gửi, $\bigoplus L'_\kappa=\bigoplus L_\kappa$.</p>
+<p><strong>Bất biến:</strong> $L'_\kappa$ (giá trị chờ gửi): $\bigoplus L'_\kappa=\bigoplus L_\kappa$.</p>
 <table class="ex-table mr-compact">
 <thead><tr><th scope="col">Khởi tạo</th><th scope="col">Duy trì</th><th scope="col">Kết thúc</th></tr></thead>
 <tbody>
-<tr><td>$L'_\kappa$: hoán vị của $L_\kappa$</td><td>Bổ đề: tổng giữ</td><td>nhận $L'_\kappa$: $\phi(\bigoplus L'_\kappa)$</td></tr>
+<tr><td>$L'_\kappa$: hoán vị của $L_\kappa$</td><td>Bổ đề; 0 lần: $L'_\kappa=L_\kappa$</td><td>$\phi(\bigoplus L'_\kappa)=\phi(\bigoplus L_\kappa)$</td></tr>
 <tr><td>mèo: $[1,1]$</td><td>$[2]$</td><td>$2$</td></tr>
 <tr><td>chó: $[1]$, $[1]$</td><td>$[1]$, $[1]$</td><td>$2$</td></tr>
 </tbody>
@@ -471,7 +472,7 @@ CHẠY-MAP-CÓ-COMBINE(Xₚ, MAP, COMBINE)
 <tbody>
 <tr><td>$d_1$, $d_2$, Combine đủ</td><td>$2+2=4$</td></tr>
 <tr><td>$d_1$, $d_2$, tác vụ 1 bỏ Combine</td><td>5</td></tr>
-<tr><td>tốt nhất, $\lvert\mathcal K(Z_p)\rvert=1$</td><td>$m$</td></tr>
+<tr><td>tốt nhất, mọi $\lvert\mathcal K(Z_p)\rvert=1$</td><td>$m$</td></tr>
 <tr><td>xấu nhất, $\lvert\mathcal K(Z_p)\rvert=\lvert Z_p\rvert$</td><td>$\lvert Z\rvert$</td></tr>
 </tbody>
 </table>
@@ -495,7 +496,7 @@ CHẠY-MAP-CÓ-COMBINE(Xₚ, MAP, COMBINE)
 <h2>Trạng thái tổng–số lượng</h2>
 <p><strong>Lời giải:</strong> (B).</p>
 <div class="mr-split">
-<figure class="mr-figure"><img src="img/lec-02/trang-thai-slide.svg" role="img" alt="Hai nhánh gộp hai tác vụ [2, 4] và [9]; thẻ rộng theo số phần tử c. Nhánh sai: tác vụ 1 gửi 3, thẻ hẹp như một số, nhãn chia quá sớm, mất số lượng; Reduce ra 6. Nhánh đúng: tác vụ 1 gửi (6, 2), nhãn gộp tiếp được, tác vụ 2 gửi (9, 1); gộp thành (15, 3), nhãn chia ở cuối, ra 5."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/trang-thai-slide.svg" role="img" alt="Hai nhánh gộp hai tác vụ [2, 4] và [9]; thẻ rộng theo số phần tử c. Nhánh sai: tác vụ 1 gửi 3, thẻ hẹp như một số, nhãn thay 2 số, chia quá sớm; tác vụ 2 gửi 9, nhãn thay 1 số; Reduce ra 6, mất số lượng. Nhánh đúng: tác vụ 1 gửi (6, 2), nhãn gộp tiếp được, tác vụ 2 gửi (9, 1); gộp thành (15, 3), nhãn chia ở cuối, ra 5."/></figure>
 <div>
 <div class="ex-equation">$$(3+9)/2=6\ne5$$</div>
 <div class="ex-equation">$$\begin{aligned}&amp;(s,c)\oplus(s',c')\\&amp;\quad=(s+s',\,c+c')\\&amp;\phi(s,c)=s/c\end{aligned}$$</div>
@@ -525,6 +526,8 @@ MAP-TRẠNG-THÁI(i, aᵢ)
 <pre class="ex-code"><code class="language-plaintext" data-trim>
 COMBINE-TRẠNG-THÁI(κ₀, L)
 1  phát (κ₀, ⊕L)   ▷ chưa chia
+   ▷ REDUCE-TRUNG-BÌNH chia
+     nên không làm Combine
 
 REDUCE-TRUNG-BÌNH(κ₀, L)
 1  (s*, c*) ← ⊕L
@@ -532,7 +535,7 @@ REDUCE-TRUNG-BÌNH(κ₀, L)
 </code></pre>
 </div>
 <p>Không Combine: $\tB H=n$; Combine ở mọi tác vụ: $\tB H\le m$.</p>
-<p>$n-1$ phép $\oplus$: $\lvert X_p\rvert-1$ ở tác vụ $p$, còn lại ở Reduce; một phép chia.</p>
+<p>$n-1$ phép $\oplus$: $\lvert X_p\rvert-1$ ở tác vụ $p$ khác rỗng, còn lại ở Reduce; một phép chia.</p>
 <p>Mỗi trạng thái chỉ hai số.</p>
 <aside class="notes"><p>Thuật toán đúng theo Hệ quả 02.25: ba hàm thỏa các giả thiết của tính đúng của Combine. Combine không chạy thì Reduce nhận thẳng các $(a_i,1)$, nên Map phải phát trạng thái chứ không phát $a_i$. Bộ nhớ: mỗi trạng thái hai số, dù gộp bao nhiêu phần tử. Trong Spark, <code>aggregateByKey</code> cho trạng thái khác kiểu giá trị như $(s,c)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Thuật toán 02.24, Hệ quả 02.25, Nhận xét 02.26.</p></aside>
 </section>
@@ -591,12 +594,12 @@ REDUCE-TRUNG-BÌNH(κ₀, L)
 <div class="mr-split">
 <figure class="mr-figure"><img src="img/lec-02/khoa-hang-slide.svg" role="img" alt="Lưới 4 × 4 chia bốn khối A11, A12, A21, A22, trên đầu cột ghi v1 = 1, v2 = 2, v3 = 3, v4 = 4. Hàng 4 viền đậm: phần trong A21 ghi 1·1+1·2 = 3; phần trong A22 cho 0·3+2·4 = 8; hai cụm về hộp khóa 4: 11. Cột 4 nét đứt với bốn tích 4, 0, 4, 8 về hộp khóa cột: 16, nhãn khác y4."/></figure>
 <div>
-<p>Map nhân $a_{ij}v_j$; Combine, Reduce chỉ cộng.</p>
+<p>Map nhân $a_{ij}v_j$: Combine, Reduce chỉ cộng tích.</p>
 <p>Khóa $(i,j)$: không cộng gì.</p>
-<p>Khóa hàng: phần nào cũng có thể chứa mọi cột: Map đọc cả $v$.</p>
+<p>Tác vụ không biết trước phần mình chứa cột nào: đọc cả $v$.</p>
 </div>
 </div>
-<aside class="notes"><p>Khóa cột 4 gom $[4,0,4,8]$, tức $\sum_ia_{i4}v_4$, không phải thành phần nào của $y$. Khóa $(i,j)$ cho mỗi nhóm đúng một số hạng, nên Reduce không cộng gì. Với khóa hàng, Combine và Reduce đều là REDUCE-CỘNG.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §4.1, câu hỏi tự kiểm tra 3 của §4.</p></aside>
+<aside class="notes"><p>Khóa cột 4 gom $[4,0,4,8]$, tức $\sum_ia_{i4}v_4$, không phải thành phần nào của $y$. Khóa $(i,j)$ cho mỗi nhóm đúng một số hạng, nên Reduce không cộng gì. Với khóa hàng, Combine và Reduce đều là REDUCE-CỘNG. Nhân ở Map để mỗi giá trị gửi đi là một số hạng cộng được; khi đó Combine dùng chính REDUCE-CỘNG.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §4.1, câu hỏi tự kiểm tra 3 của §4.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s04-03" class="example-slide">
@@ -663,13 +666,13 @@ MAP-TÍCH((i, j), (i, j, aᵢⱼ))
 
 <section data-slide-id="lec02-s04-05" class="example-slide">
 <h2>Tính đúng: nhân theo hàng</h2>
-<p><strong>Bất biến:</strong> từ sau Map, tổng các giá trị khóa $i$ trên mọi máy luôn bằng $y_i$.</p>
+<p><strong>Bất biến:</strong> từ sau Map, tổng các giá trị khóa $i$ trên mọi máy bằng $y_i$.</p>
 <table class="ex-table mr-compact">
 <thead><tr><th scope="col">Bước</th><th scope="col">Lý do</th></tr></thead>
 <tbody>
 <tr><td>Map</td><td>phát $a_{ij}v_j$ khóa $i$ một lần</td></tr>
 <tr><td>Combine</td><td>cộng cùng khóa, tổng không đổi</td></tr>
-<tr><td>Phân phối</td><td>chỉ chuyển chỗ</td></tr>
+<tr><td>Phân phối</td><td>$h$ là hàm: chuyển chỗ</td></tr>
 <tr><td>Reduce</td><td>một lần gọi mỗi khóa, đủ $L_i$</td></tr>
 <tr><td><em>điền hàng vắng</em></td><td>tổng rỗng, $y_i=0$</td></tr>
 </tbody>
@@ -687,14 +690,14 @@ MAP-TÍCH((i, j), (i, j, aᵢⱼ))
 <p class="formula-legend"><span class="legend-item">(1) bản ghi</span> · <span class="legend-item">(2) bản sao $v$</span></p>
 <div class="ex-equation">$$\begin{aligned}m=4:\ \tA I&amp;=16+4\cdot4=32\\C&amp;=\tA I+\tB H\\&amp;=32+8=40\end{aligned}$$</div>
 <p>Có Combine, $\tB H$: cộng số hàng mỗi phần chạm tới.</p>
-<p>Bộ nhớ: $8N$ byte mỗi tác vụ, $N=10^{12}$: 8 TB; $n$ phép nhân.</p>
+<p>Bộ nhớ: $8N$ byte mỗi tác vụ, $N=10^{12}\colon 8\ \mathrm{TB}$; $n$ phép nhân.</p>
 </div>
 </div>
 <aside class="notes"><p>Mệnh đề 02.30 có hai vế. Lượng đọc $I=n+mN$ không phụ thuộc cách chia, chỉ phụ thuộc $m$: $m=8$ cho 48. Có Combine, $H$ bằng tổng số hàng phân biệt của các phần: mỗi phần trọn hàng thì $H=4$, tốt nhất; mỗi phần một cột thì $H=16$, xấu nhất. Các tác vụ Map làm $n$ phép nhân.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.30, Ví dụ 02.12.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s04-07" class="example-slide">
-<h2>Bài tập: ma trận chữ nhật</h2>
+<h2>Bài tập 02.2: ma trận chữ nhật</h2>
 <p><strong>Câu hỏi:</strong> tổng quát hóa nhân theo hàng cho $A$ cỡ $N_1\times N_2$.</p>
 <p><strong>Lời giải:</strong> $v\in\mathbb R^{N_2}$, $y\in\mathbb R^{N_1}$; MAP-TÍCH, REDUCE-CỘNG giữ nguyên.</p>
 <p>Dòng 2 tạo $N_1$ số 0, không phải $N_2$; $\tA I=n+mN_2$.</p>
@@ -717,12 +720,12 @@ MAP-TÍCH((i, j), (i, j, aᵢⱼ))
 <div class="mr-split">
 <figure class="mr-figure"><img src="img/lec-02/chia-dai-slide.svg" role="img" alt="Ba phần. Theo hàng, cả v: lưới 4 × 4 nhạt, v1 đến v4 trên đầu bốn cột; khối A11 viền đậm nối tới cả bốn ô v; ô v3, v4 gạch chéo xám, nhãn đọc thừa; nhãn chỉ dùng v1, v2. Chia dải: cùng lưới, đường cắt dọc đậm giữa cột 2 và 3, hai dải hai màu, nhãn dải 1, dải 2; v cắt thành (v1, v2) và (v3, v4) cùng màu dải; mỗi dải nối tới đúng đoạn của nó, nhãn giữ 2 số. Dải dưới: thanh v: 8 TB chia 125 đoạn; một đoạn tách ra vừa hộp bộ nhớ ghi một máy, 64 GB."/></figure>
 <div>
-<p>Bản ghi cột $j$ chỉ nhân với $v_j$.</p>
-<p>Chia cột của $A$ thành $\beta$ dải (stripe) liền nhau, cùng bề rộng; cắt $v$ cùng chỗ thành $\beta$ đoạn.</p>
+<p>PageRank: $v$ vượt bộ nhớ; bản ghi cột $j$ chỉ nhân với $v_j$.</p>
+<p>Chia cột của $A$ thành $\beta$ dải (stripe) cùng bề rộng; cắt $v$ cùng chỗ.</p>
 <div class="ex-equation">$$\begin{aligned}&amp;v:\ 10^{12}\cdot8\ \mathrm B=8\ \mathrm{TB}\\&amp;8\ \mathrm{TB}/\beta\le64\ \mathrm{GB}\\&amp;\iff\beta\ge125\end{aligned}$$</div>
 </div>
 </div>
-<aside class="notes"><p>$N=10^{12}$ thành phần, 8 byte mỗi thành phần; bộ nhớ một máy 64 GB. Khóa, giá trị, Map và Reduce giữ nguyên; chỉ bước <em>chạy Map</em> đổi. Với 32 GB bộ nhớ, $\beta\ge250$. Bản ghi cột $j$ thuộc dải $\lceil j\beta/N\rceil$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §5, Ví dụ 02.13; Leskovec và cộng sự 2020, §2.3.2, tr. 31–32.</p></aside>
+<aside class="notes"><p>Véc-tơ của PageRank có $N=10^{12}$ thành phần, 8 byte mỗi thành phần; bộ nhớ một máy 64 GB. Nhân theo hàng giả thiết mỗi tác vụ Map giữ được cả $v$, nên với $v$ cỡ 8 TB thuật toán đó không chạy được. Các dải liền nhau; cắt $v$ cùng chỗ thành $\beta$ đoạn. Khóa, giá trị, Map và Reduce giữ nguyên; chỉ bước <em>chạy Map</em> đổi. Với 32 GB bộ nhớ, $\beta\ge250$. Bản ghi cột $j$ thuộc dải $\lceil j\beta/N\rceil$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §5, Ví dụ 02.13; Leskovec và cộng sự 2020, §2.3.2, tr. 31–32.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s05-02" class="example-slide">
@@ -737,7 +740,7 @@ CHIA-DẢI(X, v, β)
          ▷ dải rộng N/β cột
 3      v⁽ᵟ⁾ ← (vⱼ) có ⌈jβ/N⌉ = δ
 4  trả các cặp (X⁽ᵟ⁾, v⁽ᵟ⁾)
-   ▷ I chỉ đếm số tác vụ Map đọc
+   ▷ không là tác vụ: không tính vào I
 </code></pre>
 <pre class="ex-code"><code class="language-plaintext" data-trim>
 NHÂN-THEO-DẢI(X, v, β, m₁,…,m_β, r, h)
@@ -773,7 +776,7 @@ NHÂN-THEO-DẢI(X, v, β, m₁,…,m_β, r, h)
 </div>
 </div>
 <figure class="handrun-stack mr-short">
-<img class="fragment" data-fragment-index="1" src="img/lec-02/chia-dai-run-1-slide.svg" role="img" alt="Chạy tay nhân theo hai dải, bốn lớp. Chia dải (dòng 1): ma trận đủ 16 số; cột 1–2 với v(1) = (1, 2), cột 3–4 với v(2) = (3, 4); dưới cột 3 ghi ⌈3·2/4⌉ = 2. Chia đầu vào (dòng 2–3): dải 1 thành A11, A21, dải 2 thành A12, A22; mỗi tác vụ 4 bản ghi; A11, A21 đọc (1, 2), A12, A22 đọc (3, 4). Chạy Map (dòng 4): phép tính mẫu trên A12 là 0·3 + 1·4 = 4; cặp sau Combine (1, 5), (2, 2); (3, 2), (4, 3); (1, 4), (2, 6); (3, 7), (4, 8); nhãn 8 cặp. Phân phối, Reduce (dòng 5–7): L1 = [5, 4], L2 = [2, 6], L3 = [2, 7], L4 = [3, 8], nhãn từ hai dải; y = (9, 8, 9, 11)."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-02/chia-dai-run-1-slide.svg" role="img" alt="Chạy tay nhân theo hai dải, bốn lớp. Chia dải (dòng 1): ma trận đủ 16 số, trên đó dòng v; cột 1–2 với v(1) = (1, 2), cột 3–4 với v(2) = (3, 4); dưới cột 3 ghi ⌈3·2/4⌉ = 2. Chia đầu vào (dòng 2–3): dải 1 thành A11, A21, dải 2 thành A12, A22; mỗi tác vụ 4 bản ghi; A11, A21 đọc đoạn (1, 2), A12, A22 đọc đoạn (3, 4); nhãn mỗi tác vụ: 6 số. Chạy Map (dòng 4): phép tính mẫu trên A12 là 0·3 + 1·4 = 4; cặp sau Combine (1, 5), (2, 2); (3, 2), (4, 3); (1, 4), (2, 6); (3, 7), (4, 8); nhãn 8 cặp. Phân phối, Reduce (dòng 5–7): L1 = [5, 4], L2 = [2, 6], L3 = [2, 7], L4 = [3, 8], nhãn từ hai dải; y1 = 9, y2 = 8, y3 = 9, y4 = 11."/>
 <img class="fragment" data-fragment-index="2" src="img/lec-02/chia-dai-run-2-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-02/chia-dai-run-3-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="4" src="img/lec-02/chia-dai-run-4-slide.svg" alt="" aria-hidden="true"/>
@@ -786,17 +789,17 @@ NHÂN-THEO-DẢI(X, v, β, m₁,…,m_β, r, h)
 <div class="ex-equation">$$\tA I=\underbrace{n}_{(1)}+\underbrace{m}_{(2)}\cdot\underbrace{N/\beta}_{(3)}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) bản ghi</span> · <span class="legend-item">(2) tác vụ</span> · <span class="legend-item">(3) đoạn $v$</span></p>
 <table class="ex-table mr-compact">
-<thead><tr><th scope="col">$\beta$; phần</th><th scope="col">$\tA I$ chia dải</th><th scope="col">$\tB H$, Combine</th><th scope="col">Bộ nhớ</th></tr></thead>
+<thead><tr><th scope="col">$\beta$; phần</th><th scope="col">$\tA I$</th><th scope="col">$\tB H$, Combine</th><th scope="col">$C$</th><th scope="col">Bộ nhớ</th></tr></thead>
 <tbody>
-<tr><td>1; hàng</td><td>32</td><td>4</td><td>4</td></tr>
-<tr><td>2; khối $2\times2$</td><td>24</td><td>8</td><td>2</td></tr>
-<tr><td>4; cột</td><td>20</td><td>16</td><td>1</td></tr>
+<tr><td>1; hàng</td><td>32</td><td>4</td><td>36</td><td>4</td></tr>
+<tr><td>2; khối $2\times2$</td><td>24</td><td>8</td><td>32</td><td>2</td></tr>
+<tr><td>4; cột</td><td>20</td><td>16</td><td>36</td><td>1</td></tr>
 </tbody>
 </table>
-<p><strong>Trực quan.</strong> Hàng ở cả $\beta$ dải gửi $\ge\beta$ cặp; ở ví dụ $\tB H=4\beta$.</p>
+<p><strong>Trực quan.</strong> $\beta$ tăng: $\tA I$ giảm, $\tB H$ không giảm; hàng ở cả $\beta$ dải gửi $\ge\beta$ cặp.</p>
 <p><strong>Bài tập 02.3</strong> (không Combine). <strong>Lời giải:</strong></p>
 <div class="ex-equation">$$\begin{aligned}C=\tA I+\tB H&amp;=\big(n+mN/\beta\big)+n=2n+mN/\beta\\&amp;=32+8=40,\quad\tA I=24,\ \tB H=16\end{aligned}$$</div>
-<aside class="notes"><p>Ba hàng khớp ba lưới của trang chi phí nhân theo hàng: $\beta=1$ chia theo hàng cho $H=4$; $\beta=2$ chia thành bốn khối $2\times2$, $H=8$; $\beta=4$ mỗi phần là một cột, chứa một bản ghi của mỗi hàng, nên Combine không gộp được gì và $H=16$. Có Combine, $H$ là tổng số hàng phân biệt của các phần; hàng khác 0 ở mọi dải gửi ít nhất $\beta$ cặp, nên dải hẹp đọc ít $v$ mà gửi không ít hơn. Đây là cận dưới của một thuật toán, không dùng để so hai thuật toán. Chọn $\beta$ nhỏ nhất để $N/\beta$ vừa bộ nhớ: 125 với 64 GB, 250 với 32 GB.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.32, câu hỏi tự kiểm tra 2 của §5, Bài tập 02.3; Leskovec và cộng sự 2020, Exercise 2.5.1(a).</p></aside>
+<aside class="notes"><p>Ba hàng khớp ba lưới của trang chi phí nhân theo hàng: $\beta=1$ chia theo hàng cho $H=4$; $\beta=2$ chia thành bốn khối $2\times2$, $H=8$; $\beta=4$ mỗi phần là một cột, chứa một bản ghi của mỗi hàng, nên Combine không gộp được gì và $H=16$. Có Combine, $H$ là tổng số hàng phân biệt của các phần; ở ví dụ $H=4\beta$. Combine chỉ gộp trong một tác vụ, mỗi tác vụ nằm trong một dải, nên hàng khác 0 ở mọi dải gửi ít nhất $\beta$ cặp: dải hẹp đọc ít $v$ mà không gửi ít hơn. Không Combine, mỗi bản ghi phát một cặp nên $H=n$. Cột $C=I+H$ cho 36, 32, 36: chia dải đổi $I$ lấy $H$. Bộ nhớ chỉ cho cận dưới của $\beta$: $N/\beta$ phải vừa bộ nhớ, $\beta\ge125$ với 64 GB, $\beta\ge250$ với 32 GB.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.32, câu hỏi tự kiểm tra 2 của §5, Bài tập 02.3; Leskovec và cộng sự 2020, Exercise 2.5.1(a).</p></aside>
 </section>
 </section>
 
@@ -814,19 +817,17 @@ NHÂN-THEO-DẢI(X, v, β, m₁,…,m_β, r, h)
 <h2>Mỗi phần tử góp vào $N$ ô của tích</h2>
 <div class="mr-split mr-rev">
 <div>
-<div class="ex-equation">$$\begin{aligned}(AB)_{ik}&amp;=\textstyle\sum_ja_{ij}b_{jk}\\(AB)_{11}&amp;=1\cdot5+\boxed{2}\cdot\boxed{7}=19\end{aligned}$$</div>
+<div class="ex-equation">$$\begin{aligned}(AB)_{ik}&amp;=\textstyle\sum_{j=1}^Na_{ij}b_{jk}\\(AB)_{11}&amp;=1\cdot5+\boxed{2}\cdot\boxed{7}=19\end{aligned}$$</div>
+<p>Ở cấp lớn, $B$ vượt bộ nhớ Map, khác $v$: $2$, $7$ chỉ gặp ở reducer.</p>
 <p>Khóa là ô $(i,k)$: gom hàng $i$ của $A$, cột $k$ của $B$.</p>
-<div class="box question-box">
-<p><strong>Câu hỏi:</strong> cấp 2: Map phát mấy cặp? (A) 8 (B) 16 (C) 4</p>
 </div>
+<figure class="mr-figure"><img src="img/lec-02/phan-tu-n-o-slide.svg" role="img" alt="Ma trận A = [1 2; 3 4] bên trái, B = [5 6; 7 8] phía trên, ghi chỉ số i, j của A và j, k của B; hàng 1 của A và cột 1 của B tô nhạt; lưới AB ở giữa, bốn ô tách rời, ghi 19, 22, 43, 50. Ô a12 = 2 của A nền đặc, hai mũi tên liền đi thẳng theo hàng 1 tới ô (1, 1) và ô (1, 2), mỗi ô có thẻ 2, nhãn hàng 1: 2 ô. Ô b21 = 7 của B gạch chéo, hai mũi tên đứt đi thẳng theo cột 1 tới ô (1, 1) và ô (2, 1), mỗi ô có thẻ 7, nhãn cột 1: 2 ô. Hai mũi tên đi tiếp cắt nhau trong ô (1, 1) = 19, ô viền đậm có cả thẻ 2 và thẻ 7, nhãn gặp ở ô (1, 1)."/></figure>
 </div>
-<figure class="mr-figure"><img src="img/lec-02/phan-tu-n-o-slide.svg" role="img" alt="Bản ghi A = [1 2; 3 4] bên trái, bản ghi B = [5 6; 7 8] phía trên, lưới AB ở giữa với 19, 22, 43, 50. Ô 2 của A tô xám, mũi tên ngang tới hàng 1 của AB, hai ô hàng 1 có thẻ 2, nhãn hàng 1: 2 ô. Ô 7 của B tô xám, mũi tên dọc xuống cột 1 của AB, hai ô cột 1 có thẻ 7, nhãn cột 1: 2 ô. Ô (1, 1) = 19 viền đậm, có cả thẻ 2 và thẻ 7, nhãn gặp ở ô (1, 1)."/></figure>
-</div>
-<aside class="notes"><p>Cấp 2 có 8 bản ghi, 4 của $A$ và 4 của $B$. Phương án (A) giữ một cặp mỗi bản ghi như nhân theo hàng; phương án (C) đếm một cặp mỗi ô của tích. Lời giải đến ở bước <em>chạy Map</em> của trang chạy tay.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §6.1–§6.2.</p></aside>
+<aside class="notes"><p>Nhân theo hàng nạp cả $v$ vào bộ nhớ mỗi tác vụ Map nên Map tự nhân được. Ở đây $B$ có $N^2$ số, vượt bộ nhớ một tác vụ Map như ở bài toán thứ ba; $a_{12}=2$ và $b_{21}=7$ nằm ở hai bản ghi, chỉ gặp nhau ở reducer của ô $(1,1)$. Ô $(i,k)$ cần đủ hàng $i$ của $A$ và cột $k$ của $B$, và chỉ cần chúng. Mỗi phần tử $a_{ij}$ góp vào $N$ ô $(i,1),\ldots,(i,N)$, mỗi $b_{jk}$ vào $N$ ô $(1,k),\ldots,(N,k)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §6.1–§6.2.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s06-02" class="example-slide">
-<h2>Thuật toán: nhân hai ma trận bằng một công việc</h2>
+<h2>Thuật toán: nhân theo ô, một công việc</h2>
 <p><strong>Đầu vào:</strong> bản ghi của $A$, $B$.</p>
 <p><strong>Đầu ra:</strong> $N^2$ cặp $\big((i,k),(AB)_{ik}\big)$.</p>
 <div class="ex-grid2 mr-code2">
@@ -834,10 +835,10 @@ NHÂN-THEO-DẢI(X, v, β, m₁,…,m_β, r, h)
 NHÂN-MA-TRẬN-MỘT-CÔNG-VIỆC(X, N, m, r, h)
 1  trả CÔNG-VIỆC-MAPREDUCE(X, MAP-NHÂN-BẢN,
       REDUCE-TÍCH-VÔ-HƯỚNG, m, r, h)
-      ▷ gồm chạy Map, phân phối và nhóm,
-        chạy Reduce; không Combine
+      ▷ không Combine: Map chỉ có thừa số
+        chưa ghép cặp
 
-MAP-NHÂN-BẢN(khóa, bản ghi)
+MAP-NHÂN-BẢN(khóa, bản ghi)   ▷ N: tham số của công việc
 1  nếu bản ghi là (A, i, j, a_ij):
 2      với k = 1,…,N:
          phát ((i, k), (A, j, a_ij))
@@ -847,67 +848,70 @@ MAP-NHÂN-BẢN(khóa, bản ghi)
 </code></pre>
 <div>
 <pre class="ex-code"><code class="language-plaintext" data-trim>
-REDUCE-TÍCH-VÔ-HƯỚNG((i, k), L)
-1  với (A, j, x) ∈ L: a'[j] ← x
-2  với (B, j, x) ∈ L: b'[j] ← x
-     ▷ a', b' đánh chỉ số theo j
-3  phát ((i, k), Σ a'[j]·b'[j])
-   ▷ chỉ các j có cả a'[j], b'[j]
+REDUCE-TÍCH-VÔ-HƯỚNG(
+      (i, k), L)
+1  với (A, j, x) ∈ L:
+       a'[j] ← x
+2  với (B, j, x) ∈ L:
+       b'[j] ← x
+3  phát ((i, k),
+     Σⱼ a'[j]·b'[j])
+  ▷ j có cả a', b'
 </code></pre>
 <p><strong>Lưu ý:</strong> giá trị mang tên ma trận và $j$, vì $L$ đến không theo thứ tự.</p>
-<p>Map không nhân được: $a_{ij}$, $b_{jk}$ ở hai bản ghi.</p>
 </div>
 </div>
-<aside class="notes"><p>Bản cài đặt biểu diễn bản ghi bằng bộ (tên, chỉ số 1, chỉ số 2, giá trị) với tên "A" hay "B"; bản mô phỏng in <code>[[19, 22], [43, 50]]</code>. Không nạp $B$ vào bộ nhớ Map như $v$ vì $B$ có $N^2$ số. Spark MLlib nhân ma trận theo khối bằng <code>BlockMatrix.multiply</code>.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Thuật toán 02.34, §6.2; Apache Spark, mã nguồn <code>BlockMatrix.scala</code>.</p></aside>
+<aside class="notes"><p>Không Combine: trong một tác vụ Map, hai giá trị cùng khóa $(i,k)$ là hai thừa số chưa ghép cặp, và REDUCE-TÍCH-VÔ-HƯỚNG không có dạng gộp được. Bản cài đặt biểu diễn bản ghi bằng bộ (tên, chỉ số 1, chỉ số 2, giá trị) với tên "A" hay "B"; bản mô phỏng in <code>[[19, 22], [43, 50]]</code>. Không nạp $B$ vào bộ nhớ Map như $v$ vì $B$ có $N^2$ số. Spark MLlib nhân ma trận theo khối bằng <code>BlockMatrix.multiply</code>.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Thuật toán 02.34, §6.2; Apache Spark, mã nguồn <code>BlockMatrix.scala</code>.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s06-03" class="example-slide" data-handrun="true">
 <h2>Ví dụ: hai ma trận $2\times2$, chạy tay</h2>
-<p>$N=2$, bốn reducer.</p>
+<div class="box question-box">
+<p><strong>Câu hỏi:</strong> Map phát mấy cặp? (A) 8 (B) 16 (C) 4 <span class="fragment" data-fragment-index="1"><strong>Lời giải:</strong> (B), $8\cdot2$.</span></p>
+</div>
 <figure class="handrun-stack">
-<img class="fragment" data-fragment-index="1" src="img/lec-02/bon-reducer-run-1-slide.svg" role="img" alt="Chạy tay nhân theo ô trên hai ma trận 2 × 2, bốn lớp. Góc trái: A = [1 2; 3 4], B = [5 6; 7 8]; bốn reducer xếp như các ô của AB. Chạy Map (MAP dòng 1–4): ô 2 của A và ô 7 của B viền đậm; bản ghi (A, 1, 2, 2) phát hai cặp tới (1,1), (1,2); b21 = 7 phát hai cặp tới (1,1), (2,1); nhãn 16 cặp. Phân phối và nhóm: (1,1) nhận [(B,2,7), (A,1,1), (B,1,5), (A,2,2)]; (1,2) nhận [(A,2,2), (B,1,6), (A,1,1), (B,2,8)]; (2,1) nhận [(A,1,3), (B,2,7), (A,2,4), (B,1,5)]; (2,2) nhận [(B,2,8), (A,2,4), (B,1,6), (A,1,3)]. Chạy Reduce ở ô (1,1): hai hàng ô theo j = 1, j = 2: a' là 1, 2; b' là 5, 7; tích 5 và 14, gộp 19. Lớp cuối: ba ô còn lại 22, 43, 50; ngoặc quanh bốn hộp ghi = AB."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-02/bon-reducer-run-1-slide.svg" role="img" alt="Chạy tay nhân theo ô trên hai ma trận 2 × 2, bốn lớp. Góc trái: A = [1 2; 3 4], B = [5 6; 7 8]; bốn reducer xếp như các ô của AB. Chạy Map (MAP dòng 1–4): ô 2 của A nền đặc và ô 7 của B gạch chéo, viền đậm; bản ghi (A, 1, 2, 2) phát hai cặp, mũi tên liền, tới (1,1), (1,2); b21 = 7 phát hai cặp, mũi tên đứt, tới (1,1), (2,1); nhãn 16 cặp. Phân phối và nhóm: (1,1) nhận [(B,2,7), (A,1,1), (B,1,5), (A,2,2)]; (1,2) nhận [(A,2,2), (B,1,6), (A,1,1), (B,2,8)]; (2,1) nhận [(A,1,3), (B,2,7), (A,2,4), (B,1,5)]; (2,2) nhận [(B,2,8), (A,2,4), (B,1,6), (A,1,3)]; dưới các hộp ghi (ma trận, j, giá trị) và thứ tự đến tùy ý. Chạy Reduce ở ô (1,1): hai hàng ô theo j = 1, j = 2: a' là 1, 2; b' là 5, 7; tích 5 và 14, gộp 19. Lớp cuối: ba ô còn lại 22, 43, 50; ngoặc dưới bốn hộp, bên trái ghi = AB."/>
 <img class="fragment" data-fragment-index="2" src="img/lec-02/bon-reducer-run-2-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-02/bon-reducer-run-3-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="4" src="img/lec-02/bon-reducer-run-4-slide.svg" alt="" aria-hidden="true"/>
 </figure>
-<p class="fragment" data-fragment-index="1"><strong>Lời giải:</strong> (B), 8 bản ghi, mỗi bản ghi 2 cặp.</p>
-<p class="fragment" data-fragment-index="5">$\tD q$: mỗi ô nhận $2N=4$ giá trị; $\tC\rho$: mỗi phần tử tới $N=2$ ô.</p>
-<aside class="notes"><p>Với $N=2$: mỗi reducer nhận $2N=4$ giá trị, mỗi phần tử tới $N=2$ ô. Bốn ô bằng $AB$ của bài toán thứ ba; ô $(1,1)$ là chỗ duy nhất hàng 1 của $A$ gặp cột 1 của $B$. Lớp đầu gọi lại câu hỏi ở phần mở đầu: $b_{21}$ góp vào $(1,1)$ và $(2,1)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Ví dụ 02.14.</p></aside>
+<p class="fragment" data-fragment-index="5">Mỗi ô nhận $2N=4$ giá trị, mỗi phần tử tới $N=2$ ô: $\tB H=16$.</p>
+<aside class="notes"><p>$N=2$, bốn reducer. Cấp 2 có 8 bản ghi, 4 của $A$ và 4 của $B$, mỗi bản ghi phát 2 cặp. Phương án (A) giữ một cặp mỗi bản ghi như nhân theo hàng; phương án (C) đếm một cặp mỗi ô của tích. Mỗi reducer nhận $2N=4$ giá trị, mỗi phần tử tới $N=2$ ô. Bốn ô bằng $AB$ của bài toán thứ ba; ô $(1,1)$ là chỗ duy nhất hàng 1 của $A$ gặp cột 1 của $B$. Lớp đầu gọi lại câu hỏi ở phần mở đầu: $b_{21}$ góp vào $(1,1)$ và $(2,1)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Ví dụ 02.14.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s06-04" class="example-slide">
-<h2>Tính đúng: nhân bằng một công việc</h2>
-<p><strong>Bất biến:</strong> $L_{(i,k)}$ gồm đúng hàng $i$ của $A$, cột $k$ của $B$.</p>
+<h2>Tính đúng: nhân theo ô</h2>
+<p><strong>Bất biến:</strong> mọi $L_{(i,k)}$ gồm đúng hàng $i$ của $A$, cột $k$ của $B$.</p>
 <table class="ex-table mr-compact">
 <thead><tr><th scope="col">Bước</th><th scope="col">Giữ nhờ</th><th scope="col">Ô $(1,1)$</th></tr></thead>
 <tbody>
-<tr><td>Map</td><td>$a_{ij}$ tới hàng ô $i$, $b_{jk}$ tới cột ô $k$</td><td>1, 2 và 5, 7</td></tr>
+<tr><td>Map</td><td>$a_{ij}\to(i,\cdot)$, $b_{jk}\to(\cdot,k)$, không tới ô khác</td><td>1, 2 và 5, 7</td></tr>
 <tr><td>phân phối</td><td>$h$ là hàm</td><td>4 giá trị</td></tr>
-<tr><td>Reduce</td><td>ghép theo $j$, mọi thứ tự</td><td>$1\cdot5+2\cdot7=19$</td></tr>
+<tr><td>Reduce</td><td>theo $j$; Bổ đề: mọi thứ tự</td><td>$1\cdot5+2\cdot7=19$</td></tr>
 </tbody></table>
 <p>Ma trận đặc: mọi khóa nhận $2N$ giá trị, không lệch tải.</p>
-<aside class="notes"><p>Không Combine: trong một tác vụ Map, hai giá trị cùng khóa $(i,k)$ là hai thừa số chưa ghép cặp. MAP-NHÂN-BẢN giữ bất biến: $a_{ij}$ tới cả hàng ô $i$, $b_{jk}$ tới cả cột ô $k$, và không tới ô nào khác. Reduce đặt mỗi giá trị vào $a'_j$ hay $b'_j$ theo tên và $j$, nên thứ tự của $L$ không ảnh hưởng. Mỗi reducer làm $N$ phép nhân. Mọi số đếm chỉ phụ thuộc $N$, nên với ma trận đặc tốt nhất và xấu nhất trùng nhau; với ma trận thưa các số này là cận trên.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.35; Leskovec và cộng sự 2020, §2.3.10.</p></aside>
+<aside class="notes"><p>Cài đặt: Map cần $N$ và giữ một bản ghi mỗi lần; reducer giữ $a'$, $b'$ dạng bảng $j\mapsto$ giá trị, nhận đủ $2N$ giá trị rồi mới nhân. MAP-NHÂN-BẢN giữ bất biến: $a_{ij}$ tới cả hàng ô $i$, $b_{jk}$ tới cả cột ô $k$, và không tới ô nào khác. Reduce đặt mỗi giá trị vào $a'_j$ hay $b'_j$ theo tên và $j$, nên thứ tự của $L$ không ảnh hưởng; tổng cộng theo mọi thứ tự nhờ Bổ đề về phép toán kết hợp, giao hoán. Mỗi reducer làm $N$ phép nhân. Mọi số đếm chỉ phụ thuộc $N$, nên với ma trận đặc tốt nhất và xấu nhất trùng nhau; với ma trận thưa các số này là cận trên.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.35; Leskovec và cộng sự 2020, §2.3.10.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s06-05" class="example-slide">
 <h2>Chi phí: tỷ lệ nhân bản và kích thước reducer</h2>
-<p>Kích thước reducer (reducer size) $\tD q$: số giá trị tối đa mỗi reducer.</p>
+<p>Kích thước reducer (reducer size) $\tD q$: số giá trị tối đa một reducer nhận.</p>
 <p>Tỷ lệ nhân bản (replication rate) $\tC\rho$: cặp mỗi bản ghi.</p>
-<div class="ex-equation">$$\tB H=\tC\rho\cdot\tA I$$</div>
+<div class="ex-equation">$$\tB H=\tC\rho\cdot\tA I=N\cdot2N^2=2N^3$$</div>
 <table class="ex-table mr-compact">
-<thead><tr><th scope="col"></th><th scope="col">$\tC\rho$</th><th scope="col">$\tD q$</th><th scope="col">$\tB H$</th><th scope="col">$\tA I$: bản ghi</th></tr></thead>
+<thead><tr><th scope="col"></th><th scope="col">$\tC\rho$</th><th scope="col">$\tD q$</th><th scope="col">$\tB H$</th><th scope="col">$\tA I$</th></tr></thead>
 <tbody>
 <tr><td>cấp 2</td><td>2</td><td>4</td><td>$2\cdot8=16$</td><td>8</td></tr>
 <tr><td>cấp 1000</td><td>1000</td><td>2000</td><td>$1000\cdot2\cdot10^6=2\cdot10^9$</td><td>$2\cdot10^6$</td></tr>
 </tbody>
 </table>
-<p><strong>Trực quan.</strong> $N^3$ phép nhân, mỗi phép hai giá trị gửi riêng.</p>
-<aside class="notes"><p>$I$ là số bản ghi đầu vào, $I=\lvert\mathcal I\rvert$, vì mỗi bản ghi được đọc đúng một lần. $q$ lấy giá trị nhiều nhất vì bộ nhớ phải đủ cho reducer nặng nhất. Mỗi reducer nhận $\lvert L_\kappa\rvert\le q$ giá trị. Một công việc: $\rho=N$, $q=2N$, $H=2N^3$, gấp $N$ lần $I=2N^2$, vì có $N^3$ phép nhân và mỗi phép dùng hai giá trị gửi riêng; công thức này đúng khi không Combine. $q$ nhỏ thì danh sách vừa bộ nhớ một máy và nhiều reducer chạy song song: với $N=1000$, mỗi reducer chỉ dùng 2 000 giá trị. Để so sánh: nhân theo hàng trên ví dụ $4\times4$ có $\rho=1$, $q=4$; đếm từ trên hai văn bản có $\rho=1$ khi mỗi lần xuất hiện của từ là một đầu vào, $\rho=5/2$ khi mỗi văn bản là một đầu vào.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Định nghĩa 02.33, Mệnh đề 02.36; Leskovec và cộng sự 2020, §2.6.1, tr. 61–62.</p></aside>
+<p><strong>Trực quan.</strong> $N^3$ phép nhân, mỗi phép cần hai giá trị gửi riêng.</p>
+<aside class="notes"><p>$I$ là số bản ghi đầu vào, $I=\lvert\mathcal I\rvert$, vì mỗi bản ghi được đọc đúng một lần. $q$ lấy giá trị nhiều nhất vì bộ nhớ phải đủ cho reducer nặng nhất. Thời gian: mỗi reducer làm $N$ phép nhân, $N-1$ phép cộng; tổng $N^3$ phép nhân như một máy, và vì mọi số đếm chỉ phụ thuộc $N$, tốt nhất bằng xấu nhất. Mỗi reducer nhận $\lvert L_\kappa\rvert\le q$ giá trị. Một công việc: $\rho=N$, $q=2N$, $H=2N^3$, gấp $N$ lần $I=2N^2$, vì có $N^3$ phép nhân và mỗi phép dùng hai giá trị gửi riêng; công thức này đúng khi không Combine. $q$ nhỏ thì danh sách vừa bộ nhớ một máy và nhiều reducer chạy song song: với $N=1000$, mỗi reducer chỉ dùng 2 000 giá trị. Để so sánh: nhân theo hàng trên ví dụ $4\times4$ có $\rho=1$, $q=4$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Định nghĩa 02.33, Mệnh đề 02.36; Leskovec và cộng sự 2020, §2.6.1, tr. 61–62.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s06-06" class="example-slide">
-<h2>Bài tập 02.4: chi phí truyền thông của nhân bằng một công việc</h2>
-<p><strong>Câu hỏi:</strong> tính $C$ của nhân theo ô, theo $N$.</p>
+<h2>Bài tập 02.4: chi phí truyền thông của nhân theo ô</h2>
+<p><strong>Câu hỏi:</strong> tính $C$ của NHÂN-MA-TRẬN-MỘT-CÔNG-VIỆC theo $N$.</p>
 <p><strong>Lời giải:</strong> cấp 2 đọc 8, gửi 16: $C=24$; tổng quát:</p>
 <div class="ex-equation">$$C=\tA I+\tB H=2N^2+2N^3$$</div>
 <p>$\tB H$ gấp $N$ lần $\tA I$.</p>
@@ -995,7 +999,7 @@ REDUCE-KHỐI((î, k̂), L)
 <section data-slide-id="lec02-s07-04" class="example-slide">
 <h2>Ý tưởng chứng minh: cận dưới cho một công việc</h2>
 <div class="mr-split mr-fig45">
-<figure class="mr-figure"><img src="img/lec-02/can-duoi-slide.svg" role="img" alt="Vẽ phẳng: A bên trái, B phía trên, lưới AB ở giữa, N = 4. Reducer giữ s hàng trọn của A, ngoặc dọc ghi sN số, và t cột trọn của B, ngoặc ghi tN số; hộp tổng ≤ qω. Khối s × t ô của AB tô, nhãn st ô, nhãn phải trọn hàng; một phần hàng không trọn tô xám, nhãn phần hàng: bỏ. Ô phụ với qω = 16 giá trị: 2 hàng, 2 cột: 4 ô (đậm); 3 hàng, 1 cột: 3 ô (nhạt); nhãn lớn nhất khi s = t."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/can-duoi-slide.svg" role="img" alt="Vẽ phẳng với N = 4: A bên trái, B phía trên, lưới AB ở giữa. Reducer giữ s hàng trọn của A, ngoặc dọc ghi s hàng, sN số, và t cột trọn của B, ngoặc ghi t cột, tN số; hộp sN + tN ≤ qω. Khối s × t ô của AB tô, nhãn st ô, nhãn phải trọn hàng; một phần hàng không trọn tô xám, nhãn phần hàng: tốn chỗ. Ô phụ với qω = 16 giá trị: 2 hàng, 2 cột cho 4 ô (đậm); 3 hàng, 1 cột cho 3 ô (nhạt); nhãn lớn nhất khi s = t."/></figure>
 <div>
 <ol>
 <li>Ô $(i,k)$ cần đủ hàng $i$, cột $k$ ở cùng reducer.</li>
@@ -1003,7 +1007,7 @@ REDUCE-KHỐI((î, k̂), L)
 <li>Phủ $N^2$ ô:</li>
 </ol>
 <div class="ex-equation">$$\begin{aligned}&amp;st\le\big(\tfrac{s+t}2\big)^2\le\tfrac{q_\omega^2}{4N^2}\\&amp;\textstyle\sum_\omega q_\omega=\tB H=2N^2\tC\rho\\&amp;\textstyle\sum_\omega\frac{q_\omega^2}{4N^2}\ge N^2\\&amp;\textstyle\Longrightarrow\ \sum_\omega q_\omega^2\ge4N^4\ \Longrightarrow\ \tC\rho\ge\frac{2N^2}{\tD q}\end{aligned}$$</div>
-<p>$N=1000$, $q=2\cdot10^4$: $\rho\ge100$, $H\ge2\cdot10^8$; nhóm hàng–cột, $g=100$, đạt cận.</p>
+<p>$N=1000$, $q=2\cdot10^4$: $\rho\ge100$; nhóm hàng–cột đạt cận: $s=N/g$, $t=N/g$.</p>
 </div>
 </div>
 <aside class="notes"><p>Reducer $\omega$ tính ô $(i,k)$ chỉ khi nhận đủ hàng $i$ của $A$ và cột $k$ của $B$. Reducer $\omega$ nhận $q_\omega\le q$ giá trị; giữ $s$ hàng trọn và $t$ cột trọn tốn $N(s+t)$ giá trị trong số đó, nên $N(s+t)\le q_\omega$, và theo bất đẳng thức giữa trung bình cộng và trung bình nhân $st\le q_\omega^2/(4N^2)$; trường hợp $s=t$ là Bài tập 02.8 của buổi bài tập. Cộng số ô theo mọi reducer: mỗi ô phải được phủ, nên tổng ít nhất $N^2$; bước cuối, từ $\sum_\omega q_\omega^2\ge4N^4$ tới $\rho\ge2N^2/q$, là Bài tập 02.5. Cận chỉ áp cho reducer tính trọn ô; muốn $H$ nhỏ hơn ở cùng $q$ phải dùng hơn một công việc.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Nhận xét 02.39; Leskovec và cộng sự 2020, §2.6.7, tr. 70–71.</p></aside>
@@ -1083,7 +1087,7 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <div class="ex-equation">$$\tD q=\underbrace{(N/g)^2}_{A}+\underbrace{(N/g)^2}_{B}=\frac{2N^2}{g^2},\qquad g=N\sqrt{2/\tD q}$$</div>
 <div class="ex-equation">$$\tB{H_1}+\tB{H_2}=\underbrace{2N^2\cdot g}_{(1)}+\underbrace{N^2\cdot g}_{(2)}=3gN^2=\frac{3\sqrt2\,N^3}{\sqrt{\tD q}}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) $g$ bản sao</span> · <span class="legend-item">(2) $g$ tổng bộ phận</span></p>
-<p><strong>Trực quan.</strong> Mỗi giá trị dùng cho $u=N/g$ phép nhân.</p>
+<p><strong>Trực quan.</strong> $N^3$ phép nhân, mỗi giá trị dùng $u=N/g$ lần: $\tB H=2N^3/u+N^3/u$.</p>
 <div class="box question-box">
 <p><strong>Câu hỏi:</strong> cùng $q$, $\tB H$ hai công việc nhỏ hơn khi nào? (A) mọi $q$ (B) $q&lt;8N^2/9$ (C) $q\le2N$</p>
 </div>
@@ -1135,13 +1139,15 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <h2>Vấn đề trung tâm</h2>
 <p><strong>Câu hỏi:</strong> khóa nào gom đủ tổng; đọc, gửi ít nhất bao nhiêu?</p>
 <figure class="handrun-stack">
-<img class="fragment" data-fragment-index="1" src="img/lec-02/khoa-ba-bai-toan-run-1-slide.svg" role="img" alt="Dải ba ô, hiện dần. Ô 1, khóa: từ: máy 1 đọc mèo chó mèo, phát (mèo, 2) viền đậm, nhãn gộp tại máy, và (chó, 1); máy 2 đọc chó chim, phát (chim, 1) và (chó, 1); hai cặp (chó, 1) có mũi tên về hộp chó: 2, nhãn gom qua mạng; dòng số H: 5 còn 4 cặp. Ô 2, khóa: hàng: lưới 4 × 4 có vạch đứt giữa cột 2 và 3, nhãn 2 dải, trên hai nửa ghi v1, v2 và v3, v4; hàng 4 viền đậm ghi bốn tích 1, 2, 0, 8, mũi tên về hộp y4 = 11, nhãn tích hàng 4; dòng số I = 16 + 4·4 = 32 và dải: 16 + 4·2 = 24. Ô 3, khóa: ô, khối: lưới 4 × 4 của AB, ô (1, 3) viền đậm, dải hàng 1 của A bên trái, dải cột 3 của B bên trên; dòng một việc, q = 8: 128 = cận. Lớp cuối đổi ô 3 thành khối (1, 2) cỡ 2 × 2, nhận một khối 2×2 của A và một khối 2×2 của B, hai nửa nét đứt chồng lên khối, nhãn thêm nhóm j; dòng hai việc, q = 8: 64 + 32; dòng tổng bộ phận, 96 &lt; 128."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-02/khoa-ba-bai-toan-run-1-slide.svg" role="img" alt="Dải ba ô, sáu lớp. Ô 1, khóa: từ. Lớp 1: máy 1 đọc mèo chó mèo, phát hai thẻ (mèo, 1) và (chó, 1); máy 2 đọc chó chim, phát (chim, 1) và (chó, 1); hai cặp (chó, 1) có mũi tên về hộp chó: 2, nhãn gom qua mạng; dòng H = 5 cặp, mèo gửi 2 lần. Lớp 2: hai thẻ (mèo, 1) chập thành (mèo, 2) viền đậm, nhãn gộp tại máy; dòng H: 5 còn 4 cặp. Ô 2, khóa: hàng. Lớp 3: lưới 4 × 4, 16 bản ghi, chia bốn khối đánh số tác vụ 1 đến 4; bên phải bốn thanh v1 đến v4, mỗi tác vụ một thanh, cả bốn ô tô màu, nhãn tác vụ đọc v; dòng I = 16 + 4·4 = 32. Lớp 4: vạch đứt giữa cột 2 và 3, nhãn 2 dải; tác vụ 1 và 3 chỉ tô v1, v2, tác vụ 2 và 4 chỉ tô v3, v4, ô còn lại gạch chéo; dòng dải: 16 + 4·2 = 24. Ô 3, khóa: ô, khối; A bên trái, B phía trên, AB ở giữa. Lớp 5: hàng 1 của A, cột 3 của B và ô (1, 3) của AB viền đậm; nhãn theo ô, q = 4 + 4, 128 = cận. Lớp 6: khối (1, 2) của AB viền đậm; A hàng 1–2 cột 1–2 tô đậm, nhãn ĵ=1, cột 3–4 tô nhạt nét đứt, nhãn ĵ=2; B hàng 1–2 cột 3–4 tô đậm, nhãn ĵ=1, hàng 3–4 cột 3–4 tô nhạt nét đứt, nhãn ĵ=2; nhãn theo ô: 128 mờ, hai việc, q = 4 + 4, việc 2 cộng 2 tổng mỗi ô; dòng H = 64 + 32 = 96 &lt; 128, dưới 64 ghi bản sao, dưới 32 ghi tổng bộ phận."/>
 <img class="fragment" data-fragment-index="2" src="img/lec-02/khoa-ba-bai-toan-run-2-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-02/khoa-ba-bai-toan-run-3-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="4" src="img/lec-02/khoa-ba-bai-toan-run-4-slide.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="5" src="img/lec-02/khoa-ba-bai-toan-run-5-slide.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="6" src="img/lec-02/khoa-ba-bai-toan-run-6-slide.svg" alt="" aria-hidden="true"/>
 </figure>
-<p class="fragment" data-fragment-index="4">Cùng $\tD q=8$, $N=4$: hai công việc gửi 96, dưới cận 128 của một công việc.</p>
-<aside class="notes"><p>Đếm từ: khóa là từ; Combine gộp cặp trùng trong một máy, cặp trùng giữa hai máy vẫn phải gửi; $H$ từ 5 còn 4. Tích $Av$: khóa là hàng; chia dải thì mỗi tác vụ chỉ đọc một đoạn $v$, $I$ từ 32 còn 24 ở $\beta=2$; lượng gửi không quá $n=16$, có Combine còn 8. Tích $AB$: một công việc, khóa là ô hay khối ô, gửi không ít hơn $4N^4/q$; ở $N=4$, $q=8$ là $4\cdot256/8=128$, theo ô đạt đúng cận này; nhóm $g=2$ ở $q=16$ gửi 64, cũng bằng cận. Hai công việc, khóa $(\hat\imath,\hat\jmath,\hat k)$, gửi $3\sqrt2\cdot64/\sqrt8=96$ ở cùng $q=8$ và đọc thêm $gN^2=32$ tổng bộ phận. Một công việc trên $10^4$ máy chạy một ngày gặp khoảng 10 lần máy hỏng; phục hồi ở mục Đọc thêm của ghi chú.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Tóm tắt chương, đoạn cuối §7.</p></aside>
+<p class="fragment" data-fragment-index="6">Phần tử góp vào $N$ ô phải nhân bản: 96 so với 128 ở $\tD q=8$.</p>
+<aside class="notes"><p>Đếm từ: Combine gộp hai cặp (mèo, 1) trong máy 1, còn hai cặp (chó, 1) ở hai máy vẫn phải gửi; $H$ từ 5 còn 4. Tích $Av$: khóa là hàng, vì mỗi $a_{ij}$ chỉ góp vào $y_i$; bốn tác vụ, mỗi tác vụ đọc một khối $2\times2$ và cả $v$: $I=16+4\cdot4=32$; chia hai dải thì mỗi tác vụ chỉ đọc đoạn $v$ của dải mình, $I=24$; khi $v$ cần 8 TB, mỗi đoạn phải vừa bộ nhớ một máy. Tích $AB$: theo ô, $q=2N=8$, gửi $2N^3=128$, đúng cận $4N^4/q$ của mọi thuật toán một công việc. Hai công việc với $g=2$, cùng $q=2(N/g)^2=8$: công việc 1 gửi $2gN^2=64$ bản sao, công việc 2 nhận $gN^2=32$ tổng bộ phận, mỗi ô 2 tổng. Reducer của công việc 1 không tính trọn ô nào, nên cận không áp dụng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Tóm tắt chương, đoạn cuối §7; Mệnh đề 02.30, 02.36, 02.41; Nhận xét 02.39.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s08-02" class="example-slide">
@@ -1149,61 +1155,58 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <table class="ex-table mr-compact">
 <thead><tr><th scope="col">Thuật toán (khóa)</th><th scope="col">Ví dụ</th><th scope="col">Vì sao</th></tr></thead>
 <tbody>
-<tr class="fragment"><td>đếm từ ($w$)</td><td>$\tB H=5$ cặp</td><td>mọi cặp của $w$ về một lần Reduce</td></tr>
-<tr class="fragment"><td>Combine, trung bình</td><td>$\tB H=4$; $(15,3)\to\mu=5$</td><td>$\oplus$ kết hợp, giao hoán; gửi $(s,c)$, chia ở cuối</td></tr>
-<tr class="fragment"><td>theo hàng, dải ($i$)</td><td>$\tA I=16+4\cdot4=32$; dải: $24$</td><td>$a_{ij}$ góp vào $y_i$; dải chỉ cần đoạn $v$</td></tr>
-<tr class="fragment"><td>theo ô ($(i,k)$)</td><td>$\tB H=2N^3=128$, $\tD q=8$</td><td>mỗi phần tử tới $N$ ô</td></tr>
-<tr class="fragment"><td>nhóm ($(\hat\imath,\hat k)$)</td><td>$\tB H=4N^4/\tD q=64$, $\tD q=16$; bằng cận</td><td>$g$ bản sao thay cho $N$</td></tr>
-<tr class="fragment"><td>hai việc ($(\hat\imath,\hat\jmath,\hat k)$)</td><td>$\tB H=3\sqrt2N^3/\sqrt{\tD q}=96$, $\tD q=8$</td><td>tổng bộ phận, việc 2 cộng</td></tr>
+<tr class="fragment"><td>đếm từ ($w$)</td><td>$\tB H=5$</td><td>cặp của $w$ về một Reduce</td></tr>
+<tr class="fragment"><td>↳ Combine</td><td>$\tB H=4$</td><td>$\oplus$ kết hợp, giao hoán</td></tr>
+<tr class="fragment"><td>↳ trạng thái $(s,c)$</td><td>$(15,3)\to5$; tb cục bộ: $(3+9)/2=6\ne5$</td><td>chia ở cuối</td></tr>
+<tr class="fragment"><td>theo hàng ($i$)</td><td>$N=4$: $\tA I=32$</td><td>$a_{ij}$ chỉ góp vào $y_i$</td></tr>
+<tr class="fragment"><td>↳ dải</td><td>$\tA I=24$</td><td>cột $j$ cần $v_j$; đoạn vừa bộ nhớ</td></tr>
+<tr class="fragment"><td>theo ô ($(i,k)$)</td><td>$N=4$, $\tD q=8$: $\tB H=128$ = cận</td><td>mỗi phần tử tới $N$ ô</td></tr>
+<tr class="fragment"><td>↳ nhóm ($(\hat\imath,\hat k)$)</td><td>$\tD q=16$: $\tB H=64$ = cận; $\tD q=8$: $g=N$</td><td>$g$ bản sao thay $N$</td></tr>
+<tr class="fragment"><td>↳ hai việc ($(\hat\imath,\hat\jmath,\hat k)$)</td><td>$\tD q=8$: $\tB H=64+32=96$</td><td>không tính trọn ô: ngoài cận</td></tr>
 </tbody>
 </table>
-<aside class="notes"><p>Hàng trung bình: gửi $(s,c)$, $(6,2)\oplus(9,1)=(15,3)$, $\phi=15/3=5$; trung bình cục bộ cho $(3+9)/2=6$, sai. Hàng theo hàng: mỗi bản ghi góp vào đúng một $y_i$, nên khóa $i$ gom đủ; theo dải, cột $j$ chỉ cần $v_j$, nên mỗi tác vụ đọc một đoạn $v$. Theo ô: mỗi $a_{ij}$ góp vào $N$ ô của hàng $i$, nên gửi $N$ bản: $H=2N^2\cdot N$. Nhóm hàng–cột: mỗi phần tử gửi $g$ bản, $H=2gN^2$ với $q=2N^2/g$. Hai việc: $H_1+H_2=2gN^2+gN^2$; reducer không giữ trọn hàng $i$ và cột $k$, nên không bị cận một công việc ràng buộc; thắng khi $q&lt;8N^2/9$. Số ở $N=4$: theo ô $2\cdot64=128$ với $q=8$; nhóm $g=2$: $4\cdot256/16=64$ với $q=16$; hai việc $g=2$: $64+32=96$ với $q=8$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Tóm tắt chương; Mệnh đề 02.13, 02.21, 02.29, 02.32, 02.36, 02.38, 02.41.</p></aside>
+<aside class="notes"><p>Mỗi bài toán một thuật toán chính, các dòng có dấu ↳ là cải tiến của nó. Trung bình: trung bình cục bộ cho $(3+9)/2=6$, sai, vì 3 thay hai số còn 9 thay một số; gửi $(s,c)$, $(6,2)\oplus(9,1)=(15,3)$, $\phi=15/3=5$. Theo hàng: mỗi bản ghi góp vào đúng một $y_i$, nên khóa $i$ gom đủ; theo dải, cột $j$ chỉ cần $v_j$, nên mỗi tác vụ đọc một đoạn $v$, và đoạn đó vừa bộ nhớ khi $v$ quá lớn. Theo ô: mỗi $a_{ij}$ góp vào $N$ ô của hàng $i$, nên gửi $N$ bản: $H=2N^2\cdot N$. Nhóm hàng–cột: mỗi phần tử gửi $g$ bản, $H=2gN^2$ với $q=2N^2/g$; ở $q=8$, $N=4$ phải lấy $g=4=N$, tức theo ô. Hai việc: $H_1+H_2=2gN^2+gN^2$; reducer không giữ trọn hàng $i$ và cột $k$, nên không bị cận một công việc ràng buộc; thắng khi $q&lt;8N^2/9$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Tóm tắt chương; Mệnh đề 02.13, 02.21, 02.29, 02.32, 02.36, 02.38, 02.41.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s08-03" class="example-slide">
 <h2>Tổng kết: tính đúng và chi phí</h2>
-<p><strong>Bất biến:</strong> mỗi khóa, $\bigoplus$ giá trị chờ gửi ở mọi máy không đổi.</p>
-<table class="ex-table mr-compact">
-<thead><tr><th scope="col">Bước</th><th scope="col">Giữ nhờ</th></tr></thead>
-<tbody>
-<tr><td>Map</td><td>mỗi số hạng đọc một lần</td></tr>
-<tr><td>Combine</td><td>$\oplus$ kết hợp, giao hoán; Reduce $=\phi(\bigoplus L)$</td></tr>
-<tr><td>phân phối</td><td>$h$ là hàm</td></tr>
-<tr><td>Reduce</td><td>bất kể thứ tự</td></tr>
-</tbody>
-</table>
-<p>Combine: $\tB H$ từ tổng số khóa mỗi tác vụ tới số cặp phát.</p>
-<p>Một công việc, reducer tính trọn ô: $\tB H\ge4N^4/\tD q$.</p>
-<aside class="notes"><p>Bất biến chung của các trang tính đúng: đếm từ, Combine, nhân theo hàng. $\mathcal K(Z_p)$ là tập khóa khác nhau ở tác vụ $p$; tốt nhất khi Combine gộp đủ trong mọi tác vụ, xấu nhất khi không cặp nào gộp được, $\lvert Z\rvert$ là số cặp Map phát (Mệnh đề 02.22). Cận dưới (Nhận xét 02.39): mỗi reducer cỡ $q$ phủ không quá $q^2/(4N^2)$ ô, nên $\rho\ge2N^2/q$, tức $H=2N^2\rho\ge4N^4/q$; ở $N=1000$, $q=2\cdot10^4$: $\rho\ge100$. Thời gian cộng $n$ số trên $P$ máy, có Combine: $T_P=(n/P-1+P-1)\tau$, gồm $n/P-1$ phép cộng ở mỗi máy và $P-1$ ở bước cuối; $n=16$, $P=4$ cho $6\tau$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.13, 02.17, 02.21, 02.22; Nhận xét 02.39.</p></aside>
+<p><strong>Bất biến:</strong></p>
+<ul>
+<li>đếm từ, $Av$: mỗi khóa, $\bigoplus$ giá trị trên mọi máy luôn bằng tổng cần tính;</li>
+<li>$AB$: khóa $(i,k)$ nhận đủ hàng $i$, cột $k$.</li>
+</ul>
+<figure class="mr-figure"><img src="img/lec-02/bat-bien-tong-ket-slide.svg" role="img" alt="Bảng hình bốn cột Map, Combine, phân phối, Reduce; dưới tên mỗi cột là lý do giữ: đọc một lần; ⊕ kết hợp, giao hoán; h là hàm; bất kể thứ tự. Hàng mèo, ⊕ = 2: [1, 1], [2], [2], ra 2 viền đậm. Hàng ô (1, 1) của tích hai ma trận cấp 2: Map gửi 1, 2, 5, 7; Combine không gộp; phân phối [1, 2, 5, 7] đủ hàng 1, cột 1; Reduce 1·5 + 2·7 = 19 viền đậm. Mũi tên xám nối các cột."/></figure>
+<p class="fragment">Combine chạy đủ: $\tB H$ = cộng số khóa khác nhau từng tác vụ (4); không chạy: $\lvert Z\rvert$ (5).</p>
+<p class="fragment">Một công việc: reducer cỡ $\tD q$ phủ không quá $\tD q^2/(4N^2)$ ô, nên $\tB H\ge4N^4/\tD q$.</p>
+<aside class="notes"><p>Hai hàng của hình là hai bất biến: với mèo, tổng các giá trị đang có ở mọi máy luôn bằng 2 qua bốn bước; với ô (1, 1), danh sách của khóa luôn gồm đủ 1, 2 của hàng 1 và 5, 7 của cột 1. Reduce phát $\phi(\bigoplus L)$, với $\phi$ đồng nhất ở đếm từ và $\phi(s,c)=s/c$ ở trung bình. Combine chạy đủ ở mọi tác vụ: $H=\sum_p\lvert\mathcal K(Z_p)\rvert=2+2=4$; Combine không chạy: $H=\lvert Z\rvert=5$ (Mệnh đề 02.22). Theo dữ liệu, $H$ có Combine nhỏ nhất là $m$, khi mỗi tác vụ chỉ một khóa. Cận dưới (Nhận xét 02.39): reducer giữ $s$ hàng đủ, $t$ cột đủ có $N(s+t)\le q$ và phủ $st\le q^2/(4N^2)$ ô; phủ $N^2$ ô cần $\rho\ge2N^2/q$, tức $H=2N^2\rho\ge4N^4/q$. Ở $N=4$: $q=8$ cho mỗi reducer 1 ô, $H\ge128$; $q=16$ cho 4 ô, $H\ge64$. Thời gian cộng $n$ số trên $P$ máy có Combine: $T_P=(n/P-1+P-1)\tau$, $n=16$, $P=4$ cho $6\tau$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Mệnh đề 02.13, 02.17, 02.21, 02.22; Nhận xét 02.39.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s08-04" class="example-slide">
-<h2>Bài tập: ba thuật toán nhân hai ma trận ở cấp 12</h2>
-<p><strong>Câu hỏi:</strong> $N=12$, $g=3$: $\tB H$, $\tD q$ của ba thuật toán; cận ở $\tD q=32$.</p>
-<div class="ex-equation">$$\tB H=2gN^2,\ \tD q=\frac{2N^2}{g};\qquad\tB{H_1}+\tB{H_2}=3gN^2,\ \tD q=\frac{2N^2}{g^2}$$</div>
+<h2>Tổng kết: câu hỏi tự kiểm tra</h2>
+<p><strong>Câu hỏi:</strong></p>
+<ol>
+<li>$A$: $F_A$ khối, $v$: $F_v$ khối, $m$ tác vụ đọc trọn khối: mấy lần truyền? <span class="fragment">$F_A+mF_v$: $v$ đọc $m$ lần.</span></li>
+<li>Trạng thái gộp cho phương sai? <span class="fragment">$(s,s_2,c)$ với $s_2=\sum x^2$; $\oplus$ cộng từng thành phần; ${\phi=s_2/c-(s/c)^2}$.</span></li>
+<li>$N=10^6$, $n=10^7$, $m=100$, máy giữ $10^5$ số $v$: $\beta$, $\tA I$? <span class="fragment">$\beta\ge10$; $\beta=10$: $\tA I=2\cdot10^7$; $\beta$ lớn: $\tA I$ giảm, $\tB H$ không giảm.</span></li>
+</ol>
+<aside class="notes"><p>Lời giải. 1. Mỗi phần đầu vào gồm trọn một số khối của $A$, nên mỗi khối $A$ đọc một lần; mỗi tác vụ đọc cả $v$: $F_A+mF_v$, là $I=n+mN$ đếm theo khối (Mệnh đề 01.5, 02.30). 2. $(s,s_2,c)$; Map phát $(a_i,a_i^2,1)$, Combine và Reduce cộng từng thành phần, $\phi=s_2/c-(s/c)^2$ (Mệnh đề 02.21, Định nghĩa 02.23). 3. Bộ nhớ cho $\beta\ge10$, giá trị nhỏ nhất bộ nhớ cho phép; ở $\beta=10$, $I=10^7+100\cdot10^5=2\cdot10^7$ (Mệnh đề 02.32). $\beta$ lớn hơn giảm $I$, chẳng hạn $\beta=20$ cho $1{,}5\cdot10^7$, nhưng hàng ở nhiều dải hơn nên $H$ không giảm.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, câu hỏi ôn cuối chương 1–3.</p></aside>
+</section>
+
+<section data-slide-id="lec02-s08-05" class="example-slide">
+<h2>Bài tập 02.14 (b), (c): ba thuật toán nhân hai ma trận ở cấp 12</h2>
+<p><strong>Câu hỏi:</strong> $N=12$, $\tD q\le32$: $\tB H$, $\tD q$ của theo ô, nhóm và hai việc ($g=3$)?</p>
 <p><strong>Lời giải:</strong></p>
 <table class="ex-table mr-compact">
 <thead><tr><th scope="col">Thuật toán</th><th scope="col">$\tB H$</th><th scope="col">$\tD q$</th><th scope="col">$\tB H\cdot\tD q$</th><th scope="col">$\tD q\le32$</th></tr></thead>
 <tbody>
-<tr class="fragment" data-fragment-index="1"><td>theo ô, $g=N$</td><td>$3456$</td><td>$24$</td><td>$82944$</td><td>✓</td></tr>
-<tr class="fragment" data-fragment-index="2"><td>nhóm, $g=3$</td><td>$864$</td><td>$96$</td><td>$82944$</td><td><strong>✗</strong></td></tr>
-<tr class="fragment" data-fragment-index="3"><td>hai công việc, $g=3$</td><td>$864+432=1296$</td><td>$32$</td><td>$41472$</td><td>✓</td></tr>
-<tr class="fragment" data-fragment-index="4"><td>cận, $\tC\rho\ge288/32=9$</td><td>$\ge2592$</td><td>$32$</td><td>$\ge82944$</td><td>—</td></tr>
+<tr class="fragment" data-fragment-index="1"><td>theo ô, $g=N$</td><td>$2gN^2=3456$</td><td>$2N^2/g=24$</td><td>$82944$</td><td>✓</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>nhóm, $g=3$</td><td>$2gN^2=864$</td><td>$2N^2/g=96$</td><td>$82944$</td><td><strong>✗</strong></td></tr>
+<tr class="fragment" data-fragment-index="3"><td>hai việc, $g=3$</td><td>$2gN^2+gN^2=1296$</td><td>$2N^2/g^2=32$</td><td>$41472$</td><td>✓</td></tr>
+<tr class="fragment" data-fragment-index="4"><td>cận, $\tC\rho\ge288/32=9$</td><td>$\ge2N^2\tC\rho=2592$</td><td>$32$</td><td>$\ge82944$</td><td>—</td></tr>
 </tbody>
 </table>
-<p class="fragment" data-fragment-index="5"><strong>Kết luận:</strong> theo ô, nhóm đạt cận $\tB H\tD q=4N^4$; ở $\tD q=32$, hai công việc gửi nửa cận.</p>
-<aside class="notes"><p>Câu (a) của bài chạy mã, để ở nhà. $2N^2=288$ phần tử; $H=\rho\cdot2N^2$. Theo ô là nhóm với $g=N$, nên hai hàng đầu cùng công thức: một công việc là cả một họ thuật toán, mọi thuật toán trong họ có $Hq\ge4N^4=82944$, theo ô và nhóm đạt dấu bằng. Hai công việc có tích bằng một nửa: nằm dưới đường cong ở trang so sánh. Ở cùng $q=72$: nhóm $g=4$ gửi 1 152, hai công việc $g=2$ gửi 864, tỷ số $4/3$. Ở $q\le32$, nhóm cần $g$ chia hết 12 và $288/g\le32$, nên $g=12$, tức theo ô, gửi 3 456; hai công việc gửi 1 296, đúng $3/8$ lần.</p><p class="note-source"><strong>Nguồn:</strong> Bài tập 02.14(b)(c) của tệp bài tập Bài 02; Leskovec và cộng sự 2020, Exercise 2.5.1(d), tr. 59, và Exercise 2.6.2, tr. 74.</p></aside>
-</section>
-
-<section data-slide-id="lec02-s08-05" class="example-slide">
-<h2>Tổng kết: câu hỏi tự kiểm tra</h2>
-<p><strong>Câu hỏi:</strong></p>
-<ol>
-<li>$F_A$ khối $A$, $F_v$ khối $v$, $m$ tác vụ, mỗi phần trọn khối: mấy lần truyền? <span class="fragment">$F_A+mF_v$.</span></li>
-<li>Trạng thái gộp cho phương sai? <span class="fragment">$(s,s_2,c)$ với $s_2=\sum x^2$; $\oplus$ cộng từng thành phần; $\phi=s_2/c-(s/c)^2$.</span></li>
-<li>$N=10^6$, $n=10^7$, $m=100$, máy giữ $10^5$ số của $v$: $\beta$, $\tA I$? <span class="fragment">$\beta\ge10^6/10^5$, tức $\beta=10$; $\tA I=10^7+100\cdot10^5$.</span></li>
-</ol>
-<aside class="notes"><p>Lời giải. 1. Mỗi phần đầu vào gồm trọn một số khối của $A$, nên mỗi khối $A$ đọc một lần; mỗi tác vụ đọc cả $v$: $F_A+mF_v$, là $I=n+mN$ đếm theo khối (Mệnh đề 01.5, 02.30). 2. $(s,s_2,c)$; Map phát $(a_i,a_i^2,1)$, Combine và Reduce cộng từng thành phần, $\phi=s_2/c-(s/c)^2$ (Mệnh đề 02.21, Định nghĩa 02.23). 3. $\beta=10$, $I=10^7+100\cdot10^5=2\cdot10^7$ (Mệnh đề 02.32).</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, câu hỏi ôn cuối chương 1–3.</p></aside>
+<p class="fragment" data-fragment-index="5">Ở $\tD q\le32$: $12(s+t)\le32$, mỗi reducer một ô, tức theo ô; hai việc gửi $3/8$ lần.</p>
+<aside class="notes"><p>Câu (a) của bài chạy mã, để ở nhà. $2N^2=288$ phần tử; $H=\rho\cdot2N^2$. Theo ô là nhóm với $g=N$, nên hai hàng đầu cùng công thức $H=2gN^2$, $q=2N^2/g$: mọi thuật toán một công việc có $Hq\ge4N^4=82944$, theo ô và nhóm đạt dấu bằng. Hai công việc có tích bằng một nửa: nằm dưới đường cong ở trang so sánh. Ở $q\le32$, một reducer nhận $s$ hàng trọn và $t$ cột trọn cần $12(s+t)\le32$, nên $s=t=1$: mỗi reducer một ô, tức theo ô; nhóm cần $g$ chia hết 12 và $288/g\le32$, cũng cho $g=12$, gửi 3 456; cận 2 592 không đạt được bằng $g$ nguyên; hai công việc gửi 1 296, bằng $3/8$ của 3 456 và một nửa cận. Ở cùng $q=72$: nhóm $g=4$ gửi 1 152, hai công việc $g=2$ gửi 864, tỷ số $4/3$.</p><p class="note-source"><strong>Nguồn:</strong> Bài tập 02.14(b)(c) của tệp bài tập Bài 02; Leskovec và cộng sự 2020, Exercise 2.5.1(d), tr. 59, và Exercise 2.6.2, tr. 74.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s08-06" class="example-slide">
@@ -1220,7 +1223,7 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 </tbody>
 </table>
 <p><a href="material-viewer.html?doc=materials/lec-02/lecture-note.md&amp;deck=lecture-02-mapreduce-va-ngan-xep-xu-ly-du-lieu-lon.html">Ghi chú bài giảng</a> · <a href="material-viewer.html?doc=materials/lec-02/exercises.md&amp;deck=lecture-02-mapreduce-va-ngan-xep-xu-ly-du-lieu-lon.html">Bài tập</a></p>
-<aside class="notes"><p>02.9 xếp vào mục 7 vì câu (b) nối hai công việc như thuật toán khối vuông; 02.12 chạy lời giải của 02.6 và 02.9. Bài thực hành 02.11–02.14 chạy gói mã trong thư mục bài tập Bài 02.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02.</p></aside>
+<aside class="notes"><p>02.14 câu (b), (c) là bài tập của phần Tổng kết; câu (a) chạy gói mã ở nhà. 02.9 xếp vào mục 3: hai công việc nối tiếp chỉ dùng công việc có Combine của mục đó; 02.12 chạy lời giải của 02.6 và 02.9. Bài thực hành 02.11–02.14 chạy gói mã trong thư mục bài tập Bài 02.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s08-07" class="example-slide">
@@ -1260,8 +1263,15 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <section data-slide-id="lec02-s09-02" class="example-slide" data-handrun="true">
 <h2>Bài tập: số nguyên lớn nhất, câu (a), chạy tay</h2>
 <p><strong>Lời giải:</strong> (a) MAP-KHÓA-CHUNG phát $(\kappa_0,a_i)$; REDUCE-LỚN-NHẤT phát $(\kappa_0,\max L)$, làm cả Combine.</p>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+SỐ-LỚN-NHẤT(X, m, r, h)
+1  Y ← CÔNG-VIỆC-MAPREDUCE(X, MAP-KHÓA-CHUNG, REDUCE-LỚN-NHẤT, m, r, h)
+       ▷ có Combine: REDUCE-LỚN-NHẤT
+2  nếu Y rỗng thì báo "không có"     ▷ tệp rỗng: Reduce không chạy
+3  trả x, với (κ₀, x) là cặp duy nhất của Y
+</code></pre>
 <figure class="handrun-stack mr-strip">
-<img class="fragment" data-fragment-index="1" src="img/lec-02/so-lon-nhat-run-1-slide.svg" role="img" alt="Chạy tay số lớn nhất, ba lớp. Cột phần: tác vụ 1 giữ [2, 4], tác vụ 2 giữ [9]. Cột MAP-KHÓA-CHUNG: tác vụ 1 phát (κ0, 2), (κ0, 4); tác vụ 2 phát (κ0, 9); nhãn 3 cặp. Cột COMBINE: tác vụ 1 còn (κ0, 4) viền đậm, nhãn max(2, 4) = 4; tác vụ 2 còn (κ0, 9); nhãn 3 còn 2 cặp. Cột REDUCE-LỚN-NHẤT: hai mũi tên xanh lam về hộp κ0: [4, 9], ra 9 viền đậm; nhãn đầu ra 9."/>
+<img class="fragment" data-fragment-index="1" src="img/lec-02/so-lon-nhat-run-1-slide.svg" role="img" alt="Chạy tay số lớn nhất, ba lớp. Cột phần: tác vụ 1 giữ [2, 4], tác vụ 2 giữ [9]. Cột MAP-KHÓA-CHUNG: tác vụ 1 phát (κ0, 2), (κ0, 4); tác vụ 2 phát (κ0, 9); nhãn 3 cặp. Cột COMBINE: hai thẻ của tác vụ 1 cùng có mũi tên về (κ0, 4) viền đậm, nhãn max(2, 4) = 4; tác vụ 2 còn (κ0, 9); nhãn 3 còn 2 cặp. Cột REDUCE-LỚN-NHẤT: hai mũi tên xanh lam về hộp κ0: [4, 9], ra 9 viền đậm; nhãn đầu ra 9."/>
 <img class="fragment" data-fragment-index="2" src="img/lec-02/so-lon-nhat-run-2-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-02/so-lon-nhat-run-3-slide.svg" alt="" aria-hidden="true"/>
 </figure>
@@ -1276,16 +1286,16 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <thead><tr><th scope="col"></th><th scope="col">Vì sao đúng</th><th scope="col">$\tB H$</th></tr></thead>
 <tbody>
 <tr><td>không Combine</td><td>$\max$ không đổi khi hoán vị</td><td>$n=3$</td></tr>
-<tr><td>có Combine</td><td>$\max$ kết hợp, giao hoán</td><td>số phần khác rỗng: 2</td></tr>
-<tr><td>tệp rỗng</td><td>Reduce không chạy, báo không có</td><td>0 cặp</td></tr>
+<tr><td>có Combine</td><td>$\max$ kết hợp, giao hoán</td><td>chạy đủ: $2\le m$; không chạy: 3</td></tr>
+<tr><td>tệp rỗng</td><td>SỐ-LỚN-NHẤT dòng 2 báo không có</td><td>0 cặp</td></tr>
 </tbody>
 </table>
-<aside class="notes"><p>(b) Không Combine: theo Mệnh đề 02.13, Reduce gọi đúng một lần trên $L_{\kappa_0}$ và phát $\max_ia_i$. Có Combine: $\max(\max(x,y),z)$ và $\max(x,\max(y,z))$ đều là số lớn nhất trong ba số, $\max(x,y)=\max(y,x)$, $\phi$ đồng nhất; đủ ba giả thiết của Mệnh đề 02.21. (c) Mỗi phần khác rỗng có đúng một khóa $\kappa_0$, nên theo Mệnh đề 02.22(a) gửi một cặp; $H=m$ khi mọi phần khác rỗng. Tệp rỗng: không có nhóm, chương trình chính báo không có giá trị lớn nhất. Sai lầm thường gặp: trả 0, hay khởi tạo bằng 0, sai với tệp toàn số âm.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.6(b), (c).</p></aside>
+<aside class="notes"><p>(b) Không Combine: theo Mệnh đề 02.13, Reduce gọi đúng một lần trên $L_{\kappa_0}$ và phát $\max_ia_i$. Có Combine: $\max(\max(x,y),z)$ và $\max(x,\max(y,z))$ đều là số lớn nhất trong ba số, $\max(x,y)=\max(y,x)$, $\phi$ đồng nhất; đủ ba giả thiết của Mệnh đề 02.21. (c) Mỗi phần khác rỗng có đúng một khóa $\kappa_0$, nên theo Mệnh đề 02.22(a) gửi một cặp; $H=m$ khi mọi phần khác rỗng. Bất biến khi có Combine: số lớn nhất của các giá trị đang chờ gửi luôn là 9, qua $[2,4]\,|\,[9]\to[4]\,|\,[9]\to[4,9]$. Tệp rỗng: không có nhóm, dòng 2 của SỐ-LỚN-NHẤT báo không có giá trị lớn nhất. Sai lầm thường gặp: trả 0, hay khởi tạo bằng 0, sai với tệp toàn số âm.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.6(b), (c).</p></aside>
 </section>
 
 <section data-slide-id="lec02-s09-04" class="example-slide">
 <h2>Bài tập: phép loại bản trùng kết hợp và giao hoán</h2>
-<p><strong>Câu hỏi (Bài tập 02.7):</strong> Map phát $(\eta,\eta)$, tức $(\eta,\{\eta\})$, cho mỗi bộ (tuple); Reduce loại bản trùng (duplicate elimination).</p>
+<p><strong>Câu hỏi (Bài tập 02.7):</strong> Map phát $(\eta,\eta)$ cho mỗi bộ (tuple); Reduce loại bản trùng (duplicate elimination); ví dụ $(2,4,2)\,|\,(4)$.</p>
 <p>$\mathcal F$: tập các tập hữu hạn khác rỗng; $\Delta(\mathbf u)$: tập các bộ của dãy $\mathbf u$.</p>
 <ul>
 <li>(a) $\cup$ đóng, kết hợp, giao hoán trên $\mathcal F$.</li>
@@ -1315,13 +1325,18 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <div class="ex-equation">$$\begin{aligned}\textstyle\bigoplus(\{\eta_1\},\ldots,\{\eta_\lambda\})&amp;=\textstyle\bigoplus(\{\eta_1\},\ldots,\{\eta_{\lambda-1}\})\cup\{\eta_\lambda\}\\&amp;=\{\eta_1,\ldots,\eta_{\lambda-1}\}\cup\{\eta_\lambda\}=\{\eta_1,\ldots,\eta_\lambda\}\end{aligned}$$</div>
 <p>Câu (a) và bổ đề gộp tùy thứ tự cho $\Delta(\mathbf u\cdot\mathbf u')=\Delta(\mathbf u)\cup\Delta(\mathbf u')$; hoán vị không đổi $\Delta$.</p>
 <figure class="mr-figure"><img src="img/lec-02/loai-trung-doan-slide.svg" role="img" alt="Dòng trên, nhãn loại ở từng tác vụ: u = (2, 4, 2) qua Δ thành {2, 4}; u′ = (4) qua Δ thành {4}; hai tập hợp lại thành {2, 4}, viền đậm. Dòng dưới, nhãn không Combine: u·u′ = (2, 4, 2, 4) qua Δ thành {2, 4}, viền đậm. Giữa hai kết quả là dấu bằng, nhãn bằng nhau."/></figure>
-<aside class="notes"><p>Bổ đề gộp tùy thứ tự là Bổ đề 02.7: với phép gộp kết hợp, giao hoán, gộp hai dãy nối nhau bằng gộp riêng rồi gộp hai kết quả (vế a), và hoán vị không đổi kết quả (vế b). Đặt $\mathbf s=(\{\eta_1\},\ldots)$ cho $\mathbf u$ và $\mathbf s'$ tương tự cho $\mathbf u'$, thì $\Delta(\mathbf u\cdot\mathbf u')=\bigoplus(\mathbf s\cdot\mathbf s')=\bigoplus\mathbf s\cup\bigoplus\mathbf s'$. Hình kiểm với $\mathbf u=(2,4,2)$, $\mathbf u'=(4)$: loại từng đoạn rồi hợp cho cùng tập với loại trên cả dãy.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.7(b), Kiểm tra lại.</p></aside>
+<aside class="notes"><p>Bổ đề gộp tùy thứ tự là Bổ đề 02.7: với phép gộp kết hợp, giao hoán, gộp hai dãy nối nhau bằng gộp riêng rồi gộp hai kết quả (vế a), và hoán vị không đổi kết quả (vế b). Đặt $\mathbf s=(\{\eta_1\},\ldots)$ cho $\mathbf u$ và $\mathbf s'$ tương tự cho $\mathbf u'$, thì $\Delta(\mathbf u\cdot\mathbf u')=\bigoplus(\mathbf s\cdot\mathbf s')=\bigoplus\mathbf s\cup\bigoplus\mathbf s'$. Hình kiểm với $\mathbf u=(2,4,2)$, $\mathbf u'=(4)$: loại từng đoạn rồi hợp cho cùng tập với loại trên cả dãy. Hình xét mọi khóa cùng lúc; trong công việc, mỗi reducer chỉ thấy các bản của một khóa.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.7(b), Kiểm tra lại.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s09-07" class="example-slide" data-handrun="true">
 <h2>Bài tập: phép loại bản trùng, câu (c), chạy tay</h2>
-<p><strong>Lời giải:</strong> (c) MAP-BỘ-LÀM-KHÓA phát $(\eta,\{\eta\})$; theo (b), mọi $L$ của khóa $\eta$ có $\bigoplus L=\{\eta\}$.</p>
-<p>REDUCE-LOẠI-TRÙNG phát $(\eta,\bigoplus L)$, tức $(\eta,\eta)$; $\cup$ kết hợp, giao hoán nên làm Combine được.</p>
+<p><strong>Lời giải:</strong> (c) MAP-BỘ-LÀM-KHÓA phát $(\eta,\{\eta\})$, tức $(\eta,\eta)$; theo (b), $\bigoplus L=\{\eta\}$.</p>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+LOẠI-TRÙNG(X, m, r, h)
+1  trả CÔNG-VIỆC-MAPREDUCE(X, MAP-BỘ-LÀM-KHÓA, REDUCE-LOẠI-TRÙNG, m, r, h)
+       ▷ có Combine: REDUCE-LOẠI-TRÙNG, phát (η, ⊕L), tức (η, η)
+</code></pre>
+<p>$\cup$ kết hợp, giao hoán và Reduce phát một cặp cùng khóa: làm Combine được.</p>
 <figure class="handrun-stack mr-strip">
 <img class="fragment" data-fragment-index="1" src="img/lec-02/loai-trung-run-1-slide.svg" role="img" alt="Chạy tay loại bản trùng, ba lớp. Cột phần: tác vụ 1 giữ (2, 4, 2), tác vụ 2 giữ (4). Cột MAP-BỘ-LÀM-KHÓA: tác vụ 1 phát (2, {2}), (4, {4}), (2, {2}); tác vụ 2 phát (4, {4}); nhãn 4 cặp. Cột COMBINE: hai cặp (2, {2}) của tác vụ 1 chập thành một, viền đậm, nhãn hai bản 2 còn một; tác vụ 1 còn (2, {2}), (4, {4}), tác vụ 2 còn (4, {4}); nhãn 4 còn 3 cặp. Cột REDUCE-LOẠI-TRÙNG: ba mũi tên xanh lam; khóa 2: [{2}] ra 2; khóa 4: [{4}, {4}] viền đậm, nhãn từ hai tác vụ, ra 4; nhãn đầu ra 2, 4."/>
 <img class="fragment" data-fragment-index="2" src="img/lec-02/loai-trung-run-2-slide.svg" alt="" aria-hidden="true"/>
@@ -1344,7 +1359,7 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 
 <section data-slide-id="lec02-s09-09" class="example-slide">
 <h2>Bài tập: giá trị phân biệt, câu (a)</h2>
-<p><strong>Lời giải:</strong> (a) Map phát $(a_i,a_i)$; Combine, Reduce phát $(a,a)$, như Bài tập 02.7.</p>
+<p><strong>Lời giải:</strong> (a) là LOẠI-TRÙNG với bộ là số nguyên.</p>
 <table class="ex-table mr-compact">
 <thead><tr><th scope="col">Khóa</th><th scope="col">tác vụ 1</th><th scope="col">tác vụ 2</th><th scope="col">Reduce</th></tr></thead>
 <tbody>
@@ -1352,39 +1367,46 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <tr><td>4</td><td>$(4,4)$</td><td></td><td>4</td></tr>
 </tbody>
 </table>
-<p>Mỗi giá trị một khóa, Reduce gọi một lần; tệp rỗng cho đầu ra rỗng.</p>
+<p>Một khóa mỗi giá trị; tệp rỗng: đầu ra rỗng.</p>
 <div class="ex-equation">$$D\le\tB H\le n:\qquad2\le3\le3$$</div>
-<aside class="notes"><p>Tính đúng theo Mệnh đề 02.13: khóa của các cặp trung gian là đúng các giá trị phân biệt, Reduce gọi một lần cho mỗi khóa và phát $(a,a)$ một lần. Có Combine, theo Mệnh đề 02.22(a), tác vụ $p$ gửi một cặp cho mỗi giá trị phân biệt của phần $X_p$, nên $H$ là tổng các số đó: ở ví dụ $2+1=3$. Mỗi giá trị có ở ít nhất một phần nên $H\ge D$; tốt nhất $H=D$ khi mỗi giá trị chỉ ở một phần, xấu nhất $H=n$ khi không phần nào có giá trị lặp, như ví dụ này. Đầu ra có $D$ cặp.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.9(a).</p></aside>
+<p>Bằng $D$: mỗi giá trị ở một phần; bằng $n$: không phần nào lặp.</p>
+<aside class="notes"><p>Map phát $(a_i,a_i)$; Combine và Reduce nhận $(a,L)$, phát $(a,a)$. Tính đúng theo Mệnh đề 02.13: khóa của các cặp trung gian là đúng các giá trị phân biệt, Reduce gọi một lần cho mỗi khóa và phát $(a,a)$ một lần. Có Combine, theo Mệnh đề 02.22(a), tác vụ $p$ gửi một cặp cho mỗi giá trị phân biệt của phần $X_p$, nên $H$ là tổng các số đó: ở ví dụ $2+1=3$. Mỗi giá trị có ở ít nhất một phần nên $H\ge D$; tốt nhất $H=D$ khi mỗi giá trị chỉ ở một phần, xấu nhất $H=n$ khi không phần nào có giá trị lặp, như ví dụ này. Đầu ra có $D$ cặp.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.9(a).</p></aside>
 </section>
 
 <section data-slide-id="lec02-s09-10" class="example-slide">
 <h2>Bài tập: giá trị phân biệt, câu (b), ý tưởng</h2>
 <div class="mr-split mr-rev">
 <div>
-<p><strong>Lời giải:</strong> (b) cộng số phân biệt của từng phần sai khi hai phần chung giá trị:</p>
+<p><strong>Lời giải:</strong> (b) cộng số phân biệt từng phần sai khi hai phần chung giá trị:</p>
 <div class="ex-equation">$$\lvert T\cup T'\rvert&lt;\lvert T\rvert+\lvert T'\rvert$$</div>
-<p>Việc 1 là câu (a); việc 2: MAP-ĐẾM-MỘT đổi $(a,a)$ thành $(\kappa_0,1)$, REDUCE-CỘNG.</p>
+<p>Gộp tập cũng đúng, nhưng một reducer giữ cả $D$ giá trị.</p>
 </div>
 <figure class="mr-figure"><img src="img/lec-02/dem-phan-biet-sai-slide.svg" role="img" alt="Hai hình tròn giao nhau. Hình trái T, nhãn phần 1: [2, 4], chứa 4 ở phần riêng và 2 ở phần giao. Hình phải T′, nhãn phần 2: [2], chỉ chứa 2 ở phần giao. Mũi tên chỉ số 2, nhãn 2 đếm hai lần. Bên phải: 2 + 1 = 3, nhãn sai; |T ∪ T′| = 2."/></figure>
 </div>
-<aside class="notes"><p>$T$, $T'$ là tập giá trị phân biệt của hai phần. Số lượng không phải trạng thái gộp được bằng phép cộng, như trung bình cục bộ ở bài trung bình cộng. Trạng thái đúng là chính tập $T$: một công việc với Map phát $(\kappa_0,\{a_i\})$, gộp bằng $\cup$, $\phi(T)=\lvert T\rvert$ cũng đúng, nhưng một reducer phải giữ cả $D$ giá trị. Hai công việc biến tập thành khóa: việc 1 loại trùng, việc 2 đếm.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.9(b), Hai cách khác.</p></aside>
+<aside class="notes"><p>$T$, $T'$ là tập giá trị phân biệt của hai phần. Số lượng không phải trạng thái gộp được bằng phép cộng, như trung bình cục bộ ở bài trung bình cộng. Trạng thái đúng là chính tập $T$: một công việc với Map phát $(\kappa_0,\{a_i\})$, gộp bằng $\cup$, $\phi(T)=\lvert T\rvert$ cũng đúng, nhưng một reducer phải giữ cả $D$ giá trị. Vì vậy dùng hai công việc, biến mỗi giá trị thành một khóa: việc 1 loại trùng, chia tải cho nhiều reducer; việc 2 đổi mỗi cặp thành $(\kappa_0,1)$ và cộng.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.9(b), Hai cách khác.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s09-11" class="example-slide" data-handrun="true">
 <h2>Bài tập: giá trị phân biệt, câu (b), chạy tay</h2>
-<p><strong>Lời giải:</strong> tệp rỗng: Reduce không được gọi; chương trình chính trả $D=0$.</p>
-<table class="ex-table mr-compact">
-<thead><tr><th scope="col">$\tB H$</th><th scope="col">không Combine</th><th scope="col">có Combine</th></tr></thead>
-<tbody>
-<tr><td>việc 1</td><td>$n$</td><td>$\le n$</td></tr>
-<tr><td>việc 2</td><td>$D$</td><td>số phần khác rỗng</td></tr>
-</tbody>
-</table>
+<pre class="ex-code"><code class="language-plaintext" data-trim>
+ĐẾM-PHÂN-BIỆT(X, m, r, h)
+1  Y₁ ← LOẠI-TRÙNG(X, m, r, h)          ▷ việc 1: câu (a), D cặp
+2  Y₂ ← CÔNG-VIỆC-MAPREDUCE(Y₁, MAP-ĐẾM-MỘT, REDUCE-CỘNG, m, r, h)
+       ▷ có Combine: REDUCE-CỘNG
+3  trả x của (κ₀, x) ∈ Y₂; trả 0 khi Y₂ rỗng
+</code></pre>
 <figure class="handrun-stack mr-strip">
 <img class="fragment" data-fragment-index="1" src="img/lec-02/dem-phan-biet-run-1-slide.svg" role="img" alt="Chạy tay công việc 2, ba lớp. Hộp đầu ra việc 1, nhãn D = 2 cặp: (2, 2), (4, 4). Cột MAP-ĐẾM-MỘT: mỗi cặp thành (κ0, 1); nhãn H2 = D = 2. Cột REDUCE-CỘNG: hai mũi tên xanh lam về hộp κ0: [1, 1], ra (κ0, 2) viền đậm; nhãn D = 2."/>
 <img class="fragment" data-fragment-index="2" src="img/lec-02/dem-phan-biet-run-2-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-02/dem-phan-biet-run-3-slide.svg" alt="" aria-hidden="true"/>
 </figure>
+<table class="ex-table mr-compact fragment" data-fragment-index="3">
+<thead><tr><th scope="col"></th><th scope="col">$\tB H$, không Combine</th><th scope="col">$\tB H$, có Combine</th><th scope="col">đầu ra</th></tr></thead>
+<tbody>
+<tr><td>việc 1</td><td>$n$</td><td>$\sum_p\lvert\mathcal K(Z_p)\rvert$ tới $n$</td><td>$D$</td></tr>
+<tr><td>việc 2</td><td>$D$</td><td>số phần khác rỗng của $Y_1$ tới $D$</td><td>1; 0 khi $n=0$</td></tr>
+</tbody>
+</table>
 <aside class="notes"><p>Tính đúng: theo câu (a), việc 1 cho đúng $D$ cặp; ở việc 2, $L_{\kappa_0}$ gồm $D$ số 1, phép cộng kết hợp, giao hoán, nên theo Mệnh đề 02.21 Reduce phát $D$ với mọi cách gọi Combine. Cặp đầu ra: việc 1 có $D$, việc 2 có một. Ở ví dụ, việc 1 gửi 3 cặp, việc 2 gửi 2 cặp khi không có Combine. Tệp rỗng: việc 1 không có đầu ra, việc 2 không có nhóm.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.9(b), Kiểm tra lại.</p></aside>
 </section>
 
@@ -1392,11 +1414,11 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <h2>Bài tập: reducer phủ nhiều ô nhất</h2>
 <div class="mr-split mr-rev">
 <div>
-<p><strong>Câu hỏi (Bài tập 02.8):</strong> reducer nhận $s$ hàng của $A$, $t$ cột của $B$, $N(s+t)\le q$, tính $st$ ô.</p>
+<p><strong>Câu hỏi (Bài tập 02.8):</strong> reducer nhận $s$ hàng đủ của $A$, $t$ cột đủ của $B$, $N(s+t)\le q$, tính $st$ ô.</p>
 <p>Chứng minh $st$ lớn nhất khi $s=t$, và $st\le q^2/(4N^2)$.</p>
 <p>Bước đầu của cận dưới $\tC\rho\ge2N^2/\tD q$; bước cuối là Bài tập 02.5.</p>
 </div>
-<figure class="mr-figure"><img src="img/lec-02/phu-o-slide.svg" role="img" alt="Lưới 6 × 6 ô của AB. Bên trái dải hàng của A, hai hàng tô màu, nhãn s = 2 hàng A; bên trên dải cột của B, ba cột tô màu, nhãn t = 3 cột B. Sáu ô giao của hai hàng và ba cột tô đậm, nhãn st = 6 ô của AB. Dòng trên: nhận N(s + t) giá trị."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/phu-o-slide.svg" role="img" alt="N = 6. Ma trận A bên trái, hai hàng đủ tô màu, nhãn s = 2 hàng A; ma trận B phía trên, ba cột đủ tô màu, nhãn t = 3 cột B; lưới 6 × 6 của AB ở giữa, sáu ô giao của hai hàng và ba cột tô đậm, nhãn st = 6 ô của AB; dòng dưới cùng: nhận 6·(2 + 3) = 30 giá trị, ≤ q."/></figure>
 </div>
 <aside class="notes"><p>Gợi ý: viết $st$ theo tổng $\nu=s+t$ và hiệu $s-t$. Ở cận dưới của nhân hai ma trận bằng một công việc, mỗi reducer phủ không quá $q^2/(4N^2)$ ô, nên cần ít nhất $4N^4/q^2$ reducer để phủ $N^2$ ô.</p><p class="note-source"><strong>Nguồn:</strong> Leskovec và cộng sự 2020, Exercise 2.6.2(a), tr. 74; tệp bài tập Bài 02, Bài tập 02.8.</p></aside>
 </section>
@@ -1408,12 +1430,12 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <p><strong>Lời giải:</strong> đặt $\nu=s+t$:</p>
 <div class="ex-equation">$$st=\frac{\nu^2-(s-t)^2}{4}$$</div>
 <p>$\nu$ cố định: $st$ lớn nhất khi $\lvert s-t\rvert$ nhỏ nhất.</p>
-<p>$st\le\nu^2/4$, $\nu\le q/N$: $st\le q^2/(4N^2)$, bằng khi $s$, $t$ cùng bằng $q/(2N)$.</p>
-<p>$N=1000$, $q=2\cdot10^4$: $s+t\le20$.</p>
+<p>$\nu\le q/N$ nên $st\le q^2/(4N^2)$.</p>
+<p>$N=1000$, $q=2\cdot10^4$: mỗi reducer $\le100$ ô; Bài tập 02.5 cho $\tC\rho\ge100$.</p>
 </div>
-<figure class="mr-figure"><img src="img/lec-02/st-theo-s-slide.svg" role="img" alt="Biểu đồ cột: trục hoành s từ 0 tới 20, trục tung st = s(20 − s). Các cột tăng tới 100 ở s = 10, cột đậm nhất, rồi giảm đối xứng; cột s = 5 tô vừa, ghi 75. Nhãn s + t = 20 và s = t: lớn nhất."/></figure>
+<figure class="mr-figure"><img src="img/lec-02/st-theo-s-slide.svg" role="img" alt="Biểu đồ cột: trục hoành s từ 0 tới 20, trục tung st = s(20 − s). Các cột tăng tới đỉnh ở s = 10, cột đậm nhất, rồi giảm đối xứng. Vạch ngang nét đứt ở mức đỉnh, nhãn q²/(4N²) = 100. Cột s = 5 tô vừa, ghi 75; ngoặc dọc từ đỉnh cột 5 lên vạch, nhãn (s − t)²/4 = 25. Nhãn s + t = q/N = 20 và, dưới cột 10, s = t: lớn nhất."/></figure>
 </div>
-<aside class="notes"><p>Từ $(s+t)^2-(s-t)^2=4st$. Chia đều là $s=t=10$, cho $100=q^2/(4N^2)$ ô; chia lệch $s=5$, $t=15$ chỉ 75 ô với cùng $N(s+t)=2\cdot10^4$ giá trị. Chuyển một cột thành một hàng khi $s&lt;t-1$ làm $\lvert s-t\rvert$ giảm 2 và $st$ tăng; $\nu$ lẻ thì $\lvert s-t\rvert=1$. Reducer của nhóm hàng–cột nhận $s=t=N/g$ nên đạt dấu bằng.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.8.</p></aside>
+<aside class="notes"><p>Từ $(s+t)^2-(s-t)^2=4st$. Chia đều là $s=t=10$, cho $100=q^2/(4N^2)$ ô; chia lệch $s=5$, $t=15$ chỉ 75 ô với cùng $N(s+t)=2\cdot10^4$ giá trị. Chuyển một cột thành một hàng khi $s&lt;t-1$ làm $\lvert s-t\rvert$ giảm 2 và $st$ tăng; $\nu$ lẻ thì $\lvert s-t\rvert=1$. Dấu bằng khi $s=t=q/(2N)$; reducer của nhóm hàng–cột nhận $s=t=N/g$ nên đạt dấu bằng. Cộng qua mọi reducer: phủ đủ $N^2$ ô cần $\sum_\omega q_\omega^2\ge4N^4$, và Bài tập 02.5 suy ra $\rho\ge2N^2/q$, tức $\rho\ge100$, $H\ge2\cdot10^8$ ở $N=1000$.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, lời giải 02.8.</p></aside>
 </section>
 </section>
 
