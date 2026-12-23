@@ -187,17 +187,17 @@ Câu (a): một mảng con có $n/k$ bit và nhận $m$ phi tiêu, mỗi khóa c
 :::
 
 ::: solution
-**Câu (a).** Xét mảng con thứ $i$, gồm $n/k$ bit. Một bit cố định của nó bằng 0 khi không khóa nào của $S$ băm vào bit đó; mỗi khóa trượt bit đó với xác suất $1-k/n$, nên xác suất là $(1-k/n)^m$. Với khóa $y\notin S$, $h_i(y)$ rơi đều trong mảng con thứ $i$, độc lập với các phi tiêu của $S$, nên bit nó đọc bằng 1 với xác suất $1-(1-k/n)^m$. Trạng thái của mảng con thứ $i$ chỉ phụ thuộc các giá trị của $h_i$, và các hàm băm độc lập, nên $k$ phép đọc độc lập, và
+**Câu (a).** Xét mảng con thứ $i$, gồm $n/k$ bit. Một bit cố định của nó bằng 0 khi không khóa nào của $S$ băm vào bit đó; mỗi khóa trượt bit đó với xác suất $1-k/n$, nên xác suất là $(1-k/n)^m$. Với khóa $y\notin S$, $h_i(y)$ rơi đều trong mảng con thứ $i$, độc lập với các phi tiêu của $S$, nên bit nó đọc bằng 1 với xác suất $1-(1-k/n)^m$. Trạng thái của mảng con thứ $i$ chỉ phụ thuộc các giá trị của $h_i$, và các hàm băm độc lập, nên $k$ phép đọc độc lập, và xác suất dương giả của mảng chia phần
 
 $$
-p_{\text{chia}}=\bigl[1-(1-k/n)^m\bigr]^k
+p_{\parallel}=\bigl[1-(1-k/n)^m\bigr]^k
 $$
 
 là giá trị chính xác dưới mô hình này.
 
-**Câu (b).** Ở mảng chung, $k$ phép đọc cùng đọc một mảng có số bit 1 ngẫu nhiên $X$, nên theo Mệnh đề 08.27, $p_{FP}=\mathbb E[(X/n)^k]$ và $q^k=[1-(1-1/n)^{km}]^k$ là một cận dưới. Theo bất đẳng thức Bernoulli, $(1-x)^k\ge1-kx$ với $0\le x\le1$ và $k$ nguyên dương; với $x=1/n$, $(1-1/n)^k\ge1-k/n$, nên $(1-1/n)^{km}\ge(1-k/n)^m$: một bit cố định của mảng chia bằng 0 với xác suất không lớn hơn một bit cố định của mảng chung, và $p_{\text{chia}}\ge q^k$.
+**Câu (b).** Ở mảng chung, $k$ phép đọc cùng đọc một mảng có số bit 1 ngẫu nhiên $X$, nên theo Mệnh đề 08.27, $p_{FP}=\mathbb E[(X/n)^k]$ và $q^k=[1-(1-1/n)^{km}]^k$ là một cận dưới. Theo bất đẳng thức Bernoulli, $(1-x)^k\ge1-kx$ với $0\le x\le1$ và $k$ nguyên dương; với $x=1/n$, $(1-1/n)^k\ge1-k/n$, nên $(1-1/n)^{km}\ge(1-k/n)^m$: một bit cố định của mảng chia bằng 0 với xác suất không lớn hơn một bit cố định của mảng chung, và $p_{\parallel}\ge q^k$.
 
-Để so $p_{FP}$ với $p_{\text{chia}}$, ta tính cả hai trên hai cỡ mảng.
+Để so $p_{FP}$ với $p_{\parallel}$, ta tính cả hai trên hai cỡ mảng.
 
 - *Mảng nhỏ.* Với $n=8$, $m=2$, $k=2$, tức tám bit và bốn phi tiêu như Ví dụ 08.14. Bốn phi tiêu trúng đúng $x$ bit trong $\binom8x$ cách chọn bit nhân số cách phủ $x$ bit đã chọn: $1$, $14$, $36$, $24$ với $x=1,2,3,4$. Trên $8^4=4096$ kết cục, $\Pr[X=1,2,3,4]$ lần lượt là $8$, $28\cdot14=392$, $56\cdot36=2016$, $70\cdot24=1680$ phần $4096$, tổng $4096$. Do đó $\mathbb E[X^2]=(8\cdot1+392\cdot4+2016\cdot9+1680\cdot16)/4096=46\,600/4096$, và theo Mệnh đề 08.27(a),
   $$
@@ -207,8 +207,8 @@ p_{FP}&=\mathbb E\Bigl[\Bigl(\frac X8\Bigr)^2\Bigr]=\frac{\mathbb E[X^2]}{64}\\
 &\approx0{,}177765 .
 \end{aligned}
   $$
-  Với $q^2=\bigl(1-(7/8)^4\bigr)^2\approx0{,}171246$ và $p_{\text{chia}}=\bigl(1-(3/4)^2\bigr)^2=49/256\approx0{,}191406$, ta có $q^2<p_{FP}<p_{\text{chia}}$: mảng chung có $p_{FP}$ nhỏ hơn mảng chia.
-- *Ví dụ lọc thư.* Với $n=8\cdot10^9$, $m=10^9$, $k=4$, $p_{\text{chia}}$ và $q^4$ trùng tới chín chữ số có nghĩa, $0{,}0239686508\ldots$, với $q^4\le p_{\text{chia}}<q^4+10^{-10}$. Theo bước "Độ lệch khỏi $q^k$" của chứng minh Mệnh đề 08.27, $q^4\le p_{FP}\le q^4+4/(2\sqrt n)$. Hai số cùng nằm trong khoảng $[q^4,\,q^4+4/(2\sqrt n)]$, dài $4/(2\sqrt{8\cdot10^9})\approx2{,}24\cdot10^{-5}$, nên cách nhau không quá $2{,}24\cdot10^{-5}$.
+  Với $q^2=\bigl(1-(7/8)^4\bigr)^2\approx0{,}171246$ và $p_{\parallel}=\bigl(1-(3/4)^2\bigr)^2=49/256\approx0{,}191406$, ta có $q^2<p_{FP}<p_{\parallel}$: mảng chung có $p_{FP}$ nhỏ hơn mảng chia.
+- *Ví dụ lọc thư.* Với $n=8\cdot10^9$, $m=10^9$, $k=4$, $p_{\parallel}$ và $q^4$ trùng tới chín chữ số có nghĩa, $0{,}0239686508\ldots$, với $q^4\le p_{\parallel}<q^4+10^{-10}$. Theo bước "Độ lệch khỏi $q^k$" của chứng minh Mệnh đề 08.27, $q^4\le p_{FP}\le q^4+4/(2\sqrt n)$. Hai số cùng nằm trong khoảng $[q^4,\,q^4+4/(2\sqrt n)]$, dài $4/(2\sqrt{8\cdot10^9})\approx2{,}24\cdot10^{-5}$, nên cách nhau không quá $2{,}24\cdot10^{-5}$.
 
 Trên ví dụ lọc thư, hai cách cho xác suất dương giả gần như bằng nhau; trên mảng tám bit, mảng chung tốt hơn.
 
@@ -346,7 +346,7 @@ Chương trình in `6 6`. Dãy $p(k)$ giảm tới $k=6$ rồi tăng từ $k=7$,
 Xét hai bộ tham số: $n=8$, $m=2$, $k=2$, tức tám bit và bốn phi tiêu như Ví dụ 08.14; và $n=16$, $m=2$, $k=2$ như câu hỏi tự kiểm tra 2 của Mục 4.
 
 - (a) Viết hàm `p_chia(n, m, k)` trả $\bigl[1-(1-k/n)^m\bigr]^k$ của Bài tập 08.14(a) dạng `Fraction`, và hàm `p_chia_liet_ke(n, m, k)` liệt kê mọi kết cục: $m$ phi tiêu cho mỗi mảng con $n/k$ bit, rồi một vị trí truy vấn trong mỗi mảng con. Kiểm hai hàm cho cùng kết quả với hai bộ tham số.
-- (b) Với hai bộ tham số, in $q^k$, $p_{FP}$ đúng của mảng chung (`chon_k.p_fp_chinh_xac`) và $p_{\text{chia}}$; xếp ba số theo thứ tự.
+- (b) Với hai bộ tham số, in $q^k$, $p_{FP}$ đúng của mảng chung (`chon_k.p_fp_chinh_xac`) và $p_{\parallel}$; xếp ba số theo thứ tự.
 :::
 
 ::: hint
@@ -389,7 +389,7 @@ for n, m, k in ((8, 2, 2), (16, 2, 2)):
           round(float(ck.p_fp_chinh_xac(n, m, k)), 6), round(float(p_chia(n, m, k)), 6))
 ```
 
-Chương trình in `8 0.171246 0.177765 0.191406` và `16 0.051767 0.052873 0.054932`. Với cả hai bộ tham số, $q^k<p_{FP}<p_{\text{chia}}$: hai bất đẳng thức $q^k\le p_{FP}$ (Mệnh đề 08.27(b)) và $q^k\le p_{\text{chia}}$ (Bài tập 08.14(b)) đúng, và trên hai mảng nhỏ này còn có $p_{FP}<p_{\text{chia}}$. Giá trị $5825/32768$ ở $n=8$ trùng phép đếm tay trong lời giải Bài tập 08.14.
+Chương trình in `8 0.171246 0.177765 0.191406` và `16 0.051767 0.052873 0.054932`. Với cả hai bộ tham số, $q^k<p_{FP}<p_{\parallel}$: hai bất đẳng thức $q^k\le p_{FP}$ (Mệnh đề 08.27(b)) và $q^k\le p_{\parallel}$ (Bài tập 08.14(b)) đúng, và trên hai mảng nhỏ này còn có $p_{FP}<p_{\parallel}$. Giá trị $5825/32768$ ở $n=8$ trùng phép đếm tay trong lời giải Bài tập 08.14.
 
-**Kiểm tra lại.** Với $n=16$: $q=1-(15/16)^4\approx0{,}2275$ và $q^2\approx0{,}0518$, khớp lời giải câu hỏi tự kiểm tra 2 của Mục 4; $p_{\text{chia}}=\bigl(1-(7/8)^2\bigr)^2=\bigl(\frac{15}{64}\bigr)^2=\frac{225}{4096}$.
+**Kiểm tra lại.** Với $n=16$: $q=1-(15/16)^4\approx0{,}2275$ và $q^2\approx0{,}0518$, khớp lời giải câu hỏi tự kiểm tra 2 của Mục 4; $p_{\parallel}=\bigl(1-(7/8)^2\bigr)^2=\bigl(\frac{15}{64}\bigr)^2=\frac{225}{4096}$.
 :::
