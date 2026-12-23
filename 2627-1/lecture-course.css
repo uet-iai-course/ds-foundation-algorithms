@@ -1122,17 +1122,58 @@
   .reveal.course-deck.lecture-05 .mh-split { grid-template-columns: 1fr; }
 }
 
-/* Bài 05, bản v2 (2026-12-23): chỉ phần thêm so với khối lecture-05 đã có trong lecture-course.css.
-   mh-ans: đáp án ngắn hiện dần đặt cuối một mục danh sách (trang "Câu hỏi tự kiểm tra"),
-   tách khỏi câu hỏi bằng khoảng cách, nền và chữ đậm; không đổi cỡ chữ. */
-.reveal.course-deck.lecture-05 .mh-ans {
-  margin-left: .6em;
-  padding: 0 .3em;
-  font-weight: bold;
-  color: #2f3e7a;
-  background: #edf4ff;
-  border-radius: 4px;
+/* Bài 06 — lecture-06 (tìm cặp tương đồng bằng LSH), dựng lại 2026-12-23 */
+/* Đề xuất thêm vào cuối lecture-course.css. Deck giữ lớp gốc lecture-lsh (padding trang, bảng không ngắt từ)
+   và thêm lecture-06 cho các lớp riêng ls-*: hình dưới chữ theo chiều cao (ls-figure + ls-hNNN), hình cạnh
+   chữ (ls-split: ls-text-left, ls-fig-left, ls-fig-wide, ls-even), chồng lớp chạy tay (figure.handrun-stack), listing hai cột
+   (ls-code2), listing một cột không ngắt dòng (ls-pre), bảng gọn (ls-compact), ô tô đậm (ls-hl), hàng có viền
+   trên (ls-topline). */
+.reveal.course-deck.lecture-06 .example-slide p { margin: 10px 0; }
+.reveal.course-deck.lecture-06 .example-slide .ex-equation { margin: 8px 0; }
+.reveal.course-deck.lecture-06 .example-slide .ex-equation .katex-display { margin: .2em 0; }
+.reveal.course-deck.lecture-06 .question-box { margin: 12px 0; }
+.reveal.course-deck.lecture-06 .question-box p { margin: .3em 0; }
+.reveal.course-deck.lecture-06 .ls-figure { margin: 6px 0; text-align: center; }
+.reveal.course-deck.lecture-06 .ls-figure img { display: block; width: 100%; max-height: 330px; margin: 0 auto; object-fit: contain; }
+.reveal.course-deck.lecture-06 .ls-h240 img { max-height: 240px; }
+.reveal.course-deck.lecture-06 .ls-h280 img { max-height: 280px; }
+.reveal.course-deck.lecture-06 .ls-h300 img { max-height: 300px; }
+.reveal.course-deck.lecture-06 .ls-h320 img { max-height: 320px; }
+.reveal.course-deck.lecture-06 .ls-h330 img { max-height: 330px; }
+.reveal.course-deck.lecture-06 .ls-h340 img { max-height: 340px; }
+.reveal.course-deck.lecture-06 .ls-h360 img { max-height: 360px; }
+.reveal.course-deck.lecture-06 .ls-h380 img { max-height: 380px; }
+.reveal.course-deck.lecture-06 .ls-h400 img { max-height: 400px; }
+.reveal.course-deck.lecture-06 .ls-h420 img { max-height: 420px; }
+.reveal.course-deck.lecture-06 .ls-h440 img { max-height: 440px; }
+.reveal.course-deck.lecture-06 .ls-h460 img { max-height: 460px; }
+.reveal.course-deck.lecture-06 .ls-h480 img { max-height: 480px; }
+.reveal.course-deck.lecture-06 .ls-h560 img { max-height: 560px; }
+.reveal.course-deck.lecture-06 .ls-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; align-items: center; }
+.reveal.course-deck.lecture-06 .ls-split.ls-fig-left { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.reveal.course-deck.lecture-06 .ls-split.ls-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.reveal.course-deck.lecture-06 .ls-split.ls-fig-wide { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.reveal.course-deck.lecture-06 .ls-split > div, .reveal.course-deck.lecture-06 .ls-split > figure { min-width: 0; }
+.reveal.course-deck.lecture-06 figure.handrun-stack { display: grid; margin: 6px 0; }
+.reveal.course-deck.lecture-06 figure.handrun-stack > img { grid-area: 1 / 1; display: block; width: 100%; height: auto; max-height: 330px; margin: 0; object-fit: contain; }
+.reveal.course-deck.lecture-06 .example-slide .ls-compact th,
+.reveal.course-deck.lecture-06 .example-slide .ls-compact td { padding: 5px 10px; }
+.reveal.course-deck.lecture-06 .example-slide .ex-table.ls-compact { margin: 8px 0; }
+.reveal.course-deck.lecture-06 .ex-table .ls-hl { outline: 3px solid #2f3e7a; outline-offset: -3px; font-weight: bold; background: #edf4ff; }
+.reveal.course-deck.lecture-06 .ex-table tr.ls-topline > * { border-top: 3px solid #2f3e7a; }
+.reveal.course-deck.lecture-06 .ex-grid2.ls-code2 { grid-template-columns: auto auto; justify-content: start; gap: 16px; }
+.reveal.course-deck.lecture-06 .ex-grid2.ls-code2 pre.ex-code { padding: 10px; margin: 6px 0; }
+.reveal.course-deck.lecture-06 .ex-grid2.ls-code2 pre.ex-code code { white-space: pre; }
+.reveal.course-deck.lecture-06 .example-slide pre.ex-code.ls-pre code { white-space: pre; }
+.reveal.course-deck.lecture-06 .example-slide pre.ex-code code { padding: 2px 10px 2px 8px; }
+.reveal.course-deck.lecture-06 .ex-table td.fragment, .reveal.course-deck.lecture-06 .ex-table tr.fragment { transition: opacity .2s; }
+@media (max-width: 700px) {
+  .reveal.course-deck.lecture-06 .ls-split, .reveal.course-deck.lecture-06 .ls-split.ls-fig-left,
+  .reveal.course-deck.lecture-06 .ls-split.ls-even, .reveal.course-deck.lecture-06 .ls-split.ls-fig-wide { grid-template-columns: 1fr; }
 }
+.reveal.course-deck.lecture-06 figure.handrun-stack.ls-h460 > img { max-height: 460px; }
+.reveal.course-deck.lecture-06 figure.handrun-stack.ls-h560 > img { max-height: 560px; }
+.reveal.course-deck.lecture-06 figure.handrun-stack.ls-h440 > img { max-height: 440px; }
 
 /* Bài 07 — lecture-07 (chỉ mục hàng xóm gần đúng), dựng lại 2026-12-23 */
 /* Đề xuất thêm vào cuối lecture-course.css. Deck giữ lớp gốc lecture-ann (các lớp ann-* có sẵn) và thêm
@@ -1192,58 +1233,17 @@
 .reveal.course-deck.lecture-07 figure.handrun-stack.an-fig760 { width: 760px; margin: 0; }
 .reveal.course-deck.lecture-07 figure.handrun-stack.an-fig760 > img { width: 760px; max-height: none; }
 
-/* Bài 06 — lecture-06 (tìm cặp tương đồng bằng LSH), dựng lại 2026-12-23 */
-/* Đề xuất thêm vào cuối lecture-course.css. Deck giữ lớp gốc lecture-lsh (padding trang, bảng không ngắt từ)
-   và thêm lecture-06 cho các lớp riêng ls-*: hình dưới chữ theo chiều cao (ls-figure + ls-hNNN), hình cạnh
-   chữ (ls-split: ls-text-left, ls-fig-left, ls-fig-wide, ls-even), chồng lớp chạy tay (figure.handrun-stack), listing hai cột
-   (ls-code2), listing một cột không ngắt dòng (ls-pre), bảng gọn (ls-compact), ô tô đậm (ls-hl), hàng có viền
-   trên (ls-topline). */
-.reveal.course-deck.lecture-06 .example-slide p { margin: 10px 0; }
-.reveal.course-deck.lecture-06 .example-slide .ex-equation { margin: 8px 0; }
-.reveal.course-deck.lecture-06 .example-slide .ex-equation .katex-display { margin: .2em 0; }
-.reveal.course-deck.lecture-06 .question-box { margin: 12px 0; }
-.reveal.course-deck.lecture-06 .question-box p { margin: .3em 0; }
-.reveal.course-deck.lecture-06 .ls-figure { margin: 6px 0; text-align: center; }
-.reveal.course-deck.lecture-06 .ls-figure img { display: block; width: 100%; max-height: 330px; margin: 0 auto; object-fit: contain; }
-.reveal.course-deck.lecture-06 .ls-h240 img { max-height: 240px; }
-.reveal.course-deck.lecture-06 .ls-h280 img { max-height: 280px; }
-.reveal.course-deck.lecture-06 .ls-h300 img { max-height: 300px; }
-.reveal.course-deck.lecture-06 .ls-h320 img { max-height: 320px; }
-.reveal.course-deck.lecture-06 .ls-h330 img { max-height: 330px; }
-.reveal.course-deck.lecture-06 .ls-h340 img { max-height: 340px; }
-.reveal.course-deck.lecture-06 .ls-h360 img { max-height: 360px; }
-.reveal.course-deck.lecture-06 .ls-h380 img { max-height: 380px; }
-.reveal.course-deck.lecture-06 .ls-h400 img { max-height: 400px; }
-.reveal.course-deck.lecture-06 .ls-h420 img { max-height: 420px; }
-.reveal.course-deck.lecture-06 .ls-h440 img { max-height: 440px; }
-.reveal.course-deck.lecture-06 .ls-h460 img { max-height: 460px; }
-.reveal.course-deck.lecture-06 .ls-h480 img { max-height: 480px; }
-.reveal.course-deck.lecture-06 .ls-h560 img { max-height: 560px; }
-.reveal.course-deck.lecture-06 .ls-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; align-items: center; }
-.reveal.course-deck.lecture-06 .ls-split.ls-fig-left { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-.reveal.course-deck.lecture-06 .ls-split.ls-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.reveal.course-deck.lecture-06 .ls-split.ls-fig-wide { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
-.reveal.course-deck.lecture-06 .ls-split > div, .reveal.course-deck.lecture-06 .ls-split > figure { min-width: 0; }
-.reveal.course-deck.lecture-06 figure.handrun-stack { display: grid; margin: 6px 0; }
-.reveal.course-deck.lecture-06 figure.handrun-stack > img { grid-area: 1 / 1; display: block; width: 100%; height: auto; max-height: 330px; margin: 0; object-fit: contain; }
-.reveal.course-deck.lecture-06 .example-slide .ls-compact th,
-.reveal.course-deck.lecture-06 .example-slide .ls-compact td { padding: 5px 10px; }
-.reveal.course-deck.lecture-06 .example-slide .ex-table.ls-compact { margin: 8px 0; }
-.reveal.course-deck.lecture-06 .ex-table .ls-hl { outline: 3px solid #2f3e7a; outline-offset: -3px; font-weight: bold; background: #edf4ff; }
-.reveal.course-deck.lecture-06 .ex-table tr.ls-topline > * { border-top: 3px solid #2f3e7a; }
-.reveal.course-deck.lecture-06 .ex-grid2.ls-code2 { grid-template-columns: auto auto; justify-content: start; gap: 16px; }
-.reveal.course-deck.lecture-06 .ex-grid2.ls-code2 pre.ex-code { padding: 10px; margin: 6px 0; }
-.reveal.course-deck.lecture-06 .ex-grid2.ls-code2 pre.ex-code code { white-space: pre; }
-.reveal.course-deck.lecture-06 .example-slide pre.ex-code.ls-pre code { white-space: pre; }
-.reveal.course-deck.lecture-06 .example-slide pre.ex-code code { padding: 2px 10px 2px 8px; }
-.reveal.course-deck.lecture-06 .ex-table td.fragment, .reveal.course-deck.lecture-06 .ex-table tr.fragment { transition: opacity .2s; }
-@media (max-width: 700px) {
-  .reveal.course-deck.lecture-06 .ls-split, .reveal.course-deck.lecture-06 .ls-split.ls-fig-left,
-  .reveal.course-deck.lecture-06 .ls-split.ls-even, .reveal.course-deck.lecture-06 .ls-split.ls-fig-wide { grid-template-columns: 1fr; }
+/* Bài 05, bản v2 (2026-12-23): chỉ phần thêm so với khối lecture-05 đã có trong lecture-course.css.
+   mh-ans: đáp án ngắn hiện dần đặt cuối một mục danh sách (trang "Câu hỏi tự kiểm tra"),
+   tách khỏi câu hỏi bằng khoảng cách, nền và chữ đậm; không đổi cỡ chữ. */
+.reveal.course-deck.lecture-05 .mh-ans {
+  margin-left: .6em;
+  padding: 0 .3em;
+  font-weight: bold;
+  color: #2f3e7a;
+  background: #edf4ff;
+  border-radius: 4px;
 }
-.reveal.course-deck.lecture-06 figure.handrun-stack.ls-h460 > img { max-height: 460px; }
-.reveal.course-deck.lecture-06 figure.handrun-stack.ls-h560 > img { max-height: 560px; }
-.reveal.course-deck.lecture-06 figure.handrun-stack.ls-h440 > img { max-height: 440px; }
 
 /* Bài 11 — lecture-11 (nén bằng từ điển và nén mất dữ liệu), dựng lại 2026-12-23.
    Deck giữ lecture-compression-dict (padding trang, phông mã) và thêm lecture-11 cho các lớp riêng nd-*:
@@ -1296,3 +1296,50 @@
 @media (max-width: 700px) {
   .reveal.course-deck.lecture-11 .nd-split { grid-template-columns: 1fr; }
 }
+
+/* Bài 10 — lecture-10 (nén dữ liệu không mất thông tin), dựng lại 2026-12-23.
+   Deck giữ lecture-compression (padding trang, phông mã) và thêm lecture-10 cho các lớp riêng nk-*:
+   hình dưới chữ theo chiều cao (nk-fig + nk-hNNN), hình cạnh chữ (nk-split), chồng lớp chạy tay
+   (figure.handrun-stack), listing hai cột theo bề rộng dòng (nk-code2), bảng vết gọn (nk-compact),
+   ô tô trong bảng (nk-hl viền đậm, nk-stay nền xám, nk-dash viền nét đứt), lưới trang Nội dung (nk-agenda).
+   Không đổi cỡ chữ thân bài. Không dựa vào khối .lecture-08/.lecture-09. */
+.reveal.course-deck.lecture-10 .example-slide p { margin: 10px 0; }
+.reveal.course-deck.lecture-10 .example-slide .ex-equation { margin: 8px 0; }
+.reveal.course-deck.lecture-10 .example-slide .ex-equation .katex-display { margin: .2em 0; }
+.reveal.course-deck.lecture-10 .example-slide .formula-legend { margin: 4px 0 8px; }
+.reveal.course-deck.lecture-10 .question-box { margin: 12px 0; }
+.reveal.course-deck.lecture-10 .question-box p { margin: .3em 0; }
+.reveal.course-deck.lecture-10 .nk-fig { margin: 6px 0; text-align: center; }
+.reveal.course-deck.lecture-10 .nk-fig img { display: block; width: 100%; max-height: 330px; margin: 0 auto; object-fit: contain; }
+.reveal.course-deck.lecture-10 .nk-fig.nk-h180 img { max-height: 180px; }
+.reveal.course-deck.lecture-10 .nk-fig.nk-h220 img { max-height: 220px; }
+.reveal.course-deck.lecture-10 .nk-fig.nk-h260 img { max-height: 260px; }
+.reveal.course-deck.lecture-10 .nk-fig.nk-h290 img { max-height: 290px; }
+.reveal.course-deck.lecture-10 .nk-fig.nk-h380 img { max-height: 380px; }
+.reveal.course-deck.lecture-10 .nk-fig.nk-h430 img { max-height: 430px; }
+.reveal.course-deck.lecture-10 .nk-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; align-items: center; }
+.reveal.course-deck.lecture-10 .nk-split.nk-split-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.reveal.course-deck.lecture-10 .nk-split.nk-split-wide { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.reveal.course-deck.lecture-10 .nk-split.nk-split-label { grid-template-columns: auto minmax(0, 1fr); }
+.reveal.course-deck.lecture-10 .nk-split > div { min-width: 0; }
+.reveal.course-deck.lecture-10 figure.handrun-stack { display: grid; margin: 6px 0; }
+.reveal.course-deck.lecture-10 figure.handrun-stack > img { grid-area: 1 / 1; display: block; width: 100%; height: auto; max-height: 330px; margin: 0; object-fit: contain; }
+.reveal.course-deck.lecture-10 figure.handrun-stack.nk-h220 > img { max-height: 220px; }
+.reveal.course-deck.lecture-10 figure.handrun-stack.nk-h260 > img { max-height: 260px; }
+.reveal.course-deck.lecture-10 figure.handrun-stack.nk-h290 > img { max-height: 290px; }
+.reveal.course-deck.lecture-10 figure.handrun-stack.nk-h380 > img { max-height: 380px; }
+.reveal.course-deck.lecture-10 figure.handrun-stack.nk-h430 > img { max-height: 430px; }
+.reveal.course-deck.lecture-10 .example-slide .nk-compact th,
+.reveal.course-deck.lecture-10 .example-slide .nk-compact td { padding: 5px 10px; }
+.reveal.course-deck.lecture-10 .example-slide .ex-table.nk-compact { margin: 8px 0; }
+.reveal.course-deck.lecture-10 .ex-table .nk-hl { outline: 3px solid #2f3e7a; outline-offset: -3px; font-weight: bold; background: #edf4ff; }
+.reveal.course-deck.lecture-10 .ex-table .nk-stay { background: #f1f3f6; }
+.reveal.course-deck.lecture-10 .ex-table .nk-dash { outline: 2px dashed #5b6778; outline-offset: -3px; }
+.reveal.course-deck.lecture-10 .ex-grid2.nk-code2 { grid-template-columns: auto auto; justify-content: start; gap: 16px; }
+.reveal.course-deck.lecture-10 .ex-grid2.nk-code2 pre.ex-code { padding: 10px; margin: 6px 0; }
+.reveal.course-deck.lecture-10 .ex-grid2.nk-code2 pre.ex-code code { white-space: pre; padding: 4px 12px; }
+.reveal.course-deck.lecture-10 .example-slide pre.ex-code.nk-long code { line-height: 1.25; }
+.reveal.course-deck.lecture-10 .agenda-slide .nk-agenda { font-size: 30px; }
+.reveal.course-deck.lecture-10 .agenda-slide .nk-agenda ol { margin: 6px 0 6px 1.4em; }
+.reveal.course-deck.lecture-10 .agenda-slide .nk-agenda li { margin: 6px 0; line-height: 1.3; }
+.reveal.course-deck.lecture-10 .agenda-slide .nk-agenda h3 { font-size: 26px; color: #526070; text-transform: none; margin: 8px 0 0; }
