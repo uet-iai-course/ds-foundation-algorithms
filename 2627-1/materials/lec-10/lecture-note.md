@@ -1709,7 +1709,7 @@ Nếu mọi lá nặng ít nhất 1 và cây Huffman có một từ mã dài $\e
 
 ## Bài tập củng cố
 
-Các bài tập củng cố của chương nằm trong [tệp bài tập Bài 10](material-viewer.html?doc=materials/lec-10/exercises.md&deck=lecture-10-nen-du-lieu-khong-mat-thong-tin.html), cùng gợi ý và lời giải.
+Bài tập 10.8–10.19 nằm trong [tệp bài tập Bài 10](material-viewer.html?doc=materials/lec-10/exercises.md&deck=lecture-10-nen-du-lieu-khong-mat-thong-tin.html), cùng gợi ý và lời giải.
 
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
 
