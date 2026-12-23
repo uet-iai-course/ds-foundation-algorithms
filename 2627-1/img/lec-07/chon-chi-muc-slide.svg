@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 650" role="img" aria-labelledby="t d"><title id="t">Năm phương pháp trên mặt phẳng bộ nhớ – thời gian</title><desc id="d">Biểu đồ hai trục log: bộ nhớ (TB) từ 1 tới 200, thời gian từ 1 ms tới 100 s; đường đứt 6 TB và 10 ms; ô góc dưới trái là ngân sách. Quét đầy đủ tại 122,88 TB, 4ND byte, 4 byte mỗi số, 30,72 s. Quét mã PQ tại 5,12 TB, 512 byte mỗi mã, 5,12 s, mũi tên nén mã từ quét đầy đủ. IVF-PQ tại 5,2 TB và 3,63 ms, 6,4·10⁶ mã, mũi tên mở 64 danh sách, thêm 8 byte từ quét mã PQ. Đồ thị phân tầng là dải gạch chéo hẹp ngay phải 122,88 TB suốt trục thời gian, phải đo, mũi tên đi theo cạnh từ quét đầy đủ. Băm (Bài 06) là mũi tên gạch chéo ở mép trên, đi sang phải từ 122,88 TB: giữ véc-tơ gốc, thêm 8 byte mỗi bảng, phải đo.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><pattern id="hn" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#ffffff" fill-opacity="0"/><rect width="4" height="12" fill="#7B5EA7" fill-opacity="0.55"/></pattern><pattern id="hs" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#ffffff" fill-opacity="0"/><rect width="4" height="12" fill="#5b6778" fill-opacity="0.55"/></pattern></defs><rect x="0" y="0" width="880" height="650" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="96.0" y="484.0" width="224.6" height="96.0" rx="0" fill="#d6ece9" fill-opacity="0.7" stroke="none" stroke-width="0"/>
+<rect x="96.0" y="100.0" width="664.0" height="480.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="2"/>
+<line x1="96.0" y1="580.0" x2="96.0" y2="588.0" stroke="#5b6778" stroke-width="2"/>
+<text x="96.0" y="610.0" font-size="23" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<line x1="384.6" y1="580.0" x2="384.6" y2="588.0" stroke="#5b6778" stroke-width="2"/>
+<text x="384.6" y="610.0" font-size="23" fill="#5b6778" text-anchor="middle" font-weight="normal">10</text>
+<line x1="673.2" y1="580.0" x2="673.2" y2="588.0" stroke="#5b6778" stroke-width="2"/>
+<text x="673.2" y="610.0" font-size="23" fill="#5b6778" text-anchor="middle" font-weight="normal">100</text>
+<line x1="88.0" y1="580.0" x2="96.0" y2="580.0" stroke="#5b6778" stroke-width="2"/>
+<text x="84.0" y="587.0" font-size="23" fill="#5b6778" text-anchor="end" font-weight="normal">1 ms</text>
+<line x1="88.0" y1="484.0" x2="96.0" y2="484.0" stroke="#5b6778" stroke-width="2"/>
+<text x="84.0" y="491.0" font-size="23" fill="#5b6778" text-anchor="end" font-weight="normal">10 ms</text>
+<line x1="88.0" y1="292.0" x2="96.0" y2="292.0" stroke="#5b6778" stroke-width="2"/>
+<text x="84.0" y="299.0" font-size="23" fill="#5b6778" text-anchor="end" font-weight="normal">1 s</text>
+<line x1="88.0" y1="100.0" x2="96.0" y2="100.0" stroke="#5b6778" stroke-width="2"/>
+<text x="84.0" y="107.0" font-size="23" fill="#5b6778" text-anchor="end" font-weight="normal">100 s</text>
+<text x="428.0" y="642.0" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">bộ nhớ (TB)</text>
+<text x="96.0" y="88.0" font-size="23" fill="#233247" text-anchor="start" font-weight="bold">thời gian</text>
+<line x1="320.6" y1="100.0" x2="320.6" y2="580.0" stroke="#9b2226" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="326.6" y="92.0" font-size="23" fill="#9b2226" text-anchor="start" font-weight="bold">6 TB</text>
+<line x1="96.0" y1="484.0" x2="760.0" y2="484.0" stroke="#9b2226" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="104.0" y="572.0" font-size="23" fill="#00796B" text-anchor="start" font-weight="bold">ngân sách</text>
+<rect x="712.0" y="100.0" width="12.0" height="480.0" rx="0" fill="url(#hn)" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="699.0" y="76.0" width="150.0" height="14.0" rx="0" fill="url(#hs)" stroke="#5b6778" stroke-width="2"/>
+<path d="M849.0242750955942,70 L869.0242750955942,83 L849.0242750955942,96 Z" fill="#5b6778" stroke="#5b6778" stroke-width="1.5"/>
+<text x="866.0" y="28.0" font-size="23" fill="#5b6778" text-anchor="end" font-weight="bold">băm (Bài 06): phải đo</text>
+<text x="866.0" y="66.0" font-size="23" fill="#5b6778" text-anchor="end" font-weight="normal">giữ véc-tơ gốc</text>
+<text x="686.0" y="66.0" font-size="23" fill="#5b6778" text-anchor="end" font-weight="normal">thêm 8 byte mỗi bảng</text>
+<line x1="687.2" y1="151.4" x2="312.5" y2="221.7" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<text x="480.0" y="175.0" font-size="23" fill="#2f3e7a" text-anchor="middle" font-weight="bold">nén mã</text>
+<line x1="300.8" y1="236.9" x2="302.6" y2="513.2" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<text x="288.0" y="380.0" font-size="23" fill="#2f3e7a" text-anchor="end" font-weight="bold">mở 64 danh sách</text>
+<text x="288.0" y="416.0" font-size="23" fill="#2f3e7a" text-anchor="end" font-weight="normal">thêm 8 byte</text>
+<path d="M703.0242750955942,161.2075637094905 Q713.0242750955942,250 711,340" fill="none" stroke="#2f3e7a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#m-navy)"/>
+<text x="704.0" y="364.0" font-size="23" fill="#2f3e7a" text-anchor="end" font-weight="normal">đi theo cạnh</text>
+<text x="704.0" y="400.0" font-size="23" fill="#7B5EA7" text-anchor="end" font-weight="bold">đồ thị phân tầng</text>
+<text x="704.0" y="436.0" font-size="23" fill="#7B5EA7" text-anchor="end" font-weight="normal">phải đo</text>
+<circle cx="699.0" cy="149.2" r="10.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<text x="686.0" y="134.0" font-size="23" fill="#2f3e7a" text-anchor="end" font-weight="bold">quét đầy đủ</text>
+<text x="686.0" y="206.0" font-size="23" fill="#233247" text-anchor="end" font-weight="normal">122,88 TB</text>
+<text x="686.0" y="242.0" font-size="23" fill="#233247" text-anchor="end" font-weight="normal">4ND byte</text>
+<text x="686.0" y="278.0" font-size="23" fill="#233247" text-anchor="end" font-weight="normal">4 byte mỗi số</text>
+<text x="686.0" y="314.0" font-size="23" fill="#233247" text-anchor="end" font-weight="normal">30,72 s</text>
+<circle cx="300.7" cy="223.9" r="10.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="278.0" y="218.0" font-size="23" fill="#2f3e7a" text-anchor="end" font-weight="bold">quét mã PQ</text>
+<text x="288.0" y="254.0" font-size="23" fill="#233247" text-anchor="end" font-weight="normal">5,12 TB</text>
+<text x="288.0" y="290.0" font-size="23" fill="#233247" text-anchor="end" font-weight="normal">512 byte mỗi mã</text>
+<text x="288.0" y="326.0" font-size="23" fill="#233247" text-anchor="end" font-weight="normal">5,12 s</text>
+<circle cx="302.6" cy="526.2" r="10.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="332.0" y="518.0" font-size="23" fill="#2f3e7a" text-anchor="start" font-weight="bold">IVF-PQ</text>
+<text x="332.0" y="554.0" font-size="23" fill="#233247" text-anchor="start" font-weight="normal">5,2 TB · 3,63 ms</text>
+<text x="540.0" y="518.0" font-size="23" fill="#233247" text-anchor="start" font-weight="normal">6,4·10⁶ mã</text></g></svg>

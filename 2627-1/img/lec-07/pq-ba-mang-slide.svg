@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 334" role="img" aria-labelledby="t d"><title id="t">Ba mảng của lượng tử hóa tích trong sổ thực hành</title><desc id="d">Trái: véc-tơ 64 ô chia bốn khối 16 ô, đoạn 1 đến đoạn 4, 256 byte. Giữa: bốn bảng chồng nhau, mỗi bảng 256 hàng × 16 cột, bộ mã con (4, 256, 16). Phải: lưới 10 000 × 4 ô byte, 4 byte, (10 000, 4). Mũi tên chỉ số từ một ô byte tới một hàng của bảng; cung nét đứt nén 64 lần từ véc-tơ tới lưới.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1100" height="334" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="20.0" y="64.0" width="80.0" height="40.0" rx="0" fill="#dbe8f8" stroke="#2f3e7a" stroke-width="2"/>
+<line x1="25.0" y1="64.0" x2="25.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="30.0" y1="64.0" x2="30.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="35.0" y1="64.0" x2="35.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="40.0" y1="64.0" x2="40.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="45.0" y1="64.0" x2="45.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="50.0" y1="64.0" x2="50.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="55.0" y1="64.0" x2="55.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="60.0" y1="64.0" x2="60.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="65.0" y1="64.0" x2="65.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="70.0" y1="64.0" x2="70.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="75.0" y1="64.0" x2="75.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="80.0" y1="64.0" x2="80.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="85.0" y1="64.0" x2="85.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="90.0" y1="64.0" x2="90.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="95.0" y1="64.0" x2="95.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<text x="60.0" y="52.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">đoạn 1</text>
+<rect x="100.0" y="64.0" width="80.0" height="40.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<line x1="105.0" y1="64.0" x2="105.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="110.0" y1="64.0" x2="110.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="115.0" y1="64.0" x2="115.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="120.0" y1="64.0" x2="120.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="125.0" y1="64.0" x2="125.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="130.0" y1="64.0" x2="130.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="135.0" y1="64.0" x2="135.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="140.0" y1="64.0" x2="140.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="145.0" y1="64.0" x2="145.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="150.0" y1="64.0" x2="150.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="155.0" y1="64.0" x2="155.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="160.0" y1="64.0" x2="160.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="165.0" y1="64.0" x2="165.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="170.0" y1="64.0" x2="170.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="175.0" y1="64.0" x2="175.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<text x="140.0" y="52.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">đoạn 2</text>
+<rect x="180.0" y="64.0" width="80.0" height="40.0" rx="0" fill="#dbe8f8" stroke="#2f3e7a" stroke-width="2"/>
+<line x1="185.0" y1="64.0" x2="185.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="190.0" y1="64.0" x2="190.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="195.0" y1="64.0" x2="195.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="200.0" y1="64.0" x2="200.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="205.0" y1="64.0" x2="205.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="210.0" y1="64.0" x2="210.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="215.0" y1="64.0" x2="215.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="220.0" y1="64.0" x2="220.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="225.0" y1="64.0" x2="225.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="230.0" y1="64.0" x2="230.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="235.0" y1="64.0" x2="235.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="240.0" y1="64.0" x2="240.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="245.0" y1="64.0" x2="245.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="250.0" y1="64.0" x2="250.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="255.0" y1="64.0" x2="255.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<text x="220.0" y="52.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">đoạn 3</text>
+<rect x="260.0" y="64.0" width="80.0" height="40.0" rx="0" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<line x1="265.0" y1="64.0" x2="265.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="270.0" y1="64.0" x2="270.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="275.0" y1="64.0" x2="275.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="280.0" y1="64.0" x2="280.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="285.0" y1="64.0" x2="285.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="290.0" y1="64.0" x2="290.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="295.0" y1="64.0" x2="295.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="300.0" y1="64.0" x2="300.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="305.0" y1="64.0" x2="305.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="310.0" y1="64.0" x2="310.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="315.0" y1="64.0" x2="315.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="320.0" y1="64.0" x2="320.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="325.0" y1="64.0" x2="325.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="330.0" y1="64.0" x2="330.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<line x1="335.0" y1="64.0" x2="335.0" y2="104.0" stroke="#aab3c2" stroke-width="0.6"/>
+<text x="300.0" y="52.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">đoạn 4</text>
+<text x="180.0" y="136.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">256 byte</text>
+<path d="M330,52 Q640,-30 930,58" fill="none" stroke="#B15A2B" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#m-a)"/>
+<text x="640.0" y="56.0" font-size="22" fill="#B15A2B" text-anchor="middle" font-weight="bold">nén 64 lần</text>
+<rect x="450.0" y="100.0" width="220.0" height="170.0" rx="0" fill="#ffffff" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="440.0" y="90.0" width="220.0" height="170.0" rx="0" fill="#ffffff" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="430.0" y="80.0" width="220.0" height="170.0" rx="0" fill="#ffffff" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="420.0" y="70.0" width="220.0" height="170.0" rx="0" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="420.0" y="140.0" width="220.0" height="16.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="540.0" y="292.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">bộ mã con</text>
+<text x="540.0" y="328.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">(4, 256, 16)</text>
+<rect x="860.0" y="70.0" width="200.0" height="170.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<line x1="910.0" y1="70.0" x2="910.0" y2="240.0" stroke="#aab3c2" stroke-width="1.2"/>
+<line x1="960.0" y1="70.0" x2="960.0" y2="240.0" stroke="#aab3c2" stroke-width="1.2"/>
+<line x1="1010.0" y1="70.0" x2="1010.0" y2="240.0" stroke="#aab3c2" stroke-width="1.2"/>
+<line x1="860.0" y1="87.0" x2="1060.0" y2="87.0" stroke="#aab3c2" stroke-width="0.8"/>
+<line x1="860.0" y1="104.0" x2="1060.0" y2="104.0" stroke="#aab3c2" stroke-width="0.8"/>
+<line x1="860.0" y1="121.0" x2="1060.0" y2="121.0" stroke="#aab3c2" stroke-width="0.8"/>
+<line x1="860.0" y1="138.0" x2="1060.0" y2="138.0" stroke="#aab3c2" stroke-width="0.8"/>
+<line x1="860.0" y1="155.0" x2="1060.0" y2="155.0" stroke="#aab3c2" stroke-width="0.8"/>
+<line x1="860.0" y1="172.0" x2="1060.0" y2="172.0" stroke="#aab3c2" stroke-width="0.8"/>
+<line x1="860.0" y1="189.0" x2="1060.0" y2="189.0" stroke="#aab3c2" stroke-width="0.8"/>
+<line x1="860.0" y1="206.0" x2="1060.0" y2="206.0" stroke="#aab3c2" stroke-width="0.8"/>
+<line x1="860.0" y1="223.0" x2="1060.0" y2="223.0" stroke="#aab3c2" stroke-width="0.8"/>
+<rect x="860.0" y="138.0" width="50.0" height="17.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="3"/>
+<line x1="856.0" y1="147.0" x2="644.0" y2="148.0" stroke="#B15A2B" stroke-width="3" marker-end="url(#m-a)"/>
+<text x="750.0" y="134.0" font-size="21" fill="#B15A2B" text-anchor="middle" font-weight="bold">chỉ số</text>
+<text x="960.0" y="292.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">4 byte</text>
+<text x="960.0" y="328.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">(10 000, 4)</text></g></svg>

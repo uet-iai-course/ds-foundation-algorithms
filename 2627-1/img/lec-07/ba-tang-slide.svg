@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-labelledby="t d"><title id="t">Truy vấn ba tầng trên mười hai điểm</title><desc id="d">Ba dải tầng như đồ thị ba tầng, q tại 6,4 trên mỗi dải, K = ef = 3. Các lớp chạy tay: tầng 2 đi s, a₄, a₈, 2 bước, a₈ gần q nhất; tầng 1 đo lại a₈, đi tới a₆, 1 bước, chỉ thêm a₆ giữa a₄ và a₈; tầng 0 đo lại a₆, đo a₅, a₇, a₈, a₄, kết quả a₆, a₇, a₅; tổng 12 phép đo.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1200" height="440" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="20.0" y="98.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold">tầng 2</text>
+<line x1="130.0" y1="90.0" x2="450.0" y2="90.0" stroke="#2f3e7a" stroke-width="4"/>
+<line x1="450.0" y1="90.0" x2="770.0" y2="90.0" stroke="#2f3e7a" stroke-width="4"/>
+<text x="20.0" y="218.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold">tầng 1</text>
+<line x1="130.0" y1="210.0" x2="290.0" y2="210.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="290.0" y1="210.0" x2="450.0" y2="210.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="450.0" y1="210.0" x2="610.0" y2="210.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="610.0" y1="210.0" x2="770.0" y2="210.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="770.0" y1="210.0" x2="930.0" y2="210.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="20.0" y="338.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold">tầng 0</text>
+<line x1="130.0" y1="330.0" x2="210.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="210.0" y1="330.0" x2="290.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="290.0" y1="330.0" x2="370.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="370.0" y1="330.0" x2="450.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="450.0" y1="330.0" x2="530.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="530.0" y1="330.0" x2="610.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="610.0" y1="330.0" x2="690.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="690.0" y1="330.0" x2="770.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="770.0" y1="330.0" x2="850.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="850.0" y1="330.0" x2="930.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="930.0" y1="330.0" x2="1010.0" y2="330.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="130.0" y1="102.0" x2="130.0" y2="318.0" stroke="#aab3c2" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="290.0" y1="222.0" x2="290.0" y2="318.0" stroke="#aab3c2" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="450.0" y1="102.0" x2="450.0" y2="318.0" stroke="#aab3c2" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="610.0" y1="222.0" x2="610.0" y2="318.0" stroke="#aab3c2" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="770.0" y1="102.0" x2="770.0" y2="318.0" stroke="#aab3c2" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="930.0" y1="222.0" x2="930.0" y2="318.0" stroke="#aab3c2" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="130.0" cy="90.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="130.0" y="124.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">s</text>
+<circle cx="450.0" cy="90.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="450.0" y="124.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₄</text>
+<circle cx="770.0" cy="90.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="770.0" y="124.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₈</text>
+<circle cx="130.0" cy="210.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="130.0" y="244.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">s</text>
+<circle cx="290.0" cy="210.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="290.0" y="244.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₂</text>
+<circle cx="450.0" cy="210.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="450.0" y="244.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₄</text>
+<circle cx="610.0" cy="210.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="610.0" y="244.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₆</text>
+<circle cx="770.0" cy="210.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="770.0" y="244.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₈</text>
+<circle cx="930.0" cy="210.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="930.0" y="244.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₁₀</text>
+<circle cx="130.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="130.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">s</text>
+<circle cx="210.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="210.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₁</text>
+<circle cx="290.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="290.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₂</text>
+<circle cx="370.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="370.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₃</text>
+<circle cx="450.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="450.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₄</text>
+<circle cx="530.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="530.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₅</text>
+<circle cx="610.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="610.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₆</text>
+<circle cx="690.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="690.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₇</text>
+<circle cx="770.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="770.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₈</text>
+<circle cx="850.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="850.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₉</text>
+<circle cx="930.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="930.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₁₀</text>
+<circle cx="1010.0" cy="330.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="1010.0" y="364.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">a₁₁</text>
+<text x="112.0" y="68.0" font-size="20" fill="#2f3e7a" text-anchor="start" font-weight="bold">điểm vào</text>
+<path d="M633.0,62 L651.0,62 L642.0,76 Z" fill="#9b2226" stroke="#9b2226" stroke-width="1.5"/>
+<text x="642.0" y="56.0" font-size="20" fill="#9b2226" text-anchor="middle" font-weight="bold" font-style="italic">q</text>
+<path d="M633.0,182 L651.0,182 L642.0,196 Z" fill="#9b2226" stroke="#9b2226" stroke-width="1.5"/>
+<text x="642.0" y="176.0" font-size="20" fill="#9b2226" text-anchor="middle" font-weight="bold" font-style="italic">q</text>
+<path d="M633.0,302 L651.0,302 L642.0,316 Z" fill="#9b2226" stroke="#9b2226" stroke-width="1.5"/>
+<text x="642.0" y="296.0" font-size="20" fill="#9b2226" text-anchor="middle" font-weight="bold" font-style="italic">q</text>
+<rect x="1040.0" y="8.0" width="150.0" height="40.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="1115.0" y="35.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">K = ef = 3</text></g></svg>

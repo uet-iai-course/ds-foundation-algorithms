@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" role="img" aria-labelledby="t d"><title id="t">Tái dựng hàng 123 bằng ghép bốn tâm con</title><desc id="d">Trên cùng: hàng 123 của kho mã, bốn ô i₁ đến i₄; mỗi ô có mũi tên thẳng xuống một hàng tô đậm trong bảng tâm con ngay dưới nó, đoạn 1 đến đoạn 4. Bốn hàng được chọn ghép thành dải 64 ô ŷ₁₂₃, khối 0–15, 16–31, 32–47, 48–63. Dưới là dải mờ xb[123], ngoặc nét đứt: sai số nén giữa xb[123] và ŷ₁₂₃.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1000" height="420" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="200.0" y="14.0" width="90.0" height="34.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="3"/>
+<text x="245.0" y="38.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">i₁</text>
+<rect x="320.0" y="14.0" width="90.0" height="34.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="3"/>
+<text x="365.0" y="38.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">i₂</text>
+<rect x="440.0" y="14.0" width="90.0" height="34.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="3"/>
+<text x="485.0" y="38.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">i₃</text>
+<rect x="560.0" y="14.0" width="90.0" height="34.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="3"/>
+<text x="605.0" y="38.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">i₄</text>
+<text x="190.0" y="38.0" font-size="21" fill="#2f3e7a" text-anchor="end" font-weight="bold">hàng 123</text>
+<text x="690.0" y="38.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">kho mã</text>
+<rect x="200.0" y="80.0" width="90.0" height="160.0" rx="0" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="200.0" y="150.0" width="90.0" height="14.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<line x1="245.0" y1="50.0" x2="245.0" y2="148.0" stroke="#B15A2B" stroke-width="2.4" marker-end="url(#m-a)"/>
+<text x="245.0" y="264.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">đoạn 1</text>
+<rect x="320.0" y="80.0" width="90.0" height="160.0" rx="0" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="320.0" y="112.0" width="90.0" height="14.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<line x1="365.0" y1="50.0" x2="365.0" y2="110.0" stroke="#B15A2B" stroke-width="2.4" marker-end="url(#m-a)"/>
+<text x="365.0" y="264.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">đoạn 2</text>
+<rect x="440.0" y="80.0" width="90.0" height="160.0" rx="0" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="440.0" y="190.0" width="90.0" height="14.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<line x1="485.0" y1="50.0" x2="485.0" y2="188.0" stroke="#B15A2B" stroke-width="2.4" marker-end="url(#m-a)"/>
+<text x="485.0" y="264.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">đoạn 3</text>
+<rect x="560.0" y="80.0" width="90.0" height="160.0" rx="0" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2"/>
+<rect x="560.0" y="132.0" width="90.0" height="14.0" rx="0" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<line x1="605.0" y1="50.0" x2="605.0" y2="130.0" stroke="#B15A2B" stroke-width="2.4" marker-end="url(#m-a)"/>
+<text x="605.0" y="264.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">đoạn 4</text>
+<text x="690.0" y="166.0" font-size="21" fill="#7B5EA7" text-anchor="start" font-weight="bold">bộ mã con</text>
+<rect x="200.0" y="300.0" width="112.5" height="40.0" rx="0" fill="#f6e3d9" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="256.2" y="327.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">0–15</text>
+<line x1="245.0" y1="272.0" x2="256.0" y2="298.0" stroke="#5b6778" stroke-width="1.8" stroke-dasharray="5 4"/>
+<rect x="312.5" y="300.0" width="112.5" height="40.0" rx="0" fill="#f6e3d9" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="368.8" y="327.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">16–31</text>
+<line x1="365.0" y1="272.0" x2="368.5" y2="298.0" stroke="#5b6778" stroke-width="1.8" stroke-dasharray="5 4"/>
+<rect x="425.0" y="300.0" width="112.5" height="40.0" rx="0" fill="#f6e3d9" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="481.2" y="327.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">32–47</text>
+<line x1="485.0" y1="272.0" x2="481.0" y2="298.0" stroke="#5b6778" stroke-width="1.8" stroke-dasharray="5 4"/>
+<rect x="537.5" y="300.0" width="112.5" height="40.0" rx="0" fill="#f6e3d9" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="593.8" y="327.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">48–63</text>
+<line x1="605.0" y1="272.0" x2="593.5" y2="298.0" stroke="#5b6778" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="190.0" y="328.0" font-size="23" fill="#B15A2B" text-anchor="end" font-weight="bold">ŷ₁₂₃</text>
+<text x="660.0" y="294.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="bold">ghép</text>
+<rect x="200.0" y="364.0" width="450.0" height="36.0" rx="0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<text x="190.0" y="390.0" font-size="21" fill="#5b6778" text-anchor="end" font-weight="bold">xb[123]</text>
+<path d="M660,322 Q690,322 690,350 Q690,380 660,380" fill="none" stroke="#5b6778" stroke-width="2.2" stroke-dasharray="6 4"/>
+<text x="700.0" y="358.0" font-size="21" fill="#5b6778" text-anchor="start" font-weight="bold">sai số nén</text></g></svg>

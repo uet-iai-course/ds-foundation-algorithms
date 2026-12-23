@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="t d"><title id="t">Phép rút tầng trên trục U</title><desc id="d">Trục U từ 0 tới 1 với vạch 1/16; đoạn (1/16, 1] ghi ℓ = 0. Đoạn [0, 1/16] được phóng to bên dưới, có vạch 1/256; đoạn (1/256, 1/16] ghi ℓ = 1, đoạn (0, 1/256] ghi ℓ ≥ 2; đoạn phóng to ghi lại 1/16.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1200" height="300" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><line x1="80.0" y1="70.0" x2="1120.0" y2="70.0" stroke="#233247" stroke-width="3"/>
+<line x1="80.0" y1="58.0" x2="80.0" y2="82.0" stroke="#233247" stroke-width="3"/>
+<text x="80.0" y="108.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<line x1="145.0" y1="58.0" x2="145.0" y2="82.0" stroke="#233247" stroke-width="3"/>
+<text x="145.0" y="108.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">1/16</text>
+<line x1="1120.0" y1="58.0" x2="1120.0" y2="82.0" stroke="#233247" stroke-width="3"/>
+<text x="1120.0" y="108.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">1</text>
+<text x="60.0" y="78.0" font-size="23" fill="#233247" text-anchor="end" font-weight="bold" font-style="italic">U</text>
+<rect x="145.0" y="56.0" width="975.0" height="28.0" rx="0" fill="#f1f3f6" fill-opacity="0.0" stroke="none" stroke-width="0"/>
+<text x="632.5" y="48.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">ℓ = 0</text>
+<path d="M80,84 L80,196 M145.0,84 L1120,196" fill="none" stroke="#5b6778" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="80.0" y="56.0" width="65.0" height="28.0" rx="2" fill="none" stroke="#1565C0" stroke-width="3"/>
+<line x1="80.0" y1="210.0" x2="1120.0" y2="210.0" stroke="#1565C0" stroke-width="3"/>
+<line x1="80.0" y1="198.0" x2="80.0" y2="222.0" stroke="#1565C0" stroke-width="3"/>
+<text x="80.0" y="248.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<line x1="145.0" y1="198.0" x2="145.0" y2="222.0" stroke="#1565C0" stroke-width="3"/>
+<text x="145.0" y="248.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">1/256</text>
+<line x1="1120.0" y1="198.0" x2="1120.0" y2="222.0" stroke="#1565C0" stroke-width="3"/>
+<text x="1120.0" y="248.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">1/16</text>
+<text x="632.5" y="188.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">ℓ = 1</text>
+<text x="153.0" y="158.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold">ℓ ≥ 2</text>
+<path d="M151.0,152 Q100,150 112.5,194" fill="none" stroke="#2f3e7a" stroke-width="2" marker-end="url(#m-navy)"/>
+<text x="1120.0" y="284.0" font-size="22" fill="#1565C0" text-anchor="end" font-weight="bold">lại 1/16</text></g></svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-labelledby="t d"><title id="t">Hai giới hạn của quét đầy đủ</title><desc id="d">Dải quy trình: câu hỏi, mô hình nhúng, véc-tơ q, chỉ mục (viền đậm), K đoạn văn; hộp kho 10¹⁰ nối lên chỉ mục bằng mũi tên dựng trước. Bản đồ hai trục log, bộ nhớ (TB) và thời gian: ô ngân sách ở góc dưới trái, giới hạn bởi đường 6 TB và 10 ms. Điểm quét đầy đủ ở 122,88 TB và 30,72 s; mũi tên sang trái tới 6 TB ghi bài toán 2: ít byte, ×20,48; mũi tên xuống tới 10 ms ghi bài toán 1: ít phép đo, ×3072.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1200" height="380" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="10.0" y="12.0" width="195.0" height="52.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="107.5" y="46.6" font-size="24" fill="#233247" text-anchor="middle" font-weight="normal">câu hỏi</text>
+<line x1="209.0" y1="38.0" x2="231.0" y2="38.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="235.0" y="12.0" width="220.0" height="52.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="345.0" y="46.6" font-size="24" fill="#233247" text-anchor="middle" font-weight="normal">mô hình nhúng</text>
+<line x1="459.0" y1="38.0" x2="481.0" y2="38.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="485.0" y="12.0" width="190.0" height="52.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="580.0" y="46.6" font-size="24" fill="#233247" text-anchor="middle" font-weight="normal">véc-tơ q</text>
+<line x1="679.0" y1="38.0" x2="701.0" y2="38.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="705.0" y="12.0" width="200.0" height="52.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4.5"/>
+<text x="805.0" y="46.6" font-size="24" fill="#233247" text-anchor="middle" font-weight="normal">chỉ mục</text>
+<line x1="909.0" y1="38.0" x2="931.0" y2="38.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="935.0" y="12.0" width="255.0" height="52.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="1062.5" y="46.6" font-size="24" fill="#233247" text-anchor="middle" font-weight="normal">K đoạn văn</text>
+<rect x="950.0" y="190.0" width="220.0" height="52.0" rx="6" fill="#f1f3f6" stroke="#233247" stroke-width="2.5"/>
+<text x="1060.0" y="224.6" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold">kho 10¹⁰</text>
+<line x1="987.2" y1="187.1" x2="872.8" y2="66.9" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<text x="970.0" y="140.0" font-size="24" fill="#2f3e7a" text-anchor="start" font-weight="bold">dựng trước</text>
+<rect x="130.0" y="284.0" width="169.1" height="46.0" rx="0" fill="#d6ece9" stroke="none" stroke-width="0"/>
+<rect x="130.0" y="100.0" width="500.0" height="230.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="2"/>
+<line x1="299.1" y1="100.0" x2="299.1" y2="330.0" stroke="#00796B" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="130.0" y1="284.0" x2="630.0" y2="284.0" stroke="#00796B" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="138.0" y="318.0" font-size="22" fill="#00796B" text-anchor="start" font-weight="bold">ngân sách</text>
+<text x="130.0" y="358.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">1 TB</text>
+<text x="299.1" y="358.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">6 TB</text>
+<text x="584.0" y="358.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="normal">122,88 TB</text>
+<text x="122.0" y="338.0" font-size="22" fill="#5b6778" text-anchor="end" font-weight="normal">1 ms</text>
+<text x="122.0" y="292.0" font-size="22" fill="#5b6778" text-anchor="end" font-weight="normal">10 ms</text>
+<text x="122.0" y="131.6" font-size="22" fill="#5b6778" text-anchor="end" font-weight="normal">30,72 s</text>
+<line x1="584.0" y1="135.6" x2="584.0" y2="272.0" stroke="#B15A2B" stroke-width="3.5" marker-end="url(#m-a)"/>
+<line x1="572.0" y1="123.6" x2="311.1" y2="123.6" stroke="#1565C0" stroke-width="3.5" marker-end="url(#m-b)"/>
+<circle cx="584.0" cy="123.6" r="11.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="600.0" y="109.6" font-size="24" fill="#2f3e7a" text-anchor="start" font-weight="bold">quét đầy đủ</text>
+<text x="441.6" y="107.6" font-size="24" fill="#1565C0" text-anchor="middle" font-weight="bold">bài toán 2: ít byte</text>
+<text x="441.6" y="155.6" font-size="24" fill="#1565C0" text-anchor="middle" font-weight="bold">×20,48</text>
+<text x="598.0" y="185.6" font-size="24" fill="#B15A2B" text-anchor="start" font-weight="bold">bài toán 1:</text>
+<text x="598.0" y="223.6" font-size="24" fill="#B15A2B" text-anchor="start" font-weight="bold">ít phép đo</text>
+<text x="598.0" y="261.6" font-size="24" fill="#B15A2B" text-anchor="start" font-weight="bold">×3072</text></g></svg>

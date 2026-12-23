@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-labelledby="t d"><title id="t">Sai lệch khoảng cách khi thay điểm bằng điểm tái dựng</title><desc id="d">Trái: tam giác q, y, ŷ (điểm tái dựng), bất đẳng thức tam giác; cạnh q–y đúng, q–ŷ ước lượng, y–ŷ sai số. Phải, khung trên, khe &gt; 2ε: hai đoạn dài ±ε quanh khoảng cách thứ K và thứ K+1 rời nhau, ngoặc khe, lệch ≤ ε, nhóm N_K, chọn đúng N_K. Khung dưới, khe &lt; 2ε: hai đoạn chồng nhau, có thể đổi.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1200" height="340" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><line x1="70.0" y1="290.0" x2="300.0" y2="70.0" stroke="#2f3e7a" stroke-width="3.5"/>
+<line x1="70.0" y1="290.0" x2="390.0" y2="230.0" stroke="#B15A2B" stroke-width="3.5" stroke-dasharray="9 6"/>
+<line x1="300.0" y1="70.0" x2="390.0" y2="230.0" stroke="#9b2226" stroke-width="3.5"/>
+<circle cx="70.0" cy="290.0" r="8.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<text x="52.0" y="298.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold" font-style="italic">q</text>
+<circle cx="300.0" cy="70.0" r="8.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<text x="282.0" y="64.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold" font-style="italic">y</text>
+<circle cx="390.0" cy="230.0" r="8.0" fill="#233247" stroke="#233247" stroke-width="1"/>
+<text x="412.0" y="238.0" font-size="24" fill="#233247" text-anchor="middle" font-weight="bold" font-style="italic">ŷ</text>
+<text x="150.0" y="160.0" font-size="22" fill="#2f3e7a" text-anchor="end" font-weight="bold">đúng</text>
+<text x="250.0" y="300.0" font-size="22" fill="#B15A2B" text-anchor="middle" font-weight="bold">ước lượng</text>
+<text x="360.0" y="140.0" font-size="22" fill="#9b2226" text-anchor="start" font-weight="bold">sai số</text>
+<text x="20.0" y="30.0" font-size="22" fill="#5b6778" text-anchor="start" font-weight="normal">bất đẳng thức tam giác</text>
+<text x="20.0" y="70.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="bold">ŷ: điểm tái dựng</text>
+<rect x="470.0" y="10.0" width="720.0" height="150.0" rx="10" fill="none" stroke="#aab3c2" stroke-width="2"/>
+<line x1="490.0" y1="102.0" x2="1170.0" y2="102.0" stroke="#233247" stroke-width="2.5" marker-end="url(#m-ink)"/>
+<rect x="575.0" y="90.0" width="150.0" height="24.0" rx="4" fill="#dbe8f8" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="855.0" y="90.0" width="150.0" height="24.0" rx="4" fill="#f6e3d9" fill-opacity="0.85" stroke="#B15A2B" stroke-width="2.5"/>
+<line x1="650.0" y1="80.0" x2="650.0" y2="124.0" stroke="#233247" stroke-width="3"/>
+<line x1="930.0" y1="80.0" x2="930.0" y2="124.0" stroke="#233247" stroke-width="3"/>
+<text x="650.0" y="148.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">thứ K</text>
+<text x="930.0" y="148.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">thứ K+1</text>
+<text x="490.0" y="40.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold">khe &gt; 2ε</text>
+<path d="M650.0,82.0 Q650.0,72.0 660.0,72.0 L780.0,72.0 Q790.0,72.0 790.0,62.0 Q790.0,72.0 800.0,72.0 L920.0,72.0 Q930.0,72.0 930.0,82.0" fill="none" stroke="#5b6778" stroke-width="2.2"/>
+<text x="790.0" y="56.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">khe</text>
+<text x="567.0" y="84.0" font-size="21" fill="#1565C0" text-anchor="end" font-weight="bold">Nₖ(q)</text>
+<text x="1180.0" y="40.0" font-size="22" fill="#00796B" text-anchor="end" font-weight="bold">chọn đúng Nₖ</text>
+<text x="1015.0" y="84.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="normal">lệch ≤ ε</text>
+<rect x="470.0" y="180.0" width="720.0" height="150.0" rx="10" fill="none" stroke="#aab3c2" stroke-width="2"/>
+<line x1="490.0" y1="272.0" x2="1170.0" y2="272.0" stroke="#233247" stroke-width="2.5" marker-end="url(#m-ink)"/>
+<rect x="665.0" y="260.0" width="150.0" height="24.0" rx="4" fill="#dbe8f8" stroke="#1565C0" stroke-width="2.5"/>
+<rect x="755.0" y="260.0" width="150.0" height="24.0" rx="4" fill="#f6e3d9" fill-opacity="0.85" stroke="#B15A2B" stroke-width="2.5"/>
+<line x1="740.0" y1="250.0" x2="740.0" y2="294.0" stroke="#233247" stroke-width="3"/>
+<line x1="830.0" y1="250.0" x2="830.0" y2="294.0" stroke="#233247" stroke-width="3"/>
+<text x="740.0" y="318.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">thứ K</text>
+<text x="830.0" y="318.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">thứ K+1</text>
+<text x="490.0" y="210.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold">khe &lt; 2ε</text>
+<text x="1180.0" y="210.0" font-size="22" fill="#9b2226" text-anchor="end" font-weight="bold">có thể đổi</text></g></svg>

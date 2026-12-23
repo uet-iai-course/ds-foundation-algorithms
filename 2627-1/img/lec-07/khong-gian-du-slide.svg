@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 460" role="img" aria-labelledby="t d"><title id="t">Phần dư của bốn danh sách dồn quanh gốc</title><desc id="d">Trái: bốn ô thu nhỏ trên trục 0 tới 10, mỗi ô một mũi tên từ tâm tới một điểm, trừ tâm: y₁, y₅, y₉, y₁₃; ba mũi tên tới y₅, y₉, y₁₃ song song, cùng độ dài, cùng mũi tên. Phải: không gian dư với gốc O; mười sáu phần dư, mỗi danh sách một dấu: tròn L₀, vuông L₁, tam giác L₂, thoi L₃. Điểm (−1; −1) có ba dấu, viền đậm, ba điểm, một mã; điểm (1; −0,5) hai điểm; phần dư y₃ tại (2,5; 1,8). Vùng nét đứt quanh gốc: bộ mã chung.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1150" height="460" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="40.0" y="40.0" width="360.0" height="360.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="2"/>
+<line x1="220.0" y1="400.0" x2="220.0" y2="40.0" stroke="#5b6778" stroke-width="2" stroke-dasharray="8 6"/>
+<line x1="40.0" y1="220.0" x2="400.0" y2="220.0" stroke="#5b6778" stroke-width="2" stroke-dasharray="8 6"/>
+<circle cx="76.0" cy="346.0" r="6.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="130.0" cy="364.0" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="202.0" cy="263.2" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="94.0" cy="284.8" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="292.0" cy="364.0" r="6.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="364.0" cy="346.0" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="346.0" cy="292.0" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="274.0" cy="310.0" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="76.0" cy="148.0" r="6.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="148.0" cy="130.0" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="112.0" cy="76.0" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="166.0" cy="83.2" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="292.0" cy="148.0" r="6.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="364.0" cy="94.0" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="328.0" cy="68.8" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<circle cx="274.0" cy="112.0" r="6.0" fill="#f1f3f6" stroke="#aab3c2" stroke-width="2"/>
+<rect x="103.0" y="319.0" width="18.0" height="18.0" rx="3" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<line x1="105.7" y1="331.1" x2="82.3" y2="342.9" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<text x="64.0" y="354.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">y₁</text>
+<rect x="319.0" y="319.0" width="18.0" height="18.0" rx="3" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<line x1="323.1" y1="332.9" x2="296.9" y2="359.1" stroke="#B15A2B" stroke-width="4" marker-end="url(#m-a)"/>
+<text x="280.0" y="372.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">y₅</text>
+<rect x="103.0" y="103.0" width="18.0" height="18.0" rx="3" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<line x1="107.1" y1="116.9" x2="80.9" y2="143.1" stroke="#B15A2B" stroke-width="4" marker-end="url(#m-a)"/>
+<text x="64.0" y="156.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">y₉</text>
+<rect x="319.0" y="103.0" width="18.0" height="18.0" rx="3" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<line x1="323.1" y1="116.9" x2="296.9" y2="143.1" stroke="#B15A2B" stroke-width="4" marker-end="url(#m-a)"/>
+<text x="280.0" y="156.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">y₁₃</text>
+<text x="220.0" y="28.0" font-size="23" fill="#2f3e7a" text-anchor="middle" font-weight="bold">trừ tâm</text>
+<text x="40.0" y="428.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">0</text>
+<text x="400.0" y="428.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">10</text>
+<text x="220.0" y="444.0" font-size="23" fill="#B15A2B" text-anchor="middle" font-weight="bold">cùng mũi tên</text>
+<ellipse cx="660" cy="250" rx="160" ry="128" fill="#edf4ff" stroke="#00796B" stroke-width="2.5" stroke-dasharray="9 6"/>
+<line x1="480.0" y1="250.0" x2="930.0" y2="250.0" stroke="#aab3c2" stroke-width="2"/>
+<line x1="660.0" y1="385.0" x2="660.0" y2="52.0" stroke="#aab3c2" stroke-width="2"/>
+<text x="650.0" y="276.0" font-size="22" fill="#5b6778" text-anchor="end" font-weight="bold">O</text>
+<text x="660.0" y="40.0" font-size="23" fill="#2f3e7a" text-anchor="middle" font-weight="bold">không gian dư</text>
+<text x="660.0" y="112.0" font-size="22" fill="#00796B" text-anchor="middle" font-weight="bold">bộ mã chung</text>
+<circle cx="570.0" cy="295.0" r="8.0" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<circle cx="705.0" cy="340.0" r="8.0" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<circle cx="885.0" cy="88.0" r="8.0" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<text x="901.0" y="96.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">y₃</text>
+<circle cx="615.0" cy="142.0" r="8.0" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<rect x="544.0" y="332.0" width="16.0" height="16.0" rx="1" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<path d="M570.0,330 L579.0,348 L561.0,348 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<path d="M588.0,330 L598.0,340 L588.0,350 L578.0,340 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<ellipse cx="570" cy="340" rx="40" ry="18" fill="none" stroke="#B15A2B" stroke-width="3.5"/>
+<text x="550.0" y="396.0" font-size="22" fill="#B15A2B" text-anchor="middle" font-weight="bold">ba điểm, một mã</text>
+<rect x="733.0" y="287.0" width="16.0" height="16.0" rx="1" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<path d="M759.0,285.0 L768.0,303.0 L750.0,303.0 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<text x="790.0" y="303.0" font-size="22" fill="#233247" text-anchor="start" font-weight="normal">hai điểm</text>
+<rect x="697.0" y="152.0" width="16.0" height="16.0" rx="1" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<rect x="517.0" y="197.0" width="16.0" height="16.0" rx="1" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<path d="M660.0,150 L669.0,168 L651.0,168 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<path d="M795.0,168.0 L804.0,186.0 L786.0,186.0 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<path d="M750.0,195.0 L760.0,205.0 L750.0,215.0 L740.0,205.0 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<path d="M660.0,132.0 L670.0,142.0 L660.0,152.0 L650.0,142.0 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<path d="M525.0,240 L535.0,250 L525.0,260 L515.0,250 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<circle cx="1000.0" cy="150.0" r="8.0" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<text x="1020.0" y="158.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">L₀</text>
+<rect x="992.0" y="188.0" width="16.0" height="16.0" rx="1" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<text x="1020.0" y="204.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">L₁</text>
+<path d="M1000,232 L1009,250 L991,250 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<text x="1020.0" y="250.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">L₂</text>
+<path d="M1000,278 L1010,288 L1000,298 L990,288 Z" fill="#edf4ff" stroke="#233247" stroke-width="2.2"/>
+<text x="1020.0" y="296.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">L₃</text></g></svg>

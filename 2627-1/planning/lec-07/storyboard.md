@@ -1,1871 +1,2020 @@
-# Storyboard Bài 7
-
-## Hành trình khái niệm
-
-**Bản hiện hành từ 2026-10-28:** mục cuối tệp "Lượt biên tập theo bản đánh giá giảng dạy (2026-10-27)" (các tiểu mục Mạch 1 đến Mạch 7 và phần "Rà lại", có số liệu ngày 2026-10-28) thay các ô tương ứng của mục "Rà chủ đề mạch và phong cách MAT1101 (2026-10-16)". Bản đồ mạch hiện hành: 7 mạch; deck 69 trang (60 trang giảng, 9 trang bài tập); thứ tự: P00, P03, P02, P04, P05, P01, A00, A00B, A01, A01B, A02, A03 | HT, H00, H01, H01B, H03, H03B, H03C, H04, H05, H06 | NT, H06B, H07, H09, H08, H08B, H10, H10B, H12, H14, H13 | QT, Q00, Q02, Q03, Q04, Q05, Q07, Q06, Q08, Q09, Q11, Q10 | IT, I00, I01, I02, I02B, I04, I05, I03 | CT, C03, C00, C04, C01, C01B, C05 | RT, R00, R01, R02, R04, R05, R06, R07, R08. Phút: 19,5 / 21 / 21 / 27 / 19 / 12,5 (120) và bài tập 60. Phút từng trang ở các tiểu mục Mạch 1 đến Mạch 7. Các mục phía trên mục 2026-10-16 là lịch sử.
-
-**Thứ tự hiện hành (2026-10-14, sau lượt sửa theo ba báo cáo rà).** Sáu gạch đầu dòng ngay sau đoạn này là thứ tự hiện hành; bốn gạch dưới nhãn "Bản 03/10/2026" giữ để đối chiếu.
-
-- **Mở đầu:** bìa có luận đề P00 → tiên quyết P03 (LSH chỉ xác minh ứng viên cùng thùng, có thể bỏ sót) → mục tiêu P02 → Nội dung P04 → vấn đề trung tâm P05 (122,88 TB, ≈30,7 giây; ngân sách giả định 6 TB, 10 ms) → ví dụ truy hồi ngữ nghĩa P01 (gấp 3072 lần ngân sách 10 ms).
-- **Bài toán:** AT → đặc tả tìm đúng và tìm gần đúng A00 (tối đa $K$ điểm; sai do đo một phần kho hoặc đo xấp xỉ) → độ thu hồi A01 → bốn trục A02 → hai thừa số chi phí A03.
-- **HNSW:** HT → H00 → H01 → H03 → H03B → H04 → H05 → H06 → H06B → H07 → H09 → H08 → H10 → H10B → H11 → H12 → bộ nhớ H13 → truy vấn và giả thiết đồ thị Delaunay H14 → bảng giả thiết C03, bảng thuật toán C00, câu trả lời C04.
-- **PQ:** QT → VQ Q00 (ba tâm trên mặt trang) → Q02 → Q03 → Q04 → ví dụ mã hóa Q05 (bốn tâm con trên mặt trang) → kích thước mã Q07 → ví dụ ADC Q06 → ADC Q08 → bảng tra Q09 → chi phí bảng tra Q11 (chấm một mã là phép đo xấp xỉ; $n_c$) → PQ quét đủ Q10 ($n_c=N$) → C00, C04.
-- **IVF-PQ:** IT → tệp đảo I00 → chọn danh sách, câu hỏi $nprobe=3$ I01 → phần dư I02 → thuật toán I04 → vết, tập đúng $\{y_8,y_3,y_7\}$, câu hỏi recall@3 với $nprobe=1$ I05 → chi phí và bộ nhớ $(512+8)$ byte mỗi véc-tơ I03 → C00, C04 → tự kiểm C01–C02 → thực hành R06–R08.
-- **Kết luận:** CT → C03 → C00 → C04 → C01 → C02 → C05.
-
-Bản 03/10/2026:
-
-- **HNSW (thứ tự hiện hành, 03/10/2026):** thừa số “số véc-tơ được đo” A03 → đồ thị lân cận H00 → tham lam, cực tiểu cục bộ H01 (gộp H02) → tìm kiếm chùm H03 → đặc tả H04 → giả mã H05 → bất biến H06 → cạnh dài H06B → đồ thị nhiều tầng H07 → giả mã truy vấn H09 → rút tầng H08 → ví dụ chèn H10 → giả mã chèn H10B → lân cận đa dạng H11 → tham số H12 → chi phí H13 → đối chiếu C00.
-- **Lượng tử hóa tích (thứ tự hiện hành, 03/10/2026):** nhu cầu từ H13 → VQ, ví dụ ba tâm và câu hỏi Q00 (gộp Q01) → đặc tả và chi phí Q02 → giới hạn bộ mã lớn Q03 → định nghĩa PQ Q04 → ví dụ mã hóa Q05 → kích thước, so với VQ, kho $10^{10}$ véc-tơ Q07 → ví dụ ADC Q06 → công thức ADC Q08 → bảng tra Q09 → giới hạn quét đầy đủ Q10 → IVF-PQ I00–I04 → đối chiếu C00.
-- **IVF-PQ (thứ tự hiện hành, 03/10/2026):** giới hạn quét đủ Q10 → tệp đảo, ví dụ bốn ô I00 → gán và chọn danh sách, câu hỏi bỏ sót $y_3$ I01 → phần dư, truy vấn dư I02 → thuật toán, vết, recall@3 I04 → chi phí thay số I03 → so sánh C00 → tự kiểm C01–C02 → thực nghiệm R06–R08.
-- **LSH:** chu trình đã hoàn tất ở Bài 6; A03 chỉ nhắc cơ chế và C00 dùng lại để so sánh. Không áp dụng chạy tay hoặc chứng minh lại trong Bài 7 vì sẽ lặp nguồn.
-
-Tình huống mở bài là truy hồi ngữ nghĩa với $N=10^{10}$ véc-tơ, $D=3072$, số thực 32 bit, đoạn 6 chiều và mã tâm 8 bit từ cấu hình BIODS trang 17. Đầu vào là véc-tơ truy vấn; đầu ra là $K$ mục gần truy vấn trong giới hạn bộ nhớ và độ trễ. Dữ kiện truyền sang A00 để nêu chi phí quét, Q07 để tính bộ nhớ mã, Q10 để chỉ ra quét mã vẫn tuyến tính, I00–I04 để cần phân vùng và C00 để đối chiếu cấu trúc. Đầu ra được đo bằng $\operatorname{recall@K}$ cùng độ trễ, chi phí xây dựng và bộ nhớ.
-
-## Bổ sung trang tiêu đề mạch 2026-10-14
-
-Căn cứ: `AGENTS.md` mục "Trang tiêu đề mạch"; yêu cầu người dùng 2026-10-14. Mỗi section ngoài trừ mạch mở đầu mở bằng một trang `class="strand-title"`, `id="mach-N"`. Mã theo quy ước của bài: mã `<tiền tố>00` đã thuộc trang nội dung đầu mạch, nên trang tiêu đề mạch dùng `<tiền tố>T`. Trang tiêu đề mạch nằm ngoài chu trình khái niệm; thời lượng 0,5 phút mỗi trang lấy từ trang đầu mạch (cột "Trang đầu mạch"), tổng thời lượng bài không đổi. Deck 50 → 56 trang.
-
-Bản đồ mạch (tên trùng từng chữ với trang Nội dung): 1. Mở đầu (mở bằng trang bìa P00); 2. Bài toán hàng xóm gần đúng (`AT`); 3. Tìm kiếm trên đồ thị HNSW (`HT`); 4. Lượng tử hóa tích (PQ) (`QT`); 5. Tệp đảo kết hợp PQ (IVF-PQ) (`IT`); 6. Tổng kết và tự kiểm tra (`CT`; tên cũ "So sánh và tự kiểm tra", đổi 2026-10-14); 7. Bài tập thực hành (`RT`).
-
-| Mã trang | Tiêu đề (tên mạch) | Mục đích | Vị trí | Kiến thức đầu vào | Đầu ra | Ghi chú | Phút | Quyết định |
-|---|---|---|---|---|---|---|---:|---|
-| AT | Bài toán hàng xóm gần đúng | Dòng dẫn nêu nhu cầu của mạch; notes nối kết quả kế thừa, nhiệm vụ, kết quả giao | điểm vào mạch 2, `id="mach-2"`, trước A00 | Kho $10^{10}$ véc-tơ và chi phí quét đầy đủ (P01) | Đặc tả ANN, độ thu hồi tại $K$, hai thừa số chi phí | ngoài chu trình khái niệm; tên khác tiêu đề A00 | 0,5 (từ A00) | thêm |
-| HT | Tìm kiếm trên đồ thị HNSW | Dòng dẫn nêu nhu cầu của mạch; notes nối kết quả kế thừa, nhiệm vụ, kết quả giao | điểm vào mạch 3, `id="mach-3"`, trước H00 | Hai thừa số chi phí truy vấn | SEARCH-LAYER, truy vấn và chèn HNSW, chi phí | ngoài chu trình khái niệm; tên khác tiêu đề H00 | 0,5 (từ H00) | thêm |
-| QT | Lượng tử hóa tích (PQ) | Dòng dẫn nêu nhu cầu của mạch; notes nối kết quả kế thừa, nhiệm vụ, kết quả giao | điểm vào mạch 4, `id="mach-4"`, trước Q00 | HNSW còn giữ véc-tơ gốc | Mã PQ, khoảng cách bất đối xứng, bảng tra | ngoài chu trình khái niệm; tên khác tiêu đề Q00 | 0,5 (từ Q00) | thêm |
-| IT | Tệp đảo kết hợp PQ (IVF-PQ) | Dòng dẫn nêu nhu cầu của mạch; notes nối kết quả kế thừa, nhiệm vụ, kết quả giao | điểm vào mạch 5, `id="mach-5"`, trước I00 | PQ quét đủ vẫn chấm mọi mã | Truy vấn IVF-PQ và chi phí | ngoài chu trình khái niệm; tên khác tiêu đề I00 | 0,5 (từ I00) | thêm |
-| CT | Tổng kết và tự kiểm tra (đổi tên 2026-10-14) | Dòng dẫn nêu nhu cầu của mạch; notes nối kết quả kế thừa, nhiệm vụ, kết quả giao | điểm vào mạch 6, `id="mach-6"`, trước C03 | Bốn cấu trúc, mô hình đếm, bộ nhớ và số thao tác của từng cấu trúc | Bảng giả thiết C03, bảng thuật toán C00, câu trả lời vấn đề trung tâm C04, hai trang tự kiểm tra, trang nguồn | ngoài chu trình khái niệm; tên khác tiêu đề C03 | 0,5 (từ C00) | thêm |
-| RT | Bài tập thực hành | Dòng dẫn nêu nhu cầu của mạch; notes nối kết quả kế thừa, nhiệm vụ, kết quả giao | điểm vào mạch 7, `id="mach-7"`, trước R00 | Công thức PQ và IVF-PQ | Ba nhiệm vụ đo trên sổ thực hành | ngoài chu trình khái niệm; tên khác tiêu đề R00 | 0,5 (từ R00) | thêm |
-
-Trang Nội dung (P02 "Nội dung và mục tiêu"): danh sách `ul` sáu mục thiếu mạch mở đầu; đổi thành `ol` 1–7, thêm mục 1 "Mở đầu", các mục 2–7 trùng từng chữ với tên mạch. Notes thêm một câu cho mạch mở đầu. Trang gộp với ba mục tiêu, mặt trang khoảng 95 âm tiết, vượt trần 80; theo phạm vi đợt này chỉ đánh số, chưa tách. Quyết định: sửa.
-
-## Từng trang phần giảng
-
-| ID | Phút | Lý do tồn tại và bước tiến | Đầu vào → sản phẩm | Nguồn |
-|---|---:|---|---|---|
-| P00 | 0 | Nhận diện bài, ba cấu trúc và cầu nối từ bài toán tìm cặp của Bài 6 sang bài toán truy vấn. | LSH → HNSW, PQ, IVF-PQ | BIODS tr.16–18; Princeton 08–09 |
-| P01 | 4 | Mở bằng tình huống truy hồi ngữ nghĩa: quy trình nhúng, dung lượng kho và chi phí quét một truy vấn. | $10^{10},3072$ → 122,88 TB, $3{,}07\cdot10^{13}$ tọa độ mỗi truy vấn | BIODS tr.16–17; tình huống dựng từ cấu hình nguồn |
-| P02 | 2 | Nêu sáu phần của bài và ba mục tiêu học tập có sản phẩm cụ thể. | tình huống → dàn bài, mục tiêu | `sources/source.md` |
-| A00 | 4 | Đặc tả tìm đúng ($K$-NN, phá hòa theo mã định danh), chi phí quét $\Theta(ND)$ và nới điều kiện thành tìm gần đúng (ANN). | $Y,q,d,K$ → $N_K(q)$, $\widehat N_K(q)$; $3{,}07\cdot10^{13}$ tọa độ | HNSW paper tr.1; PQ paper tr.1 |
-| A01 | 3 | Định nghĩa độ thu hồi tại $K$, tính trên ví dụ năm phần tử và kiểm tra bằng một câu hỏi. | hai tập $K$ phần tử → recall@K; $3/5$, câu hỏi $2/5$ | HNSW paper tr.1 |
-| A02 | 2 | Nêu bốn trục đánh giá, điều kiện giữ cố định và kiểm tra bằng so sánh A/B. | recall → chất lượng, truy vấn, xây dựng, bộ nhớ | Princeton 08 tr.2–5; Princeton 09 tr.2 |
-| A03 | 2 | Tách chi phí truy vấn thành số véc-tơ được đo nhân chi phí một phép đo; gắn LSH, HNSW, PQ, IVF-PQ vào thừa số mỗi cấu trúc giảm. | $\Theta(ND)$ → hai thừa số → bản đồ cấu trúc | MMDS Ch.3; Princeton 09 tr.4,5,7; Princeton 08 tr.2 |
-| H00 | 2 | Định nghĩa đồ thị lân cận trên đồ thị ví dụ bảy đỉnh; nêu dữ liệu lưu và ý tưởng đi tới đỉnh gần $q$ hơn. | véc-tơ → đỉnh, cạnh, điểm vào | Princeton 09 tr.7–8 |
-| H01 | 4 | Chạy tay tham lam trên đồ thị ví dụ (hình và bảng vết cùng trang); định nghĩa cực tiểu cục bộ. Gộp H02 cũ. | $e:9\to a:7\to b:5$ → dừng ở cực tiểu cục bộ, bỏ $z:1$ | Princeton 09 tr.8, 11–13; ví dụ dựng từ cơ chế nguồn |
-| H03 | 2 | Tách (duyệt lại): quy tắc tìm kiếm chùm trên mặt trang ($C$, $W$, mở đỉnh, thêm/bỏ, dừng) cạnh hình đồ thị ví dụ; $ef=1$ trùng tham lam. | đồ thị H00 → quy tắc chùm | Princeton 09 tr.9; HNSW paper alg.2 |
-| H03B | 2 | Tách (duyệt lại): vết $ef=3$ (bảng gộp ba lần mở cuối) cạnh hình đường chùm; câu hỏi $ef=2$. | $e,a,b,s,\{t,u,z\}$ → $W=\{z,u,t\}$ | Princeton 09 tr.9; HNSW paper alg.2 |
-| H04 | 2 | Đặc tả đầu vào, đầu ra và ba tập trạng thái của `SEARCH-LAYER`; hình trạng thái thật của ví dụ sau khi mở $b$. | $ep$, $ef$, $\ell_c$ → $W$; $C,W\subseteq V$ | HNSW paper tr.4 |
-| H05 | 4 | Giả mã `SEARCH-LAYER` theo Thuật toán 2; nối dòng tính lại ngưỡng $f$ với bước mở $s$ của ví dụ. | $V,C,W$ → thuật toán; ngưỡng $8\to7$ | HNSW paper alg.2, tr.4 |
-| H06 | 3 | Phát biểu và chứng minh bất biến “$W$ là $\min(ef,|V|)$ đỉnh của $V$ gần $q$ nhất” (khởi tạo, duy trì, khi dừng); minh họa giới hạn bằng lần chạy $ef=2$. | vết $ef=2$ → $W$ đúng trên $V$, $z\notin V$ | suy ra từ alg.2 |
-| H06B | 2 | Thêm trang: ví dụ một chiều cho thấy cạnh dài giảm số bước tham lam từ 6 xuống 3; động cơ của các tầng HNSW. | chỉ cạnh ngắn → thêm cạnh dài | Princeton 09 tr.11–13; HNSW paper §3 tr.3 |
-| H07 | 3 | Cấu trúc tầng (tầng 0 chứa mọi điểm, tầng trên là tập con thưa) và cách truy vấn đi xuống, trên cùng 12 điểm của H06B. | $s\to p4\to p8$ ↓ $p8\to p6$ ↓ $p6$ | HNSW paper Fig.1, §3, tr.3; Princeton 09 tr.17 |
-| H09 | 3 | Đặc tả và giả mã truy vấn HNSW; hình gọn ba tầng nhắc lại vết $ep=p8$, $p6$. | tìm tầng → $K$ kết quả; $efSearch\ge K$ | HNSW paper alg.5, tr.5 |
-| H08 | 3 | Chuyển xuống sau H09. Rút tầng ngẫu nhiên; suy ra $\Pr[\ell\ge k]=p^k$, $p=e^{-1/m_L}$; ví dụ $p=1/16$, tầng cao nhất khoảng 8 khi $N=10^{10}$. | $U,m_L$ → phân phối hình học, $\log_{1/p}N$ tầng | HNSW paper alg.1 dòng 4; §3; §4.1 |
-| H10 | 3 | Tách: ví dụ chèn $x=2{,}6$, $\ell=1$, $M=2$ vào đồ thị ba tầng; bảng ba tầng và hình. | pha 1 → $ep=p4$; pha 2 → nối $p2,p4$ (tầng 1), $p3,p2$ (tầng 0) | HNSW paper alg.1, tr.4 |
-| H10B | 3 | Tách: giả mã chèn hai pha và định nghĩa $M$, $efConstruction$, $M_{max}$, $M_{max,0}$. | điểm mới → HNSW cập nhật | HNSW paper alg.1, tr.4; §4.1 tr.5–6 |
-| H11 | 3 | Quy tắc chọn lân cận đa dạng; ví dụ hai chiều bốn ứng viên so với chọn gần nhất. | $\{c1,c3\}$ → $\{c1,c4\}$ | HNSW paper alg.4, tr.4–5; Princeton 09 tr.18 |
-| H12 | 2 | Ba tham số, thời điểm dùng và đánh đổi; câu hỏi giảm độ trễ không xây lại. | $M$, $efConstruction$, $efSearch$ → chọn tham số | HNSW paper §4.1 tr.5–6; §4.2.3 tr.8 |
-| H13 | 3 | Chi phí bộ nhớ thay số cho $10^{10}$ véc-tơ (véc-tơ 122,88 TB, cạnh khoảng 2,65 TB); chi phí truy vấn và giới hạn $\log N$; nối sang PQ. | giả định $M=16$ → 98% bộ nhớ là véc-tơ gốc | HNSW paper §4.2 tr.7, §4.2.3 tr.8; Princeton 09 tr.2, 7 |
-| Q00 | 4 | Gộp Q01: mở phần 4 từ nhu cầu giảm bộ nhớ; lượng tử hóa véc-tơ trên hình ba tâm, phép tính mã và tái dựng, câu hỏi điểm $y$. | $x=(1{,}7;0{,}4)$ → mã 1, sai số 0,25; $y$ → mã 2, 0,61 | Princeton 08 tr.8–9; PQ paper §II-A tr.2 |
-| Q02 | 2 | Đặc tả VQ: đầu vào (bộ mã học bằng k-means), đầu ra và điều kiện sau, chi phí mã hóa $\Theta(kD)$ và lưu $kD$ số. | ví dụ Q00 → $i(x),\widehat x$, chi phí theo $k$ | PQ paper eq.2–5, tr.2; Princeton 08 tr.9–10, 32 |
-| Q03 | 2 | Thay số chi phí của một bộ mã $k=2^{64}$, $D=128$: lưu, mã hóa, học. | $9{,}4\cdot10^{21}$ byte → cần bộ mã nhỏ cho mã dài | PQ paper §II-B tr.3; Princeton 08 tr.18 |
-| Q04 | 3 | Định nghĩa PQ: chia đoạn, bộ mã con, mã $m\log_2k^*$ bit, tái dựng bằng ghép tâm con; hình $D=8$, $m=4$. | $D$ → $m$ đoạn → mã 32 bit | PQ paper §II-B eq.8–9, tr.3; Princeton 08 tr.29–31 |
-| Q05 | 3 | Chạy tay mã PQ hai đoạn: khoảng cách từng đoạn, mã, tái dựng, sai số; hình hai mặt phẳng con. | hai bộ mã → mã $(0,1)$, sai số 0,18 | suy ra từ định nghĩa nguồn |
-| Q07 | 3 | Kích thước mã và bộ mã PQ; so với VQ cùng mã 64 bit; thay số cho kho $10^{10}$ véc-tơ (512 byte, 5,12 TB). | $m,k^*,D,b$ → $k^*D$ số, $\lceil mb/8\rceil$ byte | PQ paper §II-B tr.3; Princeton 08 tr.32–33; BIODS tr.17 |
-| Q06 | 3 | Chuyển sau Q07. Ví dụ ADC: định nghĩa bằng lời, hình hai đoạn có $q$, bảng hai số hạng, so 0,31 với giá trị đúng 0,07. | mã $(0,1)$ + $q$ → 0,31 | PQ paper eq.13, tr.4; Princeton 08 tr.25–26 |
-| Q08 | 2 | Công thức ADC; mỗi số hạng chỉ phụ thuộc $q^{(j)}$ và chỉ số $i_j$, nên mỗi đoạn có $k^*$ giá trị tính trước được. | truy vấn đầy đủ + mã → tổng $m$ số hạng | PQ paper §III-A eq.13, tr.4; Princeton 08 tr.26–27 |
-| Q09 | 3 | Bảng tra trên ví dụ hai đoạn (ô của mã $(0,1)$ đánh dấu); chi phí lập bảng, chấm mã so với tính trực tiếp. | $T$ 2×2 → 0,31 và 13,51; $\Theta(k^*D)$, $m$ lần tra | PQ paper §III-A tr.4; Princeton 08 tr.27, 31–32 |
-| Q10 | 3 | Thay số quét mã PQ so với quét véc-tơ gốc cho $10^{10}$ véc-tơ; câu hỏi thời gian; nối sang chỉ mở một phần kho. | 5,12 TB, $5{,}12\cdot10^{12}$ lần tra, 5,12 s | PQ paper tr.2, §IV tr.6; Princeton 08 tr.20–22 |
-| I00 | 3 | Định nghĩa tệp đảo trên ví dụ bốn ô, mười sáu điểm; vai trò của IVF và PQ trong IVF-PQ. | $q=(6;3{,}5)$, $nprobe=2$ → mở $L_1,L_0$, chấm 8/16 | Princeton 08 tr.21–22; PQ paper §IV tr.6–7 |
-| I01 | 3 | Công thức gán vào tâm thô; xếp bốn tâm theo khoảng cách tới $q$; câu hỏi $nprobe=1$ bỏ sót $y_3$. | $q$ → thứ tự $\mu_1,\mu_0,\mu_3,\mu_2$ | Princeton 08 tr.21–22; PQ paper §IV-A, IV-C tr.6–7 |
-| I02 | 3 | Phần dư $r(y)$, đẳng thức $\|q-y\|=\|(q-\mu_i)-r(y)\|$, một bảng tra cho mỗi danh sách mở; ví dụ $y_8$. | $r(y_8)$, $\widetilde q_1$, $\widetilde q_0$ → 1,25 | PQ paper §IV-A, IV-B tr.6, eq.31 |
-| I04 | 4 | Giả mã truy vấn IVF-PQ; vết trên bốn danh sách ($nprobe=2$, $K=3$); câu hỏi $nprobe=1$. | $y_8,y_3,y_7$; $nprobe=1$ → recall@3 $=2/3$ | PQ paper §IV-C tr.7; Princeton 08 tr.21 |
-| I03 | 3 | Chuyển sau I04. Đếm chi phí truy vấn theo ba bước, thay số cho $10^{10}$ véc-tơ với $k_c=10^5$, $nprobe=64$. | $\approx3{,}6\cdot10^9$, ít hơn 1400 lần quét đủ | PQ paper §IV-C tr.7; Princeton 08 tr.22; 09 tr.5 |
-| C00 | 5 | So sánh LSH, HNSW, PQ quét đủ, IVF-PQ theo thừa số được giảm, bộ nhớ, truy vấn, tham số; thu hồi tình huống mở đầu bằng số. | 125 TB và 5,2 TB; $3{,}6\cdot10^9$ thao tác | tổng hợp các nguồn; số liệu suy ra từ H13, Q07, Q10, I03 |
-| C01 | 5 | Thêm: ba câu tự kiểm (độ thu hồi; tìm kiếm chùm $ef=2$/$ef=3$; bộ nhớ HNSW so 64 GB). | đáp án $1/2$; không/có; 77,7 GB | dữ kiện học phần dựng |
-| C02 | 5 | Thêm: ba câu tự kiểm (kích thước PQ $D=960$; ADC bằng bảng tra; số mã IVF-PQ). | 8 byte, 245 760 số; 3,6; 500 000 mã | PQ paper (GIST $D=960$); Princeton 09 tr.5 |
-
-Tổng phần giảng: **120 phút** (cân lại ngày 03/10/2026: 41 trang sau khi tách H03; mở đầu 6, bài toán 11, HNSW 44, PQ 28, IVF-PQ 16, tổng kết 15 phút).
-
-## Từng trang bài tập
-
-| ID | Phút | Vai trò và sản phẩm hiển thị | Đáp án hoặc hướng dẫn chấm trong notes | Nguồn trực tiếp |
-|---|---:|---|---|---|
-| R00 | 0 | Nêu sổ thực hành, ô chuẩn bị, bốn mảng dữ liệu (kích thước, vai trò, ánh xạ ký hiệu) và ba nhiệm vụ với ô nguồn. | `xt` $10^6$, `xb` $10^4$, `xq` 100, `gt` 10 hàng xóm | Princeton runbook lớp 8, ô 0–4, 17, 21–24 |
-| R01 | 6 | Chạy ô 83–95; dự đoán rồi đối chiếu `code_size`, dạng `pq_centroids`, `xb_codes` với công thức của bài. | 4 byte; $(4,256,16)$; $(10\,000,4)$ | ô 82–95 |
-| R02 | 9 | Hoàn thiện ô 96 (tái dựng véc-tơ 123 không gọi `decode`) với gợi ý công thức tái dựng; ô 97 in `True`. | ghép `pq_centroids[j, xb_codes[123,j]]` theo $j$ | ô 96–97 |
-| R03 | 5 | Với ba điều kiện khớp, nêu hậu quả khi vi phạm, gắn với ký hiệu của $\widehat x$. | đáp án mẫu và rubric 10 điểm trong ghi chú | ô 96–97 |
-| R04 | 10 | Ô 99: ba cấu hình 6 byte; dự đoán $D/m$, $k^*$; ghi MSE và thời gian mã hóa–giải mã. | $D/m=16,8,4$; $k^*=4096,64,8$ | ô 98–99 |
-| R05 | 10 | Phân tích bảng nhiệm vụ 2: `code_size`, xếp hạng MSE so với nhận định của nguồn, thời gian giải thích bằng $k^*D$. | rubric 10 điểm; không có số cố định | ô 98–99; Princeton 08 tr.32–33 |
-| R06 | 6 | Chạy ô 149–151; đọc $k_c$, $m$, $b$, byte mã, $N/k_c$ từ `IVF200,PQ16x8np`; nêu vai trò ô 150, 151. | 200; 16; 8; 16 byte; 50 | ô 148–151; tài liệu Faiss index factory chỉ kiểm chứng `np` |
-| R07 | 9 | Chạy ô 152–155; hiểu ba đại lượng đo: $nok/100=\operatorname{recall@1}$, tổng ms của $50\times100$ truy vấn, $nprobe/200$ và số mã được chấm. | đại lượng đo → phiếu R08 | ô 152–155; Princeton 08 tr.4 |
-| R08 | 5 | Phiếu năm dòng ($nprobe$ cho sẵn): recall@1, tổng ms, ms mỗi truy vấn, số mã được chấm; đồ thị và giải thích. | $50\,nprobe$ mã; rubric 10 điểm | ô 149–155 |
-
-Tổng recitation: **60 phút**. Bài tập giữ dữ kiện và yêu cầu nguồn; các trang chỉ chia bước và thêm mẫu sản phẩm.
-
-## Storyboard ghi chú tự học
-
-Ghi chú dùng `L07-N01`–`L07-N11` trong outline. Mỗi chủ đề cốt lõi theo vai trò → đặc tả → ví dụ → trực quan → thuật toán/mệnh đề → lập luận đúng → chi phí, giới hạn và kiểm tra.
-
-- `N01–N02` khóa bài toán, phép đo và cầu từ Bài 06; không lặp banding.
-- `N03–N06` truyền cùng ví dụ đồ thị từ tham lam sang chùm, `SEARCH-LAYER`, truy vấn và chèn HNSW; bất biến chỉ nói về phần đã thăm.
-- `N07–N09` truyền cùng phép chia véc-tơ, mã PQ và bảng ADC sang phần dư IVF-PQ; phân biệt mã, véc-tơ tái dựng và mã định danh trả về.
-- `N10` thu hồi tình huống mở bài bằng bốn trục đo, không xếp hạng phổ quát.
-- `N11` giữ đúng trạng thái notebook và ba nhiệm vụ nguồn; không thêm bài HNSW hoặc kết quả số cố định.
-
-Các ví dụ đồ thị, ADC và chi phí IVF-PQ do học phần dựng lại hoặc suy ra phải ghi rõ. Mã trang nội bộ và thời lượng không xuất hiện trong ghi chú công khai.
-
-## Sửa toàn diện theo chuẩn 2026-10-14
-
-Căn cứ: `AGENTS.md` ("Mẫu RevealJS bắt buộc", "Trang tiêu đề mạch", "Văn phong và mật độ mặt trang chiếu", "Tiêu chuẩn trang chiếu và ghi chú diễn giả"), `slide_authoring_standard.md`, deck mẫu Bài 06; quyết định của điều phối viên (mục "Bài 07" và "Chung cho mọi bài"). Deck 56 → 65 trang: 55 trang giảng (120 phút) và 10 trang bài tập (60 phút); bảy mạch 6/5/18/12/7/7/10. Từ đây, thứ tự, quyết định, số âm tiết và thời lượng của bảng dưới là bản hiện hành; các bảng "Từng trang phần giảng", "Từng trang bài tập" và các mục "Chi tiết từng trang" phía trên là bản kế hoạch trước đợt sửa (mỗi mục chi tiết có thêm dòng **Sửa 2026-10-14**). Mặt trang và ghi chú hiện hành nằm trong tệp HTML. Thời lượng chỉ ghi ở đây, không trong ghi chú diễn giả. Phần giảng 55 trang (dưới 60) nên không bắt buộc mục phân bổ thời gian riêng.
-
-| Mạch | Tên (khớp trang Nội dung) | Số trang | Phút | Vai trò chu trình của trang mở mạch |
-|---|---|---:|---:|---|
-| 1 | Mở đầu | 6 | 8 | bìa là trang tiêu đề mạch mở đầu |
-| 2 | Bài toán hàng xóm gần đúng | 5 | 11 | AT ngoài chu trình khái niệm |
-| 3 | Tìm kiếm trên đồ thị HNSW | 18 | 42 | HT ngoài chu trình khái niệm |
-| 4 | Lượng tử hóa tích (PQ) | 12 | 28 | QT ngoài chu trình khái niệm |
-| 5 | Tệp đảo kết hợp PQ (IVF-PQ) | 7 | 16 | IT ngoài chu trình khái niệm |
-| 6 | Tổng kết và tự kiểm tra (đổi tên từ "So sánh và tự kiểm tra") | 7 | 15 | CT ngoài chu trình khái niệm |
-| 7 | Bài tập thực hành | 10 | 60 | RT 0,5 phút lấy từ R01 (sửa mâu thuẫn cũ "lấy từ R00" trong khi R00 bằng 0) |
-
-Cột "Âm tiết" ghi số trước đợt sửa → số hiện hành (sau lượt sửa theo ba báo cáo rà); cột "Dòng" đếm lại sau lượt sửa đó bằng `scratchpad/w07/dong.py`: mỗi đoạn `p`, mục `li`, hàng bảng `tr` kể cả hàng tiêu đề, hộp Câu hỏi, kể cả đoạn chỉ có công thức; giả mã và mã đếm riêng. Âm tiết đếm bằng biến thể của `scratchpad/tools/density.py` có tính trang đầu mỗi section ngoài và bỏ công thức `$...$` (chạy `python3 -I m07.py 2627-1/lecture-07-chi-muc-hang-xom-gan-dung.html`); script đếm chữ trong ô bảng và chuỗi `<code>`. "Dòng" là số đoạn, mục danh sách và hàng bảng kể cả hàng tiêu đề.
-
-| # | Mã | Tiêu đề hiện hành | Quyết định | Âm tiết trước → sau | Trần | Dòng | Phút | Lý do |
-|---:|---|---|---|---|---:|---:|---:|---|
-| 1 | P00 | Chỉ mục hàng xóm gần đúng | `sửa` | 36 → 49 | — | 4 | 0,5 | câu luận đề của điều phối viên thay dòng phụ; ghi chú mở bằng kết quả Bài 06, viết đủ tên HNSW, bỏ "Bài này"; sửa sau rà: bỏ "(PQ)" khỏi luận đề (25 token) |
-| 2 | P03 | Tiên quyết và quy ước | `thêm` | — → 59 | 60 | 5 | 1,5 | mạch mở đầu bắt buộc có Tiên quyết và quy ước; giải nghĩa HNSW ở lần đầu sau bìa; k-means và hàng đợi ưu tiên trong ghi chú (quyết định 8); sửa sau rà: dòng LSH theo Bài 06 (xác minh ứng viên, có thể bỏ sót) |
-| 3 | P02 | Mục tiêu học tập | `tách` | 86 → 50 | 80 | 3 | 1 | trang gộp mục tiêu và Nội dung 86 > 80; giữ ba mục tiêu nguyên chữ (quyết định 4); ánh xạ mục tiêu → bằng chứng trong ghi chú; sửa sau rà: PQ viết đủ tên ở lần đầu |
-| 4 | P04 | Nội dung | `thêm` | — → 51 | 80 | 8 | 0,5 | Nội dung tách từ P02; mạch 6 đổi tên (quyết định 2); thêm Đọc trước |
-| 5 | P05 | Vấn đề trung tâm | `thêm` | — → 60 | 60 | 6 | 1,5 | mạch mở đầu bắt buộc có Vấn đề trung tâm; dòng 2–6 là câu trả lời có điều kiện của mạch cùng số; sửa sau rà: giới hạn tài nguyên bằng số, ngân sách giả định |
-| 6 | P01 | Ví dụ: truy hồi ngữ nghĩa trên mười tỷ véc-tơ | `sửa` | 34 → 35 | 60 | 4 | 3 | khuôn trang ví dụ: dữ kiện, hình, hai dòng phép tính thay hai thẻ có chữ, hộp Câu hỏi; sửa sau rà: câu hỏi đổi sang tỷ số với 10 ms |
-| 7 | AT | 2.Bài toán hàng xóm gần đúng | `giữ` | 41 → 41 | — | 2 | 0,5 | dòng dẫn và từ khóa đạt chuẩn |
-| 8 | A00 | Bài toán $K$ hàng xóm gần nhất | `sửa` | 76 → 60 | 60 | 4 | 3,5 | hai thẻ có câu và câu kết thành bốn dòng Nhu cầu, Đầu vào, Đầu ra (tìm đúng, tìm gần đúng); ANN giải nghĩa; sửa sau rà: tối đa $K$; hai nguồn sai số |
-| 9 | A01 | Độ thu hồi tại $K$ | `sửa` | 26 → 33 | 60 | 4 | 3 | định nghĩa bằng "là", "độ thu hồi (recall)"; dòng Ví dụ. |
-| 10 | A02 | Bốn trục đánh giá chỉ mục | `sửa` | 79 → 77 | 80 | 6 | 2 | rút ô bảng; ngoại lệ trần 80 (bảng so sánh) |
-| 11 | A03 | Hai cách giảm chi phí truy vấn | `sửa` | 75 → 57 | 80 | 6 | 2 | dòng Mô hình và bảng bốn cấu trúc thay hai thẻ có câu và câu kết; sửa sau rà: "đo bằng mã PQ"; ghi chú bỏ câu phạm vi soạn |
-| 12 | HT | 3.Tìm kiếm trên đồ thị HNSW | `sửa` | 33 → 33 | — | 2 | 0,5 | ghi chú viết đủ tên HNSW |
-| 13 | H00 | Đồ thị lân cận | `sửa` | 56 → 48 | 60 | 3 | 1 | dòng Nhu cầu; định nghĩa bằng "là"; gạch "Tìm" và câu kết sang ghi chú |
-| 14 | H01 | Tìm kiếm tham lam | `sửa` | 49 → 40 | 60 | 7 | 4 | tách dòng 29 âm tiết; dòng Ký hiệu; Kết luận có nhãn |
-| 15 | H03 | Tìm kiếm chùm | `sửa` | 75 → 53 | 60 | 4 | 2 | dòng Nhu cầu; cặp "tương tự … nhưng …"; "tìm kiếm chùm (beam search)"; quy tắc thêm/bỏ sang ghi chú |
-| 16 | H03B | Ví dụ: tìm kiếm chùm trên đồ thị bảy đỉnh | `sửa` | 26 → 35 | 60 | 8 | 2 | tiêu đề "Ví dụ: …"; dòng yêu cầu; sửa sau rà: dòng yêu cầu ghi ba lần mở cuối gộp một hàng |
-| 17 | H04 | Thuật toán: SEARCH-LAYER | `sửa` | 38 → 43 | 60 | 4 | 2 | tiêu đề "Thuật toán: SEARCH-LAYER"; "Trạng thái:" thành "Ký hiệu:" |
-| 18 | H05 | Thuật toán: SEARCH-LAYER | `sửa` | 8 → 8 | 60 | 1 | 3,5 | tiêu đề "Thuật toán: SEARCH-LAYER"; takeaway thành "Ví dụ."; ghi chú đọc giả mã |
-| 19 | H06 | Tính đúng: SEARCH-LAYER | `sửa` | 39 → 54 | 60 | 6 | 3 | tiêu đề "Tính đúng: …"; Bất biến, Điều kiện dừng có nhãn; Ví dụ. |
-| 20 | H06B | Ví dụ: cạnh dài trên mười hai điểm thẳng hàng | `sửa` | 47 → 34 | 60 | 3 | 2 | tiêu đề "Ví dụ: …"; dòng Nhu cầu; tách dòng 24, 23; rút ghi chú |
-| 21 | H07 | Đồ thị nhiều tầng | `sửa` | 37 → 45 | 60 | 4 | 2,5 | tách dòng 21 thành bốn gạch; câu cạnh dài/ngắn sang ghi chú |
-| 22 | H09 | Thuật toán: truy vấn HNSW | `sửa` | 26 → 26 | 60 | 3 | 3 | tiêu đề "Thuật toán: …"; Đầu vào/Đầu ra hai dòng; "Ví dụ." thay ex-note |
-| 23 | H08 | Rút ngẫu nhiên tầng của điểm mới | `sửa` | 36 → 53 | 60 | 6 | 3 | khuôn trang kết quả: Nhu cầu, Mệnh đề., Chứng minh., Ý nghĩa:, Ví dụ.; bỏ hai thẻ có câu |
-| 24 | H10 | Ví dụ: chèn một điểm vào đồ thị ba tầng | `sửa` | 46 → 37 | 60 | 6 | 3 | tiêu đề "Ví dụ: …"; dòng dữ kiện rút; Kết luận có nhãn; sửa sau rà: tiêu đề không chứa biến; tầng $0,\ldots,\ell$ |
-| 25 | H10B | Thuật toán: chèn HNSW | `sửa` | 19 → 15 | 60 | 2 | 3 | tiêu đề "Thuật toán: …"; Đầu vào/Đầu ra; định nghĩa tham số sang ghi chú |
-| 26 | H11 | Chọn lân cận đa dạng | `sửa` | 22 → 36 | 60 | 5 | 2,5 | thêm Nhu cầu; sửa sau rà: nhãn hàng $d(\cdot,c1)$ so với $d(\cdot,x)$ |
-| 27 | H12 | Ba tham số của HNSW | `sửa` | 71 → 65 | 80 | 5 | 2 | rút ô; ngoại lệ trần 80 (bảng so sánh); sửa sau rà: hộp câu hỏi 17 âm tiết |
-| 28 | H13 | Chi phí: bộ nhớ HNSW | `tách` | 83 → 50 | 80 | 6 | 1,5 | 83 âm tiết, dòng 40; giữ bộ nhớ ở H13, chuyển truy vấn sang H14; "Giả định:" thành "Giả thiết:"; một câu kết luận |
-| 29 | H14 | Chi phí: truy vấn HNSW | `thêm` | — → 60 | 60 | 5 | 1,5 | tách từ H13: chi phí truy vấn với hai giả thiết của kết luận log N trên mặt trang; sửa sau rà: giải nghĩa đồ thị Delaunay trên mặt trang |
-| 30 | QT | 4.Lượng tử hóa tích (PQ) | `giữ` | 39 → 39 | — | 2 | 0,5 | dòng dẫn và từ khóa đạt chuẩn |
-| 31 | Q00 | Lượng tử hóa véc-tơ | `sửa` | 38 → 46 | 60 | 6 | 3,5 | dòng Nhu cầu; "lượng tử hóa véc-tơ (vector quantization, VQ)"; tách dòng 24; Ví dụ.; sửa sau rà: ba tâm trên mặt trang |
-| 32 | Q02 | Thuật toán: mã hóa VQ | `sửa` | 34 → 36 | 60 | 4 | 2 | tiêu đề "Thuật toán: mã hóa VQ"; bảng ba hàng thành Đầu vào, Đầu ra và một câu chi phí |
-| 33 | Q03 | Chi phí: một bộ mã lớn | `sửa` | 76 → 67 | 80 | 7 | 2 | tiêu đề "Chi phí: …"; Nhu cầu, Mô hình; tách dòng 25, 24; Kết luận có nhãn |
-| 34 | Q04 | Mã PQ và tái dựng | `sửa` | 26 → 42 | 60 | 4 | 3 | tiêu đề "Mã PQ và tái dựng" để khác tên mạch; Nhu cầu; Định nghĩa.; "tương tự VQ, nhưng …"; sửa sau rà: "($m$ chia hết $D$)" sang ghi chú |
-| 35 | Q05 | Ví dụ: mã hóa PQ hai đoạn | `sửa` | 11 → 22 | 60 | 6 | 3 | tiêu đề "Ví dụ: …"; dòng yêu cầu; sửa sau rà: bốn tâm con trên mặt trang |
-| 36 | Q07 | Chi phí: kích thước mã và bộ mã PQ | `sửa` | 41 → 43 | 80 | 6 | 3 | tiêu đề "Chi phí: …"; Kết luận có nhãn |
-| 37 | Q06 | Ví dụ: khoảng cách bất đối xứng của mã $(0,1)$ | `sửa` | 22 → 22 | 60 | 6 | 3 | tiêu đề "Ví dụ: …" |
-| 38 | Q08 | Khoảng cách bất đối xứng (ADC) | `sửa` | 34 → 51 | 60 | 5 | 2 | Định nghĩa. với "asymmetric distance computation"; Kết luận có nhãn; ghi chú bỏ "Bài này" |
-| 39 | Q09 | Bảng tra khoảng cách | `tách` | 44 → 20 | 60 | 6 | 2 | 10 dòng; giữ định nghĩa bảng và ví dụ, bảng chi phí sang Q11 |
-| 40 | Q11 | Chi phí: bảng tra và chấm mã | `thêm` | — → 55 | 80 | 6 | 1 | tách từ Q09: bảng Bước | Số lần | Chi phí mỗi lần | Đóng góp; sửa sau rà: chấm một mã là phép đo xấp xỉ |
-| 41 | Q10 | Chi phí: PQ quét đầy đủ | `sửa` | 59 → 61 | 80 | 7 | 3 | tiêu đề "Chi phí: …"; Kết luận có nhãn; ngoại lệ trần 80 (bảng so sánh); sửa sau rà: $n_c=N$ |
-| 42 | IT | 5.Tệp đảo kết hợp PQ (IVF-PQ) | `giữ` | 36 → 36 | — | 2 | 0,5 | dòng dẫn và từ khóa đạt chuẩn |
-| 43 | I00 | Tệp đảo (IVF) | `sửa` | 54 → 46 | 60 | 4 | 2,5 | Nhu cầu; "tệp đảo (inverted file, IVF)" bằng "là"; bảng bốn danh sách bỏ (hình đã có); Ví dụ. |
-| 44 | I01 | Chọn danh sách cần mở | `sửa` | 13 → 15 | 60 | 7 | 3 | "Đáp án" thành "Lời giải" trong ghi chú; sửa sau rà: câu hỏi đổi sang $nprobe=3$ |
-| 45 | I02 | Mã hóa phần dư | `sửa` | 27 → 37 | 60 | 5 | 3 | thêm Nhu cầu; Ví dụ.; sửa sau rà: "thường nhỏ hơn"; bỏ chữ Việt trong công thức |
-| 46 | I04 | Thuật toán: truy vấn IVF-PQ | `tách` | 32 → 32 | 60 | 2 | 2,5 | Đầu vào/Đầu ra trước giả mã; vết đối chiếu sang I05 cùng tiêu đề |
-| 47 | I05 | Thuật toán: truy vấn IVF-PQ | `thêm` | — → 26 | 60 | 6 | 1,5 | tách từ I04: vết chạy và câu hỏi nprobe = 1; sửa sau rà: tập đúng trên mặt trang |
-| 48 | I03 | Chi phí: truy vấn IVF-PQ | `sửa` | 43 → 64 | 80 | 8 | 3 | tiêu đề "Chi phí: …"; Mô hình, Giả thiết; bảng về khuôn chung bốn cột; sửa sau rà: ba chữ số ở cột Đóng góp; bộ nhớ 5,2 TB |
-| 49 | CT | 6.Tổng kết và tự kiểm tra | `sửa` | 31 → 41 | — | 2 | 0,5 | đổi tên "Tổng kết và tự kiểm tra" (quyết định 2); dòng dẫn, từ khóa, ghi chú; sửa sau rà: từ khóa 19 âm tiết |
-| 50 | C03 | Kết quả và giả thiết không được bỏ | `thêm` | — → 80 | 80 | 8 | 2 | bảng Kết quả | Giả thiết không được bỏ | Công thức hoặc thuật toán bắt buộc |
-| 51 | C00 | Thuật toán, bảo đảm và chi phí | `sửa` | 99 → 77 | 80 | 6 | 3 | đổi sang khuôn Thuật toán | Đầu vào | Bảo đảm | Chi phí (quyết định 3); câu kết 31 âm tiết sang C04; sửa sau rà: hàng LSH có bảo đảm xác suất, chi phí cùng mô hình; "byte mỗi véc-tơ" |
-| 52 | C04 | Câu trả lời cho vấn đề trung tâm | `thêm` | — → 69 | 80 | 6 | 2 | trang trả lời vấn đề trung tâm theo thứ tự P05; sửa sau rà: trả lời bằng TB và giây |
-| 53 | C01 | Câu hỏi tự kiểm tra | `sửa` | 53 → 50 | 60 | 4 | 3,5 | "Câu hỏi tự kiểm tra"; câu 3 tách; ghi chú nêu kết quả đã dùng, ánh xạ mục tiêu chuyển storyboard |
-| 54 | C02 | Câu hỏi tự kiểm tra | `sửa` | 48 → 53 | 60 | 4 | 3,5 | như C01; ol start=4 |
-| 55 | C05 | Nguồn và tài liệu đọc | `thêm` | — → 64 | 80 | 5 | 0,5 | trang nguồn; không ghi công mmds.org (quyết định 5); không dòng nối Bài 08 (quyết định 6); sửa sau rà: trang, năm; dòng MMDS |
-| 56 | RT | 7.Bài tập thực hành | `giữ` | 40 → 40 | — | 2 | 0,5 | 0,5 phút lấy từ R01 (quyết định 10) |
-| 57 | R00 | Sổ thực hành và dữ liệu | `sửa` | 45 → 47 | 80 | 10 | 0 | nhãn Thực hành (quyết định 7) |
-| 58 | R01 | Bài tập: mã và tái dựng PQ (a) | `sửa` | 34 → 44 | 80 | 7 | 5,5 | tiêu đề "Bài tập: … (a)"; "Sản phẩm:" thành Câu hỏi; dòng Nguồn; ghi chú có năng lực kiểm và Gợi ý |
-| 59 | R02 | Bài tập: mã và tái dựng PQ (b) | `sửa` | 26 → 37 | 80 | 3 | 9 | "Gợi ý:" thành "Nhắc lại:"; "Yêu cầu:" thành Câu hỏi; dòng Nguồn |
-| 60 | R03 | Bài tập: mã và tái dựng PQ (c) | `sửa` | 69 → 72 | 80 | 7 | 5 | tách dòng 22; "Sản phẩm:" vào Câu hỏi; dòng Nguồn |
-| 61 | R04 | Bài tập: cùng ngân sách 6 byte (a) | `sửa` | 37 → 48 | 80 | 7 | 10 | MSE giải nghĩa; Câu hỏi; dòng Nguồn |
-| 62 | R05 | Bài tập: cùng ngân sách 6 byte (b) | `sửa` | 63 → 66 | 80 | 5 | 10 | "Yêu cầu" và "Sản phẩm:" thành Câu hỏi; dòng Nguồn; trần 80; sửa sau rà: "bảng ở trang (a)" |
-| 63 | R06 | Bài tập: chỉ mục IVF-PQ (a) | `sửa` | 33 → 38 | 80 | 5 | 6 | "Sản phẩm:" thành Câu hỏi; dòng Nguồn |
-| 64 | R07 | Bài tập: chỉ mục IVF-PQ (b) | `sửa` | 33 → 33 | 80 | 4 | 9 | thêm Câu hỏi có ô nguồn (không thêm dòng Nguồn riêng vì trang chật); sửa sau rà: bỏ hàng $nprobe/200$ |
-| 65 | R08 | Bài tập: chỉ mục IVF-PQ (c) | `sửa` | 44 → 42 | 80 | 8 | 5 | tách dòng 30; "Yêu cầu:" thành Câu hỏi; dòng Nguồn; sửa sau rà: gộp hai dòng Câu hỏi (8 dòng) |
-
-Tổng phần giảng 8 + 11 + 42 + 28 + 16 + 15 = 120 phút; bài tập 0,5 + 0 + 5,5 + 9 + 5 + 10 + 10 + 6 + 9 + 5 = 60 phút.
-
-**Mật độ (sau lượt sửa theo ba báo cáo rà, 2026-10-14).** Không trang trần 60 nào vượt 60 (P05, A00, H14 bằng 60); không trang trần 80 nào vượt 80 (C03 80, C00 77). Trang trên 60 đều có trần 80: A02, H12, Q03, I03, C03, C00, C04, C05, R03, R05. Không dòng chữ nào vượt 20 âm tiết, trừ dòng dẫn của trang tiêu đề mạch (21–23, trần 25). Câu luận đề trên bìa 25 token (trần 25). Câu cũ "Không dòng chữ nào vượt 20 âm tiết" của bản trước sai ở CT (từ khóa 22) và H12 (hộp câu hỏi 22); cả hai đã rút.
-
-**Ngoại lệ dòng (không phải ngoại lệ âm tiết), đếm lại 2026-10-14.** Trần 6 dòng chữ; trang có bảng tới 8 dòng kể cả hàng tiêu đề. Trang 7–8 dòng vì có bảng: H01 (7, vết chạy), H03B (8, vết chạy 6 hàng, yêu cầu, câu hỏi), Q03 (7), Q10 (7), I01 (7, công thức, bảng 5 hàng, câu hỏi), I03 (8), C03 (8), P04 (8, bảy mạch và Đọc trước), R01, R03, R04 (7), R08 (8, phiếu 6 hàng, câu hỏi, nguồn; trước lượt sửa là 9). Ngoại lệ trên 8: R00 (10 dòng, hai bảng dữ kiện của sổ thực hành). Giả mã hoặc mã đứng riêng kèm tối đa hai dòng: H05 (15 dòng giả mã), H09 (8), H10B (12), I04 (10), R02 (7), R06 (5), R07 (mã 10 dòng kèm câu hỏi và bảng 3 hàng; hàng $nprobe/200$ bỏ để trang cách chân trang xa hơn).
-
-**Loại kiểm tra theo mạch.** Mạch 2: câu hỏi trong trang A01, A02 (lời giải trong ghi chú). Mạch 3: câu hỏi trong trang H03B, H12. Mạch 4: câu hỏi trong trang Q00, Q10. Mạch 5: câu hỏi trong trang I01, I05. Mạch 6: hai trang "Câu hỏi tự kiểm tra" C01, C02, lời giải trong ghi chú. Mạch 7: chín trang bài tập thực hành theo sổ Princeton COS 597A lớp 8, gợi ý, lời giải và hướng dẫn chấm trong ghi chú.
-
-**Ánh xạ câu tự kiểm tra → mục tiêu (chuyển từ ghi chú diễn giả C01, C02).** Câu 1 → mục tiêu 1; câu 2 → mục tiêu 2; câu 3 → mục tiêu 3; câu 4 → mục tiêu 3; câu 5 → mục tiêu 2; câu 6 → mục tiêu 3.
-
-**Chu trình các cụm (bổ sung).** Mở đầu theo khuôn: bìa có luận đề → P03 → P02 → P04 → P05 → P01 (ví dụ dẫn nhập có số). HNSW: H13 (bộ nhớ) và H14 (truy vấn, giả thiết $\log N$) là bước chi phí. PQ: Q09 (ví dụ bảng tra) → Q11 (chi phí bảng tra). IVF-PQ: I04 (thuật toán) → I05 (vết cùng tiêu đề) → I03 (chi phí). Kết luận: C03 → C00 → C04 → C01, C02 → C05; không khái niệm mới.
-
-**Ánh xạ trang mới ↔ chủ đề ghi chú.** P03, P05 → chủ đề mở đầu và bài toán; H14 → chủ đề chi phí HNSW; Q11 → chủ đề bảng tra; I05 → chủ đề truy vấn IVF-PQ; C03, C00, C04 → chủ đề so sánh; C05 → toàn bài. Ghi chú bài giảng không đổi.
-
-### P03 — Tiên quyết và quy ước (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** mở đầu; nêu hai kết quả dùng lại, ký hiệu kho/truy vấn, giải nghĩa HNSW, quy ước đơn vị.
-- **Dữ kiện, ký hiệu kế thừa:** LSH (Bài 06); tính cộng theo tọa độ của bình phương Euclid.
-- **Thao tác của sinh viên và sản phẩm:** nhận ra ký hiệu $Y,q,K$ và hai công cụ dùng ở ADC, phần dư.
-- **Đối tượng trung tâm:** năm dòng nhãn.
-- **Kiến thức đầu vào:** Bài 06; tập hợp, véc-tơ.
-- **Bằng chứng kiểm:** dùng đúng $\|x-y\|^2$ cộng theo đoạn ở Q08, I02.
-- **Kết nối vào–ra:** P00 → P03 → P02.
-- **Nguồn:** MMDS Ch.3; Jégou và cộng sự §II-A; Princeton lớp 9 tr.9.
-- **Thời lượng:** 1,5 phút.
-- **Quyết định:** `thêm`; âm tiết — → 57.
-
-### P04 — Nội dung (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** mở đầu; liệt kê bảy mạch và đọc trước.
-- **Dữ kiện, ký hiệu kế thừa:** tên mạch.
-- **Thao tác của sinh viên và sản phẩm:** đọc trước ba nguồn.
-- **Đối tượng trung tâm:** hai `ol` 1–4, 5–7; dòng Đọc trước.
-- **Kiến thức đầu vào:** —.
-- **Bằng chứng kiểm:** đọc trước trước buổi học.
-- **Kết nối vào–ra:** P02 → P04 → P05.
-- **Nguồn:** `sources/reference-slides/README.md` dòng Bài 7.
-- **Thời lượng:** 0,5 phút.
-- **Quyết định:** `thêm` (tách từ P02); âm tiết — → 51.
-
-### P05 — Vấn đề trung tâm (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** mở đầu; bài toán kho $10^{10}$ véc-tơ và câu trả lời có điều kiện của từng mạch.
-- **Dữ kiện, ký hiệu kế thừa:** $N$, $D$ của BIODS.
-- **Thao tác của sinh viên và sản phẩm:** đọc sáu dòng như bản đồ bài; đối chiếu ở C04.
-- **Đối tượng trung tâm:** Nhu cầu + `ol start="2"`.
-- **Kiến thức đầu vào:** P01 sau trang này dùng cùng số.
-- **Bằng chứng kiểm:** C04 trả lời đúng thứ tự.
-- **Kết nối vào–ra:** P04 → P05 → P01.
-- **Nguồn:** BIODS 271 bài 12 tr.17.
-- **Thời lượng:** 1,5 phút.
-- **Quyết định:** `thêm`; âm tiết — → 60.
-- **Sửa sau rà 2026-10-14:** dòng Nhu cầu nêu giới hạn tài nguyên bằng số đã có trong bài (122,88 TB, ≈30,7 giây với $10^{12}$ lượt mỗi giây); dòng cuối nêu ngân sách giả định 6 TB và 10 ms; dòng HNSW nêu giới hạn giao cho mạch 4 ("giữ véc-tơ gốc"); dòng PQ, IVF-PQ dùng "đo"; `ol start="2"` thành `ul`. Âm tiết 60/60, 6 dòng. Ghi chú: phép tính 122,88 TB và 30,7 giây, nguồn gốc của giả định, bỏ câu siêu dữ liệu. Vì P05 đã nêu 30,7 giây, câu hỏi của P01 đổi thành "gấp bao nhiêu lần 10 ms" (lời giải 3072).
-
-### H14 — Chi phí: truy vấn HNSW (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** chi phí; số phép đo và hai giả thiết của kết luận $\log N$.
-- **Dữ kiện, ký hiệu kế thừa:** H13 (bộ nhớ), phân phối tầng H08.
-- **Thao tác của sinh viên và sản phẩm:** nêu hai giả thiết không được bỏ.
-- **Đối tượng trung tâm:** năm dòng: Mô hình, Giả thiết, kết quả, giới hạn, Kết luận.
-- **Kiến thức đầu vào:** H08, H13.
-- **Bằng chứng kiểm:** C03 hàng "Truy vấn HNSW".
-- **Kết nối vào–ra:** H13 → H14 → QT.
-- **Nguồn:** Malkov và Yashunin mục 4.2.1, tr.7–8.
-- **Thời lượng:** 1,5 phút.
-- **Quyết định:** `thêm` (tách từ H13); âm tiết — → 58.
-
-### Q11 — Chi phí: bảng tra và chấm mã (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** chi phí; đếm lập bảng, chấm mã, tính trực tiếp.
-- **Dữ kiện, ký hiệu kế thừa:** Q09 (bảng $T$).
-- **Thao tác của sinh viên và sản phẩm:** so $m$ lần tra với $D$ lượt tọa độ.
-- **Đối tượng trung tâm:** bảng Bước | Số lần | Chi phí mỗi lần | Đóng góp.
-- **Kiến thức đầu vào:** Q08, Q09.
-- **Bằng chứng kiểm:** Q10, I03 dùng $m$ lần tra mỗi mã.
-- **Kết nối vào–ra:** Q09 → Q11 → Q10.
-- **Nguồn:** Jégou và cộng sự §III-A; Princeton lớp 8 tr.31–32.
-- **Thời lượng:** 1 phút.
-- **Quyết định:** `thêm` (tách từ Q09); âm tiết — → 53.
-
-### I05 — Thuật toán: truy vấn IVF-PQ (vết) (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** thuật toán; vết chạy đối chiếu ở trang kế tiếp cùng tiêu đề.
-- **Dữ kiện, ký hiệu kế thừa:** I04 (giả mã), I01 (khoảng cách).
-- **Thao tác của sinh viên và sản phẩm:** chạy tay $nprobe=2$, trả lời $nprobe=1$.
-- **Đối tượng trung tâm:** bảng hai danh sách; hộp Câu hỏi.
-- **Kiến thức đầu vào:** I00–I02.
-- **Bằng chứng kiểm:** recall@3 $=2/3$ (lời giải trong ghi chú).
-- **Kết nối vào–ra:** I04 → I05 → I03.
-- **Nguồn:** Jégou và cộng sự §IV-C.
-- **Thời lượng:** 1,5 phút.
-- **Quyết định:** `thêm` (tách từ I04); âm tiết — → 24.
-
-### C03 — Kết quả và giả thiết không được bỏ (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** tổng kết; bảy kết quả cạnh giả thiết.
-- **Dữ kiện, ký hiệu kế thừa:** mọi kết quả mạch 2–5.
-- **Thao tác của sinh viên và sản phẩm:** nêu phản ví dụ khi bỏ giả thiết (ghi chú).
-- **Đối tượng trung tâm:** bảng ba cột bảy hàng.
-- **Kiến thức đầu vào:** mạch 2–5.
-- **Bằng chứng kiểm:** C01 câu 2, C02 câu 6.
-- **Kết nối vào–ra:** CT → C03 → C00.
-- **Nguồn:** hai bài báo gốc.
-- **Thời lượng:** 2 phút.
-- **Quyết định:** `thêm`; âm tiết — → 80.
-
-### C04 — Câu trả lời cho vấn đề trung tâm (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** tổng kết; trả lời P05 theo đúng thứ tự bằng con số.
-- **Dữ kiện, ký hiệu kế thừa:** P05; H13, Q07, Q10, I03, C00.
-- **Thao tác của sinh viên và sản phẩm:** đối chiếu sáu mục với con số.
-- **Đối tượng trung tâm:** `ol start="2"`.
-- **Kiến thức đầu vào:** mạch 2–5.
-- **Bằng chứng kiểm:** đúng thứ tự P05.
-- **Kết nối vào–ra:** C00 → C04 → C01.
-- **Nguồn:** số suy ra từ các trang chi phí; BIODS tr.17.
-- **Thời lượng:** 2 phút.
-- **Quyết định:** `thêm`; âm tiết — → 65.
-- **Sửa sau rà 2026-10-14:** trả lời bằng TB và giây: HNSW ≈125,5 TB vượt 6 TB; PQ quét đủ 5,12 TB vừa bộ nhớ nhưng ≈5,12 giây; IVF-PQ 5,2 TB, ≈3,6 ms; dòng cuối nêu cả hai điều kiện (6 TB, 10 ms, giả định). Dòng 3–5 không chép cột Chi phí của C00. Ghi chú: phép tính từng con số; câu sai "chỉ IVF-PQ trong bốn cấu trúc vừa" thay bằng "PQ quét đủ chiếm 5,12 TB, ít hơn IVF-PQ, nên bị loại vì thời gian chứ không vì bộ nhớ"; HNSW và LSH vượt bộ nhớ. Âm tiết 69/80, 6 dòng.
-
-### C05 — Nguồn và tài liệu đọc (thêm 2026-10-14)
-
-- **Loại phần và mục đích:** tổng kết; nguồn, liên kết ghi chú.
-- **Dữ kiện, ký hiệu kế thừa:** —.
-- **Thao tác của sinh viên và sản phẩm:** mở ghi chú bài giảng.
-- **Đối tượng trung tâm:** ba dòng Nguồn, liên kết viewer.
-- **Kiến thức đầu vào:** —.
-- **Bằng chứng kiểm:** liên kết viewer mở được.
-- **Kết nối vào–ra:** C02 → C05 → RT.
-- **Nguồn:** `sources/reference-slides/README.md`; trang đầu các PDF.
-- **Thời lượng:** 0,5 phút.
-- **Quyết định:** `thêm`; âm tiết — → 50.
-
-## Chi tiết từng trang (duyệt 03/10/2026)
-
-Mỗi mục ghi: tiêu đề hiện tại; phần; mục đích (việc sinh viên làm được); câu chốt; vai trò trong mạch; kiến thức đầu vào; nội dung và cách thể hiện; kết nối vào–ra; kiểm tra và ghi chú; nguồn; thời lượng; quyết định và lý do. Bảng tóm tắt ở trên giữ thời lượng; khi hai nơi khác nhau, mục chi tiết là bản hiện hành.
-
-### P00 — Chỉ mục hàng xóm gần đúng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: câu luận đề của điều phối viên thay dòng phụ; ghi chú mở bằng kết quả Bài 06, viết đủ tên HNSW, bỏ "Bài này". Âm tiết mặt trang 36 → 50. Thời lượng mới: 0,5 phút.
-
-- **Phần:** 1, mở đầu. **Vai trò:** nhận diện bài. **Thời lượng:** 0 phút.
-- **Mục đích:** gọi đúng tên ba cấu trúc của bài và quan hệ với Bài 06.
-- **Câu chốt:** bài xét truy vấn tìm véc-tơ gần nhất trong kho lớn bằng ba cấu trúc HNSW, PQ, IVF-PQ.
-- **Đầu vào:** Bài 06 (LSH tìm cặp tương đồng trong một tập). **Thể hiện:** trang tiêu đề; dòng phụ viết đủ tên ba cấu trúc, PQ có diễn giải.
-- **Kết nối vào–ra:** từ bài toán tìm cặp của Bài 06 sang bài toán truy vấn; P01 đưa tình huống dữ liệu.
-- **Ghi chú diễn giả:** phân biệt tìm cặp và truy vấn; vai trò của ba cấu trúc; nguồn.
-- **Nguồn:** BIODS 271 bài 12 tr.16–18; Princeton COS 597A lớp 8–9; hai bài báo gốc.
-- **Quyết định:** sửa nhẹ. Dòng phụ cũ “HNSW, lượng tử hóa tích và IVF-PQ” chưa giải thích PQ; ghi chú cũ gọi PQ là “nén khoảng cách” (PQ nén véc-tơ) và ghi sai mã học phần “COS579A”.
-
-### P01 — Truy hồi ngữ nghĩa trên mười tỷ véc-tơ
-
-- **Sửa 2026-10-14:** quyết định `sửa`: khuôn trang ví dụ: dữ kiện, hình, hai dòng phép tính thay hai thẻ có chữ, hộp Câu hỏi. Âm tiết mặt trang 34 → 40. Tiêu đề hiện hành: “Ví dụ: truy hồi ngữ nghĩa trên mười tỷ véc-tơ”. Thời lượng mới: 3 phút.
-
-- **Phần:** 1, mở đầu. **Vai trò:** tình huống dữ liệu, nêu vấn đề. **Thời lượng:** 4 phút.
-- **Mục đích:** mô tả truy hồi ngữ nghĩa thành bài toán tìm véc-tơ gần $q$ và tính dung lượng kho cùng số tọa độ một lượt quét phải xử lý.
-- **Câu chốt:** quét toàn kho $10^{10}$ véc-tơ 3072 chiều cho mỗi truy vấn tốn $3{,}07\cdot10^{13}$ lượt xử lý tọa độ trên 122,88 TB dữ liệu.
-- **Đầu vào:** véc-tơ, khoảng cách (Bài 05–06). **Thể hiện:** hình `truy-hoi-ngu-nghia.svg` (đoạn văn và câu truy vấn qua cùng mô hình nhúng → kho véc-tơ và $q$ → $K$ đoạn gần nhất); hai thẻ số; hộp câu hỏi.
-- **Kết nối vào–ra:** nhận bài toán truy vấn từ P00; giao $N$, $D$ và chi phí quét cho A00 (hình thức hóa $\Theta(ND)$), Q07 và Q10 (bộ nhớ mã PQ), C00 (thu hồi tình huống).
-- **Kiểm tra:** thời gian một lượt quét với giả định $10^{12}$ tọa độ/giây; đáp án 30,7 giây trong ghi chú, ghi rõ tốc độ là giả định.
-- **Nguồn:** BIODS 271 bài 12 tr.16 (quy trình truy hồi dày đặc), tr.17 (cấu hình $N$, $D$, 32 bit).
-- **Quyết định:** sửa. Hình cũ `quy-mo-vector.svg` đưa mã PQ, 512 đoạn, 8 bit và 5,12 TB trước khi PQ được định nghĩa; câu hỏi cũ giả định sẵn khái niệm “mã”; chưa giải thích véc-tơ từ đâu ra; thiếu chi phí quét. Hình cũ được giữ trong ghi chú tự học ở mục PQ, chờ quyết định ở Q07/Q10.
-
-### P02 — Nội dung và mục tiêu
-
-- **Sửa 2026-10-14:** quyết định `tách`: trang gộp mục tiêu và Nội dung 86 > 80; giữ ba mục tiêu nguyên chữ (quyết định 4); ánh xạ mục tiêu → bằng chứng trong ghi chú. Âm tiết mặt trang 86 → 47. Tiêu đề hiện hành: “Mục tiêu học tập”. Thời lượng mới: 1 phút.
-
-- **Phần:** 1, mở đầu. **Vai trò:** định hướng. **Thời lượng:** 2 phút.
-- **Mục đích:** nêu được thứ tự sáu phần và ba việc phải làm được sau buổi học.
-- **Câu chốt:** đồ thị giảm số véc-tơ phải đo, PQ giảm chi phí mỗi phép đo, IVF-PQ ghép hai cách; ba mục tiêu là đặc tả và đo, chạy tay, tính chi phí và chọn chỉ mục.
-- **Đầu vào:** tình huống P01. **Thể hiện:** bố cục `agenda-slide` như Bài 06: danh sách phần bên trái, ba mục tiêu đánh số bên phải.
-- **Kết nối vào–ra:** nhận bài toán truy vấn từ P01; mở phần 2 (A00).
-- **Ghi chú diễn giả:** vai trò từng phần; mục tiêu nào được kiểm ở phần nào.
-- **Nguồn:** `sources/source.md` (LLO1 Bài 7). **Quyết định:** viết lại. Ba thẻ cũ “Đặc tả / Giải thích / Lựa chọn” không có dàn bài; “chạy tay tìm kiếm” chưa nói tìm trên cấu trúc nào; “PQ đầy đủ”, “bốn trục” dùng trước khi định nghĩa.
-
-### A00 — Bài toán $K$ hàng xóm gần nhất
-
-- **Sửa 2026-10-14:** quyết định `sửa`: hai thẻ có câu và câu kết thành bốn dòng Nhu cầu, Đầu vào, Đầu ra (tìm đúng, tìm gần đúng); ANN giải nghĩa. Âm tiết mặt trang 76 → 56. Thời lượng mới: 3,5 phút.
-
-- **Phần:** 2, bài toán và phép đo (khái niệm/mô hình). **Vai trò:** hình thức hóa. **Thời lượng:** 4 phút.
-- **Mục đích:** viết đặc tả tìm đúng và tìm gần đúng, tính chi phí quét đầy đủ.
-- **Câu chốt:** tìm đúng cần $\Theta(ND)$; tìm gần đúng trả $K$ điểm có thể thiếu hàng xóm thật để chỉ đo một phần kho.
-- **Đầu vào:** $N=10^{10}$, $D=3072$ (nhắc lại số, không dẫn chiếu trang trước); khoảng cách Euclid. **Thể hiện:** dòng đầu vào; hai thẻ song song “Tìm đúng”, “Tìm gần đúng (ANN)”; dòng chi phí thay số.
-- **Kết nối vào–ra:** hình thức hóa tình huống P01; giao $N_K(q)$ và $\widehat N_K(q)$ cho A01 (độ thu hồi).
-- **Ghi chú diễn giả:** ý nghĩa phá hòa; mô hình chi phí đếm tọa độ; HNSW dùng khoảng cách tổng quát, PQ dùng Euclid bình phương; nguồn.
-- **Nguồn:** Malkov–Yashunin tr.1 (K-NNS, K-ANNS “cho phép một số ít sai sót”); Jégou–Douze–Schmid tr.1.
-- **Quyết định:** sửa. Tiêu đề cũ “Từ tìm đúng sang tìm gần đúng” là câu kể tiến trình; mặt trang cũ chỉ đặc tả tìm đúng, khái niệm gần đúng nằm trong ghi chú; chi phí chưa thay số quy mô.
-
-### A01 — Độ thu hồi tại $K$
-
-- **Sửa 2026-10-14:** quyết định `sửa`: định nghĩa bằng "là", "độ thu hồi (recall)"; dòng Ví dụ.. Âm tiết mặt trang 26 → 33. Thời lượng mới: 3 phút.
-
-- **Phần:** 2. **Vai trò:** định nghĩa, ví dụ, kiểm tra. **Thời lượng:** 3 phút.
-- **Mục đích:** tính $\operatorname{recall@K}$ từ tập đúng và tập trả về.
-- **Câu chốt:** độ thu hồi là tỷ lệ hàng xóm thật tìm lại được trong $K$ kết quả.
-- **Đầu vào:** $N_K(q)$, $\widehat N_K(q)$ từ A00. **Thể hiện:** hình `do-thu-hoi.svg` (hai tập năm phần tử, nét liền/nét đứt) bên trái; công thức, phép thay số và hộp câu hỏi bên phải.
-- **Kết nối vào–ra:** đo chất lượng của tập gần đúng ở A00; trục “chất lượng” của A02.
-- **Kiểm tra:** chỉ mục trả $\{a,c,f,g,h\}$; đáp án $2/5$ trong ghi chú.
-- **Nguồn:** Malkov–Yashunin tr.1; PQ paper tr.7 (quy ước recall@R khác, chỉ ghi ở ghi chú).
-- **Quyết định:** sửa. Tiêu đề cũ là câu dài; hình cũ `ann-recall.svg` chữ quá nhỏ khi chiếu; phép tính $3/5$ chỉ có trong hình; chưa có câu hỏi.
-
-### A02 — Bốn trục đánh giá chỉ mục
-
-- **Sửa 2026-10-14:** quyết định `sửa`: rút ô bảng; ngoại lệ trần 80 (bảng so sánh). Âm tiết mặt trang 79 → 77. Thời lượng mới: 2 phút.
-
-- **Phần:** 2. **Vai trò:** khung đánh giá, kiểm tra. **Thời lượng:** 2 phút.
-- **Mục đích:** nêu bốn trục và điều kiện phải giữ cố định; giải thích vì sao một số đo đơn lẻ không xếp hạng được chỉ mục.
-- **Câu chốt:** chỉ mục gần đúng đánh đổi chất lượng lấy thời gian và bộ nhớ, nên phải đo đủ bốn trục trong cùng điều kiện.
-- **Đầu vào:** $\operatorname{recall@K}$ (A01). **Thể hiện:** bảng ba cột; hộp câu hỏi A/B.
-- **Kết nối vào–ra:** dùng độ thu hồi của A01; bốn trục được dùng lại ở H12–H13, Q10, I03 và bảng so sánh C00.
-- **Kiểm tra:** A ($0{,}9$; 5 ms) và B ($0{,}7$; 2 ms); đáp án: chưa xếp hạng được khi chưa có yêu cầu.
-- **Nguồn:** Princeton COS 597A lớp 8 tr.2–5; lớp 9 tr.2.
-- **Quyết định:** sửa. Tiêu đề cũ “Bốn trục phải đo cùng nhau” mang giọng mệnh lệnh; cột điều kiện có “thứ tự chèn” của HNSW khi HNSW chưa được giới thiệu; lý do cần bốn trục chỉ nằm trong ghi chú.
-
-### A03 — Hai cách giảm chi phí truy vấn
-
-- **Sửa 2026-10-14:** quyết định `sửa`: dòng Mô hình và bảng bốn cấu trúc thay hai thẻ có câu và câu kết. Âm tiết mặt trang 75 → 57. Thời lượng mới: 2 phút.
-
-- **Phần:** 2 (kết phần). **Vai trò:** trực giác, bản đồ cơ chế. **Thời lượng:** 2 phút.
-- **Mục đích:** chỉ ra mỗi cấu trúc giảm thừa số nào của chi phí truy vấn.
-- **Câu chốt:** LSH và HNSW giảm số véc-tơ được đo; PQ giảm chi phí một phép đo và bộ nhớ; IVF-PQ giảm cả hai.
-- **Đầu vào:** $\Theta(ND)$ (A00), LSH (Bài 06). **Thể hiện:** đẳng thức chữ chi phí ≈ (số véc-tơ được đo) × (chi phí một phép đo); hai thẻ theo hai thừa số; câu chốt IVF-PQ.
-- **Kết nối vào–ra:** kết phần 2; mở phần 3 (HNSW giảm thừa số thứ nhất), phần 4 (PQ giảm thừa số thứ hai), phần 5 (IVF-PQ).
-- **Ghi chú diễn giả:** LSH cho truy vấn; giới hạn của từng hướng; LSH không giảng lại.
-- **Nguồn:** MMDS Ch.3; Princeton lớp 9 tr.4 (LSH cho truy vấn), tr.5 (phân cụm kèm PQ), tr.7 (đồ thị); lớp 8 tr.2.
-- **Quyết định:** viết lại. Tiêu đề cũ “LSH tạo ngăn, HNSW tạo đường, PQ tạo mã” là khẩu hiệu; ba thẻ đưa tên HNSW, PQ mà không nối với chi phí $\Theta(ND)$ vừa tính nên khái niệm xuất hiện đột ngột.
-
-### H00 — Đồ thị lân cận
-
-- **Sửa 2026-10-14:** quyết định `sửa`: dòng Nhu cầu; định nghĩa bằng "là"; gạch "Tìm" và câu kết sang ghi chú. Âm tiết mặt trang 56 → 48. Thời lượng mới: 1 phút.
-
-- **Phần:** 3, tìm kiếm trên đồ thị HNSW (thuật toán). **Vai trò:** mở phần, trực giác. **Thời lượng:** 2 phút.
-- **Mục đích:** mô tả đồ thị lân cận (đỉnh, cạnh, điểm vào, dữ liệu lưu) và ý tưởng tìm bằng cách đi tới đỉnh gần $q$ hơn.
-- **Câu chốt:** chỉ các đỉnh trên đường đi được đo, nên đồ thị giảm thừa số “số véc-tơ được đo” của A03.
-- **Đầu vào:** hai thừa số chi phí (A03). **Thể hiện:** hình `do-thi-vi-du.svg` (tọa độ thật; khoảng cách tới $q$: e 9, a 7, b 5, s 8, t 4, u 2, z 1; cạnh e–a, a–b, e–s, s–t, t–u, u–z) và ba gạch đầu dòng.
-- **Kết nối vào–ra:** nhận thừa số thứ nhất từ A03; giao đồ thị ví dụ cho H01–H06 (mỗi trang vẽ lại hình, không dẫn chiếu trang trước).
-- **Ghi chú diễn giả:** hướng cạnh, tỷ lệ hình; bộ nhớ $N\cdot(\text{véc-tơ}+4\ \text{byte}\times\text{bậc})$; đồ thị do học phần dựng.
-- **Nguồn:** Princeton lớp 9 tr.7 (cấu trúc dữ liệu), tr.8 (tìm tham lam); Malkov–Yashunin tr.2.
-- **Quyết định:** viết lại. Bản cũ không có hình; thẻ “Trạng thái: đỉnh đã thăm, ứng viên chưa mở…” đưa trạng thái của SEARCH-LAYER trước cả thuật toán tham lam (khái niệm đột ngột, rà phần 1–2 cũng nêu); không nối với A03.
-
-### H01 — Tìm kiếm tham lam (gộp H02 cũ)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tách dòng 29 âm tiết; dòng Ký hiệu; Kết luận có nhãn. Âm tiết mặt trang 49 → 40. Thời lượng mới: 4 phút.
-
-- **Phần:** 3. **Vai trò:** ví dụ chạy tay, nêu giới hạn. **Thời lượng:** 4 phút.
-- **Mục đích:** chạy tay tham lam trên đồ thị ví dụ và giải thích vì sao điểm dừng chỉ là cực tiểu cục bộ.
-- **Câu chốt:** tham lam dừng ở cực tiểu cục bộ $b:5$ vì không quay lui; $z:1$ nằm trên nhánh $s$ đã bị bỏ ở bước đầu.
-- **Đầu vào:** đồ thị lân cận (H00), vẽ lại trên trang bằng `do-thi-tham-lam.svg`. **Thể hiện:** câu quy tắc một bước; hình (đường e→a→b tô cam, đỉnh b viền cam) cạnh bảng vết ba hàng; câu chốt định nghĩa cực tiểu cục bộ.
-- **Kết nối vào–ra:** dùng đồ thị H00; tạo nhu cầu giữ nhánh dự phòng cho H03 (tìm kiếm chùm).
-- **Ghi chú diễn giả:** định nghĩa cực tiểu cục bộ; vì sao điều kiện dừng không bảo đảm toàn cục; dừng do khoảng cách giảm nghiêm ngặt; 4 phép đo.
-- **Nguồn:** Princeton lớp 9 tr.8 (tham lam, cực tiểu cục bộ, không quay lui), tr.11–13.
-- **Quyết định:** gộp. H01 cũ (hình + một câu) và H02 cũ (bảng vết) cùng một luận điểm; tách hai trang buộc H02 dựa vào hình ở trang trước. Bảng cũ ghi lân cận của $a$ chỉ là $b:5$, thiếu $e:9$; bảng mới liệt kê đủ. Hình cũ `greedy-beam.svg` (vị trí không theo tỷ lệ khoảng cách, gộp hai thuật toán trong một hình) được thay bằng hai biến thể của đồ thị ví dụ.
-
-### H03 — Tìm kiếm chùm
-
-- **Sửa 2026-10-14:** quyết định `sửa`: dòng Nhu cầu; cặp "tương tự … nhưng …"; "tìm kiếm chùm (beam search)"; quy tắc thêm/bỏ sang ghi chú. Âm tiết mặt trang 75 → 53. Thời lượng mới: 2 phút.
-
-- **Phần:** 3. **Vai trò:** trực giác và ví dụ chạy tay trước khi hình thức hóa. **Thời lượng:** 4 phút.
-- **Mục đích:** chạy tay tìm kiếm chùm, theo dõi $C$ và $W$, giải thích vì sao giữ nhánh dự phòng giúp thoát cực tiểu cục bộ.
-- **Câu chốt:** $s$ còn trong $C$ khi nhánh $b$ hết lân cận mới, nên tìm kiếm chùm $ef=3$ đi tiếp tới $z$; $ef=1$ trùng tham lam.
-- **Đầu vào:** đồ thị ví dụ, vẽ lại bằng `do-thi-chum.svg`; khái niệm cực tiểu cục bộ (H01). **Thể hiện:** dòng định nghĩa $C$, $W$, $ef$; hình cạnh bảng vết 7 hàng (lớp `ann-compact`); hộp câu hỏi.
-- **Kết nối vào–ra:** giải quyết giới hạn của H01; giao vết $C$, $W$ cho đặc tả H04, giả mã H05 và bất biến H06.
-- **Kiểm tra:** $ef=2$; đáp án: dừng khi đỉnh kế tiếp $s{:}8$ xa hơn $a{:}7$, trả $\{b,a\}$ (mô phỏng lại theo Thuật toán 2).
-- **Nguồn:** Princeton lớp 9 tr.9; Malkov–Yashunin Thuật toán 2 tr.4.
-- **Quyết định:** sửa. Bản cũ dùng $C$, $W$, “hàng đợi” trước khi định nghĩa; không có hình; vết dừng ở $s$, phần còn lại chỉ ở ghi chú; câu chốt dài hai dòng.
-
-### H04 — Đặc tả SEARCH-LAYER
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: SEARCH-LAYER"; "Trạng thái:" thành "Ký hiệu:". Âm tiết mặt trang 38 → 43. Tiêu đề hiện hành: “Thuật toán: SEARCH-LAYER”. Thời lượng mới: 2 phút.
-
-- **Phần:** 3. **Vai trò:** hình thức hóa. **Thời lượng:** 2 phút.
-- **Mục đích:** nêu đầu vào, đầu ra, điều kiện trước và ba tập trạng thái của `SEARCH-LAYER`; nhận ra tìm kiếm chùm vừa chạy là một lời gọi của nó.
-- **Câu chốt:** `SEARCH-LAYER` trả tối đa $ef$ đỉnh gần $q$ nhất trong các đỉnh đã thấy, không phải trong toàn tầng.
-- **Đầu vào:** vết chùm $ef=3$ (H03), nhắc lại bằng hình `search-layer-trang-thai.svg` (V = {e, a, b, s}, C = {s}, W = {b, a, s}). **Thể hiện:** hình bên trái; ba dòng đầu vào/đầu ra/trạng thái bên phải.
-- **Kết nối vào–ra:** hình thức hóa H03; giao đặc tả cho giả mã H05 và bất biến H06; tham số $\ell_c$ được dùng lại khi có nhiều tầng (H07–H10).
-- **Ghi chú diễn giả:** $\ell_c=0$ khi chỉ có một đồ thị; vì sao $1\le|ep|\le ef$; đầu ra chỉ về đỉnh đã thấy; đọc hình.
-- **Nguồn:** Malkov–Yashunin Thuật toán 2 tr.4.
-- **Quyết định:** sửa. Tiêu đề cũ “Hợp đồng của SEARCH-LAYER” dịch sát “contract”, học phần dùng “đặc tả”; “tầng hữu hạn $\ell_c$” xuất hiện trước khái niệm tầng mà không giải thích; hình cũ `search-layer.svg` chữ nhỏ, không gắn với ví dụ; $V$ xuất hiện lần đầu không định nghĩa.
-
-### H05 — Giả mã SEARCH-LAYER
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: SEARCH-LAYER"; takeaway thành "Ví dụ."; ghi chú đọc giả mã. Âm tiết mặt trang 8 → 8. Tiêu đề hiện hành: “Thuật toán: SEARCH-LAYER”. Thời lượng mới: 3,5 phút.
-
-- **Phần:** 3. **Vai trò:** thuật toán. **Thời lượng:** 4 phút.
-- **Mục đích:** đọc giả mã, chỉ ra dòng khởi tạo, điều kiện dừng, điều kiện chấp nhận và vì sao tính lại ngưỡng $f$.
-- **Câu chốt:** $f$ là ngưỡng chấp nhận và phải tính lại sau mỗi thay đổi của $W$; ở ví dụ ngưỡng đổi từ $s{:}8$ sang $a{:}7$ khi mở $s$.
-- **Đầu vào:** đặc tả và ba tập (H04). **Thể hiện:** một khối giả mã 13 dòng (`data-trim`); câu chốt nối một bước của ví dụ với dòng tính lại $f$ (nhắc lại $W=\{b,a,s\}$ bằng giá trị, không dẫn chiếu trang).
-- **Kết nối vào–ra:** cài đặt đặc tả H04; giao các dòng giả mã cho bất biến H06 và cho lời gọi trong truy vấn H09, chèn H10.
-- **Ghi chú diễn giả:** vì sao tính lại $f$; lập luận khi `break` mọi đỉnh của $W$ đã mở; dừng ở đó là đánh đổi; tính dừng.
-- **Nguồn:** Malkov–Yashunin Thuật toán 2 tr.4.
-- **Quyết định:** sửa. Tiêu đề cũ “SEARCH-LAYER cập nhật ngưỡng sau mỗi điểm” là câu mô tả; giả mã cũ dùng tên `hàng_đợi_gần_nhất`, `lân_cận` và dồn hai thao tác vào một dòng; không có liên hệ với ví dụ.
-
-### H06 — Bất biến của SEARCH-LAYER
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Tính đúng: …"; Bất biến, Điều kiện dừng có nhãn; Ví dụ.. Âm tiết mặt trang 39 → 54. Tiêu đề hiện hành: “Tính đúng: SEARCH-LAYER”. Thời lượng mới: 3 phút.
-
-- **Phần:** 3. **Vai trò:** lập luận đúng và giới hạn. **Thời lượng:** 3 phút.
-- **Mục đích:** phát biểu bất biến, chứng minh bằng khởi tạo–duy trì–khi dừng, và chỉ ra kết luận chỉ đúng trên tập đỉnh đã thấy.
-- **Câu chốt:** $W$ luôn là $\min(ef,|V|)$ đỉnh gần $q$ nhất trong $V$; đỉnh ngoài $V$ không được bảo đảm.
-- **Đầu vào:** giả mã H05; câu hỏi $ef=2$ ở H03, nhắc lại bằng hình `do-thi-ef2.svg` (đỉnh đã thấy tô xanh, đỉnh chưa thấy viền đứt, $W$ viền kép). **Thể hiện:** mệnh đề ở dòng đầu; hình bên trái, bảng ba hàng bên phải; câu chốt ví dụ.
-- **Kết nối vào–ra:** chứng minh tính đúng của H05; giới hạn “ngoài $V$” tạo nhu cầu điểm vào tốt (H07).
-- **Ghi chú diễn giả:** chứng minh bước duy trì; xử lý hòa; ví dụ $ef=2$; tính dừng; trường hợp xấu.
-- **Nguồn:** suy ra từ Thuật toán 2, Malkov–Yashunin tr.4; bất biến kiểm bằng chương trình trên đồ thị ví dụ và 3000 đồ thị ngẫu nhiên.
-- **Quyết định:** sửa. Bản cũ chỉ liệt kê tính chất của $V$, $C$, $W$, thiếu khởi tạo–duy trì–kết luận (tiêu chuẩn mục 3); phát biểu về $W$ yếu (“trong số đỉnh đã được chấp nhận”); ví dụ chỉ ở ghi chú và dẫn chiếu “ví dụ tìm kiếm chùm”.
-
-### H06B — Cạnh dài rút ngắn đường đi (trang mới)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Ví dụ: …"; dòng Nhu cầu; tách dòng 24, 23; rút ghi chú. Âm tiết mặt trang 47 → 34. Tiêu đề hiện hành: “Ví dụ: cạnh dài trên mười hai điểm thẳng hàng”. Thời lượng mới: 2 phút.
-
-- **Phần:** 3. **Vai trò:** nêu vấn đề và trực giác cho cấu trúc nhiều tầng. **Thời lượng:** 2 phút.
-- **Mục đích:** chạy tham lam trên ví dụ một chiều có và không có cạnh dài; giải thích vì sao HNSW tách cạnh theo thang độ dài.
-- **Câu chốt:** cạnh dài đưa tìm kiếm tới gần $q$ nhanh, cạnh ngắn tinh chỉnh; HNSW đặt hai loại cạnh vào các tầng khác nhau.
-- **Đầu vào:** tìm kiếm tham lam (H01). **Thể hiện:** hình `canh-dai-mot-chieu.svg` (hai dãy 12 điểm, $q$ ở tọa độ 6,4; đường tham lam tô cam: 6 bước và 3 bước); câu chốt.
-- **Kết nối vào–ra:** sau khi đã có tìm kiếm trên một tầng (H01–H06), nêu giới hạn còn lại là số bước; tạo nhu cầu cho cấu trúc nhiều tầng H07.
-- **Ghi chú diễn giả:** khoảng $N$ bước khi chỉ có cạnh ngắn; ý tưởng skip list; cạnh dài phải đặt đúng chỗ (chỉ có $p4$–$p8$ vẫn 6 bước); “zoom-out/zoom-in” của bài báo.
-- **Nguồn:** Princeton lớp 9 tr.11–13; Malkov–Yashunin mục 3 tr.3. Ví dụ dựng lại, vết tính lại bằng chương trình.
-- **Quyết định:** thêm. Bản cũ chuyển từ bất biến một tầng sang “điểm vào truyền từ tầng cao xuống thấp” mà không nêu vì sao cần nhiều tầng; khái niệm tầng xuất hiện đột ngột.
-
-### H07 — Đồ thị nhiều tầng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tách dòng 21 thành bốn gạch; câu cạnh dài/ngắn sang ghi chú. Âm tiết mặt trang 37 → 45. Thời lượng mới: 2,5 phút.
-
-- **Phần:** 3. **Vai trò:** mô hình cấu trúc và trực giác truy vấn. **Thời lượng:** 3 phút.
-- **Mục đích:** mô tả tập điểm của từng tầng và lần theo truy vấn từ tầng cao xuống tầng 0.
-- **Câu chốt:** tầng trên dùng $ef=1$ để đưa điểm vào tới gần $q$; tầng 0 dùng chùm $efSearch$.
-- **Đầu vào:** ví dụ một chiều và ý tưởng cạnh dài (H06B), SEARCH-LAYER (H04–H05). **Thể hiện:** hình `do-thi-nhieu-tang.svg` (ba tầng trên cùng 12 điểm, đường cam, mũi tên xuống tại $p8$ và $p6$; vết tính lại bằng chương trình); hai gạch đầu dòng.
-- **Kết nối vào–ra:** hiện thực ý tưởng H06B; giao cấu trúc cho giả mã truy vấn H09 và quy tắc rút tầng H08.
-- **Ghi chú diễn giả:** điểm có tầng $\ell$ thuộc tầng $0..\ell$; vì sao $ef=1$ ở tầng trên; vết có số khoảng cách; tầng do học phần chọn, HNSW rút ngẫu nhiên.
-- **Nguồn:** Malkov–Yashunin Hình 1, mục 3 tr.3; Princeton lớp 9 tr.17.
-- **Quyết định:** sửa. Tiêu đề cũ “Điểm vào truyền từ tầng cao xuống thấp” là câu mô tả; hình cũ `hnsw-layers.svg` chữ nhỏ, không gắn với ví dụ; chuỗi $ep_2\to ep_1\to ep_0$ dùng ký hiệu chưa giải thích; trang không nói tầng nào chứa điểm nào.
-
-### H08 — Rút ngẫu nhiên tầng của điểm mới (chuyển sau H09)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: khuôn trang kết quả: Nhu cầu, Mệnh đề., Chứng minh., Ý nghĩa:, Ví dụ.; bỏ hai thẻ có câu. Âm tiết mặt trang 36 → 53. Thời lượng mới: 3 phút.
-
-- **Phần:** 3. **Vai trò:** hình thức hóa và suy luận xác suất. **Thời lượng:** 3 phút.
-- **Mục đích:** tính $\Pr[\ell\ge k]$ từ công thức rút tầng và giải thích vì sao tầng trên thưa dần, số tầng tăng theo $\log N$.
-- **Câu chốt:** mỗi tầng giữ khoảng tỷ lệ $p=e^{-1/m_L}$ số điểm của tầng dưới; tầng cao nhất xấp xỉ $\log_{1/p}N$.
-- **Đầu vào:** cấu trúc tầng (H07), truy vấn đi qua các tầng (H09); xác suất cơ bản. **Thể hiện:** công thức; dòng suy luận; hai thẻ “Ý nghĩa” và “Ví dụ $m_L=1/\ln16$”; câu chốt thay số $N=10^{10}$.
-- **Kết nối vào–ra:** cho biết tập điểm mỗi tầng hình thành thế nào (bổ sung H07); giao $\ell$ cho thao tác chèn H10.
-- **Ghi chú diễn giả:** từng bước suy luận; phân phối hình học như skip list; $m_L=1/\ln M$ của bài báo với $M$ định nghĩa ở H10; số liệu mô phỏng.
-- **Nguồn:** Malkov–Yashunin Thuật toán 1 dòng 4 tr.4; mục 3 tr.3; mục 4.1 tr.5.
-- **Quyết định:** sửa và chuyển vị trí. Bản cũ chỉ có công thức và bảng ký hiệu, không cho thấy công thức sinh phân phối nào; ghi chú dùng $M$ chưa định nghĩa và dẫn chiếu “trang sau”. Rút tầng chỉ dùng khi chèn nên đặt sau giả mã truy vấn, ngay trước H10.
-
-### H09 — Giả mã truy vấn HNSW
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: …"; Đầu vào/Đầu ra hai dòng; "Ví dụ." thay ex-note. Âm tiết mặt trang 26 → 26. Tiêu đề hiện hành: “Thuật toán: truy vấn HNSW”. Thời lượng mới: 3 phút.
-
-- **Phần:** 3. **Vai trò:** thuật toán. **Thời lượng:** 3 phút.
-- **Mục đích:** đọc giả mã truy vấn; chỉ ra lời gọi $ef=1$ ở tầng trên và $efSearch$ ở tầng 0; nêu điều kiện $efSearch\ge K$.
-- **Câu chốt:** truy vấn là chuỗi lời gọi SEARCH-LAYER: tham lam ở tầng trên để có điểm vào, chùm $efSearch$ ở tầng 0 để có $K$ kết quả.
-- **Đầu vào:** SEARCH-LAYER (H04–H06), cấu trúc tầng (H07), nhắc lại bằng hình `do-thi-nhieu-tang-gon.svg`. **Thể hiện:** dòng đầu vào/đầu ra; giả mã 6 dòng bên trái; hình gọn và dòng vết bên phải.
-- **Kết nối vào–ra:** hình thức hóa H07; lời gọi tương tự được dùng trong pha chèn H10; $efSearch$ là núm điều khiển ở H12.
-- **Ghi chú diễn giả:** dữ kiện ví dụ; $ef=1$ là tham lam; trả ít hơn $K$ khi đồ thị tới được nhỏ; tính dừng; kết quả gần đúng theo bất biến.
-- **Nguồn:** Malkov–Yashunin Thuật toán 5 tr.5.
-- **Quyết định:** sửa. Tiêu đề cũ “Truy vấn HNSW dùng hai chế độ” mơ hồ; giả mã cũ dùng tên `điểm_vào`, `phần_tử_gần_nhất`; thiếu đầu vào/đầu ra trên mặt trang; không nối với ví dụ.
-
-### H10 — Chèn một điểm mới (tách từ H10 cũ)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Ví dụ: …"; dòng dữ kiện rút; Kết luận có nhãn. Âm tiết mặt trang 46 → 36. Tiêu đề hiện hành: “Ví dụ: chèn điểm $x=2{,}6$ vào đồ thị ba tầng”. Thời lượng mới: 3 phút.
-
-- **Phần:** 3. **Vai trò:** ví dụ chạy tay trước giả mã. **Thời lượng:** 3 phút.
-- **Mục đích:** chạy tay chèn một điểm qua hai pha trên đồ thị ba tầng.
-- **Câu chốt:** chèn là truy vấn chính $x$, rồi nối $x$ với các đỉnh gần nó ở từng tầng $\le\ell$.
-- **Đầu vào:** đồ thị ba tầng (H07), truy vấn (H09), tầng $\ell$ (H08). **Thể hiện:** dòng dữ kiện; hình `chen-vi-du.svg` (pha 1 cam, cạnh mới xanh đứt) cạnh bảng ba tầng; câu chốt.
-- **Kết nối vào–ra:** dùng truy vấn và rút tầng; giao vết cho giả mã H10B và cho câu hỏi chọn lân cận ở H11.
-- **Ghi chú diễn giả:** dữ kiện đồ thị, khoảng cách tới $x$; vai trò hai pha; bậc sau khi nối và vì sao không cắt.
-- **Nguồn:** Malkov–Yashunin Thuật toán 1–3; vết mô phỏng lại bằng chương trình.
-
-### H10B — Giả mã chèn HNSW (tách từ H10 cũ)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: …"; Đầu vào/Đầu ra; định nghĩa tham số sang ghi chú. Âm tiết mặt trang 19 → 15. Tiêu đề hiện hành: “Thuật toán: chèn HNSW”. Thời lượng mới: 3 phút.
-
-- **Phần:** 3. **Vai trò:** thuật toán. **Thời lượng:** 3 phút.
-- **Mục đích:** đọc giả mã chèn và gọi đúng tên, vai trò của $M$, $efConstruction$, $M_{max}$, $M_{max,0}$.
-- **Câu chốt:** pha 1 chỉ tìm điểm vào ở tầng cao hơn $\ell$; pha 2 tìm, chọn $M$ lân cận, nối hai chiều và cắt bậc ở tầng $\le\ell$.
-- **Đầu vào:** ví dụ H10. **Thể hiện:** khối giả mã 10 dòng có chú thích pha; một dòng định nghĩa tham số.
-- **Kết nối vào–ra:** hình thức hóa H10; dòng “chọn $M$ lân cận” được cụ thể hóa ở H11; các tham số dùng ở H12–H13.
-- **Ghi chú diễn giả:** chỉ mục rỗng; mất đối xứng sau cắt; Thuật toán 3 và 4; ràng buộc tham số; $M_{max,0}=2M$ theo mục 4.1.
-- **Nguồn:** Malkov–Yashunin Thuật toán 1 tr.4; mục 4.1 tr.5–6.
-- **Quyết định (H10 cũ):** tách. Bản cũ có tiêu đề câu mô tả, hình bốn hộp chữ rất nhỏ, một dòng đưa cùng lúc bốn tham số mới; ghi chú diễn giả dài, chứa toàn bộ thuật toán. Ví dụ đặt trước giả mã theo chu trình học.
-
-### H11 — Chọn lân cận đa dạng
-
-- **Sửa 2026-10-14:** quyết định `sửa`: thêm Nhu cầu. Âm tiết mặt trang 22 → 36. Thời lượng mới: 2,5 phút.
-
-- **Phần:** 3. **Vai trò:** cơ chế, ví dụ chạy tay. **Thời lượng:** 3 phút.
-- **Mục đích:** áp dụng quy tắc đa dạng để chọn $M$ lân cận và so sánh với chọn gần nhất.
-- **Câu chốt:** ứng viên gần một lân cận đã chọn hơn gần $x$ bị loại, nên các cạnh được chọn trải ra nhiều hướng.
-- **Đầu vào:** dòng “chọn $M$ lân cận” của giả mã chèn (H10B). **Thể hiện:** dòng quy tắc; hình hai khung `lan-can-da-dang.svg`; bảng quyết định bốn ứng viên.
-- **Kết nối vào–ra:** cụ thể hóa H10B; $M$ là núm điều khiển ở H12.
-- **Ghi chú diễn giả:** tọa độ ví dụ và lý do đổi sang ví dụ hai chiều; ý nghĩa hình học; hai tùy chọn của Thuật toán 4 nằm ngoài phạm vi; dùng cả khi cắt bậc.
-- **Nguồn:** Malkov–Yashunin mục 3, Thuật toán 4 tr.4–5; Princeton lớp 9 tr.18. Phép tính kiểm bằng chương trình.
-- **Quyết định:** sửa. Bản cũ dùng $q$ cho điểm mới (xung đột với $q$ là truy vấn); không có hình hay ví dụ; “hướng thoát” là ẩn dụ chưa gắn đối tượng; tiêu đề câu dài.
-
-### H12 — Ba tham số của HNSW
-
-- **Sửa 2026-10-14:** quyết định `sửa`: rút ô; ngoại lệ trần 80 (bảng so sánh). Âm tiết mặt trang 71 → 69. Thời lượng mới: 2 phút.
-
-- **Phần:** 3. **Vai trò:** ứng dụng, kiểm tra. **Thời lượng:** 2 phút.
-- **Mục đích:** gọi đúng tham số dùng khi chèn và khi truy vấn; chọn tham số để giảm độ trễ không xây lại.
-- **Câu chốt:** $M$ và $efConstruction$ cố định khi xây; $efSearch$ đổi theo truy vấn và đánh đổi độ trễ với độ thu hồi.
-- **Đầu vào:** giả mã truy vấn (H09) và chèn (H10B). **Thể hiện:** bảng ba cột; hộp câu hỏi.
-- **Kết nối vào–ra:** tổng hợp tham số của H09–H11; giao $M$ cho chi phí bộ nhớ H13 và cho bảng so sánh C00.
-- **Kiểm tra:** giảm $efSearch$ (giữ $\ge K$); mất độ thu hồi. Đáp án trong ghi chú.
-- **Nguồn:** Malkov–Yashunin mục 4.1 tr.5–6, mục 4.2.3 tr.8; Princeton lớp 9 tr.19.
-- **Quyết định:** sửa. Tiêu đề cũ “Ba núm điều khiển ba loại chi phí” dùng ẩn dụ; bảng không nói tham số dùng lúc xây hay lúc truy vấn; thiếu câu hỏi kiểm tra cho phần HNSW.
-
-### H13 — Chi phí của HNSW
-
-- **Sửa 2026-10-14:** quyết định `tách`: 83 âm tiết, dòng 40; giữ bộ nhớ ở H13, chuyển truy vấn sang H14; "Giả định:" thành "Giả thiết:"; một câu kết luận. Âm tiết mặt trang 83 → 50. Tiêu đề hiện hành: “Chi phí: bộ nhớ HNSW”. Thời lượng mới: 1,5 phút.
-
-- **Phần:** 3 (kết phần). **Vai trò:** chi phí, giới hạn, câu nối. **Thời lượng:** 3 phút.
-- **Mục đích:** tính bộ nhớ của HNSW cho tình huống mở đầu, tách phần véc-tơ và phần cạnh; nêu điều kiện của kết luận $\log N$.
-- **Câu chốt:** HNSW giảm số phép đo nhưng vẫn giữ 122,88 TB véc-tơ gốc, khoảng 98% bộ nhớ.
-- **Đầu vào:** $N$, $D$ (P01, nhắc lại bằng số), $M_{max}$, $M_{max,0}$ (H10B), $p$ (H08). **Thể hiện:** dòng giả định; bảng hai thành phần (mỗi điểm, toàn kho); dòng chi phí truy vấn; câu chốt.
-- **Kết nối vào–ra:** kết phần 3; tạo nhu cầu biểu diễn gọn (phần 4, Q00); số liệu dùng lại ở bảng so sánh C00.
-- **Ghi chú diễn giả:** mô hình bộ nhớ; kỳ vọng số tầng trên $p/(1-p)$ và so với ước lượng của bài báo (302 byte); 8 byte mỗi mã định danh; giả thiết của $\log N$; chi phí xây.
-- **Nguồn:** Malkov–Yashunin mục 4.2 tr.7, mục 4.2.3 tr.8; Princeton lớp 9 tr.2, tr.7. Số liệu tính lại bằng chương trình (mô phỏng $E[\ell]=0{,}0664$).
-- **Quyết định:** sửa. Tiêu đề cũ là câu dài; bản cũ chỉ có $O(ND)$, $O(NM)$, không thay số nên không thấy véc-tơ gốc chiếm phần lớn bộ nhớ; không có câu nối sang PQ.
-
-### Q00 — Lượng tử hóa véc-tơ (gộp Q01 cũ)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: dòng Nhu cầu; "lượng tử hóa véc-tơ (vector quantization, VQ)"; tách dòng 24; Ví dụ.. Âm tiết mặt trang 38 → 45. Thời lượng mới: 3,5 phút.
-
-- **Phần:** 4, lượng tử hóa tích (khái niệm/thuật toán). **Vai trò:** mở phần, trực giác, ví dụ chạy tay, kiểm tra. **Thời lượng:** 4 phút.
-- **Mục đích:** mã hóa và tái dựng một véc-tơ bằng bộ mã cho trước, tính sai số.
-- **Câu chốt:** mã ngắn ($\log_2 k$ bit) đổi lấy sai số tái dựng.
-- **Đầu vào:** véc-tơ gốc chiếm phần lớn bộ nhớ (H13). **Thể hiện:** dòng định nghĩa; hình `luong-tu-hoa-vec-to.svg` (ba tâm, ba ô, $x$ nối tới $c_1$); phép tính bên phải; câu hỏi.
-- **Kết nối vào–ra:** đáp nhu cầu giảm bộ nhớ của H13; giao định nghĩa cho đặc tả Q02.
-- **Kiểm tra:** $y=(0{,}6;1{,}5)$: $2{,}61$; $4{,}21$; $0{,}61$ → mã 2, sai số 0,61 (tính lại).
-- **Nguồn:** Princeton lớp 8 tr.8–9; PQ paper mục II-A tr.2. Ví dụ dựng từ định nghĩa.
-- **Quyết định:** gộp. Q00 cũ chỉ có hai thẻ ký hiệu, không hình, không nói nhu cầu; Q01 cũ là ví dụ của cùng khái niệm và câu hỏi của nó có đáp án hiện sẵn trên trang ($0{,}25$).
-
-### Q02 — Đặc tả lượng tử hóa véc-tơ
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Thuật toán: mã hóa VQ"; bảng ba hàng thành Đầu vào, Đầu ra và một câu chi phí. Âm tiết mặt trang 34 → 36. Tiêu đề hiện hành: “Thuật toán: mã hóa VQ”. Thời lượng mới: 2 phút.
-
-- **Phần:** 4. **Vai trò:** hình thức hóa, chi phí. **Thời lượng:** 2 phút.
-- **Mục đích:** viết đặc tả VQ và tính chi phí mã hóa, lưu bộ mã theo $k$, $D$.
-- **Câu chốt:** mã hóa tốn $\Theta(kD)$ và bộ mã chiếm $kD$ số; cả hai tỷ lệ với số tâm $k$.
-- **Đầu vào:** định nghĩa và ví dụ Q00. **Thể hiện:** công thức argmin; bảng đầu vào/đầu ra/chi phí.
-- **Kết nối vào–ra:** hình thức hóa Q00; chi phí theo $k$ dẫn tới giới hạn bộ mã lớn ở Q03.
-- **Ghi chú diễn giả:** k-means và điều kiện Lloyd chỉ cho cực tiểu cục bộ; điều kiện sau từ argmin.
-- **Nguồn:** PQ paper mục II-A, pt.2–5 tr.2; Princeton lớp 8 tr.9–10, 32.
-- **Quyết định:** sửa. Bản cũ thiếu chi phí nên Q03 phải tự đưa công thức bộ nhớ; tên k-means chỉ có trong ghi chú; cấu trúc ba dòng văn xuôi khó quét.
-
-### Q03 — Giới hạn của một bộ mã lớn
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Chi phí: …"; Nhu cầu, Mô hình; tách dòng 25, 24; Kết luận có nhãn. Âm tiết mặt trang 76 → 67. Tiêu đề hiện hành: “Chi phí: một bộ mã lớn”. Thời lượng mới: 2 phút.
-
-- **Phần:** 4. **Vai trò:** nêu giới hạn tạo nhu cầu. **Thời lượng:** 2 phút.
-- **Mục đích:** tính chi phí lưu, mã hóa, học của một bộ mã cho mã 64 bit và kết luận cần cấu trúc khác.
-- **Câu chốt:** mã dài với một bộ mã duy nhất đòi hỏi bộ mã khổng lồ; cần tạo mã dài từ các bộ mã nhỏ.
-- **Đầu vào:** chi phí theo $k$ (Q02). **Thể hiện:** dòng dẫn (sai số giảm khi tăng $k$; ví dụ SIFT của nguồn); bảng ba dòng thay số; câu chốt.
-- **Kết nối vào–ra:** dùng chi phí Q02; tạo nhu cầu chia đoạn ở Q04.
-- **Ghi chú diễn giả:** tăng tuyến tính theo $k$ nhưng hàm mũ theo độ dài mã; phép tính; nhận định của bài báo.
-- **Nguồn:** PQ paper mục II-B tr.3; Princeton lớp 8 tr.18.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; không nói vì sao cần mã 64 bit; công thức không thay số nên “không khả thi” chỉ là khẳng định.
-
-### Q04 — Lượng tử hóa tích (PQ)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Mã PQ và tái dựng" để khác tên mạch; Nhu cầu; Định nghĩa.; "tương tự VQ, nhưng …". Âm tiết mặt trang 26 → 44. Tiêu đề hiện hành: “Mã PQ và tái dựng”. Thời lượng mới: 3 phút.
-
-- **Phần:** 4. **Vai trò:** trực giác và định nghĩa. **Thời lượng:** 3 phút.
-- **Mục đích:** mô tả cách PQ tạo mã dài từ $m$ bộ mã con; tính độ dài mã.
-- **Câu chốt:** chia véc-tơ thành $m$ đoạn, mỗi đoạn một bộ mã con nhỏ; mã là bộ $m$ chỉ số, tái dựng bằng ghép các tâm con.
-- **Đầu vào:** VQ (Q00–Q02), giới hạn bộ mã lớn (Q03). **Thể hiện:** hình `pq-tach-doan.svg` (tám tọa độ, bốn đoạn, bốn bộ mã 256 tâm, mã 32 bit; màu kèm nhãn “đoạn $j$”); ba gạch đầu dòng.
-- **Kết nối vào–ra:** đáp nhu cầu Q03; giao định nghĩa cho ví dụ Q05 và công thức kích thước Q07.
-- **Ghi chú diễn giả:** tên đầy đủ; $m\mid D$; học từng bộ mã con; chi phí mã hóa $\Theta(k^*D)$; ký hiệu `M` của Faiss.
-- **Nguồn:** PQ paper mục II-B pt.8–9 tr.3; Princeton lớp 8 tr.29–31.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; hình cũ `pq-split.svg` chữ rất nhỏ; mặt trang không có độ dài mã, cách tái dựng và tên đầy đủ của PQ.
-
-### Q05 — Ví dụ mã hóa PQ
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Ví dụ: …"; dòng yêu cầu. Âm tiết mặt trang 11 → 18. Tiêu đề hiện hành: “Ví dụ: mã hóa PQ hai đoạn”. Thời lượng mới: 3 phút.
-
-- **Phần:** 4. **Vai trò:** ví dụ chạy tay. **Thời lượng:** 3 phút.
-- **Mục đích:** mã hóa một véc-tơ bằng PQ hai đoạn, tái dựng và tính sai số.
-- **Câu chốt:** mỗi đoạn mã hóa độc lập; sai số tái dựng là tổng sai số các đoạn.
-- **Đầu vào:** định nghĩa PQ (Q04). **Thể hiện:** dòng dữ kiện; hình `pq-vi-du.svg` (hai mặt phẳng con, tâm được chọn tô đặc); bảng khoảng cách và chỉ số; dòng kết quả.
-- **Kết nối vào–ra:** cụ thể hóa Q04; mã $(0,1)$ và hai bộ mã được dùng lại ở ví dụ ADC (Q06, có hình biến thể kèm $q$).
-- **Ghi chú diễn giả:** tọa độ các tâm; một phép tính mẫu; vì sao sai số cộng theo đoạn; so với VQ bốn chiều.
-- **Nguồn:** dựng từ định nghĩa, PQ paper mục II-B tr.3.
-- **Quyết định:** sửa. Bản cũ để các khoảng cách (phép tính cần học) và sai số trong ghi chú; không có hình; số thập phân dùng dấu chấm; tiêu đề “Ví dụ PQ ghép hai chỉ số” không nói thao tác.
-
-### Q06 — Ví dụ khoảng cách bất đối xứng (chuyển sau Q07)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Ví dụ: …". Âm tiết mặt trang 22 → 22. Tiêu đề hiện hành: “Ví dụ: khoảng cách bất đối xứng của mã $(0,1)$”. Thời lượng mới: 3 phút.
-
-- **Phần:** 4. **Vai trò:** ví dụ chạy tay trước hình thức hóa ADC. **Thời lượng:** 3 phút.
-- **Mục đích:** tính khoảng cách bất đối xứng từ truy vấn đầy đủ tới một véc-tơ chỉ còn mã; so với khoảng cách thật.
-- **Câu chốt:** ADC ước lượng $\|q-x\|^2$ bằng $\|q-\widehat x\|^2$, cộng theo đoạn; sai lệch đến từ sai số tái dựng.
-- **Đầu vào:** mã $(0,1)$ và hai bộ mã của Q05, nhắc lại bằng hình `pq-vi-du-adc.svg` và ghi chú. **Thể hiện:** dòng định nghĩa bằng lời; hình bên trái; $q$, bảng hai đoạn và dòng so sánh bên phải.
-- **Kết nối vào–ra:** dùng ví dụ Q05; giao số hạng từng đoạn cho công thức ADC Q08 và bảng tra Q09.
-- **Ghi chú diễn giả:** dữ kiện bộ mã; phép tính; tên đầy đủ ADC; vì sao gọi là bất đối xứng; không cần $x$.
-- **Nguồn:** PQ paper mục III-A pt.13 tr.4; Princeton lớp 8 tr.25–26.
-- **Quyết định:** sửa và chuyển vị trí. Bản cũ mở bằng “Giữ mã … từ ví dụ PQ trước” (dẫn chiếu trang trước, không nhắc lại bộ mã); “khoảng cách bất đối xứng” chưa được giải thích; giá trị đúng 0,07 chỉ ở ghi chú. Chuyển sau Q07 để mạch mã hóa → bộ nhớ → khoảng cách liền nhau.
-
-### Q07 — Kích thước mã và bộ mã PQ
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Chi phí: …"; Kết luận có nhãn. Âm tiết mặt trang 41 → 43. Tiêu đề hiện hành: “Chi phí: kích thước mã và bộ mã PQ”. Thời lượng mới: 3 phút.
-
-- **Phần:** 4. **Vai trò:** chi phí bộ nhớ, ứng dụng vào tình huống mở đầu. **Thời lượng:** 3 phút.
-- **Mục đích:** tính độ dài mã, kích thước bộ mã PQ; so với VQ; tính bộ nhớ mã cho kho $10^{10}$ véc-tơ.
-- **Câu chốt:** PQ có $2^{64}$ mã với bộ mã chỉ $32\,768$ số; kho mở đầu còn 5,12 TB mã thay vì 122,88 TB.
-- **Đầu vào:** định nghĩa PQ (Q04), giới hạn VQ (Q03), số liệu $N$, $D$ (nhắc lại bằng số). **Thể hiện:** dòng công thức; bảng VQ/PQ ba hàng; câu chốt thay số.
-- **Kết nối vào–ra:** giải quyết Q03; thu hồi một phần tình huống P01 (bộ nhớ); tạo nhu cầu tính khoảng cách trên mã (Q06).
-- **Ghi chú diễn giả:** suy ra $k^*D$; tích không gian; phép tính 512 byte, 5,12 TB, tỷ lệ 24; phần chưa tính.
-- **Nguồn:** PQ paper mục II-B tr.3; Princeton lớp 8 tr.32–33; BIODS bài 12 tr.17.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; bản cũ không so với VQ nên không thấy PQ giải quyết Q03 thế nào; số liệu tình huống mở đầu chỉ trong ghi chú.
-
-### Q08 — Khoảng cách bất đối xứng (ADC)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Định nghĩa. với "asymmetric distance computation"; Kết luận có nhãn; ghi chú bỏ "Bài này". Âm tiết mặt trang 34 → 51. Thời lượng mới: 2 phút.
-
-- **Phần:** 4. **Vai trò:** hình thức hóa. **Thời lượng:** 2 phút.
-- **Mục đích:** viết công thức ADC và chỉ ra vì sao số hạng mỗi đoạn tính trước được.
-- **Câu chốt:** với một truy vấn, số hạng đoạn $j$ chỉ có $k^*$ giá trị khác nhau.
-- **Đầu vào:** ví dụ ADC (Q06), định nghĩa PQ (Q04). **Thể hiện:** công thức; hai gạch đầu dòng; câu chốt.
-- **Kết nối vào–ra:** hình thức hóa Q06; giao ý “tính trước” cho bảng tra Q09.
-- **Ghi chú diễn giả:** vì sao tổng theo đoạn; số hạng của ví dụ; SDC và nhận định của bài báo.
-- **Nguồn:** PQ paper mục III-A pt.13 tr.4; Princeton lớp 8 tr.26–27.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; hai thẻ “Truy vấn: không lượng tử hóa / Cơ sở dữ liệu: chỉ giữ mã PQ” lặp định nghĩa; ý dẫn tới bảng tra chưa có.
-
-### Q09 — Bảng tra khoảng cách
-
-- **Sửa 2026-10-14:** quyết định `tách`: 10 dòng; giữ định nghĩa bảng và ví dụ, bảng chi phí sang Q11. Âm tiết mặt trang 44 → 20. Thời lượng mới: 2 phút.
-
-- **Phần:** 4. **Vai trò:** thuật toán và chi phí. **Thời lượng:** 3 phút.
-- **Mục đích:** lập bảng tra cho một truy vấn, chấm mã bằng tra và cộng, so chi phí với tính trực tiếp.
-- **Câu chốt:** lập bảng một lần $\Theta(k^*D)$, sau đó mỗi mã chỉ cần $m$ lần tra.
-- **Đầu vào:** công thức ADC (Q08), ví dụ hai đoạn (Q05–Q06; dữ kiện ghi trong ghi chú, các ô của bảng hiện trên trang). **Thể hiện:** dòng định nghĩa $T$; bảng HTML 2×2 với hai ô viền đậm cho mã $(0,1)$ (không chỉ bằng màu); dòng chấm hai mã; bảng chi phí.
-- **Kết nối vào–ra:** hiện thực Q08; chi phí chấm một mã giao cho Q10 (quét $N$ mã) và I03.
-- **Ghi chú diễn giả:** dữ kiện; một ô mẫu; phép đếm $k^*D$; khi nào đáng lập bảng; 512 lần tra so với 3072 tọa độ.
-- **Nguồn:** PQ paper mục III-A tr.4; Princeton lớp 8 tr.27, 31–32.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; hình cũ `pq-lut.svg` chữ rất nhỏ, không có số; chi phí chỉ ở một dòng ký hiệu. Bảng tra dựng bằng HTML theo quy định bảng không dùng ảnh.
-
-### Q10 — Giới hạn của PQ quét đầy đủ
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Chi phí: …"; Kết luận có nhãn; ngoại lệ trần 80 (bảng so sánh). Âm tiết mặt trang 59 → 61. Tiêu đề hiện hành: “Chi phí: PQ quét đầy đủ”. Thời lượng mới: 3 phút.
-
-- **Phần:** 4 (kết phần). **Vai trò:** chi phí, giới hạn, kiểm tra, câu nối. **Thời lượng:** 3 phút.
-- **Mục đích:** tính dữ liệu đọc và số lần tra khi quét mã PQ; so với quét véc-tơ gốc; chỉ ra thừa số còn lại.
-- **Câu chốt:** PQ giảm chi phí mỗi phép đo, không giảm số véc-tơ được chấm.
-- **Đầu vào:** kích thước mã (Q07), chi phí chấm một mã (Q09), số liệu kho (nhắc lại bằng số). **Thể hiện:** dòng dữ kiện; bảng hai cột; hộp câu hỏi; câu chốt.
-- **Kết nối vào–ra:** đóng phần 4; nối A03 (hai thừa số) sang phần 5: chỉ mở một phần kho.
-- **Kiểm tra:** $5{,}12$ giây với $10^{12}$ lần tra/giây (giả định), so với 30,7 giây ở P01.
-- **Nguồn:** PQ paper tr.2, mục IV tr.6; Princeton lớp 8 tr.20–22.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; chi phí chỉ ký hiệu, không so được với lượt quét gốc; “tầng định tuyến” xuất hiện đột ngột.
-
-### I00 — Tệp đảo (IVF)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: Nhu cầu; "tệp đảo (inverted file, IVF)" bằng "là"; bảng bốn danh sách bỏ (hình đã có); Ví dụ.. Âm tiết mặt trang 54 → 46. Thời lượng mới: 2,5 phút.
-
-- **Phần:** 5, IVF-PQ (thuật toán). **Vai trò:** mở phần, trực giác, ví dụ. **Thời lượng:** 3 phút.
-- **Mục đích:** mô tả tệp đảo, xác định danh sách được mở với $nprobe$ cho trước trên ví dụ.
-- **Câu chốt:** IVF giảm số véc-tơ được chấm; mã PQ trong mỗi danh sách giảm chi phí mỗi lần chấm.
-- **Đầu vào:** giới hạn PQ quét đầy đủ (Q10), VQ (Q00–Q02). **Thể hiện:** dòng định nghĩa; hình `tep-dao.svg` (bốn ô, hai ô mở tô màu và viền liền, nhãn “(mở)”; nhãn $y_3$, $y_8$); bảng HTML bốn danh sách; dòng 8/16.
-- **Kết nối vào–ra:** nhận thừa số “số véc-tơ được chấm” từ Q10; ví dụ dùng tiếp ở I01–I04.
-- **Ghi chú diễn giả:** tên đầy đủ; IVF là VQ thô; tọa độ ví dụ; tương ứng ký hiệu $k'$, $w$ của bài báo và `nlist`, `nprobe` của Faiss.
-- **Nguồn:** Princeton lớp 8 tr.21–22; PQ paper mục IV tr.6–7. Ví dụ do học phần dựng.
-- **Quyết định:** viết lại. Bản cũ (tiêu đề câu “IVF-PQ định tuyến rồi chấm mã nén”) chỉ có hai thẻ chữ, không hình; dùng “định tuyến”, “véc-tơ dư” chưa giải thích.
-
-### I01 — Chọn danh sách cần mở
-
-- **Sửa 2026-10-14:** quyết định `sửa`: "Đáp án" thành "Lời giải" trong ghi chú. Âm tiết mặt trang 13 → 13. Thời lượng mới: 3 phút.
-
-- **Phần:** 5. **Vai trò:** hình thức hóa phép gán, ví dụ, kiểm tra. **Thời lượng:** 3 phút.
-- **Mục đích:** gán véc-tơ vào danh sách, chọn $nprobe$ danh sách cho một truy vấn; thấy giới hạn khi hàng xóm nằm ở ô bên cạnh.
-- **Câu chốt:** mở danh sách theo khoảng cách từ $q$ tới tâm thô; hàng xóm thật gần ranh giới có thể nằm ở danh sách chưa mở.
-- **Đầu vào:** ví dụ bốn ô (I00), nhắc lại bằng hình `tep-dao-o.svg` (không đánh dấu danh sách mở để khớp câu hỏi). **Thể hiện:** công thức $a(y)$, $L_i$; hình; bảng bốn tâm và thứ tự; hộp câu hỏi.
-- **Kết nối vào–ra:** cụ thể hóa I00; hiện tượng bỏ sót dẫn tới tham số $nprobe$ trong chi phí I03.
-- **Kiểm tra:** $y_3$ không được chấm với $nprobe=1$ (9,49 < 15,49 nên $y_3\in L_0$), dù là hàng xóm gần thứ hai ($2{,}34$).
-- **Nguồn:** Princeton lớp 8 tr.21–22; PQ paper mục IV-A, IV-C tr.6–7.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; ví dụ cũ hai tâm $\mu_0=(0,0)$, $\mu_1=(8,0)$ rời rạc với các ví dụ khác và không cho thấy tác dụng của $nprobe$; ký tự “<” thô từng làm hỏng công thức (đã sửa ở bước chuẩn bị).
-
-### I02 — Mã hóa phần dư
-
-- **Sửa 2026-10-14:** quyết định `sửa`: thêm Nhu cầu; Ví dụ.. Âm tiết mặt trang 27 → 31. Thời lượng mới: 3 phút.
-
-- **Phần:** 5. **Vai trò:** cơ chế và lập luận đúng. **Thời lượng:** 3 phút.
-- **Mục đích:** tính phần dư và truy vấn dư; giải thích vì sao mỗi danh sách mở cần một bảng tra riêng.
-- **Câu chốt:** $\|q-y\|=\|\widetilde q_i-r(y)\|$ với $y\in L_i$, nên quét $L_i$ bằng ADC với truy vấn dư $\widetilde q_i$.
-- **Đầu vào:** ví dụ bốn ô (I00–I01), nhắc lại bằng hình phóng to hai ô dưới `tep-dao-du.svg`; ADC (Q06–Q09). **Thể hiện:** hai công thức; hình; hai gạch đầu dòng; dòng số liệu ví dụ.
-- **Kết nối vào–ra:** cụ thể hóa cách chấm trong danh sách; số bảng tra $nprobe$ giao cho chi phí I03 và thuật toán I04.
-- **Ghi chú diễn giả:** vì sao phần dư mã hóa tốt hơn; đẳng thức; kiểm tra 1,25; dùng nhầm bảng cho 31,25; một PQ chung cho mọi ô.
-- **Nguồn:** PQ paper mục IV-A, IV-B tr.6, pt.31.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; không có lý do cho truy vấn dư riêng; dẫn chiếu “ví dụ ngay trước” bằng lời.
-
-### I03 — Chi phí truy vấn IVF-PQ (chuyển sau I04)
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Chi phí: …"; Mô hình, Giả thiết; bảng về khuôn chung bốn cột. Âm tiết mặt trang 43 → 55. Tiêu đề hiện hành: “Chi phí: truy vấn IVF-PQ”. Thời lượng mới: 3 phút.
-
-- **Phần:** 5. **Vai trò:** chi phí và ứng dụng vào tình huống mở đầu. **Thời lượng:** 3 phút.
-- **Mục đích:** đếm chi phí truy vấn theo từng bước của thuật toán, thay số cho kho $10^{10}$ véc-tơ.
-- **Câu chốt:** với $k_c=10^5$, $nprobe=64$, một truy vấn cần khoảng $3{,}6\cdot10^9$ thao tác, ít hơn khoảng 1400 lần so với quét đủ mã PQ.
-- **Đầu vào:** thuật toán I04, chi phí lập bảng và chấm mã (Q09), số liệu kho (nhắc lại bằng số). **Thể hiện:** dòng giả định; bảng bước × số lần × chi phí × thay số; câu chốt so với Q10.
-- **Kết nối vào–ra:** đếm theo các bước của I04; giao số liệu cho bảng so sánh C00.
-- **Ghi chú diễn giả:** mô hình đếm; bỏ qua top-$K$; giả thiết cân bằng; phép tính; 3,6 ms; giả định minh họa; tác động của $nprobe$.
-- **Nguồn:** PQ paper mục IV-C tr.7; Princeton lớp 8 tr.22, lớp 9 tr.5.
-- **Quyết định:** sửa và chuyển vị trí. Tiêu đề cũ là câu; chưa theo mạch đếm bước × số lần × chi phí; không thay số nên không thấy IVF-PQ đáp ứng bài toán; giả thiết cân bằng chỉ ở ghi chú; đứng trước trang thuật toán.
-
-### I04 — Thuật toán truy vấn IVF-PQ
-
-- **Sửa 2026-10-14:** quyết định `tách`: Đầu vào/Đầu ra trước giả mã; vết đối chiếu sang I05 cùng tiêu đề. Âm tiết mặt trang 32 → 32. Tiêu đề hiện hành: “Thuật toán: truy vấn IVF-PQ”. Thời lượng mới: 2,5 phút.
-
-- **Phần:** 5. **Vai trò:** thuật toán, ví dụ, kiểm tra. **Thời lượng:** 4 phút.
-- **Mục đích:** đọc giả mã truy vấn IVF-PQ, chạy trên ví dụ, tính độ thu hồi khi đổi $nprobe$.
-- **Câu chốt:** chỉ phần tử của $nprobe$ danh sách được chấm; hàng xóm ở danh sách chưa mở bị bỏ sót.
-- **Đầu vào:** chọn danh sách (I01), phần dư và bảng tra riêng (I02), độ thu hồi (A01). **Thể hiện:** giả mã 8 dòng bên trái; bảng khoảng cách hai danh sách (tự chứa dữ kiện, ghi “ADC giả sử đúng”) và dòng kết quả bên phải; hộp câu hỏi.
-- **Kết nối vào–ra:** tổng hợp I01–I02; các bước giả mã là cơ sở đếm chi phí I03.
-- **Ghi chú diễn giả:** đặc tả đầu vào/đầu ra; trường hợp ít hơn $K$; dừng; trả mã định danh; giả định ADC đúng; đáp án $2/3$.
-- **Nguồn:** PQ paper mục IV-C tr.7; Princeton lớp 8 tr.21.
-- **Quyết định:** sửa. Tiêu đề cũ là câu; hình `ivfpq-flow.svg` chữ rất nhỏ; danh sách bốn bước thiếu khởi tạo, vòng lặp, cấu trúc giữ $K$ kết quả; không có vết chạy hay kiểm tra.
-
-### C00 — So sánh bốn cấu trúc
-
-- **Sửa 2026-10-14:** quyết định `sửa`: đổi sang khuôn Thuật toán | Đầu vào | Bảo đảm | Chi phí (quyết định 3); câu kết 31 âm tiết sang C04. Âm tiết mặt trang 99 → 67. Tiêu đề hiện hành: “Thuật toán, bảo đảm và chi phí”. Thời lượng mới: 3 phút.
-
-- **Phần:** 6, tổng kết. **Vai trò:** đối chiếu, thu hồi tình huống. **Thời lượng:** 5 phút.
-- **Mục đích:** so sánh bốn cấu trúc trên cùng bảng và trả lời bài toán mở đầu bằng số liệu bộ nhớ, chi phí truy vấn.
-- **Câu chốt:** với kho mở đầu, HNSW cần khoảng 125 TB; IVF-PQ khoảng 5,2 TB và $3{,}6\cdot10^9$ thao tác mỗi truy vấn, đổi lại độ thu hồi phụ thuộc $nprobe$ và sai số mã hóa.
-- **Đầu vào:** hai thừa số (A03), bốn trục (A02), số liệu H13, Q07, Q10, I03 (ghi lại bằng số trên trang). **Thể hiện:** dòng giả định; bảng năm cột; câu chốt.
-- **Kết nối vào–ra:** thu hồi P01; chuyển sang câu hỏi tự kiểm C01.
-- **Ghi chú diễn giả:** không xếp hạng phổ quát; chất lượng phải đo; khi nào HNSW phù hợp; kết hợp hai hướng; phép tính; LSH không thay số.
-- **Nguồn:** tổng hợp; MMDS Ch.3; Princeton lớp 8 tr.2–5, lớp 9 tr.2–7; hai bài báo.
-- **Quyết định:** sửa. Tiêu đề cũ “Bốn cơ chế trên cùng bốn trục”; bảng chỉ có ký hiệu; câu “Trả lời bài toán mở đầu” là lời khuyên chung, không thu hồi tình huống bằng số.
-
-### C01, C02 — Tự kiểm tra (trang mới)
-
-- **Phần:** 6, tổng kết. **Vai trò:** kiểm tra cuối bài. **Thời lượng:** 5 phút.
-- **Mục đích:** tự kiểm ba mục tiêu của P02 bằng sáu câu ngắn có dữ kiện mới.
-- **Câu chốt:** mỗi câu dùng lại một phép tính hoặc thuật toán của bài trên dữ kiện chưa xuất hiện.
-- **Thể hiện:** nhãn “Câu hỏi:” và danh sách đánh số ba câu mỗi trang; đáp án và mục tiêu được kiểm trong ghi chú diễn giả.
-- **Kết nối vào–ra:** sau C00; mở phần thực hành R00.
-- **Kiểm tra (tính lại bằng chương trình):** C01: $1/2$; $ef=2$ không tới $z$, $ef=3$ tới $z$; 77,7 GB > 64 GB. C02: 8 byte, 245 760 số; 3,6; 500 000 mã, $4\cdot10^6$ lần tra.
-- **Nguồn:** dữ kiện học phần dựng; $D=960$ là số chiều GIST trong bài báo PQ; $k_c=32\,000$ cho $N=10^9$ theo Princeton lớp 9 tr.5.
-- **Sửa 2026-10-14:** tiêu đề "Câu hỏi tự kiểm tra" cho cả hai trang; dòng "Câu hỏi: trả lời và nêu kết quả đã dùng"; ghi chú nêu kết quả đã dùng và lời giải, ánh xạ câu → mục tiêu chuyển lên mục "Ánh xạ câu tự kiểm tra → mục tiêu". Hai dòng "Thể hiện" và "Kết nối vào–ra" ở trên là bản cũ. Kết nối hiện hành: C04 → C01 (câu 1–3: độ thu hồi, SEARCH-LAYER, bộ nhớ HNSW) → C02 (câu 4–6: kích thước mã PQ, ADC, số mã IVF-PQ) → C05 → RT.
-- **Quyết định:** thêm. Phần kết cũ chỉ có C00, thiếu 4–6 nhiệm vụ tự kiểm theo tiêu chuẩn mục 2; P02 đã cam kết “So sánh và tự kiểm tra” (việc mở từ lượt rà phần 1–2).
-
-### R00 — Sổ thực hành và dữ liệu
-
-- **Sửa 2026-10-14:** quyết định `sửa`: nhãn Thực hành (quyết định 7). Âm tiết mặt trang 45 → 47. Thời lượng mới: 0 phút.
-
-- **Phần:** 7, bài tập. **Vai trò:** mở phần thực hành. **Thời lượng:** 0 phút (đọc trước).
-- **Mục đích:** biết dữ liệu dùng trong ba nhiệm vụ và ô nguồn của từng nhiệm vụ.
-- **Câu chốt:** `xb` là kho $N=10^4$ véc-tơ 64 chiều, `gt` là tập đúng 10 hàng xóm từ quét đầy đủ.
-- **Thể hiện:** dòng tên sổ và ô chuẩn bị; bảng bốn mảng; bảng ba nhiệm vụ.
-- **Kết nối vào–ra:** sau phần tự kiểm; mở R01–R08. Ánh xạ `M`, `nbits` của Faiss sang $m$, $b$.
-- **Ghi chú diễn giả:** tham số `SyntheticDataset`; `gt` từ `faiss.knn`; ký hiệu Faiss; hướng dẫn chuẩn bị máy; thời gian chạy máy không tính vào thời lượng tại lớp.
-- **Nguồn:** sổ Princeton lớp 8, ô 0–4, 17, 21–24.
-- **Quyết định:** sửa. Bản cũ không nói dữ liệu gồm gì, đặt đường dẫn nội bộ `sources/…` trên mặt trang và dòng chỉ dẫn điều phối “Thời gian máy được báo riêng”.
-
-### R01 — Nhiệm vụ 1: mã và tái dựng PQ
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tiêu đề "Bài tập: … (a)"; "Sản phẩm:" thành Câu hỏi; dòng Nguồn; ghi chú có năng lực kiểm và Gợi ý. Âm tiết mặt trang 34 → 44. Tiêu đề hiện hành: “Bài tập: mã và tái dựng PQ (a)”. Thời lượng mới: 5,5 phút.
-
-- **Phần:** 7. **Vai trò:** bài tập vận dụng công thức kích thước PQ. **Thời lượng:** 6 phút.
-- **Mục đích:** nối tham số Faiss với $D$, $m$, $b$, $k^*$; dự đoán kích thước mã và bộ mã rồi kiểm bằng số in ra.
-- **Thể hiện:** dòng ô 83; bảng ba đại lượng với cột dự đoán và giá trị in ra; dòng sản phẩm.
-- **Kết nối vào–ra:** dùng Q04, Q07; giao cấu trúc `pq_centroids`, `xb_codes` cho R02.
-- **Ghi chú diễn giả:** đáp án; ý nghĩa ô 94; ô 88–89; hướng dẫn chấm.
-- **Nguồn:** sổ thực hành ô 82–95 (đọc trực tiếp nội dung ô).
-- **Quyết định:** sửa. Bản cũ yêu cầu “bảng kích thước” mà không nói điền gì; chưa nối tham số Faiss với ký hiệu bài giảng; dòng “Dữ kiện” liệt kê tên biến không giải thích.
-
-### R02 — Tái dựng thủ công véc-tơ 123
-
-- **Sửa 2026-10-14:** quyết định `sửa`: "Gợi ý:" thành "Nhắc lại:"; "Yêu cầu:" thành Câu hỏi; dòng Nguồn. Âm tiết mặt trang 26 → 37. Tiêu đề hiện hành: “Bài tập: mã và tái dựng PQ (b)”. Thời lượng mới: 9 phút.
-
-- **Phần:** 7. **Vai trò:** bài tập lập trình nối công thức với mảng. **Thời lượng:** 9 phút.
-- **Mục đích:** viết biểu thức tái dựng PQ từ mã và bộ mã con.
-- **Thể hiện:** dòng gợi ý công thức; khối mã chép đúng ô 96–97 (`language-python`, `data-trim`); dòng yêu cầu.
-- **Kết nối vào–ra:** dùng cấu trúc mảng của R01 và công thức Q04; R03 yêu cầu giải thích điều kiện khớp.
-- **Ghi chú diễn giả:** lời giải; vì sao so sánh chính xác đúng; hướng dẫn chấm.
-- **Nguồn:** sổ thực hành ô 96–97.
-- **Quyết định:** sửa. Bản cũ ghi `assert np.all(...)` khác ô 97 của nguồn; không nhắc công thức tái dựng; tiêu đề “Hoàn thiện ô tái dựng còn trống” mô tả thao tác thay vì nội dung.
-
-### R03 — Điều kiện để tái dựng khớp
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tách dòng 22; "Sản phẩm:" vào Câu hỏi; dòng Nguồn. Âm tiết mặt trang 69 → 72. Tiêu đề hiện hành: “Bài tập: mã và tái dựng PQ (c)”. Thời lượng mới: 5 phút.
-
-- **Phần:** 7. **Vai trò:** giải thích, lập luận. **Thời lượng:** 5 phút.
-- **Mục đích:** giải thích vì sao biểu thức tái dựng bằng kết quả `decode` qua ba điều kiện.
-- **Thể hiện:** dòng nhiệm vụ; bảng ba điều kiện với cột “Nếu vi phạm thì”; dòng sản phẩm.
-- **Kết nối vào–ra:** hoàn tất nhiệm vụ 1 (R01–R02); mở nhiệm vụ 2 (R04).
-- **Ghi chú diễn giả:** đáp án mẫu; rubric 10 điểm của nhiệm vụ 1.
-- **Nguồn:** sổ thực hành ô 96–97; Princeton lớp 8 tr.30–31.
-- **Quyết định:** sửa. Bản cũ chỉ có cột “Giải thích của nhóm” để trống, không nói phải lập luận gì; ghi chú thiếu đáp án mẫu; tiêu đề “Giải thích điều kiện khớp” chưa nói khớp với gì.
-
-### R04 — Nhiệm vụ 2: cùng ngân sách 6 byte
-
-- **Sửa 2026-10-14:** quyết định `sửa`: MSE giải nghĩa; Câu hỏi; dòng Nguồn. Âm tiết mặt trang 37 → 48. Tiêu đề hiện hành: “Bài tập: cùng ngân sách 6 byte (a)”. Thời lượng mới: 10 phút.
-
-- **Phần:** 7. **Vai trò:** thực nghiệm có dự đoán. **Thời lượng:** 10 phút.
-- **Mục đích:** áp dụng $D/m$, $k^*=2^b$ cho ba cấu hình cùng độ dài mã; thu số đo MSE và thời gian.
-- **Thể hiện:** dòng mô tả ô 99 với ánh xạ `M`, `nbits`; bảng sáu cột ($m$, $b$ cho sẵn; bốn cột để điền); dòng hướng dẫn.
-- **Kết nối vào–ra:** dùng Q04, Q07; số liệu dùng ở phân tích R05.
-- **Ghi chú diễn giả:** đáp án dự đoán; không có số đo cố định; thời gian trong ô 99 không gồm huấn luyện; chạy trước nếu máy chậm.
-- **Nguồn:** sổ thực hành ô 98–99.
-- **Quyết định:** sửa. Bản cũ điền sẵn `dsub`, `ksub` (phần sinh viên nên tự suy ra), không có cột cho MSE và thời gian; ký hiệu $M_{PQ}$ mới, khác $m$ của bài. Ghi chú tự học cũ gọi thời gian là “huấn luyện/mã hóa”, sai so với ô 99 (chỉ đo mã hóa và giải mã).
-
-### R05 — Phân tích đánh đổi cùng ngân sách
-
-- **Sửa 2026-10-14:** quyết định `sửa`: "Yêu cầu" và "Sản phẩm:" thành Câu hỏi; dòng Nguồn; trần 80. Âm tiết mặt trang 63 → 66. Tiêu đề hiện hành: “Bài tập: cùng ngân sách 6 byte (b)”. Thời lượng mới: 10 phút.
-
-- **Phần:** 7. **Vai trò:** phân tích số đo bằng mô hình chi phí của bài. **Thời lượng:** 10 phút.
-- **Mục đích:** giải thích khác biệt MSE và thời gian của ba cấu hình bằng $D/m$, $k^*$, $k^*D$.
-- **Thể hiện:** ba yêu cầu đánh số; dòng sản phẩm.
-- **Kết nối vào–ra:** dùng bảng R04 và chi phí mã hóa Q02, Q04; khép nhiệm vụ 2, mở nhiệm vụ 3 (R06).
-- **Ghi chú diễn giả:** nhận định của nguồn; $262\,144$, $4\,096$, $512$; giải mã ít phụ thuộc $k^*$; rubric.
-- **Nguồn:** sổ thực hành ô 98–99; Princeton lớp 8 tr.32–33.
-- **Quyết định:** sửa. Bản cũ có bốn yêu cầu chung, chưa đưa công cụ của bài ($k^*D$) và nhận định của nguồn để đối chiếu với số đo; tiêu đề “Đọc đánh đổi…” không học thuật.
-
-### R06 — Nhiệm vụ 3: chỉ mục IVF-PQ
-
-- **Sửa 2026-10-14:** quyết định `sửa`: "Sản phẩm:" thành Câu hỏi; dòng Nguồn. Âm tiết mặt trang 33 → 38. Tiêu đề hiện hành: “Bài tập: chỉ mục IVF-PQ (a)”. Thời lượng mới: 6 phút.
-
-- **Phần:** 7. **Vai trò:** bài tập nối cấu hình thư viện với ký hiệu bài giảng. **Thời lượng:** 6 phút.
-- **Mục đích:** đọc chuỗi cấu hình Faiss thành $k_c$, $m$, $b$; tính byte mã và kích thước danh sách trung bình; nêu vai trò huấn luyện và thêm dữ liệu.
-- **Thể hiện:** khối mã ô 149–151 (`language-python`); dòng nhiệm vụ; bảng năm ô trống; dòng sản phẩm.
-- **Kết nối vào–ra:** dùng I00–I02 và Q07; chỉ mục dùng cho truy vấn R07.
-- **Ghi chú diễn giả:** đáp án; ý nghĩa `np`; ô 150, 151 làm gì; chạy trước nếu máy chậm.
-- **Nguồn:** sổ thực hành ô 148–151; tài liệu Faiss “The index factory”.
-- **Quyết định:** sửa. Bản cũ yêu cầu “giải thích chuỗi cấu hình” mà không nói giải thích thành phần nào; không nối với ký hiệu của bài.
-
-### R07 — Độ thu hồi và thời gian theo số danh sách mở
-
-- **Sửa 2026-10-14:** quyết định `sửa`: thêm Câu hỏi có ô nguồn (không thêm dòng Nguồn riêng vì trang chật). Âm tiết mặt trang 33 → 42. Tiêu đề hiện hành: “Bài tập: chỉ mục IVF-PQ (b)”. Thời lượng mới: 9 phút.
-
-- **Phần:** 7. **Vai trò:** thực nghiệm, đọc đúng đại lượng đo. **Thời lượng:** 9 phút.
-- **Mục đích:** chạy vòng đo của nguồn và diễn giải từng đại lượng bằng khái niệm của bài.
-- **Câu chốt:** $nok/100$ là $\operatorname{recall@1}$ trung bình; thời gian in ra là tổng của $5000$ truy vấn; mở $nprobe$ danh sách chấm khoảng $50\,nprobe$ mã.
-- **Thể hiện:** khối mã ô 155 (`language-python`); bảng ba đại lượng.
-- **Kết nối vào–ra:** dùng A01 (độ thu hồi), I03 (số mã được chấm), R06 ($N/k_c=50$); số liệu ghi vào R08.
-- **Ghi chú diễn giả:** vì sao là recall@1 và không phải recall@10; thời gian mỗi truy vấn; không đổi số lần lặp, kích thước lô.
-- **Nguồn:** sổ thực hành ô 152–155; Princeton lớp 8 tr.4 (trục “1-recall@1”).
-- **Quyết định:** sửa. Bản cũ không có ô 155; định nghĩa $nok/|xq|$ không nối với độ thu hồi của bài (và ghi chú cũ tránh gọi nó là độ thu hồi, trong khi với $K=1$ đó chính là $\operatorname{recall@1}$); tiêu đề chứa ký hiệu bị viết hoa thành “NPROBE”.
-
-### R08 — Phiếu báo cáo nhiệm vụ 3
-
-- **Sửa 2026-10-14:** quyết định `sửa`: tách dòng 30; "Yêu cầu:" thành Câu hỏi; dòng Nguồn. Âm tiết mặt trang 44 → 52. Tiêu đề hiện hành: “Bài tập: chỉ mục IVF-PQ (c)”. Thời lượng mới: 5 phút.
-
-- **Phần:** 7. **Vai trò:** tổng hợp số đo, giải thích bằng cơ chế. **Thời lượng:** 5 phút.
-- **Mục đích:** ghi kết quả vòng đo, vẽ đường độ thu hồi–thời gian và giải thích bằng số mã được chấm.
-- **Thể hiện:** bảng năm hàng, cột $nprobe$ cho sẵn, bốn cột để điền; dòng yêu cầu.
-- **Kết nối vào–ra:** dùng R07 và I03; khép phần thực hành và bài.
-- **Ghi chú diễn giả:** số mã được chấm 100–2500; cách tính ms mỗi truy vấn; xu hướng thường thấy nhưng chỉ kết luận theo số đo; rubric 10 điểm.
-- **Nguồn:** sổ thực hành ô 149–155.
-- **Quyết định:** sửa. Bản cũ chỉ có một hàng trống cho năm giá trị; thiếu cột thời gian mỗi truy vấn và số mã được chấm; tiêu đề “Báo cáo phép quét của nguồn” khó hiểu.
-
-### Ghi chú điều phối phần bài tập (không đưa lên trang hay ghi chú diễn giả)
-
-- Sinh viên cài Python, NumPy, Matplotlib, Faiss CPU và chạy các ô nền 0–4, 17, 21–24 trước buổi học trên chính kernel sẽ dùng.
-- Thời gian chạy máy (ô 85, 99, 150, 155) không tính vào 60 phút làm bài; nếu máy chậm, chạy trước ô 99 và 150 trên cùng kernel.
-- R02 là TODO của chính sổ nguồn; R08 chỉ là phiếu ghi kết quả của vòng đo trong nguồn, không thêm mục tiêu vận hành hay giá trị $nprobe$ mới.
-
-### H03, H03B — Tìm kiếm chùm và vết (tách sau lượt duyệt góc nhìn sinh viên)
-
-- **H03 (2 phút):** quy tắc trên mặt trang: $C$, $W$; mở đỉnh gần $q$ nhất trong $C$; lân cận chưa thấy vào $C$, $W$ nếu $|W|<ef$ hoặc gần hơn phần tử xa nhất, thừa thì bỏ phần tử xa nhất; dừng khi $C$ rỗng hoặc đỉnh sắp mở xa hơn phần tử xa nhất. Hình `do-thi-vi-du.svg`. Câu chốt: $ef=1$ trùng tham lam.
-- **H03B (2 phút):** vết $ef=3$ với hình `do-thi-chum.svg`, bảng gộp ba lần mở cuối thành một hàng; câu hỏi $ef=2$; đáp án và giải thích các lần mở $t$, $u$, $z$ trong ghi chú.
-- **Quyết định:** tách. Lượt duyệt góc nhìn sinh viên (nghiêm trọng): quy tắc thêm/bỏ và điều kiện dừng chỉ ở ghi chú nên không tự tái tạo được vết hay trả lời câu hỏi; đưa quy tắc lên cùng trang với bảng thì tràn khung (đáy 774/720).
-
-
-## Lượt sửa sau ba báo cáo rà (2026-10-14)
-
-Căn cứ: quyết định hợp nhất của điều phối viên (`fix-d07.md`) từ ba báo cáo rà toán, mạch truyện và sinh viên. Quyết định cho từng phát hiện và phép tính các con số nằm trong `review-log.md`, mục cùng tên. Số trang, thứ tự, thời lượng 120 + 60 phút không đổi.
-
-| Mã | Thay đổi | Lý do | Kết nối vào → ra |
+# Storyboard Bài 07 — Chỉ mục hàng xóm gần đúng (dựng lại theo NT-DSFA-14, NT-DSFA-16)
+
+Tệp này thay toàn bộ storyboard cũ của Bài 07 (bản 2026-11-13 với mã trang P00…, H00…, Q00…, I00…, C00…, R00…, còn trong lịch sử git). Deck dựng lại toàn bộ, `data-slide-id` mới dạng `lec07-sKK-mm` (NT-DSFA-16 g); deck cũ và storyboard cũ chỉ được tham khảo về hình và ý.
+
+- **Deck:** `2627-1/lecture-07-chi-muc-hang-xom-gan-dung.html` (giữ tên tệp; dựng lại toàn bộ nội dung).
+- **Nguồn nội dung (P1):** `materials/lec-07/lecture-note.md` (bản công bố 2d13b51); `materials/lec-07/exercises.md` (8954d7a, Bài tập 07.12–07.19); gói thực hành `materials/lec-07/code/` (`check_practice.py` báo "Mọi phép kiểm của Bài 07 đều đạt."). Nguồn của ghi chú: Malkov và Yashunin 2020 (HNSW), Jégou, Douze và Schmid 2011 (PQ, IVF), Princeton COS 597A bài 8 và sổ thực hành (Liberty và Douze 2023), bài 9 (Simhadri 2023), Stanford BIODS 271 bài 12 tr.17, CLRS ấn bản 4 §2.1, §6.5; tài liệu Faiss, hnswlib, pgvector, Milvus (truy cập 2026-12-23). Khi dàn ý khác ghi chú, dùng ghi chú (mục 12).
+- **Quy tắc áp dụng:** `NGUYEN-TAC-HOC-PHAN.md` NT-DSFA-6 … NT-DSFA-16 (đặc biệt NT-DSFA-14: trình tự mười bước, bố cục mạch, listing chia thủ tục con, chạy tay bằng `fragment`, "Mật độ trang listing"; NT-DSFA-16: trần 72 + 14, trang tính đúng trần 50, fragment ở mạch mở đầu và Tổng kết), VP-DSFA-1, -3, -4, -6, -8, -9, -10, GC-DSFA-9; `NGUYEN-TAC-TRANG-CHIEU.md` NT1–NT34; P1–P11 trong `AGENTS.md`; `NGUYEN-TAC-VAN-PHONG.md` VP1–VP25.
+- **Kế hoạch gốc:** `planning/lec-07/outline.md` §0, §2–§4, §5, §6, §11.3, §13. Chỗ storyboard lệch dàn ý ghi ở mục 12.
+- **Vai lập tệp:** tác tử viết storyboard (Opus 5.5, `high`), `no-ai-slop` chế độ Edit cho mọi dòng mặt trang và tóm tắt ghi chú diễn giả. Mọi số đã tính lại (mục 9).
+- **Trạng thái:** chốt sau 3 vòng rà storyboard (2026-12-23); phản hồi vòng 3 ở mục 21, đề xuất chờ tác giả ở mục 22.
+
+## 0. Tóm tắt quyết định
+
+1. **Bảy mạch theo bố cục NT-DSFA-14** (hai bài toán): 1 Mở đầu (khung NT11 và bước 1–3 của hai bài toán, cùng thuật toán phụ QUÉT-ĐẦY-ĐỦ; ghi chú §1); 2 Bài toán ít phép đo: tìm kiếm chùm trên đồ thị lân cận; 3 Cải tiến: đồ thị thế giới nhỏ phân tầng (HNSW); 4 Bài toán ít byte: lượng tử hóa tích và bảng tra khoảng cách; 5 Cải tiến: tệp đảo trên phần dư (IVF-PQ); 6 Tổng kết; 7 Bài tập trên lớp. Tên mạch 2–5 trùng tên mục `##` 2–5 của ghi chú (NT2, NT10); tên mạch 1 trên trang "Nội dung" là "Mở đầu: hai bài toán hàng xóm gần đúng", tên mục 1 của ghi chú. Mục 6 của ghi chú (chọn chỉ mục) vào mạch Tổng kết như dàn ý §4.3.
+2. **Số trang: 72 + 14** (đúng trần 72 + 14 của NT-DSFA-16 a). Mạch 1: 13; mạch 2: 14; mạch 3: 13; mạch 4: 13; mạch 5: 10; mạch 6: 9; recitation 14 (bảng bài tập về nhà gộp vào "Tài liệu tham khảo" `s06-08` của mạch Tổng kết, như Bài 13 v6b; NT-DSFA-10). Dàn ý §4.3 dự kiến 10, 14, 14, 14, 11, 8 (71) và 11 trang recitation; chỗ lệch và lý do ở mục 12.
+3. **Bài toán, thuật toán chính, cải tiến (NT-DSFA-16 d):**
+   - khung chung: tìm gần đúng $K$ hàng xóm và độ thu hồi (Định nghĩa 07.1); thuật toán phụ QUÉT-ĐẦY-ĐỦ với thủ tục con GIỮ-K-NHỎ-NHẤT (Thuật toán 07.2), vòng rút gọn có listing, chạy tay, chi phí (Mệnh đề 07.3); GIỮ-K-NHỎ-NHẤT được bốn thuật toán sau gọi lại;
+   - bài toán 1, ít phép đo: tính chất Mệnh đề 07.4 (độ thu hồi bằng phần đúng trong tập đã đo), đồ thị lân cận và đi tham lam (Định nghĩa 07.5, 07.6, Mệnh đề 07.7); thuật toán chính TÌM-TRÊN-TẦNG (Thuật toán 07.8), vòng đầy đủ, tính đúng Mệnh đề 07.9, Hệ quả 07.10; cải tiến TÌM-HNSW (Thuật toán 07.13) và CHÈN-HNSW với RÚT-TẦNG, CHỌN-LÁNG-GIỀNG, CẮT-BẬC (Thuật toán 07.16), vòng rút gọn có listing, chạy tay, Hệ quả 07.14, Mệnh đề 07.15, 07.18;
+   - bài toán 2, ít byte: tính chất Mệnh đề 07.20 (cận sai lệch, khe $2\varepsilon$); thuật toán chính QUÉT-MÃ-PQ với LẬP-BẢNG-TRA, CHẤM-MÃ, MÃ-HÓA-PQ (Thuật toán 07.27), vòng đầy đủ, tính đúng và chi phí Mệnh đề 07.28; cải tiến TÌM-IVF-PQ với CHỌN-DANH-SÁCH (Thuật toán 07.32), vòng rút gọn có listing, chạy tay, Mệnh đề 07.31, 07.33.
+4. **Listing (NT-DSFA-14 bước 6):** sáu trang listing (`s01-07`, `s02-05`, `s03-03`, `s03-06`, `s04-08`, `s05-05`), mỗi khối thuật toán của ghi chú một trang, tên thủ tục viết hoa trùng ghi chú và trùng tên hàm Python của gói (mục 4.1). Listing đặt trong `<pre class="ex-code"><code class="language-plaintext" data-trim>`, cỡ chữ của khung, không thu nhỏ; chú thích `▷ …` cuối dòng mang đúng nhãn bước in nghiêng của ghi chú (GC29), để fragment của trang chạy tay gọi cùng tên.
+5. **Ví dụ chạy tay (▶), mỗi trang ngay sau listing của nó:** `s01-08` (năm điểm, heap ba phần tử), `s02-06` và `s02-07` (Ví dụ 07.6, hai trang cùng tiêu đề), `s03-04` (Ví dụ 07.9), `s03-07` (Ví dụ 07.11), `s04-09` (Ví dụ 07.17), `s05-06` (Ví dụ 07.21). Dữ liệu chỉ lấy từ ghi chú. Các trang này mang `data-handrun=true`; ngoài chúng, fragment chỉ ở mạch 1 (`s01-10`) và mạch 6 (`s06-01`, `s06-06`) theo NT-DSFA-16 c.
+6. **Cài đặt (bước 7):** hai trang "điểm cần lưu ý" (`s02-08`, `s04-10`) cho hai thuật toán chính; điểm cài đặt của hai cải tiến ở ghi chú diễn giả của `s03-10` và `s05-08` (vòng 1: hai trang cài đặt cũ nhường chỗ cho trang chi phí `s03-10` và trang ý tưởng `s05-03`), lấy từ đoạn "Cài đặt" của ghi chú và mã gói; không mã Python trên mặt trang (NT-DSFA-16 e). Điểm cài đặt của QUÉT-ĐẦY-ĐỦ (`heapq` chỉ có heap nhỏ nhất, lưu $(-\delta,-i)$) ở ghi chú diễn giả của `s01-07`.
+7. **Ứng dụng (bước 3):** hai bảng, mỗi bài toán một bảng ngay sau ví dụ của nó (`s01-11`, `s01-13`), mỗi hàng một hệ thống mà ghi chú dẫn: Faiss `IndexHNSWFlat`, hnswlib, pgvector (bài toán 1); Faiss `IndexPQ`, Faiss `IndexIVFPQ`, Milvus `IVF_PQ` (bài toán 2). Dòng đầu mỗi trang nêu thuật toán của bài toán đó và lý do (bài học rà Bài 03, 08, 09: mạch mở đầu nói bài toán nào dẫn tới thuật toán nào). Nguồn ở ghi chú diễn giả và trang "Tài liệu tham khảo"; không số hiệu năng; tham số mặc định chỉ ghi khi ghi chú trích đúng tài liệu (pgvector).
+8. **Câu hỏi của mạch (NT33):** mạch 1 `s01-10` (trắc nghiệm, lời giải ở fragment); mạch 2 `s02-11` (kết quả cụ thể, lời giải trên mặt trang); mạch 3 `s03-09` (trắc nghiệm); mạch 4 `s04-07` (trắc nghiệm); mạch 5 `s05-06` ▶ (kết quả cụ thể, lời giải ở fragment); mạch 6 `s06-06` (bài tập tổng hợp, lời giải hiện dần) và `s06-07` (tự kiểm tra, lời giải ở ghi chú diễn giả); recitation mỗi bài một "Câu hỏi (Bài tập 07.k; nguồn):".
+9. **Bài tập cuối mạch (bước 10):** 07.3 (`s02-13`), 07.5 (`s03-12`), 07.8 (`s04-12`), 07.10 (`s05-09`), mỗi bài có "Lời giải:" trên mặt trang; bài tổng hợp của Tổng kết 07.11 (`s06-06`); bảng bài tập về nhà theo mục tiêu ở trang "Tài liệu tham khảo" (`s06-08`, trang cuối của Tổng kết), xếp đủ 07.1–07.19, bài recitation ghi "(trên lớp)" (NT-DSFA-10, BT-DSFA-11); recitation 07.12–07.16, chỉ các câu tính được (dàn ý §11.3, `exercises.md` đoạn mở).
+10. **VP-DSFA-10:** tên tiếng Việt đứng trước, kể cả tiêu đề; tiếng Anh trong ngoặc ở lần đầu trên mặt trang (mục 3). Giữ nguyên: chữ viết tắt **HNSW**, **PQ**, **IVF-PQ** sau lần đầu có tên tiếng Việt; tên thư viện, lớp và tham số (`IndexHNSWFlat`, `IndexPQ`, `IndexIVFPQ`, `IVF_PQ`, `efSearch`, `ef_search`, `nlist`, `nprobe`, `M`, `nbits`). "Cấu trúc heap", không "đống" (VP-DSFA-9); "véc-tơ"; "phân phối".
+11. **Hình:** 33 hình mới `*-slide.svg` trong `2627-1/img/lec-07/` (mục 5, mã S1–S32 cùng S5b, S16b; S4 bỏ), trong đó bảy hình chồng lớp với 36 tệp lớp (sáu hình cho trang ▶ và S21 của `s06-01`); chưa vẽ ở bước này. Mỗi mạch nội dung có ít nhất ba hình (NT29), mỗi thuật toán có một hình chạy tay đổi trạng thái. Hình của ghi chú giữ nguyên cho ghi chú (NT25); bản `-slide.svg` vẽ lại cùng dữ liệu, **mọi nhãn ≤ 5 âm tiết** (nhãn dài hơn 5 âm tiết bị `deck_lint.py` cộng đủ vào mật độ).
+12. **Mật độ (bộ đếm mô phỏng quy tắc `deck_lint.py`, mục 10):** mọi trang ≤ trần của công cụ (30 trang có hình, 40 trang chữ, 50 "Tính đúng:" và "Ý tưởng chứng minh:" không hình, 60 tiêu đề khớp `CAP60_TITLE` hay trang "Bài tập …" không có "Lời giải:"), trung vị phần giảng ≤ 30.
+13. **Màu (NT32):** bốn đại lượng giữ màu cố định cả deck: `\tA` tập đã đo $V$ và $n_c=\lvert V\rvert$; `\tB` tỷ lệ tầng $\rho$; `\tC` số đoạn $m$; `\tD` số danh sách mở $\mathit{nprobe}$. Chỉ tô khi trang có biểu diễn thứ hai của cùng đại lượng (hình, bảng, dòng thay số); không dùng màu thay chữ.
+14. **Cận và giá trị:** mọi số trên mặt trang nói rõ là cận hay giá trị và cho tham số nào (bài học rà Bài 03, 08, 09). Bộ nhớ đồ thị phân tầng là cận trên của kỳ vọng ("tối đa khoảng $125{,}5$ TB"); thời gian $3{,}63$ ms của tệp đảo là số đếm của mô hình dưới giả thiết danh sách cân bằng; không kết luận "nhanh hơn" từ hai cận trên. Ví dụ ba tầng trên mười hai điểm cho 12 phép đo, nhiều hơn 9 của một tầng: mặt trang nói đúng điều này, không trình bày đồ thị phân tầng như nhanh hơn trên ví dụ nhỏ.
+15. **Rà soát:** storyboard qua cổng NT của Claude, rồi vòng rà storyboard toàn bài và từng mạch bằng `codex_review.py` (Claude CLI khi Codex hết lượt), bảy tiêu chí và điều kiện dừng; `--ask` thêm yêu cầu kiểm trình tự NT-DSFA-14.
+16. **Trang tiêu đề mạch (NT-DSFA-17):** sáu trang `s02-00`…`s07-00` chỉ có số, tên mạch và dòng từ khóa (≤ 5 cụm, kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú); không dòng dẫn; ý cốt lõi, kết quả kế thừa và đầu ra ở ghi chú diễn giả.
+
+## 1. Bảng mạch
+
+| Mạch | Tên trên trang tiêu đề | Loại | Chức năng | Đầu vào | Đầu ra | Đóng góp vào câu hỏi trung tâm | Mục ghi chú, `note-topic-id` | Trang tiêu đề | Số trang | Phút | Câu hỏi của mạch / trang trả lời |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Mở đầu (trang "Nội dung": "Mở đầu: hai bài toán hàng xóm gần đúng") | giới thiệu | bìa, tiên quyết, mục tiêu, nội dung, vấn đề trung tâm; tìm gần đúng và độ thu hồi trên năm điểm; QUÉT-ĐẦY-ĐỦ (listing, chạy tay, chi phí); bài toán 1, ngân sách 10 ms, ứng dụng; bài toán 2, ngân sách 6 TB, ứng dụng | Bài 01 (Định nghĩa 01.2, 01.17, Mệnh đề 01.16, Ví dụ 01.2); Bài 06 (băm nhạy cảm cục bộ giữ nguyên $12\,288$ byte mỗi véc-tơ); cấu trúc heap | hai bài toán có đầu vào, đầu ra, giới hạn; $n_c\le3{,}26\cdot10^6$; $600$ byte mỗi véc-tơ; GIỮ-K-NHỎ-NHẤT | đặt câu hỏi: đo véc-tơ nào, lưu bao nhiêu byte | mở đầu, Mục tiêu, Tiên quyết, Ký hiệu, §1.1–§1.3; `topic-01` | — (bìa `s01-01`) | 13 | 16 | 10 ms đo được tối đa bao nhiêu véc-tơ 3072 chiều (`s01-10`) / fragment của `s01-10` |
+| 2 | Bài toán ít phép đo: tìm kiếm chùm trên đồ thị lân cận | thuật toán | Mệnh đề 07.4; đồ thị bảy đỉnh; đi tham lam, cực tiểu cục bộ; listing TÌM-TRÊN-TẦNG, chạy tay $ef=3$ (hai trang), cài đặt; tính đúng và ý tưởng chứng minh; $ef=2$ và $ef=1$; chi phí; Bài tập 07.3 | $n_c\le3{,}26\cdot10^6$; GIỮ-K-NHỎ-NHẤT | $\operatorname{recall@}K(q)=\lvert V\cap\mathcal N_K(q)\rvert/K$; $W$ là $\min(ef,\lvert V\rvert)$ đỉnh tốt nhất của $V$; số phép đo $=\lvert V\rvert$ | trả lời "đo véc-tơ nào" | §2.1–§2.4; `topic-02` | `s02-00` | 14 | 26 | với $ef=2$ từ $\mathrm e$, $W$ khi dừng và số phép đo (`s02-11`) / dòng "Lời giải:" của `s02-11` |
+| 3 | Cải tiến: đồ thị thế giới nhỏ phân tầng (HNSW) | thuật toán (cải tiến) | cạnh dài (6 bước thành 3); Định nghĩa 07.12; listing TÌM-HNSW, chạy tay ba tầng; Hệ quả 07.14, Nhận xét 07.17; listing CHÈN-HNSW, chạy tay chèn $x=2{,}6$ với bất biến; Mệnh đề 07.15, kho mười tỷ véc-tơ; chi phí theo trường hợp (12 so với 9 phép đo, đường thẳng $N=2^n$); bộ nhớ (Mệnh đề 07.18, Ví dụ 07.12); Bài tập 07.5 | 6 bước trên mười hai điểm | tầng thưa với $\Pr[\ell\ge h]=\rho^h$; tối đa khoảng $125{,}5$ TB, véc-tơ gốc ít nhất $97{,}9\%$ | trả lời "đo ít véc-tơ trên đường đi ngắn" và mở bài toán 2 | §3.1–§3.4; `topic-03` | `s03-00` | 13 | 24 | số điểm kỳ vọng có tầng $\ge2$ trong kho $10^{10}$ (`s03-09`) / dòng "Lời giải:" của `s03-09` |
+| 4 | Bài toán ít byte: lượng tử hóa tích và bảng tra khoảng cách | thuật toán | Mệnh đề 07.20; ba tâm; lượng tử hóa véc-tơ; giới hạn $2^{64}$ tâm; Định nghĩa 07.23; mã của véc-tơ bốn chiều; cỡ mã (Mệnh đề 07.24, Ví dụ 07.15); khoảng cách bất đối xứng (Mệnh đề 07.26); bảng tra bốn chiều; listing QUÉT-MÃ-PQ, chạy tay bốn mã, cài đặt; tính đúng và chi phí $5{,}12$ s (một trang, như Mệnh đề 07.28); Bài tập 07.8 | tối đa khoảng $125{,}5$ TB; $600$ byte mỗi véc-tơ | $512$ byte mỗi véc-tơ, kho mã $5{,}12$ TB; $\widetilde d^2=\sum_jT[j,i_j]$; sai lệch $\le d(y,\hat y)$; $mN$ lần tra | trả lời "lưu ít byte" | §4.1–§4.4; `topic-04` | `s04-00` | 13 | 25 | sai lệch của ước lượng $0{,}557$ so với $0{,}265$ bị chặn bởi đại lượng nào (`s04-07`) / dòng "Lời giải:" của `s04-07` |
+| 5 | Cải tiến: tệp đảo trên phần dư (IVF-PQ) | thuật toán (cải tiến) | mười sáu điểm và bốn ô; Định nghĩa 07.30; ý tưởng: phần dư dùng chung bộ mã con; phần dư và truy vấn dư (Mệnh đề 07.31, Ví dụ 07.20); listing TÌM-IVF-PQ, chạy tay mở hai danh sách; tính đúng (Mệnh đề 07.33 (a)); chi phí và kho mười tỷ véc-tơ (Mệnh đề 07.33 (b), Ví dụ 07.22); Bài tập 07.10 | quét mã kho mười tỷ véc-tơ $5{,}12$ s | $k_cD+\mathit{nprobe}\cdot k^*D+m\,n_c$; khoảng $3{,}63$ ms và $5{,}2$ TB khi danh sách cân bằng; hai nguồn thiếu hàng xóm | trả lời "đo ít mã và lưu ít byte" | §5.1–§5.3; `topic-05` | `s05-00` | 10 | 18 | $\operatorname{recall@}3$ với $\mathit{nprobe}=1$ và $2$ (`s05-06` ▶) / fragment của `s05-06` |
+| 6 | Tổng kết | tổng kết | câu hỏi trung tâm và ba bước chọn chỉ mục trên hình bộ nhớ–thời gian; hai bảng tổng kết (cách chạy; bảo đảm và giả thiết); bất biến và chi phí; giả thiết cân bằng trên dữ liệu thật (Tình huống 07.2); bài tập tổng hợp 07.11 có lời giải hiện dần; câu hỏi tự kiểm tra; tài liệu và bảng bài tập về nhà | đầu ra mạch 1–5 | chỉ tệp đảo trên phần dư vừa 6 TB và 10 ms, dưới giả thiết danh sách cân bằng; độ thu hồi phải đo | trả lời | §6, Tình huống 07.1, 07.2, Tóm tắt chương; `topic-06`, `-08`, `-09`, `-11` | `s06-00` | 9 | 11 | bài tập tổng hợp (`s06-06`) / fragment của `s06-06` |
+| 7 | Bài tập trên lớp | thực hành | Bài tập 07.12–07.16 (câu tính được) | mạch 1–6 | lời giải khớp `exercises.md` | luyện | `exercises.md`; `topic-10` | `s07-00` | 14 | 60 | mỗi bài một "Câu hỏi (Bài tập 07.k; …):" / trang lời giải kế tiếp |
+
+Phần giảng 13 + 14 + 13 + 13 + 10 + 9 = 72 trang; 16 + 26 + 24 + 25 + 18 + 11 = 120 phút. Recitation 14 trang, 60 phút (trang tiêu đề 2; 07.12: 8; 07.14: 9; 07.15: 10; 07.13: 16; 07.16: 15), theo thứ tự mục của ghi chú.
+
+Liên kết giữa các mạch (NT13), mỗi liên kết nêu kết quả kế thừa và giới hạn mở mạch sau:
+
+- **1 → 2.** Quét đầy đủ trả đúng $\mathcal N_K(q)$ nhưng cần $30{,}72$ s; ngân sách 10 ms chỉ đủ đo $n_c\le3{,}26\cdot10^6$ véc-tơ, $0{,}033\%$ kho (Ví dụ 07.3). Mạch 2 hỏi: đo những véc-tơ nào, và độ thu hồi phụ thuộc tập đã đo ra sao.
+- **2 → 3.** TÌM-TRÊN-TẦNG trả đúng các đỉnh tốt nhất trong tập đã đo, nhưng tập này chỉ lớn dần theo cạnh: trên mười hai điểm của một đường thẳng, đi tham lam từ $s$ tới hàng xóm gần nhất của $q=6{,}4$ cần 6 bước (câu cuối §2).
+- **3 → 4.** Đồ thị phân tầng giữ nguyên véc-tơ gốc: kho mười tỷ véc-tơ cần tối đa khoảng $125{,}5$ TB, véc-tơ gốc chiếm ít nhất $97{,}9\%$, riêng chúng đã gấp $20{,}48$ lần 6 TB (câu cuối §3).
+- **4 → 5.** Quét mã PQ đưa kho về $5{,}12$ TB nhưng vẫn chấm mọi mã: $5{,}12\cdot10^{12}$ lần tra, $5{,}12$ s, gấp 512 lần 10 ms (câu cuối §4).
+- **5 → 6.** Tệp đảo trên phần dư cho khoảng $3{,}63$ ms và $5{,}2$ TB khi danh sách cân bằng; giả thiết cân bằng và độ thu hồi phải đo (câu cuối §5).
+- **6 → 7.** Recitation luyện cỡ mã PQ, số tâm thô tối ưu, tái dựng bằng ghép tâm con, ba cấu hình cùng 6 byte và số danh sách mở trên dữ liệu của sổ thực hành Princeton.
+
+Câu hỏi trọng tâm của mạch (NT13) và trang trả lời trên mặt trang (bước 10 của NT-DSFA-14 đặt bài tập cuối mạch, nên câu trả lời nằm ở các trang trước đó):
+
+- **Mạch 2.** Đo những véc-tơ nào để trả gần đủ $\mathcal N_K(q)$ với ít phép đo? Trả lời ở `s02-01` (chỉ điểm đã đo mới được trả), `s02-09` (tìm kiếm chùm trả đúng các đỉnh tốt nhất đã đo) và `s02-12` (số phép đo bằng $\lvert V\rvert$).
+- **Mạch 3.** Rút đường đi trên đồ thị thế nào mà mỗi điểm vẫn chỉ có vài láng giềng? Trả lời ở `s03-01` (cạnh dài), `s03-05` (bảo đảm chỉ trên tầng 0), `s03-08` (phân phối tầng), `s03-10` (chi phí theo trường hợp) và `s03-11` (bộ nhớ, giới hạn).
+- **Mạch 4.** Lưu mỗi véc-tơ bằng vài trăm byte mà vẫn xếp hạng được bằng khoảng cách thế nào? Trả lời ở `s04-01` (cận sai lệch), `s04-05` (cỡ mã), `s04-06` (bảng tra) và `s04-11` (tính đúng và chi phí).
+- **Mạch 5.** Chấm mã của bao nhiêu véc-tơ để vừa 10 ms? Trả lời ở `s05-03` (phần dư dùng chung bộ mã con), `s05-04` (truy vấn dư riêng cho mỗi danh sách), `s05-07` (hai nguồn thiếu) và `s05-08` (chi phí theo $\mathit{nprobe}$).
+
+## 2. Quy ước chung
+
+- **Khung:** `lecture-template.html`, 1280 × 720, `<html lang="vi" data-lecture="07">`, lớp gốc `course-deck lecture-07`; không `<style>`. `data-slide-id` dạng `lec07-sKK-mm`; trang tiêu đề mạch `lec07-sKK-00` với `id="mach-K"`, mạch $K$ mở ở `#/K`; mặt trang chỉ có `h2` (số và tên mạch) và `p.strand-keys` (≤ 5 cụm danh từ: kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú), không `p.strand-lead`; ý cốt lõi, kết quả kế thừa và đầu ra ở ghi chú diễn giả (NT-DSFA-17, 2026-12-23). Chân trang: "Giải thuật nền tảng của Khoa học dữ liệu · Học kỳ 1, 2026–2027 · Bài 07".
+- **Fragment (trang ▶, `data-handrun=true`):**
+  - mỗi fragment là một bước, gọi theo tên thủ tục hay nhãn bước in nghiêng của ghi chú (*đo*, *giữ*, *chèn*, *thay gốc*, *sắp kết quả*; *khởi tạo*, *lấy ứng viên*, *kiểm dừng*, *mở rộng*, *trả kết quả*; *xuống tầng*, *tìm ở tầng 0*; *rút tầng*, *đi xuống*, *nối cạnh*, *đổi điểm vào*; *lập bảng*, *chấm mã*; *chọn danh sách*, *dời truy vấn*);
+  - phần đổi ở bước đó được tô bằng viền đậm hay nền nhạt kèm nhãn chữ, không chỉ màu;
+  - fragment chỉ thêm, không ẩn hay thay phần đã hiện (không `fade-out`, không `current-visible`); khi hiện hết, trang chứa đủ mọi bước (NT23), nên ảnh chụp `Reveal.slide(h, v, 99)` là bản đầy đủ;
+  - hàng bảng dùng `<tr class="fragment">`; hình chồng lớp dùng `figure.handrun-stack` (lớp CSS có sẵn từ Bài 12) với `<img>` lớp 0 (`role="img"`, `alt` mô tả trạng thái cuối) và các lớp `-run-k.svg` có lớp `fragment`, `alt=""`, `aria-hidden="true"`, cùng `viewBox`. Khi trạng thái có phần tử rời đi (đỉnh bị đẩy khỏi $W$, gốc heap bị thay), lớp `-run-k.svg` có nền đặc và vẽ lại toàn bộ trạng thái sau bước $k$, phần vừa đổi viền đậm kèm nhãn; bảng vết bên cạnh giữ mọi bước;
+  - hàng bảng và lớp hình của cùng một bước mang cùng `data-fragment-index`;
+  - câu hỏi của mạch đặt trên trang ▶ (mạch 5) đứng sẵn trên mặt trang, dòng "**Lời giải:**" là fragment cuối (NT33).
+- **Fragment ngoài trang ▶ (NT-DSFA-16 c):** `s01-10` (lời giải câu hỏi trắc nghiệm của mạch 1), `s06-01` (ba bước chọn chỉ mục và kết luận, cùng ba lớp của S21), `s06-06` (lời giải bài tập tổng hợp theo câu). Không trang nào khác dùng fragment.
+- **Số đếm (NT17), theo `deck_lint.py`:** token có chữ hay số tách bằng khoảng trắng, ngoài KaTeX, cộng 1 cho mỗi `$…$`, cộng đủ âm tiết của nhãn SVG dài hơn 5 âm tiết; trong ô bảng chỉ tính từ có chữ cái; tiêu đề, công thức hiển thị, `<pre>`, ghi chú diễn giả không tính. Trần của công cụ: 40 (trang chữ), 30 (trang có hình), 60 (tiêu đề khớp `CAP60_TITLE`: "Mục tiêu học tập", "Nội dung", "Bảng tổng kết", "Bảng tổng kết (tiếp)", "Tổng kết…", "So sánh…", "Tài liệu tham khảo"; trang "Bài tập …" không có "Lời giải:"). Trang "Tính đúng: …" và "Ý tưởng chứng minh: …" không hình có trần 50 theo NT-DSFA-16 c (trang có ngoại lệ `SYLL40` ở mục 11 nếu vượt 40); trang "Chi phí: …" trần 40. Trang ▶ đếm khi mọi fragment đã hiện. Số trong mục 6 là số đo của bộ đếm (mục 10) trên chữ trong ngoặc kép của trường "Mặt trang" cộng chữ của bảng; người viết deck đo lại bằng `deck_lint.py`.
+- **Nhãn hình:** mọi nhãn ≤ 5 âm tiết, đặt trên phần tử; khẳng định của hình (câu dài hơn) đặt trên mặt trang trong ngoặc kép, đã tính vào số đếm. Nhãn chỉ gồm ký hiệu hay số (`a4`, `e:9`, `0,31`) là một nhãn ngắn.
+- **Quy ước ghi mặt trang trong tệp này:** chữ trên mặt trang đặt trong ngoặc kép thẳng `"…"`; ngoặc kép bên trong chữ sinh viên đọc viết `“…”`; bảng ghi `bảng \`Cột 1 | Cột 2\`: ô | ô; ô | ô` (mỗi hàng ngăn bằng `;`) hay dòng con `    - ô | ô`. Mô tả không thuộc mặt trang không đặt trong ngoặc kép thẳng.
+- **Chỉ số ngoài KaTeX:** trong `<pre>`, chỉ số viết bằng ký tự chỉ số Unicode khi có (`yᵢ`, `v₀`, `G₀`, `Gₕ`, `C₁…Cₘ`, `iⱼ`, `μᵢ`, `Lᵢ`, `q̃ᵢ`, `q⁽ʲ⁾`); chỉ số khác viết bằng dấu gạch dưới như tên tham số (`ef_c`, `M_max`, `M_max0`, `m_L`, `k_c`, `H_μ`, `ma_t`); phần tử ma trận trong ngoặc vuông (`T[j, i]`, `c[j][i]`, `Gₕ[u]`).
+- **Mật độ trang listing** (quy tắc tạm của NT-DSFA-14): chữ trong `<pre>` không tính vào NT17; mỗi thủ tục ≤ 20 dòng; mỗi trang tối đa hai cột (`div.ex-grid2`), mỗi cột ≤ 14 dòng; không thu cỡ chữ; chữ ngoài `<pre>` tính bình thường. Mọi listing của bài đạt (mục 4.1).
+- **Ghi chú diễn giả (NT22):** 40–150 âm tiết, tới khoảng 250 cho tính đúng, ý tưởng chứng minh và lời giải; không "chúng ta", "ta thấy", "rõ ràng"; không ghi "Bước k"; kết bằng `<p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 07, §k (…); …</p>`. Mục 6 ghi tóm tắt ghi chú diễn giả; người viết deck viết đủ câu theo tóm tắt, không chép nguyên văn câu của ghi chú từ 8 từ (NOTECOPY) và không lặp câu của mặt trang (DUPNOTE). Ghi chú diễn giả không gửi cho người rà, nên ý cần cho câu hỏi của mạch, cho ý tưởng, các bước và lý do đúng của mỗi thuật toán nằm trên mặt trang. Không "Hướng dẫn chấm", không tiêu chí chấm (NT-DSFA-12), không thời lượng (NT27), không câu quy trình hay chỉ dẫn cho người giảng; ghi chú của trang tiêu đề mạch là câu thường, không nhãn "Kế thừa:", "Nhiệm vụ:" (NT12).
+- **Văn phong mặt trang:** nhãn được phép theo `CLAUDE.md` của học phần (`Đầu vào:`, `Đầu ra:`, `Mô hình:`, `Giả thiết:`, `Kết luận:`, `Bảo đảm:`, `Bất biến:`, `Câu hỏi:`, `Lời giải:`, `Nhắc lại:`, `Ký hiệu:`, `Trường hợp biên:`, `Diễn giải:`, `Lưu ý:`, `Quy ước:`, `Trực quan.`, `Định nghĩa.`, `Mệnh đề.`, `Hệ quả.`, `Nhận xét.`, `Ví dụ.`, `Ý tưởng chứng minh.`, `Điều kiện dừng:`); giới hạn tài nguyên của bài toán viết dưới dòng "**Mô hình:**". Bước của chứng minh hay tính đúng là danh sách đánh số, tên bước in nghiêng (*Khởi tạo.*, *Duy trì.*, *Kết thúc.*), như ghi chú (NT6, GC29); không nhãn "Ý tưởng": bước ý tưởng là câu thường; dấu thập phân phẩy (`3{,}26` trong KaTeX, "3,26" trong chữ); không "→" nối hai cụm chữ (NT18); không mã nội bộ (VP8); ví dụ gọi bằng tên đối tượng (VP-DSFA-6): "năm điểm", "đồ thị bảy đỉnh", "mười hai điểm trên đường thẳng", "véc-tơ bốn chiều", "bốn mã", "mười sáu điểm", "kho mười tỷ véc-tơ".
+- **Sáu dữ liệu xuyên suốt** (ghi chú, tính lại ở mục 9):
+  - kho mười tỷ véc-tơ: $N=10^{10}$, $D=3072$, số thực 4 byte; giả định của học phần $10^{12}$ phép tính/s, 10 ms mỗi truy vấn, 6 TB bộ nhớ trong (BIODS tr.17 cho $N$, $D$; ba giả định không gán cho nguồn);
+  - năm điểm: $d(q,y_1)=2{,}5$, $d(q,y_2)=1{,}2$, $d(q,y_3)=3{,}0$, $d(q,y_4)=0{,}8$, $d(q,y_5)=1{,}7$; $K=3$; $\mathcal N_3(q)=\{4,2,5\}$ (Ví dụ 07.1, 07.2);
+  - đồ thị bảy đỉnh $\mathrm e{:}9$, $\mathrm a{:}7$, $\mathrm b{:}5$, $\mathrm s{:}8$, $\mathrm t{:}4$, $\mathrm u{:}2$, $\mathrm z{:}1$; cạnh $\mathrm e$–$\mathrm a$, $\mathrm a$–$\mathrm b$, $\mathrm e$–$\mathrm s$, $\mathrm s$–$\mathrm t$, $\mathrm t$–$\mathrm u$, $\mathrm u$–$\mathrm z$ (Ví dụ 07.5–07.7);
+  - mười hai điểm trên đường thẳng $s=0$, $a_i=i$, $q=6{,}4$; ba tầng $Y_2=\{s,a_4,a_8\}$, $Y_1=\{s,a_2,a_4,a_6,a_8,a_{10}\}$ (Ví dụ 07.8, 07.9, 07.11);
+  - véc-tơ bốn chiều: $\mathcal C_1=\{(0;2),(2;0)\}$, $\mathcal C_2=\{(0;0),(3;0)\}$, $x=(0{,}2;1{,}8\,|\,2{,}7;0{,}1)$, $q=(0{,}1;1{,}9\,|\,2{,}5;0{,}2)$, bốn mã $(0,1)$, $(1,0)$, $(0,0)$, $(1,1)$ (Ví dụ 07.14, 07.16, 07.17);
+  - mười sáu điểm, bốn tâm thô $\mu_0=(2;2)$, $\mu_1=(8;2)$, $\mu_2=(2;8)$, $\mu_3=(8;8)$, $q=(6;3{,}5)$ (Ví dụ 07.19–07.21).
+
+## 3. Thuật ngữ, ký hiệu và màu
+
+Ký hiệu theo bảng ký hiệu của ghi chú 2d13b51 (không theo dàn ý cũ): điểm trên đường thẳng là $a_i$ (không $p_i$); phần dư là $e(y)$ (không $r$); bề rộng chùm khi chèn là $ef_c$; ứng viên đang mở là $g$; bậc tối đa $\Delta$; bậc khi cắt $M'$; đỉnh của đồ thị ví dụ viết chữ đứng ($\mathrm e,\mathrm a,\ldots$) kèm khoảng cách sau dấu hai chấm. Chỉ số véc-tơ của kho đếm từ 1, chỉ số tâm và mã đếm từ 0, đoạn đếm từ 1 (như ghi chú).
+
+| Tiếng Việt | Tiếng Anh (lần đầu trên mặt trang) | Trang đầu tiên | Ký hiệu | Màu |
+|---|---|---|---|---|
+| hàng xóm gần nhất; độ thu hồi tại $K$ | recall@K | `s01-02` (Nhắc lại $\mathcal N_K$), `s01-06` (recall@K) | $\mathcal N_K(q)$, $\operatorname{recall@}K$ | — |
+| cấu trúc heap; heap cực đại | — (từ gốc là heap) | `s01-02` (Nhắc lại) | $H$ | — |
+| tìm gần đúng $K$ hàng xóm | approximate nearest neighbor search | `s01-06` (tiêu đề) | $\widehat{\mathcal N}_K(q)$ | — |
+| chỉ mục hàng xóm | vector index | `s01-06` | — | — |
+| độ thu hồi trung bình | mean recall | `s01-09` | $\overline{\operatorname{recall@}K}$ | — |
+| đồ thị thế giới nhỏ phân tầng | hierarchical navigable small world, HNSW | `s01-11` (tiêu đề) | — | — |
+| lượng tử hóa tích | product quantization, PQ | `s01-13` (tiêu đề) | — | — |
+| tệp đảo | IVF ở `s01-13`; inverted file, IVF ở `s05-02` | `s01-13` | — | — |
+| tập đã đo | — | `s02-01` | $V$, $n_c=\lvert V\rvert$ | `\tA` |
+| đồ thị lân cận; láng giềng | proximity graph; neighbor | `s02-02` | $G$, $G[v]$, $\Delta$ | — |
+| tập điểm vào; điểm vào | entry points; entry point | `s02-02` | $ep$ | — |
+| đi tham lam | greedy search | `s02-03` | — | — |
+| cực tiểu cục bộ | local minimum | `s02-03` | $\prec$ (trên mặt trang từ `s02-05`) | — |
+| tìm kiếm chùm; bề rộng chùm | beam search (tiêu đề `s02-04`); beam width (ghi chú diễn giả) | `s02-04` | $ef$; $C$, $g$, $W$, $f$ | — |
+| tầng; tầng cao nhất; hệ số tầng | layer | `s03-02` | $\ell$, $L$, $Y_h$, $G_h$, $v_0$; $m_L$ | — |
+| tỷ lệ tầng | — | `s03-08` | $\rho=e^{-1/m_L}$ | `\tB` |
+| bề rộng chùm khi chèn; bậc tối đa | — | `s03-06` | $ef_c$; $M$, $M_{\max}$, $M_{\max0}$, $M'$ | — |
+| mã định danh | — | `s02-12` (chú giải: $s_{id}$ byte mỗi mã), `s03-11` | $s_{id}$, $B$ | — |
+| điểm tái dựng | reconstruction | `s04-01` | $\hat y$, $\varepsilon$ | — |
+| bộ mã; tâm; lượng tử hóa véc-tơ | codebook; centroid; vector quantization, VQ | `s04-02` | $\mathcal C$, $c_i$, $k$ | — |
+| đoạn; bộ mã con | — | `s04-03` | $m$, $y^{(j)}$, $\mathcal C_j$, $c_{j,i}$, $k^*$ | $m$: `\tC` |
+| khoảng cách bất đối xứng | asymmetric distance computation, ADC | `s04-06` | $\widetilde d(q,y)$ | — |
+| bảng tra | lookup table | `s04-06` | $T[j,i]$ | — |
+| tâm thô; danh sách đảo | coarse centroid | `s05-01` | $\mu_i$, $k_c$, $L_i$ | — |
+| số danh sách mở | nprobe | `s05-02` | $\mathit{nprobe}$ | `\tD` |
+| phần dư; truy vấn dư | residual | `s05-04` | $e(y)$, $\tilde q_i$ | — |
+| danh sách cân bằng | — | `s05-08` | $\lvert L_i\rvert=N/k_c$ | — |
+| xếp lại | re-ranking | `s04-10` | — | — |
+
+## 4. Listing, công thức trung tâm, kết quả chính
+
+### 4.1 Listing
+
+| Trang | Thủ tục (tên trên listing và trong ghi chú) | Khối ghi chú | Hàm Python của gói | Số dòng | Bố cục |
+|---|---|---|---|---|---|
+| `s01-07` | QUÉT-ĐẦY-ĐỦ; GIỮ-K-NHỎ-NHẤT | Thuật toán 07.2 | `quet_day_du`, `giu_k_nho_nhat` | 7; 10 | hai cột |
+| `s02-05` | TÌM-TRÊN-TẦNG | Thuật toán 07.8 | `tim_tren_tang` | 12 | một cột |
+| `s03-03` | TÌM-HNSW | Thuật toán 07.13 | `tim_hnsw` | 6 | một cột |
+| `s03-06` | CHÈN-HNSW; RÚT-TẦNG, CHỌN-LÁNG-GIỀNG, CẮT-BẬC | Thuật toán 07.16 | `chen_hnsw`, `rut_tang`, `chon_lang_gieng`, `cat_bac` | 14 + 6; 2 + 2 + 3 + 1 | hai cột (cột trái 14 dòng; cột phải: sáu dòng cuối của CHÈN-HNSW, ba thủ tục con, một dòng chú thích $M'$) |
+| `s04-08` | QUÉT-MÃ-PQ, LẬP-BẢNG-TRA; CHẤM-MÃ, MÃ-HÓA-PQ | Thuật toán 07.27 | `quet_ma_pq`, `lap_bang_tra`, `cham_ma`, `ma_hoa_pq` | 9; 4 + 2 + 4 | hai cột |
+| `s05-05` | TÌM-IVF-PQ; CHỌN-DANH-SÁCH | Thuật toán 07.32 | `tim_ivf_pq`, `chon_danh_sach` | 14; 6 | hai cột |
+
+Người viết deck chép listing từ khối thuật toán của ghi chú, giữ tên thủ tục, tên biến và chú thích bước `▷ …`; tên hàm Python kiểm lại trong `materials/lec-07/code/practice-README.md` (gói có 16 hàm trùng các khối gập của ghi chú). Số dòng ở bảng là số dòng của listing trong mục 6 (dòng tiêu đề thủ tục và dòng nhãn `▷` đứng riêng đều tính); mọi listing ≤ 14 dòng mỗi cột; listing hai cột có mọi dòng ≤ 34 ký tự (vòng 3; nửa khung 1280 ở cỡ chữ 24 px của `pre.ex-code`, `pre-wrap`, còn lề); dòng dài hơn thì nhãn `▷` đứng thành dòng riêng hay lời gọi xuống dòng, listing một cột (`s02-05`, `s03-03`) ≤ 61 ký tự. Trong mục 6, mỗi cột là một khối mã riêng.
+
+### 4.2 Công thức trung tâm (NT31)
+
+| Công thức | Trang | Chú giải (`\underbrace` và `.formula-legend`) | Dòng thay số | Trực quan |
+|---|---|---|---|---|
+| $\operatorname{recall@}K(q)=\dfrac{\lvert\tA{V}\cap\mathcal N_K(q)\rvert}{K}$ | `s02-01` | (1) hàng xóm đã đo; (2) số cần trả | công thức hiển thị $V=\{y_1,y_3,y_4,y_5\}$, $\mathcal N_3(q)=\{y_4,y_2,y_5\}$: $2/3$ | cần $V$ nhỏ chứa phần lớn $\mathcal N_K(q)$ |
+| $\Pr[\ell\ge h]=\tB{\rho}^h$, $\mathbb E\lvert Y_h\rvert=N\tB{\rho}^h$, $\rho=e^{-1/m_L}$ | `s03-08` | (1) lên tầng $h$; (2) cỡ tầng; (3) tầng trên mỗi điểm ($\mathbb E[\ell]=\rho+\rho^2+\cdots=\rho/(1-\rho)$); lý do của (1) là công thức hiển thị $\ell\ge h\iff U\le e^{-h/m_L}=\rho^h$; hình S32 (trục $U$) | $m_L=1/\ln16$: $\rho=1/16$, $\mathbb E[\ell]=1/15$ (số tầng của kho ở `s03-09`) | rút độc lập: mỗi tầng giữ chừng $\rho$ tầng dưới |
+| $N\,(\underbrace{4D}_{(1)}+\underbrace{s_{id}B}_{(2)})$, $B=M_{\max0}+M_{\max}\dfrac{\tB{\rho}}{1-\tB{\rho}}$ | `s03-11` | $S$: số byte; (1) véc-tơ gốc; (2) láng giềng; $B$: số mã láng giềng mỗi điểm, nhãn $\mathbb E[\ell]$ dưới $\rho/(1-\rho)$ | $10^{10}(12\,288+264{,}5)\approx125{,}5$ TB (Mô hình: số thực 4 byte, $s_{id}=8$) | véc-tơ gốc $122{,}88$ TB, ít nhất $97{,}9\%$, gấp $20{,}48$ lần 6 TB: phải nén |
+| $\lvert d(q,y)-d(q,\hat y)\rvert\le d(y,\hat y)$ | `s04-01` | (1) đúng; (2) ước lượng; (3) sai số; $d_{(K)}$, "khe", "thứ K" là nhãn của S12 | ở câu hỏi của mạch `s04-07`: $0{,}5568-0{,}2646=0{,}2922$, lời giải $\sqrt{0{,}18}\approx0{,}4243$ (vòng 1: bỏ khỏi `s04-01`) | dòng (b) và hình S12: khe hơn $2\varepsilon$ giữ thứ tự |
+| $\widetilde d(q,y)^2=\sum_{j=1}^{\tC{m}}T[j,i_j]$ | `s04-06` | (1) ô đoạn $j$; bình phương tách theo đoạn | $\widetilde d(q,x)^2=0{,}02+0{,}29=0{,}31$ (công thức hiển thị) | hình S16b: mã chọn hai ô của bảng của $q$ |
+| $k^*D+\tC{m}N+O(N\log K)$ (chi phí QUÉT-MÃ-PQ) | `s04-11` | (1) bảng $\tC mk^*$ ô; (2) chấm mã; (3) heap; "mọi trường hợp" | công thức hiển thị $\tC mN=5{,}12\cdot10^{12}$: $5{,}12$ s $=30{,}72/6$ s $=512\cdot10$ ms | (dòng so với 10 ms; ghi chú diễn giả: chấm mã chiếm gần hết) |
+| $\lVert q-\hat y\rVert=\lVert\tilde q_i-\hat e\rVert$ | `s05-04` | (1) truy vấn dư; (2) mã phần dư | $\tilde q_1=(-2;1{,}5)$, $e(y_8)=(-1{,}5;0{,}5)$: $1{,}25$; $\tilde q_0=(4;1{,}5)$: $31{,}25$; bảng $y_5$, $y_9$, $y_{13}$ cùng mã: $7{,}25$; $37{,}25$; $13{,}25$, cột "một bảng $\tilde q_1$": cả ba $7{,}25$ | một bảng chung: ba điểm cùng $7{,}25$ (khung "gốc chung" của S19) |
+| $k_cD+\tD{\mathit{nprobe}}\cdot k^*D+\tC{m}\,\tA{n_c}+O(n_c\log K)$, $n_c=\mathit{nprobe}\cdot N/k_c$ | `s05-08` | (1) chọn danh sách; (2) lập bảng; (3) chấm mã | bảng hai cột IVF-PQ và quét mã PQ: $3{,}072\cdot10^8$; $5{,}03\cdot10^7$; $3{,}277\cdot10^9$; tổng $\approx3{,}63$ ms, so với $5{,}12$ s; $n_c=6{,}4\cdot10^6$; bộ nhớ $5{,}2$ TB $+1{,}23$ GB; dữ kiện $N$, $D$, tốc độ ở công thức hiển thị của dòng Mô hình | vừa 10 ms và 6 TB |
+| $ND+O(N\log K)$ (chi phí QUÉT-ĐẦY-ĐỦ) | `s01-07` | (1) đo; (2) giữ; bộ nhớ phụ $O(K)$ | (kho mười tỷ ở `s01-05`, S1) | gốc heap là điểm xa nhất đang giữ |
+| $d(q,u)\le d(q,v)+d(v,u)$ | `s02-02` | (1) $v$ gần $q$; (2) cạnh ngắn | danh sách kề của đồ thị bảy đỉnh (công thức hiển thị), $\Delta=2$ | láng giềng của điểm gần $q$ cũng gần $q$ |
+| $\lvert V\rvert D+O(\lvert V\rvert\log\lvert V\rvert)$; $N(4D+s_{id}\Delta)$ byte | `s02-12` | (1) phép đo; (2) heap; (3) véc-tơ; $s_{id}$ byte mỗi mã | $\lvert V\rvert\cdot3072\le10^{10}\Rightarrow\lvert V\rvert\le3{,}26\cdot10^6$ | $V$ lớn dần theo cạnh: đường dài, đo nhiều |
+| $\sum_i(\lvert L_i\rvert/N)\lvert L_i\rvert\ge N/k_c$ | `s06-05` | (1) xác suất truy vấn rơi vào $L_i$; (2) cỡ danh sách; (3) $N/k_c$, bằng khi mọi $L_i$ cùng cỡ | hình S24: $2{,}44$ so với $8{,}15$; $31{,}74$ so với 106 | danh sách lớn hứng nhiều truy vấn hơn |
+
+### 4.3 Kết quả chính
+
+| Kết quả | Trang | Giả thiết không được bỏ |
+|---|---|---|
+| Mệnh đề 07.3 (tính đúng, chi phí quét đầy đủ) | `s01-07`, `s01-08` | cặp so theo thứ tự từ điển; khoảng cách đúng |
+| Mệnh đề 07.4 (độ thu hồi bằng phần đúng của tập đã đo) | `s02-01` | khoảng cách đúng trên $V$; trả $\min(K,\lvert V\rvert)$ điểm đầu của $V$ |
+| Mệnh đề 07.7 (đi tham lam dừng ở cực tiểu cục bộ) | `s02-03` (ghi chú diễn giả; định nghĩa trên mặt trang) | $\prec$ là thứ tự toàn phần chặt |
+| Mệnh đề 07.9, Hệ quả 07.10 (tìm kiếm chùm) | `s02-09`, `s02-10`, `s02-11` | $G$ hữu hạn; khoảng cách đúng |
+| Hệ quả 07.14, Nhận xét 07.17 (bảo đảm của đồ thị phân tầng) | `s03-05`, `s03-10` | $v_0\in Y_L$; $ef\ge K$ |
+| Mệnh đề 07.15 (phân phối tầng) | `s03-08`, `s03-09` | $U$ đều trên $(0,1]$, độc lập; $h$ nguyên |
+| Mệnh đề 07.18 (bộ nhớ, cận trên của kỳ vọng) | `s03-11`, `s03-12` | bậc tối đa $M_{\max0}$, $M_{\max}$; phân phối tầng của 07.15 |
+| Mệnh đề 07.20 (sai lệch, khe $2\varepsilon$) | `s04-01`, `s04-07`, `s04-11` (ghi chú diễn giả), `s06-02` | $d$ là độ đo khoảng cách; (b) mọi sai số $\le\varepsilon$ |
+| Mệnh đề 07.24 (mã hóa theo đoạn, cỡ mã) | `s04-04`, `s04-05` | khoảng cách Euclid; $D$ chia hết cho $m$ |
+| Mệnh đề 07.26 (khoảng cách bất đối xứng bằng tổng bảng tra) | `s04-06` | bình phương chuẩn Euclid là tổng theo đoạn |
+| Mệnh đề 07.28 (quét mã PQ) | `s04-11` | như Thuật toán 07.27 |
+| Mệnh đề 07.31 (phần dư, truy vấn dư) | `s05-04` | truy vấn dư tính theo tâm của chính danh sách |
+| Mệnh đề 07.33 (tệp đảo: hai nguồn thiếu; chi phí) | `s05-07`, `s05-08`, `s06-05` (giả thiết cân bằng) | (b) danh sách cân bằng cho $n_c=\mathit{nprobe}\cdot N/k_c$ |
+
+## 5. Kế hoạch hình (NT25, NT29, NT30)
+
+Mọi hình mới là SVG `*-slide.svg` trong `2627-1/img/lec-07/`, `role="img"`, `<title>` và `alt`, **nhãn ≤ 5 âm tiết** đặt trên phần tử (đo bằng phông thật, bài học Bài 13), chữ ≥ 18 px ở kích thước hiển thị; bộ sinh ở `tools/courses/ds-foundation-algorithms/2627-1/img/lec-07/generate_svg.py`. Phần tô dùng viền đậm và nhãn chữ, không chỉ màu; màu đại lượng theo mục 3. Hình của ghi chú (`note-*.svg`) giữ nguyên cho ghi chú (NT25); bản `-slide.svg` vẽ lại cùng dữ liệu. Câu khẳng định của mỗi hình nằm trên mặt trang (cột cuối), không trong hình.
+
+| Mã | Tệp | Trang | Loại NT30 | Nội dung và nhãn (mỗi nhãn ≤ 5 âm tiết) | Phần tô | Khẳng định (trên mặt trang) |
+|---|---|---|---|---|---|---|
+| S1 | `van-de-trung-tam-slide.svg` | `s01-05` | so sánh | dải quy trình "câu hỏi" → "mô hình nhúng" → "véc-tơ $q$" → "chỉ mục" → "$K$ đoạn văn"; hai cặp thanh, trục log: "quét đầy đủ" $30{,}72$ s bên "ngân sách" 10 ms ("gấp 3072", "$ND$ phép tính", "$10^{12}$/s"); "kho gốc" $122{,}88$ TB bên "bộ nhớ" 6 TB ("gấp 20,48", "$4ND$ byte", "4 byte mỗi số", "1 TB = 10¹² byte"); thẻ "bài toán 1", "bài toán 2" | hai thanh vượt ngân sách | (câu hỏi trung tâm) |
+| S2 | `do-thu-hoi-slide.svg` | `s01-06` | cấu trúc | trục khoảng cách với $y_4$, $y_2$, $y_5$, $y_1$, $y_3$; ngoặc "tập đúng" trên ba điểm đầu; vạch "ranh giới $K=3$"; ô vuông "trả" trên $y_4$, $y_5$, $y_1$; $y_2$ nhãn "thiếu" | giao $y_4$, $y_5$ | độ thu hồi $2/3$ |
+| S3 | `quet-heap-slide.svg` + `quet-heap-run-1..6.svg` | `s01-08` | trạng thái, chồng lớp | năm ô ghi khoảng cách, năm khung "lượt 1"…"lượt 5"; lớp $i$ (trong suốt, cộng dồn) điền khung lượt $i$: heap sau lượt, "gốc", "chèn", "thay gốc"; lớp 6 "lấy ra: $y_5,y_2,y_4$", "đảo", "$y_4,y_2,y_5$" | ô vừa đo; gốc | $H$ cuối là $\{y_2,y_4,y_5\}$ |
+| S4 | (bỏ) | — | — | trang định nghĩa `s02-02` không có hình (cổng storyboard) | — | — |
+| S5 | `tham-lam-slide.svg` | `s02-03` | quá trình | bảy đỉnh ghi khoảng cách ("e:9"…"z:1"), "điểm vào"; đường e, a, b đậm, số "1", "2"; "đã đo", "4 phép đo"; s "8 > 7", "bị bỏ"; b "cực tiểu cục bộ"; z "gần nhất" | đường đi, b | đi tham lam dừng ở $\mathrm b$, xa $\mathrm z$ |
+| S5b | `chum-y-tuong-slide.svg` | `s02-04` | so sánh | hai khung sau lượt 1, cùng cách vẽ với S5, S6: "$ef=1$" (chỉ a, s "bị bỏ"); "$ef=3$" (a, s, e "trong $W$", a và s "chờ mở", a "mở tiếp", e "$f$, xa nhất", mũi tên "còn đường"); hộp "$W$: a7 s8 e9", "$C$: a7 s8" | s ở hai khung | $ef=3$ giữ $\mathrm s$ để mở sau |
+| S6 | `tim-chum-slide.svg` + `tim-chum-run-1..7.svg` | `s02-06`, `s02-07` | trạng thái, chồng lớp | lớp $k$ (nền đặc) là trạng thái sau lượt $k$: "đã đo", "trong $W$", "chờ mở", "đang mở"; lớp 1 "chùm giữ s"; lớp 2 "rời $W$"; lớp 7 đường e, s, t, u, z đậm; `s02-07` lấy lớp 3 làm nền | đỉnh vừa đo, vừa đổi | (bảng vết trên trang) |
+| S7 | `do-thi-ef2-slide.svg` | `s02-11` | trạng thái | khi dừng: e, a, s, b "đã đo"; b, a "trong $W$"; s "bị chặn", "rời $W$ lượt 2"; "$f=\mathrm a{:}7$", "$g=\mathrm s{:}8$", "a, b đã mở"; t, u, z "chưa đo" | s, ba đỉnh chưa đo | (lời giải câu hỏi trên trang) |
+| S8 | `canh-dai-slide.svg` | `s03-01` | so sánh | hai hàng mười hai điểm, trục "$s=0$", "$a_i=i$"; hàng trên "6 bước", cung $a_4$–$a_8$ nét đứt "không dùng", "tới đây: 4 bước", "1,4 < 1,6"; hàng dưới ba cung dài, "3 bước"; $q$ giữa $a_6$, $a_7$ | hai đường đi | chỉ thêm $a_4$–$a_8$ vẫn 6 bước; ba cạnh dài rút còn 3 |
+| S9 | `phan-tang-slide.svg` | `s03-02` | cấu trúc | ba dải "tầng 2" ($s,a_4,a_8$, "4 đơn vị", "cạnh dài"), "tầng 1" ("2 đơn vị"), "tầng 0"; nét đứt nối bản sao; "điểm vào"; "$ef=1$" bên hai tầng trên, "$ef\ge K$" bên tầng 0; "chọn đều để đếm"; "$a_{11}$: tầng 0" | cạnh mỗi tầng | $Y_2\subseteq Y_1\subseteq Y_0$ |
+| S10 | `ba-tang-slide.svg` + `ba-tang-run-1..3.svg` | `s03-04` | trạng thái, chồng lớp | lớp 1–3 (trong suốt, cộng dồn) tô đường đi tầng 2, 1, 0; điểm vào mỗi tầng dấu "đo lại"; lớp 3 "kết quả" $a_6,a_7,a_5$; "K = ef = 3"; "2 bước" (tầng 2), "1 bước" (tầng 1); "gần $q$ nhất" tại $a_8$, "chỉ thêm $a_6$" | đường đi mỗi tầng | tổng 12 phép đo |
+| S11 | `chen-slide.svg` + `chen-run-1..3.svg` | `s03-07` | trạng thái, chồng lớp | $x=2{,}6$ vòng rỗng; lớp 1 $s\to a_4$ ở tầng 2; lớp 2, 3 cạnh mới đậm ghi "0,6", "1,4" và "0,4", "0,6"; "bậc 3: không cắt", "$\ell=1<L$", "cả $W$", "dài hơn" | cạnh mới | (bảng vết trên trang, dòng bất biến) |
+| S32 | `truc-U-slide.svg` | `s03-08` | không gian | trục $U$ từ 0 tới 1, vạch $1/16$; đoạn $[0,1/16]$ phóng to, vạch $1/256$; "$\ell=0$", "$\ell=1$", "$\ell\ge2$", "lại 1/16" | đoạn phóng to | mỗi tầng giữ tỷ lệ $\rho$ của tầng dưới |
+| S12 | `sai-so-slide.svg` | `s04-01` | cấu trúc | trái: tam giác $q$, $y$, $\hat y$, "bất đẳng thức tam giác", "đúng", "ước lượng", "sai số"; phải hai khung: "khe > 2ε", "chọn đúng N_K", ngoặc "khe", "thứ K", "thứ K+1", "lệch ≤ ε"; "khe < 2ε", "có thể đổi" | khe | dòng (b): khe lớn hơn $2\varepsilon$ giữ đúng tập trả |
+| S13 | `ba-tam-slide.svg` | `s04-02` | cấu trúc | ba ô quanh "$c_0$ (0; 0)", "$c_1$ (2; 0)", "$c_2$ (0; 2)", "tâm học từ dữ liệu"; $x$ tại $(1{,}7;0{,}4)$; ba đoạn ghi "3,05", "0,25", "5,45"; "mã 1" | đoạn $x$–$c_1$ | mã của $x$ là 1 |
+| S14 | `tach-doan-slide.svg` | `s04-03` | quá trình | tám ô chia "đoạn 1"…"đoạn 4"; mỗi đoạn một ô "8 bit" và hộp "256 tâm con"; "mã 32 bit"; cặp đối "VQ: lưu 2³² tâm", "PQ: lưu 1024 tâm", "tái dựng 2³² điểm" | bốn chỉ số | cùng 32 bit, PQ lưu 1024 tâm con thay $2^{32}$ tâm |
+| S15 | `pq-vi-du-slide.svg` | `s04-04` | so sánh | hai mặt phẳng con "đoạn 1", "đoạn 2", "tâm 0", "tâm 1", mũi tên tới tâm gần nhất; ô "4 cách ghép" với bốn sai số, $(0,1)$ "0,08+0,1=0,18" viền đậm | tâm được chọn | mã $(0,1)$ |
+| S16 | `pq-adc-slide.svg` | `s04-07` | so sánh | như S15 thêm $q$; đoạn 2: đoạn $q$–"tâm 1" đậm, "sai lệch ở đây"; mỗi đoạn "ước lượng", "đúng": 0,02 và 0,02; 0,29 và 0,05 | đoạn 2 | (lời giải câu hỏi trên trang) |
+| S16b | `bang-tra-slide.svg` | `s04-06` | cấu trúc | lưới $2\times2$ "bảng của $q$", "lập một lần", hàng "đoạn 1", "đoạn 2", cột "tâm 0", "tâm 1"; mã $(0,1)$ viền đậm hai ô, mũi tên "cộng" tới "0,31" | hai ô của mã | mỗi đoạn một lần tra |
+| S17 | `quet-ma-slide.svg` + `quet-ma-run-1..9.svg` | `s04-09` | trạng thái, chồng lớp | lớp 1 bảng tra; lớp 2–9 (nền đặc, hai lớp mỗi lượt): lớp chẵn tô hai ô mã $t$ đọc, ghi tổng; lớp lẻ cập nhật heap hai phần tử, "gốc", "thay gốc", "không giữ" | hai ô đang đọc; gốc | trả $y_1$, $y_3$ sau 8 lần tra |
+| S18 | `bon-o-slide.svg` | `s05-01` | cấu trúc | mặt phẳng $10\times10$, bốn ô "$L_0$"…"$L_3$", "biên ô"; $q$; $L_1$ "được chấm"; $d^2$ tới bốn tâm "6,25", "18,25", "24,25", "36,25"; $d^2$ "1,25", "2,34", "6,5", "7,25"; $y_3$ "bị thiếu"; khung "đúng: $y_8,y_3,y_7$" | ô mở; $y_3$ | hàng xóm bên kia biên ô bị sót |
+| S31 | `khong-gian-du-slide.svg` | `s05-03` | so sánh | trái: bốn ô thu nhỏ, mũi tên "trừ tâm" tới $y_1$, $y_5$, $y_9$, $y_{13}$, ba mũi tên song song "cùng mũi tên"; phải: "không gian dư", mười sáu phần dư, mỗi danh sách một dấu; $(-1;-1)$ "ba điểm, một mã"; $(1;-0{,}5)$ "hai điểm"; "$y_3$"; vùng "bộ mã chung" | điểm $(-1;-1)$ | bốn danh sách dùng chung một bộ mã con |
+| S19 | `phan-du-slide.svg` | `s05-04` | cấu trúc | $\mu_0$, $\mu_1$, $y_8$, $q$; mũi tên "$e(y_8)$", "$\tilde q_1$" (đậm), "$\tilde q_0$" (nét đứt); khung "gốc chung": $e(y_8)$–$\tilde q_1$ "1,25", $e(y_8)$–$\tilde q_0$ "31,25", "nhầm danh sách" | $e(y_8)$, $\tilde q_1$ | mỗi danh sách mở một truy vấn dư riêng |
+| S20 | `mo-hai-ds-slide.svg` + `mo-hai-ds-run-1..5.svg` | `s05-06` | trạng thái, chồng lớp | lớp 1 bốn đoạn tới bốn tâm: "6,25", "18,25" "chọn"; "24,25", "36,25" "bỏ"; lớp 2–5 (nền đặc, một lớp mỗi hàng bảng vết): $L_1$ "bảng mới", $y_8$ vào; $L_0$ "bảng mới", $y_1$, $y_2$, $y_4$ "không giữ", $y_3$ vào, $y_5$ "rời $H$"; "gốc" mỗi lớp; hai ô "không mở" | ô mở, $H$ | (bảng vết trên trang) |
+| S21 | `chon-chi-muc-slide.svg` + `chon-chi-muc-run-1..3.svg` | `s06-01` | so sánh, chồng lớp | hai trục log "bộ nhớ (TB)", "thời gian"; đường "6 TB", "10 ms", ô "ngân sách"; năm phương pháp ghi số ("4ND byte", "512 byte mỗi mã", "6,4·10⁶ mã"); mũi tên "nén mã", "mở 64 danh sách", "thêm 8 byte", "đi theo cạnh"; "4 byte mỗi số"; băm ở mép trên "giữ véc-tơ gốc", "thêm 8 byte mỗi bảng"; lớp 1 "vượt 6 TB", "khỏi đo thời gian"; lớp 2 "vượt 10 ms"; lớp 3 viền IVF-PQ, "tăng nprobe" tới đường 10 ms ("tới 10 ms"), "chấm thêm mã", "đo độ thu hồi" | vùng loại; IVF-PQ | ba bước của danh sách `<ol>` trên mặt trang |
+| S22 | `thuc-hanh-du-lieu-slide.svg` | `s07-01` | cấu trúc | "xt: $10^6$", "xb: $10^4$", "xq: 100", "64 chiều", "ô 2"; mũi tên "học", "mã hóa", "tìm"; khối "gt" "hàng xóm đúng", "ô 21" | xb | (dữ kiện của bài tập) |
+| S23 | `chuoi-cai-tien-slide.svg` | `s06-02` | quá trình | hai hàng "ít phép đo · (1)", "ít byte · (2)"; một hộp QUÉT-ĐẦY-ĐỦ rẽ hai nhánh; hộp thủ tục VIẾT HOA nhãn vai trò gộp tên phương pháp ("mốc: quét đầy đủ", "chính: đồ thị lân cận", …), nhãn ý tưởng và "thiếu: …"; mũi tên "đo hết N", "đường đi dài", "12 288 byte", "chấm mọi mã"; hộp GIỮ-K-NHỎ-NHẤT "gọi lại", hộp LẬP-BẢNG-TRA · CHẤM-MÃ ("một lần", "từng danh sách"); "dựng: tầng ngẫu nhiên", "dựng: mã hóa", "dựng: gán danh sách"; mũi tên "125,5 TB" | hai hộp "cải tiến" | mỗi cải tiến sửa một giới hạn của thuật toán chính |
+| S24 | `danh-sach-lech-slide.svg` | `s06-05` | so sánh | trái "cỡ danh sách": "trung bình" $2{,}44$ ("N/k_c"), "được mở" $8{,}15$ ("106/13"), "gấp 3,34"; mũi tên "×13"; phải: "dự đoán" $31{,}74$, "đo được" 106 (cột chồng và cột quét đầy đủ bỏ ở vòng 3, số ở ghi chú diễn giả) | "đo được", "được mở" | danh sách lớn hứng nhiều truy vấn hơn |
+| S25 | `uoc-3072-slide.svg` | `s06-06` | cấu trúc | trục số các ước 192, 256, 384, 512 của 3072; vạch "cận 292"; 256 viền đậm "12 chiều", "256 tâm"; 384, 512 "vượt" | ô 256 | $m=256$ (fragment 1) |
+| S26 | `pq-ba-mang-slide.svg` | `s07-02` | cấu trúc | véc-tơ 64 ô, "đoạn 1"…"đoạn 4", "256 byte"; bốn bảng "(4, 256, 16)", "bộ mã con"; lưới "(10 000, 4)", "4 byte"; mũi tên "chỉ số", "nén 64 lần" | một ô byte và hàng nó trỏ | lời giải (a), (b) |
+| S29 | `pq-tai-dung-slide.svg` | `s07-05` | quá trình | bố cục S26; "hàng 123", "[123, 0]"; bốn ô $i_1$…$i_4$ trỏ bốn hàng; "[0]"…"[3]"; "ghép" thành "ŷ₁₂₃"; khối "0–15"…"48–63"; dải mờ "xb[123]", "khác ŷ₁₂₃" | hàng 123 | lời giải (a) |
+| S27 | `F-kc-slide.svg` | `s07-09` | so sánh | trục log $k_c$ từ 32 tới $16\,384$; đường "so tâm thô", "quét danh sách", đường $F$ hình chữ U; vạch "hai phần bằng" tại $3\,966$; bốn chấm ghi số, 4096 "tốt nhất" | chấm 4096 | dòng "Dấu bằng khi …" |
+| S28 | `vung-N-slide.svg` | `s07-10` | cấu trúc | trục log $N$; bốn vùng "64", "256", "1024", "4096", khoảng nguyên mỗi vùng; ranh giới "1 092", "17 476", "279 620", "opt 128", "opt 512", "opt 2048", "×16"; chấm "$2^{20}$", "câu (b)" | vùng 4096 | lời giải (c) |
+| S30 | `nok-giam-slide.svg` | `s07-13` | so sánh | sơ đồ không số, bố cục ô như S18: "đã mở", "mở thêm", $y^*$ "vẫn được mở", $z$; hai trục "khoảng cách đúng" ("đo đúng: không giảm") và "ước lượng" ($z$ "lên hạng 1"); "nguồn 1: không tăng", "nguồn 2: tăng được" | $z$ | mở thêm không làm sót thêm hàng xóm; độ thu hồi đo được có thể giảm |
+
+Ba mươi ba hình mới (S1–S32 cùng S5b, S16b; S4 bỏ): 33 tệp lớp 0 và 36 tệp lớp (S3: 6, S6: 7, S10: 3, S11: 3, S17: 9, S20: 5, S21: 3); S6 dùng chung cho hai trang ▶ (`s02-06` hiện lớp 1–3, `s02-07` lấy lớp 3 làm nền và hiện lớp 4–7). Mã S23–S31 thêm ở vòng 1, S32 ở vòng 2, theo thứ tự soạn, không theo thứ tự trang. Hình `do-thi-chum.svg`, `note-tim-tren-tang-trang-thai.svg`, `canh-dai-mot-chieu.svg`, `do-thi-nhieu-tang-gon.svg`, `chen-vi-du.svg`, `tep-dao*.svg`, `pq-vi-du*.svg`, `luong-tu-hoa-vec-to.svg`, `pq-tach-doan.svg`, `bon-chi-muc-kho-mo-dau.svg`, `thuc-hanh-du-lieu.svg` của deck cũ làm mẫu dữ liệu; bản `-slide.svg` vẽ lại theo ký hiệu ghi chú 2d13b51 ($a_i$, $e(y)$, TÌM-TRÊN-TẦNG) và nhãn ≤ 5 âm tiết.
+
+## 6. Từng trang
+
+Mỗi trang ghi: mạch và bước NT-DSFA-14; mục đích; việc của sinh viên; loại NT30; nguồn trong ghi chú; mặt trang (chữ trong ngoặc kép thẳng là chữ trên trang); hình hay fragment; tóm tắt ghi chú diễn giả; quyết định; số đếm (số đo của bộ đếm mục 10), `note-topic-id`, mục tiêu phục vụ.
+
+### Mạch 1 — Mở đầu: hai bài toán hàng xóm gần đúng
+
+#### `lec07-s01-01` — Bìa
+
+- **Mạch / bước:** 1, khung NT11.
+- **Mặt trang:**
+  - tiêu đề `h1`: "Bài 07 — Chỉ mục hàng xóm gần đúng"
+  - luận điểm (một dòng, 15 âm tiết, như dàn ý §1): "Chấp nhận thiếu vài hàng xóm để đo ít véc-tơ và lưu ít byte."
+- **Ghi chú diễn giả:** mỗi chỉ mục của bài đổi một phần độ thu hồi lấy thời gian hay bộ nhớ: tìm kiếm chùm và đồ thị phân tầng chỉ đo các véc-tơ gặp trên đường đi; quét mã PQ lưu mỗi véc-tơ bằng vài trăm byte; tệp đảo trên phần dư làm cả hai. Quét đầy đủ là mốc đúng, dùng để đo độ thu hồi của các chỉ mục. Điều kiện của từng bảo đảm (khoảng cách đúng trên tập đã đo, cận sai số tái dựng, danh sách cân bằng) nêu ở mạch 2–5. Nguồn: ghi chú Bài 07, phần mở đầu và Mục 1.
+- **Quyết định:** thêm. **Số đếm:** không tính (bìa). **Mục tiêu:** —.
+
+#### `lec07-s01-02` — Tiên quyết và quy ước
+
+- **Mạch / bước:** 1, khung NT11.
+- **Mục đích:** nhắc kết quả Bài 01 dùng lại, cấu trúc heap; ký hiệu và đơn vị.
+- **Việc của sinh viên:** nhớ lại định nghĩa $\mathcal N_K(q)$, độ thu hồi tại $K$ và chi phí thao tác heap.
+- **Loại NT30:** chữ (danh sách nhắc lại).
+- **Nguồn:** ghi chú, mục "Kiến thức tiên quyết", "Bảng ký hiệu".
+- **Mặt trang:**
+  - "**Nhắc lại:** $\mathcal N_K(q)$: $K$ chỉ số gần $q$ nhất."
+  - "Heap cực đại: gốc lớn nhất, thay gốc $O(\log K)$."
+  - "**Ký hiệu:** kho $Y$: $N$ véc-tơ $D$ chiều; truy vấn $q$."
+- **Ghi chú diễn giả:** hai điểm cùng khoảng cách được phân biệt bằng chỉ số nhỏ hơn. $\mathcal N_K(q)$ là Định nghĩa 01.2 (sắp theo cặp khoảng cách, chỉ số; hòa xét theo chỉ số), độ thu hồi là Định nghĩa 01.17, tức $\lvert A\cap\mathcal N_K(q)\rvert/K$ với tập trả $A$; Bài 01 viết $n$, $k$, $\mathbf x_i$, $\mathbf y$, bài này viết $N$, $K$, $y_i$, $q$. Mệnh đề 01.16: xác minh chính xác trả đủ tập đúng khi và chỉ khi tập ứng viên chứa tập đúng; với $K$ hàng xóm cũng vậy. Heap cực đại giữ $K$ phần tử; theo CLRS §6.5: đọc gốc (phần tử lớn nhất) $O(1)$, chèn và thay gốc $O(\log K)$. Số thực 4 byte; 1 TB là $10^{12}$ byte. Băm nhạy cảm cục bộ của Bài 06 (Thuật toán 06.23, Mệnh đề 06.24) chỉ đo các ứng viên chung thùng nhưng giữ nguyên $12\,288$ byte mỗi véc-tơ. Câu ôn nhanh: véc-tơ 3072 chiều chiếm $12\,288$ byte. Nguồn: ghi chú Bài 07, "Kiến thức tiên quyết", "Bảng ký hiệu"; Bài 01, Định nghĩa 01.2, 01.17, Mệnh đề 01.16.
+- **Quyết định:** thêm. **Số đếm:** 29 (trần 40). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** —.
+
+#### `lec07-s01-03` — Mục tiêu học tập
+
+- **Mạch / bước:** 1, khung NT11, NT34.
+- **Mặt trang:** danh sách đánh số (`<ol>`), mỗi dòng ≤ 12 âm tiết:
+  - "Phát biểu bài toán, tính độ thu hồi"
+  - "Chạy tay tìm kiếm chùm, nêu điều nó bảo đảm"
+  - "Truy vấn và chèn trên đồ thị phân tầng"
+  - "Mã hóa bằng lượng tử hóa tích, chấm mã bằng bảng tra"
+  - "Truy vấn tệp đảo, ước lượng chi phí"
+  - "Chọn chỉ mục theo ngân sách"
+- **Ghi chú diễn giả:** mục tiêu 1 gồm hai bài toán hàng xóm gần đúng; mục tiêu 3 gồm phân phối tầng và bộ nhớ; mục tiêu 5 ước lượng chi phí theo số danh sách mở; mục tiêu 6 chọn chỉ mục cho một ngân sách thời gian và bộ nhớ. Mỗi mục tiêu có trang giảng và bài tập riêng; bài tập của ghi chú và `exercises.md` ghi mục tiêu chúng luyện. Nguồn: ghi chú Bài 07, "Mục tiêu học tập".
+- **Quyết định:** thêm; sáu mục tiêu rút từ câu của ghi chú cho OBJ12 (mục 12). **Số đếm:** 53 (trần 60). **Mục tiêu:** 1–6.
+
+#### `lec07-s01-04` — Nội dung
+
+- **Mạch / bước:** 1, khung NT11.
+- **Mặt trang:** danh sách đánh số (`<ol>`) khớp `#/N`:
+  - "Mở đầu: hai bài toán hàng xóm gần đúng"
+  - "Bài toán ít phép đo: tìm kiếm chùm trên đồ thị lân cận"
+  - "Cải tiến: đồ thị thế giới nhỏ phân tầng (HNSW)"
+  - "Bài toán ít byte: lượng tử hóa tích và bảng tra khoảng cách"
+  - "Cải tiến: tệp đảo trên phần dư (IVF-PQ)"
+  - "Tổng kết"
+  - "Bài tập trên lớp"
+- **Ghi chú diễn giả:** mạch 2–3 giải bài toán 1 (đo ít véc-tơ), mạch 4–5 giải bài toán 2 (lưu ít byte mỗi véc-tơ); mạch 3 kết thúc ở bộ nhớ của đồ thị phân tầng, chỗ bài toán 2 bắt đầu; tệp đảo của mạch 5 dùng lại bảng tra của mạch 4. Nguồn: ghi chú Bài 07, hình cấu trúc chương.
+- **Quyết định:** thêm. **Số đếm:** 59 (trần 60). **Mục tiêu:** —.
+
+#### `lec07-s01-05` — Vấn đề trung tâm
+
+- **Mạch / bước:** 1, khung NT11 (câu hỏi trung tâm).
+- **Mục đích:** đặt bài toán dữ liệu lớn với số.
+- **Việc của sinh viên:** đọc hai khoảng cách tới ngân sách trên hình.
+- **Loại NT30:** so sánh (S1).
+- **Nguồn:** ghi chú, mở đầu chương và mở đầu Mục 1.
+- **Mặt trang:**
+  - "Mỗi đoạn văn thành một véc-tơ 3072 chiều."
+  - hộp "**Câu hỏi:** tìm $K$ hàng xóm của $q$ trong $10^{10}$ véc-tơ bằng cách nào, với 10 ms và 6 TB?"
+- **Hình:** `van-de-trung-tam-slide.svg` (S1): hai cặp thanh trên trục log, "quét đầy đủ" $30{,}72$ s bên "ngân sách" 10 ms ("gấp 3072"), dưới thanh ghi "$ND$ phép tính", "$10^{12}$/s"; "kho gốc" $122{,}88$ TB bên "bộ nhớ" 6 TB ("gấp 20,48"), dưới thanh ghi "$4ND$ byte", "4 byte mỗi số", "1 TB = 10¹² byte". Dải quy trình ngang phía trên: "câu hỏi" → "mô hình nhúng" → "véc-tơ $q$" → "chỉ mục" (viền đậm) → "$K$ đoạn văn". Bên phải cặp thời gian thẻ "bài toán 1", bên phải cặp bộ nhớ thẻ "bài toán 2".
+- **Ghi chú diễn giả:** $K$ hàng xóm là $K$ véc-tơ gần $q$ nhất; mỗi véc-tơ 3072 chiều. Kho truy hồi ngữ nghĩa (semantic retrieval) gồm $10^{10}$ đoạn văn bản, mỗi đoạn được một mô hình nhúng biến thành véc-tơ 3072 chiều (BIODS 271, bài 12, tr.17, kho của Ví dụ 01.2). Tốc độ $10^{12}$ phép tính/s, 10 ms và 6 TB là giả định của học phần. Đo mọi véc-tơ cần $ND=3{,}072\cdot10^{13}$ phép nhân cộng; lưu kho cần $4ND$ byte. Băm nhạy cảm cục bộ của Bài 06 cần thêm $8b$ byte mỗi véc-tơ cho $b$ bảng, nên cũng không vừa. Mạch 2–3 trả lời phần "đo véc-tơ nào", mạch 4–5 phần "lưu bao nhiêu byte". Nguồn: ghi chú Bài 07, mở đầu, Mục 1.
+- **Quyết định:** thêm; vòng 2: nhãn S1 cho 4 byte mỗi số, $1$ TB $=10^{12}$ byte (báo cáo rà mạch 1, vòng 2); vòng 2: dải quy trình trên S1 cho biết $q$ từ đâu và $K$ kết quả dùng để làm gì (báo cáo rà toàn bài, vòng 2). **Số đếm:** 28 (trần 30). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** —.
+
+#### `lec07-s01-06` — Tìm gần đúng (approximate nearest neighbor search) và độ thu hồi
+
+- **Mạch / bước:** 1, khung chung của hai bài toán (bước 1: đầu ra và thước đo).
+- **Mục đích:** định nghĩa tìm gần đúng, chỉ mục hàng xóm và độ thu hồi trên năm điểm.
+- **Việc của sinh viên:** đọc tập đúng, tập trả trên hình và tính $2/3$.
+- **Loại NT30:** cấu trúc (S2).
+- **Nguồn:** Định nghĩa 07.1, Ví dụ 07.1, 07.2.
+- **Mặt trang:**
+  - "**Định nghĩa.** Trả tối đa $K$ chỉ số; độ thu hồi tại $K$ (recall@K):"
+  - công thức hiển thị: $\operatorname{recall@}K(q)=\dfrac{\underbrace{\lvert\widehat{\mathcal N}_K(q)\cap\mathcal N_K(q)\rvert}_{(1)}}{\underbrace{K}_{(2)}},\qquad \dfrac{\lvert\{4,5\}\rvert}{3}=\dfrac23$
+  - `.formula-legend`: "(1) trả đúng; (2) cần trả."
+  - "Chỉ mục hàng xóm (vector index) chọn véc-tơ được đo."
+- **Hình:** `do-thu-hoi-slide.svg` (S2): trục khoảng cách với $y_4$ ($0{,}8$), $y_2$ ($1{,}2$), $y_5$ ($1{,}7$), $y_1$ ($2{,}5$), $y_3$ ($3{,}0$); ngoặc "tập đúng" trên ba điểm đầu; vạch nét đứt ở $1{,}7$ nhãn "ranh giới $K=3$"; mỗi điểm được trả ($y_4$, $y_5$, $y_1$) đánh dấu riêng bằng ô vuông nhãn "trả", không dùng ngoặc; giao viền đậm; $y_2$ nhãn "thiếu".
+- **Ghi chú diễn giả:** dòng thay số là năm điểm của Ví dụ 07.1; $\widehat{\mathcal N}_K(q)$ là tập trả. sắp năm điểm theo khoảng cách cho $\mathcal N_3(q)=\{4,2,5\}$; chỉ mục trả $\{4,5,1\}$, giao $\{4,5\}$; $y_1$ đứng vào chỗ của $y_2$. Mẫu số luôn là $K$, cả khi tập trả có ít hơn $K$ chỉ số; độ thu hồi bằng 1 khi và chỉ khi tập trả là tập đúng, bất kể thứ tự. Chỉ mục dựng một lần trên $Y$ trước khi có truy vấn; với mỗi $q$, nó chọn véc-tơ được đo, đo bằng khoảng cách nào, rồi trả kết quả. Trên tập truy vấn $Q$, chất lượng là độ thu hồi trung bình. Nguồn: ghi chú Bài 07, Định nghĩa 07.1, Ví dụ 07.1, 07.2.
+- **Quyết định:** thêm. **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** 1.
+
+#### `lec07-s01-07` — Thuật toán: QUÉT-ĐẦY-ĐỦ
+
+- **Mạch / bước:** 1, thuật toán phụ (vòng rút gọn: ý tưởng, listing, chi phí).
+- **Mục đích:** mốc đúng và mốc chi phí; thủ tục con GIỮ-K-NHỎ-NHẤT dùng lại ở bốn thuật toán sau.
+- **Việc của sinh viên:** chỉ ra bước nào chỉ so với gốc.
+- **Loại NT30:** listing.
+- **Nguồn:** Thuật toán 07.2, Mệnh đề 07.3.
+- **Mặt trang:**
+  - "Quét đầy đủ là mốc cho độ thu hồi."
+  - "Gốc heap là điểm xa nhất đang giữ: chỉ so với gốc."
+Cột trái (`<pre>` thứ nhất):
+
+```
+QUÉT-ĐẦY-ĐỦ(Y, q, K)
+  H ← heap cực đại rỗng
+  với i = 1, …, N:
+    δ ← d(q, yᵢ)             ▷ đo
+    GIỮ-K-NHỎ-NHẤT(H,i,δ,K)  ▷ giữ
+  ▷ sắp kết quả
+  lấy hết H, đảo, trả chỉ số
+```
+
+Cột phải (`<pre>` thứ hai):
+
+```
+GIỮ-K-NHỎ-NHẤT(H, i, δ, K)
+  ▷ thuật toán sau gọi lại
+  ▷ trả có: (δ, i) vào H
+  nếu |H| < K:
+    chèn (δ, i); trả có  ▷ chèn
+  ▷ so cặp theo từ điển
+  nếu (δ, i) đứng trước gốc:
+    thay gốc bằng (δ, i)
+    trả có    ▷ thay gốc, vun lại
+  trả không
+```
+
+  - công thức hiển thị: $\underbrace{ND}_{(1)}+\underbrace{O(N\log K)}_{(2)}$
+  - `.formula-legend`: "(1) đo; (2) giữ; bộ nhớ phụ $O(K)$."
+- **Ghi chú diễn giả:** quét đầy đủ cho tập đúng $\mathcal N_K(q)$, dùng để tính độ thu hồi của mọi chỉ mục sau; đầu ra là $\mathcal N_K(q)$ sắp tăng dần. GIỮ-K-NHỎ-NHẤT trả *có* hoặc *không*, vì bốn thuật toán sau gọi lại nó. Các cặp $(\delta,i)$ so theo thứ tự từ điển, nên hai cặp không bao giờ bằng nhau và hòa khoảng cách được phân biệt bằng chỉ số. Gốc của heap cực đại là cặp xa nhất đang giữ: cặp mới đứng sau gốc thì đã có $K$ cặp tốt hơn. Chi phí đúng $N$ lượt trong mọi trường hợp, bộ nhớ phụ $O(K)$ (Mệnh đề 07.3 (b)). Cài đặt: `heapq` của Python chỉ có heap nhỏ nhất, nên hàm `giu_k_nho_nhat` lưu $(-\delta,-i)$; chỉ số trong mã đếm từ 0. Nguồn: ghi chú Bài 07, Thuật toán 07.2, Mệnh đề 07.3; gói `materials/lec-07/code/quet_day_du.py`.
+- **Quyết định:** thêm; listing hai cột (`div.ex-grid2`, hai khối `<pre>`), 7 + 10 dòng, mỗi dòng ≤ 34 ký tự; vòng 2: ba chú thích trong cột phải: lý do hàm riêng, nghĩa của *có*, so cặp theo từ điển (chữ trong listing) (báo cáo rà mạch 1, vòng 2); vòng 3: dòng ≤ 34 ký tự, chú thích "vun lại" (báo cáo rà mạch 1, vòng 3). **Số đếm:** 29 (trần 40). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** 1.
+
+#### `lec07-s01-08` — Ví dụ: quét đầy đủ năm điểm ▶
+
+- **Mạch / bước:** 1, chạy tay ngay sau listing của thuật toán phụ.
+- **Mục đích:** chạy QUÉT-ĐẦY-ĐỦ từng lượt; thấy bất biến của heap.
+- **Việc của sinh viên:** đoán thao tác của mỗi lượt trước khi lớp hình hiện.
+- **Loại NT30:** trạng thái (S3, hình chồng lớp trong suốt, cộng dồn).
+- **Nguồn:** bảng vết sau Thuật toán 07.2; chứng minh Mệnh đề 07.3.
+- **Mặt trang:** `data-handrun=true`.
+  - "$K=3$; mỗi lượt *đo* rồi *giữ*."
+  - "*Sắp kết quả:* $y_4,y_2,y_5$ sau 5 phép đo."
+  - "**Bất biến:** sau lượt $i$, $H$ giữ $\min(K,i)$ cặp nhỏ nhất đã đo."
+- **Hình:** `quet-heap-slide.svg` (S3), `figure.handrun-stack`: lớp 0 là hàng năm ô $y_1$…$y_5$ ghi khoảng cách $2{,}5$; $1{,}2$; $3{,}0$; $0{,}8$; $1{,}7$ và năm khung trống "lượt 1"…"lượt 5"; lớp $i$ (`quet-heap-run-1..6.svg`, trong suốt, cộng dồn: lớp $i$ chỉ điền khung lượt $i$, năm khung đứng riêng) điền khung lượt $i$: ô $y_i$ viền đậm, heap sau lượt (lượt 1 một nút, lượt 2 hai nút, từ lượt 3 cây ba nút), mỗi nút ghi điểm và khoảng cách, gốc có nhãn "gốc", nhãn thao tác "chèn" (lượt 1–3), "thay gốc" (lượt 4: "0,8 < gốc 3,0", $y_3$ rời, $y_4$ vẽ mờ ở gốc với mũi tên nét đứt đi xuống lá nhãn "chìm xuống", $y_1$ ở gốc viền đậm nhãn "gốc mới"; lượt 5: "1,7 < gốc 2,5", $y_1$ rời, $y_5$ nhãn "ở lại gốc"); ở lượt 3, $y_3$ vẽ ở lá trước, mũi tên nét đứt đi lên gốc nhãn "nổi lên gốc"; góc hình chú thích "≥ gốc: bỏ". Trạng thái cuối: khung 5 là heap $\{y_2,y_4,y_5\}$ gốc $y_5$. Lớp 6 (cùng dòng *Sắp kết quả*): hàng nhỏ "lấy ra: $y_5,y_2,y_4$", mũi tên "đảo", rồi "$y_4,y_2,y_5$".
+- **Fragment:** năm lớp hình, mỗi lớp một lượt; fragment thứ sáu là dòng "*Sắp kết quả:*" cùng lớp 6; dòng "**Bất biến:**" đứng sẵn.
+- **Ghi chú diễn giả:** lượt 3 đổi gốc từ $y_1$ sang $y_3$ vì $3{,}0$ là khoảng cách lớn nhất đang giữ; lượt 4, $0{,}8$ đứng trước gốc $3{,}0$ nên thay gốc, gốc mới $y_1$; lượt 5, $1{,}7$ thay $y_1$. Bất biến đúng ở mọi lượt: khi $H$ chưa đủ $K$ cặp, *chèn* giữ cả $i$ cặp; khi đã đủ, cặp mới hoặc thay gốc (cặp lớn nhất của $K$ cặp tốt nhất), hoặc đứng sau $K$ cặp đã giữ. Sau lượt $N$, $H$ là $\mathcal N_K(q)$. Nguồn: ghi chú Bài 07, bảng vết sau Thuật toán 07.2; chứng minh Mệnh đề 07.3.
+- **Quyết định:** thêm; vòng 2: lớp trong suốt, cộng dồn (khớp Loại NT30); lớp 6 vẽ bước đảo (báo cáo rà mạch 1, vòng 2); vòng 3: bước vun lại heap trên S3 ("nổi lên gốc", "chìm xuống", "gốc mới") (báo cáo rà mạch 1, vòng 3). **Số đếm:** 27 (trần 30). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** 1.
+
+#### `lec07-s01-09` — Bài toán 1: tìm gần đúng với ít phép đo
+
+- **Mạch / bước:** 1, bài toán 1, bước 1 (bài toán).
+- **Mục đích:** nêu đầu vào, đầu ra, giới hạn của bài toán ít phép đo.
+- **Việc của sinh viên:** phân biệt "bộ nhớ không ràng buộc" và "thời gian ràng buộc".
+- **Loại NT30:** chữ (đặc tả bài toán).
+- **Nguồn:** §1.2, "Bài toán 1".
+- **Mặt trang:**
+  - "**Đầu vào:** kho $Y$ và chỉ mục dựng trước; $q$; $K$."
+  - "**Đầu ra:** $K$ chỉ số; trung bình $\operatorname{recall@}K$ trên tập truy vấn (mean recall) cao."
+  - "**Mô hình:** chỉ giới hạn 10 ms mỗi truy vấn: đo $n_c\ll N$ véc-tơ."
+- **Ghi chú diễn giả:** kho và một chỉ mục dựng trước nằm trong bộ nhớ trong; khoảng cách Euclid đo chính xác cho mọi véc-tơ được đo. Độ thu hồi trung bình lấy trên một tập truy vấn: $\overline{\operatorname{recall@}K}=\frac1{\lvert Q\rvert}\sum_{q\in Q}\operatorname{recall@}K(q)$. Bài toán 1 không ràng buộc bộ nhớ ngoài kho và chỉ mục; giới hạn duy nhất là thời gian, tức số véc-tơ được đo $n_c$. Nguồn: ghi chú Bài 07, §1.2, Định nghĩa 07.1.
+- **Quyết định:** thêm; vòng 2: Mô hình nói chỉ giới hạn thời gian (báo cáo rà mạch 1, vòng 2). **Số đếm:** 39 (trần 40). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** 1.
+
+#### `lec07-s01-10` — Ví dụ: ngân sách 10 ms
+
+- **Mạch / bước:** 1, bài toán 1, bước 2 (ví dụ); câu hỏi của mạch 1 (NT33); ví dụ quy mô, một phép chia (ví dụ tính tay của mạch là năm điểm, `s01-08`).
+- **Mục đích:** đổi ngân sách thời gian ra số véc-tơ đo được.
+- **Việc của sinh viên:** chọn phương án và tính.
+- **Loại NT30:** công thức (phép tính một dòng).
+- **Nguồn:** Ví dụ 07.3.
+- **Mặt trang:**
+  - "$10^{12}$ phép tính/s; mỗi khoảng cách $D=3072$ phép nhân cộng."
+  - "**Câu hỏi:** 10 ms đo bao nhiêu véc-tơ?"
+  - "(A) $10^{10}$ · (B) $3{,}26\cdot10^6$ · (C) $3{,}26\cdot10^8$"
+  - công thức hiển thị (fragment): $n_c\le\dfrac{10^{12}\cdot0{,}01}{3072}\approx3{,}26\cdot10^6$
+  - "**Lời giải:** (B), $0{,}033\%$ kho." (fragment)
+- **Fragment:** công thức hiển thị, rồi dòng "Lời giải:" (mạch mở đầu được dùng fragment, NT-DSFA-16 c).
+- **Ghi chú diễn giả:** chỉ mục phải chọn vài triệu véc-tơ đáng đo trong mười tỷ. (A) là số phép tính trong 10 ms, quên chia cho $D$; (C) dùng cả một giây thay cho 10 ms. $3{,}26\cdot10^6$ là cận trên của số véc-tơ đo được, chưa kể thao tác chọn véc-tơ; chỉ mục phải chọn ra vài triệu véc-tơ đáng đo trong mười tỷ. Với máy $10^{13}$ phép tính/s (Bài tập 07.1), cận thành $3{,}26\cdot10^7$. Nguồn: ghi chú Bài 07, Ví dụ 07.3, Bài tập 07.1.
+- **Quyết định:** thêm. **Số đếm:** 29 (trần 40). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** 1.
+
+#### `lec07-s01-11` — Ứng dụng của bài toán 1: đồ thị phân tầng (hierarchical navigable small world, HNSW)
+
+- **Mạch / bước:** 1, bài toán 1, bước 3 (ứng dụng).
+- **Mục đích:** nêu hệ thống thật giải bài toán 1 và vai trò của chỉ mục đồ thị trong đó.
+- **Việc của sinh viên:** nhận ra tham số đổi độ thu hồi lấy thời gian.
+- **Loại NT30:** so sánh (bảng).
+- **Nguồn:** §1.2, bảng "Ứng dụng"; Nhận xét 07.11.
+- **Mặt trang:**
+  - "Véc-tơ nối sẵn vài véc-tơ gần; truy vấn theo cạnh, đo điểm gặp."
+  - bảng `Hệ thống | Tham số | Vai trò`: Faiss `IndexHNSWFlat` | `efSearch` | véc-tơ gốc lưu nguyên; hnswlib | `ef` | lớn: chậm, thu hồi cao; pgvector | `hnsw.ef_search` | nhanh hơn tìm đúng
+- **Ghi chú diễn giả:** pgvector là phần mở rộng của PostgreSQL. ba hệ thống đều dùng đồ thị phân tầng, một loại đồ thị lân cận; thuật toán chính của bài toán 1 là tìm kiếm chùm trên mỗi tầng. `ef` là bề rộng chùm; lớn thì đo nhiều hơn, chậm hơn, thu hồi cao hơn. `hnsw.ef_search` của pgvector mặc định 40. pgvector mặc định tìm đúng; chỉ mục HNSW đổi một phần độ thu hồi lấy tốc độ. đồ thị nối mỗi véc-tơ với vài véc-tơ gần nó; truy vấn đi trên đồ thị và chỉ tính khoảng cách tới các véc-tơ gặp trên đường đi, nên số phép đo nhỏ hơn nhiều $N$. Faiss `IndexHNSWFlat`: đồ thị phân tầng, véc-tơ gốc lưu nguyên; tham số `M` (số láng giềng), `efConstruction` và `efSearch` (độ sâu duyệt khi thêm và khi tìm) (Faiss wiki, "Faiss indexes"). hnswlib: đồ thị phân tầng viết bằng C++, có giao diện Python, chèn tăng dần; `ef` đổi thời gian lấy độ chính xác (README). pgvector: mặc định tìm đúng; chỉ mục HNSW với `m` mặc định 16, `ef_construction` 64, `hnsw.ef_search` 40, đổi một phần độ thu hồi lấy tốc độ (README). Truy cập 2026-12-23. Nguồn: ghi chú Bài 07, §1.2, Nhận xét 07.11.
+- **Quyết định:** thêm; vòng 2: tiêu đề nêu đúng loại đồ thị; cột "Tham số" ghi `efSearch`, `ef_search`, `ef` (ghi chú diễn giả nói đó là cùng một bề rộng chùm); hai phía của đánh đổi (báo cáo rà mạch 1, vòng 2). **Số đếm:** 39 (trần 40). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** 1.
+
+#### `lec07-s01-12` — Bài toán 2: tìm gần đúng trong ngân sách bộ nhớ
+
+- **Mạch / bước:** 1, bài toán 2, bước 1 (bài toán) và bước 2 (ví dụ).
+- **Mục đích:** nêu đầu vào, đầu ra, giới hạn của bài toán ít byte; đổi 6 TB ra byte mỗi véc-tơ.
+- **Việc của sinh viên:** chia ngân sách cho số véc-tơ, so với $4D$.
+- **Loại NT30:** chữ (đặc tả bài toán và một phép chia).
+- **Nguồn:** §1.3, "Bài toán 2"; Ví dụ 07.4.
+- **Mặt trang:**
+  - "**Đầu vào, đầu ra:** như bài toán 1, thêm $S$ byte."
+  - "**Mô hình:** véc-tơ gốc ở bộ nhớ ngoài; vẫn 10 ms; khoảng cách từ mã."
+  - "Nén ít nhất:"
+  - công thức hiển thị: $\dfrac{6\cdot10^{12}\ \text{byte}}{10^{10}}=600\ \text{byte},\qquad \dfrac{4\ \text{byte}\cdot D}{600\ \text{byte}}=\dfrac{12\,288}{600}=20{,}48$
+- **Ghi chú diễn giả:** ví dụ là kho mở đầu với 6 TB; véc-tơ gốc chiếm $4D=12\,288$ byte, nên phải nén ít nhất $20{,}48$ lần. $S$ nhỏ hơn nhiều $4ND$ byte; véc-tơ gốc, nếu giữ, chỉ nằm ở bộ nhớ ngoài. Giới hạn: $S/N$ byte mỗi véc-tơ và thời gian mỗi truy vấn. Phép tính: $6\cdot10^{12}/10^{10}=600$ byte, trong khi véc-tơ gốc chiếm $4D=12\,288$ byte, nên $12\,288/600=20{,}48$. Khoảng cách ước lượng từ mã nén có thể xếp sai thứ tự, nguồn thiếu thứ hai ngoài "chưa đo". Nguồn: ghi chú Bài 07, §1.3, Ví dụ 07.4.
+- **Quyết định:** thêm; ví dụ 07.4 cùng trang với bài toán (mục 12); vòng 2: Mô hình nói vẫn 10 ms; đơn vị 4 byte trong công thức; 20,48 là hệ số nén ít nhất (báo cáo rà mạch 1, vòng 2). **Số đếm:** 29 (trần 40). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** 1.
+
+#### `lec07-s01-13` — Ứng dụng của bài toán 2: lượng tử hóa tích (product quantization, PQ)
+
+- **Mạch / bước:** 1, bài toán 2, bước 3 (ứng dụng).
+- **Mục đích:** nêu hệ thống thật giải bài toán 2 và vai trò của mã nén trong đó.
+- **Việc của sinh viên:** đọc cỡ mã và tham số danh sách trong ba hệ thống.
+- **Loại NT30:** so sánh (bảng).
+- **Nguồn:** §1.3, bảng "Ứng dụng"; Nhận xét 07.29, 07.34.
+- **Mặt trang:**
+  - "Mỗi véc-tơ thành mã vài trăm byte; khoảng cách từ mã chỉ gần đúng."
+  - bảng `Hệ thống | Vai trò và tham số`: Faiss `IndexPQ` | mã $m$ đoạn, mỗi đoạn $\mathit{nbits}$ bit; Faiss `IndexIVFPQ` | chấm mã vài cụm gần $q$; Milvus `IVF_PQ` | $m\cdot\mathit{nbits}$ bit thay $32D$ bit
+  - công thức hiển thị (dòng thay số): $m=512,\ \mathit{nbits}=8:\quad 512\ \text{byte}\le600$
+- **Ghi chú diễn giả:** khoảng cách từ mã có thể xếp sai thứ tự hàng xóm. Câu chuyển: quay lại bài toán 1, đo những véc-tơ nào. Faiss `IndexPQ`: mã $\lceil m\cdot\mathit{nbits}/8\rceil$ byte, `M` là số đoạn $m$, `nbits` số bit mỗi mã con, số chiều chia hết cho `M`, so sánh khoảng cách trên miền nén. `IndexIVFPQ`: tệp đảo `nlist` ô, mở `nprobe` danh sách; tên đầy đủ "tệp đảo (inverted file)" ở mạch 5; mỗi phần tử là mã nén kèm mã định danh; khoảng cách trả về là xấp xỉ. Milvus `IVF_PQ`: chia kho thành `nlist` cụm quanh các tâm học từ dữ liệu, mở `nprobe` cụm; mỗi véc-tơ còn $m\cdot\mathit{nbits}$ bit thay cho $32D$ bit (Faiss wiki, "Faiss indexes", "Lower memory footprint"; Milvus, "IVF_PQ"; truy cập 2026-12-23). Nguồn: ghi chú Bài 07, §1.3.
+- **Quyết định:** thêm; vòng 2: tiêu đề tên phương pháp; ô bảng nói $m$, $\mathit{nbits}$ đo gì, bỏ `nprobe`, "danh sách" chưa học; dòng thay số nối 600 byte (báo cáo rà mạch 1, vòng 2). **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-01`. **Mục tiêu:** 1.
+
+### Mạch 2 — Bài toán ít phép đo: tìm kiếm chùm trên đồ thị lân cận
+
+#### `lec07-s02-00` — Bài toán ít phép đo: tìm kiếm chùm trên đồ thị lân cận
+
+- **Vị trí:** điểm vào mạch 2, `section.strand-title`, `id="mach-2"`.
+- **Mặt trang:**
+  - số "2."; tên mạch
+  - keys: "tập đã đo và độ thu hồi · đồ thị lân cận · đi tham lam và cực tiểu cục bộ · tìm kiếm chùm · bất biến của chùm"
+- **Ghi chú diễn giả:** mạch 1 cho ngân sách 10 ms, tức đo được tối đa khoảng $3{,}26\cdot10^6$ trong $10^{10}$ véc-tơ, và thủ tục GIỮ-K-NHỎ-NHẤT. Ý cốt lõi: độ thu hồi chỉ phụ thuộc phần đúng của tập đã đo, nên đồ thị lân cận chọn véc-tơ đáng đo; tìm kiếm chùm mở rộng cách đi tham lam và có bất biến chứng minh được. Đầu ra: số phép đo bằng số đỉnh đã đo; trên đường thẳng mười hai điểm, đường đi có thể dài 6 bước. Nguồn: ghi chú Bài 07, §2.
+- **Quyết định:** vòng 3: bỏ dòng dẫn, ý cốt lõi vào ghi chú diễn giả; từ khóa là kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú, không số hay đối tượng của ví dụ (NT-DSFA-17). **Số đếm:** không tính (trang tiêu đề mạch). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-01` — Tính chất: chỉ điểm đã đo mới được trả
+
+- **Mạch / bước:** 2, bước 4 (tính chất của bài toán 1: Mệnh đề 07.4).
+- **Mục đích:** nêu công thức trung tâm của bài toán 1: độ thu hồi bằng phần đúng của tập đã đo.
+- **Việc của sinh viên:** thay $V=\{y_1,y_3,y_4,y_5\}$ của năm điểm vào công thức.
+- **Loại NT30:** công thức có chú giải.
+- **Nguồn:** Mệnh đề 07.4 và đoạn sau chứng minh.
+- **Mặt trang:**
+  - "**Mệnh đề.** Đo đúng trên $\tA{V}$, trả $\min(K,\lvert V\rvert)$ điểm đầu của $V$:"
+  - công thức hiển thị: $\operatorname{recall@}K(q)=\dfrac{\underbrace{\lvert\tA{V}\cap\mathcal N_K(q)\rvert}_{(1)}}{\underbrace{K}_{(2)}}$
+  - `.formula-legend`: "(1) hàng xóm đã đo; (2) số cần trả."
+  - "Vì: điểm đúng có $\le K-1$ điểm đứng trước, kể cả trong $V$."
+  - công thức hiển thị (dòng thay số): $V=\{y_1,y_3,y_4,y_5\},\ \mathcal N_3(q)=\{y_4,y_2,y_5\}:\ \lvert\{y_4,y_5\}\rvert/3=2/3$
+  - "Cần $V$ nhỏ chứa phần lớn $\mathcal N_K(q)$."
+- **Ghi chú diễn giả:** phần (a) của mệnh đề, $n_cD$ phép nhân cộng, nằm ở trang chi phí của mạch dưới dạng $\lvert V\rvert D$. chứng minh (b): tập trả nằm trong $V$; ngược lại, một điểm $y$ của $V\cap\mathcal N_K(q)$ có tối đa $K-1$ điểm của $Y$ đứng trước, nên cũng tối đa $K-1$ điểm của $V$, và $y$ nằm trong $\min(K,n_c)$ điểm đầu của $V$. Với năm điểm, $y_2$ không được đo nên thiếu, đúng như chỉ mục trả $\{4,5,1\}$ của mạch 1. Một chỉ mục cho bài toán 1 vì vậy cần chọn $V$ nhỏ mà chứa phần lớn $\mathcal N_K(q)$; mạch 2 và mạch 3 chọn $V$ bằng đồ thị. Nguồn: ghi chú Bài 07, Mệnh đề 07.4.
+- **Quyết định:** thêm; vòng 2: $\lvert V\rvert$ thay $n_c$; lý do nêu "kể cả trong $V$"; dòng thay số cùng ký hiệu (báo cáo rà mạch 2, vòng 2). **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 1, 2.
+
+#### `lec07-s02-02` — Định nghĩa: đồ thị lân cận
+
+- **Mạch / bước:** 2, bước 5 (ý tưởng: đi dần về phía $q$ trên đồ thị dựng sẵn).
+- **Mục đích:** nêu tính chất dùng để chọn cách giải và định nghĩa cấu trúc của chỉ mục.
+- **Việc của sinh viên:** đọc danh sách kề của $\mathrm e$ trên đồ thị bảy đỉnh (hình ở trang sau).
+- **Loại NT30:** công thức có chú giải.
+- **Nguồn:** §2.2, đoạn mở và Định nghĩa 07.5.
+- **Mặt trang:**
+  - "Láng giềng của điểm gần $q$ cũng gần $q$:"
+  - công thức hiển thị: $d(q,u)\le\underbrace{d(q,v)}_{(1)}+\underbrace{d(v,u)}_{(2)}$
+  - `.formula-legend`: "(1) $v$ gần $q$; (2) cạnh ngắn."
+  - "**Định nghĩa.** Đồ thị lân cận (proximity graph), dựng trước: $v$ có $\le\Delta$ láng giềng $G[v]$."
+  - "Điểm vào (entry points) $ep$: nơi bắt đầu."
+  - công thức hiển thị (đồ thị bảy đỉnh): $G[\mathrm e]=\{\mathrm a,\mathrm s\},\ G[\mathrm a]=\{\mathrm e,\mathrm b\},\ G[\mathrm b]=\{\mathrm a\},\ G[\mathrm s]=\{\mathrm e,\mathrm t\},\ G[\mathrm t]=\{\mathrm s,\mathrm u\},\ G[\mathrm u]=\{\mathrm t,\mathrm z\},\ G[\mathrm z]=\{\mathrm u\};\ \Delta=2$
+- **Ghi chú diễn giả:** $d(q,u)\le d(q,v)+d(v,u)$, nên nếu mỗi véc-tơ nối sẵn với vài véc-tơ gần nó, truy vấn đi dần từ một điểm bất kỳ về phía $q$, mỗi bước chỉ đo các điểm nối với điểm đang đứng. Đồ thị dựng một lần trước khi có truy vấn; lưu véc-tơ gốc và danh sách kề tốn tối đa $N(4D+s_{id}\Delta)$ byte, với $s_{id}$ byte mỗi mã định danh. Đồ thị bảy đỉnh của các trang sau có cạnh $\mathrm e$–$\mathrm a$, $\mathrm a$–$\mathrm b$, $\mathrm e$–$\mathrm s$, $\mathrm s$–$\mathrm t$, $\mathrm t$–$\mathrm u$, $\mathrm u$–$\mathrm z$. Nguồn: ghi chú Bài 07, §2.2, Định nghĩa 07.5.
+- **Quyết định:** thêm; vòng 2: danh sách kề của đồ thị bảy đỉnh trên mặt trang (ví dụ của định nghĩa); chú giải (1) là một khoảng cách (báo cáo rà mạch 2, vòng 2). **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-03` — Ví dụ: đi tham lam dừng ở cực tiểu cục bộ
+
+- **Mạch / bước:** 2, bước 5 (ý tưởng thứ nhất và giới hạn của nó) và bước 4 (Định nghĩa 07.6, Mệnh đề 07.7).
+- **Mục đích:** chạy đi tham lam và thấy nó dừng sớm ở $\mathrm b$.
+- **Việc của sinh viên:** đếm các đỉnh đã đo trên đường $\mathrm e$, $\mathrm a$, $\mathrm b$.
+- **Loại NT30:** quá trình (S5).
+- **Nguồn:** Ví dụ 07.5, hình `cuc-tieu-cuc-bo.svg`.
+- **Mặt trang:**
+  - "Đi tham lam (greedy search): đo láng giềng, tới đỉnh gần nhất."
+  - "Dừng khi không láng giềng gần hơn: cực tiểu cục bộ (local minimum)."
+  - "$\mathrm b{:}5$ dừng; $\mathrm z{:}1$ gần nhất."
+- **Hình:** `tham-lam-slide.svg` (S5): bảy đỉnh với nhãn "e:9", "a:7", "b:5", "s:8", "t:4", "u:2", "z:1", "điểm vào" trên e; đường e, a, b viền đậm với số lần chuyển "1", "2"; bốn đỉnh e, a, s, b tô nền màu `\tA` kèm nhãn "đã đo", bộ đếm "4 phép đo"; $\mathrm s$ nhãn "8 > 7", "bị bỏ"; $\mathrm b$ nhãn "cực tiểu cục bộ"; nhánh t, u, z nét mờ; z nhãn "gần nhất".
+- **Ghi chú diễn giả:** lần chuyển 1 đứng ở $\mathrm e{:}9$, đo $\mathrm a{:}7$ và $\mathrm s{:}8$, chuyển tới $\mathrm a$ (đã đo 3 đỉnh); lần chuyển 2 đo $\mathrm b{:}5$, chuyển tới $\mathrm b$ (4 đỉnh); láng giềng duy nhất của $\mathrm b$ là $\mathrm a{:}7$, xa hơn, nên dừng. $\mathrm s{:}8$ thua $\mathrm a{:}7$ ở lần chuyển 1 và bị bỏ, dù đường tới $\mathrm z$ đi qua $\mathrm s$. Thứ tự $u\prec v$ so cặp $(d(q,u),u)$ với $(d(q,v),v)$ theo thứ tự từ điển. Định nghĩa 07.6: $v$ là cực tiểu cục bộ nếu không $u\in G[v]$ nào có $u\prec v$. Mệnh đề 07.7: đi tham lam dừng tại một cực tiểu cục bộ sau nhiều nhất $N-1$ lần chuyển, vì mỗi lần chuyển tới một đỉnh đứng trước đỉnh cũ theo $\prec$, dãy đỉnh giảm ngặt nên không lặp, và có $N$ đỉnh. Hàng xóm gần nhất của $q$ luôn là cực tiểu cục bộ; $\mathrm b{:}5$ cũng là cực tiểu cục bộ mà không gần $q$ nhất. Nguồn: ghi chú Bài 07, Ví dụ 07.5, Định nghĩa 07.6, Mệnh đề 07.7.
+- **Quyết định:** thêm; gộp phần cốt lõi của trang cực tiểu cục bộ cũ, Mệnh đề 07.7 vào ghi chú diễn giả (báo cáo rà mạch 2, vòng 1). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-04` — Ý tưởng: tìm kiếm chùm (beam search), bề rộng $ef$
+
+- **Mạch / bước:** 2, bước 5 (ý tưởng cải tiến: giữ nhiều đỉnh thay cho một).
+- **Mục đích:** kể ý tưởng tìm kiếm chùm, vai trò của $W$, $C$, $f$ và quy tắc dừng trước khi đọc mã giả.
+- **Việc của sinh viên:** so hai khung sau lượt 1 và chỉ ra đỉnh mà chùm 3 giữ lại.
+- **Loại NT30:** so sánh (S5b).
+- **Nguồn:** đoạn trước và sau Thuật toán 07.8, Hệ quả 07.10.
+- **Mặt trang:**
+  - "$W$: $ef$ đỉnh tốt nhất; $C$: đỉnh vào $W$, chưa mở."
+  - "Mở đỉnh đầu $C$; dừng khi nó xa hơn cả $W$."
+  - "$ef=3$ giữ $\mathrm s$; $ef=1$: đi tham lam."
+- **Hình:** `chum-y-tuong-slide.svg` (S5b), hai khung cùng đồ thị bảy đỉnh sau lượt 1. Cùng cách vẽ với S5, S6: $\mathrm e$, $\mathrm a$, $\mathrm s$ tô nền "đã đo" ở cả hai khung; $\mathrm t$, $\mathrm u$, $\mathrm z$ nét mờ "chưa đo". Trái, nhãn "$ef=1$": chỉ $\mathrm a$ viền đậm, vòng nét đứt "chờ mở" và mũi tên "mở tiếp" trên $\mathrm a$; $\mathrm s$ tô nền, nhãn "bị bỏ"; $\mathrm e$ nhãn "rời $W$"; cạnh khung hai hộp "$W$: a7", "$C$: a7". Phải, nhãn "$ef=3$": $\mathrm a$, $\mathrm s$, $\mathrm e$ viền đậm nhãn "trong $W$"; vòng nét đứt "chờ mở" trên cả $\mathrm a$ và $\mathrm s$; $\mathrm a$ mũi tên "mở tiếp"; $\mathrm e$ nhãn "$f$, xa nhất"; mũi tên mờ từ $\mathrm s$ tới $\mathrm t$ nhãn "còn đường"; cạnh khung hai hộp "$W$: a7 s8 e9", "$C$: a7 s8". Khẳng định của hình là dòng thứ ba: $ef=3$ giữ $\mathrm s$ để mở sau.
+- **Ghi chú diễn giả:** dừng khi đỉnh đầu của $C$ xa hơn cả chùm: mọi ứng viên còn lại đều xa hơn mọi đỉnh của $W$, nên mở tiếp khó làm chùm tốt lên; đây là chỗ thuật toán chấp nhận gần đúng. đi tham lam giữ một đỉnh nên bỏ $\mathrm s$ ngay lần chuyển 1. Tìm kiếm chùm giữ $ef$ đỉnh tốt nhất đã đo trong $W$, một heap cực đại có gốc $f$ là đỉnh xa $q$ nhất trong $W$, và giữ các đỉnh vừa lọt vào $W$ mà chưa mở rộng trong $C$. Mỗi lượt lấy khỏi $C$ ứng viên gần nhất $g$ và đo các láng giềng chưa đo của nó. Thuật toán dừng khi $g$ đứng sau $f$, tức mọi ứng viên còn lại đều xa $q$ hơn mọi đỉnh của $W$; đỉnh chưa đo vẫn có thể gần $q$ hơn. Với $ef=1$ và một điểm vào, thuật toán đo đúng các đỉnh mà đi tham lam đo và trả đúng đỉnh dừng của nó (Hệ quả 07.10). Nguồn: ghi chú Bài 07, Mục 2.3, Hệ quả 07.10.
+- **Quyết định:** thêm; thay trang "Cực tiểu cục bộ" của bản trước (định nghĩa sang `s02-03`, ký hiệu $\prec$ sang `s02-05`), theo báo cáo rà mạch 2, vòng 1; vòng 2: vai trò của $C$ và lý do dừng ("xa hơn cả $W$") trên mặt trang; S5b cùng tên $ef$ và cách vẽ với S5, S6 (báo cáo rà mạch 2, vòng 2); vòng 3: khung $ef=1$ vẽ cùng cách khung $ef=3$ (hộp $W$, $C$, "chờ mở", "mở tiếp") (báo cáo rà mạch 2, vòng 3). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-05` — Thuật toán: TÌM-TRÊN-TẦNG
+
+- **Mạch / bước:** 2, bước 5 (ý tưởng) và bước 6 (listing).
+- **Mục đích:** nêu ý tưởng giữ chùm $ef$ đỉnh và mã giả đầy đủ.
+- **Việc của sinh viên:** chỉ ra đỉnh nào vào $V$, đỉnh nào vào $C$ ở bước *mở rộng*.
+- **Loại NT30:** listing.
+- **Nguồn:** §2.3, Thuật toán 07.8.
+- **Mặt trang:**
+  - "**Ký hiệu:** $u\prec v$: $u$ gần $q$ hơn, hòa: chỉ số nhỏ."
+  - "**Nhắc lại:** GIỮ-K-NHỎ-NHẤT trả *có* khi giữ."
+  - "**Đầu vào:** $q$, $ep\ne\varnothing$, $ef\ge1$, $G$."
+  - "**Đầu ra:** $W$ tăng theo $\prec$."
+```
+TÌM-TRÊN-TẦNG(q, ep, ef, G)
+  ▷ C: heap nhỏ nhất theo ≺; W: heap cực đại, gốc f
+  V ← ep; C ← ep; W ← ∅                   ▷ khởi tạo
+  với mỗi v ∈ ep: GIỮ-K-NHỎ-NHẤT(W, v, d(q, v), ef)
+  khi C ≠ ∅:
+    g ← lấy khỏi C đỉnh đầu theo ≺       ▷ lấy ứng viên
+    nếu f ≺ g: thoát vòng lặp             ▷ kiểm dừng
+    với mỗi y ∈ G[g] chưa thuộc V:        ▷ mở rộng
+      thêm y vào V; đo d(q, y)
+      nếu GIỮ-K-NHỎ-NHẤT(W, y, d(q, y), ef) trả có:
+        thêm y vào C
+  trả W, sắp tăng theo ≺                  ▷ trả kết quả
+```
+
+- **Ghi chú diễn giả:** đầu ra là $W$ sắp tăng theo $\prec$, như dòng cuối của mã giả. $ef$ là bề rộng chùm (beam width); $ef=1$ chỉ nhớ một đỉnh như đi tham lam. Chùm $W$ giữ $ef$ đỉnh tốt nhất trong số đỉnh đã đo. Tập ứng viên $C$ gồm các điểm vào và các đỉnh đã vào $W$ mà chưa mở rộng. Bước *mở rộng* đưa mọi đỉnh mới vào $V$ nhưng chỉ đưa vào $C$ đỉnh lọt vào $W$; bước *kiểm dừng* dừng khi ứng viên tốt nhất $g$ đứng sau $f$, tức mọi ứng viên còn lại xa $q$ hơn mọi đỉnh của $W$; đỉnh chưa đo vẫn có thể gần $q$ hơn. GIỮ-K-NHỎ-NHẤT là thủ tục của quét đầy đủ, gọi với $ef$ thay cho $K$. Nguồn: ghi chú Bài 07, §2.3, Thuật toán 07.8.
+- **Quyết định:** thêm; listing 12 dòng (dòng chú thích cấu trúc dữ liệu tính); vòng 2: dòng Đầu ra trước listing (báo cáo rà mạch 2, vòng 2). **Số đếm:** 30 (trần 40). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-06` — Ví dụ: tìm kiếm chùm với $ef=3$ ▶
+
+- **Mạch / bước:** 2, chạy tay ngay sau listing (lượt 1–3); ví dụ tính tay của mạch (NT23).
+- **Mục đích:** chạy TÌM-TRÊN-TẦNG từng lượt, thấy $\mathrm s$ còn trong chùm.
+- **Việc của sinh viên:** điền $g$, $f$, đỉnh đo thêm, $C$, $W$ của mỗi lượt.
+- **Loại NT30:** trạng thái (bảng vết và S6, lớp 1–3).
+- **Nguồn:** Ví dụ 07.6 (lượt 1–3), hình `note-tim-tren-tang-trang-thai.svg`.
+- **Mặt trang:** `data-handrun=true`.
+  - "$ep=\{\mathrm e\}$, $ef=3$; *khởi tạo:* $V$, $C$, $W$ đều là $\{\mathrm e\}$."
+  - bảng `Lượt | $g$ | $f$ khi kiểm | Đo thêm | $C$ | $W$ | $\lvert V\rvert$` (mỗi hàng một fragment):
+    - 1 | $\mathrm e{:}9$ | $\mathrm e{:}9$ | $\mathrm a{:}7$, $\mathrm s{:}8$ | $\mathrm a,\mathrm s$ | $\mathrm a,\mathrm s,\mathrm e$ | 3
+    - 2 | $\mathrm a{:}7$ | $\mathrm e{:}9$ | $\mathrm b{:}5$ thay $\mathrm e$ | $\mathrm b,\mathrm s$ | $\mathrm b,\mathrm a,\mathrm s$ | 4
+    - 3 | $\mathrm b{:}5$ | $\mathrm s{:}8$ | không có | $\mathrm s$ | $\mathrm b,\mathrm a,\mathrm s$ | 4
+  - "Lượt 1: $g=f$, không dừng." (cùng hàng 1)
+  - "Lượt 3: $\mathrm s$ vẫn trong $C$." (fragment cuối)
+- **Hình:** `tim-chum-slide.svg` (S6), `figure.handrun-stack`, lớp 0 là trạng thái khởi tạo; lớp 1–3 (`tim-chum-run-1..3.svg`, nền đặc) là trạng thái sau lượt 1–3: đỉnh "đã đo" tô nền, đỉnh "trong $W$" viền đậm, đỉnh "chờ mở" vòng nét đứt, mũi tên "đang mở" trên $g$; lớp 1 có nhãn "chùm giữ s" trên $\mathrm s$; lớp 2 có nhãn "rời $W$" trên $\mathrm e$; mỗi lớp gắn nhãn "$f$" trên đỉnh xa nhất của $W$, như S5b.
+- **Fragment:** ba bước *lấy ứng viên*, *kiểm dừng*, *mở rộng* của mỗi lượt gộp thành một fragment (hàng bảng và lớp hình cùng `data-fragment-index`); dòng "Lượt 1: …" cùng `data-fragment-index` với hàng 1; dòng "Lượt 3: …" là fragment cuối.
+- **Ghi chú diễn giả:** lượt 1: $g=\mathrm e=f$, $f\prec g$ sai nên mở rộng $\mathrm e$; $\mathrm a{:}7$, $\mathrm s{:}8$ vào $W$ và $C$. Lượt 2: $\mathrm b{:}5$ đứng trước gốc $\mathrm e{:}9$, thay $\mathrm e$; $\mathrm e$ đã đo, không đo lại. Lượt 3: láng giềng duy nhất của $\mathrm b$ đã đo. Đi tham lam bỏ $\mathrm s$ ở lần chuyển 1; với $ef=3$, $\mathrm s$ còn trong $W$ và trong $C$. Nguồn: ghi chú Bài 07, Ví dụ 07.6.
+- **Quyết định:** thêm; vòng 2: sửa lỗi số liệu ($\mathrm e$ rời $W$ ở lượt 2, không phải lượt 3); cột "$f$ khi kiểm" (báo cáo rà mạch 2, vòng 2); vòng 3: nhãn "$f$" mỗi lớp của S6 (báo cáo rà mạch 2, vòng 3). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-07` — Ví dụ: tìm kiếm chùm với $ef=3$ ▶
+
+- **Mạch / bước:** 2, chạy tay (lượt 4–7), cùng tiêu đề với trang trước.
+- **Mục đích:** thấy nhánh $\mathrm s,\mathrm t,\mathrm u,\mathrm z$ được mở và thủ tục dừng khi $C$ rỗng.
+- **Việc của sinh viên:** chỉ ra vì sao lượt 4 không dừng.
+- **Loại NT30:** trạng thái (bảng vết và S6, lớp 4–7).
+- **Nguồn:** Ví dụ 07.6 (lượt 4–7), hình `do-thi-chum.svg`.
+- **Mặt trang:** `data-handrun=true`.
+  - "Lượt 4: $g=f$, không dừng."
+  - bảng `Lượt | $g$ | $f$ | Đo thêm | $C$ | $W$ | $\lvert V\rvert$` (mỗi hàng một fragment):
+    - 4 | $\mathrm s{:}8$ | $\mathrm s{:}8$ | $\mathrm t{:}4$ thay $\mathrm s$ | $\mathrm t$ | $\mathrm t,\mathrm b,\mathrm a$ | 5
+    - 5 | $\mathrm t{:}4$ | $\mathrm a{:}7$ | $\mathrm u{:}2$ thay $\mathrm a$ | $\mathrm u$ | $\mathrm u,\mathrm t,\mathrm b$ | 6
+    - 6 | $\mathrm u{:}2$ | $\mathrm b{:}5$ | $\mathrm z{:}1$ thay $\mathrm b$ | $\mathrm z$ | $\mathrm z,\mathrm u,\mathrm t$ | 7
+    - 7 | $\mathrm z{:}1$ | $\mathrm t{:}4$ | không có | rỗng | $\mathrm z,\mathrm u,\mathrm t$ | 7
+  - "*Trả kết quả:* $W=\{\mathrm z,\mathrm u,\mathrm t\}$ sau 7 phép đo; đi tham lam: $\mathrm b$ sau 4."
+- **Hình:** `tim-chum-run-3.svg` làm lớp 0 (trạng thái sau lượt 3), lớp 4–7 (`tim-chum-run-4..7.svg`, nền đặc) như trang trước; lớp 7 có đường $\mathrm e,\mathrm s,\mathrm t,\mathrm u,\mathrm z$ viền đậm.
+- **Fragment:** bốn lượt, mỗi lượt một fragment (hàng bảng và lớp hình cùng chỉ số); dòng "Lượt 4: …" hiện ngay sau hàng 4, để sinh viên đoán trước; dòng "*Trả kết quả:*" là fragment cuối.
+- **Ghi chú diễn giả:** ở lượt 4, $f\prec\mathrm s$ sai vì $\mathrm s$ chính là $f$, nên $\mathrm s$ được mở rộng; $\mathrm t{:}4$ thay $\mathrm s$. Mỗi lượt sau, đỉnh mới đứng trước gốc và thay gốc. Lượt 7, $\mathrm z$ không còn láng giềng chưa đo; $C$ rỗng nên vòng lặp kết thúc mà không qua *kiểm dừng*. Kết quả đúng ba đỉnh gần $q$ nhất của đồ thị. Nguồn: ghi chú Bài 07, Ví dụ 07.6.
+- **Quyết định:** thêm; vòng 2: dòng kết so với đi tham lam (cái giá: thêm 3 phép đo được $\mathrm z$) (báo cáo rà mạch 2, vòng 2). **Số đếm:** 28 (trần 30). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-08` — Cài đặt: điểm cần lưu ý
+
+- **Mạch / bước:** 2, bước 7 (cài đặt).
+- **Mục đích:** bốn điểm khi cài TÌM-TRÊN-TẦNG bằng Python, không mã.
+- **Việc của sinh viên:** ghép mỗi điểm với một bước của listing.
+- **Loại NT30:** bảng.
+- **Nguồn:** đoạn "Cài đặt" sau Ví dụ 07.6; `materials/lec-07/code/do_thi.py` (`tim_tren_tang`, `tim_tren_tang_co_dem`).
+- **Mặt trang:**
+  - bảng `Bước | Cần lưu ý`: *khởi tạo* | $V$ là tập băm: tra $O(1)$; *giữ* | $W$ lưu $(-\delta,-v)$ trong `heapq`; *lấy ứng viên* | $C$ là `heapq` theo $(\delta,v)$; *mở rộng* | thêm $y$ vào $V$ khi đo
+- **Ghi chú diễn giả:** đánh dấu $y$ vào $V$ ngay khi đo để không đo hai lần; đếm lời gọi `kc` để kiểm Mệnh đề 07.9 (c). Hàm `tim_tren_tang(q, ep, ef, G, kc)` dùng `giu_k_nho_nhat` của quét đầy đủ cho $W$; đỉnh là số nguyên, `kc(q, v)` trả khoảng cách. Đánh số $\mathrm e,\mathrm a,\mathrm b,\mathrm s,\mathrm t,\mathrm u,\mathrm z$ là $0,\ldots,6$, lời gọi trên đồ thị bảy đỉnh với $ef=3$ trả $[(1,6),(2,5),(4,4)]$, tức $\mathrm z$, $\mathrm u$, $\mathrm t$. Bản có bộ đếm đếm số lời gọi `kc`, bằng $\lvert V\rvert$. Nguồn: ghi chú Bài 07, §2.3, đoạn "Cài đặt"; gói `materials/lec-07/code/`.
+- **Quyết định:** thêm. **Số đếm:** 26 (trần 40). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-09` — Tính đúng: TÌM-TRÊN-TẦNG
+
+- **Mạch / bước:** 2, bước 8 (đánh giá: bất biến, Mệnh đề 07.9, Hệ quả 07.10).
+- **Mục đích:** phát biểu điều tìm kiếm chùm bảo đảm và nối với Mệnh đề 07.4.
+- **Việc của sinh viên:** đối chiếu (a) với $W=\{\mathrm z,\mathrm u,\mathrm t\}$ của trang chạy tay.
+- **Loại NT30:** chữ (mệnh đề).
+- **Nguồn:** Mệnh đề 07.9, Hệ quả 07.10, câu sau chứng minh 07.9.
+- **Mặt trang:**
+  - "**Mệnh đề.** Khi dừng:"
+  - "(a) $W$: $\min(ef,\lvert V\rvert)$ đỉnh đầu theo $\prec$ của $V$;"
+  - "(b) mọi láng giềng của $W$ đã đo;"
+  - "(c) số phép đo bằng $\lvert V\rvert$."
+  - "**Hệ quả.** Đỉnh đầu của $W$ là cực tiểu cục bộ, vì (a), (b)."
+  - "$K\le ef$: $\operatorname{recall@}K(q)=\lvert V\cap\mathcal N_K(q)\rvert/K$."
+  - "Đỉnh chưa đo có thể gần hơn."
+- **Ghi chú diễn giả:** giả thiết: $G$ hữu hạn, $ef\ge1$, khoảng cách đo chính xác. Hệ quả suy từ (a) và (b): đỉnh đầu của $W$ đứng đầu $V$ và mọi láng giềng của nó đã đo. Quy tắc dừng chỉ so các ứng viên đã đo, nên đỉnh chưa đo vẫn có thể gần $q$ hơn. (c): mỗi phép đo ứng với một đỉnh vừa vào $V$. Hệ quả 07.10: đỉnh đầu đứng đầu $V$ theo (a) và mọi láng giềng của nó thuộc $V$ theo (b), nên không láng giềng nào đứng trước nó; với $ef=1$, tìm kiếm chùm đo đúng các đỉnh mà đi tham lam đo. Dòng cuối là Mệnh đề 07.4 áp vào $V$. Với đồ thị bảy đỉnh và $ef=3$: $V$ gồm cả bảy đỉnh, $W=\{\mathrm z,\mathrm u,\mathrm t\}$ đúng ba đỉnh đầu. Bảo đảm chỉ nói về $V$; đỉnh không đi tới được từ $ep$ không bao giờ được đo. Nguồn: ghi chú Bài 07, Mệnh đề 07.9, Hệ quả 07.10.
+- **Quyết định:** thêm; vòng 2: Hệ quả nêu lý do (a), (b) (báo cáo rà mạch 2, vòng 2). **Số đếm:** 50 (trần 50). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-10` — Ý tưởng chứng minh: tính đúng của tìm kiếm chùm
+
+- **Mạch / bước:** 2, bước 8 (bất biến: khởi tạo, duy trì, kết thúc).
+- **Mục đích:** ba bước chứng minh Mệnh đề 07.9 (a), (b).
+- **Việc của sinh viên:** chỉ ra chỗ dùng "đỉnh rời $W$ không quay lại".
+- **Loại NT30:** danh sách đánh số các bước.
+- **Nguồn:** chứng minh Mệnh đề 07.9 (nhãn *Khởi tạo*, *Duy trì*, *Kết thúc*).
+- **Mặt trang:**
+  - "**Bất biến:** $W$ gồm $\min(ef,\lvert V\rvert)$ đỉnh đầu của $V$."
+  - danh sách đánh số, tên bước in nghiêng:
+    - "*Khởi tạo.* Như QUÉT-ĐẦY-ĐỦ trên $V=ep$."
+    - "*Duy trì.* Đỉnh mới qua GIỮ-K-NHỎ-NHẤT một lần, vào $C$ tối đa một lần: dừng."
+    - "*Kết thúc.* Rời $W$ thì không quay lại, nên $w\in W$ đã vào $C$; chưa mở thì $g\preceq w\preceq f\prec g$, vô lý."
+- **Ghi chú diễn giả:** bất biến: $W$ gồm $\min(ef,\lvert V\rvert)$ đỉnh đứng đầu của $V$ hiện tại. Duy trì: mỗi đỉnh vào $C$ nhiều nhất một lần (khi vừa vào $V$ hoặc thuộc $ep$), mỗi lượt lấy một đỉnh khỏi $C$, nên vòng lặp kết thúc. Kết thúc: một đỉnh chỉ vào $W$ ngay lúc được đo và đã rời $W$ thì không quay lại, nên $w\in W$ lúc dừng đã vào $C$ lúc được đo; nếu nó còn trong $C$ thì vòng lặp dừng ở *kiểm dừng* với $g$ đứng đầu $C$, và $g\preceq w\preceq f\prec g$ mâu thuẫn. $w$ cũng không phải $g$ của lượt dừng vì $f\prec g$ cho $g\notin W$. Vậy $w$ đã qua *mở rộng*. Nguồn: ghi chú Bài 07, chứng minh Mệnh đề 07.9.
+- **Quyết định:** thêm; vòng 2: Khởi tạo nói ý (quét đầy đủ trên $ep$); Kết thúc nêu tiền đề "rời $W$ không quay lại" (báo cáo rà mạch 2, vòng 2). **Số đếm:** 49 (trần 50). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-11` — Ví dụ: $ef=2$ dừng sớm
+
+- **Mạch / bước:** 2, bước 8 (trường hợp biên); câu hỏi của mạch 2 (NT33).
+- **Mục đích:** thấy bước *kiểm dừng* chặn $\mathrm s$ khi chùm hẹp.
+- **Việc của sinh viên:** chạy tay bốn lượt với $ef=2$ và trả lời.
+- **Loại NT30:** trạng thái (S7).
+- **Nguồn:** Ví dụ 07.7, hình `note-do-thi-ef2.svg`.
+- **Mặt trang:**
+  - "**Câu hỏi:** với $ef=2$ từ $\mathrm e$, $W$ khi dừng và số phép đo?"
+  - "**Lời giải:** $W=\{\mathrm b,\mathrm a\}$ sau 4 phép đo; lượt 4, $f=\mathrm a$ đứng trước $g=\mathrm s$."
+- **Hình:** `do-thi-ef2-slide.svg` (S7): đồ thị bảy đỉnh khi dừng: e, a, s, b "đã đo"; b, a viền đậm "trong $W$"; s vòng nét đứt "bị chặn", "rời $W$ lượt 2"; nhãn "$f=\mathrm a{:}7$" trên a, "$g=\mathrm s{:}8$" trên s, "a, b đã mở"; t, u, z nét mờ "chưa đo".
+- **Ghi chú diễn giả:** lượt 1: $g=\mathrm e=f$; đo $\mathrm a{:}7$, rồi $\mathrm s{:}8$ thay $\mathrm e$; $W=\{\mathrm a,\mathrm s\}$, $C=\{\mathrm a,\mathrm s\}$. Lượt 2: $g=\mathrm a$, $f=\mathrm s$; $\mathrm b{:}5$ thay $\mathrm s$; $W=\{\mathrm b,\mathrm a\}$, $C=\{\mathrm b,\mathrm s\}$. Lượt 3: $\mathrm b$ không thêm đỉnh. Lượt 4: $g=\mathrm s{:}8$, $f=\mathrm a{:}7\prec\mathrm s$, dừng. Đáp án sai thường gặp: $W=\{\mathrm z,\mathrm u\}$, khi nghĩ $\mathrm s$ còn trong $C$ thì vẫn được mở. $\mathrm s$ có trong $C$ nhưng bị chặn ở *kiểm dừng*, nên $\mathrm t,\mathrm u,\mathrm z$ không được đo. Nguồn: ghi chú Bài 07, Ví dụ 07.7.
+- **Quyết định:** thêm. **Số đếm:** 26 (trần 30). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-12` — Chi phí: TÌM-TRÊN-TẦNG
+
+- **Mạch / bước:** 2, bước 8 (độ phức tạp theo trường hợp).
+- **Mục đích:** đếm phép đo ở trường hợp ít nhất, xấu nhất và trên đồ thị bảy đỉnh.
+- **Việc của sinh viên:** đọc bảng và so ba giá trị $ef$.
+- **Loại NT30:** bảng và công thức có chú giải.
+- **Nguồn:** khối "Chi phí" của Thuật toán 07.8; Hệ quả 07.10; câu sau Ví dụ 07.7.
+- **Mặt trang:**
+  - công thức hiển thị: $\underbrace{\lvert\tA{V}\rvert D}_{(1)}+\underbrace{O(\lvert V\rvert\log\lvert V\rvert)}_{(2)}\qquad \underbrace{N(4D+s_{id}\Delta)}_{(3)}\ \text{byte}$
+  - `.formula-legend`: "(1) phép đo; (2) heap; (3) véc-tơ; $s_{id}$ byte mỗi mã."
+  - công thức hiển thị (dòng thay số): $\lvert V\rvert\cdot3072\le10^{10}\ \Rightarrow\ \lvert V\rvert\le3{,}26\cdot10^6$
+  - bảng `Trường hợp | Phép đo $\lvert V\rvert$`: ít nhất | $1+\lvert G[ep]\rvert$; xấu nhất | mọi đỉnh tới được; trung bình | đo trên dữ liệu; bảy đỉnh | $ef=1,2$: 4; $ef=3$: 7
+  - "$V$ lớn dần theo cạnh: đường dài, đo nhiều."
+- **Ghi chú diễn giả:** $4D$: véc-tơ gốc, 4 byte mỗi số; $s_{id}\Delta$: danh sách kề, mỗi đỉnh tối đa $\Delta$ mã đỉnh, mỗi mã $s_{id}$ byte. Đỉnh không đi tới được từ $ep$ thì không bao giờ được đo (trường hợp biên của Thuật toán 07.8). hàng "ít nhất": lượt 1 luôn mở điểm vào. Hàng "ít nhất" giả sử $ep$ một đỉnh; hàng "xấu nhất" đếm các đỉnh đi tới được từ $ep$. Với $ep$ một đỉnh, lượt đầu không dừng vì $g=f$, nên mọi láng giềng của điểm vào được đo. Trường hợp xấu nhất xảy ra khi $ef$ không nhỏ hơn số đỉnh đi tới được: mọi đỉnh này được đo. Hệ quả 07.10: với $ef=1$ và một điểm vào, thuật toán đo đúng các đỉnh mà đi tham lam đo và trả đúng đỉnh dừng của nó; trên đồ thị bảy đỉnh, $ef=1$ và $ef=2$ cùng 4 phép đo, $ef=3$ 7 phép đo và tìm được $\mathrm z$. hnswlib yêu cầu $ef\ge K$; pgvector đặt `hnsw.ef_search` mặc định 40 và ghi rằng giá trị lớn hơn cho độ thu hồi cao hơn, truy vấn chậm hơn (Nhận xét 07.11). Nguồn: ghi chú Bài 07, Thuật toán 07.8, Hệ quả 07.10, Nhận xét 07.11.
+- **Quyết định:** thêm; vòng 2: nghĩa của $s_{id}$; dòng kết nói hệ quả (đường dài thì đo nhiều), cầu sang mạch 3 (báo cáo rà mạch 2, vòng 2). **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+#### `lec07-s02-13` — Bài tập: đi tham lam từ $\mathrm s$
+
+- **Mạch / bước:** 2, bước 10 (bài tập cuối mạch).
+- **Mục đích:** luyện TÌM-TRÊN-TẦNG với $ef=1$ và điểm vào khác.
+- **Việc của sinh viên:** chạy bốn lượt, ghi đỉnh tốt nhất.
+- **Loại NT30:** bảng (lời giải).
+- **Nguồn:** Bài tập 07.3 và lời giải.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.3):** $ep=\{\mathrm s\}$, $ef=1$; đỉnh trả về, số phép đo?"
+  - "**Lời giải:**"
+  - bảng `Lượt | $g$ | Đo thêm | Đỉnh tốt nhất`: 1 | $\mathrm s{:}8$ | $\mathrm e{:}9$, $\mathrm t{:}4$ | $\mathrm t$; 2 | $\mathrm t$ | $\mathrm u{:}2$ | $\mathrm u$; 3 | $\mathrm u$ | $\mathrm z{:}1$ | $\mathrm z$; 4 | $\mathrm z$ | không có | $\mathrm z$
+  - "Trả $\mathrm z$ sau 5 phép đo; từ $\mathrm e$ chỉ được $\mathrm b$: điểm vào quyết định kết quả."
+- **Ghi chú diễn giả:** lượt 1, $\mathrm e{:}9$ không được giữ vì đứng sau $\mathrm s{:}8$; chỉ đỉnh thay được đỉnh tốt nhất mới vào $C$. Năm phép đo: $\mathrm s,\mathrm e,\mathrm t,\mathrm u,\mathrm z$. $\mathrm z$ có khoảng cách nhỏ nhất trong bảy đỉnh, nên là cực tiểu cục bộ, đúng Hệ quả 07.10; từ $\mathrm e$ cùng thủ tục dừng ở $\mathrm b$, nên kết quả phụ thuộc điểm vào. Bài tập 07.4 (thứ tự duyệt láng giềng) làm ở nhà. Nguồn: ghi chú Bài 07, Bài tập 07.3.
+- **Quyết định:** thêm. **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-02`. **Mục tiêu:** 2.
+
+### Mạch 3 — Cải tiến: đồ thị thế giới nhỏ phân tầng (HNSW)
+
+#### `lec07-s03-00` — Cải tiến: đồ thị thế giới nhỏ phân tầng (HNSW)
+
+- **Vị trí:** điểm vào mạch 3, `section.strand-title`, `id="mach-3"`.
+- **Mặt trang:**
+  - số "3."; tên mạch
+  - keys: "cạnh dài và tầng thưa · truy vấn qua các tầng · phép chèn · phân phối tầng · bộ nhớ của đồ thị phân tầng"
+- **Ghi chú diễn giả:** mạch 2 cho TÌM-TRÊN-TẦNG và bảo đảm trên tập đã đo; trên đường thẳng, đường đi từ một đầu có thể dài $N-1$ bước. Ý cốt lõi: đường theo cạnh ngắn thì dài; các tầng thưa có cạnh dài đưa điểm vào tới gần $q$, mỗi điểm vẫn ít láng giềng. Đầu ra: kho mười tỷ véc-tơ cần tối đa khoảng $125{,}5$ TB, trong đó véc-tơ gốc ít nhất $97{,}9\%$, nên mạch 4 nén véc-tơ. Nguồn: ghi chú Bài 07, §3.
+- **Quyết định:** vòng 3: bỏ dòng dẫn, ý cốt lõi vào ghi chú diễn giả; từ khóa là kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú, không số hay đối tượng của ví dụ (NT-DSFA-17). **Số đếm:** không tính (trang tiêu đề mạch). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-01` — Ví dụ: cạnh dài trên đường thẳng mười hai điểm
+
+- **Mạch / bước:** 3, bước 9 (giới hạn của TÌM-TRÊN-TẦNG) và bước 5 (ý tưởng cải tiến).
+- **Mục đích:** thấy cạnh dài rút số bước, và chỉ khi đường đi chạm đầu cạnh.
+- **Việc của sinh viên:** đếm số lần chuyển trên hai đồ thị.
+- **Loại NT30:** so sánh (S8).
+- **Nguồn:** Ví dụ 07.8, hình `note-canh-dai-mot-chieu.svg`.
+- **Mặt trang:**
+  - "$q=6{,}4$; đi tham lam từ $s$."
+  - "Ba cạnh dài: 3 bước thay 6."
+  - "Chỉ thêm $a_4$–$a_8$: vẫn 6 bước."
+  - "Mỗi bước đo láng giềng: đường dài, nhiều phép đo."
+- **Hình:** `canh-dai-slide.svg` (S8): hai hàng mười hai điểm, trục ghi "$s=0$", "$a_i=i$". Hàng trên: đường $s,a_1,\ldots,a_6$ đậm, nhãn "6 bước". Hàng dưới: ba cung dài phía trên trục, đường $s,a_4,a_5,a_6$ đậm, nhãn "3 bước"; $q$ đánh dấu giữa $a_6$ và $a_7$ trên cả hai hàng; dưới $a_4,\ldots,a_8$ của cả hai hàng số nhỏ màu xám "2,4", "1,4", "0,4", "0,6", "1,6" (khoảng cách tới $q$); cung $s$–$a_4$ nhãn "có ích". Hàng trên thêm cung $a_4$–$a_8$ nét đứt mờ, nhãn "không dùng"; tại $a_4$ nhãn "tới đây: 4 bước"; giữa $a_5$ và $a_8$ nhãn "1,4 < 1,6". Khẳng định của hình là dòng hai và dòng ba.
+- **Ghi chú diễn giả:** lần chuyển 1 từ $s$ ($6{,}4$): láng giềng $a_1$ ($5{,}4$), $a_4$ ($2{,}4$), chuyển tới $a_4$; lần chuyển 2 từ $a_4$: $a_3$ ($3{,}4$), $a_5$ ($1{,}4$), $a_8$ ($1{,}6$), chuyển tới $a_5$; lần chuyển 3 tới $a_6$ ($0{,}4$), rồi dừng vì $a_5$, $a_7$ xa hơn. Nếu chỉ có cạnh $a_4$–$a_8$, đường từ $s$ đi qua $a_1,a_2,a_3$ trước khi chạm $a_4$, rồi tới $a_5$, $a_6$: vẫn 6 bước. Trên mười hai điểm, số phép đo của hai đồ thị không khác nhau đáng kể; lợi ích của đường ngắn hiện ra trên kho lớn, khi đường đi dài hàng triệu bước. Cạnh dài cần đặt sao cho đường đi từ điểm vào chạm tới đầu của nó; đồ thị phân tầng đặt chúng vào các tầng thưa phía trên. Nguồn: ghi chú Bài 07, Ví dụ 07.8.
+- **Quyết định:** thêm; vòng 2: bỏ "Ít bước, ít phép đo" (sai trên ví dụ nhỏ); S8 vẽ trường hợp chỉ có $a_4$–$a_8$ (báo cáo rà mạch 3, vòng 2); vòng 3: khoảng cách tới $q$ dưới $a_4,\ldots,a_8$, $q$ trên cả hai hàng, nhãn "có ích" (báo cáo rà mạch 3, vòng 3). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-02` — Định nghĩa: đồ thị thế giới nhỏ phân tầng
+
+- **Mạch / bước:** 3, bước 5 (ý tưởng) và định nghĩa cấu trúc.
+- **Mục đích:** nêu các tầng lồng nhau, mỗi tầng một đồ thị lân cận, một điểm vào trên cùng.
+- **Việc của sinh viên:** đọc $Y_2\subseteq Y_1\subseteq Y_0$ trên hình.
+- **Loại NT30:** cấu trúc (S9).
+- **Nguồn:** đoạn sau Ví dụ 07.8, Định nghĩa 07.12, đoạn mở §3.2.
+- **Mặt trang:**
+  - "**Định nghĩa.** Điểm $y$ có tầng (layer) ngẫu nhiên $\ell(y)$; $G_h$ trên $Y_h$; điểm vào $v_0\in Y_L$."
+  - công thức hiển thị: $Y_h=\{y:\ell(y)\ge h\},\qquad L=\max_y\ell(y),\qquad Y_L\subseteq\cdots\subseteq Y_1\subseteq Y_0$
+  - "Tầng thưa: nối điểm kề đã là cạnh dài, dùng ngay từ đầu."
+- **Hình:** `phan-tang-slide.svg` (S9): ba dải ngang "tầng 2", "tầng 1", "tầng 0" của đường thẳng mười hai điểm; tầng 2 gồm $s,a_4,a_8$ nối hai cạnh $s$–$a_4$, $a_4$–$a_8$, nhãn "4 đơn vị", "cạnh dài" (cùng nét với S8); tầng 1 gồm $s,a_2,\ldots,a_{10}$ nối các điểm kề, nhãn "2 đơn vị"; tầng 0 đủ mười hai điểm nối các điểm kề; nét đứt dọc nối bản sao của cùng một điểm; nhãn "điểm vào" trên $s$ ở tầng 2; nhãn "$ef=1$" bên hai tầng trên, "$ef\ge K$" bên tầng 0; nhãn "chọn đều để đếm" ở góc hình (tầng thật rút ngẫu nhiên khi chèn); nhãn "$a_{11}$: tầng 0" (vì sao tầng 2 không có cạnh $a_8$–$a_{11}$ của trang trước). Khẳng định của hình là dòng "Tầng thưa: …".
+- **Ghi chú diễn giả:** tầng của mỗi điểm được rút ngẫu nhiên khi chèn (Mục 3.3). $Y=Y_0\supseteq Y_1\supseteq\cdots\supseteq Y_L\ne\varnothing$, với $L=\max_y\ell(y)$. Mỗi tầng trên chỉ cần trả một điểm gần $q$ để làm điểm vào cho tầng dưới, nên dùng $ef=1$; tầng 0 chứa mọi điểm và trả kết quả, nên dùng $ef\ge K$. Tầng 2 vượt bốn đơn vị mỗi bước, tầng 1 vượt hai đơn vị. Nguồn: ghi chú Bài 07, Định nghĩa 07.12, §3.2.
+- **Quyết định:** thêm; vòng 2: $Y_h$ thành công thức hiển thị; câu nối đủ hai vế; nói rõ hình chọn tầng đều (báo cáo rà mạch 3, vòng 2). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-03` — Thuật toán: TÌM-HNSW
+
+- **Mạch / bước:** 3, bước 6 (listing).
+- **Mục đích:** mã giả của truy vấn: $L$ lời gọi với $ef=1$, một lời gọi ở tầng 0.
+- **Việc của sinh viên:** chỉ ra lời gọi TÌM-TRÊN-TẦNG nào dùng $ef$.
+- **Loại NT30:** listing.
+- **Nguồn:** Thuật toán 07.13.
+- **Mặt trang:**
+  - "Như TÌM-TRÊN-TẦNG, nhưng các tầng trên chọn điểm vào cho tầng 0."
+  - "**Đầu vào:** $q$, $K$, $ef\ge K$, $G_0,\ldots,G_L$, $v_0$."
+  - "**Đầu ra:** $K$ đỉnh đầu của $W$ ở tầng 0."
+
+```
+TÌM-HNSW(q, K, ef)
+  ep ← {v₀}                                    ▷ khởi tạo
+  với h = L, L−1, …, 1:                        ▷ xuống tầng
+    ep ← {đỉnh đầu của TÌM-TRÊN-TẦNG(q, ep, 1, Gₕ)}
+  W ← TÌM-TRÊN-TẦNG(q, ep, ef, G₀)             ▷ tìm ở tầng 0
+  trả K đỉnh đầu của W                         ▷ trả kết quả
+```
+
+- **Ghi chú diễn giả:** mỗi lời gọi dừng theo Mệnh đề 07.9, nên thuật toán dừng sau $L+1$ lời gọi. Với $L=0$, thuật toán là TÌM-TRÊN-TẦNG trên $G_0$ từ $v_0$. Chi phí là tổng số phép đo của $L+1$ lời gọi; trường hợp xấu nhất, mỗi lời gọi đo mọi đỉnh đi tới được trong tầng của nó. Cài đặt: chỉ mục là từ điển `cm` với `cm['Y']`, `cm['G'][h]`, `cm['vao']`; hàm `tim_hnsw` gọi `tim_tren_tang` $L+1$ lần. Nguồn: ghi chú Bài 07, Thuật toán 07.13.
+- **Quyết định:** thêm; listing 6 dòng. **Số đếm:** 29 (trần 40). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-04` — Ví dụ: truy vấn ba tầng ▶
+
+- **Mạch / bước:** 3, chạy tay ngay sau listing; ví dụ tính tay của mạch (NT23).
+- **Mục đích:** chạy TÌM-HNSW trên ba tầng và đếm phép đo.
+- **Việc của sinh viên:** điền đường đi và số phép đo của mỗi tầng.
+- **Loại NT30:** trạng thái (bảng vết và S10).
+- **Nguồn:** Ví dụ 07.9, hình `note-do-thi-nhieu-tang.svg`.
+- **Mặt trang:** `data-handrun=true`.
+  - "$q=6{,}4$, $ef=3$."
+  - bảng `Bước | Tầng | Đã đo | Kết quả` (mỗi hàng một fragment):
+    - *xuống tầng* | 2 | $s,a_4,a_8$ | $ep=\{a_8\}$
+    - *xuống tầng* | 1 | $a_8,a_6,a_{10},a_4$ | $ep=\{a_6\}$
+    - *tìm ở tầng 0* | 0 | $V_0=\{a_6,a_5,a_7,a_8,a_4\}$ | $W=\{a_6,a_7,a_5\}$
+  - "*Trả kết quả:* $a_6,a_7,a_5$; 3 bước thay 6; 12 phép đo thay 9 (một tầng)."
+- **Hình:** `ba-tang-slide.svg` (S10), `figure.handrun-stack`: lớp 0 là ba dải tầng như S9; lớp 1–3 (`ba-tang-run-1..3.svg`, trong suốt, cộng dồn) tô đường đi của tầng 2, tầng 1, tầng 0 và vòng nét đứt quanh điểm vào của tầng dưới; điểm vào của mỗi tầng mang dấu "đo lại"; lớp 3 viền đậm $a_6,a_7,a_5$, nhãn "kết quả"; nhãn "K = ef = 3" ở góc hình; nhãn số bước trên đường đi: "2 bước" ở tầng 2, "1 bước" ở tầng 1; nhãn "gần $q$ nhất" tại $a_8$ của tầng 2 (điểm vào tầng 1), "chỉ thêm $a_6$" giữa $a_4$ và $a_8$ ở tầng 1.
+- **Fragment:** ba hàng bảng cùng ba lớp hình (cùng `data-fragment-index`); dòng "*Trả kết quả:*" là fragment cuối.
+- **Ghi chú diễn giả:** $K=3$. 9 là số phép đo của TÌM-TRÊN-TẦNG trên tầng 0 từ $s$ với $ef=3$. Tầng 2: từ $s$ ($6{,}4$) tới $a_4$ ($2{,}4$), rồi $a_8$ ($1{,}6$); láng giềng duy nhất của $a_8$ là $a_4$; đo $s,a_4,a_8$. Tầng 1: từ $a_8$, $a_6$ ($0{,}4$) gần hơn $a_{10}$ ($3{,}6$); từ $a_6$, $a_4$ xa hơn; đo $a_8,a_6,a_{10},a_4$. Tầng 0: lượt 1 mở $a_6$, đo $a_5$, $a_7$; lượt 2 mở $a_7$, đo $a_8$ ($1{,}6$), không giữ; lượt 3 mở $a_5$, đo $a_4$, không giữ. Hai tầng trên đi 3 bước thay cho 6, nhưng mỗi lời gọi đo lại điểm vào của nó, nên 12 phép đo nhiều hơn 9 của TÌM-TRÊN-TẦNG từ $s$ trên tầng 0. Lợi ích của các tầng hiện ra khi kho lớn: tầng 1 chỉ thêm $a_6$ giữa hai điểm kề $a_4$, $a_8$ của tầng 2, nên đi đúng 1 bước. Nguồn: ghi chú Bài 07, Ví dụ 07.9.
+- **Quyết định:** thêm; vòng 2: nhãn $V_0$; nguồn của số 9 (báo cáo rà mạch 3, vòng 2); vòng 3: $K=3$ thành nhãn trên S10 (mặt trang ở trần 30); nhãn số bước mỗi tầng và "chỉ thêm $a_6$" trên S10 (báo cáo rà mạch 3, toàn bài, vòng 3). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-05` — Tính đúng: TÌM-HNSW
+
+- **Mạch / bước:** 3, bước 8 (đánh giá: tính đúng, giới hạn của bảo đảm).
+- **Mục đích:** nêu bảo đảm trên tầng 0 và điều nó không nói.
+- **Việc của sinh viên:** đối chiếu với $V_0$ của trang chạy tay.
+- **Loại NT30:** bảng (bảo đảm và không bảo đảm).
+- **Nguồn:** Hệ quả 07.14 và chứng minh; Nhận xét 07.17; đoạn về đường thẳng $N=2^n$.
+- **Mặt trang:**
+  - "**Hệ quả.** $ef\ge K$; $V_0$: tập đo ở tầng 0. TÌM-HNSW trả $\min(K,\lvert V_0\rvert)$ đỉnh đầu của $V_0$."
+  - "Vì $Y_h\subseteq Y_{h-1}$, điểm vào mỗi tầng thuộc tầng đó; tầng 0 trả tốt nhất đã đo."
+  - bảng `Bảo đảm | Không bảo đảm`:
+    - thứ tự trên $V_0$ | $V_0$ chứa $\mathcal N_K(q)$
+    - $\operatorname{recall@}K(q)=\lvert V_0\cap\mathcal N_K(q)\rvert/K$ | số phép đo nhỏ
+  - "Ba tầng: $V_0\supseteq\{a_6,a_7,a_5\}$, $\operatorname{recall@}3=1$."
+- **Ghi chú diễn giả:** chứng minh hệ quả: quy nạp theo $h$ từ $L$ xuống 1, nếu $ep\subseteq Y_h$ thì lời gọi ở tầng $h$ trả một đỉnh của $Y_h\subseteq Y_{h-1}$; bước đầu đúng vì $v_0\in Y_L$. Vậy lời gọi ở tầng 0 hợp lệ, và Mệnh đề 07.9 cho kết luận; độ thu hồi là Mệnh đề 07.4 với $V=V_0$. Trên đường thẳng $N=2^n$ với tầng $h$ gồm các bội của $2^h$, các tầng trên đo tối đa $4\log_2N$ điểm: điểm vào $p$ của tầng $h$ là điểm gần $q$ nhất của tầng $h+1$; giữa hai điểm kề nhau của tầng $h+1$, tầng $h$ có thêm một điểm, nên mỗi tầng trên đi tối đa một bước và đo không quá bốn điểm, trong khi đường trên tầng 0 từ điểm 0 có thể dài $N-1$ bước. Phép chèn là quy tắc dựa trên kinh nghiệm (heuristic); độ thu hồi của chỉ mục được đo trên tập truy vấn. Nguồn: ghi chú Bài 07, Hệ quả 07.14, Nhận xét 07.17, §3.2.
+- **Quyết định:** thêm; trang tính đúng không có hình (trần 50); vòng 2: bảng hai hàng rõ cặp; bỏ "$\Theta(N)$" (sang `s03-10`); thay "Mệnh đề 07.9" bằng nội dung; kiểm độ thu hồi trên ví dụ (báo cáo rà mạch 3, vòng 2). **Số đếm:** 49 (trần 50). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-06` — Thuật toán: CHÈN-HNSW
+
+- **Mạch / bước:** 3, bước 5 (ý tưởng) và bước 6 (listing tách thủ tục con).
+- **Mục đích:** mã giả của phép chèn: rút tầng, đi xuống, nối cạnh, đổi điểm vào.
+- **Việc của sinh viên:** chỉ ra chỗ phép chèn gọi lại TÌM-TRÊN-TẦNG.
+- **Loại NT30:** listing hai cột.
+- **Nguồn:** Thuật toán 07.16, đoạn trước nó.
+- **Mặt trang:**
+  - "Trên tầng thưa, láng giềng gần nhất đã xa: cạnh dài tự sinh."
+  - "CẮT-BẬC: ít phép đo mỗi bước, bộ nhớ bị chặn."
+  - "**Đầu vào:** $x$, $m_L$, $M$, $ef_c\ge M$."
+  - "**Chi phí:** truy vấn chùm $ef_c$, cộng $\le M$ CẮT-BẬC mỗi tầng."
+Cột trái (`<pre>` thứ nhất):
+
+```
+CHÈN-HNSW(x)
+  ℓ ← RÚT-TẦNG(m_L)   ▷ rút tầng
+  nếu đồ thị rỗng:
+    G₀…G_ℓ ← {x}; v₀ ← x; L ← ℓ
+    dừng
+  ep ← {v₀}           ▷ đi xuống
+  với h = L, …, ℓ+1:
+    W ← TÌM-TRÊN-TẦNG(x,ep,1,Gₕ)
+    ep ← {đỉnh đầu của W}
+  với h = min(L,ℓ),…,0: ▷ nối cạnh
+    W ← TÌM-TRÊN-TẦNG(x, ep,
+            ef_c, Gₕ)
+    Gₕ[x] ← CHỌN-LÁNG-GIỀNG(W, M)
+    với u ∈ Gₕ[x]:
+```
+
+Cột phải (`<pre>` thứ hai; sáu dòng đầu là phần cuối của CHÈN-HNSW, thụt lề như cột trái):
+
+```
+      thêm x vào Gₕ[u]
+      CẮT-BẬC(Gₕ, u, M′ₕ)
+    ep ← W
+  nếu ℓ > L:        ▷ đổi điểm vào
+    G_{L+1}…G_ℓ ← {x}
+    v₀ ← x; L ← ℓ
+RÚT-TẦNG(m_L) ▷ U đều trên (0,1]
+  trả ⌊−ln U · m_L⌋
+CHỌN-LÁNG-GIỀNG(W, M)
+  trả M đỉnh đầu của W
+CẮT-BẬC(Gₕ, u, M′)
+  nếu |Gₕ[u]| > M′:
+    giữ M′ đỉnh gần u nhất
+▷ M′₀ = M_max0; M′ₕ = M_max
+```
+
+- **Ghi chú diễn giả:** "$\{$đỉnh đầu của $W\}$" là đỉnh đầu của $W$ theo $\prec$, như ở TÌM-HNSW; $ef_c\ge M$; $x$ là điểm mới; $M$ là số cạnh mới của $x$, $ef_c\ge M$ là bề rộng chùm khi dựng; bậc tối đa $M'_0=M_{\max0}$ ở tầng 0, $M'_h=M_{\max}$ khi $h\ge1$; "$G_0\ldots G_\ell\leftarrow\{x\}$" là tạo các tầng chỉ chứa $x$. $M\le M_{\max}\le M_{\max0}$. Danh sách kề có hướng; bước *nối cạnh* thêm cạnh theo cả hai chiều; mỗi lần RÚT-TẦNG rút một $U$ mới, độc lập. Dừng: hai vòng có tổng $L+1$ lượt, mỗi lời gọi TÌM-TRÊN-TẦNG dừng theo Mệnh đề 07.9. Trường hợp biên: điểm đầu tiên tạo đồ thị ở bước *rút tầng*; với $\ell\ge L$, vòng *đi xuống* không có lượt nào. Chi phí: một truy vấn với bề rộng $ef_c$ trên các tầng $\min(L,\ell),\ldots,0$, cộng tối đa $M$ lần CẮT-BẬC mỗi tầng, mỗi lần sắp tối đa $M_{\max0}+1$ đỉnh. Nguồn: ghi chú Bài 07, Thuật toán 07.16.
+- **Quyết định:** thêm; listing hai cột (`div.ex-grid2`, hai khối `<pre>`): cột trái 14 dòng, cột phải 14 dòng (sáu dòng cuối của CHÈN-HNSW, ba thủ tục con, một dòng chú thích $M'$), mỗi dòng ≤ 34 ký tự; vòng 2: bậc tối đa và nghĩa của $M$, $ef_c$ vào cột phải; dòng chi phí phép chèn chuyển từ `s03-10` về đây (vòng rút gọn: ý tưởng, mã giả, độ phức tạp); ghi chú diễn giả nói "đầu …" cùng nghĩa với `s03-03` (báo cáo rà mạch 3, vòng 2); vòng 3: dòng ≤ 34 ký tự, lời gọi dài xuống dòng, `ep ← {đỉnh đầu của W}` như `s03-03`; câu cạnh dài một dấu hai chấm (báo cáo rà mạch 3, vòng 3). **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-07` — Ví dụ: chèn $x=2{,}6$ ▶
+
+- **Mạch / bước:** 3, chạy tay ngay sau listing của phép chèn.
+- **Mục đích:** chạy CHÈN-HNSW trên đồ thị ba tầng.
+- **Việc của sinh viên:** điền $ep$, $W$ và cạnh mới của mỗi tầng.
+- **Loại NT30:** trạng thái (bảng và S11).
+- **Nguồn:** Ví dụ 07.11, hình `note-chen-vi-du.svg`.
+- **Mặt trang:** `data-handrun=true`.
+  - "$\ell(x)=1$; $M=2$, $ef_c=3$, $M_{\max}=3$, $M_{\max0}=4$."
+  - bảng `Bước | Tầng | $ep$ | $W$ | Cạnh mới` (mỗi hàng một fragment):
+    - *đi xuống* | 2 | $\{s\}$ | $\{a_4\}$ | —
+    - *nối cạnh* | 1 | $\{a_4\}$ | $\{a_2,a_4,s\}$ | $x$–$a_2$, $x$–$a_4$
+    - *nối cạnh* | 0 | $\{a_2,a_4,s\}$ | $\{a_3,a_2,a_4\}$ | $x$–$a_3$, $x$–$a_2$
+  - "**Bất biến:** $x\in Y_h$ khi $h\le\ell$ (*nối cạnh*); bậc $\le M'_h$ (CẮT-BẬC); $v_0\in Y_L$ (*đổi điểm vào*)."
+- **Hình:** `chen-slide.svg` (S11), `figure.handrun-stack`: lớp 0 là ba dải tầng với $x$ tại $2{,}6$ (vòng rỗng) chỉ ở tầng 1 và tầng 0, cạnh cột nhãn "$\ell(x)=1$" (tầng 2 không có $x$); lớp 1–3 (`chen-run-1..3.svg`, trong suốt, cộng dồn): lớp 1 tô đường $s\to a_4$ ở tầng 2; lớp 2 thêm $x$ vào tầng 1, hai cạnh mới đậm ghi độ dài "0,6", "1,4"; lớp 3 như vậy ở tầng 0, ghi "0,4", "0,6". Nhãn của trường hợp ví dụ: "bậc 3: không cắt" trên $a_2$ ở tầng 1; "$\ell=1<L$" cạnh điểm vào $s$; "cả $W$" trên mũi tên $ep$ từ tầng 1 xuống tầng 0; "dài hơn" trên cạnh 1,4.
+- **Fragment:** ba hàng bảng cùng ba lớp hình; dòng bất biến là fragment thứ tư.
+- **Ghi chú diễn giả:** Ví dụ 07.11 cho sẵn $\ell(x)=1$ thay cho một lần rút. Tầng 0 nhận cả $W$ của tầng 1 làm điểm vào, nên chùm tầng 0 bắt đầu từ ba điểm gần $x$ thay cho một. Khoảng cách tới $x$: $a_3$ ($0{,}4$), $a_2$ ($0{,}6$), $a_4$ ($1{,}4$), $a_1$ ($1{,}6$), $a_5$ ($2{,}4$), $s$ ($2{,}6$), $a_6$ ($3{,}4$). Tầng 2: $a_8$ ($5{,}4$) xa hơn $a_4$. Tầng 1: TÌM-TRÊN-TẦNG từ $\{a_4\}$ với $ef_c=3$ mở $a_4$, $a_2$, $s$, đo $a_4,a_2,a_6,s$. Tầng 0: từ $\{a_2,a_4,s\}$ mở $a_2,a_3,a_4$, đo thêm $a_1,a_3,a_5$. Bậc của $a_2$, $a_4$ ở tầng 1 và $a_2$, $a_3$ ở tầng 0 là 3, không vượt $M_{\max}=3$, $M_{\max0}=4$. Đồ thị ba tầng của trang truy vấn, điểm vào $s$. Không cắt vì bậc lớn nhất là 3; điểm vào giữ nguyên vì $\ell=1<L=2$. Hàm `chen_hnsw` với `l=1` cho `cm['G'][1][12] == [2, 4]`, `cm['G'][0][12] == [3, 2]`. Nguồn: ghi chú Bài 07, Ví dụ 07.11.
+- **Quyết định:** thêm; cột $ep$ và dòng bất biến (chuyển từ trang cài đặt cũ) theo báo cáo rà mạch 3, vòng 1; vòng 2: bất biến kèm bước giữ; trường hợp của ví dụ thành nhãn S11 (báo cáo rà mạch 3, vòng 2); vòng 3: S11 vẽ $x$ chỉ ở các tầng $h\le\ell$ (báo cáo rà mạch 3, vòng 3). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-08` — Phân phối tầng
+
+- **Mạch / bước:** 3, bước 4 (tính chất của phép rút tầng: Mệnh đề 07.15).
+- **Mục đích:** nêu công thức trung tâm của các tầng: mỗi tầng giữ tỷ lệ $\rho$ của tầng dưới.
+- **Việc của sinh viên:** thay $m_L=1/\ln16$ vào ba công thức.
+- **Loại NT30:** không gian (S32) và công thức có chú giải.
+- **Nguồn:** Mệnh đề 07.15 và chứng minh.
+- **Mặt trang:**
+  - công thức hiển thị: $\ell=\lfloor-\ln U\cdot m_L\rfloor,\qquad U\sim\mathcal U(0,1]$
+  - công thức hiển thị: $\Pr[\ell\ge h]=\underbrace{\tB{\rho}^{\,h}}_{(1)},\qquad \mathbb E\lvert Y_h\rvert=\underbrace{N\tB{\rho}^{\,h}}_{(2)},\qquad \mathbb E[\ell]=\underbrace{\textstyle\sum_{h\ge1}\Pr[\ell\ge h]=\frac{\tB\rho}{1-\tB\rho}}_{(3)},\qquad \tB{\rho}=e^{-1/m_L}$
+  - `.formula-legend`: "(1) lên tầng $h$; (2) cỡ tầng; (3) bản sao ở tầng trên."
+  - công thức hiển thị (lý do của (1)): $\ell\ge h\iff U\le e^{-h/m_L}=\tB\rho^{\,h}$
+  - "$m_L=1/\ln16$: $\tB\rho=1/16$, $\mathbb E[\ell]=1/15$."
+  - "Rút độc lập với vị trí: mỗi tầng giữ chừng $\tB\rho$ tầng dưới."
+- **Hình:** `truc-U-slide.svg` (S32): trục $U$ từ 0 tới 1, vạch tại $1/16$; đoạn $[0,1/16]$ phóng to bên dưới, trong đó có vạch tại $1/256$; nhãn đoạn "$\ell=0$" trên $(1/16,1]$, "$\ell=1$" trên $(1/256,1/16]$, "$\ell\ge2$" trên $(0,1/256]$; nhãn "lại 1/16" trên đoạn phóng to. Khẳng định của hình là dòng cuối: mỗi tầng giữ tỷ lệ $\rho$ của tầng dưới.
+- **Ghi chú diễn giả:** $U$ đều trên $(0,1]$ nên $\Pr[U\le t]=t$. Chứng minh (a): vì $h$ nguyên, $\ell\ge h$ khi và chỉ khi $U\le\exp(-h/m_L)$, xác suất $\exp(-h/m_L)=\rho^h$. (b): $\lvert Y_h\rvert$ là tổng $N$ biến chỉ thị, tính tuyến tính của kỳ vọng cho $N\rho^h$. (c): một điểm có tầng $\ell$ có $\ell$ bản sao trên tầng 0, mỗi tầng $h\le\ell$ một bản, nên $\mathbb E[\ell]=\sum_{h\ge1}\Pr[\ell\ge h]=\rho/(1-\rho)$, bằng $1/15$ khi $\rho=1/16$. Hàm `rut_tang` lấy `U = 1 - rng.random()` để $U$ thuộc $(0,1]$, tránh $\ln0$. Nguồn: ghi chú Bài 07, Mệnh đề 07.15.
+- **Quyết định:** thêm; vòng 2: hình trục $U$; lý do đủ bước "$=\rho^h$"; $\mathbb E[\ell]$ dạng tổng; chú giải (3) "tầng trên mỗi điểm"; dòng trực quan thành câu khẳng định của hình (báo cáo rà mạch 3, vòng 2); vòng 3: RÚT-TẦNG thành công thức hiển thị; (3) dạng tổng $\sum\Pr[\ell\ge h]$, chú giải "bản sao ở tầng trên"; giá trị $1/15$; dòng cuối nói tầng rút độc lập với vị trí điểm, nên không chia đều như hình (báo cáo rà mạch 3, vòng 3). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-09` — Ví dụ: các tầng của kho mười tỷ véc-tơ
+
+- **Mạch / bước:** 3, bước 2 (ví dụ của phân phối tầng); câu hỏi của mạch 3 (NT33).
+- **Mục đích:** tính số điểm kỳ vọng mỗi tầng và số tầng của kho lớn.
+- **Việc của sinh viên:** chọn kỳ vọng của $\lvert Y_2\rvert$.
+- **Loại NT30:** bảng.
+- **Nguồn:** Ví dụ 07.10.
+- **Mặt trang:**
+  - "$N=10^{10}$, $\tB\rho=1/16$."
+  - "**Câu hỏi:** $\mathbb E\lvert Y_2\rvert$ bằng bao nhiêu?"
+  - "(A) $6{,}25\cdot10^8$ · (B) $3{,}91\cdot10^7$ · (C) $2{,}44\cdot10^6$ · (D) $1{,}53\cdot10^5$"
+  - "**Lời giải:** (B), $N\tB\rho^2$."
+  - bảng `$h$ | 1 | 2 | 3 | 8 | 9`: $N\tB\rho^h$ | $6{,}25\cdot10^8$ | $3{,}91\cdot10^7$ | $2{,}44\cdot10^6$ | $2{,}33$ | $0{,}146$
+  - "$h>8{,}3$: kỳ vọng dưới một điểm."
+  - công thức hiển thị: $\Pr[L\ge9]=\Pr[\lvert Y_9\rvert\ge1]\le\mathbb E\lvert Y_9\rvert=0{,}146\ \ \big(\mathbf 1[\lvert Y_9\rvert\ge1]\le\lvert Y_9\rvert\big),\qquad \Pr[L\le8]\ge0{,}854$
+  - "TÌM-HNSW: $L+1\le9$ lời gọi."
+- **Ghi chú diễn giả:** (A) là $N\rho$, tầng 1; (C) là tầng 3; (D) là $N/16^2$ tính nhầm thành $N/256^2$. Tầng $h$ có kỳ vọng dưới một điểm khi $h>\log_{16}10^{10}\approx8{,}30$. $\Pr[L\ge9]=\Pr[Y_9\ne\varnothing]\le\mathbb E\lvert Y_9\rvert\approx0{,}146$ (bất đẳng thức Markov cho biến đếm). Mỗi điểm có trung bình $1/15$ tầng ngoài tầng 0. Với xác suất ít nhất $0{,}854$, kho có không quá 9 tầng, nên TÌM-HNSW gọi TÌM-TRÊN-TẦNG không quá 9 lần. Nguồn: ghi chú Bài 07, Ví dụ 07.10.
+- **Quyết định:** thêm; vòng 2: số tầng nói bằng kỳ vọng dưới một điểm; bước $\Pr[Y_9\ne\varnothing]$ (báo cáo rà mạch 3, vòng 2); vòng 2: dấu "≤" có lý do trên công thức ($Y_9\ne\varnothing$ nghĩa là $\lvert Y_9\rvert\ge1$) (báo cáo rà toàn bài, vòng 2); vòng 3: lý do của "$\le$" ($\mathbf 1[\lvert Y_9\rvert\ge1]\le\lvert Y_9\rvert$) và $\Pr[L\le8]\ge0{,}854$ trong công thức hiển thị; dòng số lời gọi của TÌM-HNSW (khối "Dừng" của Thuật toán 07.13) (báo cáo rà mạch 3, vòng 3). **Số đếm:** 30 (trần 40). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-10` — Chi phí: TÌM-HNSW
+
+- **Mạch / bước:** 3, chi phí theo trường hợp của truy vấn (bước 8); chi phí phép chèn ở `s03-06`.
+- **Mục đích:** thấy các tầng rút số bước, còn số phép đo phụ thuộc dữ liệu; nêu chi phí phép chèn.
+- **Việc của sinh viên:** giải thích vì sao mỗi tầng trên của đường thẳng đi tối đa 1 bước; so $4\log_2N$ với $N$.
+- **Loại NT30:** bảng (các trường hợp).
+- **Nguồn:** Ví dụ 07.9 và đoạn sau nó (Mục 3.2); Nhận xét 07.17; khối "Chi phí" của Thuật toán 07.13, 07.16.
+- **Mặt trang:**
+  - công thức hiển thị: $N=2^n,\qquad Y_h=\{i:\ 2^h\mid i\},\qquad \lvert\tA{V_h}\rvert\le4\ \ (h\ge1)$
+  - "Điểm vào gần $q$ nhất ở $Y_{h+1}$; giữa hai điểm kề, $Y_h$ thêm một điểm: tối đa 1 bước."
+  - bảng `Trường hợp | Phép đo`:
+    - đường thẳng | tầng trên $\le4\log_2N$; chỉ tầng 0: tới $N$
+    - xấu nhất; trung bình | mọi đỉnh tới được; phải đo
+- **Ghi chú diễn giả:** trên mười hai điểm, các tầng rút số bước mà không rút số phép đo; lợi ích hiện ra khi kho lớn. Trên đường thẳng $N=2^n$ điểm $0,\ldots,N-1$, tầng $h$ gồm các điểm chia hết cho $2^h$; điểm vào $p$ của tầng $h$ là điểm gần $q$ nhất của tầng $h+1$, và giữa hai điểm kề nhau của tầng $h+1$, tầng $h$ chỉ có thêm một điểm, nên điểm gần $q$ nhất của tầng $h$ là $p$ hoặc $p\pm2^h$: mỗi tầng trên đi nhiều nhất một bước, đo không quá bốn điểm. Đường đi trên một tầng từ điểm $0$ có thể dài $N-1$ bước, tức $\Theta(N)$ phép đo (Nhận xét 07.17). Mỗi lần CẮT-BẬC sắp tối đa $M_{\max0}+1$ đỉnh. Khi cài phép chèn: bất biến: $x$ được thêm vào mọi tầng $h\le\ell$, nên $Y_h\subseteq Y_{h-1}$ vẫn đúng; CẮT-BẬC giữ bậc trong giới hạn mà Mệnh đề 07.18 giả thiết; bước *đổi điểm vào* giữ $v_0\in Y_L$. Mỗi tầng lưu bằng danh sách kề có hướng, nên bước *nối cạnh* thêm $u$ vào $G_h[x]$ và $x$ vào $G_h[u]$. CẮT-BẬC có thể xóa $u\to x$ trong khi $x$ vẫn giữ $x\to u$, nên $x$ có thể còn ít đỉnh trỏ tới. Hàm `chen_hnsw` có tham số `l` để đặt sẵn tầng, dùng khi chạy lại ví dụ; khi `l` là `None`, hàm gọi `rut_tang`. Bài báo HNSW đề xuất $M_{\max0}=2M$, $m_L=1/\ln M$ và $M$ trong khoảng 6–48 (hnswlib, `hnswalg.h`; Malkov và Yashunin 2020, §4.1, §4.2.3). Nguồn: ghi chú Bài 07, Thuật toán 07.16, Nhận xét 07.19.
+- **Quyết định:** thêm; thay trang "Cài đặt: điểm cần lưu ý" của bản trước (báo cáo rà mạch 3, vòng 1): điểm cài đặt chuyển vào ghi chú diễn giả, bất biến chuyển sang trang chạy tay phép chèn; vòng 2: chỉ TÌM-HNSW; lý do của cận neo vào tầng 1 của ví dụ ba tầng; thêm trường hợp xấu nhất; một đơn vị (phép đo) (báo cáo rà mạch 3, vòng 2); vòng 2: lý do của $4\log_2N$ (mỗi tầng tối đa 1 bước, 4 phép đo), cùng một đơn vị "phép đo" ở mọi ô (báo cáo rà toàn bài, vòng 2); vòng 3: sửa câu sai "mỗi tầng tối đa 1 bước" (tầng 2 của ví dụ đi 2 bước): cận chỉ cho đường thẳng $N=2^n$ với $Y_h$ là bội của $2^h$, có tiền đề điểm vào gần $q$ nhất của tầng trên; "chỉ tầng 0" thay "một tầng"; $\lvert V_h\rvert\le4$ ($V_h$: tập đo ở tầng $h$, như $V_0$ của `s03-05`) trong công thức hiển thị; S10 mang nhãn "1 bước" ở tầng 1 (báo cáo rà mạch 3, toàn bài, vòng 3). **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-11` — Chi phí: bộ nhớ của đồ thị phân tầng
+
+- **Mạch / bước:** 3, bước 8 (chi phí bộ nhớ) và bước 9 (giới hạn dẫn sang bài toán 2).
+- **Mục đích:** nêu cận bộ nhớ và thấy véc-tơ gốc chiếm gần hết.
+- **Việc của sinh viên:** thay số của kho mười tỷ véc-tơ.
+- **Loại NT30:** công thức có chú giải.
+- **Nguồn:** Mệnh đề 07.18, Ví dụ 07.12.
+- **Mặt trang:**
+  - "**Mô hình:** số thực 4 byte; $M_{\max0}=32$, $M_{\max}=16$, $\tB\rho=1/16$; $s_{id}=8$ vì $N>2^{32}$."
+  - công thức hiển thị: $\mathbb E[S]\le N\big(\underbrace{4D}_{(1)}+\underbrace{s_{id}B}_{(2)}\big)=10^{10}(12\,288+264{,}5)\approx125{,}5\ \mathrm{TB},\qquad B=M_{\max0}+M_{\max}\underbrace{\dfrac{\tB\rho}{1-\tB\rho}}_{\mathbb E[\ell]}$
+  - `.formula-legend`: "$S$: byte; (1) véc-tơ gốc; (2) láng giềng; $B$: số mã láng giềng tối đa."
+  - "Véc-tơ gốc $122{,}88$ TB ($\ge97{,}9\%$), gấp $20{,}48$ lần 6 TB: phải nén."
+- **Ghi chú diễn giả:** chứng minh: điểm $y$ có không quá $M_{\max0}+M_{\max}\ell(y)$ mã định danh; lấy kỳ vọng và dùng Mệnh đề 07.15 (c). $s_{id}=8$ vì $N=10^{10}>2^{32}\approx4{,}29\cdot10^9$. $B=32+16/15$; $8B\approx264{,}5$ byte. $125{,}5$ TB là cận trên của kỳ vọng, không phải giá trị đo. Phần cạnh tối đa $2{,}645$ TB, nên véc-tơ gốc chiếm ít nhất $122{,}88/125{,}5\approx97{,}9\%$. Riêng véc-tơ gốc đã là $122{,}88$ TB, gấp $20{,}48$ lần 6 TB: thu nhỏ cạnh không đủ, phải thay véc-tơ bằng mã ngắn. Với $\rho=1/M$ và $s_{id}=4$, liên kết mỗi điểm tối đa $52{,}8$ byte ở $M=6$ và $388{,}1$ byte ở $M=48$ (Nhận xét 07.19). Tham số của kho: $M_{\max0}=32$, $M_{\max}=16$, $\rho=1/16$, nên $B\approx33{,}07$. Nguồn: ghi chú Bài 07, Mệnh đề 07.18, Ví dụ 07.12.
+- **Quyết định:** thêm; vòng 2: "số thực 4 byte"; dòng giới hạn mở mạch 4 thay dòng trực quan (báo cáo rà mạch 3, vòng 2). **Số đếm:** 39 (trần 40). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+#### `lec07-s03-12` — Bài tập: đồ thị phân tầng trong 64 GB
+
+- **Mạch / bước:** 3, bước 10 (bài tập cuối mạch).
+- **Mục đích:** luyện Mệnh đề 07.18 và đọc đúng nghĩa của cận.
+- **Việc của sinh viên:** tính hai cận và kết luận.
+- **Loại NT30:** bảng (lời giải).
+- **Nguồn:** Bài tập 07.5 và lời giải.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.5):** $N=10^8$, $D=128$, $M_{\max}=16$, $M_{\max0}=32$ rồi 24, $\tB\rho=1/16$, $s_{id}=4$: vừa 64 GB?"
+  - "**Lời giải:** riêng véc-tơ $51{,}2$ GB; vượt cận chưa có nghĩa là không vừa, phải đo bậc thật."
+  - bảng `$M_{\max0}$ | $B$ | Byte/điểm | GB | Bảo đảm`: 32 | $33{,}07$ | $644{,}3$ | $64{,}43$ | không; 24 | $25{,}07$ | $612{,}3$ | $61{,}23$ | có
+- **Ghi chú diễn giả:** câu hỏi đầy đủ: tính cận bộ nhớ theo Mệnh đề 07.18 và cho biết mệnh đề có bảo đảm kỳ vọng bộ nhớ không vượt 64 GB không. $s_{id}=4$ đủ vì $10^8<2^{32}$. Câu (a): $512+4\cdot33{,}07\approx644{,}3$ byte; cận $64{,}43$ GB vượt 64 GB, nên Mệnh đề 07.18 không bảo đảm, nhưng chỉ mục vẫn có thể vừa: riêng véc-tơ chiếm $51{,}2$ GB, nên chỉ mục vừa khi các danh sách kề dùng trung bình không quá $(64-51{,}2)\cdot10^9/(4\cdot10^8)=32$ mã định danh mỗi điểm; cần đo bậc thật. Câu (b): $512+100{,}3=612{,}3$ byte. Kiểm tra: hiệu $10^8\cdot4\cdot8=3{,}2\cdot10^9$ byte, đúng $64{,}43-61{,}23$. Lỗi thường gặp: đọc cận vượt 64 GB thành "chắc chắn không vừa". Bài tập 07.6 ($m_L=1/\ln4$) làm ở nhà; câu tự kiểm tra 3 của §3 (TÌM-HNSW với $q=2{,}4$ trên đồ thị ba tầng) luyện chính thuật toán. Nguồn: ghi chú Bài 07, Bài tập 07.5.
+- **Quyết định:** thêm; vòng 2: lời giải nêu $51{,}2$ GB và "phải đo bậc thật" (báo cáo rà mạch 3, vòng 2); vòng 3: $M_{\max0}=32$ rồi 24 trong đề (báo cáo rà mạch 3, vòng 3). **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-03`. **Mục tiêu:** 3.
+
+### Mạch 4 — Bài toán ít byte: lượng tử hóa tích và bảng tra khoảng cách
+
+#### `lec07-s04-00` — Bài toán ít byte: lượng tử hóa tích và bảng tra khoảng cách
+
+- **Vị trí:** điểm vào mạch 4, `section.strand-title`, `id="mach-4"`.
+- **Mặt trang:**
+  - số "4."; tên mạch
+  - keys: "điểm tái dựng · cận sai lệch khoảng cách · lượng tử hóa tích · bảng tra khoảng cách · quét mã"
+- **Ghi chú diễn giả:** mạch 3 kết thúc ở $122{,}88$ TB véc-tơ gốc, gấp $20{,}48$ lần 6 TB; bài toán 2 cho tối đa 600 byte mỗi véc-tơ thay 12 288. Ý cốt lõi: lưu mã của một điểm tái dựng gần véc-tơ và tính khoảng cách bằng bảng tra; sai lệch khoảng cách bị chặn bởi sai số nén. Đầu ra: kho mã lượng tử hóa tích $5{,}12$ TB vừa 6 TB, nhưng chấm mọi mã tốn $5{,}12$ s, nên mạch 5 chỉ chấm vài danh sách. Nguồn: ghi chú Bài 07, §4.
+- **Quyết định:** vòng 3: bỏ dòng dẫn, ý cốt lõi vào ghi chú diễn giả; từ khóa là kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú, không số hay đối tượng của ví dụ (NT-DSFA-17). **Số đếm:** không tính (trang tiêu đề mạch). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-01` — Tính chất: sai lệch khi thay điểm bằng điểm tái dựng
+
+- **Mạch / bước:** 4, bước 4 (tính chất của bài toán 2: Mệnh đề 07.20).
+- **Mục đích:** nêu công thức trung tâm của bài toán 2: sai lệch khoảng cách không vượt sai số tái dựng.
+- **Việc của sinh viên:** đọc trên hình vì sao khe lớn hơn $2\varepsilon$ giữ thứ tự.
+- **Loại NT30:** công thức có chú giải và hình (S12).
+- **Nguồn:** đoạn mở §4, Mệnh đề 07.20 và chứng minh, hình `note-sai-so-tai-dung.svg`.
+- **Mặt trang:**
+  - "**Mô hình:** $\le600$ byte mỗi véc-tơ, lưu mã của $\hat y$."
+  - "**Mệnh đề.**"
+  - công thức hiển thị: $\text{(a)}\quad\big\lvert\underbrace{d(q,y)}_{(1)}-\underbrace{d(q,\hat y)}_{(2)}\big\rvert\le\underbrace{d(y,\hat y)}_{(3)}$
+  - `.formula-legend`: "(1) đúng; (2) ước lượng; (3) sai số."
+  - "(b) Sai số $\le\varepsilon$, khe $>2\varepsilon$: chọn đúng $\mathcal N_K(q)$."
+- **Hình:** `sai-so-slide.svg` (S12): bên trái tam giác $q$, $y$, $\hat y$ nhãn "bất đẳng thức tam giác", cạnh $q$–$y$ nhãn "đúng", cạnh $q$–$\hat y$ nhãn "ước lượng", cạnh $y$–$\hat y$ nhãn "sai số"; bên phải hai khung trục khoảng cách với $d_{(K)}$, $d_{(K+1)}$, mỗi điểm một đoạn dài $\pm\varepsilon$: khung trên nhãn "khe > 2ε", hai nhóm rời nhau, nhãn "chọn đúng N_K", nhóm trái nhãn "$\mathcal N_K(q)$"; ngoặc nhãn "khe" giữa hai vạch; dưới vạch $d_{(K)}$ nhãn "thứ K", dưới vạch $d_{(K+1)}$ nhãn "thứ K+1"; trên một đoạn nhãn "lệch ≤ ε"; khung dưới nhãn "khe < 2ε", hai đoạn chồng nhau, nhãn "có thể đổi". Khẳng định của hình là dòng (b).
+- **Ghi chú diễn giả:** điểm tái dựng (reconstruction) $\hat y$ thuộc một tập điểm cố định; chỉ mục chỉ lưu mã chỉ ra $\hat y$ và đo khoảng cách tới $\hat y$. Chứng minh (a): bất đẳng thức tam giác cho $d(q,y)\le d(q,\hat y)+d(\hat y,y)$ và $d(q,\hat y)\le d(q,y)+d(y,\hat y)$. (b): với $y\in\mathcal N_K(q)$, $d(q,\hat y)\le d_{(K)}+\varepsilon$; với $y$ ngoài, $d(q,\hat y)\ge d_{(K+1)}-\varepsilon>d_{(K)}+\varepsilon$. Khe phải lớn hơn $2\varepsilon$ vì một điểm trong bị đẩy lên $\varepsilon$ và một điểm ngoài bị kéo xuống $\varepsilon$. $d_{(K)}$ là khoảng cách thứ $K$ khi xếp tăng. Dòng thay số của mệnh đề nằm ở câu hỏi của mạch, khi đã có $q$ và $x$ của véc-tơ bốn chiều. (b) nói: thứ tự theo $\hat y$ giữ đúng $\mathcal N_K(q)$ khi mọi sai số không quá $\varepsilon$ và khe hơn $2\varepsilon$. Nguồn: ghi chú Bài 07, Mệnh đề 07.20.
+- **Quyết định:** thêm; thêm dòng mô hình, bỏ dòng thay số "0,2922 ≤ 0,4243" vì dùng số của trang câu hỏi chưa có (báo cáo rà mạch 4, vòng 1; đảo mục 11 của phản hồi cổng); hình hai khung; vòng 2: ngân sách byte vào dòng Mô hình; "chọn đúng $\mathcal N_K(q)$"; nghĩa của $d_{(K)}$ và khe trên nhãn S12 (báo cáo rà mạch 4, vòng 2). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-02` — Ví dụ: ba tâm trong mặt phẳng
+
+- **Mạch / bước:** 4, bước 5 (ý tưởng lớp 1: lượng tử hóa véc-tơ, với ví dụ của ý tưởng).
+- **Mục đích:** mã hóa một điểm bằng tâm gần nhất.
+- **Việc của sinh viên:** tính ba bình phương khoảng cách, chọn mã.
+- **Loại NT30:** không gian (S13).
+- **Nguồn:** Ví dụ 07.13, Định nghĩa 07.21, phản ví dụ sau nó; hình `luong-tu-hoa-vec-to.svg`.
+- **Mặt trang:**
+  - "**Định nghĩa.** Lượng tử hóa véc-tơ (vector quantization, VQ): mã của $y$ là chỉ số tâm gần nhất trong bộ mã (codebook)."
+  - "$x$: mã 1, 2 bit; $\hat x=c_1$, $\lVert x-\hat x\rVert^2=0{,}25$."
+- **Hình:** `ba-tam-slide.svg` (S13): mặt phẳng chia ba ô quanh "$c_0$ (0; 0)", "$c_1$ (2; 0)", "$c_2$ (0; 2)"; điểm "$x$" tại $(1{,}7;0{,}4)$ trong ô của $c_1$; ba đoạn từ $x$ tới ba tâm ghi bình phương khoảng cách "3,05", "0,25", "5,45"; đoạn $x$–$c_1$ đậm, nhãn "mã 1"; cạnh ba tâm nhãn "tâm học từ dữ liệu".
+- **Ghi chú diễn giả:** bộ mã được học từ tập huấn luyện bằng k-means, cực tiểu trung bình $\lVert x-\hat x\rVert^2$ (Nhận xét 07.22). Bình phương khoảng cách: $\lVert x-c_0\rVert^2=2{,}89+0{,}16=3{,}05$; $\lVert x-c_1\rVert^2=0{,}09+0{,}16=0{,}25$; $\lVert x-c_2\rVert^2=2{,}89+2{,}56=5{,}45$. Bộ mã $\{c_0,\ldots,c_{k-1}\}$; điểm tái dựng $\hat y=c_{i(y)}$; hòa chọn chỉ số nhỏ nhất. Mã chiếm $\lceil\log_2k\rceil$ bit, ở đây 2 bit. Phản ví dụ: gán $x$ cho $c_0$ cho mã hợp lệ về độ dài nhưng sai số bình phương $3{,}05$ thay cho $0{,}25$. Bộ mã được học bằng k-means trên tập huấn luyện: *gán* mỗi véc-tơ cho tâm gần nhất, *cập nhật* mỗi tâm bằng trung bình, tới khi phép gán không đổi (Nhận xét 07.22; hai điều kiện Lloyd). Nguồn: ghi chú Bài 07, Ví dụ 07.13, Định nghĩa 07.21, Nhận xét 07.22.
+- **Quyết định:** thêm; vòng 2: $\hat x=c_1$ nối VQ với điểm tái dựng; nhãn nguồn của tâm (báo cáo rà mạch 4, vòng 2). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-03` — Định nghĩa: lượng tử hóa tích
+
+- **Mạch / bước:** 4, bước 9 (giới hạn của VQ) và bước 5 (ý tưởng: chia đoạn).
+- **Mục đích:** thấy bộ mã VQ 64 bit không lưu được và định nghĩa PQ.
+- **Việc của sinh viên:** đọc trên hình mã của véc-tơ tám chiều.
+- **Loại NT30:** cấu trúc (S14).
+- **Nguồn:** đoạn trước Định nghĩa 07.23, Định nghĩa 07.23, hình `pq-tach-doan.svg`.
+- **Mặt trang:**
+  - "Sai số nhỏ cần nhiều tâm: 64 bit, $D=128$: $2^{64}\cdot128\cdot4\approx9{,}4\cdot10^{21}$ byte, không lưu được."
+  - "**Định nghĩa.** Lượng tử hóa tích (PQ): đoạn $y^{(j)}$ có bộ mã con $\mathcal C_j$, $k^*$ tâm."
+  - công thức hiển thị: $y=(y^{(1)}\,|\,\cdots\,|\,y^{(\tC m)})\ \mapsto\ (i_1,\ldots,i_{\tC m}),\qquad \hat y=(c_{1,i_1}\,|\,\cdots\,|\,c_{\tC m,i_{\tC m}})$
+- **Hình:** `tach-doan-slide.svg` (S14): véc-tơ tám ô chia bốn đoạn hai ô, nhãn "đoạn 1"…"đoạn 4"; mỗi đoạn mũi tên xuống một ô chỉ số, nhãn "8 bit"; dưới mỗi đoạn một hộp nhỏ "256 tâm con"; dưới cùng nhãn "mã 32 bit" và cặp đối trên cùng mã 32 bit: "VQ: lưu 2³² tâm" bên "PQ: lưu 1024 tâm", cạnh khối PQ nhãn "tái dựng 2³² điểm" và "256⁴ = 2³²". Khẳng định của hình: cùng 32 bit, PQ tái dựng $2^{32}$ điểm mà chỉ lưu $4\cdot256$ tâm con.
+- **Ghi chú diễn giả:** mã VQ 64 bit có $2^{64}$ tâm; $2^{64}\cdot128\cdot4\approx9{,}4\cdot10^{21}$ byte cho riêng bộ mã. $D$ chia hết cho $\tC m$; đoạn $y^{(j)}\in\mathbb R^{D/m}$; mỗi đoạn lượng tử hóa bằng bộ mã con riêng của nó; $i_j$ là mã VQ của đoạn $j$. Mã là bộ chỉ số của các đoạn. Trên hình, mỗi đoạn hai chiều chỉ còn một chỉ số 8 bit. Nguồn: ghi chú Bài 07, §4.2, Định nghĩa 07.23.
+- **Quyết định:** thêm; vòng 2: dòng giới hạn VQ có kết quả và "không lưu được"; cặp đối "lưu / tái dựng" trên S14 (báo cáo rà mạch 4, vòng 2); vòng 3: nhãn "256⁴ = 2³²" trên S14 (báo cáo rà mạch 4, vòng 3). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-04` — Ví dụ: mã PQ của véc-tơ bốn chiều
+
+- **Mạch / bước:** 4, bước 5 (ví dụ của ý tưởng lớp 2; ví dụ tính tay của mạch, NT23: véc-tơ bốn chiều, tiếp ở `s04-07` và `s04-09`) và tính chất (Mệnh đề 07.24 (a)).
+- **Mục đích:** mã hóa từng đoạn độc lập; thấy mã theo đoạn là điểm gần nhất của tập tích.
+- **Việc của sinh viên:** tính bốn bình phương khoảng cách, ghép mã.
+- **Loại NT30:** bảng và hình (S15).
+- **Nguồn:** Ví dụ 07.14, Mệnh đề 07.24 (a) và chứng minh, hình `pq-vi-du.svg`.
+- **Mặt trang:**
+  - "$D=4$, $\tC m=2$, $k^*=2$; $x=(0{,}2;1{,}8\,|\,2{,}7;0{,}1)$."
+  - bảng `Đoạn | $d^2$ tâm 0 | $d^2$ tâm 1 | Mã`: 1 | $0{,}08$ | $6{,}48$ | 0; 2 | $7{,}3$ | $0{,}1$ | 1
+  - "Mã $(0,1)$; $\lVert x-\hat x\rVert^2=0{,}18$."
+  - "**Mệnh đề.** Từng đoạn nhỏ nhất thì tổng nhỏ nhất: $\hat x$ gần $x$ nhất trong $(k^*)^{\tC m}$ cách ghép."
+- **Hình:** `pq-vi-du-slide.svg` (S15): hai mặt phẳng con "đoạn 1", "đoạn 2"; đoạn 1 có tâm $(0;2)$, $(2;0)$ nhãn "tâm 0", "tâm 1" và điểm $(0{,}2;1{,}8)$ nối đậm với tâm 0; đoạn 2 có tâm $(0;0)$, $(3;0)$ và điểm $(2{,}7;0{,}1)$ nối đậm với tâm 1; ô nhỏ "4 cách ghép" liệt kê "(0,0) 0,08+7,3", "(0,1) 0,08+0,1=0,18" viền đậm, "(1,0) 6,48+7,3", "(1,1) 6,48+0,1".
+- **Ghi chú diễn giả:** đoạn 1: $0{,}04+0{,}04=0{,}08$ và $3{,}24+3{,}24=6{,}48$; đoạn 2: $7{,}29+0{,}01=7{,}3$ và $0{,}09+0{,}01=0{,}1$. Bộ mã con $\mathcal C_1=\{(0;2),(2;0)\}$, $\mathcal C_2=\{(0;0),(3;0)\}$. $\hat x=(0;2\,|\,3;0)$; sai số bình phương $0{,}08+0{,}1$. Chứng minh Mệnh đề 07.24 (a): với $z$ thuộc tập tích, $\lVert y-z\rVert^2=\sum_j\lVert y^{(j)}-z^{(j)}\rVert^2$, mỗi số hạng chỉ phụ thuộc $z^{(j)}$, nên tổng nhỏ nhất khi từng số hạng nhỏ nhất. Mỗi đoạn chọn tâm con gần nhất của riêng nó. Nguồn: ghi chú Bài 07, Ví dụ 07.14, Mệnh đề 07.24.
+- **Quyết định:** thêm; vòng 3: bốn cách ghép của S15 ghi dạng tổng (báo cáo rà mạch 4, vòng 3). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-05` — Cỡ mã PQ cho kho mười tỷ véc-tơ
+
+- **Mạch / bước:** 4, tính chất của phép mã hóa (Mệnh đề 07.24 (b)) và kết quả cho bài toán 2; lệch có chủ ý so với bước 8: đặt ở đây để khép nửa "ít byte" trước nửa "tính khoảng cách".
+- **Mục đích:** thấy mã 512 byte đáp ứng ngân sách 600 byte.
+- **Việc của sinh viên:** tính cỡ mã, cỡ kho mã, cỡ bộ mã con.
+- **Loại NT30:** bảng.
+- **Nguồn:** Mệnh đề 07.24 (b), Ví dụ 07.15.
+- **Mặt trang:**
+  - "**Mệnh đề.** Mã $\tC m\lceil\log_2k^*\rceil$ bit; bộ mã con $\tC m\cdot k^*\cdot D/\tC m=k^*D$ số."
+  - "$D=3072$, $\tC m=512$ đoạn, $k^*=256$:"
+  - bảng `Đại lượng | Giá trị`: mã | $512$ byte $\le600$; kho mã | $5{,}12$ TB $\le6$ TB, $1/24$ kho gốc; bộ mã con | $3{,}15$ MB; mã hóa một véc-tơ | $k^*D=786\,432$ phép
+- **Ghi chú diễn giả:** mỗi đoạn $3072/512=6$ chiều; mã 512 byte, dưới ngân sách 600 byte. Chứng minh (b): mỗi đoạn lưu một chỉ số trong $k^*$ giá trị; có $m$ bộ mã con, mỗi bộ $k^*$ tâm $D/m$ chiều, tổng $k^*D$ số. Mã $512\cdot8$ bit là 512 byte; kho mã $512\cdot10^{10}$ byte là $5{,}12$ TB, nhỏ hơn $122{,}88$ TB đúng 24 lần; bộ mã con $256\cdot3072\cdot4\approx3{,}15$ MB. Mã của bài toán 2 có rồi; câu hỏi còn lại là tính khoảng cách từ mã mà không giải nén. Nguồn: ghi chú Bài 07, Mệnh đề 07.24 (b), Ví dụ 07.15.
+- **Quyết định:** thêm; vòng 2: "≤ 6 TB"; lý do của $k^*D$; hàng chi phí MÃ-HÓA-PQ (độ phức tạp của thuật toán phụ) (báo cáo rà mạch 4, vòng 2). **Số đếm:** 35 (trần 40). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-06` — Khoảng cách bất đối xứng bằng tổng bảng tra
+
+- **Mạch / bước:** 4, bước 5 (ý tưởng: giữ nguyên $q$, tra bảng).
+- **Mục đích:** nêu công thức trung tâm của quét mã: khoảng cách ước lượng là tổng $\tC m$ ô.
+- **Việc của sinh viên:** cộng hai ô của mã $(0,1)$.
+- **Loại NT30:** công thức có chú giải và hình (bảng của $q$).
+- **Nguồn:** đoạn mở §4.3, Định nghĩa 07.25, Mệnh đề 07.26 và chứng minh.
+- **Mặt trang:**
+  - "**Định nghĩa.** Khoảng cách bất đối xứng (asymmetric distance computation, ADC): $\widetilde d(q,y)=\lVert q-\hat y\rVert$."
+  - "Bảng tra (lookup table): $T[j,i]=\lVert q^{(j)}-c_{j,i}\rVert^2$."
+  - công thức hiển thị: $\widetilde d(q,y)^2=\sum_{j=1}^{\tC m}\underbrace{T[j,i_j]}_{(1)}$
+  - `.formula-legend`: "(1) ô đoạn $j$; bình phương tách theo đoạn."
+  - "$q=(0{,}1;1{,}9\,|\,2{,}5;0{,}2)$ không nén:"
+  - công thức hiển thị (dòng thay số): $\widetilde d(q,x)^2=T[1,0]+T[2,1]=0{,}02+0{,}29=0{,}31$
+- **Hình:** `bang-tra-slide.svg` (S16b): lưới $2\times2$ nhãn "bảng của $q$", "lập một lần", hàng "đoạn 1", "đoạn 2", cột "tâm 0", "tâm 1", ô "0,02", "7,22", "6,29", "0,29"; mã $(0,1)$ viền đậm hai ô $T[1,0]$, $T[2,1]$, mũi tên "cộng" tới "0,31". Hình thay dòng "Trực quan" của bản trước.
+- **Ghi chú diễn giả:** truy vấn chỉ có khi tìm kiếm và được giữ nguyên; chỉ véc-tơ của kho được thay bằng điểm tái dựng. Chứng minh: $\lVert q-\hat y\rVert^2=\sum_j\lVert q^{(j)}-c_{j,i_j}\rVert^2$ vì bình phương chuẩn Euclid là tổng theo tọa độ. Bảng có $\tC m k^*$ ô, chỉ phụ thuộc $q$ và các bộ mã con, nên lập một lần cho mỗi truy vấn. Khoảng cách đối xứng (symmetric distance computation, SDC) lượng tử hóa cả $q$. Mỗi lần tra thay cho $D/m$ phép nhân cộng. Nguồn: ghi chú Bài 07, Định nghĩa 07.25, Mệnh đề 07.26.
+- **Quyết định:** thêm. **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-07` — Ví dụ: bảng tra cho truy vấn bốn chiều
+
+- **Mạch / bước:** 4, ví dụ của công thức; câu hỏi của mạch 4 (NT33).
+- **Mục đích:** lập bảng tra, so khoảng cách bất đối xứng với khoảng cách đúng, áp cận của Mệnh đề 07.20.
+- **Việc của sinh viên:** chọn cận đúng.
+- **Loại NT30:** không gian (S16).
+- **Nguồn:** Ví dụ 07.16, hình `pq-vi-du-adc.svg`.
+- **Mặt trang:**
+  - công thức hiển thị: $\widetilde d(q,x)=\sqrt{0{,}31}\approx0{,}5568,\qquad d(q,x)=\sqrt{0{,}07}\approx0{,}2646$
+  - "**Câu hỏi:** cận nào chặn sai lệch $0{,}2922$?"
+  - "(A) $d(q,x)$ · (B) $\lVert x-\hat x\rVert\approx0{,}4243$ · (C) $\lVert x-\hat x\rVert^2=0{,}18$ · (D) không chặn được"
+  - "**Lời giải:** (B): Mệnh đề (a) với $y=x$; (A), (C) quá nhỏ."
+- **Hình:** `pq-adc-slide.svg` (S16): hai mặt phẳng con như S15, thêm $q$; đoạn 1: $q$, $x$, "tâm 0" gần nhau; đoạn 2: $q$ gần $x$, đoạn $q$–"tâm 1" đậm, nhãn "sai lệch ở đây"; mỗi mặt phẳng con hai nhãn số: đoạn 1 "d² ước lượng 0,02", "d² đúng 0,02"; đoạn 2 "d² ước lượng 0,29", "d² đúng 0,05".
+- **Ghi chú diễn giả:** (A) và (C) nhỏ hơn $0{,}2922$; (C) là lỗi quên căn bậc hai. $T[1,0]=0{,}01+0{,}01$, $T[1,1]=3{,}61+3{,}61$, $T[2,0]=6{,}25+0{,}04$, $T[2,1]=0{,}25+0{,}04$. $\widetilde d^2=0{,}31$; $\lVert q-x\rVert^2=0{,}01+0{,}01+0{,}04+0{,}01=0{,}07$. Sai lệch $0{,}5568-0{,}2646=0{,}2922\le\sqrt{0{,}18}\approx0{,}4243$. (B) đúng theo Mệnh đề 07.20 (a). (A) sai vì khoảng cách bất đối xứng không lượng tử hóa $q$; (C) sai vì $d(q,x)$ không có trong Mệnh đề 07.20, dù ở đây $0{,}2646<0{,}2922$ không chặn được; (D) sai vì sai lệch luôn bị chặn bởi sai số tái dựng. Ở đoạn 1, $q$ cách $x$ và tâm 0 như nhau; toàn bộ sai lệch nằm ở đoạn 2. Nguồn: ghi chú Bài 07, Ví dụ 07.16.
+- **Quyết định:** thêm; vòng 2: nguồn của $0{,}2646$; số lệch theo đoạn trên S16; lời giải nói vì sao (A), (C) sai (báo cáo rà mạch 4, vòng 2); vòng 3: nhãn S16 ghi "d²" (báo cáo rà mạch 4, vòng 3). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-08` — Thuật toán: QUÉT-MÃ-PQ
+
+- **Mạch / bước:** 4, bước 5 (ý tưởng so với thuật toán đã biết) và bước 6 (listing tách thủ tục con).
+- **Mục đích:** mã giả của quét mã với ba thủ tục con.
+- **Việc của sinh viên:** chỉ ra dòng khác QUÉT-ĐẦY-ĐỦ.
+- **Loại NT30:** listing hai cột.
+- **Nguồn:** đoạn mở §4.4, Thuật toán 07.27.
+- **Mặt trang:**
+  - "Khác QUÉT-ĐẦY-ĐỦ: $\tC m$ lần tra thay $D$ phép nhân cộng."
+  - "**Nhắc lại:** GIỮ-K-NHỎ-NHẤT thay gốc khi cặp mới nhỏ hơn."
+  - "**Đầu vào:** $q$, các mã $\mathit{ma}_1,\ldots,\mathit{ma}_N$, $\mathcal C_1,\ldots,\mathcal C_{\tC m}$, $K$."
+  - "**Đầu ra:** $K$ chỉ số có $\widetilde d$ nhỏ nhất."
+
+Cột trái (`<pre>` thứ nhất):
+
+```
+QUÉT-MÃ-PQ(q, các_mã, C₁…Cₘ, K)
+  ▷ lập bảng
+  T ← LẬP-BẢNG-TRA(q, C₁…Cₘ)
+  H ← heap cực đại rỗng
+  với t = 1, …, N:
+    δ ← CHẤM-MÃ(T, ma_t) ▷ chấm mã
+    GIỮ-K-NHỎ-NHẤT(H,t,δ,K)  ▷ giữ
+  ▷ sắp kết quả
+  trả chỉ số của H, cặp tăng dần
+```
+
+Cột phải (`<pre>` thứ hai):
+
+```
+LẬP-BẢNG-TRA(q, C₁…Cₘ)
+  với j = 1…m, i = 0…k*−1:
+    T[j, i] ← ‖q⁽ʲ⁾ − c_{j,i}‖²
+  trả T
+CHẤM-MÃ(T, (i₁, …, iₘ))
+  trả T[1, i₁] + … + T[m, iₘ]
+MÃ-HÓA-PQ(y, C₁…Cₘ)   ▷ khi dựng
+  với j = 1…m:
+    iⱼ ← tâm con gần y⁽ʲ⁾ nhất
+  trả (i₁, …, iₘ)
+```
+
+- **Ghi chú diễn giả:** đầu ra là $K$ chỉ số đầu theo cặp $(\widetilde d(q,y_t)^2,t)$. Mã của kho được tính một lần khi dựng chỉ mục bằng MÃ-HÓA-PQ (chỉ số nhỏ nhất khi hòa), tốn $k^*D$ phép nhân cộng mỗi véc-tơ. Vòng *chấm mã*, *giữ* chạy đúng $N$ lượt. Trường hợp biên: $m=1$ là quét mã VQ với bảng $k^*$ ô; $k^*=1$ cho mọi mã bằng nhau và kết quả là $K$ chỉ số nhỏ nhất; hai mã cùng giá trị phân biệt bằng chỉ số. Bộ nhớ khi quét: bảng $mk^*$ số và kho mã $N\,m\lceil\log_2k^*\rceil/8$ byte, không cần véc-tơ gốc. Nguồn: ghi chú Bài 07, Thuật toán 07.27.
+- **Quyết định:** thêm; listing hai cột (`div.ex-grid2`, hai khối `<pre>`), 9 + 10 dòng, mỗi dòng ≤ 34 ký tự; vòng 2: dòng Đầu ra; dòng `δ ← CHẤM-MÃ(T, ma_t)` viền đậm (dòng khác QUÉT-ĐẦY-ĐỦ) (báo cáo rà mạch 4, vòng 2); vòng 3: Đầu vào ghi $\mathit{ma}_1,\ldots,\mathit{ma}_N$ (nguồn của $N$ trong vòng lặp) (báo cáo rà mạch 4, vòng 3). **Số đếm:** 37 (trần 40). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-09` — Ví dụ: quét bốn mã ▶
+
+- **Mạch / bước:** 4, chạy tay ngay sau listing.
+- **Mục đích:** chạy QUÉT-MÃ-PQ: lập bảng một lần, chấm từng mã, giữ hai mã tốt nhất.
+- **Việc của sinh viên:** cộng hai ô của mỗi mã, đoán thao tác heap.
+- **Loại NT30:** trạng thái (bảng vết và S17).
+- **Nguồn:** Ví dụ 07.17, hình `note-quet-bang-tra.svg`; bất biến của Mệnh đề 07.3.
+- **Mặt trang:** `data-handrun=true`.
+  - "*Lập bảng:* bảng của $q$; $K=2$."
+  - bảng `$t$ | Mã | Hai lần tra | $\widetilde d^2$ | *Giữ* | $H$ sau lượt` (mỗi hàng hai fragment):
+    - 1 | $(0,1)$ | $0{,}02+0{,}29$ | $0{,}31$ | chèn | $\{\underline{y_1}\}$
+    - 2 | $(1,0)$ | $7{,}22+6{,}29$ | $13{,}51$ | chèn | $\{y_1,\underline{y_2}\}$
+    - 3 | $(0,0)$ | $0{,}02+6{,}29$ | $6{,}31$ | thay gốc $y_2$ | $\{y_1,\underline{y_3}\}$
+    - 4 | $(1,1)$ | $7{,}22+0{,}29$ | $7{,}51$ | không: $7{,}51>6{,}31$ | $\{y_1,\underline{y_3}\}$
+  - "*Sắp kết quả:* $y_1$, $y_3$; 4 mã, 8 lần tra."
+- **Hình:** `quet-ma-slide.svg` (S17), `figure.handrun-stack`: lớp 0 là bốn mã chưa chấm; lớp 1 (`quet-ma-run-1.svg`) hiện bảng tra $2\times2$; lớp 2–9 (`quet-ma-run-2..9.svg`, nền đặc, vẽ lại toàn bộ trạng thái, hai lớp mỗi lượt): lớp chẵn tô hai ô mã $t$ đọc (một ô mỗi hàng) và ghi tổng; lớp lẻ cập nhật heap hai phần tử bên phải, nhãn "gốc"; lớp 7 ghi "thay gốc", lớp 9 ghi "không giữ".
+- **Fragment:** lớp 1 cùng dòng *Lập bảng*; mỗi hàng bảng hai fragment: *chấm mã* hiện ba cột Mã, Hai lần tra, $\widetilde d^2$ cùng lớp chẵn, rồi *giữ* hiện hai cột cuối cùng lớp lẻ (lớp 2–9); dòng *Sắp kết quả* là fragment cuối.
+- **Ghi chú diễn giả:** kho có bốn mã $y_1\mapsto(0,1)$, $y_2\mapsto(1,0)$, $y_3\mapsto(0,0)$, $y_4\mapsto(1,1)$. Lượt 3: $6{,}31$ đứng trước gốc $13{,}51$, thay $y_2$; lượt 4: $7{,}51$ đứng sau gốc mới $6{,}31$, không giữ. Bất biến của quét đầy đủ giữ nguyên, với $\widetilde d^2$ thay cho khoảng cách đúng. Với $K=3$, kết quả thêm $y_4$ ($7{,}51$). Bảng không phụ thuộc mã được chấm, nên lập một lần cho cả bốn mã. Hàm `quet_ma_pq` trả $[(0{,}31\ldots,0),(6{,}31\ldots,2)]$, chỉ số đếm từ 0. Nguồn: ghi chú Bài 07, Ví dụ 07.17.
+- **Quyết định:** thêm; vòng 2: mỗi lượt hai fragment theo tên bước, để sinh viên đoán thao tác heap; gốc gạch dưới trong cột $H$ (báo cáo rà mạch 4, vòng 2). **Số đếm:** 28 (trần 30). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-10` — Cài đặt: điểm cần lưu ý
+
+- **Mạch / bước:** 4, bước 7 (cài đặt).
+- **Mục đích:** bốn điểm khi cài quét mã, không mã.
+- **Việc của sinh viên:** ghép mỗi điểm với một thủ tục.
+- **Loại NT30:** bảng.
+- **Nguồn:** đoạn "Cài đặt" sau Ví dụ 07.17, Nhận xét 07.29.
+- **Mặt trang:**
+  - bảng `Bước | Cần lưu ý`: trước khi dựng | học $\mathcal C_j$ bằng k-means, mỗi đoạn riêng; LẬP-BẢNG-TRA | tọa độ $(j-1)D/\tC m+1$ tới $jD/\tC m$; CHẤM-MÃ | không lấy căn; MÃ-HÓA-PQ | hòa: chỉ số nhỏ nhất; sau quét | xếp lại: véc-tơ gốc ngoài 600 byte
+- **Ghi chú diễn giả:** xếp lại (re-ranking): lấy vài lần $K$ ứng viên từ quét mã, tính khoảng cách đúng tới từng ứng viên rồi giữ $K$; lớp `IndexRefineFlat` của Faiss làm việc này và lưu véc-tơ đầy đủ, nên tốn thêm bộ nhớ ngoài ngân sách mã (Nhận xét 07.29). trong mã Python chỉ số đếm từ 0, đoạn $j$ là lát cắt `q[j*s:(j+1)*s]` với $s=D/m$. `bo_ma[j]` là danh sách $k^*$ tâm con của đoạn $j$; khoảng cách trong mã là bình phương, căn bậc hai tăng nên không đổi thứ tự. `ma_hoa_pq((0.2, 1.8, 2.7, 0.1), bo_ma)` trả `(0, 1)`. Faiss `IndexPQ` lưu mã $\lceil m\cdot\mathit{nbits}/8\rceil$ byte và trả khoảng cách xấp xỉ; `IndexRefineFlat` lấy `k_factor`$\cdot K$ ứng viên từ chỉ mục nén, tính khoảng cách đúng rồi giữ $K$ điểm, và lưu véc-tơ đầy đủ (Faiss wiki, "Lower memory footprint", "Pre- and post-processing"). Nguồn: ghi chú Bài 07, §4.4, Nhận xét 07.29.
+- **Quyết định:** thêm; vòng 2: dòng xếp lại nói rõ cần véc-tơ gốc ngoài 600 byte; cột "Bước" (báo cáo rà mạch 4, vòng 2). **Số đếm:** 35 (trần 40). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-11` — Tính đúng: QUÉT-MÃ-PQ
+
+- **Mạch / bước:** 4, bước 8 (đánh giá: tính đúng và chi phí, Mệnh đề 07.28) và bước 9 (giới hạn dẫn sang mạch 5).
+- **Mục đích:** nêu điều quét mã bảo đảm, chi phí theo trường hợp và số của kho lớn.
+- **Việc của sinh viên:** thay số kho mười tỷ véc-tơ vào công thức chi phí.
+- **Loại NT30:** công thức có chú giải.
+- **Nguồn:** Mệnh đề 07.28 và chứng minh, Ví dụ 07.18.
+- **Mặt trang:**
+  - "**Mệnh đề.** (a) Trả $K$ chỉ số đầu theo $(\widetilde d^2,t)$."
+  - "**Bất biến:** $H$ là $\min(K,t)$ cặp nhỏ nhất sau lượt $t$."
+  - "*Khởi tạo:* $H$ rỗng; *duy trì:* CHẤM-MÃ, GIỮ-K-NHỎ-NHẤT như QUÉT-ĐẦY-ĐỦ; *kết thúc:* $t=N$."
+  - "(b) Mọi trường hợp:"
+  - công thức hiển thị: $\underbrace{k^*D}_{(1)}+\underbrace{\tC m N}_{(2)}+\underbrace{O(N\log K)}_{(3)}$
+  - `.formula-legend`: "(1) bảng $\tC mk^*$ ô; (2) chấm mã; (3) heap."
+  - "Kho mười tỷ:"
+  - công thức hiển thị (dòng thay số): $\tC mN=5{,}12\cdot10^{12}:\qquad 5{,}12\ \mathrm s=\tfrac{30{,}72\ \mathrm s}{6}=512\cdot10\ \mathrm{ms}$
+- **Ghi chú diễn giả:** khi khe giữa hạng $K$ và $K+1$ lớn hơn $2\varepsilon$, tập trả trùng $\mathcal N_K(q)$ (Mệnh đề 07.20 (b)). Quét mã nhanh gấp 6 lần quét đầy đủ ($30{,}72$ s) nhưng vẫn gấp 512 lần ngân sách 10 ms. Bảng có $mk^*$ ô, đó là bộ nhớ phụ khi quét, cộng heap $K$ phần tử. chi phí (b) đúng trong mọi trường hợp, vì số lượt không phụ thuộc dữ liệu. chứng minh (a): Mệnh đề 07.26 cho CHẤM-MÃ trả đúng $\widetilde d(q,y_t)^2$; bất biến của Mệnh đề 07.3 với $\delta_t=\widetilde d(q,y_t)^2$ cho $H$ gồm $K$ cặp nhỏ nhất; bình phương tăng trên số không âm nên giữ thứ tự. (b): bảng có $mk^*$ ô, mỗi ô $D/m$ phép nhân cộng; mỗi mã $m$ lần tra; số lượt không phụ thuộc dữ liệu, nên ít nhất và nhiều nhất trùng nhau. Kho mười tỷ: lập bảng $k^*D=786\,432$ phép nhân cộng, bảng $131\,072$ ô; chấm mã $mN=512\cdot10^{10}$ lần tra ở $10^{12}$ phép tính mỗi giây. $5{,}12$ s nhanh gấp 6 lần $30{,}72$ s của quét đầy đủ nhưng chậm gấp 512 lần ngân sách 10 ms; phần lập bảng chỉ là $786\,432$ trên $5{,}12\cdot10^{12}$. Bảo đảm chỉ nói về khoảng cách bất đối xứng; thứ tự theo khoảng cách đúng giữ khi khe lớn hơn $2\varepsilon$ (Mệnh đề 07.20). Nguồn: ghi chú Bài 07, Mệnh đề 07.28, Ví dụ 07.18.
+- **Quyết định:** thêm; gộp tính đúng và chi phí như Mệnh đề 07.28 (mục 12); bất biến ghi kèm cách giữ, dòng "Trực quan" thay bằng so sánh với 10 ms (báo cáo rà mạch 4, vòng 1); vòng 2: bất biến ba bước; "mọi trường hợp"; $\tC mk^*$ ô (bộ nhớ khi quét, lý do của $k^*D$); so với quét đầy đủ (báo cáo rà mạch 4, vòng 2). **Số đếm:** 50 (trần 50). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+#### `lec07-s04-12` — Bài tập: chấm mã trên bảng $3\times4$
+
+- **Mạch / bước:** 4, bước 10 (bài tập cuối mạch).
+- **Mục đích:** luyện CHẤM-MÃ và thấy mã tốt nhất chọn độc lập từng hàng.
+- **Việc của sinh viên:** cộng ba ô; chọn ô nhỏ nhất mỗi hàng.
+- **Loại NT30:** bảng.
+- **Nguồn:** Bài tập 07.8 và lời giải.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.8):** (a) $\widetilde d^2$ của $(2,0,3)$?"
+  - "(b) Mã có $\widetilde d^2$ nhỏ nhất?"
+  - bảng `$T[j,i]$ | $i=0$ | $i=1$ | $i=2$ | $i=3$`: $j=1$ | 1 | 4 | $0{,}5$ | 2; $j=2$ | 3 | $0{,}2$ | 1 | 5; $j=3$ | $0{,}7$ | 2 | 3 | $0{,}1$
+  - "**Lời giải:** (a) $0{,}5+3+0{,}1=3{,}6$."
+  - "(b) $(2,1,3)$: ô nhỏ nhất mỗi hàng, $0{,}8$; mã của $q$."
+- **Ghi chú diễn giả:** câu (b) chọn ô nhỏ nhất mỗi hàng, như mã của $x$ chọn tâm con gần nhất mỗi đoạn. Bảng tra của một truy vấn với $m=3$, $k^*=4$. Mã $(i_1,i_2,i_3)$ cho $T[1,i_1]+T[2,i_2]+T[3,i_3]$, mỗi hàng chọn độc lập. Câu (b): $i_1=2$ ($0{,}5$), $i_2=1$ ($0{,}2$), $i_3=3$ ($0{,}1$). Kiểm tra: $(2,1,3)$ là mã PQ của $q$, và $0{,}8=\lVert q-\hat q\rVert^2$ theo Mệnh đề 07.24 (a). Lỗi thường gặp: lấy cột có tổng nhỏ nhất thay cho từng hàng. Bài tập 07.7 làm ở nhà. Nguồn: ghi chú Bài 07, Bài tập 07.8.
+- **Quyết định:** thêm. **Số đếm:** 30 (trần 40). **note-topic-id:** `lec-07-topic-04`. **Mục tiêu:** 4.
+
+### Mạch 5 — Cải tiến: tệp đảo trên phần dư (IVF-PQ)
+
+#### `lec07-s05-00` — Cải tiến: tệp đảo trên phần dư (IVF-PQ)
+
+- **Vị trí:** điểm vào mạch 5, `section.strand-title`, `id="mach-5"`.
+- **Mặt trang:**
+  - số "5."; tên mạch
+  - keys: "tâm thô và danh sách đảo · mã hóa phần dư · truy vấn dư · số danh sách mở · chi phí theo cỡ danh sách"
+- **Ghi chú diễn giả:** mạch 4 cho mã 512 byte, bảng tra và QUÉT-MÃ-PQ với bất biến của quét đầy đủ; chấm mọi mã tốn $5{,}12$ s, gấp 512 lần 10 ms. Ý cốt lõi: tệp đảo chia kho thành danh sách quanh các tâm thô, mã hóa phần dư và chỉ chấm vài danh sách gần truy vấn. Đầu ra: khoảng $3{,}63$ ms và $5{,}2$ TB cho kho mười tỷ véc-tơ, với giả thiết danh sách cân bằng. Nguồn: ghi chú Bài 07, §5.
+- **Quyết định:** vòng 3: bỏ dòng dẫn, ý cốt lõi vào ghi chú diễn giả; từ khóa là kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú, không số hay đối tượng của ví dụ (NT-DSFA-17). **Số đếm:** không tính (trang tiêu đề mạch). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-01` — Ví dụ: mười sáu điểm và bốn ô
+
+- **Mạch / bước:** 5, bước 2 (ví dụ tính tay của mạch, NT23: mười sáu điểm, tiếp ở `s05-04` và `s05-06`) và bước 5 (ý tưởng).
+- **Mục đích:** chấm một ô gần $q$ và thấy hàng xóm ở ô bên cạnh bị thiếu.
+- **Việc của sinh viên:** chọn ô gần nhất, chấm bốn điểm, tính độ thu hồi.
+- **Loại NT30:** không gian (S18).
+- **Nguồn:** Ví dụ 07.19, hình `tep-dao.svg`.
+- **Mặt trang:**
+  - "Mỗi điểm vào danh sách của tâm thô (coarse centroid) gần nhất."
+  - "Quét mã chấm 16 mã; một ô chỉ 4."
+  - "$q=(6;3{,}5)$, $K=3$: chấm $L_1$, được $\{y_8,y_7,y_5\}$."
+  - "$y_3\in L_0$: $\operatorname{recall@}3=2/3$."
+- **Hình:** `bon-o-slide.svg` (S18): mặt phẳng $10\times10$ chia bốn ô quanh $\mu_0=(2;2)$, $\mu_1=(8;2)$, $\mu_2=(2;8)$, $\mu_3=(8;8)$, nhãn "$L_0$"…"$L_3$"; đường biên $L_0$–$L_1$ tại hoành độ 5 đậm, nhãn "biên ô"; mười sáu điểm; $q$ đánh dấu sao; ô $L_1$ tô nền, nhãn "được chấm"; bốn điểm gần $q$ ghi $d^2$: $y_8$ "1,25", $y_3$ "2,34", $y_7$ "6,5", $y_5$ "7,25"; $y_3$ viền đậm bên kia biên, nhãn "bị thiếu"; khung nhỏ "đúng: $y_8,y_3,y_7$"; cạnh bốn tâm ghi $d^2$ tới $q$: $\mu_1$ "6,25" (viền đậm), $\mu_0$ "18,25", $\mu_3$ "24,25", $\mu_2$ "36,25". Khẳng định của hình là dòng "$y_3\in L_0$…": hàng xóm ngay bên kia biên ô bị sót.
+- **Ghi chú diễn giả:** tọa độ: $y_1=(1;1{,}5)$, $y_2=(2{,}5;1)$, $y_3=(4{,}5;3{,}8)$, $y_4=(1{,}5;3{,}2)$, $y_5=(7;1)$, $y_6=(9;1{,}5)$, $y_7=(8{,}5;3)$, $y_8=(6{,}5;2{,}5)$, bốn điểm còn lại mỗi ô phía trên. $\lVert y_3-\mu_0\rVert^2=9{,}49<\lVert y_3-\mu_1\rVert^2=15{,}49$, nên $y_3\in L_0$. Mọi số là bình phương khoảng cách. Chấm $L_1$: $y_8$ ($1{,}25$), $y_7$ ($6{,}5$), $y_5$ ($7{,}25$), $y_6$ ($13$). Ba điểm gần nhất của cả kho: $y_8$ ($1{,}25$), $y_3$ ($2{,}34$), $y_7$ ($6{,}5$). $q$ nằm gần biên ô, nên một hàng xóm rơi sang ô bên cạnh. Nguồn: ghi chú Bài 07, Ví dụ 07.19.
+- **Quyết định:** thêm; vòng 2: ô gần nhất chọn bằng số đo trên S18 (báo cáo rà mạch 5, vòng 2). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-02` — Định nghĩa: tệp đảo
+
+- **Mạch / bước:** 5, định nghĩa cấu trúc (Định nghĩa 07.30) và phản ví dụ.
+- **Mục đích:** nêu tệp đảo và tham số số danh sách mở.
+- **Việc của sinh viên:** chỉ ra vì sao phản ví dụ không phải tệp đảo.
+- **Loại NT30:** chữ (định nghĩa).
+- **Nguồn:** Định nghĩa 07.30, phản ví dụ sau nó, đoạn mở §5.2.
+- **Mặt trang:**
+  - "**Định nghĩa.** Tệp đảo (inverted file, IVF): $k_c$ danh sách; $L_i$ gồm $y$ có tâm thô gần nhất $\mu_i$."
+  - "Truy vấn mở $\tD{\mathit{nprobe}}$ danh sách gần $q$."
+  - "Phản ví dụ: chia theo chỉ số, $t\bmod4$: $\{y_1,y_5,y_9,y_{13}\}$ trải bốn ô."
+- **Ghi chú diễn giả:** phản ví dụ chia theo chỉ số: các phần cùng cỡ nhưng không gom các điểm gần một tâm. Mười sáu điểm được đánh số theo ô, nên chia thành khối liên tiếp lại trùng bốn danh sách; chia theo $t\bmod4$ lấy mỗi ô một điểm, nên "mở danh sách gần $q$" mất nghĩa. $k_c$ tâm thô $\mu_0,\ldots,\mu_{k_c-1}$ cho $k_c$ danh sách đảo $L_0,\ldots,L_{k_c-1}$. "Danh sách đảo" là mã lượng tử hóa véc-tơ theo bộ mã thô: $L_i$ chứa các $y$ có mã bằng $i$. Tâm thô học bằng k-means trên tập huấn luyện, như bộ mã của Nhận xét 07.22, nên mọi điểm của $L_i$ nằm quanh $\mu_i$. Phản ví dụ chia theo thứ tự chỉ số cho các danh sách cùng cỡ, nhưng một danh sách không còn gom các điểm gần một tâm, nên mở danh sách gần $q$ nhất không có nghĩa. Trong ví dụ mười sáu điểm, $k_c=4$ và $\mathit{nprobe}=1$. Nguồn: ghi chú Bài 07, Định nghĩa 07.30, §5.2.
+- **Quyết định:** thêm; vòng 2: phản ví dụ dùng $t\bmod4$ trên mười sáu điểm (khối liên tiếp trùng tệp đảo vì dữ liệu đánh số theo ô) (báo cáo rà mạch 5, vòng 2). **Số đếm:** 39 (trần 40). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-03` — Ý tưởng: phần dư dùng chung bộ mã con
+
+- **Mạch / bước:** 5, bước 5 (ý tưởng: một lượng tử hóa tích chung cho mọi danh sách).
+- **Mục đích:** thấy vì sao lưu phần dư: phần dư mọi ô dồn quanh gốc, nên một bộ mã con dùng được cho mọi danh sách.
+- **Việc của sinh viên:** đọc trên hình ba điểm khác ô có cùng phần dư.
+- **Loại NT30:** không gian (S31).
+- **Nguồn:** đoạn mở §5.2; dữ kiện Ví dụ 07.19.
+- **Mặt trang:**
+  - "Tâm thô học bằng k-means: $L_i$ quanh $\mu_i$."
+  - "Phần dư $y-\mu_i$ của mọi ô quanh gốc: một PQ dùng chung."
+  - "$y_5$, $y_9$, $y_{13}$: ba ô, cùng phần dư, cùng mã."
+- **Hình:** `khong-gian-du-slide.svg` (S31), hai khung. Trái: bốn ô thu nhỏ của S18, mỗi ô một mũi tên từ tâm tới một điểm ($y_1$, $y_5$, $y_9$, $y_{13}$), nhãn "trừ tâm"; ba mũi tên tới $y_5$, $y_9$, $y_{13}$ song song, cùng độ dài, nhãn "cùng mũi tên"; trục "0 tới 10". Phải: nhãn "không gian dư", gốc $O$, trục từ $-2$ tới $3$; đủ mười sáu phần dư, mỗi danh sách một dấu (○ $L_0$, □ $L_1$, △ $L_2$, ◇ $L_3$): $L_0$ $(-1;-0{,}5)$, $(0{,}5;-1)$, $(2{,}5;1{,}8)$, $(-0{,}5;1{,}2)$; $L_1$ $(-1;-1)$, $(1;-0{,}5)$, $(0{,}5;1)$, $(-1{,}5;0{,}5)$; $L_2$ $(-1;-1)$, $(1;-0{,}5)$, $(0;1)$, $(1{,}5;0{,}8)$; $L_3$ $(-1;-1)$, $(1;0{,}5)$, $(0;1{,}2)$, $(-1{,}5;0)$. Điểm $(-1;-1)$ viền đậm, nhãn "ba điểm, một mã"; điểm $(1;-0{,}5)$ ($y_6$, $y_{10}$) nhãn "hai điểm"; phần dư $(2{,}5;1{,}8)$ nhãn "$y_3$"; vùng nét đứt quanh gốc, nhãn "bộ mã chung".
+- **Ghi chú diễn giả:** các tâm thô được học bằng k-means trên tập huấn luyện, như bộ mã của Nhận xét 07.22, nên mọi điểm của $L_i$ nằm quanh $\mu_i$. Lưu hiệu $y-\mu_i$ thay cho $y$ cho phép mọi danh sách dùng chung một lượng tử hóa tích, vì các hiệu này nằm quanh gốc tọa độ dù danh sách nằm ở đâu; các bộ mã con được học bằng k-means trên phần dư của tập huấn luyện (Jégou, Douze và Schmid 2011, §IV.A). Với dữ kiện mười sáu điểm: $y_5-\mu_1=(7;1)-(8;2)$, $y_9-\mu_2=(1;7)-(2;8)$, $y_{13}-\mu_3=(7;7)-(8;8)$ đều bằng $(-1;-1)$. Ba điểm cùng mã nhưng nằm ở ba ô khác nhau, nên khoảng cách từ $q$ tới chúng khác nhau; mỗi danh sách chấm bằng truy vấn dư riêng (Mệnh đề 07.31). Nguồn: ghi chú Bài 07, đoạn mở §5.2, Ví dụ 07.19.
+- **Quyết định:** thêm; trang mới theo báo cáo rà mạch 5, vòng 1, thay trang cài đặt cũ; tọa độ phần dư tính từ dữ kiện Ví dụ 07.19 (ghi chú không liệt kê); vòng 2: S31 ghi điểm đích của mũi tên, "cùng mũi tên", chỗ trùng thứ hai, nhãn $y_3$ (báo cáo rà mạch 5, vòng 2). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-04` — Phần dư và truy vấn dư
+
+- **Mạch / bước:** 5, bước 4 (tính chất: Mệnh đề 07.31).
+- **Mục đích:** nêu công thức trung tâm của tệp đảo trên phần dư và lỗi dùng nhầm truy vấn dư.
+- **Việc của sinh viên:** tính hai khoảng cách của $y_8$.
+- **Loại NT30:** công thức có chú giải và hình (S19).
+- **Nguồn:** đoạn mở §5.2, Mệnh đề 07.31 và chứng minh, Ví dụ 07.20, hình `note-tep-dao-du.svg`.
+- **Mặt trang:**
+  - "Phần dư (residual) $e(y)=y-\mu_i$; truy vấn dư $\tilde q_i=q-\mu_i$."
+  - công thức hiển thị: $\hat y=\mu_i+\hat e\ \Rightarrow\ \lVert q-\hat y\rVert=\big\lVert\underbrace{\tilde q_i}_{(1)}-\underbrace{\hat e}_{(2)}\big\rVert,\qquad \lVert q-y\rVert=\lVert\tilde q_i-e(y)\rVert$
+  - `.formula-legend`: "(1) truy vấn dư; (2) mã phần dư."
+  - "$\tilde q_1=(-2;1{,}5)$, $e(y_8)=(-1{,}5;0{,}5)$: $1{,}25=\lVert q-y_8\rVert^2$; $\tilde q_0=(4;1{,}5)$: $31{,}25$."
+  - bảng `$y$ | $\tilde q_i$ | $\lVert q-y\rVert^2$ | một bảng $\tilde q_1$`: $y_5$ | $(-2;1{,}5)$ | $7{,}25$ | $7{,}25$; $y_9$ | $(4;-4{,}5)$ | $37{,}25$ | $7{,}25$; $y_{13}$ | $(-2;-4{,}5)$ | $13{,}25$ | $7{,}25$
+  - "Một bảng chung: ba điểm cùng $7{,}25$."
+- **Hình:** `phan-du-slide.svg` (S19): ô $L_1$ và $L_0$; mũi tên "$e(y_8)$" từ $\mu_1$ tới $y_8$; mũi tên "$\tilde q_1$" từ $\mu_1$ tới $q$ (đậm), "$\tilde q_0$" từ $\mu_0$ tới $q$ (nét đứt); khung nhỏ "gốc chung": gốc $O$, ba điểm $e(y_8)$, $\tilde q_1$, $\tilde q_0$; đoạn $e(y_8)$–$\tilde q_1$ đậm nhãn "1,25"; đoạn $e(y_8)$–$\tilde q_0$ nét đứt nhãn "31,25", "nhầm danh sách".
+- **Ghi chú diễn giả:** ba điểm cùng mã $(-1;-1)$; chấm cả ba bằng một bảng của $\tilde q_1$ cho cùng $7{,}25$, dù $y_9$ xa gấp năm lần $y_5$; mỗi danh sách cần bảng của truy vấn dư riêng. Cái sai là ghép $\tilde q_0$ với mã của $L_1$; $\tilde q_0$ đúng cho mã của $L_0$. bảng ba điểm: $y_5$, $y_9$, $y_{13}$ cùng phần dư $(-1;-1)$; $\lVert q-y_5\rVert^2=1+6{,}25$, $\lVert q-y_9\rVert^2=25+12{,}25$, $\lVert q-y_{13}\rVert^2=1+12{,}25$; giá trị $37{,}25$ tính từ dữ kiện, ghi chú không nêu. với $y\in L_i$ và $\hat y=\mu_i+\hat e$: $\lVert q-y\rVert=\lVert\tilde q_i-e(y)\rVert$, $\lVert q-\hat y\rVert=\lVert\tilde q_i-\hat e\rVert$, $\lVert y-\hat y\rVert=\lVert e(y)-\hat e\rVert$; chứng minh: $q-\hat y=(q-\mu_i)-\hat e$. Do đó khoảng cách bất đối xứng của mã phần dư, tính với $\tilde q_i$, bằng $\lVert q-\hat y\rVert$, và Mệnh đề 07.20 áp dụng với sai số $\lVert e(y)-\hat e\rVert$. Các phần dư nằm quanh gốc tọa độ dù danh sách ở đâu, nên mọi danh sách dùng chung bộ mã con, học bằng k-means trên phần dư (Jégou, Douze và Schmid 2011, §IV.A). Dòng thay số dùng phần dư đúng ($\hat e=e$), giá trị là bình phương khoảng cách. Số: $e(y_8)=(-1{,}5;0{,}5)$, $\tilde q_1=(-2;1{,}5)$, $\lVert\tilde q_1-e\rVert^2=0{,}25+1=1{,}25$, đúng $\lVert q-y_8\rVert^2$; $\tilde q_0=(4;1{,}5)$ cho $30{,}25+1=31{,}25$. Nguồn: ghi chú Bài 07, Mệnh đề 07.31, Ví dụ 07.20.
+- **Quyết định:** thêm; vòng 2: cột đối chứng "một bảng $\tilde q_1$" biến "cùng mã, khác bảng" thành phép thử; tọa độ truy vấn dư; đẳng thức với $e$; bỏ nhãn "sai bảng", thêm khung "gốc chung" (báo cáo rà mạch 5, vòng 2). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-05` — Thuật toán: TÌM-IVF-PQ
+
+- **Mạch / bước:** 5, bước 5 (ý tưởng so với thuật toán đã biết) và bước 6 (listing tách thủ tục con).
+- **Mục đích:** mã giả của truy vấn tệp đảo trên phần dư.
+- **Việc của sinh viên:** chỉ ra các dòng mới và dòng bị dời vào trong vòng lặp so với QUÉT-MÃ-PQ.
+- **Loại NT30:** listing hai cột.
+- **Nguồn:** Thuật toán 07.32.
+- **Mặt trang:**
+  - "Mới: chọn danh sách, dời truy vấn, lập bảng riêng."
+  - "**Dựng:** $y$ vào $L_i$ của tâm gần nhất, lưu mã $e(y)$."
+  - "**Đầu vào:** $q$, $K$, $\tD{\mathit{nprobe}}$; $\mu_i$, $L_i$, $\mathcal C_j$."
+Cột trái (`<pre>` thứ nhất):
+
+```
+TÌM-IVF-PQ(q, K, nprobe)
+  ▷ chọn danh sách
+  P ← CHỌN-DANH-SÁCH(q, μ, nprobe)
+  H ← heap cực đại rỗng
+  với mỗi i ∈ P:
+    q̃ᵢ ← q − μᵢ   ▷ dời truy vấn
+    ▷ lập bảng
+    T ← LẬP-BẢNG-TRA(q̃ᵢ, C₁…Cₘ)
+    với mỗi (t, ma) ∈ Lᵢ:
+      δ ← CHẤM-MÃ(T, ma) ▷ chấm mã
+      ▷ giữ
+      GIỮ-K-NHỎ-NHẤT(H,t,δ,K)
+  ▷ sắp kết quả
+  trả mã định danh của H, tăng dần
+```
+
+Cột phải (`<pre>` thứ hai):
+
+```
+CHỌN-DANH-SÁCH(q, μ, nprobe)
+  H_μ ← heap cực đại rỗng
+  với i = 0, …, k_c − 1:
+    GIỮ-K-NHỎ-NHẤT(H_μ, i,
+        ‖q − μᵢ‖², nprobe)
+  trả chỉ số của H_μ, gần trước
+```
+
+- **Ghi chú diễn giả:** đầu ra là $K$ điểm chấm tốt nhất, như dòng cuối của mã giả; bộ mã con $\mathcal C_j$ dùng chung cho mọi danh sách. vòng theo $i\in P$ có $\mathit{nprobe}$ lượt, mỗi lượt duyệt một danh sách hữu hạn. Bộ mã con chung cho mọi danh sách; LẬP-BẢNG-TRA, CHẤM-MÃ như QUÉT-MÃ-PQ, GIỮ-K-NHỎ-NHẤT như QUÉT-ĐẦY-ĐỦ. CHỌN-DANH-SÁCH là quét đầy đủ trên $k_c$ tâm thô với $\mathit{nprobe}$ thay cho $K$. Danh sách $L_i$ gồm cặp (mã định danh, mã PQ của phần dư); kết quả là mã định danh; "tốt nhất" nghĩa là $\lVert q-\hat y_t\rVert$ nhỏ nhất. Nguồn: ghi chú Bài 07, Thuật toán 07.32.
+- **Quyết định:** thêm; listing hai cột (`div.ex-grid2`, hai khối `<pre>`), 14 + 6 dòng, mỗi dòng ≤ 34 ký tự; vòng 2: nhãn `▷` đứng riêng khi dòng vượt 38 ký tự; vòng 3: trần 34 ký tự, nhãn `▷ giữ` đứng riêng (ngoại lệ của §4.1) (báo cáo rà mạch 5, vòng 2). **Số đếm:** 29 (trần 40). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-06` — Ví dụ: mở hai danh sách ▶
+
+- **Mạch / bước:** 5, chạy tay ngay sau listing; câu hỏi của mạch 5 (NT33).
+- **Mục đích:** chạy TÌM-IVF-PQ với $\tD{\mathit{nprobe}}=2$ và thấy $y_3$ được tìm lại.
+- **Việc của sinh viên:** chấm hai danh sách, cập nhật heap, so độ thu hồi với trang ví dụ đầu mạch.
+- **Loại NT30:** trạng thái (bảng vết và S20).
+- **Nguồn:** Ví dụ 07.21, hình `tep-dao.svg`.
+- **Mặt trang:** `data-handrun=true`.
+  - "*Chọn danh sách:* $P=(1,0)$; giả sử $\hat e=e$."
+  - bảng `Danh sách | Chấm $d^2$ | $H$` (mỗi hàng một fragment):
+    - $L_1$, $\tilde q_1=(-2;1{,}5)$ | $y_5$ $(-1;-1)$ $7{,}25$; $y_6$ $(1;-0{,}5)$ $13$; $y_7$ $(0{,}5;1)$ $6{,}5$ | $\{y_7,y_5,y_6\}$, gốc $y_6$
+    - $L_1$ | $y_8$ $(-1{,}5;0{,}5)$ $1{,}25$ thay $y_6$ | $\{y_8,y_7,y_5\}$, gốc $y_5$
+    - $L_0$, $\tilde q_0=(4;1{,}5)$ | $y_1$ $(-1;-0{,}5)$ $29$; $y_2$ $(0{,}5;-1)$ $18{,}5$ | $\{y_8,y_7,y_5\}$
+    - $L_0$ | $y_3$ $(2{,}5;1{,}8)$ $2{,}34$ thay $y_5$; $y_4$ $(-0{,}5;1{,}2)$ $20{,}34$ | $\{y_8,y_3,y_7\}$
+  - "**Câu hỏi:** recall@3 khi $\tD{\mathit{nprobe}}=1$, $2$?"
+  - "**Lời giải:** $2/3$ rồi $1$: $y_8,y_3,y_7$; 8 mã thay 16." (fragment)
+- **Hình:** `mo-hai-ds-slide.svg` (S20), `figure.handrun-stack`: lớp 0 là bốn ô như S18; lớp 1 (`mo-hai-ds-run-1.svg`) vẽ bốn đoạn từ $q$ tới bốn tâm: "6,25", "18,25" đậm, nhãn "chọn"; "24,25", "36,25" mảnh, nhãn "bỏ"; lớp 2–5 (`mo-hai-ds-run-2..5.svg`, nền đặc, vẽ lại toàn bộ trạng thái sau hàng): lớp 2 tô ô $L_1$, nhãn "bảng mới", viền ba điểm của $H$, gốc $y_6$; lớp 3 đưa $y_8$ vào, $y_6$ nét mờ; lớp 4 tô ô $L_0$, nhãn "bảng mới", $y_1$, $y_2$ nét mờ, nhãn "không giữ"; mỗi lớp ghi "gốc" trên gốc của $H$ ($y_6$, $y_5$, $y_5$, $y_7$); lớp 5 đưa $y_3$ vào $H$, $y_4$ nhãn "không giữ", $y_5$ nét mờ nhãn "rời $H$"; hai ô còn lại nét đứt "không mở".
+- **Fragment:** lớp 1 cùng dòng *Chọn danh sách*; bốn hàng bảng cùng lớp 2–5 (cùng `data-fragment-index`); dòng "Lời giải:" là fragment cuối.
+- **Ghi chú diễn giả:** $\hat e=e$ nghĩa là mã phần dư tái dựng đúng, nên mỗi giá trị chấm là bình phương khoảng cách đúng (Mệnh đề 07.31). $L_1$: $y_5$, $y_6$, $y_7$ vào heap; $y_8$ ($1{,}25$) đứng trước gốc $y_6$ ($13$), thay $y_6$. $L_0$ dùng $\tilde q_0=(4;1{,}5)$, bảng tra lập lại; $y_3$ ($2{,}34$) đứng trước gốc $y_5$ ($7{,}25$), thay $y_5$. Kết quả đúng $\mathcal N_3(q)$ sau 8 lần chấm. Đáp án sai thường gặp: recall@3 bằng 1 với $\mathit{nprobe}=1$, khi quên $y_3$ ở ô bên cạnh. Mỗi danh sách mở thêm tốn một bảng tra và $\lvert L_i\rvert$ lần chấm. Hàm `tim_ivf_pq` trả $y_8$ $1{,}25$; $y_3$ $2{,}34$; $y_7$ $6{,}5$. Nguồn: ghi chú Bài 07, Ví dụ 07.21.
+- **Quyết định:** thêm; bảng vết tách theo bước, thêm gốc heap; S20 từ 3 lên 5 lớp (báo cáo rà mạch 5, vòng 1); vòng 2: S20 lớp 1 xếp hạng cả bốn tâm; gốc heap mỗi lớp; lời giải có bước sắp kết quả (báo cáo rà mạch 5, vòng 2); vòng 3: tọa độ phần dư $e(y)$ trong ô "Chấm $d^2$" (số của S31, đã tính lại cả tám giá trị) để sinh viên tự chấm; nhãn "không giữ" của $y_4$ thuộc lớp 5 (báo cáo rà mạch 5, vòng 3). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-07` — Tính đúng: TÌM-IVF-PQ
+
+- **Mạch / bước:** 5, bước 8 (đánh giá: tính đúng, Mệnh đề 07.33 (a), trường hợp biên); ngoài vòng rút gọn của cải tiến, giữ vì hai nguồn thiếu là đầu vào của `s05-09`.
+- **Mục đích:** nêu bảo đảm và hai nguồn thiếu hàng xóm.
+- **Việc của sinh viên:** xếp $y_3$ của trang ví dụ đầu mạch vào một nguồn.
+- **Loại NT30:** chữ (mệnh đề, danh sách hai nguyên nhân).
+- **Nguồn:** Mệnh đề 07.33 (a) và chứng minh; khối "Trường hợp biên" của Thuật toán 07.32.
+- **Mặt trang:**
+  - "**Mệnh đề.** Trả $K$ điểm có $\lVert q-\hat y\rVert$ nhỏ nhất trong các danh sách mở."
+  - "Bảng của $\tilde q_i$ cho $\lVert q-\hat y\rVert^2$; heap như QUÉT-ĐẦY-ĐỦ."
+  - "Hàng xóm bị thiếu khi:"
+  - danh sách: "danh sách chứa nó không mở;" · "ước lượng xếp nó sau $K$ điểm (hạng 14 khi $K=10$)."
+  - "**Trường hợp biên:** $\tD{\mathit{nprobe}}=k_c$: QUÉT-MÃ-PQ."
+- **Ghi chú diễn giả:** chứng minh: theo Mệnh đề 07.31, CHẤM-MÃ trên bảng của $\tilde q_i$ trả $\lVert q-\hat y_t\rVert^2$ cho mọi $t\in L_i$; bất biến của Mệnh đề 07.3 trên dãy các điểm của các danh sách mở cho $H$ gồm $K$ cặp nhỏ nhất. Điểm ngoài các danh sách mở không bao giờ được chấm. $y_3$ với $\mathit{nprobe}=1$ thuộc nguồn thứ nhất; nguồn thứ hai đến từ sai số tái dựng (Mệnh đề 07.20). Danh sách rỗng không thêm gì vào $H$; nếu các danh sách mở có ít hơn $K$ điểm, kết quả có ít hơn $K$ mã định danh. Xếp hạng lại bằng véc-tơ gốc sửa được nguồn thứ hai, không sửa được nguồn thứ nhất. Nguồn: ghi chú Bài 07, Mệnh đề 07.33 (a), Thuật toán 07.32.
+- **Quyết định:** thêm; vòng 2: nguồn 2 có ví dụ (hạng 14); trường hợp biên gọi tên QUÉT-MÃ-PQ (báo cáo rà mạch 5, vòng 2). **Số đếm:** 49 (trần 50). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-08` — Chi phí: TÌM-IVF-PQ
+
+- **Mạch / bước:** 5, bước 8 (chi phí, Mệnh đề 07.33 (b)) và kết quả cho kho lớn.
+- **Mục đích:** nêu công thức trung tâm của chi phí và thay số kho mười tỷ véc-tơ.
+- **Việc của sinh viên:** tính ba số hạng và tổng.
+- **Loại NT30:** công thức có chú giải và bảng.
+- **Nguồn:** Mệnh đề 07.33 (b), Ví dụ 07.22.
+- **Mặt trang:**
+  - "**Mô hình:** danh sách cân bằng;"
+  - công thức hiển thị: $N=10^{10},\ D=3072,\ \tC m=512,\ k^*=256,\ k_c=10^5,\ \tD{\mathit{nprobe}}=64,\ s_{id}=8,\ 10^{12}\ \mathrm s^{-1}$
+  - công thức hiển thị: $\underbrace{k_cD}_{(1)}+\underbrace{\tD{\mathit{nprobe}}\,k^*D}_{(2)}+\underbrace{\tC m\,\tA{n_c}}_{(3)}+O(\tA{n_c}\log K),\qquad \tA{n_c}=\tD{\mathit{nprobe}}\,N/k_c$
+  - `.formula-legend`: "(1) chọn danh sách; (2) lập bảng; (3) chấm mã."
+  - bảng `Số hạng | IVF-PQ | Quét mã PQ`: (1) | $3{,}072\cdot10^8$ | —; (2) | $5{,}03\cdot10^7$ | $7{,}9\cdot10^5$; (3) | $3{,}277\cdot10^9$ | $5{,}12\cdot10^{12}$; tổng | $3{,}63$ ms | $5{,}12$ s; $\tA{n_c}$ | $6{,}4\cdot10^6$ | $10^{10}$; bộ nhớ | $(\tC m+s_{id})N=5{,}2$ TB; tâm thô $1{,}23$ GB | $5{,}12$ TB
+  - "Vừa 10 ms và 6 TB."
+- **Ghi chú diễn giả:** bộ nhớ: danh sách $(512+8)\cdot10^{10}=5{,}2$ TB (mã 512 byte, mã định danh 8 byte); tâm thô $10^5\cdot3072\cdot4\approx1{,}23$ GB; tổng dưới 6 TB. kho là kho mở đầu, $N=10^{10}$, $D=3072$, máy $10^{12}$ phép tính mỗi giây. Khi $k_c$ tăng, số hạng (1) tăng và số hạng (3) giảm; Bài tập 07.13 tìm điểm cân bằng. Số hạng heap $O(n_c\log K)$ như ở quét mã PQ. Phần tử danh sách gồm mã 512 byte và mã định danh 8 byte; `nlist` của Faiss `IndexIVFPQ` là $k_c$. (1): $10^5\cdot3072$; (2): $64\cdot256\cdot3072$; (3): $512\cdot6{,}4\cdot10^6$; tổng $\approx3{,}63\cdot10^9$ phép tính ở $10^{12}$ phép tính mỗi giây. Bộ nhớ: danh sách $(512+8)\cdot10^{10}=5{,}2$ TB; tâm thô $10^5\cdot3072\cdot4\approx1{,}23$ GB; tổng dưới 6 TB. $3{,}63$ ms dựa trên giả thiết danh sách cân bằng; danh sách lệch cỡ làm $n_c$ lớn hơn. $k_c/\mathit{nprobe}=1562{,}5$; so với quét mã PQ, số lần tra giảm đúng chừng ấy lần. Độ thu hồi chỉ biết được khi đo. Nguồn: ghi chú Bài 07, Mệnh đề 07.33 (b), Ví dụ 07.22.
+- **Quyết định:** thêm; vòng 2: đủ dữ kiện để thay số ($N$, $D$, tốc độ); hàng $n_c$ và hàng bộ nhớ $5{,}2$ TB; dòng kết nói cả 10 ms và 6 TB (báo cáo rà mạch 5, vòng 2); vòng 3: phép tính bộ nhớ $(m+s_{id})N$ với $s_{id}=8$ byte mã định danh mỗi phần tử (báo cáo rà mạch 5, toàn bài, vòng 3). **Số đếm:** 38 (trần 40). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+#### `lec07-s05-09` — Bài tập: chẩn đoán độ thu hồi thấp
+
+- **Mạch / bước:** 5, bước 10 (bài tập cuối mạch).
+- **Mục đích:** xếp hàng xóm bị thiếu theo hai nguyên nhân và chọn cách sửa.
+- **Việc của sinh viên:** tính hai độ thu hồi, ghép mỗi nguyên nhân với một cách sửa.
+- **Loại NT30:** bảng.
+- **Nguồn:** Bài tập 07.10 và lời giải.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.10):** $K=10$; độ thu hồi trước, sau khi xếp lại 20 ứng viên đầu?"
+  - bảng `Hàng xóm thật | Số | Cách sửa`: được trả | 6 | —; ở danh sách không mở | 3 | tăng $\tD{\mathit{nprobe}}$; hạng 14 | 1 | xếp lại
+  - "**Lời giải:** $6/10$, rồi $7/10$."
+- **Ghi chú diễn giả:** câu (d): xếp hạng lại không tìm được điểm chưa từng được chấm, nên ba điểm ở danh sách không mở chỉ về khi tăng $\mathit{nprobe}$. hai hàng dưới của bảng là hai nguyên nhân của Mệnh đề 07.33 (a): danh sách không mở, và khoảng cách ước lượng xếp sai. Chỉ mục trả 10 mã định danh; véc-tơ gốc nằm ở bộ nhớ ngoài; xếp lại (re-ranking) đọc véc-tơ gốc của 20 ứng viên đầu và dùng khoảng cách đúng. Câu (b): 3 điểm thiếu vì danh sách không mở, 1 điểm vì khoảng cách ước lượng. Câu (c): 20 ứng viên đầu chứa 7 hàng xóm thật (6 điểm đã trả và điểm hạng 14); Mệnh đề 07.4 (b) với $V$ là 20 ứng viên cho $7/10$. Câu (d): xếp lại không tìm được điểm chưa từng được chấm, nên phải tăng $\mathit{nprobe}$. Kiểm tra: xếp lại tốn thêm 20 khoảng cách đúng, $20D$ phép nhân cộng, cộng 20 lần đọc véc-tơ gốc; tăng $\mathit{nprobe}$ tăng $n_c$ theo Mệnh đề 07.33 (b). Bài tập 07.9 (ba giá trị $\mathit{nprobe}$ trên mười sáu điểm) làm ở nhà. Nguồn: ghi chú Bài 07, Bài tập 07.10.
+- **Quyết định:** thêm. **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-05`. **Mục tiêu:** 5.
+
+### Mạch 6 — Tổng kết
+
+#### `lec07-s06-00` — Tổng kết
+
+- **Vị trí:** điểm vào mạch 6, `section.strand-title`, `id="mach-6"`.
+- **Mặt trang:**
+  - số "6."; tên mạch
+  - keys: "chọn chỉ mục theo ngân sách · bảo đảm và giả thiết · bất biến và chi phí · giả thiết danh sách cân bằng"
+- **Ghi chú diễn giả:** mạch 2–5 cho năm thuật toán của hai bài toán; mạch 5 kết thúc ở $3{,}63$ ms và $5{,}2$ TB với danh sách cân bằng. Ý cốt lõi: chọn chỉ mục bằng cách loại theo bộ nhớ, loại theo thời gian, rồi đo độ thu hồi. Mạch này kể lại từng thuật toán theo bảo đảm, giả thiết, bất biến và chi phí, rồi kiểm giả thiết danh sách cân bằng trên dữ liệu tổng hợp của sổ thực hành. Không có khái niệm mới. Nguồn: ghi chú Bài 07, Mục 6, Tình huống 07.1, 07.2, Tóm tắt chương.
+- **Quyết định:** vòng 3: bỏ dòng dẫn, ý cốt lõi vào ghi chú diễn giả; từ khóa là kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú, không số hay đối tượng của ví dụ (NT-DSFA-17). **Số đếm:** không tính (trang tiêu đề mạch). **note-topic-id:** `lec-07-topic-06`. **Mục tiêu:** 6.
+
+#### `lec07-s06-01` — So sánh: chỉ mục nào vừa 10 ms và 6 TB?
+
+- **Mạch / bước:** 6, câu trả lời cho câu hỏi trung tâm: bài toán với số, rồi ba bước chọn chỉ mục chạy trên một hình (fragment ở Tổng kết, NT-DSFA-16 c); gộp bảng so sánh năm phương pháp của bản trước.
+- **Mục đích:** đặt năm phương pháp lên một hình bộ nhớ – thời gian và loại dần theo ba bước của Mục 6.
+- **Việc của sinh viên:** trước mỗi lượt bấm, đoán phương pháp nào bị loại.
+- **Loại NT30:** so sánh (S21, ba lớp hiện dần).
+- **Nguồn:** Mục 6 (bảng năm phương pháp, danh sách ba bước, đoạn kết), Tình huống 07.1.
+- **Mặt trang:**
+  - hộp "**Câu hỏi:** $N=10^{10}$, $D=3072$, $10^{12}$ phép tính/s; 10 ms và 6 TB: chỉ mục nào?"
+  - danh sách đánh số (`<ol>`), mỗi mục một fragment:
+    - fragment 1: "Loại vượt 6 TB: véc-tơ gốc $4ND=122{,}88$ TB."
+    - fragment 2: "Loại vượt 10 ms: quét mã PQ $5{,}12$ s."
+    - fragment 3: "Tăng $\tD{\mathit{nprobe}}$ tới khi $\overline{\operatorname{recall@}10}$ đo được đạt ngưỡng."
+  - fragment 4: "**Kết luận:** tệp đảo trên phần dư, nếu danh sách cân bằng."
+- **Hình:** `chon-chi-muc-slide.svg` (S21) và `chon-chi-muc-run-1..3.svg`, `figure.handrun-stack`: biểu đồ điểm hai trục log, trục ngang "bộ nhớ (TB)" từ 1 tới 200, trục dọc "thời gian" từ 1 ms tới 100 s; đường đứt dọc "6 TB", đường đứt ngang "10 ms"; ô góc dưới trái nền nhạt "ngân sách". Năm phương pháp: "quét đầy đủ" (chấm đặc) tại ($122{,}88$ TB; $30{,}72$ s); "quét mã PQ" tại ($5{,}12$ TB; $5{,}12$ s); "IVF-PQ" tại ($5{,}2$ TB; $3{,}63$ ms); "đồ thị phân tầng" là dải gạch chéo hẹp từ $122{,}88$ tới $125{,}5$ TB, chạy dọc từ 1 ms tới 100 s, nhãn đặt bên trái dải, nhãn "phải đo"; "băm (Bài 06)" là mũi tên gạch chéo ở mép trên vùng vẽ, đi sang phải từ $122{,}88$ TB (không đặt sát trục ngang, để khỏi đọc thành khoảng 1 ms), nhãn "giữ véc-tơ gốc", "thêm 8 byte mỗi bảng", "phải đo". Ba đối tượng gần hoành độ $122{,}88$ đặt so le để không đè nhau. Mũi tên nối điểm: "quét đầy đủ" tới "quét mã PQ" nhãn "nén mã"; "quét mã PQ" tới "IVF-PQ" hai nhãn "mở 64 danh sách", "thêm 8 byte"; "quét đầy đủ" tới "đồ thị phân tầng" nhãn "đi theo cạnh". Mỗi điểm ghi số bên cạnh: "122,88 TB", "4ND byte", "4 byte mỗi số", "30,72 s"; "5,12 TB", "512 byte mỗi mã", "5,12 s"; "5,2 TB", "3,63 ms", "6,4·10⁶ mã". Lớp 1 (fragment 1) tô xám vùng bên phải đường 6 TB, nhãn "vượt 6 TB", và nhãn "khỏi đo thời gian" trên hai dải "phải đo" (bộ nhớ xét trước nên hai phương pháp này không cần đo thời gian); lớp 2 (fragment 2) tô xám vùng trên đường 10 ms, nhãn "vượt 10 ms"; lớp 3 (fragment 3) viền đậm điểm IVF-PQ, mũi tên đi lên tới đường 10 ms, nhãn "tăng nprobe", "tới 10 ms", hai nhãn "chấm thêm mã", "đo độ thu hồi". Khẳng định của hình là dòng "**Kết luận:**".
+- **Fragment:** bốn bước, mỗi bước một fragment: dòng bước 1 cùng lớp 1; dòng bước 2 cùng lớp 2; dòng bước 3 cùng lớp 3; dòng "**Kết luận:**" cuối (NT-DSFA-16 c cho phép fragment ở Tổng kết).
+- **Ghi chú diễn giả:** băm nhạy cảm cục bộ của Bài 06 chỉ đo các ứng viên chung thùng nhưng giữ véc-tơ gốc và cần thêm $8b$ byte mỗi véc-tơ cho $b$ bảng băm, nên nằm bên phải $122{,}88$ TB. tham số lấy từ các ví dụ: $M_{\max0}=32$, $M_{\max}=16$ cho đồ thị phân tầng; $m=512$, $k^*=256$ cho lượng tử hóa tích; $k_c=10^5$, $\mathit{nprobe}=64$ cho tệp đảo; với băm nhạy cảm cục bộ, $b$ là số nhóm, mỗi nhóm một bảng băm lưu mã định danh 8 byte mỗi véc-tơ. Bước 1 dùng cận dưới $4D\cdot N=122{,}88$ TB của riêng véc-tơ gốc; cận trên kỳ vọng $125{,}5$ TB của đồ thị phân tầng không dùng để loại. Đồ thị phân tầng và băm nhạy cảm cục bộ có thời gian phụ thuộc dữ liệu; bước 1 loại chúng trước khi phải đo. Tệp đảo cần thêm $1{,}23$ GB tâm thô; thời gian $3{,}63$ ms dựa trên giả thiết danh sách cân bằng của Mệnh đề 07.33 (b). $\mathit{nprobe}$ chọn bằng cách đo $\overline{\operatorname{recall@}10}$ trên một tập truy vấn đại diện với vài giá trị, lấy giá trị nhỏ nhất đạt ngưỡng; với đồ thị phân tầng, tham số chỉnh ở bước 3 là $ef$. Đồ thị lân cận vẫn dùng được cho bài toán 2 khi đồ thị và véc-tơ gốc nằm trên SSD và bộ nhớ trong chỉ giữ mã nén khoảng 32 byte mỗi véc-tơ (Simhadri 2023, bài 9, tr.35). Nguồn: ghi chú Bài 07, Mục 6, Tình huống 07.1; Bài 06, Thuật toán 06.23.
+- **Quyết định:** thêm; gộp `s06-01` và bảng so sánh `s06-05` của bản trước (báo cáo rà mạch 6, vòng 1); vòng 2: nguồn của ba cặp số ghi trên hình, nhãn "giữ véc-tơ gốc" thay "+8b byte" (báo cáo rà mạch 6, vòng 2); vòng 3: "đạt ngưỡng" như ghi chú Mục 6; S21: mũi tên "tăng nprobe" chạm đường 10 ms, nhãn băm "thêm 8 byte mỗi bảng" ở mép trên, nhãn "4 byte mỗi số" (báo cáo rà mạch 6, vòng 3). **Số đếm:** 53 (trần 60). **note-topic-id:** `lec-07-topic-06`. **Mục tiêu:** 6.
+
+#### `lec07-s06-02` — Bảng tổng kết
+
+- **Mạch / bước:** 6, bảng tổng kết thuật toán: hai tính chất của hai bài toán đứng đầu (bước 4), rồi mỗi hàng kể cách chạy của một thuật toán; hình cho giới hạn nào mở thuật toán sau, thủ tục con dùng chung và nguồn thiếu hàng xóm.
+- **Mục đích:** kể lại năm thuật toán theo hai bài toán: cách chạy và giới hạn dẫn tới thuật toán kế tiếp.
+- **Việc của sinh viên:** đọc mỗi mũi tên của hình thành một câu: giới hạn nào, thuật toán nào sửa.
+- **Loại NT30:** công thức có chú giải, quá trình (S23) và bảng.
+- **Nguồn:** Tóm tắt chương; câu cuối các Mục 1–5; Thuật toán 07.2, 07.8, 07.13, 07.27, 07.32.
+- **Mặt trang:**
+  - công thức hiển thị: $\underbrace{\operatorname{recall@}K(q)=\frac{\lvert\tA V\cap\mathcal N_K(q)\rvert}{K}}_{(1)}\qquad\underbrace{\lvert d(q,y)-d(q,\hat y)\rvert\le d(y,\hat y)}_{(2)}$
+  - `.formula-legend`: "(1) chỉ trả điểm đã đo; (2) $d(y,\hat y)$: sai số nén."
+  - bảng `Thuật toán | Cách chạy`:
+    - QUÉT-ĐẦY-ĐỦ | đo $N$, giữ $K$ nhỏ nhất
+    - TÌM-TRÊN-TẦNG | mở $g$ gần nhất: đo láng giềng; dừng khi $g$ xa hơn cả $W$
+    - TÌM-HNSW | tầng trên: tham lam, điểm dừng xuống dưới; tầng 0: chùm $ef$
+    - QUÉT-MÃ-PQ | $T[j,i]$: $d^2$ đoạn $j$ của $q$ tới tâm $i$; mã cộng $\tC m$ ô
+    - TÌM-IVF-PQ | chấm $\tD{\mathit{nprobe}}$ danh sách gần $q$; bảng riêng của $\tilde q_i=q-\mu_i$
+- **Hình:** `chuoi-cai-tien-slide.svg` (S23): hai hàng hộp, nhãn đầu hàng "ít phép đo · (1)" và "ít byte · (2)". Một hộp "QUÉT-ĐẦY-ĐỦ" bên trái, nhãn "mốc: quét đầy đủ", rẽ hai nhánh: lên hàng trên, mũi tên nhãn "đo hết N" tới "TÌM-TRÊN-TẦNG" (nhãn "chính: đồ thị lân cận"), mũi tên nhãn "đường đi dài" tới "TÌM-HNSW" (nhãn "cải tiến: phân tầng"); xuống hàng dưới, mũi tên nhãn "12 288 byte" tới "QUÉT-MÃ-PQ" (nhãn "chính: lượng tử hóa tích"), mũi tên nhãn "chấm mọi mã" tới "TÌM-IVF-PQ" (nhãn "cải tiến: tệp đảo"). Dưới mỗi hộp một nhãn ý tưởng ("giữ ef đỉnh, khỏi kẹt" ở TÌM-TRÊN-TẦNG, "tầng thưa, cạnh dài" ở TÌM-HNSW, "mỗi đoạn một tâm" ở QUÉT-MÃ-PQ, "mã lưu phần dư" ở TÌM-IVF-PQ) và một nhãn nguồn thiếu hàng xóm ("thiếu: không" ở QUÉT-ĐẦY-ĐỦ, "thiếu: chưa đo" ở hai hộp đồ thị, "thiếu: ước lượng" ở QUÉT-MÃ-PQ, "thiếu: ô không mở" và "thiếu: ước lượng" ở TÌM-IVF-PQ). Hộp nhỏ "GIỮ-K-NHỎ-NHẤT" giữa hai hàng, nét đứt nhãn "gọi lại" tới QUÉT-ĐẦY-ĐỦ, TÌM-TRÊN-TẦNG (nhãn "với ef"), QUÉT-MÃ-PQ, TÌM-IVF-PQ; hộp nhỏ "LẬP-BẢNG-TRA · CHẤM-MÃ" dưới hàng "ít byte", nét đứt tới QUÉT-MÃ-PQ (nhãn "một lần") và TÌM-IVF-PQ (nhãn "từng danh sách"); TÌM-HNSW nối tới TÌM-TRÊN-TẦNG, nhãn "gọi mỗi tầng". Dưới TÌM-HNSW nhãn "dựng: tầng ngẫu nhiên"; dưới QUÉT-MÃ-PQ nhãn "dựng: mã hóa"; dưới TÌM-IVF-PQ nhãn "dựng: gán danh sách". Mũi tên đứt từ TÌM-HNSW xuống hàng "ít byte", nhãn "125,5 TB". Người viết deck dựng thử ở 1280 × 720; nếu hình không vừa, chuyển các nhãn "thiếu: …" sang cạnh các điểm của S21. Khẳng định của hình: mỗi mũi tên là giới hạn của hộp trước, hộp sau sửa giới hạn đó (ghi chú diễn giả đọc thành câu; dòng chú giải (1), (2) nói hai tính chất mà các hộp dựa vào).
+- **Ghi chú diễn giả:** (1) là Mệnh đề 07.4, tính chất của bài toán ít phép đo: chỉ điểm đã đo mới được trả. (2) là Mệnh đề 07.20, tính chất của bài toán ít byte: thay điểm bằng điểm tái dựng làm sai khoảng cách không quá sai số nén. Mỗi mũi tên của hình là một giới hạn, đọc thành câu: giới hạn của hộp trước, hộp sau sửa nó. $W$ là chùm $ef$ đỉnh tốt nhất đã đo; "mở" một đỉnh là đo các láng giềng của nó; một danh sách gồm các điểm có cùng tâm thô gần nhất, mã của nó lưu phần dư, nên mỗi danh sách cần bảng của truy vấn dư $\tilde q_i=q-\mu_i$. Quét đầy đủ trả đúng tập hàng xóm nhưng đo cả $N$ véc-tơ, $30{,}72$ s. Tìm kiếm chùm chỉ đo đỉnh gặp trên đồ thị lân cận và giữ $ef$ đỉnh tốt nhất đã đo, nhưng tập đã đo chỉ lớn dần theo cạnh: mười hai điểm trên đường thẳng cần 6 bước. Đồ thị phân tầng đặt cạnh dài vào các tầng thưa, nhưng giữ véc-tơ gốc, tối đa khoảng $125{,}5$ TB. Quét mã PQ thay mỗi véc-tơ bằng mã 512 byte, nhưng vẫn chấm mọi mã, $5{,}12$ s. Tệp đảo trên phần dư chỉ chấm $\mathit{nprobe}$ danh sách, khoảng $3{,}63$ ms với danh sách cân bằng. Thuật toán chính đi đủ vòng, cải tiến đi vòng rút gọn. Nguồn: ghi chú Bài 07, câu cuối Mục 1–5, Tóm tắt chương.
+- **Quyết định:** thêm; tên phương pháp thống nhất "đồ thị phân tầng (HNSW)" và "tệp đảo trên phần dư (IVF-PQ)" trên mọi trang của mạch; vòng 2: hai tính chất từ `s06-03` lên đầu trang (bước 4 trước cách chạy), câu dẫn bỏ, ô "Cách chạy" giải nghĩa $W$, "mở", danh sách; S23 thêm tên phương pháp, nguồn thiếu, GIỮ-K-NHỎ-NHẤT, thủ tục dựng (báo cáo rà mạch 6, vòng 2); vòng 3: S23 một hộp QUÉT-ĐẦY-ĐỦ rẽ hai nhánh, nhãn hàng "· (1)", "· (2)", nhãn vai trò gộp tên phương pháp, nhãn ý tưởng mỗi hộp, hộp LẬP-BẢNG-TRA · CHẤM-MÃ, "dựng: tầng ngẫu nhiên", "dựng: gán danh sách" (báo cáo rà mạch 6, vòng 3). **Số đếm:** 59 (trần 60). **note-topic-id:** `lec-07-topic-09`. **Mục tiêu:** 2–5.
+
+#### `lec07-s06-03` — Bảng tổng kết (tiếp)
+
+- **Mạch / bước:** 6, bảng tổng kết bảo đảm (bước 8): bảo đảm và giả thiết của từng thuật toán.
+- **Mục đích:** nối bảo đảm của mỗi thuật toán với tính chất của bài toán nó giải và với giả thiết không được bỏ.
+- **Việc của sinh viên:** chỉ ra giả thiết nào phải kiểm khi đo (danh sách cân bằng).
+- **Loại NT30:** bảng.
+- **Nguồn:** Mệnh đề 07.3, 07.4, 07.9, 07.20, 07.28, 07.31, 07.33, Hệ quả 07.14.
+- **Mặt trang:**
+  - bảng `Thuật toán | Bảo đảm | Giả thiết không được bỏ`:
+    - QUÉT-ĐẦY-ĐỦ | trả đúng $\mathcal N_K(q)$ | khoảng cách đúng
+    - TÌM-TRÊN-TẦNG | tốt nhất trong tập đã đo | $G$ hữu hạn
+    - TÌM-HNSW | tốt nhất trong tập đo ở tầng 0 | $v_0\in Y_L$, $ef\ge K$
+    - QUÉT-MÃ-PQ | sai lệch ≤ sai số nén | bình phương tách theo đoạn
+    - TÌM-IVF-PQ | như QUÉT-MÃ-PQ, trên danh sách mở | truy vấn dư riêng; chi phí: danh sách cân bằng
+- **Ghi chú diễn giả:** $v_0$ là điểm vào, ở tầng cao nhất $L$. hai cột dựa trên hai tính chất ở trang trước: bài toán ít phép đo là chọn tập đo nhỏ mà chứa phần lớn hàng xóm; bài toán ít byte là chọn tập điểm tái dựng nhỏ mà sai số nhỏ. Hai thuật toán đồ thị trả tốt nhất trong tập đã đo (Mệnh đề 07.9, Hệ quả 07.14), không bảo đảm tập đó chứa hàng xóm đúng. Đồ thị phân tầng bảo đảm theo Hệ quả 07.14; quét mã PQ trả đúng theo khoảng cách ước lượng, và trùng $\mathcal N_K(q)$ khi khe giữa hạng $K$ và $K+1$ lớn hơn $2\varepsilon$. Bảng tra đúng vì bình phương chuẩn Euclid là tổng theo đoạn; với độ đo khác, công thức không còn đúng. Tệp đảo dùng truy vấn dư của chính danh sách được mở (Mệnh đề 07.31). Giả thiết danh sách cân bằng của chi phí tệp đảo được kiểm ở Tình huống 07.2. Nguồn: ghi chú Bài 07, các mệnh đề nêu trên.
+- **Quyết định:** thêm; vòng 2: hai công thức lên `s06-02`; ô bảo đảm "tốt nhất trong tập đã đo"; giả thiết chi phí "danh sách cân bằng" của TÌM-IVF-PQ dẫn sang `s06-05` (báo cáo rà mạch 6, vòng 2); vòng 3: nghĩa của $v_0$ ở ghi chú diễn giả (trang ở trần 60) (báo cáo rà mạch 6, vòng 3). **Số đếm:** 60 (trần 60). **note-topic-id:** `lec-07-topic-09`. **Mục tiêu:** 1–5.
+
+#### `lec07-s06-04` — Tổng kết: bất biến và chi phí
+
+- **Mạch / bước:** 6, bất biến, cách giữ và chi phí theo trường hợp của năm thuật toán.
+- **Mục đích:** thấy các thuật toán quét dùng chung bất biến của heap $K$ phần tử, và chi phí nào phụ thuộc dữ liệu.
+- **Việc của sinh viên:** chỉ ra thuật toán có chi phí như nhau ở mọi trường hợp.
+- **Loại NT30:** bảng.
+- **Nguồn:** Mệnh đề 07.3, 07.9, Hệ quả 07.14, Mệnh đề 07.28, 07.33; khối "Chi phí" của các thuật toán.
+- **Mặt trang:**
+  - bảng `Thuật toán | Bất biến | Chi phí theo trường hợp`:
+    - QUÉT-ĐẦY-ĐỦ, QUÉT-MÃ-PQ | $H$: $K$ cặp nhỏ nhất trong số đã đo; chèn khi chưa đủ, thay gốc khi nhỏ hơn | $ND$; $k^*D+\tC mN$: mọi $q$
+    - TÌM-IVF-PQ | như trên, trên danh sách mở | $k_cD+\tD{\mathit{nprobe}}\,k^*D+\tC m\,\tA{n_c}$; cân bằng: $\tA{n_c}=\tD{\mathit{nprobe}}N/k_c$, nhỏ nhất
+    - TÌM-TRÊN-TẦNG | $W$: $ef$ đỉnh tốt nhất của $\tA V$ | $1+\lvert G[ep]\rvert$ … $\lvert Y\rvert$; trung bình phải đo
+    - TÌM-HNSW | điểm vào tầng $h$ thuộc tầng $h$ | $L+1$ lời gọi; đường thẳng: tầng trên $\le4\log_2N$
+- **Ghi chú diễn giả:** $W$ được giữ như $H$, bằng GIỮ-K-NHỎ-NHẤT. cột giữa là lý do thuật toán trả đúng; $L$ là tầng cao nhất, $ef$ là bề rộng chùm. Bộ nhớ của năm phương pháp ở hình bộ nhớ – thời gian của trang chọn chỉ mục. Cột "cân bằng" của TÌM-IVF-PQ là trường hợp tốt nhất của $n_c$; dữ liệu thật ở trang kế. QUÉT-ĐẦY-ĐỦ, QUÉT-MÃ-PQ, TÌM-IVF-PQ và CHỌN-DANH-SÁCH gọi GIỮ-K-NHỎ-NHẤT, nên cùng bất biến: sau mỗi lượt, heap giữ các cặp nhỏ nhất đã gặp; TÌM-TRÊN-TẦNG gọi cùng thủ tục với $ef$ thay cho $K$, và đỉnh rời $W$ không quay lại. Chi phí của hai thuật toán quét không phụ thuộc dữ liệu: $ND$ phép nhân cộng, hay $k^*D+mN$ lần tra, cộng tối đa $O(N\log K)$ thao tác heap. Với TÌM-IVF-PQ, chi phí là $k_cD+\mathit{nprobe}\cdot k^*D+m\,n_c$ với $n_c=\sum_{i\in P}\lvert L_i\rvert$; danh sách cân bằng cho $n_c=\mathit{nprobe}\cdot N/k_c$, danh sách lệch cho $n_c$ lớn hơn. Hai thuật toán đồ thị có chi phí phụ thuộc đồ thị: trên đường thẳng một tầng, có truy vấn cần $\Theta(N)$ phép đo; trên mười hai điểm, ba tầng đo $3+4+5=12$ lần, nhiều hơn 9 của một tầng; trường hợp trung bình phải đo trên tập truy vấn. Nguồn: ghi chú Bài 07, Mệnh đề 07.3, 07.9, Hệ quả 07.14, Nhận xét 07.17, Mệnh đề 07.28, 07.33.
+- **Quyết định:** thêm; vòng 2: cột chi phí theo trường hợp; TÌM-IVF-PQ đủ ba số hạng; $W$ "giữ như $H$"; "12, hơn 9 của một tầng" (báo cáo rà mạch 6, vòng 2); vòng 2: hàng TÌM-HNSW nêu cận $4\log_2N$ thay số của mười hai điểm (báo cáo rà toàn bài, vòng 2); vòng 3: bất biến $H$ "trong số đã đo"; chi phí cân bằng là nhỏ nhất (Cauchy–Schwarz ở `s06-05`); "giữ như $H$" vào ghi chú diễn giả (báo cáo rà mạch 6, vòng 3). **Số đếm:** 60 (trần 60). **note-topic-id:** `lec-07-topic-09`. **Mục tiêu:** 2–5.
+
+#### `lec07-s06-05` — Tổng kết: giả thiết cân bằng khi đo
+
+- **Mạch / bước:** 6, trường hợp trung bình của chi phí tệp đảo: kiểm giả thiết danh sách cân bằng trên dữ liệu tổng hợp (Tình huống 07.2).
+- **Mục đích:** thấy công thức cân bằng dự đoán thiếu khi danh sách lệch, và vì sao danh sách lớn được mở thường hơn.
+- **Việc của sinh viên:** đọc trên hình dự đoán và số đo, rồi nói phần nào của Mệnh đề 07.33 còn dùng được.
+- **Loại NT30:** so sánh (S24) và công thức có chú giải.
+- **Nguồn:** Tình huống 07.2.
+- **Mặt trang:**
+  - "**Mô hình:** sổ thực hành, $N=10^4$, $k_c=4096$, $\tD{\mathit{nprobe}}=13$; truy vấn cùng phân phối kho."
+  - công thức hiển thị: $\sum_i\underbrace{\frac{\lvert L_i\rvert}{N}}_{(1)}\,\underbrace{\lvert L_i\rvert}_{(2)}\ \ge\ \underbrace{\frac{N}{k_c}}_{(3)}$
+  - `.formula-legend`: "(1) xác suất truy vấn rơi vào $L_i$; (2) cỡ danh sách; (3) bằng khi mọi $L_i$ cùng cỡ (Cauchy–Schwarz)."
+  - "Danh sách lớn bị mở thường hơn."
+  - "**Kết luận:** tính đúng vẫn giữ; chi phí cần cỡ danh sách đo được."
+- **Hình:** `danh-sach-lech-slide.svg` (S24), hai khung cột, trục dọc log. Khung trái, nhãn "cỡ danh sách": cột "trung bình" $2{,}44$ và cột "được mở" $8{,}15$, nhãn "gấp 3,34". Khung phải, nhãn "khoảng cách mỗi truy vấn": cột "dự đoán" $31{,}74$, cột "đo được" $106$; mũi tên "×13" từ khung trái sang khung phải, đi từ $2{,}44$ tới $31{,}74$ và từ $8{,}15$ tới 106; dưới cột $2{,}44$ nhãn "N/k_c", dưới cột $8{,}15$ nhãn "106/13"; Cột "đo được" và "được mở" viền đậm.
+- **Ghi chú diễn giả:** Tâm thô học trên tập khác kho, nên các danh sách lệch. Mỗi truy vấn tốn 4096 khoảng cách chọn danh sách cộng 106 khoảng cách chấm mã, tổng 4 202, chỉ ít hơn $10\,000$ của quét đầy đủ 2,38 lần, chủ yếu vì $k_c=4096$ gần cỡ $N$. số đo là trung bình 106 khoảng cách tới véc-tơ kho mỗi truy vấn (Liberty và Douze 2023, sổ thực hành, ô 2, 6–7, 35–38). Công thức cân bằng cho $13\cdot10^4/4096\approx31{,}74$; mỗi danh sách được mở chứa trung bình $106/13\approx8{,}15$ véc-tơ, gấp khoảng $3{,}34$ lần $N/k_c\approx2{,}44$. Nếu truy vấn rơi vào $L_i$ với xác suất $\lvert L_i\rvert/N$, kỳ vọng cỡ danh sách chứa truy vấn là $\sum_i\lvert L_i\rvert^2/N$, không nhỏ hơn $N/k_c$ theo bất đẳng thức Cauchy–Schwarz, bằng nhau khi và chỉ khi mọi danh sách cùng cỡ. Cộng 4096 khoảng cách chọn danh sách, mỗi truy vấn tốn $4\,202$ khoảng cách, ít hơn quét đầy đủ chỉ $2{,}38$ lần. Đây là trường hợp trung bình của chi phí tệp đảo trên trang trước. Nguồn: ghi chú Bài 07, Tình huống 07.2.
+- **Quyết định:** thêm; thay bảng so sánh năm phương pháp của bản trước (đã gộp vào `s06-01`); Tình huống 07.2 rời câu tự kiểm tra 1 của `s06-07` (báo cáo rà mạch 6, vòng 1); vòng 2: (3) với điều kiện dấu bằng, mũi tên "×13" nối hai khung, kết luận không dẫn số hiệu mục (báo cáo rà mạch 6, vòng 2); vòng 3: tiêu đề bỏ "dữ liệu thật" (dữ liệu tổng hợp); Mô hình nêu giả thiết của (1) "truy vấn cùng phân phối kho", "tâm thô học trên tập khác kho" vào ghi chú diễn giả; S24 bỏ cột chồng và cột quét đầy đủ (hai nguyên nhân khác nhau), số vào ghi chú diễn giả (báo cáo rà mạch 6, toàn bài, vòng 3). **Số đếm:** 55 (trần 60). **note-topic-id:** `lec-07-topic-08`. **Mục tiêu:** 5, 6.
+
+#### `lec07-s06-06` — Tổng kết: bài tập tổng hợp
+
+- **Mạch / bước:** 6, bài tập tổng hợp có fragment (NT-DSFA-16 c cho phép ở Tổng kết).
+- **Mục đích:** chọn số đoạn cho ngân sách bộ nhớ nhỏ hơn và tính lại thời gian bằng công thức chi phí của mạch 5.
+- **Việc của sinh viên:** giải bất phương trình, chọn ước lớn nhất không vượt cận, thay số vào ba số hạng.
+- **Loại NT30:** công thức (các dòng tính).
+- **Nguồn:** Bài tập 07.11 và lời giải.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.11):** $N=10^{10}$, $D=3072$, $k^*=256$, $k_c=10^5$, $\tD{\mathit{nprobe}}=64$, mã định danh 8 byte."
+  - "(a) $\tC m$ lớn nhất, ước của $D$, vừa 3 TB?"
+  - "(b) Dung lượng, thời gian?"
+  - fragment 1: "$(\tC m+8)\cdot10^{10}\le3\cdot10^{12}$: $\tC m\le292$, chọn $\tC m=256$."
+  - fragment 2: "Dung lượng $(256+8)\cdot10^{10}=2{,}64$ TB."
+  - fragment 3: công thức hiển thị $\underbrace{10^5\cdot3072}_{(1)\ k_cD}+\underbrace{64\cdot256\cdot3072}_{(2)\ \tD{\mathit{nprobe}}\,k^*D}+\underbrace{256\cdot\underbrace{64\cdot10^{10}/10^5}_{\tA{n_c}}}_{(3)\ \tC m\,\tA{n_c}}\approx2{,}0\cdot10^9$
+  - fragment 3: `.formula-legend` "(1) chọn danh sách; (2) lập bảng; (3) chấm mã."
+  - fragment 4: "$2{,}0\cdot10^9/10^{12}\ \mathrm s\approx2{,}0$ ms khi cân bằng; độ thu hồi phải đo lại."
+- **Hình:** `uoc-3072-slide.svg` (S25), hiện cùng fragment 1: trục số với các ước 192, 256, 384, 512 của 3072; vạch nét đứt tại 292, nhãn "cận 292"; ô 256 viền đậm, nhãn "12 chiều", "256 tâm"; ô 384, 512 nét mờ, nhãn "vượt".
+- **Fragment:** bốn dòng lời giải theo thứ tự; hình S25 hiện cùng fragment 1; công thức và chú giải cùng fragment 3.
+- **Ghi chú diễn giả:** $m$ phải là ước của $D$ vì $m$ đoạn có cùng số chiều $D/m$. Mỗi phần tử danh sách chiếm $m+8$ byte; ước của $3072=2^{10}\cdot3$ có dạng $2^a$ hoặc $3\cdot2^a$, quanh 292 là 256 và 384, nên $m=256$, mỗi đoạn 12 chiều. Số hạng (1) và (2) không phụ thuộc $m$: $3{,}072\cdot10^8$ và $5{,}03\cdot10^7$; số hạng (3) là $256\cdot6{,}4\cdot10^6\approx1{,}638\cdot10^9$, bằng một nửa của kho mạch 5 vì $m$ giảm một nửa. Với $10^{12}$ phép tính mỗi giây, $2{,}0\cdot10^9$ phép tính là khoảng $2{,}0$ ms. Mỗi đoạn 12 chiều chỉ có 256 tâm, nên sai số tái dựng lớn hơn và độ thu hồi phải đo lại. Nguồn: ghi chú Bài 07, Bài tập 07.11.
+- **Quyết định:** thêm; bài tổng hợp là Bài tập 07.11 (mục 12); câu (a) ghi "ước lớn nhất không vượt 292", ba số hạng có chú giải (báo cáo rà mạch 6, vòng 1); vòng 2: đề nêu $N$, $D$; $\tA{n_c}$ lồng trong số hạng (3), chú giải ghi ký hiệu để phân biệt hai số 256; dòng chia $10^{12}$ (báo cáo rà mạch 6, vòng 2); vòng 3: ký hiệu của ba số hạng vào chỉ số dưới của `\underbrace`; fragment 4 nêu "khi cân bằng" (báo cáo rà mạch 6, vòng 3). **Số đếm:** 59 (trần 60). **note-topic-id:** `lec-07-topic-06`. **Mục tiêu:** 6.
+
+#### `lec07-s06-07` — Câu hỏi tự kiểm tra
+
+- **Mạch / bước:** 6, câu hỏi tự kiểm tra (lời giải trong ghi chú diễn giả).
+- **Mục đích:** ba câu ngắn nối các kết quả của bài với một tình huống thật.
+- **Việc của sinh viên:** trả lời và nêu kết quả đã dùng.
+- **Loại NT30:** chữ (danh sách câu hỏi).
+- **Nguồn:** câu hỏi tự kiểm tra Mục 6; câu hỏi ôn cuối chương 2.
+- **Mặt trang:**
+  - "**Câu hỏi:**"
+  - danh sách đánh số:
+    - "Hai cấu hình cùng $3{,}63$ ms đếm được: vì sao độ thu hồi có thể khác?"
+    - "200 TB, 10 ms: phương pháp nào vừa bộ nhớ?"
+    - "Đồ thị bảy đỉnh, từ $\mathrm e$: vì sao $ef=2$ không tới $\mathrm z$?"
+- **Ghi chú diễn giả:** lời giải. Câu 1: mô hình chỉ đếm phép tính; nguồn thiếu hàng xóm ở hình chuỗi cải tiến là "ô không mở" và "ước lượng"; độ thu hồi phụ thuộc hàng xóm thật nằm trong danh sách nào và sai số tái dựng trên dữ liệu cụ thể (Mệnh đề 07.33 (a)). Câu 2: cả năm phương pháp vừa 200 TB (băm nhạy cảm cục bộ khi $b\le964$); quét đầy đủ ($30{,}72$ s) và quét mã PQ ($5{,}12$ s) vượt 10 ms; với băm nhạy cảm cục bộ, đồ thị phân tầng và tệp đảo, cần đo độ thu hồi và thời gian thực trên cùng tập truy vấn (trên hình bộ nhớ – thời gian, đường 6 TB dời sang 200 TB); với đồ thị phân tầng, tham số chỉnh là $ef$. Câu 3: với $ef=2$, lượt 2 đẩy $\mathrm s$ khỏi $W$; lượt 4 có $f=\mathrm a{:}7\prec g=\mathrm s{:}8$ nên dừng ở *kiểm dừng*; với $ef=3$, $\mathrm s=f$ được mở rộng và dẫn tới $\mathrm t,\mathrm u,\mathrm z$ (Mệnh đề 07.9). Nguồn: ghi chú Bài 07, Mục 6, Câu hỏi ôn cuối chương.
+- **Quyết định:** thêm. **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-08`. **Mục tiêu:** 2, 5, 6.
+
+#### `lec07-s06-08` — Tài liệu tham khảo
+
+- **Mạch / bước:** 6, nguồn, ghi công MMDS, bảng bài tập về nhà (NT-DSFA-10, BT-DSFA-11; gộp như Bài 13 v6b), liên kết ghi chú và bài sau; trang cuối của mạch Tổng kết.
+- **Mặt trang:**
+  - danh sách:
+    - "Malkov, Yashunin 2020 (HNSW); Jégou, Douze, Schmid 2011 (PQ)."
+    - "Princeton COS 597A (2023); CLRS ấn bản 4; MMDS, mmds.org."
+  - bảng `Mục tiêu | Bài tập` (bài về nhà trước, bài trên lớp sau):
+    - 1 | 07.1, 07.2, 07.19; 07.16 (trên lớp)
+    - 2 | 07.4; 07.3 (trên lớp)
+    - 3 | 07.6; 07.5 (trên lớp)
+    - 4 | 07.7, 07.18; 07.8, 07.12, 07.14, 07.15 (trên lớp)
+    - 5 | 07.9, 07.17, 07.19; 07.10, 07.13, 07.16 (trên lớp)
+    - 6 | 07.17; 07.11, 07.13, 07.15, 07.16 (trên lớp)
+  - hai liên kết: "Ghi chú bài giảng · Bài tập" (`material-viewer.html?doc=materials/lec-07/lecture-note.md&deck=lecture-07-chi-muc-hang-xom-gan-dung.html` và `material-viewer.html?doc=materials/lec-07/exercises.md&deck=lecture-07-chi-muc-hang-xom-gan-dung.html`)
+  - "Bài 08: Dòng dữ liệu: mô hình, lấy mẫu và lọc."
+- **Ghi chú diễn giả:** tên đầy đủ: Malkov và Yashunin, *Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs*, IEEE TPAMI 42(4), 2020; Jégou, Douze và Schmid, *Product Quantization for Nearest Neighbor Search*, IEEE TPAMI 33(1), 2011; Princeton COS 597A *Vector Search*, bài 8 *Quantization* và sổ thực hành, bài 9 *Graph indexes*. Đường dẫn đầy đủ của tài liệu hệ thống nằm trong mục tài liệu tham khảo của ghi chú. Stanford BIODS 271/CS 277, bài 12, tr.17 là nguồn của kho mười tỷ véc-tơ. Tài liệu hệ thống: Faiss wiki, hnswlib, pgvector, Milvus, truy cập 2026-12-23. Bài tập 07.1–07.11 nằm ở cuối các mục của ghi chú, 07.12–07.19 trong tệp bài tập; mục tiêu theo bảng "Mục tiêu và bài tập" của tệp bài tập. Trên lớp chỉ giải các câu tính được của 07.12–07.16; 07.12 (c), 07.14 (c), 07.15 (c), 07.16 (d) chạy sổ thực hành ở nhà; 07.17–07.19 chạy gói mã `materials/lec-07/code/` (Python 3.10 trở lên, chỉ thư viện chuẩn; `python3 check_practice.py` kiểm mọi con số của ghi chú). Bài 08 theo thứ tự trong `sources/source.md`. Nguồn: ghi chú Bài 07, "Hướng dẫn đọc thêm và tài liệu tham khảo".
+- **Quyết định:** thêm. **Số đếm:** 52 (trần 60). **note-topic-id:** `lec-07-topic-11`. **Mục tiêu:** 1–6 (bảng bài tập).
+
+### Mạch 7 — Bài tập trên lớp
+
+Phần dọc 60 phút sau Tổng kết. Mỗi bài có trang đề (cùng tiêu đề) và trang lời giải; trang đề ghi số bài và ô hoặc trang nguồn; câu "(làm ở nhà)" chỉ nêu ở ghi chú diễn giả của trang đề và của `s06-08` (bảng bài tập về nhà). Quy ước sổ thực hành (ô đánh số từ 0; `xt`, `xb`, `xq`; `nok/100`) nằm trên trang đề của bài đầu tiên dùng nó.
+
+#### `lec07-s07-00` — Bài tập trên lớp
+
+- **Vị trí:** điểm vào mạch 7, `section.strand-title`, `id="mach-7"`.
+- **Mặt trang:**
+  - số "7."; tên mạch
+  - keys: "cỡ mã lượng tử hóa tích · tái dựng từ mã · số đoạn và sai số nén · số tâm thô tối ưu · số danh sách mở và độ thu hồi"
+- **Ghi chú diễn giả:** năm bài trên dữ liệu tổng hợp 64 chiều của sổ thực hành `class-08-runbook-for-students.ipynb` (Princeton COS 597A *Vector Search*, bài 8 *Quantization*, Liberty và Douze 2023) dùng Mệnh đề 07.24, 07.31, 07.33 và Định nghĩa 07.23. Ý cốt lõi: dự đoán số bằng công thức của mạch 4, 5; câu cần chạy sổ làm ở nhà. Thứ tự theo mục của ghi chú: 07.12, 07.14, 07.15 về lượng tử hóa tích, rồi 07.13, 07.16 về tệp đảo. Mục tiêu 2 và 3 được luyện bằng Bài tập 07.3, 07.5 trên trang và 07.4, 07.6 ở nhà. Nguồn: `exercises.md`, Bài tập 07.12–07.16.
+- **Quyết định:** vòng 3: bỏ dòng dẫn, ý cốt lõi vào ghi chú diễn giả; từ khóa là kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú, không số hay đối tượng của ví dụ (NT-DSFA-17). **Số đếm:** không tính (trang tiêu đề mạch). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 1, 4, 5, 6.
+
+#### `lec07-s07-01` — Bài tập: cỡ mã PQ trên dữ liệu tổng hợp
+
+- **Mạch / bước:** 7, đề Bài tập 07.12 (a)(b).
+- **Mục đích:** dự đoán cỡ mã và cỡ bộ mã từ tham số; so PQ với VQ.
+- **Việc của sinh viên:** áp Mệnh đề 07.24 (b) và Định nghĩa 07.21.
+- **Loại NT30:** cấu trúc (S22).
+- **Nguồn:** `exercises.md`, Bài tập 07.12; sổ, ô 2, 82–95, ô 6–9.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.12; sổ thực hành, ô 82–95):** `ProductQuantizer(d, 4, 8)`: $\tC m=4$, 8 bit, $k^*=256$; mỗi đoạn lưu chỉ số tâm con gần nhất."
+  - "(a) Dự đoán `pq.code_size`, `pq_centroids.shape`, `xb_codes.shape`."
+  - "(b) So với VQ 4096 tâm (ô 6–9): độ dài mã, số điểm tái dựng, cỡ bộ mã."
+  - "**Quy ước:** ô đếm từ 0; `d` $=64$."
+- **Hình:** `thuc-hanh-du-lieu-slide.svg` (S22): ba khối "xt: $10^6$", "xb: $10^4$", "xq: 100", nhãn chung "64 chiều", "ô 2"; mũi tên "học" từ `xt` tới khối "bộ mã", mũi tên "mã hóa" từ `xb`, mũi tên "tìm" từ `xq`; khối "gt" nhãn "hàng xóm đúng", "ô 21".
+- **Ghi chú diễn giả:** ô 2 tạo dữ liệu tổng hợp: `xt` $10^6$ véc-tơ huấn luyện, kho `xb` $N=10^4$, `xq` 100 truy vấn, cùng phân phối; ô 21 tính `gt`, chỉ số 10 hàng xóm đúng. Ô 85 học, ô 86 tính mã, ô 87 giải mã, ô 88 in MSE; ô 92 lấy bộ mã con với bố cục (số đoạn, số tâm mỗi đoạn, số chiều mỗi đoạn) theo ô 94. Câu (c) chạy sổ ở nhà. Nguồn: `exercises.md`, Bài tập 07.12.
+- **Quyết định:** thêm; vòng 3: `d` trên mặt trang (báo cáo rà mạch 7, vòng 3). **Số đếm:** 58 (trần 60). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 4.
+
+#### `lec07-s07-02` — Bài tập: cỡ mã PQ trên dữ liệu tổng hợp
+
+- **Mạch / bước:** 7, lời giải Bài tập 07.12 (a).
+- **Loại NT30:** cấu trúc (S26) và bảng.
+- **Nguồn:** lời giải Bài tập 07.12 (a).
+- **Mặt trang:**
+  - "**Lời giải:** (a)"
+  - bảng `Thuộc tính | Giá trị | Cách tính`: `code_size` | 4 byte | $4\cdot8/8$; `pq_centroids.shape` | $(4,256,16)$ | $(\tC m,k^*,D/\tC m)$; `xb_codes.shape` | $(10\,000,4)$ | $N$ hàng, `code_size` cột
+  - "Mỗi véc-tơ bốn byte, mỗi byte chọn một tâm con 16 chiều."
+- **Hình:** `pq-ba-mang-slide.svg` (S26): trái, véc-tơ 64 ô chia bốn khối 16 ô, nhãn "đoạn 1"…"đoạn 4"; giữa, bốn bảng chồng nhau, mỗi bảng 256 hàng × 16 cột, nhãn "(4, 256, 16)", "bộ mã con"; phải, lưới $10\,000\times4$ ô byte, nhãn "(10 000, 4)", "4 byte"; mũi tên từ một ô byte của lưới tới một hàng của bảng cùng đoạn, nhãn "chỉ số"; dưới véc-tơ 64 ô nhãn "256 byte", trên mũi tên từ véc-tơ tới lưới nhãn "nén 64 lần".
+- **Ghi chú diễn giả:** `code_size` $=4\cdot8/8=4$ byte; `pq_centroids.shape` $=(m,k^*,D/m)$; phần tử `xb_codes[i, j]` là chỉ số tâm con của đoạn thứ $j+1$ của véc-tơ $i$, nên `xb_codes.shape` $=(N,\texttt{code\_size})$. Kiểm tra: kho mã chiếm $10^4\cdot4=40\,000$ byte, bằng `code_size` nhân $N$ (khối Chi phí của Thuật toán 07.27). Nguồn: `exercises.md`, lời giải Bài tập 07.12 (a).
+- **Quyết định:** thêm; vòng 2: nhãn "256 byte", "nén 64 lần" trên S26 (báo cáo rà mạch 7, vòng 2); tách lời giải 07.12 thành hai trang, dùng trang recitation thứ 14 (báo cáo rà mạch 7, vòng 1). **Số đếm:** 28 (trần 30). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 4.
+
+#### `lec07-s07-03` — Bài tập: cỡ mã PQ trên dữ liệu tổng hợp
+
+- **Mạch / bước:** 7, lời giải Bài tập 07.12 (b).
+- **Loại NT30:** bảng.
+- **Nguồn:** lời giải Bài tập 07.12 (b).
+- **Mặt trang:**
+  - "**Lời giải:** (b)"
+  - bảng `Cách | Mã | Điểm tái dựng | Số thực bộ mã`: PQ $4\times8$ | $4\cdot8=32$ bit | $256^4=2^{32}$ | $256\cdot64=16\,384$; VQ 4096 tâm | $\log_24096=12$ bit | $4096$ | $4096\cdot64=262\,144$
+  - "PQ: gấp $2^{20}$ điểm tái dựng, bộ mã nhỏ hơn 16 lần."
+  - "Mã dài khác nhau: chưa so được ở cùng số bit."
+- **Ghi chú diễn giả:** PQ có $256^4=2^{32}$ điểm tái dựng theo Mệnh đề 07.24 (a) và bộ mã con $k^*D=256\cdot64$ số theo Mệnh đề 07.24 (b); VQ 4096 tâm có mã $\log_24096=12$ bit và bộ mã $4096\cdot64$ số (Định nghĩa 07.21). PQ dùng mã dài gần gấp ba. Kiểm tra: $2^{32}/2^{12}=2^{20}$ và $16\,384\cdot16=262\,144$. Câu (c) chạy ô 83–95 ở nhà, đối chiếu MSE của ô 88 và ô 9 với nhận định của ô 89. Nguồn: `exercises.md`, lời giải Bài tập 07.12 (b).
+- **Quyết định:** thêm. **Số đếm:** 40 (trần 40). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 4.
+
+#### `lec07-s07-04` — Bài tập: tái dựng `xb[123]` (đếm từ 0)
+
+- **Mạch / bước:** 7, đề Bài tập 07.14 (a)(b).
+- **Mục đích:** nêu phép tái dựng PQ bằng ghép tâm con.
+- **Việc của sinh viên:** nêu đoạn $j$ lấy hàng nào của bộ mã con và ghép theo thứ tự nào; giải thích phép so chính xác.
+- **Loại NT30:** chữ (đề); tên định danh của sổ viết trong dòng, không có khối mã.
+- **Nguồn:** `exercises.md`, Bài tập 07.14; sổ, ô 83–97.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.14; sổ thực hành, ô 96–97):** PQ của Bài tập 07.12."
+  - "`pq_centroids[j-1, i]`: tâm con $c_{j,i}$; `xb_codes[123, j-1]`: chỉ số tâm con của đoạn $j$."
+  - "(a) `xb123_recons` (ô 96), không gọi `decode`: đoạn $j$ lấy tâm con nào, ghép thế nào?"
+  - "(b) Ô 97 so chính xác `xb123_recons` với kết quả `decode`: vì sao in `True`?"
+- **Ghi chú diễn giả:** ô 97 so `pq_reconstruction[123]` với `xb123_recons` bằng `==`. ô 96 là `xb123_recons = …`, vế phải để trống; ô 97 là `np.all(pq_reconstruction[123] == xb123_recons)`. Ô 87 giải mã `pq_reconstruction = pq.decode(xb_codes)`; biến `j` của mã đếm từ 0. Câu (c) chạy ô 83–97 ở nhà. Nguồn: `exercises.md`, Bài tập 07.14.
+- **Quyết định:** thêm; vòng 2: đoạn đếm từ 1 thống nhất với `s07-05`; hàng 123 đếm từ 0; loại NT30 "chữ" (báo cáo rà mạch 7, vòng 2); vòng 3: "đếm từ 0" vào tiêu đề; câu (b) nói ô 97 so gì, theo `exercises.md` (báo cáo rà mạch 7, vòng 3). **Số đếm:** 60 (trần 60). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 4.
+
+#### `lec07-s07-05` — Bài tập: tái dựng `xb[123]` (đếm từ 0)
+
+- **Mạch / bước:** 7, lời giải Bài tập 07.14 (a)(b).
+- **Loại NT30:** quá trình (S29).
+- **Nguồn:** lời giải Bài tập 07.14.
+- **Mặt trang:**
+  - "**Lời giải:** (a)"
+  - công thức hiển thị: $\hat y_{123}=\big(c_{1,i_1}\,|\,c_{2,i_2}\,|\,c_{3,i_3}\,|\,c_{4,i_4}\big),\qquad c_{j,i}=\texttt{pq\_centroids[j-1, i]},\qquad i_j=\texttt{xb\_codes[123, j-1]}$
+  - "Bốn chỉ số chọn bốn hàng, ghép thành 64 tọa độ."
+  - "(b) `decode` chép nguyên tâm con, không phép tính nào: hai mảng trùng mọi tọa độ."
+- **Hình:** `pq-tai-dung-slide.svg` (S29), cùng bố cục S26: hàng 123 của lưới mã viền đậm, nhãn "hàng 123"; bốn ô $i_1$…$i_4$ có mũi tên tới một hàng của mỗi bộ mã con; bốn hàng được chọn ghép thành dải 64 ô, nhãn "ŷ₁₂₃", "ghép"; dưới dải, bốn khối nhãn "0–15", "16–31", "32–47", "48–63"; mỗi bộ mã con ghi chỉ số trục đầu "[0]", "[1]", "[2]", "[3]" cạnh nhãn "đoạn 1"…"đoạn 4"; ô byte đầu của hàng 123 ghi "[123, 0]"; dưới dải "ŷ₁₂₃" một dải mờ cùng cỡ nhãn "xb[123]", nối bằng ngoặc nét đứt nhãn "khác ŷ₁₂₃".
+- **Ghi chú diễn giả:** $c_{j,i}$ là `pq_centroids[j-1, i]`. Một dòng NumPy viết vế phải: `np.hstack([pq_centroids[j, xb_codes[123, j]] for j in range(pq.M)])`. Biểu thức lấy, với mỗi `j`, tâm con có chỉ số `xb_codes[123, j]` trong bộ mã con của đoạn thứ $j+1$, rồi ghép theo thứ tự đoạn, đúng $\hat y=(c_{1,i_1}\,|\,\cdots\,|\,c_{4,i_4})$; `np.concatenate` cho cùng kết quả. Không có phép tính số thực nào, nên không có sai số làm tròn. Khi ô in `False`, `np.abs(pq_reconstruction[123] - xb123_recons).max()` chỉ ra lỗi: ghép sai thứ tự hay sai chỉ số làm lệch một khối 16 tọa độ. Kiểm tra: $4\cdot16=64$ tọa độ; cùng biểu thức cho mã $(0,1)$ của véc-tơ bốn chiều ở mạch 4 trả $(0;2\,|\,3;0)$. Nguồn: `exercises.md`, lời giải Bài tập 07.14.
+- **Quyết định:** thêm; vòng 2: hai chỉ số vào công thức hiển thị; lý do của (b) "không phép tính nào"; chỉ số trục trên S29 (báo cáo rà mạch 7, vòng 2); vòng 3: S29 thêm dải "xb[123]", nhãn "khác ŷ₁₂₃" (`True` không có nghĩa là tái dựng không sai số) (báo cáo rà mạch 7, vòng 3). **Số đếm:** 30 (trần 30). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 4.
+
+#### `lec07-s07-06` — Bài tập: ba cấu hình cùng 6 byte
+
+- **Mạch / bước:** 7, đề Bài tập 07.15 (a)(b).
+- **Mục đích:** đổi số đoạn ở cùng độ dài mã; dự đoán thời gian mã hóa và sai số.
+- **Việc của sinh viên:** tính bốn tham số mỗi cấu hình và chi phí MÃ-HÓA-PQ.
+- **Loại NT30:** chữ (đề).
+- **Nguồn:** `exercises.md`, Bài tập 07.15; sổ, ô 98–99; P8, tr.32–33.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.15; sổ, ô 99):** 48 bit mỗi véc-tơ, $D=64$, $\tC m\in\{4,8,16\}$, `nbits` $=48/\tC m$."
+  - "Bài tập 07.12 dùng 32 bit; bài này giữ 48 bit, đổi số đoạn."
+  - "(a) `dsub` (chiều mỗi đoạn), `ksub` (tâm mỗi đoạn), `code_size`?"
+  - "(b) Thứ hạng thời gian mã hóa theo MÃ-HÓA-PQ; thứ hạng MSE theo bài giảng: $\tC m$ nhỏ chính xác hơn."
+- **Ghi chú diễn giả:** Nhận định về MSE lấy từ Princeton COS 597A, bài giảng 8 *Quantization*, tr.32–33. nhận định của P8 so các cấu hình cùng độ dài mã. Ô 99 học bộ mã trên `xt`, đo thời gian mã hóa cộng giải mã `xb`, rồi in MSE. P8 (tr.33) ghi rằng $k^*$ lớn hơn và $m$ nhỏ hơn cho độ chính xác cao hơn nhưng bảng tâm lớn hơn và chậm hơn, với đầu mút $m=1$ là k-means trên cả véc-tơ. Gợi ý: khối Chi phí của Thuật toán 07.27. Câu (c) chạy ô 99 ở nhà. Nguồn: `exercises.md`, Bài tập 07.15.
+- **Quyết định:** thêm; vòng 2: bỏ viết tắt "P8" khỏi mặt trang (VP8); dòng nối với 07.12 (báo cáo rà mạch 7, vòng 2); vòng 3: trích dẫn bài giảng 8 vào ghi chú diễn giả; dòng nối 32 bit của 07.12 với 48 bit (báo cáo rà mạch 7, vòng 3). **Số đếm:** 60 (trần 60). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 4, 6.
+
+#### `lec07-s07-07` — Bài tập: ba cấu hình cùng 6 byte
+
+- **Mạch / bước:** 7, lời giải Bài tập 07.15 (a)(b).
+- **Loại NT30:** công thức có chú giải và bảng.
+- **Nguồn:** lời giải Bài tập 07.15.
+- **Mặt trang:**
+  - "**Lời giải:** (a), (b)"
+  - công thức hiển thị: $\underbrace{\tC m}_{(1)}\cdot\underbrace{k^*}_{(2)}\cdot\underbrace{D/\tC m}_{(3)}=k^*D$
+  - `.formula-legend`: "MÃ-HÓA-PQ: (1) đoạn; (2) tâm con; (3) phép mỗi tâm."
+  - bảng `$\tC m$ | nbits | dsub | ksub | code_size | Mã hóa $k^*D$`: 4 | 12 | 16 | 4096 | 6 | $262\,144$; 8 | 6 | 8 | 64 | 6 | $4\,096$; 16 | 3 | 4 | 8 | 6 | $512$
+  - "Thời gian dự đoán giảm theo $\tC m$; MSE theo bài giảng tăng theo $\tC m$."
+- **Ghi chú diễn giả:** MÃ-HÓA-PQ tốn $k^*D$ phép nhân cộng mỗi véc-tơ, vì mỗi đoạn đo $k^*$ tâm con, mỗi lần $D/m$ phép nhân cộng; P8 (tr.32) ghi cùng chi phí $k\cdot d$. Giải mã chép $m$ tâm con, tổng $D$ số, như nhau cho cả ba. Kiểm tra: $4\cdot12=8\cdot6=16\cdot3=48$ bit; tỷ lệ chi phí giữa hai dòng liền nhau $4096/64=64$ và $64/8=8$. Khi đo ở nhà, thứ hạng lệch dự đoán thì ghi phiên bản Faiss và phần cứng. Nguồn: `exercises.md`, lời giải Bài tập 07.15.
+- **Quyết định:** thêm; tên cột `nbits`, `dsub`, `ksub`, `code_size` đặt trong `<code>`; vòng 2: dòng nhắc lại thành công thức có chú giải; bỏ "P8" (báo cáo rà mạch 7, vòng 2); vòng 3: dòng cuối bỏ "đo ở nhà (câu (c))" (báo cáo rà mạch 7, vòng 3). **Số đếm:** 34 (trần 40). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 4, 6.
+
+#### `lec07-s07-08` — Bài tập: số tâm thô tối ưu
+
+- **Mạch / bước:** 7, đề Bài tập 07.13.
+- **Mục đích:** tối ưu số tâm thô trong mô hình đếm khoảng cách.
+- **Việc của sinh viên:** cực tiểu một hàm hai số hạng; so bốn giá trị.
+- **Loại NT30:** công thức.
+- **Nguồn:** `exercises.md`, Bài tập 07.13; P8, tr.22; sổ, ô 49–50.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.13):** PQ chấm mọi mã; tệp đảo chỉ quét vài danh sách."
+  - công thức hiển thị: $F(k_c)=\underbrace{k_c}_{(1)}+\underbrace{\dfrac{\tD{\mathit{nprobe}}\cdot N}{k_c}}_{(2)}$
+  - `.formula-legend`: "(1) so tâm thô; (2) quét danh sách."
+  - "**Mô hình:** đếm khoảng cách; danh sách cân bằng; bỏ lập bảng."
+  - "(a) $k_c^{\mathrm{opt}}$, $F(k_c^{\mathrm{opt}})$, $k_c$ thực dương."
+  - "(b) $\tD{\mathit{nprobe}}=15$, $N=2^{20}$, $k_c\in\{64,256,1024,4096\}$: tốt nhất?"
+  - "(c) Mỗi giá trị tốt nhất với $N$ nào?"
+- **Ghi chú diễn giả:** nguồn: bài giảng 8, tr.22. Câu (b) tính $F$ tại bốn giá trị; câu (c) tìm khoảng số nguyên $N$ của mỗi giá trị. mô hình đếm mỗi điểm được quét là một khoảng cách và bỏ chi phí lập bảng của Mệnh đề 07.33 (b); P8 viết $k$, $n$ cho $k_c$, $N$. Ô 50 vẽ $F$ với $\mathit{nprobe}=15$ và $N=2^{10},\ldots,2^{24}$. Gợi ý: đặt $\lambda=\mathit{nprobe}\cdot N$ và dùng bất đẳng thức trung bình cộng – trung bình nhân. Nguồn: `exercises.md`, Bài tập 07.13.
+- **Quyết định:** thêm; vòng 2: câu nối từ PQ sang tệp đảo (báo cáo rà mạch 7, vòng 2); vòng 3: trích dẫn bài giảng 8 ở ghi chú diễn giả; câu nối đủ động từ (báo cáo rà mạch 7, vòng 3). **Số đếm:** 57 (trần 60). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 5, 6.
+
+#### `lec07-s07-09` — Bài tập: số tâm thô tối ưu
+
+- **Mạch / bước:** 7, lời giải Bài tập 07.13 (a)(b).
+- **Loại NT30:** công thức và hình (S27).
+- **Nguồn:** lời giải Bài tập 07.13.
+- **Mặt trang:**
+  - "**Lời giải:** (a) Đặt $\lambda=\tD{\mathit{nprobe}}\,N$:"
+  - công thức hiển thị: $k_c+\lambda/k_c-2\sqrt\lambda=\big(\sqrt{k_c}-\sqrt{\lambda/k_c}\big)^2\ge0$
+  - công thức hiển thị: $k_c^{\mathrm{opt}}=\sqrt{\tD{\mathit{nprobe}}\,N},\qquad F(k_c^{\mathrm{opt}})=2\sqrt{\tD{\mathit{nprobe}}\,N}$
+  - "Dấu bằng khi $k_c=\lambda/k_c$: hai phần chi phí bằng nhau."
+  - "(b) $k_c^{\mathrm{opt}}\approx3\,965{,}9$; $F\approx7\,931{,}9$; tốt nhất $k_c=4096$, gần $k_c^{\mathrm{opt}}$ nhất theo tỷ số."
+- **Hình:** `F-kc-slide.svg` (S27): trục ngang $k_c$ thang log từ 32 tới $16\,384$, trục dọc $F$ thang log; đường thẳng tăng nhãn "so tâm thô", đường thẳng giảm nhãn "quét danh sách"; đường $F$ hình chữ U nét đậm; vạch đứng nét đứt tại $3\,966$ nhãn "hai phần bằng"; bốn chấm tại 64, 256, 1024, 4096 ghi "245 824", "61 696", "16 384", "7 936"; chấm 4096 viền đậm, nhãn "tốt nhất". Khẳng định của hình là dòng "Dấu bằng khi …".
+- **Ghi chú diễn giả:** "theo tỷ số" vì $F(k)=F(\lambda/k)$: hai giá trị cách $k_c^{\mathrm{opt}}$ cùng một tỷ số có cùng chi phí, như trên trục log của hình. $k_c^{\mathrm{opt}}=\sqrt{15\cdot2^{20}}=1024\sqrt{15}$. Dấu bằng khi $k_c=\lambda/k_c$; tại $k_c^{\mathrm{opt}}$, chi phí lượng tử hóa thô bằng chi phí quét. Cột (2) của bảng: $15\cdot2^{20}/k_c=245\,760$; $61\,440$; $15\,360$; $3\,840$. Với dữ kiện Tình huống 07.2 ($N=10^4$, $\mathit{nprobe}=13$), $k_c^{\mathrm{opt}}\approx361$, nhỏ hơn nhiều 4096 của sổ. Nguồn: `exercises.md`, lời giải Bài tập 07.13.
+- **Quyết định:** thêm. **Số đếm:** 27 (trần 30). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 5, 6.
+
+#### `lec07-s07-10` — Bài tập: số tâm thô tối ưu
+
+- **Mạch / bước:** 7, lời giải Bài tập 07.13 (c).
+- **Loại NT30:** hình (S28).
+- **Nguồn:** lời giải Bài tập 07.13 (c).
+- **Mặt trang:**
+  - "**Lời giải:** (c) $\lambda=15N$; $F(4k_c)-F(k_c)=3k_c-3\lambda/(4k_c)$, âm khi và chỉ khi $N>4k_c^2/15$."
+  - "Ranh giới tăng dần: $N$ giữa hai ranh giới chọn giá trị nằm giữa chúng."
+- **Hình:** `vung-N-slide.svg` (S28): trục $N$ thang log từ $10^2$ tới $10^7$, bốn vùng nền nhạt nhãn "64", "256", "1024", "4096"; ba ranh giới nét đứt ghi "1 092", "17 476", "279 620"; dưới mỗi vùng khoảng nguyên "N ≤ 1 092", "1 093–17 476", "17 477–279 620", "N ≥ 279 621"; chấm "$2^{20}$" trong vùng 4096, nhãn "câu (b)"; dưới ba ranh giới nhãn "$k_c^{\mathrm{opt}}$=128", "=512", "=2048" ($k_c^{\mathrm{opt}}=2k_c$ tại ranh giới); giữa hai ranh giới liền nhau mũi tên cong "×16". Khẳng định của hình là dòng hai.
+- **Ghi chú diễn giả:** $\lambda=15N$, nên $F(4k_c)<F(k_c)$ khi $15N>4k_c^2$. Ba ranh giới $1\,092{,}3$; $17\,476{,}3$; $279\,620{,}3$ tăng dần, nên với mỗi $N$, giá trị tốt nhất là giá trị mà $N$ đã vượt mọi ranh giới phía dưới và chưa tới ranh giới phía trên. Kiểm tra tại $N=1\,092$: $F(64)\approx319{,}94$ và $F(256)\approx319{,}98$; $N=2^{20}\ge279\,621$, khớp câu (b). Bài tập 07.17 chạy lưới cỡ kho này bằng gói mã, làm ở nhà. Nguồn: `exercises.md`, lời giải Bài tập 07.13.
+- **Quyết định:** thêm; vòng 2: $\lambda=15N$ trên mặt trang; nhãn $k_c^{\mathrm{opt}}$ và "×16" trên S28; tiêu đề cùng trang đề (báo cáo rà mạch 7, vòng 2). **Số đếm:** 26 (trần 30). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 5, 6.
+
+#### `lec07-s07-11` — Bài tập: chỉ mục IVF-PQ và số danh sách mở
+
+- **Mạch / bước:** 7, đề Bài tập 07.16 (a)–(c).
+- **Mục đích:** đọc chuỗi cấu hình Faiss, tính chi phí theo số danh sách mở, giải thích độ thu hồi không đơn điệu.
+- **Việc của sinh viên:** áp Định nghĩa 07.30, Mệnh đề 07.31, 07.33.
+- **Loại NT30:** chữ (đề); chuỗi cấu hình viết trong dòng, không có khối mã.
+- **Nguồn:** `exercises.md`, Bài tập 07.16; sổ, ô 148–155.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 07.16; sổ thực hành, ô 148–155):** $N=10^4$, $D=64$; $\tD{\mathit{nprobe}}\in\{2,5,10,20,50\}$."
+  - "`IVF200,PQ16x8np`; `np`: bỏ một bước huấn luyện phụ, khác $\tD{\mathit{nprobe}}$."
+  - "`nok/100`: $\overline{\operatorname{recall@}1}$ trên 100 truy vấn."
+  - "(a) $k_c$, $\tC m$, số bit, byte mã, cỡ danh sách trung bình."
+  - "(b) Số mã chấm, phép tính mỗi truy vấn."
+  - "(c) Vì sao `nok/100` có thể giảm khi $\tD{\mathit{nprobe}}$ tăng?"
+- **Ghi chú diễn giả:** bước phụ mà `np` tắt là huấn luyện mã đa nghĩa (polysemous codes) của Faiss; nó không đổi mã PQ và không đổi chi phí của câu (b). ô 149 gọi `faiss.index_factory(d, …)` với chuỗi cấu hình; ô 150, 151 học trên `xt` và thêm `xb`: gọi `index.train(xt)` và `index.add(xb)`. `nok` đếm số truy vấn có kết quả đầu là hàng xóm gần nhất thật (`I[:, 0] == gt[:, 0]`); vòng trong của ô 155 chạy 50 lượt, mỗi lượt 100 truy vấn. Ô 155 in `nok` cho mỗi giá trị. Câu (b) giả thiết danh sách cân bằng. Hậu tố `np` của chuỗi cấu hình tắt bước huấn luyện mã đa nghĩa (polysemous codes), một bước huấn luyện thêm của Faiss; `np` không phải giá trị $\mathit{nprobe}$. Câu (d) chạy ô 149–155 ở nhà. Nguồn: `exercises.md`, Bài tập 07.16.
+- **Quyết định:** thêm; vòng 2: chú giải `np` không dùng thuật ngữ chưa học; loại NT30 "chữ" (báo cáo rà mạch 7, vòng 2); vòng 3: "cỡ danh sách trung bình" như `exercises.md` (báo cáo rà mạch 7, vòng 3). **Số đếm:** 60 (trần 60). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 1, 5, 6.
+
+#### `lec07-s07-12` — Bài tập: chỉ mục IVF-PQ và số danh sách mở
+
+- **Mạch / bước:** 7, lời giải Bài tập 07.16 (a)(b).
+- **Loại NT30:** công thức có chú giải và bảng.
+- **Nguồn:** lời giải Bài tập 07.16.
+- **Mặt trang:**
+  - "**Lời giải:** (a) $k_c=200$, $\tC m=16$, 8 bit; 16 byte mã, 8 byte định danh."
+  - công thức hiển thị (b): $\tA{n_c}=\underbrace{10^4/200}_{N/k_c}\cdot\tD{\mathit{nprobe}}=50\,\tD{\mathit{nprobe}},\qquad \underbrace{200\cdot64}_{(1)\ k_cD}+\tD{\mathit{nprobe}}\,\big(\underbrace{16\,384}_{(2)\ k^*D}+\underbrace{800}_{(3)\ \tC m\cdot50}\big)$
+  - `.formula-legend`: "(1) chọn danh sách; (2) lập bảng; (3) chấm mã."
+  - bảng `$\tD{\mathit{nprobe}}$ | 2 | 5 | 10 | 20 | 50`: mã chấm | 100 | 250 | 500 | $1\,000$ | $2\,500$; phép tính | $47\,168$ | $98\,720$ | $184\,640$ | $356\,480$ | $872\,000$
+- **Ghi chú diễn giả:** cân bằng: $10\,000/200=50$ mã mỗi danh sách, nên $n_c=50\,nprobe$. $16+8=24$ byte gồm mã và mã định danh; 50 phần tử mỗi danh sách là trung bình khi danh sách cân bằng. mỗi phần tử danh sách gồm mã 16 byte và mã định danh 8 byte. Ô 150 học 200 tâm thô và lượng tử hóa tích của phần dư trên `xt`; ô 151 gán mỗi véc-tơ vào danh sách của tâm thô gần nhất và lưu mã PQ của phần dư. Ba số hạng: $k_cD=12\,800$; $\mathit{nprobe}\cdot k^*D=16\,384\,\mathit{nprobe}$; $m\,n_c=800\,\mathit{nprobe}$. Kiểm tra: với $\mathit{nprobe}=50$, mở 25% số danh sách và chấm 25% số mã. Cột số mã chỉ đúng khi danh sách cân bằng; Tình huống 07.2 trên cùng dữ liệu cho danh sách mở lớn gấp khoảng $3{,}34$ lần. Tỷ số thời gian đo ở nhà giữa $\mathit{nprobe}=50$ và 2 được so với $872\,000/47\,168\approx18{,}5$. Nguồn: `exercises.md`, lời giải Bài tập 07.16.
+- **Quyết định:** thêm; vòng 2: "16 byte mã, 8 byte định danh" (Nhận xét 07.34); dạng ký hiệu dưới ngoặc nối với Mệnh đề 07.33 (b) (báo cáo rà mạch 7, vòng 2); vòng 3: $n_c=N/k_c\cdot nprobe$ trong công thức hiển thị (báo cáo rà mạch 7, vòng 3). **Số đếm:** 28 (trần 40). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 1, 5, 6.
+
+#### `lec07-s07-13` — Bài tập: chỉ mục IVF-PQ và số danh sách mở
+
+- **Mạch / bước:** 7, lời giải Bài tập 07.16 (c).
+- **Loại NT30:** so sánh (S30).
+- **Nguồn:** lời giải Bài tập 07.16 (c).
+- **Mặt trang:**
+  - "**Lời giải:** (c) Mở thêm không làm sót thêm hàng xóm."
+  - "Mã mới chấm có thể có $\widetilde d$ nhỏ hơn $\widetilde d$ của hàng xóm gần nhất: `nok/100` giảm được."
+- **Hình:** `nok-giam-slide.svg` (S30), sơ đồ không số. Trên: bố cục ô như S18; các ô đã mở viền liền, nhãn "đã mở"; ô mở thêm viền đậm, nhãn "mở thêm", "nguồn 1: không tăng"; $y^*$ trong ô đã mở, nhãn "vẫn được mở"; $z$ trong ô mở thêm. Dưới: hai trục ngang xếp chồng "khoảng cách đúng" ($y^*$ đứng trước $z$, nhãn "đo đúng: không giảm") và "ước lượng" ($z$ đứng trước $y^*$, mũi tên "lên hạng 1", nhãn "nguồn 2: tăng được"). Khẳng định của hình là dòng hai.
+- **Ghi chú diễn giả:** nếu chấm bằng khoảng cách đúng, tập chấm lớn thêm thì độ thu hồi không giảm (Mệnh đề 07.4); `nok/100` giảm được chỉ vì khoảng cách ước lượng. hai nguồn thiếu là hai điều kiện của Mệnh đề 07.33 (a): danh sách không mở và khoảng cách ước lượng. Mã của danh sách mới mở có $\widetilde d$ nhỏ hơn thì chiếm vị trí đầu. CHỌN-DANH-SÁCH mở $\mathit{nprobe}$ tâm gần $q$ nhất, nên tập $P$ của $\mathit{nprobe}$ lớn hơn chứa tập của $\mathit{nprobe}$ nhỏ hơn; hàng xóm gần nhất đã nằm trong danh sách mở vẫn nằm trong danh sách mở. Nguồn thứ hai đến từ sai số tái dựng: một điểm khác có $\widetilde d$ nhỏ hơn, nên `nok/100` không nhất thiết tăng. Nguồn: `exercises.md`, lời giải Bài tập 07.16 (c).
+- **Quyết định:** thêm; vòng 2: câu một dễ đọc; S30 dùng bố cục ô của S18, nhãn "đo đúng: không giảm"; tiêu đề cùng trang đề (báo cáo rà mạch 7, vòng 2); vòng 3: S30 nhãn hai nguồn thiếu của Mệnh đề 07.33 (a); so $\widetilde d$ với $\widetilde d$ (báo cáo rà mạch 7, vòng 3). **Số đếm:** 29 (trần 30). **note-topic-id:** `lec-07-topic-10`. **Mục tiêu:** 1, 5, 6.
+
+## 7. Bản đồ mục tiêu (NT34)
+
+Mục tiêu theo `s01-03` (dạng ngắn của dàn ý §6.1, mỗi dòng ≤ 12 âm tiết). Bài tập theo bảng "Mục tiêu và bài tập" của `exercises.md`; cột "Về nhà" là bài trong bảng bài tập về nhà của `s06-08`.
+
+| Mục tiêu | Trang (mặt trang) | Bài tập trên lớp | Bài tập về nhà |
 |---|---|---|---|
-| P05 | Nhu cầu có 122,88 TB và ≈30,7 giây; dòng cuối có ngân sách giả định 6 TB, 10 ms; dòng HNSW "giữ véc-tơ gốc"; `ul` | vấn đề trung tâm phải có giới hạn tài nguyên bằng số (`AGENTS.md`); dòng 3 khớp giới hạn mạch 3 giao mạch 4 | P04 → P05 → P01; trả lời ở C04 |
-| P01 | Câu hỏi "quét toàn kho gấp bao nhiêu lần 10 ms" | P05 đã nêu 30,7 giây; câu hỏi cũ lộ đáp án | P05 → P01 → AT |
-| C04 | Trả lời bằng TB, giây, ms; dòng cuối nêu cả hai điều kiện | câu trả lời phải dùng đơn vị của vấn đề; sửa kết luận sai trong ghi chú | C00 → C04 → C01 |
-| P03 | Dòng LSH: "chỉ xác minh ứng viên cùng thùng với $q$; hàng xóm gần có thể bị bỏ sót (Bài 06)" | khớp kết quả Bài 06; tên đầy đủ của LSH trong ghi chú P00, P03 vì dòng có tên đầy đủ dài 22 âm tiết | Bài 06 → P03 → A03, C00 |
-| A00 | "tối đa $K$ điểm"; sai số do đo một phần kho hoặc đo xấp xỉ | đặc tả phủ cả hai nguồn sai số (HNSW, PQ) | P01 → A00 → A01, A03, Q10 |
-| A03, Q11 | A03 "đo bằng mã PQ"; Q11 dòng Mô hình "chấm một mã là phép đo xấp xỉ qua bảng tra" | thống nhất "được đo"/"được chấm" | A03 → Q11 → Q10 → I03 |
-| I03 | Mô hình nêu 8 + 512 byte mỗi phần tử; Kết luận có 5,2 TB; cột Đóng góp ba chữ số; $n_c\approx nprobe\,N/k_c$ | bộ nhớ IVF-PQ tính trong mạch 5 trước C00, C04; tổng cột khớp 3,63·10⁹ | I05 → I03 → CT, C00, C04 |
-| H10 | Tiêu đề "Ví dụ: chèn một điểm vào đồ thị ba tầng"; $x=2{,}6$ lên dòng dữ kiện | chữ hoa của tiêu đề biến $x$ thành $X$ | H09, H08 → H10 → H10B |
-| Q00, Q05, I05 | Ba tâm, bốn tâm con, tập đúng $N_3(q)$ lên mặt trang | câu hỏi phải làm được từ mặt trang | không đổi |
-| H14 | Giả thiết giải nghĩa đồ thị Delaunay ("tham lam luôn tới điểm gần $q$ nhất") | lần đầu dùng thuật ngữ; C03 dùng lại không giải nghĩa | H13 → H14 → QT |
-| CT, H12, R08 | Từ khóa 19 âm tiết; hộp câu hỏi 17; R08 gộp hai dòng thành một Câu hỏi | trần 20 âm tiết mỗi dòng, trần 8 dòng trang bảng | không đổi |
-| I01 | Câu hỏi đổi sang "Với $nprobe=3$, danh sách nào được mở, danh sách nào không?" | I01 và I05 cùng kiểm việc bỏ lỡ $y_3$; giữ I05 vì có recall | I00 → I01 → I02 |
-| C00 | Hàng LSH: bảo đảm $\ge1-(1-p_1^r)^b$ cho điểm có $d(q,y)\le d_1$, chi phí "số ứng viên × $D$; $12\,288+8b$ byte mỗi véc-tơ"; HNSW "$\approx12\,553$ byte mỗi véc-tơ"; IVF-PQ $3{,}63\cdot10^9$ | cùng mô hình chi phí cho bốn hàng; đơn vị "mỗi véc-tơ" | C03 → C00 → C04 |
-| C05 | Trang của hai bài báo, năm 2018; dòng MMDS ấn bản 3 (2020), Chương 3 | `AGENTS.md`: tác giả, năm, chương, mục, trang | C02 → C05 → RT |
-| Q04, Q05 | Giữ thứ tự định nghĩa trước ví dụ | Q05 dùng ký hiệu đoạn $x^{(j)}$ và $k^*$ do Q04 định nghĩa; cặp ADC đặt ví dụ trước (Q06 → Q08) vì công thức ADC đọc được ngay từ ví dụ | không đổi |
-| RT | Không thêm nhãn Thực hành | trang tiêu đề mạch có khuôn riêng (`strand-title`), không có ô nhãn; R00–R08 đều có nhãn | không đổi |
+| 1. Phát biểu bài toán, tính độ thu hồi | `s01-05`–`s01-13`, `s02-01`, `s06-02`, `s07-11`–`s07-13` | 07.16 (`s07-11`–`s07-13`, $\overline{\operatorname{recall@}1}$) | 07.1, 07.2, 07.19 |
+| 2. Chạy tay tìm kiếm chùm | `s02-01`–`s02-13`, `s06-02`–`s06-04`, `s06-07` | 07.3 (`s02-13`) | 07.4 |
+| 3. Truy vấn, chèn trên đồ thị phân tầng | `s03-01`–`s03-12`, `s06-02`–`s06-04` | 07.5 (`s03-12`) | 07.6 |
+| 4. Mã hóa PQ, chấm mã bằng bảng tra | `s04-01`–`s04-12`, `s06-02`–`s06-04`, `s07-01`–`s07-07` | 07.8 (`s04-12`); 07.12 (`s07-01`–`s07-03`); 07.14 (`s07-04`, `s07-05`); 07.15 (`s07-06`, `s07-07`) | 07.7, 07.18 |
+| 5. Truy vấn IVF-PQ, ước lượng chi phí | `s05-01`–`s05-09`, `s06-02`–`s06-05`, `s06-07`, `s07-08`–`s07-10`, `s07-11`–`s07-13` | 07.10 (`s05-09`); 07.13 (`s07-08`–`s07-10`); 07.16 (`s07-11`–`s07-13`) | 07.9, 07.17, 07.19 |
+| 6. Chọn chỉ mục theo ngân sách | `s06-01`, `s06-05`, `s06-06`, `s06-07`, `s07-06`–`s07-13` | 07.11 (`s06-06`); 07.13 (`s07-08`–`s07-10`); 07.15 (`s07-06`, `s07-07`); 07.16 (`s07-11`–`s07-13`) | 07.17 |
 
-Ghi chú diễn giả sửa ở P00, P01, P03, P05, A00, A01, A03, HT, H00, H03, H05, H13, H14, QT, Q00, Q05, Q07, Q11, I01, I02, I03, I04, IT, CT, C00, C04, R08 (chi tiết trong `review-log.md`).
+Không ô trống. Mục tiêu 2 và 3 chỉ có bài trong ghi chú (07.3–07.6), vì sổ thực hành Princeton không có bài về đồ thị lân cận (dàn ý §6.1). Trang tiêu đề mạch, bìa, "Tiên quyết và quy ước", "Nội dung" và `s06-08` phục vụ cả sáu mục tiêu qua khung NT11 và NT15; không trang nội dung nào nằm ngoài bản đồ. Mục tiêu ghi ở trường "**Mục tiêu:**" của các trang recitation khớp bảng này.
 
-### Sửa nhỏ cuối sau rà lại (2026-10-14)
+## 8. Câu hỏi của mạch (NT33) và ví dụ của mạch (NT23)
 
-- **C00:** dòng dữ kiện bỏ "$b=8$", ghi "mã PQ 512 byte"; ô Đầu vào IVF-PQ "$k_c$, $nprobe$, mã PQ"; $b$ trên trang chỉ còn là số dải của LSH như Bài 06. Ô PQ "mã, bảng tra"; ô Bảo đảm HNSW "đúng trên đỉnh đã thấy" (tầng 0 đã nêu ở H09). Âm tiết 79/80.
-- **P05:** dòng cuối "Chọn chỉ mục đủ độ thu hồi với $10^{12}$ lượt/giây, 6 TB, dưới 10 ms (giả định)."; dòng 2 rút thành "Trả tối đa $K$ điểm; đo độ thu hồi." Âm tiết 59/60.
-- **H14:** ngoặc định nghĩa đồ thị Delaunay "(nối điểm có ô Voronoi kề nhau)"; tính chất tham lam tới điểm gần nhất ở ghi chú. Dòng 20 âm tiết, trang 60/60.
+| Mạch | Trang câu hỏi | Dạng | Câu hỏi | Trả lời trên mặt trang | Nhầm lẫn mà phương án sai nhắm tới | Ví dụ của mạch (NT23, tính lại được từng bước) |
+|---|---|---|---|---|---|---|
+| 1 | `s01-10` | trắc nghiệm, lời giải là fragment | 10 ms ở $10^{12}$ phép/s đo bao nhiêu véc-tơ 3072 chiều: (A) $10^{10}$; (B) $3{,}26\cdot10^6$; (C) $3{,}26\cdot10^8$ | (B): $10^{10}/3072\approx3{,}26\cdot10^6$, tức $0{,}033\%$ kho | (A) quên chia cho $D$; (C) dùng cả một giây thay cho 10 ms | năm điểm: quét đầy đủ với heap ba phần tử (`s01-08`; `s01-06` dùng cùng năm điểm) |
+| 2 | `s02-11` | kết quả cụ thể | $ef=2$ từ $\mathrm e$: $W$ khi dừng và số phép đo | $W=\{\mathrm b,\mathrm a\}$, 4 phép đo; $f=\mathrm a$ đứng trước $g=\mathrm s$ | nghĩ tìm kiếm chùm luôn tới $\mathrm z$ | đồ thị bảy đỉnh: đi tham lam (`s02-03`), tìm kiếm chùm $ef=3$ bảy lượt (`s02-06`, `s02-07`), $ef=2$ (`s02-11`) |
+| 3 | `s03-09` | trắc nghiệm | $\mathbb E\lvert Y_2\rvert$ với $m_L=1/\ln16$, $N=10^{10}$: $6{,}25\cdot10^8$; $3{,}91\cdot10^7$; $2{,}44\cdot10^6$; $1{,}53\cdot10^5$ | $N\rho^2=10^{10}/256\approx3{,}91\cdot10^7$ | (A) là tầng 1, (C) là tầng 3, (D) tính $N/256^2$ | mười hai điểm trên đường thẳng: cạnh dài (`s03-01`), truy vấn ba tầng (`s03-04`), chèn $x=2{,}6$ (`s03-07`) |
+| 4 | `s04-07` | trắc nghiệm | sai lệch $0{,}5568-0{,}2646$ bị chặn bởi đại lượng nào | $d(x,\hat x)=\sqrt{0{,}18}\approx0{,}4243$ (Mệnh đề 07.20 (a)) | (A) nghĩ $q$ cũng bị lượng tử hóa; (C), (D) bỏ qua bất đẳng thức tam giác | véc-tơ bốn chiều: mã (`s04-04`), bảng tra (`s04-07`), quét bốn mã (`s04-09`); ba tâm `s04-02` chỉ để một dòng kết quả |
+| 5 | `s05-06` | kết quả cụ thể, lời giải là fragment cuối | $\operatorname{recall@}3$ với $\mathit{nprobe}=1$ và $2$ | $2/3$ (thiếu $y_3$ ở $L_0$), rồi $1$ sau 8 lần chấm | nghĩ ô của tâm gần nhất chứa mọi hàng xóm | mười sáu điểm: bốn ô (`s05-01`), truy vấn dư (`s05-04`), mở hai danh sách (`s05-06`) |
+| 6 | `s06-06`; `s06-07` | bài tập tổng hợp hiện dần (fragment, NT-DSFA-16 c); ba câu tự kiểm tra, lời giải ở ghi chú diễn giả | Bài tập 07.11: $m$ lớn nhất, dung lượng, thời gian; tự kiểm tra: $3{,}63$ ms và độ thu hồi, kho 200 TB, $ef=2$ | $m=256$; $2{,}64$ TB; khoảng $2{,}0$ ms | chọn $m=292$ (không là ước của 3072); quên 8 byte mã định danh | kho mười tỷ véc-tơ (`s06-01`, `s06-06`); Tình huống 07.2 (`s06-05`) chỉ để số đo của sổ thực hành, không tính lại |
+| 7 | mỗi bài một "**Câu hỏi (Bài tập 07.k; …):**" | kết quả cụ thể | 07.12–07.16, câu tính được | trang lời giải kế tiếp | — | — (recitation) |
 
-## Rà chủ đề mạch và phong cách MAT1101 (2026-10-16)
+Mỗi mạch nội dung có đúng một bộ dữ liệu ví dụ, tính lại được từng bước; mọi trang chạy tay của mạch dùng bộ dữ liệu đó. Ví dụ quy mô (kho mười tỷ véc-tơ: `s01-10`, `s01-12`, `s03-09`, `s03-11`, `s04-05`, `s04-11`, `s05-08`) chỉ để một dòng kết quả hay một bảng thay số; ba tâm (`s04-02`) chỉ để dòng kết quả, phép tính ở ghi chú diễn giả.
 
-Căn cứ: đặc tả sửa của điều phối viên (`spec-revise-07.md`, Phương án A) dựa trên hai báo cáo rà chỉ đọc (mạch và chủ đề mạch; phong cách MAT1101 và phản biện học thuật). Mục tiêu: mỗi mạch có một chủ đề, mọi trang phục vụ chủ đề đó, mặt trang theo lối MAT1101 (mệnh đề ngắn, mỗi trang một ý, "Muốn …"/"Nhu cầu:" nêu đích, câu kết là con số hoặc kết luận có điều kiện). Mục này là bản hiện hành; các mục trên là lịch sử. Deck 65 → 63 trang: 54 trang giảng (120 phút) và 9 trang bài tập (60 phút); bảy mạch 11/8/10/12/7/6/9.
+## 9. Số đã tính lại
 
-### Bản đồ mạch
+Mọi số trên mặt trang và trong ghi chú diễn giả tính lại bằng Python (scratchpad, 2026-12-23) và khớp ghi chú 2d13b51, `exercises.md` 8954d7a; `check_practice.py` của gói báo "Mọi phép kiểm của Bài 07 đều đạt."
 
-| N | Tên (khớp P04 và trang tiêu đề) | Loại | Chức năng | Đầu vào | Đầu ra | Trang tiêu đề mạch | Trang | Phút |
-|---:|---|---|---|---|---|---|---|---:|
-| 1 | Bài toán hàng xóm gần đúng | giới thiệu + khái niệm/mô hình | nêu kho $10^{10}$ véc-tơ, đặc tả tìm đúng và tìm gần đúng, độ thu hồi, bốn trục, mô hình hai thừa số | Bài 06: LSH chỉ xác minh ứng viên cùng thùng | $N_K(q)$, $\widehat N_K(q)$, recall@K, "chi phí ≈ số véc-tơ được đo × chi phí một phép đo", cột "Lưu véc-tơ gốc" | P00 (bìa) | P00, P03, P02, P04, P05, P01, A00, A00B, A01, A02, A03 | 20,5 |
-| 2 | Tìm kiếm trên đồ thị lân cận | thuật toán | giảm thừa số thứ nhất trên một đồ thị: tham lam, chùm, SEARCH-LAYER, bất biến | mô hình hai thừa số; $N=10^{10}$ | SEARCH-LAYER đúng trên tập đỉnh đã thấy $V$; số bước còn tăng theo khoảng cách | `HT`, `id="mach-2"` | HT, H00, H01, H03, H03B, H04, H05, H06 | 19 |
-| 3 | Đồ thị thế giới nhỏ phân tầng (HNSW) | thuật toán + chi phí | cạnh dài, tầng, truy vấn, phân phối tầng, chèn, tham số, chi phí | SEARCH-LAYER và bất biến; vết tham lam 6 bước | số phép đo tăng theo $\log N$ dưới giả thiết Delaunay; bộ nhớ ≈125,5 TB, ≈98% là véc-tơ gốc | `NT` (mới), `id="mach-3"` | NT, H06B, H07, H09, H08, H10, H10B, H12, H14, H13 | 23 |
-| 4 | Lượng tử hóa tích (PQ) | khái niệm + thuật toán + chi phí | thay véc-tơ bằng mã ngắn, khoảng cách qua bảng tra | véc-tơ gốc chiếm 98% bộ nhớ HNSW | mã 512 byte (5,12 TB); ADC; quét đủ vẫn chấm $10^{10}$ mã | `QT`, `id="mach-4"` | QT, Q00, Q02, Q03, Q04, Q05, Q07, Q06, Q08, Q09, Q11, Q10 | 28 |
-| 5 | Tệp đảo kết hợp PQ (IVF-PQ) | thuật toán + chi phí | chỉ chấm mã trong vài danh sách gần $q$ | PQ quét đủ chấm mọi mã | $\approx3{,}63\cdot10^9$ thao tác (≈3,6 ms), $8+512$ byte mỗi phần tử | `IT`, `id="mach-5"` | IT, I00, I01, I02, I04, I05, I03 | 17 |
-| 6 | Tổng kết và tự kiểm tra | tổng kết | đối chiếu giả thiết, bảo đảm, chi phí; trả lời vấn đề trung tâm | bốn cấu trúc, cùng mô hình đếm | IVF-PQ khả thi có điều kiện (6 TB, 10 ms giả định) | `CT`, `id="mach-6"` | CT, C03, C00, C04, C01, C05 | 12,5 |
-| 7 | Bài tập thực hành | thực hành | đo lại công thức PQ, IVF-PQ trên sổ Princeton lớp 8 | công thức PQ, ADC, chi phí IVF-PQ | ba phiếu đo đối chiếu dự đoán | `RT`, `id="mach-7"` | RT, R00, R01, R02, R04–R08 | 60 |
+| Trang | Đại lượng | Phép tính | Kết quả |
+|---|---|---|---|
+| `s01-05`, `s01-07` | quét đầy đủ kho mười tỷ véc-tơ | $10^{10}\cdot3072/10^{12}$; $4\cdot3072\cdot10^{10}$ | $30{,}72$ s; $122{,}88$ TB |
+| `s01-10` | số véc-tơ đo được trong 10 ms | $10^{10}/3072$ | $3{,}26\cdot10^6$, $0{,}033\%$ kho |
+| `s01-12` | byte mỗi véc-tơ trong 6 TB | $6\cdot10^{12}/10^{10}$; $4\cdot3072/600$ | 600 byte; nén ít nhất $20{,}48$ lần |
+| `s01-13` | mã PQ của kho mở đầu | $512\cdot8/8$ | 512 byte $\le600$ |
+| `s01-08` | năm điểm, $K=3$ | heap sau lượt 1–5 | $\{y_2,y_4,y_5\}$ |
+| `s02-01` | độ thu hồi với $V=\{y_1,y_3,y_4,y_5\}$ | $\lvert\{4,5\}\rvert/3$ | $2/3$ |
+| `s02-03` | đi tham lam từ $\mathrm e$ | e, a, b | dừng ở $\mathrm b{:}5$ sau 4 phép đo |
+| `s02-06`, `s02-07` | tìm kiếm chùm $ef=3$ | bảy lượt | $W=\{\mathrm z,\mathrm u,\mathrm t\}$, đo cả bảy đỉnh |
+| `s02-11` | $ef=2$ | bốn lượt | $W=\{\mathrm b,\mathrm a\}$, 4 phép đo |
+| `s03-01`, `s03-04` | mười hai điểm, $q=6{,}4$ | một tầng; ba tầng $3+4+5$ | 6 bước, 9 phép đo; 12 phép đo |
+| `s03-10` | đường thẳng $N=2^n$ | mỗi tầng trên tối đa 1 bước, 4 phép đo; $\log_2N$ tầng | tầng trên $\le4\log_2N$ phép đo |
+| `s03-08`, `s03-09` | phân phối tầng, $\rho=1/16$ | $N\rho^h$, $h=1,2,3,8,9$ | $6{,}25\cdot10^8$; $3{,}91\cdot10^7$; $2{,}44\cdot10^6$; $2{,}33$; $0{,}146$; $\log_{16}10^{10}\approx8{,}30$; $\mathbb E[\ell]=1/15$ |
+| `s03-07` | chèn $x=2{,}6$, $\ell=1$ | đi xuống tầng 2, nối tầng 1 và 0 | $G_1[x]=\{a_2,a_4\}$; $G_0[x]=\{a_3,a_2\}$ |
+| `s03-11` | bộ nhớ kho mười tỷ | $B=32+16/15$; $12\,288+8B$; $\cdot10^{10}$ | $33{,}07$; $12\,552{,}5$ byte; $\le125{,}5$ TB; véc-tơ gốc $\ge97{,}9\%$ |
+| `s03-12` | Bài tập 07.5 | $512+4B$, $B=33{,}07$ hay $25{,}07$ | $644{,}3$ byte, $64{,}43$ GB; $612{,}3$ byte, $61{,}23$ GB |
+| `s04-02` | ba tâm, $x=(1{,}7;0{,}4)$ | $d^2$ tới $c_0$, $c_1$, $c_2$ | $3{,}05$; $0{,}25$; $5{,}45$; mã 1 |
+| `s04-04` | mã của $x$, bốn cách ghép | $0{,}08$ hay $6{,}48$ (đoạn 1) cộng $7{,}30$ hay $0{,}10$ (đoạn 2) | $(0,0)$ $7{,}38$; $(0,1)$ $0{,}18$; $(1,0)$ $13{,}78$; $(1,1)$ $6{,}58$ |
+| `s04-03` | bộ mã VQ 64 bit, $D=128$ | $2^{64}\cdot128\cdot4$ | $\approx9{,}4\cdot10^{21}$ byte |
+| `s04-05` | cỡ mã kho mười tỷ | $m=512$, $k^*=256$; $k^*D$ | 512 byte; $5{,}12$ TB $\le6$ TB; mã hóa một véc-tơ $786\,432$ phép |
+| `s04-06`, `s04-07` | bảng tra và sai lệch | $T[1,\cdot]=(0{,}02;7{,}22)$, $T[2,\cdot]=(6{,}29;0{,}29)$ | $\widetilde d^2=0{,}31$; $\lVert q-x\rVert^2=0{,}01+0{,}01+0{,}04+0{,}01=0{,}07$; $\sqrt{0{,}31}-\sqrt{0{,}07}=0{,}5568-0{,}2646=0{,}2922\le\sqrt{0{,}18}\approx0{,}4243$ |
+| `s04-09` | quét bốn mã, $K=2$ | $0{,}31$; $13{,}51$; $6{,}31$ thay $y_2$; $7{,}51$ | trả $y_1$, $y_3$ sau 8 lần tra |
+| `s04-11` | chi phí kho mười tỷ | $k^*D$; $mN$; $5{,}12/0{,}01$ | $786\,432$; $5{,}12\cdot10^{12}$ lần tra, $5{,}12$ s $=30{,}72/6$ s, gấp 512 lần 10 ms |
+| `s02-12` | phép đo trong 10 ms | $10^{10}/3072$ | $\lvert V\rvert\le3{,}26\cdot10^6$ |
+| `s04-12` | Bài tập 07.8 | tổng ba ô | (a) $3{,}6$; (b) $(2,1,3)$, $0{,}8$, chính là mã PQ của $q$ |
+| `s05-01`, `s05-06` | bốn tâm thô, $q=(6;3{,}5)$ | bình phương khoảng cách tới tâm | $18{,}25$; $6{,}25$; $36{,}25$; $24{,}25$; $\mathit{nprobe}=1$: $2/3$; $\mathit{nprobe}=2$: $\{y_8,y_3,y_7\}$ sau 8 lần chấm |
+| `s05-03`, `s05-04` | phần dư, truy vấn dư | $y_5-\mu_1$, $y_9-\mu_2$, $y_{13}-\mu_3$; $\tilde q_i=q-\mu_i$ | cùng $(-1;-1)$; $\tilde q_0=(4;1{,}5)$, $\tilde q_1=(-2;1{,}5)$, $\tilde q_2=(4;-4{,}5)$, $\tilde q_3=(-2;-4{,}5)$; $y_8$: $1{,}25$ (với $\tilde q_1$), $31{,}25$ (với $\tilde q_0$); $y_5$, $y_9$, $y_{13}$: $7{,}25$; $37{,}25$; $13{,}25$; một bảng $\tilde q_1$: cả ba $7{,}25$ |
+| `s05-08` | chi phí kho mười tỷ, $k_c=10^5$, $\mathit{nprobe}=64$ | $3{,}072\cdot10^8+5{,}03\cdot10^7+3{,}277\cdot10^9$ | $\approx3{,}63$ ms; $n_c=6{,}4\cdot10^6$; $(512+8)\cdot10^{10}=5{,}2$ TB; tâm thô $10^5\cdot3072\cdot4\approx1{,}23$ GB |
+| `s06-06` | Bài tập 07.11 | $(m+8)10^{10}\le3\cdot10^{12}$ | $m\le292$, $m=256$; $2{,}64$ TB; $\approx2{,}0$ ms |
+| `s06-05` | Tình huống 07.2 | $N/k_c=10^4/4096$; $13\cdot2{,}44$; $106/13$; $4096+106$; $10^4/4\,202$ | $2{,}44$; $31{,}74$ so với 106 đo được; $8{,}15$, gấp $3{,}34$; $4\,202$; $2{,}38$ |
+| `s07-02` | Bài tập 07.12 | `code_size` $=4\cdot8/8$; $256^4$; $4\cdot256\cdot16$; $4096\cdot64$ | 4 byte; $2^{32}$ điểm tái dựng; $16\,384$ và $262\,144$ số thực |
+| `s07-09`, `s07-10` | Bài tập 07.13 | $k_c^{\mathrm{opt}}=\sqrt{15\cdot2^{20}}$; $F=2\sqrt\lambda$ | $3\,965{,}9$; $7\,931{,}9$; $245\,824$, $61\,696$, $16\,384$, $7\,936$; biên $1\,092{,}3$, $17\,476{,}3$, $279\,620{,}3$ |
+| `s07-12`, `s07-13` | Bài tập 07.16 | số phép tính theo $\mathit{nprobe}$ | $n_c=10^4/200\cdot\mathit{nprobe}=50\,\mathit{nprobe}$; $47\,168$; $98\,720$; $184\,640$; $356\,480$; $872\,000$ |
 
-Tổng phần giảng 20,5 + 19 + 23 + 28 + 17 + 12,5 = 120 phút; bài tập 60 phút. Mạch 1 không có trang tiêu đề riêng; bìa là trang tiêu đề của mạch mở đầu (`AGENTS.md` §"Trang tiêu đề mạch"). `span.strand-number` của HT…RT là 2…7, khớp `#/2`…`#/7` (kiểm bằng trình duyệt: NT hiện "3 . 1").
+## 10. Mật độ (đo)
 
-### Trang tiêu đề mạch
+Bộ đếm `chk-sb-dem-07.py` (scratchpad của phiên, mô phỏng quy tắc đếm của `deck_lint.py`: token có chữ hay số ngoài KaTeX, cộng 1 mỗi `$…$`, ô bảng chỉ tính từ có chữ cái; tiêu đề, công thức hiển thị, `<pre>`, ghi chú diễn giả không tính) chạy trên chữ trong ngoặc kép của trường "Mặt trang" và chữ của bảng. Bộ đếm không đọc nhãn SVG: mọi nhãn trong mục 5 và mục 6 ≤ 5 âm tiết, nên không cộng gì; người vẽ hình đo lại nhãn bằng phông thật. Bộ kiểm dòng `chk-sb-dong-07.py` (LINE20, PARA2, INLINEREL, TITLE16, CELL6, LIST4, LINES8) không báo lỗi nào ở lần chạy cuối.
 
-| Mã | Tên | Vị trí | Dòng dẫn (âm tiết) | Ghi chú: kế thừa → nhiệm vụ → giao | Phút | Quyết định |
-|---|---|---|---|---|---:|---|
-| AT | (Bài toán hàng xóm gần đúng) | — | — | — | — | `bỏ`: A00–A03 là phần "bài toán" mà Bài 03, Bài 06 đặt trong mạch mở đầu; dòng dẫn cũ hứa "tránh quét" mà mạch không tránh phép quét nào |
-| HT | Tìm kiếm trên đồ thị lân cận | điểm vào mạch 2, trước H00 | "Muốn đo ít véc-tơ mà vẫn tới điểm gần $q$, phải đi trên đồ thị lân cận và giữ nhiều hướng." (20) | mô hình hai thừa số, quét đủ đo $10^{10}$ véc-tơ → tham lam, chùm, SEARCH-LAYER, bất biến → "đúng trên tập đỉnh đã thấy, số bước còn tăng theo khoảng cách", giới hạn dẫn tới cạnh dài (92 âm tiết) | 0,5 | `sửa`: tên, dòng dẫn, từ khóa, `id="mach-2"`; ghi chú bỏ "chọn lân cận đa dạng" và cụm "chi phí hoàn tất cấu trúc" |
-| NT | Đồ thị thế giới nhỏ phân tầng (HNSW) | điểm vào mạch 3, trước H06B | "Muốn tới vùng gần $q$ sau ít bước, phải đặt các tầng thưa có cạnh dài phía trên đồ thị chứa mọi điểm." (22) | SEARCH-LAYER và bất biến; số bước tăng theo khoảng cách → cạnh dài, tầng, truy vấn, rút tầng, chèn, đếm → "≈125,5 TB, ≈98% là véc-tơ gốc, nên véc-tơ cần được nén" (93 âm tiết; khớp H13: $12\,288/12\,553\approx0{,}979$) | 0,5 | `thêm`: tách mạch HNSW cũ (hai câu hỏi trung tâm trong 17 trang). Mã `NT` theo đặc tả; tên khác tiêu đề H06B. Ngoài chu trình khái niệm |
-| CT | Tổng kết và tự kiểm tra | điểm vào mạch 6 | giữ | ghi chú nêu bất biến SEARCH-LAYER và số phép đo đồ thị nhiều tầng thay "phân phối tầng" (88 âm tiết) | 0,5 | `sửa` (ghi chú) |
-| QT, IT, RT | giữ | giữ | giữ | giữ | 0,5 mỗi trang | `giữ` |
+| Mạch | Trang và số đếm (trần) | Số trang | Trung vị | Vượt trần |
+|---|---|---|---|---|
+| 1 | `s01-02` 29 (40); `s01-03` 53 (60); `s01-04` 59 (60); `s01-05` 28 (30); `s01-06` 30 (30); `s01-07` 29 (40); `s01-08` 27 (30); `s01-09` 39 (40); `s01-10` 29 (40); `s01-11` 39 (40); `s01-12` 29 (40); `s01-13` 40 (40) | 12 đếm | 29.5 | 0 |
+| 2 | `s02-01` 40 (40); `s02-02` 40 (40); `s02-03` 30 (30); `s02-04` 29 (30); `s02-05` 30 (40); `s02-06` 29 (30); `s02-07` 28 (30); `s02-08` 26 (40); `s02-09` 50 (50); `s02-10` 49 (50); `s02-11` 26 (30); `s02-12` 40 (40); `s02-13` 40 (40) | 13 đếm | 30 | 0 |
+| 3 | `s03-01` 30 (30); `s03-02` 29 (30); `s03-03` 29 (40); `s03-04` 30 (30); `s03-05` 49 (50); `s03-06` 40 (40); `s03-07` 29 (30); `s03-08` 29 (30); `s03-09` 30 (40); `s03-10` 40 (40); `s03-11` 39 (40); `s03-12` 40 (40) | 12 đếm | 30 | 0 |
+| 4 | `s04-01` 29 (30); `s04-02` 29 (30); `s04-03` 30 (30); `s04-04` 29 (30); `s04-05` 35 (40); `s04-06` 29 (30); `s04-07` 30 (30); `s04-08` 37 (40); `s04-09` 28 (30); `s04-10` 35 (40); `s04-11` 50 (50); `s04-12` 30 (40) | 12 đếm | 30 | 0 |
+| 5 | `s05-01` 29 (30); `s05-02` 39 (40); `s05-03` 30 (30); `s05-04` 30 (30); `s05-05` 29 (40); `s05-06` 30 (30); `s05-07` 49 (50); `s05-08` 38 (40); `s05-09` 40 (40) | 9 đếm | 30 | 0 |
+| 6 | `s06-01` 53 (60); `s06-02` 59 (60); `s06-03` 60 (60); `s06-04` 60 (60); `s06-05` 55 (60); `s06-06` 59 (60); `s06-07` 40 (40); `s06-08` 52 (60) | 8 đếm | 57 | 0 |
+| 7 | `s07-01` 58 (60); `s07-02` 28 (30); `s07-03` 40 (40); `s07-04` 60 (60); `s07-05` 30 (30); `s07-06` 60 (60); `s07-07` 34 (40); `s07-08` 57 (60); `s07-09` 27 (30); `s07-10` 26 (30); `s07-11` 60 (60); `s07-12` 28 (40); `s07-13` 29 (30) | 13 đếm | 34 | 0 |
 
-### Từng trang
+Trang không đếm: bìa `s01-01` và sáu trang tiêu đề mạch. Trung vị phần giảng (mạch 1–6, 66 trang đếm): **30** (≤ 30); trung vị cả deck: 30; số trang vượt trần của công cụ: **0**. Năm trang "Tính đúng:"/"Ý tưởng chứng minh:" trên 40 nằm dưới trần 50 của NT-DSFA-16 c (mục 11).
 
-Âm tiết đếm bằng `density07.py` trong scratchpad của điều phối viên (token tách theo khoảng trắng; bỏ tiêu đề, KaTeX, `pre`, `figure`, ghi chú, token thuần số trong ô bảng). Cột "Dòng" đếm `p`, `li`, hộp Câu hỏi và hàng `tbody`, không tính hàng tiêu đề bảng. Cột "Trần" là trần âm tiết áp dụng sau đợt sửa.
+Dòng tổng của bộ đếm ở lần chạy cuối:
 
-| # | Mã | Tiêu đề | Mạch | Quyết định | Âm tiết trước → sau | Trần | Dòng | Phút | Lý do và kết nối |
-|---:|---|---|---:|---|---|---:|---:|---:|---|
-| 1 | P00 | Chỉ mục hàng xóm gần đúng | 1 | `sửa` | 51 → 50 | bìa | 4 | 0,5 | luận đề không dùng viết tắt HNSW trước khai triển: "Đồ thị nhiều tầng bớt số phép đo, mã ngắn bớt chi phí mỗi phép đo; đổi lại, có thể sót hàng xóm thật." (24 token, trần 25) |
-| 2 | P03 | Tiên quyết và quy ước | 1 | `sửa` | 61 → 45 | 60 | 4 | 1,5 | bỏ dòng "Ký hiệu: HNSW là …" (khai triển một viết tắt, không phải ký hiệu); dòng Nhắc lại khai triển LSH; "có thể bỏ sót" sang ghi chú; ghi chú bỏ câu lấy tài liệu làm chủ ngữ |
-| 3 | P02 | Mục tiêu học tập | 1 | `sửa` | 50 → 49 | 80 | 3 | 1 | mục tiêu 2 "tìm kiếm trên đồ thị" (không dùng HNSW trước H07); ghi chú đánh số lại câu tự kiểm |
-| 4 | P04 | Nội dung | 1 | `sửa` | 53 → 57 | 80 | 8 | 0,5 | bảy mạch mới; ghi chú một câu mỗi mạch |
-| 5 | P05 | Vấn đề trung tâm | 1 | `sửa` | 61 → 54 | 60 | 5 | 1,5 | Nhu cầu nêu đích và ngân sách, không lặp số quét đủ của P01; bốn dòng trả lời mạch 2–5; dòng "đầu ra gần đúng" bỏ vì trang lên 63 (đặc tả cho phép bỏ khi vượt) |
-| 6 | P01 | Ví dụ: truy hồi ngữ nghĩa trên mười tỷ véc-tơ | 1 | `giữ` | 37 → 37 | 60 | 4 | 3 | câu hỏi 30,7 giây giữ vì P05 không còn in số này |
-| 7 | A00 | Bài toán $K$ hàng xóm gần nhất | 1 | `tách` | 60 → 37 | 60 | 3 | 3,5 | một đặc tả mỗi trang; Nhu cầu nêu đích ($3{,}07\cdot10^{13}$ lượt tọa độ); ghi chú nêu phép đếm $\Theta(ND)$ và phá hòa |
-| 8 | A00B | Tìm hàng xóm gần đúng | 1 | `thêm` (tách từ A00) | — → 41 | 60 | 3 | 2 | Định nghĩa. ANN, câu cơ chế, Lưu ý thiếu điểm; ghi chú hai nguồn sai số và chữ "tối đa". Tên khác tên mạch 1 trên P04 |
-| 9 | A01 | Độ thu hồi tại $K$ | 1 | `sửa` | 34 → 36 | 60 | 4 | 3 | "Định nghĩa. … là tỷ lệ …:" đứng trước công thức |
-| 10 | A02 | Bốn trục đánh giá chỉ mục | 1 | `sửa` | 79 → 50 | 60 | 5 | 2 | câu hỏi A/B làm nhu cầu, đặt đầu trang, ≤ 20 âm tiết ("Nêu điều kiện để chọn B."); cột "Giữ cố định khi so sánh" sang ghi chú; bỏ ngoại lệ trần 80 |
-| 11 | A03 | Hai cách giảm chi phí truy vấn | 1 | `sửa` | 57 → 43 | 60 | 5 | 2 | cột "Cách giảm" (lặp P05) thành "Lưu véc-tơ gốc" có/có/không/không; hàng "HNSW" thành "Đồ thị lân cận" (chưa khai triển HNSW); ghi chú bỏ câu chung "Cả ba đều đổi …", thêm $4ND$ byte = 122,88 TB. Trang cuối mạch 1 |
-| 12 | HT | 2. Tìm kiếm trên đồ thị lân cận | 2 | `sửa` | 33 → 34 | dẫn ≤ 25 | 2 | 0,5 | xem bảng trang tiêu đề mạch |
-| 13 | H00 | Đồ thị lân cận | 2 | `sửa` | 48 → 51 | 60 | 3 | 1 | Nhu cầu có số và giới hạn của quét đủ ($N=10^{10}$) |
-| 14 | H01 | Tìm kiếm tham lam | 2 | `sửa` | 40 → 46 | 60 | 6 | 4 | Kết luận giải nghĩa "cực tiểu cục bộ (không lân cận nào gần $q$ hơn)" |
-| 15 | H03 | Tìm kiếm chùm | 2 | `sửa` | 53 → 48 | 60 | 3 | 2 | "Muốn tới $z{:}1$ … phải giữ nhánh $s$ chưa đi."; "mở" giải nghĩa trên mặt trang; dòng "Dừng khi …" sang ghi chú (giả mã H05 có); ghi chú 174 → 141 |
-| 16 | H03B | Ví dụ: tìm kiếm chùm trên đồ thị bảy đỉnh | 2 | `sửa` | 35 → 28 | 60 | 7 | 2 | bỏ câu tả bố cục bảng (sang ghi chú); không thêm "Diễn giải:" vì trang đã 8 dòng kể cả hàng tiêu đề |
-| 17 | H04 | Thuật toán: SEARCH-LAYER | 2 | `sửa` | 43 → 41 | 60 | 4 | 2 | "Ký hiệu: $V$ là tập đỉnh đã thấy; $C,W\subseteq V$." không lặp định nghĩa $C$, $W$ |
-| 18 | H05 | Thuật toán: SEARCH-LAYER | 2 | `giữ` | 8 → 8 | 60 | 1 | 4 | +0,5 phút đọc giả mã |
-| 19 | H06 | Tính đúng: SEARCH-LAYER | 2 | `sửa` | 54 → 41 | 60 | 5 | 3,5 | bỏ dòng "Điều kiện dừng" (phương án mật độ thấp hơn: −13 so với −5 nếu bỏ dòng Ví dụ.); tính kết thúc vẫn ở ghi chú H05, H06; dòng Ví dụ. $ef=2$ giữ vì đọc hình `do-thi-ef2.svg` và dẫn sang NT ($z\notin V$). Trang cuối mạch 2; +0,5 phút |
-| 20 | NT | 3. Đồ thị thế giới nhỏ phân tầng (HNSW) | 3 | `thêm` | — → 32 | dẫn ≤ 25 | 2 | 0,5 | điểm vào mạch 3; xem bảng trang tiêu đề mạch |
-| 21 | H06B | Ví dụ: cạnh dài trên mười hai điểm thẳng hàng | 3 | `sửa` | 37 → 33 | 60 | 3 | 2 | "Nhu cầu: đi tới $q$ sau ít bước tham lam khi $q$ xa điểm vào."; vế "chỉ có cạnh ngắn …" sang ghi chú (phương án mật độ thấp hơn); ghi chú bỏ "zoom-out/zoom-in" |
-| 22 | H07 | Đồ thị nhiều tầng | 3 | `sửa` | 47 → 47 | 60 | 4 | 2,5 | khai triển HNSW ở lần dùng đầu trong nội dung: "Đồ thị thế giới nhỏ phân tầng (Hierarchical Navigable Small World, HNSW) gồm nhiều tầng lồng nhau."; ghi chú bỏ đoạn lặp vết của H09 (178 → 150) |
-| 23 | H09 | Thuật toán: truy vấn HNSW | 3 | `giữ` | 28 → 28 | 60 | 3 | 3 | — |
-| 24 | H08 | Phân phối tầng của điểm mới | 3 | `sửa` | 54 → 57 | 60 | 6 | 3 | tiêu đề gọi tên kết quả; dòng công thức có động từ "Đặt …, với …" |
-| 25 | H10 | Ví dụ: chèn một điểm vào đồ thị ba tầng | 3 | `sửa` | 37 → 36 | 60 | 5 | 3 | dữ kiện + "Xác định lân cận của $x$ ở tầng 1 và tầng 0."; Kết luận nêu kết quả đọc từ bảng: $p2,p4$ ở tầng 1, $p3,p2$ ở tầng 0; ghi chú 174 → 145 |
-| 26 | H10B | Thuật toán: chèn HNSW | 3 | `sửa` | 15 → 29 | 60 | 3 | 4 | câu dẫn "Chèn là truy vấn với $x$, rồi nối …" chuyển từ H10; ghi chú bỏ câu cấu hình và câu nhắc ví dụ, giữ tham chiếu Thuật toán 4 và chỉ sang ghi chú bài giảng (188 → 130); +1 phút |
-| — | H11 | Chọn lân cận đa dạng | 3 | `bỏ` | 36 → — | — | — | −2,5 | phần tùy chọn của thuật toán (`AGENTS.md`: đặt trong ghi chú bài giảng); không mục tiêu nào đòi; không trang sau nào dùng. Nội dung giữ ở ghi chú bài giảng §5 cùng `img/lec-07/lan-can-da-dang.svg` (không xóa tệp) |
-| 27 | H12 | Ba tham số của HNSW | 3 | `sửa` | 65 → 56 | 60 | 4 | 2 | cột cuối rút thành cụm ngắn, giải thích chuyển vào ghi chú; bỏ ngoại lệ trần 80 |
-| 28 | H14 | Chi phí: truy vấn HNSW | 3 | `sửa` | 60 → 56 | 60 | 4 | 1,5 | đặt trước H13; "Mệnh đề. Với giả thiết trên, số phép đo trung bình tăng theo $\log N$."; "Lưu ý: … trường hợp xấu thăm cả tầng."; bỏ dòng Kết luận (vế bộ nhớ thuộc H13); nguồn Malkov–Yashunin chỉ trong ghi chú; ghi chú bỏ câu trỏ mặt trang |
-| 29 | H13 | Chi phí: bộ nhớ HNSW | 3 | `giữ` (đổi chỗ) | 53 → 53 | 80 | 5 | 1,5 | trang cuối mạch 3, kết "véc-tơ gốc chiếm khoảng 98% bộ nhớ" đúng câu Q00 nhận vào |
-| 30 | QT | 4. Lượng tử hóa tích (PQ) | 4 | `giữ` | 39 → 39 | dẫn ≤ 25 | 2 | 0,5 | — |
-| 31 | Q00 | Lượng tử hóa véc-tơ | 4 | `sửa` | 47 → 52 | 60 | 6 | 3,5 | "Nhu cầu: lưu mỗi véc-tơ bằng ít byte hơn; véc-tơ gốc chiếm 98% bộ nhớ HNSW." (bỏ 122,88 TB để giữ mật độ) |
-| 32 | Q02 | Thuật toán: mã hóa VQ | 4 | `giữ` | 36 → 36 | 60 | 4 | 2 | — |
-| 33 | Q03 | Chi phí: một bộ mã lớn | 4 | `sửa` | 69 → 62 | 80 | 6 | 2 | dòng Mô hình chỉ còn mô hình (dữ kiện ví dụ đã ở tiêu đề cột và ghi chú); Kết luận có số: "với $D=128$, mã 64 bit … cần $2^{64}$ tâm, khoảng $9{,}4\cdot10^{21}$ byte" ($2^{64}\cdot128\cdot4\approx9{,}44\cdot10^{21}$); bỏ "khổng lồ" |
-| 34 | Q04 | Mã PQ và tái dựng | 4 | `sửa` | 42 → 46 | 60 | 4 | 3 | "Định nghĩa. Lượng tử hóa tích (PQ) là VQ riêng trên từng đoạn …" trong `p`; gạch "Tương tự VQ, nhưng …" thành "Mỗi đoạn $j$ có bộ mã con riêng …" vì định nghĩa đã chứa phép so với VQ |
-| 35 | Q05 | Ví dụ: mã hóa PQ hai đoạn | 4 | `giữ` | 25 → 25 | 60 | 5 | 3 | — |
-| 36 | Q07 | Chi phí: kích thước mã và bộ mã PQ | 4 | `sửa` | 46 → 43 | 80 | 5 | 3 | Kết luận một ý: "cùng $2^{64}$ mã, bộ mã PQ nhỏ hơn bộ mã VQ $2^{56}$ lần" ($2^{64}\cdot128/(2^8\cdot128)$); cấu hình kho mở đầu chuyển sang Q10 |
-| 37 | Q06 | Ví dụ: khoảng cách bất đối xứng của mã $(0,1)$ | 4 | `sửa` | 22 → 27 | 60 | 5 | 3 | thêm "Nhu cầu: kho chỉ còn mã; cần ước lượng $d(q,x)$ mà không dùng $x$."; gộp dữ kiện $q$ vào dòng yêu cầu để giữ 6 dòng |
-| 38 | Q08 | Khoảng cách bất đối xứng (ADC) | 4 | `sửa` | 51 → 44 | 60 | 4 | 2 | bỏ gạch lặp Q06; gạch còn lại thành `p` |
-| 39 | Q09 | Bảng tra khoảng cách | 4 | `giữ` | 22 → 22 | 60 | 5 | 2 | — |
-| 40 | Q11 | Chi phí: bảng tra và chấm mã | 4 | `giữ` | 57 → 57 | 80 | 5 | 1 | — |
-| 41 | Q10 | Chi phí: PQ quét đầy đủ | 4 | `sửa` | 61 → 57 | 80 | 5 | 3 | dòng đầu "Mô hình:" kèm cấu hình ($m=512$ đoạn 6 chiều, $b=8$); một yếu tố chốt: giữ Kết luận giới hạn (I00 nhận vào), câu hỏi 5,12 giây chuyển thành phép tính trong ghi chú |
-| 42 | IT | 5. Tệp đảo kết hợp PQ (IVF-PQ) | 5 | `giữ` | 36 → 36 | dẫn ≤ 25 | 2 | 0,5 | — |
-| 43 | I00 | Tệp đảo (IVF) | 5 | `sửa` | 50 → 51 | 60 | 4 | 2,5 | "Nhu cầu: chấm ít hơn $10^{10}$ mã mỗi truy vấn; PQ quét đủ chấm mọi mã."; dòng Ví dụ. rút |
-| 44 | I01 | Chọn danh sách cần mở | 5 | `sửa` | 15 → 28 | 60 | 7 | 3 | câu dẫn trước công thức gán ô |
-| 45 | I02 | Mã hóa phần dư | 5 | `sửa` | 37 → 43 | 60 | 5 | 3 | "Phần dư có bình phương chuẩn trung bình nhỏ hơn của $y$" khớp ghi chú; ghi chú 156 → 147 |
-| 46 | I04 | Thuật toán: truy vấn IVF-PQ | 5 | `giữ` | 32 → 32 | 60 | 2 | 3 | +0,5 phút |
-| 47 | I05 | Ví dụ: truy vấn IVF-PQ | 5 | `giữ` | 26 → 26 | 60 | 5 | 2 | +0,5 phút |
-| 48 | I03 | Chi phí: truy vấn IVF-PQ | 5 | `sửa` | 67 → 56 | 80 | 7 | 3 | Mô hình 17 âm tiết; Kết luận một ý (≈1400 lần); 5,2 TB giữ ở C00, C04 và ghi chú |
-| 49 | CT | 6. Tổng kết và tự kiểm tra | 6 | `sửa` | 41 → 41 | dẫn ≤ 25 | 2 | 0,5 | ghi chú nhắc hai mạch đồ thị |
-| 50 | C03 | Kết quả và giả thiết không được bỏ | 6 | `sửa` | 80 → 75 | 80 | 6 | 2 | bỏ hàng "Phân phối tầng" (kết quả phụ, còn ở H08 và ghi chú bài giảng) |
-| 51 | C00 | Thuật toán, bảo đảm và chi phí | 6 | `sửa` | 78 → 78 | 80 | 5 | 3 | ghi chú mở bằng nội dung bảng, không mở bằng câu phủ định (172 → 146) |
-| 52 | C04 | Câu trả lời cho vấn đề trung tâm | 6 | `sửa` | 72 → 57 | 80 | 5 | 2,5 | bỏ gạch nhắc đặc tả; ba dòng HNSW, PQ, IVF-PQ khớp P05 (dòng HNSW trả lời chung cho hai mạch đồ thị); +0,5 phút |
-| 53 | C01 | Câu hỏi tự kiểm tra | 6 | `gộp` (nhận C02) | 54 → 53 | 60 | 4 | 4 | ba câu: $ef$ và bất biến (câu 2 cũ), bộ nhớ HNSW so 64 GB (câu 3 cũ, viết lại ≤ 20 âm tiết), số mã IVF-PQ với giả thiết cân bằng (câu 6 cũ); câu PQ $D=960$ không vừa trần 60 (61–63 âm tiết) nên chỉ còn ở ghi chú bài giảng; lời giải trùng ghi chú bài giảng §12 |
-| — | C02 | Câu hỏi tự kiểm tra | 6 | `bỏ` (gộp vào C01) | 57 → — | — | — | −3,5 | câu 4 trùng Q07 và R01, câu 5 trùng thao tác Q09; câu 6 chuyển sang C01 |
-| 54 | C05 | Nguồn và tài liệu đọc | 6 | `sửa` | 79 → 69 | 80 | 5 | 0,5 | dòng nguồn HNSW rút còn 12 âm tiết (tên đầy đủ của bài báo chuyển vào ghi chú); ngoại lệ: trần 80 của trang tổng kết, xem dưới |
-| 55 | RT | 7. Bài tập thực hành | 7 | `giữ` | 41 → 41 | dẫn ≤ 25 | 2 | 0,5 | — |
-| 56 | R00 | Sổ thực hành và dữ liệu | 7 | `giữ` | 49 → 49 | 80 | 8 | 0 | — |
-| 57 | R01 | Bài tập: mã và tái dựng PQ (a) | 7 | `sửa` | 49 → 48 | 80 | 6 | 5,5 | "Câu hỏi:" ngay dưới nhãn Thực hành, trước dữ kiện |
-| 58 | R02 | Bài tập: mã và tái dựng PQ (b) | 7 | `gộp` (nhận R03) | 39 → 39 | 80 | 3 | 14 | "Câu hỏi:" lên đầu; ba điều kiện khớp của R03 thành phần giải thích trong ghi chú; chấm nhiệm vụ 1: bảng 3 điểm (R01), biểu thức và `True` 7 điểm, vi phạm một điều kiện 4 điểm |
-| — | R03 | Bài tập: mã và tái dựng PQ (c) | 7 | `bỏ` (gộp vào R02) | 73 → — | — | — | −5 | nhiệm vụ giải thích không có trong sổ nguồn ô 96–97 và không phải số đo |
-| 59 | R04 | Bài tập: cùng ngân sách 6 byte (a) | 7 | `sửa` | 49 → 49 | 80 | 6 | 10 | "Câu hỏi:" lên đầu |
-| 60 | R05 | Bài tập: cùng ngân sách 6 byte (b) | 7 | `sửa` | 66 → 66 | 80 | 5 | 10 | "Câu hỏi: từ số đo MSE và thời gian đã ghi, trả lời ba ý sau." (bỏ "trang (a)", "của mình") |
-| 61 | R06 | Bài tập: chỉ mục IVF-PQ (a) | 7 | `sửa` | 41 → 37 | 80 | 3 | 6 | "Câu hỏi:" lên đầu, gộp câu "Chạy ô 149–151 …" |
-| 62 | R07 | Bài tập: chỉ mục IVF-PQ (b) | 7 | `sửa` | 33 → 33 | 80 | 3 | 9 | "Câu hỏi:" lên trước mã |
-| 63 | R08 | Bài tập: chỉ mục IVF-PQ (c) | 7 | `sửa` | 42 → 42 | 80 | 7 | 5 | "Câu hỏi:" lên trước bảng |
+```
+trung vị mô phỏng (giảng / cả deck): 30.0 30
+số trang vượt trần lint (mô phỏng): 0 ; trong đó > 1,5x: 0
+```
 
-Phút: phần giảng 120 (AT −0,5, H11 −2,5, C02 −3,5; NT +0,5, A00B +2, H05 +0,5, H06 +0,5, H10B +1, I04 +0,5, I05 +0,5, C04 +0,5, C01 +0,5); bài tập 0,5 + 0 + 5,5 + 14 + 10 + 10 + 6 + 9 + 5 = 60.
+## 11. Ngoại lệ `deck_lint.py` dự kiến
 
-### Lựa chọn khi đặc tả cho hai phương án
+| Mã | Trang | Lý do | Căn cứ |
+|---|---|---|---|
+| `SYLL40` | `s02-09` (50), `s02-10` (49), `s03-05` (49), `s04-11` (50), `s05-07` (49) | trang "Tính đúng:" và "Ý tưởng chứng minh:" không hình có trần 50; công cụ dùng trần 40; điều phối viên đã chấp nhận (mục 14) | NT-DSFA-16 c |
+| `STRUCT` | `s07-13` | trang cuối của deck là lời giải cuối của recitation, không phải "Tài liệu tham khảo" (`s06-08` là trang cuối của mạch Tổng kết, NT-DSFA-10) | NT-DSFA-16 a, khung recitation của học phần |
+| `STRUCT` | deck | mạch ngoài cùng cuối là "Bài tập trên lớp", không phải "Tổng kết" | như trên |
+| `STRUCT` | `s01-01` | mã bìa `lec07-s01-01` không có dạng `LNN-1-01` | NT-DSFA-16 g (mã trang mới `lecNN-sKK-mm`) |
+| `STRUCT` | `s01-10`, `s06-01`, `s06-06` | fragment ngoài trang `data-handrun` (cấu hình `fragments: handrun-only`): lời giải câu hỏi mạch mở đầu; ba bước chọn chỉ mục và bài tập tổng hợp của Tổng kết | NT-DSFA-16 c |
+| `NOTECOPY` | `s01-04` | bốn mục của "Nội dung" trùng nguyên văn tiêu đề `##` của ghi chú (≥ 8 từ) | NT2, NT10 (tên mạch trùng tên mục) |
+| `NOTECOPY` | có thể ở trang định nghĩa (`s02-02`, `s03-02`, `s04-03`, `s05-02`) | phát biểu định nghĩa giữ thuật ngữ của ghi chú; người viết deck viết lại để không trùng 8 từ liên tiếp, chỉ ghi ngoại lệ khi tên đối tượng dài bắt buộc trùng | NT4, NT3 |
 
-- **H06:** bỏ dòng "Điều kiện dừng" thay vì dòng "Ví dụ." (mật độ thấp hơn: 54 → 41 thay vì 49).
-- **H06B:** vế "chỉ có cạnh ngắn …" sang ghi chú thay vì thành dòng giới hạn có số.
-- **A02:** đưa câu hỏi A/B lên làm nhu cầu ở đầu trang thay vì thêm dòng "Muốn so sánh …" (thêm dòng làm trang 66 âm tiết, 7 dòng).
-- **Q03:** không thêm dòng "Ví dụ." riêng; dữ kiện $D=128$, $k=2^{64}$ đã ở tiêu đề cột bảng.
-- **Q10:** giữ Kết luận giới hạn, chuyển câu hỏi thời gian vào ghi chú (−17 âm tiết).
-- **P05:** bỏ dòng "đầu ra gần đúng" vì trang lên 63.
-- **C04:** bỏ hẳn gạch đặc tả thay vì rút.
-- **C05:** rút dòng nguồn HNSW thay vì giữ tên bài báo trên mặt trang.
-- **C01:** ba câu thay vì bốn (câu PQ làm trang vượt 60).
+Bộ kiểm `chk-sb-dong-07.py` không còn báo `INLINEREL`: mọi công thức trong dòng có hai quan hệ đã tách thành hai công thức, chuyển một quan hệ vào chữ hay vào công thức hiển thị. Không trang nào cần `STRANDFIG`: mỗi mạch nội dung có ít nhất ba hình, mạch 6 có S21, S23–S25; recitation có S22, S26–S30.
 
-### Mật độ và ngoại lệ còn lại
+## 12. Chỗ lệch dàn ý
 
-Không trang trần 60 nào vượt 60 (cao nhất H08 57, Q00 52, H00 51, I00 51). Trang trên 60 đều thuộc nhóm trần 80: Q03 62 (chi phí), C03 75, C00 78 (tổng kết), R05 66 (đề recitation) và C05 69. **Ngoại lệ C05:** trang "Nguồn và tài liệu đọc" thuộc mạch tổng kết; ba dòng nguồn giữ tên tài liệu tiếng Anh (PQ, MMDS) và tên lớp học, mỗi dòng ≤ 20 âm tiết; trần áp dụng 80, trang 69. Hai trang trước đây dựa vào ngoại lệ "bảng so sánh" nay dưới 60: A02 50, H12 56. Không dòng chữ nào vượt 20 âm tiết, trừ câu luận đề bìa (24, trần 25) và dòng dẫn trang tiêu đề mạch (18–23, trần 25).
-
-**Ngoại lệ dòng** (trần 6; bảng vết, bảng tính và bảng chi phí tới 8, đếm không tính hàng tiêu đề): P04 8 (bảy mạch và Đọc trước), R00 8 (hai bảng dữ kiện sổ thực hành), H03B 7 (vết 5 hàng), I01 7 (câu dẫn, công thức, bảng xếp tâm 4 hàng, câu hỏi), I03 7 (chi phí), R08 7 (phiếu 5 hàng). Ghi chú diễn giả trên 150 âm tiết chỉ ở trang chứng minh, tính đúng, đọc giả mã hoặc lời giải (H05 175, H06 156, H08 156, I01 154, C01 170, R02 196, R05 168, R07 158, R08 152, P01 163), cùng P03 171, Q10 152 (mức `nhẹ`).
-
-### Kiểm tra theo mạch và câu tự kiểm
-
-- Mạch 1: câu hỏi ở P01, A01, A02. Mạch 2: H03B. Mạch 3: H12. Mạch 4: Q00 (câu hỏi Q10 chuyển thành phép tính trong ghi chú). Mạch 5: I01, I05. Mạch 6: C01, lời giải trong ghi chú. Mạch 7: tám trang bài tập theo sổ Princeton COS 597A lớp 8.
-- **Ánh xạ câu tự kiểm tra → mục tiêu (thay bản 2026-10-14):** câu 1 ($ef$, bất biến SEARCH-LAYER) → mục tiêu 2; câu 2 (bộ nhớ HNSW so 64 GB) → mục tiêu 3; câu 3 (số mã IVF-PQ, giả thiết cân bằng) → mục tiêu 3. Mục tiêu 1 được kiểm bằng câu hỏi A01 và câu hỏi recall@3 ở I05 (ghi chú P02 đã sửa theo).
-
-### Thuật ngữ và viết tắt ở lần đầu trên mặt trang
-
-LSH khai triển ở P03; PQ ở mục tiêu 2 (P02); IVF-PQ ở P04 ("Tệp đảo kết hợp PQ (IVF-PQ)"); HNSW khai triển ở H07. Trước H07, mặt trang chỉ dùng "HNSW" trong tên mạch 3 (P04, NT, từ khóa "Chi phí HNSW"), vì tên mạch do đặc tả chốt; P00, P02, P05, A03 đã thay "HNSW" bằng "đồ thị nhiều tầng", "đồ thị lân cận" hoặc "tìm kiếm trên đồ thị". Ghi chú P00 khai triển HNSW.
-
-## Lượt sửa 2 sau rà lại (2026-10-16)
-
-Căn cứ: danh sách sửa của điều phối viên sau ba báo cáo rà lại (độ chính xác, mạch, sinh viên và mật độ); không có phát hiện chặn hay nghiêm trọng. Mục này thay các ô tương ứng của mục "Rà chủ đề mạch và phong cách MAT1101 (2026-10-16)"; số trang, thứ tự và thời lượng 120 + 60 phút không đổi.
-
-**Đổi tên mạch 3:** "Đồ thị thế giới nhỏ phân tầng (HNSW)" trên P04, `h2` của NT và `aria-label` của section ngoài (cùng mẫu tên mạch 4, 5). H07 giữ khai triển có tiếng Anh. Trước P04, "HNSW" chỉ còn trong ghi chú P00 (đã khai triển) và ghi chú P02.
-
-**I05** đổi tiêu đề thành "Ví dụ: truy vấn IVF-PQ" (trang vết chạy, không phải trang đặc tả).
-
-### Mục storyboard đầy đủ cho trang mới
-
-| Trường | A00B — Tìm hàng xóm gần đúng | NT — 3. Đồ thị thế giới nhỏ phân tầng (HNSW) |
+| Dàn ý | Storyboard | Lý do |
 |---|---|---|
-| Mạch, vị trí | mạch 1, sau A00, trước A01 | mạch 3, **điểm vào mạch 3**, sau H06, trước H06B; `id="mach-3"` |
-| Mục đích | hình thức hóa bài toán gần đúng tách khỏi bài toán tìm đúng; nêu hai nguồn thiếu điểm | nêu nhu cầu của mạch: ít bước khi $q$ xa điểm vào; báo các khối của mạch |
-| Hành động sinh viên | đối chiếu đầu ra $\widehat N_K(q)$ với $N_K(q)$ của A00; nêu vì sao chỉ mục có thể thiếu điểm | đọc dòng dẫn và từ khóa; nối giới hạn của SEARCH-LAYER (H06) với ý tưởng tầng thưa |
-| Đối tượng trung tâm | $\widehat N_K(q)\subseteq Y$, tối đa $K$ điểm | tầng thưa có cạnh dài phía trên đồ thị chứa mọi điểm (tầng 0) |
-| Dữ kiện, ký hiệu kế thừa | $Y$, $q$, $K$, $d$ (P03, A00); $N_K(q)$ và quy tắc phá hòa theo chỉ số (A00) | SEARCH-LAYER, bất biến "đúng trên $V$" (H04–H06); vết $ef=2$ không tới $z$ |
-| Kiến thức đầu vào | đặc tả đầu vào/đầu ra; tập con | tìm kiếm tham lam và tìm kiếm chùm trên một đồ thị |
-| Sản phẩm học tập | phát biểu được đặc tả tìm gần đúng và hai nguồn sai số (đo một phần kho, đo xấp xỉ) | nêu được mạch 3 giải quyết giới hạn nào của mạch 2 |
-| Bằng chứng kiểm | câu hỏi A01 (recall@5 $=2/5$) dùng $\widehat N_K$, $N_K$; Lưu ý trên mặt trang dẫn sang độ thu hồi | H06B (6 → 3 bước), câu hỏi H12, mệnh đề H14, bộ nhớ H13 |
-| Ghi chú | 119 âm tiết: hai nguồn thiếu điểm, chữ "tối đa", dẫn sang phép đo chất lượng | 98 âm tiết: kế thừa → nhiệm vụ (hai câu: đặt tầng và truy vấn; rút tầng, chèn, đếm số phép đo rồi bộ nhớ) → giao "≈125,5 TB, ≈98% véc-tơ gốc" |
-| Phút; quyết định | 2; `thêm` (tách từ A00) | 0,5; `thêm` |
+| 71 trang giảng (10, 14, 14, 14, 11, 8) và 11 trang recitation (§4.3, §11.3) | 72 (13, 14, 13, 13, 10, 9) và 14 | mạch 1 thêm trang listing và trang chạy tay của QUÉT-ĐẦY-ĐỦ (NT-DSFA-14 bước 6, mỗi thuật toán có chạy tay đổi trạng thái) và tách ứng dụng thành hai trang theo bài toán; mạch 3 gộp `CHÈN-HNSW` vào một trang listing hai cột (14 + 12 dòng); mạch 4 gộp tính đúng và chi phí vào `s04-11` (Mệnh đề 07.28 phát biểu cả hai); mạch 6 thêm "Tổng kết: bất biến và chi phí" (bài học rà Bài 12) và gộp bảng bài tập về nhà vào "Tài liệu tham khảo" (cổng storyboard, như Bài 13 v6b); recitation: mỗi bài một trang đề và một hay hai trang lời giải có bảng hay hình, theo bài học rà trước; vòng 1: mạch 3 thay trang cài đặt bằng trang chi phí `s03-10`, mạch 5 thay trang cài đặt bằng trang ý tưởng `s05-03`, recitation dùng trang thứ 14 cho lời giải 07.12 |
+| Thứ tự bài recitation 07.12–07.16 | 07.12, 07.14, 07.15, 07.13, 07.16 | theo thứ tự mục của ghi chú (lượng tử hóa tích trước tệp đảo), báo cáo rà mạch 7 vòng 1 |
+| Câu hỏi mạch 1: bốn phương án ($10^4$; $3{,}26\cdot10^6$; $10^{10}$; $3{,}26\cdot10^9$) | ba phương án $10^{10}$, $3{,}26\cdot10^6$, $3{,}26\cdot10^8$ | mỗi phương án sai ứng với một nhầm lẫn có thật (quên chia $D$; dùng một giây); $10^4$ không ứng với nhầm lẫn nào |
+| Câu hỏi mạch 3: phương án (D) $1{,}6\cdot10^5$ | $1{,}53\cdot10^5$ | $10^{10}/256^2\approx1{,}53\cdot10^5$, đúng nhầm lẫn "bình phương hai lần" |
+| Mạch 6: câu hỏi tự kiểm tra có fragment; tình huống danh sách lệch ở trang riêng | Tình huống 07.2 ở trang riêng `s06-05` (như dàn ý); không fragment ở `s06-07` | lời giải câu tự kiểm tra ở ghi chú diễn giả (khung học phần); trang `s06-05` lấy chỗ bảng so sánh cũ, nay gộp vào hình S21 của `s06-01` |
+| Bài tổng hợp của Tổng kết: 07.17 hoặc 07.19 (§11.3) | 07.11 (ghi chú, Mục 6) | 07.17, 07.19 là bài lập trình của `exercises.md` và không giải được trên mặt trang; 07.11 dùng cả quét mã PQ, tệp đảo và ngân sách bộ nhớ, thời gian (mục tiêu 5, 6); 07.17–07.19 ở trang bài tập về nhà |
+| Recitation: trang quy ước NB8 riêng | quy ước sổ thực hành nằm trong trang đề 07.12 (`s07-01`, hình S22) và ghi chú diễn giả | giữ trần 14, dữ kiện đứng cạnh bài dùng nó |
+| Bài 07.4, 07.6, 07.7, 07.9 | chỉ ở bảng bài tập về nhà (`s06-08`) | mỗi mạch một bài trên lớp (bước 10); trần 72 |
+| Ký hiệu của dàn ý cũ ($p_i$, $r$, $nprobe$ không nghiêng) | ký hiệu của ghi chú 2d13b51 ($a_i$, $e(y)$, $\mathit{nprobe}$, $ef_c$, $k^*$, $k_c$) | P1: ghi chú là nguồn nội dung |
+| Mạch 1: bài tập cuối mạch (bước 10) | câu hỏi trắc nghiệm `s01-10` thay bài tập cuối mạch; Bài tập 07.1, 07.2 ở bảng bài tập về nhà `s06-08` | mạch mở đầu theo khung NT11, trần 72 (báo cáo rà mạch 1, vòng 2) |
+| `s04-05` (đánh giá bộ nhớ của phép mã hóa) đứng giữa phần ý tưởng | giữ sau `s04-04` | khép nửa "ít byte" (512 byte $\le600$) trước nửa "tính khoảng cách"; `s04-11` nhắc lại bộ nhớ khi quét ($\tC mk^*$ ô) (báo cáo rà mạch 4, vòng 2, L2) |
+| `CHÈN-HNSW` tách hai trang (§4.3) | một trang hai cột | cột trái 14 dòng, cột phải 14 dòng (sáu dòng cuối của CHÈN-HNSW, ba thủ tục con, một dòng chú thích), mọi dòng ≤ 34 ký tự |
 
-### Quyết định lượt 2
+## 13. Đề xuất sửa ghi chú
 
-Âm tiết đếm bằng `density07.py`; "trước" là bản sau lượt 1.
+Không có. Mọi số và phát biểu dùng trên mặt trang khớp ghi chú 2d13b51 và `exercises.md` 8954d7a (mục 9).
 
-| Mã | Quyết định | Âm tiết trước → sau | Trần | Thay đổi và lý do |
-|---|---|---|---:|---|
-| H03 | `sửa` | 48 → 51 | 60 | $C$ "chứa các đỉnh từng vào $W$ nhưng chưa mở", khớp giả mã H05 (đỉnh bị loại khỏi phép thử $W$ không vào $C$; ví dụ $w{:}9$ ở câu tự kiểm 1); $ef$ gọi tên "bề rộng chùm" ở lần dùng đầu; ghi chú thêm "đỉnh bị đẩy khỏi $W$ vẫn ở lại $C$" |
-| H03B | `sửa` | 28 → 42 | 60 | hộp câu hỏi gộp thành một câu (13 âm tiết) và thêm "Gợi ý:" quy tắc dừng (15 âm tiết), đủ để giải câu hỏi $ef=2$ trên mặt trang. Chọn hộp H03B thay vì thêm dòng dừng vào H03 vì H03 sẽ lên khoảng 64. Hộp gồm hai câu, mỗi câu ≤ 20 âm tiết; bộ đếm tính cả hộp là một dòng 28 âm tiết |
-| H10 | `sửa` | 36 → 51 | 60 | dòng đầu nêu ý tưởng chèn trước ví dụ; $efConstruction$ giải nghĩa "bề rộng chùm khi chèn"; 6 dòng (bảng vết 3 hàng) |
-| H10B | `sửa` | 29 → 15 | 60 | bỏ câu dẫn (đã ở H10; Đầu vào/Đầu ra đủ); giả mã: $ep$ luôn là tập (`ep ← {điểm vào}`, pha 1 `ep ← {…}`), biến `e ∈ R` đổi thành `y ∈ R`; ghi chú nêu kiểu $ep$ và "giữ $M_{max}(\ell_c)$ lân cận gần nhất" (151 âm tiết) |
-| NT | `sửa` | 32 → 35 | dẫn ≤ 25 | tên mạch đầy đủ; dòng dẫn một nghĩa "… đặt các tầng thưa có cạnh dài phía trên tầng 0." (18); từ khóa "Tham số và chi phí"; ghi chú tách hai câu, thứ tự số phép đo rồi bộ nhớ |
-| P04 | `sửa` | 57 → 60 | 80 | tên mạch 3 đầy đủ |
-| H06B | `sửa` | 33 → 39 | 60 | Nhu cầu nêu kết quả kế thừa và giới hạn: "SEARCH-LAYER đúng trên đỉnh đã thấy, nhưng với cạnh ngắn, số bước tăng theo khoảng cách tới $q$." (19); dữ kiện "$p1,\ldots,p11$ ở $1,\ldots,11$" (cùng ký hiệu p4 của SVG) |
-| HT | `sửa` | 34 → 34 | dẫn ≤ 25 | từ khóa `SEARCH&#8209;LAYER` (không ngắt dòng); ghi chú bỏ câu trừu tượng về "đồ thị bảy đỉnh giảm thừa số" và chỉ giao kết quả mạch 2 thật sự tạo ra (đúng trên $V$, vùng chưa thấy có thể chứa đỉnh gần hơn) (80 âm tiết) |
-| H14 | `sửa` | 56 → 55 | 60 | "số phép đo trung bình là $O(\log N)$" (bài báo cho cận trên); ghi chú cùng cách nói |
-| C03 | `sửa` | 75 → 76 | 80 | hàng HNSW: "Delaunay chính xác", "số phép đo trung bình $O(\log N)$"; hàng độ thu hồi "phá hòa theo chỉ số" |
-| Q00 | `sửa` | 52 → 53 | 60 | "khoảng 98%" ($12\,288/12\,553\approx0{,}979$) |
-| P05 | `sửa` | 54 → 56 | 60 | "trong kho $10^{10}$ véc-tơ" |
-| A00 | `sửa` | 37 → 41 | 60 | Nhu cầu khớp bài toán tìm đúng: "một tập đúng để so mọi chỉ mục; quét đủ tạo nó bằng $3{,}07\cdot10^{13}$ lượt tọa độ"; phá hòa "chỉ số $i$ nhỏ đứng trước" (P03 đã có $y_1,\ldots,y_N$) |
-| A00B | `sửa` | 41 → 48 | 60 | Lưu ý nối "…; mức thiếu đo bằng độ thu hồi." dẫn sang A01 |
-| A03 | `sửa` | 43 → 45 | 60 | "Mô hình: chi phí truy vấn ≈ …" |
-| H08 | `sửa` | 57 → 59 | 60 | Nhu cầu "khi chèn, mỗi điểm cần một tầng tối đa …" |
-| Q03 | `sửa` | 62 → 63 | 80 | Kết luận có điều kiện, không lặp ô bảng: "với $D=128$, mã 64 bit không lấy được từ một bộ mã duy nhất"; con số $9{,}4\cdot10^{21}$ byte ở bảng và ghi chú |
-| I02 | `sửa` | 43 → 38 | 60 | "Trung bình $\|r(y)\|^2$ nhỏ hơn trung bình $\|y\|^2$" thay câu cụt; thêm $y_8=(6{,}5;\ 2{,}5)$ trên mặt trang; ghi chú nêu điều kiện (tâm thô là trọng tâm ô, k-means hội tụ, trên tập huấn luyện) |
-| I05 | `sửa` | 26 → 26 | 60 | tiêu đề "Ví dụ: truy vấn IVF-PQ" |
-| C00 | `sửa` | 78 → 79 | 80 | ô LSH ghi "($b$ dải)" để tách khỏi $b$ bit của PQ |
-| Ghi chú | `sửa` | — | — | P03 giải nghĩa họ $(d_1,d_2,p_1,p_2)$-nhạy cảm, $b$ dải, $r$ hàm (181 âm tiết); P00 khai triển PQ và IVF-PQ (151); H00 dùng $N\cdot(4D+4g)$ thay $s$ (trùng tên đỉnh $s$); A00 phá hòa theo chỉ số; I03 nêu khoảng 3,3 GB đọc mỗi truy vấn và giả định băng thông cỡ 1 TB/s cho con số 3,6 ms (166) |
+## 14. Điểm chờ điều phối viên
 
-Ghi chú trên 150 âm tiết mới phát sinh ở lượt này (mức `nhẹ`): P03 181, I02 168, I03 166, H03 154, P00 151, H10B 151; phần thêm là điều kiện hoặc giải nghĩa ký hiệu mà rà lại yêu cầu.
+Đã quyết (điều phối viên, 2026-12-23, sau cổng storyboard):
 
-### Không sửa (đã quyết)
+1. Giữ các trang "Tính đúng:" và "Ý tưởng chứng minh:" trần 50 (`s02-09` 48, `s02-10` 44, `s03-05` 47, `s04-11` 48, `s05-07` 48), tiêu đề bắt đầu bằng "Tính đúng:" hay "Ý tưởng chứng minh:".
+2. Giữ `s04-11` gộp tính đúng và chi phí của QUÉT-MÃ-PQ.
+3. Không trang quy ước NB8 riêng.
+4. Bỏ hình S4.
+5. Vòng 1: dùng trang recitation thứ 14 (72 + 14, đúng trần NT-DSFA-16 a); phần giảng giữ 72.
 
-- **Chân trang ẩn ở mạch mở đầu (P00–A03):** do quy tắc CSS dùng chung `.reveal section:first-of-type.present~.footer`, cùng hành vi với mạch mở đầu của Bài 03, Bài 06; sửa CSS dùng chung nằm ngoài phạm vi.
-- **P01 sát đáy khung:** không tràn (còn khoảng 12 px).
-- **A03 dùng "Đồ thị lân cận"** trước H00: vai trò bản đồ xem trước của mô hình hai thừa số.
-- **H04 tham số $\ell_c$:** giữ "(một đồ thị: $\ell_c=0$)"; mạch 3 dùng nhiều tầng.
-- **P05 không có dòng cho mạch 1:** bỏ để giữ ≤ 60 âm tiết (bản có dòng này 63).
-- **P00 luận đề:** giữ bản lượt 1.
+Thay đổi so với cổng: mục 11 của cổng (dòng thay số $0{,}2922\le0{,}4243$ ở `s04-01`) bị bỏ ở vòng 1, vì dòng đó dẫn số của `s04-07` trước khi ví dụ bốn chiều xuất hiện và lộ lời giải câu hỏi mạch 4 (báo cáo rà mạch 4, T3; báo cáo toàn bài, mục 3.3); `s04-01` giữ dòng (b) và hình S12. Điều phối viên xác nhận khi duyệt vòng 2.
 
-Thời lượng không đổi: 20,5 / 19 / 23 / 28 / 17 / 12,5 = 120 phút; bài tập 60 phút.
+Không còn điểm chờ khác.
 
-## Lượt sửa 3 (2026-10-16)
+## 15. Nhật ký
 
-Căn cứ: danh sách của điều phối viên sau rà lại lần 2. Tên mạch 3, dòng dẫn NT và tiêu đề I05 đã sửa tại chỗ trong các bảng hiện hành của mục "Rà chủ đề mạch…" (outline và storyboard). Số trang, thứ tự, thời lượng không đổi.
-
-| Mã | Âm tiết trước → sau | Dòng | Thay đổi |
-|---|---|---:|---|
-| H03 | 51 → 56 | 4 | "$W$ gồm tối đa $ef$ (bề rộng chùm) đỉnh đã thấy gần $q$ nhất" thành gạch riêng để giữ ≤ 20 âm tiết mỗi dòng; gạch "tương tự tham lam, nhưng giữ nhiều đỉnh trong $W$" giữ phép so sánh |
-| H09 | 28 → 28 | 3 | giả mã: `ep ← {điểm vào}`, `SEARCH-LAYER(q, ep, …)`, `ep ← W`; dòng Ví dụ. "$\{p8\}$, $\{p6\}$"; ghi chú: $ep$ là tập một phần tử khi xuống tầng dưới |
-| H10 | 51 → 47 | 7 | ô "$ep=\{p4\}$"; dòng dữ kiện rút thành "Xác định lân cận ở tầng 1, 0." để không xuống dòng (trang sát chân); câu ý tưởng tách hai dòng: "Tầng $>\ell$: tìm $x$ với $ef=1$, không thêm cạnh." và "Tầng $\le\ell$: tìm với bề rộng chùm $efConstruction$, rồi nối $x$ với $M$ đỉnh gần nó." (7 dòng: bảng vết, trần 8) |
-| H10B | 15 → 15 | 2 | ghi chú tách câu về $ep$; pha 2 chạy ở tầng $\min(\ell,L),\ldots,0$; cắt lân cận giữ $M_{max}(\ell_c)$ lân cận gần $y$ nhất ($y\in R$ của giả mã) |
-| H06B | 39 → 47 | 4 | dòng kết quả kế thừa và giới hạn đứng riêng; "Nhu cầu: ít bước khi $q$ xa điểm vào." nêu đích; ghi chú mở bằng vết 6 bước, khác câu mở của ghi chú NT |
-| NT | 35 → 38 | 2 | dòng dẫn "… phía trên đồ thị chứa mọi điểm." (22 âm tiết) thay "tầng 0", vì tầng 0 chỉ được định nghĩa ở H07 |
-| I02 | 38 → 44 | 5 | thêm "(tâm thô là trọng tâm ô)" lên mặt trang; dòng 17 âm tiết |
-| H03B | 42 → 42 | 7 | ghi chú lời giải: dừng ở lần lấy thứ tư từ $C$ ($s{:}8$ lấy ra nhưng không mở), trả $W=\{b,a\}$ (155 âm tiết, lời giải) |
-| Ghi chú | — | — | HT: "tìm kiếm chùm với $ef=3$ giữ nhánh $s$ và tới được $z$"; A00B bỏ câu cuối lặp Lưu ý (119 → 100); H00: mã định danh 4 byte khi $N<2^{32}$, 8 byte với kho $10^{10}$; I03: "≈3,3 GB mã PQ và mã định danh" |
-
-Ghi chú H10B (sửa cuối): cắt lân cận giữ $M_{max}(\ell_c)$ đỉnh gần nhất chỉ với cách chọn đơn giản (Thuật toán 3); quy tắc chọn đa dạng (Thuật toán 4) có thể giữ tập khác. Mặt trang không đổi.
-
-C01 lời giải, ghi chú H10 và H04 không coi $ep$ là một đỉnh (đã kiểm). Glyph U+2011 ở từ khóa HT giữ nguyên (điều phối viên đã kiểm hiển thị).
-
-## Lượt biên tập theo bản đánh giá giảng dạy (2026-10-27)
-
-Căn cứ: bản đánh giá giảng dạy của người dùng (chép gọn trong scratchpad của điều phối viên, `guide-07.md`) và kế hoạch đã duyệt (`plan-guide-07.md`), cùng quyết định của điều phối viên: A03 viết mô hình bằng lời và gọi tên $n_c$, không đặt ký hiệu $t_d$; ghi chú bài giảng chưa sửa trong lượt này (ví dụ năm điểm và A01B sẽ đồng bộ sau mạch 7); không dùng "HNSW" trước H07, không dùng ký hiệu đoạn $x^{(j)}$ ở P03, không dùng "GPU". Mục này thay các ô tương ứng của mục "Rà chủ đề mạch và phong cách MAT1101 (2026-10-16)" và hai lượt sửa sau đó. Âm tiết, dòng và độ dài ghi chú đếm bằng `check07.py` của điều phối viên (cùng quy tắc `density07.py`).
-
-### Mạch 1
-
-**Thứ tự và thời lượng hiện hành:** P00, P03, P02, P04, P05, P01, A00, A00B, A01, **A01B**, A02, A03 (12 trang). Phút: P00 0,5; P03 1,5; P02 1; P04 0,5; P05 1; P01 2,5; A00 2,5; A00B 2; A01 2; A01B 2; A02 1,5; A03 2,5; tổng 19,5 (trước 20,5). Một phút bớt ra chuyển sang mạch 2 (19 → 21) theo kế hoạch §9; cho tới khi mạch 2 được sửa, tổng phần giảng tạm là 119,5 phút. Chỉ số `#/1/v` của A02, A03 dịch xuống một (A02 `#/1/11`, A03 `#/1/12`); `#/2`…`#/7` không đổi.
-
-**Mục đầy đủ cho trang mới A01B — Độ thu hồi trung bình**
-
-| Trường | Nội dung |
-|---|---|
-| Mạch, vị trí | mạch 1, sau A01, trước A02 (`#/1/10`) |
-| Mục đích | mở rộng độ thu hồi từ một truy vấn sang tập truy vấn; tách hai cách hiểu dễ nhầm của con số 0,9; nêu rằng độ thu hồi không xét thứ tự |
-| Hoạt động sinh viên | tính trung bình cho hai tập mười truy vấn (ví dụ trên trang và câu hỏi), so hai kiểu lỗi có cùng trung bình |
-| Đối tượng trung tâm | $\overline{\operatorname{recall@K}}=\frac1{\lvert Q\rvert}\sum_{q\in Q}\operatorname{recall@K}(q)$ |
-| Dữ kiện, ký hiệu kế thừa | $\operatorname{recall@K}(q)$, $N_K(q)$, $\widehat N_K(q)$ (A00, A00B, A01); ký hiệu mới $Q$ (tập truy vấn) |
-| Kiến thức đầu vào | độ thu hồi của một truy vấn; trung bình cộng |
-| Sản phẩm học tập | phát biểu được độ thu hồi trung bình; giải thích vì sao trung bình 0,9 không cho biết tỷ lệ truy vấn đúng hoàn toàn |
-| Bằng chứng kiểm | câu hỏi trên trang (chín truy vấn đạt 1, một đạt 0: trung bình 0,9 như ví dụ); hàng "Chất lượng" của A02; $nok/100$ ở R07 là $\operatorname{recall@1}$ trung bình |
-| Ghi chú | 153 âm tiết (có lời giải): lời giải, hai kiểu lỗi, tỷ lệ đúng hoàn toàn phải đếm riêng, độ thu hồi so hai tập nên bỏ qua thứ tự, liên hệ $nok/100$; nguồn Malkov và Yashunin tr.1, sổ Princeton lớp 8 ô 155 |
-| Mặt trang | 58 âm tiết, 5 dòng, dòng dài nhất 17, 1 công thức hiển thị |
-| Phút; quyết định | 2; `thêm`: phản ví dụ số cho cách hiểu sai "0,9 là 90% truy vấn đúng" (bản đánh giá, trang độ thu hồi); A01 không còn chỗ (36 âm tiết, hình chiếm nửa trang) |
-
-**Các trang sửa**
-
-| Mã | Quyết định | Âm tiết trước → sau | Dòng | Ghi chú (âm tiết) trước → sau | Phút | Thay đổi và lý do |
-|---|---|---|---:|---|---:|---|
-| P00 | `giữ` | 51 → 51 | 4 | 151 → 151 | 0,5 | luận đề đã nêu "bớt số phép đo … bớt chi phí mỗi phép đo … có thể sót"; ẩn dụ mục lục sách không đưa lên trang hay ghi chú |
-| P03 | `sửa` | 43 → 58 | 5 | 187 → 184 | 1,5 | thêm dòng "Hàng xóm không cùng thùng với $q$ ở dải nào bị bỏ sót." (nguồn gốc của độ thu hồi < 1); dòng Nhắc lại thứ hai "… bằng tổng theo các nhóm tọa độ rời nhau" (chuẩn bị Q08, I02, không dùng $x^{(j)}$). Ghi chú: bỏ câu lặp mặt trang về xác minh ứng viên; giải nghĩa cận $1-(1-p_1^r)^b$ qua hai bước (trùng khóa ở một dải $\ge p_1^r$; các dải độc lập nên bỏ sót ở cả $b$ dải $\le(1-p_1^r)^b$). Công thức ở lại ghi chú (đưa lên làm trang vượt 60) |
-| P02 | `sửa` | 48 → 48 | 3 | 135 → 135 | 1 | mục tiêu 3 gắn quyết định cụ thể: "Tính bộ nhớ, chi phí truy vấn; chọn chỉ mục cho kho $10^{10}$ véc-tơ với 6 TB, 10 ms." Ghi chú (ánh xạ câu tự kiểm) chưa đổi, để mạch 6 |
-| P04 | `giữ` (ghi chú `sửa`) | 52 → 52 | 8 | 141 → 157 | 0,5 | ghi chú thêm: mỗi mạch xử lý giới hạn mà mạch trước để lại, một hệ thống cụ thể chỉ dùng cấu trúc hợp ngân sách; rút câu về tổng kết. 157 âm tiết (mức `nhẹ`) |
-| P05 | `giữ` | 51 → 51 | 5 | 149 → 149 | 1 | ba đại lượng (độ trễ, bộ nhớ, độ thu hồi) nằm ở A02; "(giả định)" đã có. −0,5 phút |
-| P01 | `sửa` | 35 → 36 | 4 | 168 → 202 | 2,5 | hộp câu hỏi một câu tính cho hai tốc độ "$10^{12}$ và $10^{13}$ lượt tọa độ mỗi giây" (bản có câu thứ hai "Tính lại với phần cứng nhanh gấp 10 lần." làm hộp xuống dòng và tràn đáy khung 1600×900, đã thử và bỏ). Ghi chú lời giải: 3,07 giây, vẫn gấp khoảng 307 lần ngân sách; thời gian đọc 122,88 TB không giảm khi chỉ tăng tốc độ tính. 202 âm tiết, có lời giải |
-| A00 | `sửa` | 41 → 48 | 5 | 136 → 142 | 2,5 | thêm "Ví dụ. Năm điểm với $d(q,y_i)$ trong bảng, $K=3$: $N_3(q)=\{y_4,y_2,y_5\}$." và bảng một hàng $d(q,y_i)$ = 2,5; 1,2; 3,0; 0,8; 1,7 (tự tính: thứ tự tăng $y_4,y_2,y_5,y_1,y_3$). Ghi chú: thứ tự tăng dần; mô hình chỉ đếm tọa độ, giữ $K$ điểm tốt nhất bằng hàng đợi ưu tiên thêm $O(N\log K)$ phép so sánh; bỏ hai câu lặp mặt trang |
-| A00B | `sửa` | 48 → 50 | 4 | 105 → 146 | 2 | dòng cơ chế và Lưu ý thay bằng ví dụ chung với A00: "$\widehat N_3(q)=\{y_4,y_5,y_1\}$"; "Thiếu $y_2$ vì $y_2$ không được đo, hoặc khoảng cách xấp xỉ xếp $y_2$ sau $y_1$."; "Lưu ý: mức thiếu điểm đo bằng độ thu hồi." Ghi chú: hai nguồn thiếu điểm trên ví dụ, phân biệt hai nguồn cho biết nên mở rộng vùng tìm hay làm phép đo chính xác hơn. Tên cấu trúc theo từng nguồn chuyển sang cột mới của A03 |
-| A01 | `sửa` (ghi chú) | 34 → 34 | 4 | 107 → 103 | 2 | ghi chú bỏ câu "trung bình trên tập truy vấn" (sang A01B), thêm $\operatorname{recall@3}=2/3$ cho ví dụ năm điểm. −1 phút |
-| A02 | `sửa` | 39 → 54 | 6 | 143 → 134 | 1,5 | thêm "Lưu ý: chỉ so hai chỉ mục trên cùng dữ liệu, cùng $K$, cùng phần cứng." (điều kiện để câu hỏi A/B có nghĩa); ghi chú giữ chi tiết từng trục, bỏ câu lặp |
-| A03 | `sửa` | 31 → 44 | 6 | 122 → 150 | 2,5 | Mô hình gọi tên $n_c$ ("số véc-tơ được đo $n_c$"; Q11, Q10, I03 dùng lại); dòng "Quét đủ có $n_c=N$, mỗi phép đo $\Theta(D)$."; bảng thêm cột "Thiếu điểm vì" (LSH, đồ thị lân cận: không được đo; PQ: đo xấp xỉ; IVF-PQ: cả hai), cột "Thừa số giảm" ghi $n_c$. Ghi chú: giải thích cột mới, $4ND$ byte, một lần tra bảng và một lượt tọa độ không nhất thiết cùng thời gian. Không đặt $t_d$ (quyết định điều phối viên) |
-
-Kiểm `check07.py` sau lượt: mạch 1 không trang nào vượt 60 âm tiết, 6 dòng hay 20 âm tiết mỗi dòng (trừ dòng luận đề bìa P00, 24 token, đã duyệt từ lượt 2026-10-16); không tràn khung 1600×900, không lỗi KaTeX, console hay yêu cầu mạng ngoài. Ghi chú trên 150 âm tiết: P03 184 và P04 157 (mức `nhẹ`), P01 202 và A01B 153 (có lời giải).
-
-**Lệch tạm thời có chủ đích:** ví dụ năm điểm (A00, A00B, A01) và trang A01B chưa có trong `materials/lec-07/lecture-note.md`; đồng bộ ghi chú bài giảng sau mạch 7.
-
-### Rà lại mạch 1 (2026-10-28)
-
-Căn cứ: hai báo cáo rà lại (độ chính xác; mạch, văn phong, sinh viên) và danh sách sửa của điều phối viên. Bảng này thay các ô tương ứng của hai bảng "Mạch 1" phía trên (kể cả mục A01B); thứ tự 12 trang, chỉ số `#/1/v` và thời lượng 19,5 phút không đổi. "Trước" là bản sau lượt biên tập 2026-10-27.
-
-| Mã | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Thay đổi và lý do |
-|---|---|---:|---|---|
-| P03 | 58 → 56 | 5 | 184 → 150 | dòng hệ quả LSH mở bằng "Suy ra" ("(Bài 06)" chỉ giữ ở dòng Nhắc lại đầu, bỏ lần lặp); dòng Nhắc lại thứ hai viết công thức $\|x-y\|_2^2=\sum_{j=1}^{m}\sum_{i\in G_j}(x_i-y_i)^2$ với $G_1,\ldots,G_m$ là phân hoạch của $\{1,\ldots,D\}$ (nhóm rời nhau và phủ hết, điều kiện cho tính cộng). Ghi chú: "mọi hàm chọn độc lập từ họ" (cận $p_1^r$ cần $r$ hàm trong một dải độc lập); bỏ giải nghĩa hàng đợi ưu tiên, k-means và "1 GB" để về 150 |
-| P04 | 52 → 52 | 8 | 157 → 150 | ghi chú: "Mỗi cấu trúc khắc phục một giới hạn của cấu trúc trước; một hệ thống chỉ dùng cấu trúc hợp ngân sách." (bỏ chủ ngữ "Mỗi mạch"); rút câu tổng kết |
-| A00B | 50 → 59 | 4 | 146 → 150 | thêm dòng "Chỉ mục (index) là cấu trúc dựng sẵn trên $Y$, quyết định véc-tơ nào được đo và đo thế nào." ngay sau Định nghĩa (thuật ngữ trung tâm chưa được định nghĩa); dòng Lưu ý chuyển vào ghi chú (cũng bỏ nghĩa thứ hai của "đo"). Ghi chú: phép suy đúng chiều "$y_1$ vào kết quả còn $y_2$ thì không, nên khoảng cách xấp xỉ của $y_2$ lớn hơn của $y_1$"; "ngoài tập đỉnh đã đo trên đồ thị"; "bỏ sót" thay "bỏ lỡ" |
-| A01 | 34 → 43 | 5 | 103 → 105 | Ví dụ. "$\operatorname{recall@5}=3/5$; năm điểm: $\operatorname{recall@3}=2/3$" (ví dụ xuyên suốt có kết quả trên mặt trang); thêm "Lưu ý: độ thu hồi không xét thứ tự trong $K$ kết quả." (chuyển từ A01B; vừa khung, đã xem ảnh 1600 và 390). Ghi chú: "Bài báo PQ, mục V-A, tr.7" |
-| A01B | 58 → 58 | 5 | 153 → 123 | "Độ thu hồi trung bình (mean recall)" ở lần dùng đầu; Ví dụ. "$K=10$, $\lvert Q\rvert=10$, mỗi truy vấn tìm lại 9 hàng xóm thật: trung bình $0{,}9$."; "Lưu ý: trung bình $0{,}9$ không cho biết tỷ lệ truy vấn đúng hoàn toàn." (kết luận lên mặt trang); Câu hỏi: "Chín truy vấn đạt 1, một đạt 0. Tính trung bình và tỷ lệ truy vấn đúng hoàn toàn." Ghi chú: lời giải 0,9 và tỷ lệ đúng hoàn toàn $9/10$ so với $0$ ở ví dụ; "$nok$ là số truy vấn …; $nok/100$ là $\operatorname{recall@1}$ trung bình". Sản phẩm học tập và bằng chứng kiểm của mục A01B giữ; dòng dài nhất 14 |
-| A03 | 44 → 47 | 6 | 150 → 149 | dòng quét đủ nối kho mở bài: "Quét đủ có $n_c=N=10^{10}$, mỗi phép đo $D=3072$ lượt tọa độ." Ghi chú: mô hình bỏ qua chi phí cố định mỗi truy vấn; lập bảng tra và chọn tâm thô được đếm ở trang chi phí PQ, IVF-PQ, còn chi phí băm $q$ của LSH không tính trong bài; mã PQ "từ vài byte đến vài trăm byte" |
-
-Thuật ngữ thống nhất trong mạch 1: "bỏ sót" cho điểm không được đo; "thiếu" khi so hai tập. Không sửa (ghi nhận): hộp Câu hỏi P01 ở 1600×900 chạm mũi tên điều khiển dọc (đã có trước lượt này, hộp vẫn một dòng; sửa cần đổi CSS dùng chung hoặc bỏ nội dung). Để sau: Q11 "Nhắc lại: $n_c$" (mạch 4); mục tiêu "giải thích" ở P02 (mạch 6).
-
-Sửa nhẹ cuối (2026-10-28): A01 giữ dòng Ví dụ không có "Hình:"/"năm điểm trên" vì bản phân biệt nguồn xuống dòng ở 1600×900 (đã xem ảnh). Câu "PQ lấy $G_j$ là $m$ đoạn liên tiếp" không thêm vào ghi chú P03 vì ghi chú lên 160 âm tiết.
-
-### Mạch 2
-
-Căn cứ: `plan-guide-07.md` mục 2 và quyết định của điều phối viên (H04 giữ hình $ef=3$, không khẳng định $C\not\subseteq W$ ở trạng thái này; trường hợp $C\not\subseteq W$ đặt ở ghi chú H03C với $ef=2$; H01B có SVG mới; H00 nối $n_c$ của A03). Âm tiết, dòng, ghi chú đếm bằng `check07.py`; "trước" đo trên bản đã commit sau mạch 1 (5b13a8e).
-
-**Thứ tự và thời lượng hiện hành:** HT, H00, H01, **H01B**, H03, H03B, **H03C**, H04, H05, H06 (10 trang). Phút: HT 0,5; H00 1; H01 2,5; H01B 2; H03 2; H03B 2,5; H03C 2,5; H04 1,5; H05 3; H06 3,5; tổng 21 (trước 19). Tổng phần giảng tạm là $19{,}5+21+23+28+17+12{,}5=121$ phút cho tới khi mạch 3 (23 → 21), mạch 4 (28 → 27) và mạch 5 (17 → 19) được sửa theo kế hoạch §9; sau đó về 120. Chỉ số: H01B `#/2/4`, H03 `#/2/5`, H03B `#/2/6`, H03C `#/2/7`, H04 `#/2/8`, H05 `#/2/9`, H06 `#/2/10`; HT vẫn `#/2/1`, số "2.".
-
-**Mục đầy đủ cho hai trang mới**
-
-| Trường | H01B — Cực tiểu cục bộ | H03C — Ví dụ: tìm kiếm chùm trên đồ thị bảy đỉnh, bước cuối |
+| Ngày | Vai | Việc |
 |---|---|---|
-| Mạch, vị trí | mạch 2, sau H01, trước H03 (`#/2/4`) | mạch 2, sau H03B, trước H04 (`#/2/7`) |
-| Mục đích | định nghĩa cực tiểu cục bộ; phân biệt với đỉnh gần $q$ nhất trong cả đồ thị; chỉ ra bước làm tham lam thất bại | hoàn tất vết $ef=3$ tới $z$; giao câu hỏi $ef=2$ để thấy bề rộng chùm đổi vùng khám phá |
-| Hoạt động sinh viên | đọc hình, xác định cực tiểu cục bộ và đỉnh gần nhất; giải thích vì sao nhánh $s$ bị loại | điền ba hàng còn lại của vết theo cùng khuôn H03B; chạy lại với $ef=2$ và chỉ ra bước dừng |
-| Đối tượng trung tâm | đỉnh $b{:}5$ (cực tiểu cục bộ), $z{:}1$ (gần $q$ nhất), cạnh $e$–$s$ bị loại | ba lần mở $t$, $u$, $z$; phép so $d(c,q)\le d(f,q)$; điều kiện dừng $C$ rỗng |
-| Dữ kiện, ký hiệu kế thừa | đồ thị bảy đỉnh và vết tham lam (H00, H01); ký hiệu $e{:}9$ | $W=\{t{:}4,b{:}5,a{:}7\}$, $C=\{t{:}4\}$ sau khi mở $s$ (H03B); $f$, $C$, $W$, $ef$ (H03) |
-| Kiến thức đầu vào | lân cận trong đồ thị; quy tắc tham lam | tìm kiếm chùm, hàng đợi ưu tiên |
-| Sản phẩm học tập | phát biểu được định nghĩa và vì sao điều kiện dừng của tham lam chỉ bảo đảm cực tiểu cục bộ | vết đầy đủ đối chiếu được với giả mã H05; lời giải $ef=2$ trả $\{b,a\}$ |
-| Bằng chứng kiểm | dòng Nhận xét trên trang; câu tự kiểm về tham lam ở mạch 6 | hộp Câu hỏi (lời giải trong ghi chú: dừng ở lần lấy thứ tư, $s{:}8>a{:}7$); H06 dùng lại lần chạy $ef=2$ |
-| Hình | `cuc-tieu-cuc-bo.svg` (mới, chế độ `'local'` của `generate_svg.py`): $b$ viền kép có nhãn "cực tiểu cục bộ", $z$ có nhãn "gần q nhất", cạnh $e$–$s$ nét đứt có nhãn "bị loại ở bước đầu"; tín hiệu bằng chữ và nét, không chỉ bằng màu | dùng lại `do-thi-chum.svg` |
-| Mặt trang | 46 âm tiết, 3 dòng, dòng dài nhất 18 | 38 âm tiết, 6 dòng (bảng vết 3 hàng), dòng dài nhất 13 |
-| Ghi chú | 126 âm tiết: điều kiện dừng chỉ kiểm lân cận trực tiếp; phải giữ $s$ sau khi sang $a$; 4 phép đo của vết tham lam; đỉnh gần nhất cũng là một cực tiểu cục bộ; nguồn Princeton lớp 9 tr.8 | 118 âm tiết: lời giải $ef=2$; trạng thái sau khi mở $a$ với $ef=2$ ($V=\{e,a,s,b\}$, $C=\{s,b\}$, $W=\{b,a\}$) cho thấy $C\subseteq W$ không phải lúc nào cũng đúng; $ef$ đổi vùng khám phá, không đổi đồ thị |
-| Phút; quyết định | 2; `thêm` (tách khỏi H01: thêm vào H01 làm trang 68 âm tiết, 7 dòng) | 2,5; `thêm` (tách vết khỏi H03B thay vì gộp $t,u,z$ thành một hàng) |
+| 2026-12-23 | tác tử viết storyboard (Opus 5.5, `high`, `no-ai-slop` Edit) | viết lại toàn bộ storyboard theo NT-DSFA-14, NT-DSFA-16, NT1–NT34, từ ghi chú 2d13b51 và `exercises.md` 8954d7a; mã trang mới `lec07-sKK-mm`; đo mật độ bằng `chk-sb-dem-07.py`, kiểm dòng bằng `chk-sb-dong-07.py`; tính lại mọi số (mục 9) |
+| 2026-12-23 | tác tử viết storyboard (như trên) | sửa theo cổng storyboard (`cong-storyboard.md`, 0/3/10/10) và quyết định của điều phối viên; mục 16 |
+| 2026-12-23 | tác tử viết storyboard (như trên) | sửa theo tám báo cáo rà vòng 1 (`nhan-xet-claude-storyboard-*-2026-12-23-vong1.md`) và phân loại của điều phối viên; 72 + 14 trang, 0 vượt trần, trung vị 30/30; mục 17, 18; bản trước lưu ở scratchpad (`lec07/v1/storyboard-truoc-v1.md`) |
+| 2026-12-23 | tác tử viết storyboard (như trên) | sửa theo tám báo cáo rà vòng 2 (`nhan-xet-claude-storyboard-*-2026-12-23-vong2.md`) và `phan-loai-sb-v2.md`, theo thứ tự ưu tiên mạch 6, 3, 7, 4 rồi mọi chỗ "không rút ra được"; 72 + 14 trang, 0 vượt trần, trung vị 30/30; hình S32; mục 19, 20; bản trước lưu ở scratchpad (`lec07/v2/storyboard-truoc-v2.md`) |
+| 2026-12-23 | tác tử viết storyboard (như trên) | lượt sửa cuối theo tám báo cáo rà vòng 3 (`nhan-xet-claude-storyboard-*-2026-12-23-vong3.md`), ưu tiên mạch 6, 7, 3; chỉ mục nhỏ; NT-DSFA-17 cho sáu trang tiêu đề mạch; listing hai cột ≤ 34 ký tự; 72 + 14 trang, 0 vượt trần, trung vị 30/30; mục 21, 22; trạng thái chốt sau 3 vòng; bản trước lưu ở scratchpad (`lec07/v2/storyboard-truoc-v3.md`) |
 
-**Các trang sửa**
+## 16. Phản hồi cổng
 
-| Mã | Quyết định | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Phút | Thay đổi và lý do |
-|---|---|---|---:|---|---:|---|
-| HT | `giữ` | 34 → 34 | 2 | 82 → 82 | 0,5 | trang tiêu đề không nhận định nghĩa; ẩn dụ tìm đường không đưa lên |
-| H00 | `sửa` | 50 → 45 | 3 | 148 → 137 | 1 | Nhu cầu nối mô hình A03: "quét đủ có $n_c=N=10^{10}$; cần $n_c\ll N$ mà vẫn tới điểm gần $q$." Ghi chú: "chỉ các đỉnh trên đường đi và lân cận của chúng được đo" (trước: "chỉ các đỉnh trên đường đi được đo", hẹp hơn tập đã đo); bỏ câu về hàm khoảng cách (A00B đã định nghĩa chỉ mục) |
-| H01 | `sửa` | 42 → 43 | 6 | 157 → 138 | 2,5 | Ký hiệu: "$e{:}9$ nghĩa là $d(e,q)=9$, chỉ được tính khi gặp $e$." (thuật toán không biết trước khoảng cách); Kết luận: "tham lam dừng ở $b{:}5$, trong khi $z{:}1$ gần $q$ hơn." Định nghĩa cực tiểu cục bộ chuyển sang H01B. Ghi chú: số trên hình chỉ để chạy tay; khoảng cách tính khi đỉnh xuất hiện trong danh sách lân cận. −1,5 phút |
-| H03 | `giữ` | 56 → 56 | 4 | 169 → 169 | 2 | trang sát 60; ghi chú đã có câu $ef=1$ cho lại tham lam |
-| H03B | `sửa` | 40 → 30 | 6 | 168 → 135 | 2,5 | bảng 4 hàng $e,a,b,s$ thêm cột "$d(c,q)$, $d(f,q)$" ($9\le9$, $7\le9$, $5\le8$, $8\le8$; $f$ lấy trước khi mở $c$) để quy tắc dừng thấy được trước giả mã; dòng đầu định nghĩa $f$; thêm "Nhận xét. Mở $a$ đẩy $e{:}9$ khỏi $W$ nhưng giữ $s{:}8$; sau khi mở $b$, nhánh $s$ còn trong $C$."; hộp câu hỏi $ef=2$ và lời giải chuyển sang H03C. +0,5 phút |
-| H04 | `sửa` | 40 → 47 | 4 | 114 → 147 | 1,5 | chú thích hình đọc đúng trạng thái $ef=3$: "Sau khi mở $b$, $ef=3$: $e$ đã mở, bị đẩy khỏi $W$; $s$ chưa mở, thuộc $C$ và $W$." (không khẳng định $C\not\subseteq W$, sai ở trạng thái này); Ký hiệu: "$V$ là tập đỉnh đã thấy, tức đã tính $d(\cdot,q)$". Ghi chú phân biệt thấy và mở. −0,5 phút |
-| H05 | `sửa` | 8 → 8 | 1 | 186 → 186 | 3 | chú thích cuối dòng trong giả mã: đã thấy/chờ mở/kết quả; ngưỡng; ứng viên tốt nhất xa hơn ngưỡng; mở $c$; mỗi đỉnh chỉ đo một lần; $W$ có thể vừa đổi (giữ đủ sáu chú thích vì không tràn ngang ở 1600×900, đã xem ảnh). −1 phút |
-| H06 | `sửa` | 38 → 45 | 6 | 172 → 198 | 3,5 | bảng 4 hàng: khởi tạo; duy trì khi $\lvert W\rvert<ef$; duy trì khi $\lvert W\rvert=ef$ ("$y$ thay $f$ nếu gần $q$ hơn; nếu không, $W$ vẫn là $ef$ đỉnh gần nhất"); khi dừng ("$W$ đúng trên $V$; đỉnh ngoài $V$ không được xét"). Ví dụ "đỉnh gần nhất $z{:}1\notin V$". Ghi chú chứng minh: bất biến chỉ đổi khi một đỉnh mới vào $V$, lấy $c$ khỏi $C$ không đổi $W$; hai nhánh duy trì. Ghi chú 198 âm tiết (chứng minh, ≤ 250) |
+Báo cáo cổng: `cong-storyboard.md` (scratchpad của phiên), 0 chặn bàn giao, 3 nghiêm trọng, 10 trung bình, 10 nhẹ. Bản trước khi sửa lưu ở scratchpad (`lec07/cong/storyboard-truoc-cong.md`).
 
-**Vết tự chạy lại theo giả mã H05** ($f$ lấy ở dòng 4, trước khi mở $c$). $ef=3$: mở $e$ ($9\le9$) → $C=\{a,s\}$, $W=\{a7,s8,e9\}$; mở $a$ ($7\le9$) → $C=\{b,s\}$, $W=\{b5,a7,s8\}$; mở $b$ ($5\le8$) → $C=\{s\}$; mở $s$ ($8\le8$) → $C=\{t\}$, $W=\{t4,b5,a7\}$; mở $t$ ($4\le7$) → $C=\{u\}$, $W=\{u2,t4,b5\}$; mở $u$ ($2\le5$) → $C=\{z\}$, $W=\{z1,u2,t4\}$; mở $z$ ($1\le4$) → $C$ rỗng, dừng. $ef=2$: mở $e$ ($9\le9$) → $W=\{a7,s8\}$; mở $a$ ($7\le8$) → $C=\{s,b\}$, $W=\{b5,a7\}$, $V=\{e,a,s,b\}$; mở $b$ ($5\le7$) → $C=\{s\}$; lấy $s$: $8>7$, dừng, trả $\{b,a\}$. Với $ef=3$, $C\subseteq W$ sau mọi lần mở.
+| # | Mức độ | Xử lý | Chỗ sửa |
+|---|---|---|---|
+| 1 | nghiêm trọng | sửa: bỏ `s07-13`; bảng `Mục tiêu \| Bài tập` xếp đủ 07.1–07.19 theo bảng mục tiêu của `exercises.md`, bài recitation và bài cuối mạch ghi "(trên lớp)", gộp vào `s06-08` (trang cuối của Tổng kết); tài liệu hệ thống, câu "làm ở nhà" và gói mã xuống ghi chú diễn giả; 07.18 thuộc mục tiêu 4, 07.19 thuộc 1 và 5; recitation 13 trang | `s06-08`; mục 0.2, 0.9, 1, 7, 11, 12 |
+| 2 | nghiêm trọng | sửa: loại theo bộ nhớ dùng cận dưới $4D=12\,288$ byte, $122{,}88$ TB; cận trên kỳ vọng chỉ ở ghi chú diễn giả | S21 (`s06-01`, mục 5), `s06-05` |
+| 3 | nghiêm trọng | sửa: bốn listing hai cột viết lại, mỗi cột một khối mã; mọi dòng ≤ 38 ký tự, ≤ 14 dòng mỗi cột; nhãn `▷` dài đứng thành dòng riêng; `CẮT-BẬC(Gₕ, u, M′ₕ)` với $M'_0=M_{\max0}$, $M'_h=M_{\max}$ trên mặt trang; ba dòng cuối của CHÈN-HNSW đầu cột phải | `s01-07`, `s03-08`, `s04-08`, `s05-04`; mục 4.1 |
+| 4 | trung bình | sửa: cột "Vì sao đúng (bất biến)"; QUÉT-MÃ-PQ, TÌM-IVF-PQ xếp ngay dưới QUÉT-ĐẦY-ĐỦ và ghi "như QUÉT-ĐẦY-ĐỦ"; TÌM-HNSW "tổng theo tầng" (phép đo), chi tiết ở ghi chú diễn giả. Dạng P4 `Thuật toán \| Đầu vào \| Bảo đảm \| Chi phí` không thêm bảng: `s06-02` (cột "Bài toán", "Bảo đảm") và `s06-04` (chi phí) cùng mang nội dung các cột đó; thêm trang sẽ vượt trần 72 | `s06-04` |
+| 5 | trung bình | sửa: mỗi trang "Tính đúng:" có một dòng lý do trên mặt trang; dòng đường thẳng $N=2^n$ và phép so "gấp 6 lần" xuống ghi chú diễn giả | `s03-05`, `s04-11`, `s05-07` |
+| 6 | trung bình | sửa: (a), (b), (c) như Mệnh đề 07.9; dòng "**Hệ quả.**" riêng; bỏ "(Mệnh đề 07.4)" trên mặt trang | `s02-09` |
+| 7 | trung bình | sửa: dòng "**Bất biến:**" ở `s03-10`; dòng Đầu vào của `s03-08` nêu nghĩa $M$, $ef_c$ và dòng bậc tối đa $M'_h$ | `s03-08`, `s03-10` |
+| 8 | trung bình | sửa: $k^*$ ở `s04-03`; $k_c$ ở `s05-02`; `s01-13` không dùng $m$; $L=\max\ell$ ở `s03-02`; $m_L$ là hệ số tầng ở `s03-06`; $d_{(K)}$ ở chú giải `s04-01`; `s01-02` dùng "tập trả"; `s05-04` ghi $\mu_i$, $\mathcal C_j$ trong Đầu vào | các trang nêu |
+| 9 | trung bình | sửa: xóa ba câu "Chấm điểm" | `s06-06`, `s07-00`, `s07-12` |
+| 10 | trung bình | sửa theo phương án đề xuất: `s07-06` nêu nhiệm vụ bằng chữ cùng tên biến, ô 96–97 ở ghi chú diễn giả; `s07-07` trình bày lời giải (a) bằng công thức ghép tâm con và bảng đoạn–tọa độ, dòng NumPy ở ghi chú diễn giả; `s07-10` chỉ giữ chuỗi cấu hình `IVF200,PQ16x8np`; `s04-10` ghi đoạn $j$ bằng tọa độ | `s04-10`, `s07-06`, `s07-07`, `s07-10` |
+| 11 | trung bình | sửa: dòng "Trực quan." thay bằng dòng thay số "Véc-tơ bốn chiều: $0{,}2922\le0{,}4243$"; câu trực quan còn ở dòng (b) và hình S12 | `s04-01`; mục 4.2 |
+| 12 | trung bình | sửa: lùi mật độ ở các trang sát trần (`s04-01` 28, `s04-03` 27, `s05-03` 27, `s02-13` 37, `s03-11` 38); trung vị phần giảng 29, cả deck 29 (trước 30), 0 trang vượt trần | mục 10 |
+| 13 | trung bình | sửa: ghi bình phương khoảng cách ở `s05-01` (nhãn "$d^2$" trên hình S18), `s05-03` (dòng thay số $\lVert\tilde q_1-e(y_8)\rVert^2$), `s05-05` (cột "Chấm ($d^2$)") | các trang nêu; mục 4.2, 5 |
+| 14 | nhẹ | giữ 07.11 làm bài tổng hợp (lý do ở mục 12); chờ điều phối viên ghi ngoại lệ vào `review-log.md` | — |
+| 15 | nhẹ | sửa: (a) "$3{,}63$ ms (cân bằng)"; (b) cột "Cận byte/điểm", "Cận (GB)"; (c) câu hỏi "tính cận bộ nhớ, so với 64 GB" | `s06-05`, `s03-12` |
+| 16 | nhẹ | sửa: số dòng listing thống nhất giữa mục 4.1 và trường "Quyết định" của từng trang | mục 4.1 |
+| 17 | nhẹ | sửa: nhãn S16, S18, S22 ở mục 5 theo mục 6 | mục 5 |
+| 18 | nhẹ | sửa: thêm `NOTECOPY` cho `s01-04` | mục 11 |
+| 19 | nhẹ | sửa: cột "Vai trò và tham số", mỗi ô một vai trò và tham số chính | `s01-11`, `s01-13` |
+| 20 | nhẹ | sửa: "Bài 08: Dòng dữ liệu: mô hình, lấy mẫu và lọc." | `s06-08` |
+| 21 | nhẹ | sửa: mỗi mạch một bộ dữ liệu ví dụ, ghi ở trường "Mạch / bước" của `s01-10`, `s04-04`, `s05-01` và mục 8; `s04-02` chỉ giữ dòng kết quả | các trang nêu; mục 8 |
+| 22 | nhẹ | sửa: "**Mô hình:** … 10 ms mỗi truy vấn"; Đầu vào và Đầu ra gộp một dòng | `s01-12` |
+| 23 | nhẹ | sửa: xóa "bản đồ ở storyboard" (`s01-03`), "(trang sau)" (`s03-04`), câu tự chỉ (`s02-02`); chỉ dẫn dựng deck chuyển sang trường "Quyết định" | `s01-03`, `s02-02`, `s03-04`, `s01-07`, `s03-08`, `s04-08`, `s05-04`, `s07-09` |
 
-**Hình:** `generate_svg.py` thêm chế độ `'local'` của `do_thi_vi_du` và lệnh sinh `cuc-tieu-cuc-bo.svg`. Chạy lại tệp sinh không đổi SVG nào khác (kiểm `git status` và `git diff --stat` trên `img/lec-07/`: chỉ `generate_svg.py` đổi và một tệp mới).
+## 17. Phản hồi vòng 1
 
-**Lệch tạm thời có chủ đích:** H01B, H03C và cột so sánh của vết chưa có trong `materials/lec-07/lecture-note.md`; đồng bộ cùng lượt ghi chú sau mạch 7.
+Tám báo cáo rà vòng 1: `nhan-xet-claude-storyboard-{toan-bai,mach1..7}-2026-12-23-vong1.md` (điểm: toàn bài 7–8,5; mạch 1: 7–8; mạch 2: 7–7,5; mạch 3: 6–7; mạch 4: 6–7,5; mạch 5: 6,5–7,5; mạch 6: 4,5–7; mạch 7: 4,5–6,5). Phân loại theo `phan-loai-sb-v1.md` của điều phối viên. Mọi chỗ "không rút ra được" trong phần kể lại của tám báo cáo được sửa trên mặt trang; đề xuất không làm ở mục 18.
 
-#### Rà lại mạch 2 (2026-10-28)
+Đổi mã trang (mã mới dùng trong toàn bộ storyboard; mục 15, 16 giữ mã cũ):
 
-Căn cứ: hai báo cáo rà lại mạch 2 và danh sách sửa của điều phối viên. Bảng này thay các ô tương ứng của tiểu mục "Mạch 2"; thứ tự, chỉ số và thời lượng không đổi. "Trước" là bản sau lượt sửa mạch 2 lần đầu.
-
-| Mã | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Thay đổi và lý do |
-|---|---|---:|---|---|
-| H01 | 43 → 43 | 6 | 138 → 111 | ô bảng viết $e{:}9$, $a{:}7,\ s{:}8$, … như dòng Ký hiệu; ghi chú bỏ câu "4 phép đo" (giữ ở H01B, nơi câu này phục vụ lập luận "$s$ đã đo nhưng bị bỏ") |
-| H03 | 56 → 58 | 4 | 169 → 169 | "đỉnh đã thấy (đã đo $d(\cdot,q)$)" ở lần dùng đầu trên mặt trang, trước định nghĩa $V$ ở H04 |
-| H03B | 30 → 34 | 7 | 135 → 135 | quy tắc mở và dừng nêu trước bảng: "Mở $c$ khi $d(c,q)\le d(f,q)$, với $f$ là đỉnh xa $q$ nhất của $W$; ngược lại dừng." (dòng riêng; 7 dòng, trần bảng vết 8); cột so sánh của bảng nay có lý do trên mặt trang |
-| H03C | 38 → 32 | 6 | 118 → 125 | bỏ "Gợi ý:" khỏi hộp câu hỏi (quy tắc dừng đã ở H03B); gợi ý chuyển vào ghi chú, trước lời giải |
-| H04 | 47 → 48 | 4 | 147 → 147 | Đầu vào: "(một đồ thị thì $\ell_c=0$)" để dòng không ngắt giữa công thức |
-| H05 | 8 → 8 | 1 | 186 → 186 | sáu chú thích `//` cùng bắt đầu ở cột 40 (tính theo ký tự hiển thị); không tràn ngang ở 1600×900, đã xem ảnh 1600 và 390 |
-| H06 | 45 → 45 | 6 | 198 → 202 | ghi chú: trường hợp xấu thăm mọi đỉnh và cạnh đến được từ $ep$ trong tầng (Thuật toán 2 chỉ mở lân cận của đỉnh đã vào $C$) |
-
-### Mạch 3
-
-Căn cứ: `plan-guide-07.md` mục 3 và lưu ý của điều phối viên (chuỗi tương đương ở H08 với điều kiện "$k$ nguyên"; số liệu ví dụ sang H08B; khai triển HNSW và "một véc-tơ, một danh sách lân cận ở mỗi tầng" ở H07; vết khớp danh sách cạnh của `generate_svg.py`; mô hình ba thừa số ở H14; $1/15$ và mã định danh 8 byte ở H13). Âm tiết, dòng, ghi chú đếm bằng `check07.py`; "trước" đo trên bản đã commit sau mạch 2 (0306ed5).
-
-**Thứ tự và thời lượng hiện hành:** NT, H06B, H07, H09, H08, **H08B**, H10, H10B, H12, H14, H13 (11 trang). Phút: NT 0,5; H06B 2; H07 2; H09 2,5; H08 2; H08B 2; H10 3; H10B 2,5; H12 1,5; H14 1,5; H13 1,5; tổng 21 (trước 23). Tổng phần giảng tạm là $19{,}5+21+21+28+17+12{,}5=119$ phút cho tới khi mạch 4 (28 → 27) và mạch 5 (17 → 19) được sửa; sau đó về 120. Chỉ số: H08B `#/3/6`, H10 `#/3/7`, H10B `#/3/8`, H12 `#/3/9`, H14 `#/3/10`, H13 `#/3/11`; NT vẫn `#/3/1`, số "3.".
-
-**Mục đầy đủ cho trang mới H08B — Ví dụ: số điểm mỗi tầng của kho mười tỷ véc-tơ**
-
-| Trường | Nội dung |
+| Mạch | Cũ → mới |
 |---|---|
-| Mạch, vị trí | mạch 3, sau H08, trước H10 (`#/3/6`) |
-| Mục đích | biến mệnh đề phân phối tầng thành con số trên kho mở đầu; cho số tầng $\approx\log_{16}N$ |
-| Hoạt động sinh viên | tính $16^{-k}$ và $N\rho^k$ cho $k=0,1,2,3,8$; giải $N\rho^k=1$ |
-| Đối tượng trung tâm | bảng $k$, $\Pr[\ell\ge k]=16^{-k}$, $N\rho^k$ |
-| Dữ kiện, ký hiệu kế thừa | $\ell$, $m_L$, $\rho=e^{-1/m_L}$, $\Pr[\ell\ge k]=\rho^k$ (H08); $N=10^{10}$ (P01) |
-| Kiến thức đầu vào | lũy thừa, logarit, kỳ vọng của tổng biến chỉ báo |
-| Sản phẩm học tập | số tầng của chỉ mục $10^{10}$ điểm khoảng 8; số tầng tăng theo $\log N$ |
-| Bằng chứng kiểm | dòng Kết luận ($\log_{16}10^{10}\approx8{,}3$); H14 dùng "số tầng $O(\log N)$"; H13 dùng $\sum_{k\ge1}\rho^k=1/15$ |
-| Số liệu tự tính | $16^{-1}=0{,}0625$, $6{,}25\cdot10^8$; $16^{-2}=0{,}00390625$, $3{,}9\cdot10^7$; $16^{-3}\approx2{,}44\cdot10^{-4}$, $2{,}4\cdot10^6$; $16^8=4\,294\,967\,296$, $16^{-8}\approx2{,}33\cdot10^{-10}$, $N\rho^8\approx2{,}33$; tầng 9: $\approx0{,}146$; $\log_{16}10^{10}=10/\log_{10}16\approx8{,}30$ |
-| Mặt trang | 12 âm tiết, 7 dòng (bảng tính 5 hàng, trần 8), không công thức hiển thị. Tiêu đề không chứa KaTeX vì `h2` viết hoa biến $\rho$ thành "Ρ" (đã thấy trên ảnh bản đầu) |
-| Ghi chú | 107 âm tiết: giá trị $16^{-k}$, tầng 8 còn 2,3 điểm, tầng 9 khoảng 0,15; mô phỏng một triệu lần rút (0,0626 và 0,0039, chuyển từ ghi chú H08) khớp hai hàng đầu; $\log_{1/\rho}N$ là thừa số thứ nhất của H14 |
-| Phút; quyết định | 2; `thêm` |
-
-**Các trang sửa**
-
-| Mã | Quyết định | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Phút | Thay đổi và lý do |
-|---|---|---|---:|---|---:|---|
-| NT | `giữ` | 38 → 38 | 2 | 98 → 98 | 0,5 | ghi chú vẫn đúng (125,5 TB, khoảng 98% véc-tơ gốc; rút tầng, chèn, đếm) |
-| H06B | `sửa` | 44 → 46 | 4 | 136 → 148 | 2 | thêm "Nhận xét. Từ $p4$, $p5{:}1{,}4$ gần $q$ hơn $p8{:}1{,}6$, nên cạnh $p4$–$p8$ không được dùng." trước Kết luận. Dòng kết quả kế thừa gộp vào Nhu cầu ("với cạnh ngắn, số bước tăng theo khoảng cách tới $q$; cần ít bước khi $q$ xa điểm vào"), câu "SEARCH-LAYER đúng trên các đỉnh đã thấy" chuyển vào ghi chú: bản giữ cả hai dòng tràn đáy khung 1600×900 (43 phần tử, đã xem ảnh) |
-| H07 | `sửa` | 42 → 54 | 4 | 154 → 157 | 2 | bốn gạch: khai triển HNSW có tiếng Anh; "Tầng 0 chứa mọi điểm; tầng trên là tập con thưa hơn, cạnh dài hơn."; "Mỗi điểm có một véc-tơ và một danh sách lân cận ở mỗi tầng chứa nó." (cơ sở của H13); "Tầng trên tìm với $ef=1$; …". Gạch "Tầng 0 tìm với chùm rộng $efSearch$" chuyển ý sang Lưu ý H09 |
-| H09 | `sửa` | 26 → 44 | 4 | 131 → 148 | 2,5 | thêm "Lưu ý: tầng trên chỉ định vị vùng gần $q$; tầng 0 thường dùng $efSearch>K$ để xét nhiều ứng viên hơn." Ghi chú thêm vết có khoảng cách (tầng 2 $s{:}6{,}4\to p4{:}2{,}4\to p8{:}1{,}6$; tầng 1 $p8\to p6{:}0{,}4$) |
-| H08 | `sửa` | 58 → 50 | 6 | 177 → 157 | 2 | "Chứng minh. Vì $k$ nguyên và $U$ đều trên $(0,1]$:" + công thức hiển thị $\ell\ge k\Leftrightarrow-m_L\ln U\ge k\Leftrightarrow U\le e^{-k/m_L}$, nên $\Pr[\ell\ge k]=e^{-k/m_L}=\rho^k$ (2 công thức hiển thị). Dòng Ví dụ. chuyển sang H08B. Ghi chú: $\lfloor t\rfloor\ge k\iff t\ge k$ khi $k$ nguyên; bỏ phần số đã sang H08B |
-| H10 | `sửa` | 41 → 50 | 7 | 155 → 142 | 3 | cột "$W$, khoảng cách tới $x$": $ep=\{p4{:}1{,}4\}$; $\{p2{:}0{,}6,\ p4{:}1{,}4,\ s{:}2{,}6\}$; $\{p3{:}0{,}4,\ p2{:}0{,}6,\ p4{:}1{,}4\}$. Kết luận thêm "lân cận lấy từ $W$, không quét toàn kho". Ghi chú: $p6{:}3{,}4$ vào rồi bị $s$ đẩy ở tầng 1; $p1{:}1{,}6$ vào rồi bị $p3$ đẩy ở tầng 0, khi dừng $p1$ và $s$ còn trong $C$ mà không thuộc $W$ |
-| H10B | `sửa` | 15 → 33 | 3 | 163 → 157 | 2,5 | thêm "Lưu ý: cắt danh sách của $y$ có thể bỏ $x$, nên quan hệ kề có thể không đối xứng." sau Đầu ra; ghi chú: danh sách lân cận lưu như đồ thị có hướng |
-| H12 | `giữ` | 47 → 47 | 4 | 152 → 152 | 1,5 | ghi chú "bỏ lỡ" đổi thành "bỏ sót" (thống nhất thuật ngữ) |
-| H14 | `sửa` | 55 → 59 | 4 | 154 → 149 | 1,5 | "Mô hình: số phép đo $\approx$ số tầng $\times$ số bước mỗi tầng $\times$ bậc." Ghi chú gắn mỗi thừa số với giả thiết (số tầng $O(\log N)$ theo phân phối tầng; số bước mỗi tầng bị chặn khi tầng là Delaunay chính xác; bậc bị chặn); không là cận cho mọi dữ liệu |
-| H13 | `sửa` | 46 → 53 | 6 | 155 → 154 | 1,5 | Giả thiết "mã định danh 8 byte vì $10^{10}>2^{32}$"; thêm dòng "Kỳ vọng số tầng trên tầng 0: $\sum_{k\ge1}\rho^k=\rho/(1-\rho)=1/15$." Ghi chú bỏ hai ý đã lên mặt trang, nối với bảng H08B |
-
-**Vết tự chạy lại trên danh sách cạnh của `generate_svg.py`.** Một tầng có cạnh dài (H06B): $s\to p4\to p5\to p6$, 3 bước. Truy vấn $q=6{,}4$ (H09): tầng 2 $s\to p4\to p8$, dừng; tầng 1 $p8\to p6$, dừng. Chèn $x=2{,}6$, $\ell=1$, $efConstruction=3$, $M=2$ (H10): tầng 2 tham lam $s\to p4$; tầng 1 từ $\{p4\}$: mở $p4$ thêm $p2{:}0{,}6$, $p6{:}3{,}4$; mở $p2$ thêm $s{:}2{,}6$ và đẩy $p6$; mở $s$ ($2{,}6\le2{,}6$) không thêm gì; lấy $p6$: $3{,}4>2{,}6$, dừng; $W=\{p2,p4,s\}$. Tầng 0 từ $\{p2,p4,s\}$: mở $p2$ thêm $p1{:}1{,}6$ (đẩy $s$) rồi $p3{:}0{,}4$ (đẩy $p1$); mở $p3$, mở $p4$ ($p5{:}2{,}4$ không vào); lấy $p1$: $1{,}6>1{,}4$, dừng; $W=\{p3,p2,p4\}$.
-
-**Lệch tạm thời có chủ đích:** H08B chưa có trong `materials/lec-07/lecture-note.md`; đồng bộ cùng lượt ghi chú sau mạch 7.
-
-#### Rà lại mạch 3 (2026-10-28)
-
-Căn cứ: hai báo cáo rà lại mạch 3 và danh sách sửa của điều phối viên. Bảng này thay các ô tương ứng của tiểu mục "Mạch 3"; thứ tự, chỉ số và thời lượng không đổi. "Trước" là bản sau lượt sửa mạch 3 lần đầu.
-
-| Mã | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Thay đổi và lý do |
-|---|---|---:|---|---|
-| H06B | 46 → 47 | 4 | 148 → 148 | Nhu cầu "số bước tăng theo khoảng cách từ điểm vào tới $q$; cần ít bước khi $q$ xa"; tiêu đề rút thành "Ví dụ: cạnh dài" vì tiêu đề dài chạm mũi tên điều khiển trên khi trang kín khung (đã xem ảnh 1600) |
-| H10 | 50 → 50 | 7 | 142 → 140 | ghi chú: "lần lấy $p1{:}1{,}6>p4{:}1{,}4$ làm thuật toán dừng; $s$ vẫn trong $C$ mà không thuộc $W$" (khi dừng $C=\{s\}$); ví dụ chọn $M_{max}=3$, $M_{max,0}=2M=4$ nên không cắt, khác quy ước $M_{max}=M$ của phép tính bộ nhớ |
-| H10B | 33 → 33 | 3 | 157 → 151 | ghi chú: lý do đi trước kết luận ("Vì việc cắt có thể bỏ $x$ khỏi danh sách của $y$, danh sách lân cận được lưu như đồ thị có hướng.") |
-| H14 | 59 → 69 | 6 | 149 → 165 | bảng `Thừa số ¦ Cận ¦ Giả thiết dùng`: số tầng $O(\log N)$, phân phối tầng $\Pr[\ell\ge k]=\rho^k$; số bước mỗi tầng trung bình $\le1/(1-\rho)$, Delaunay chính xác và tầng rút độc lập với vị trí; bậc hằng số, bậc trung bình bị chặn. Mệnh đề "Với ba giả thiết trong bảng"; Lưu ý "chỉ xấp xỉ Delaunay". Giải nghĩa ô Voronoi chuyển vào ghi chú. Trang chi phí: trần 80 âm tiết, 6 dòng. Ghi chú: Delaunay bảo đảm tham lam tới điểm gần nhất của tầng; cận $1/(1-\rho)\approx1{,}07$ do tầng rút độc lập với vị trí; số phép đo mỗi tầng ≤ bậc trung bình × số bước; bỏ câu "hằng số tăng theo hàm mũ của số chiều" (không nguồn), thay bằng ý của bài báo; nguồn "mục 4.2.1, tr.7". Ghi chú 165 âm tiết (phác thảo chứng minh) |
-| H13 | 53 → 55 | 6 | 154 → 154 | "Mỗi điểm, kỳ vọng số tầng trên tầng 0: …" khớp cột "Mỗi điểm" của bảng |
-
-`outline.md` (mục "Sửa toàn diện …" và "Lượt sửa 2 …") đã sửa câu về nơi giải nghĩa đồ thị Delaunay và về giả thiết của H14.
-
-#### Sửa cận số bước ở H14 (2026-10-28)
-
-Lỗi `nghiêm trọng` do rà độ chính xác lượt 2 phát hiện (điều phối viên đối chiếu bài báo, mục 4.2.1, tr.7): cận "số bước mỗi tầng trung bình $\le1/(1-\rho)\approx1{,}07$" ghi ở hàng H14 của bảng "Rà lại mạch 3" phía trên là sai; hàng đó được thay bằng nội dung sau.
-
-| Mã | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Thay đổi và lý do |
-|---|---|---:|---|---|
-| H14 | 69 → 69 | 6 | 165 → 231 | bảng, hàng "Số bước mỗi tầng": cận "trung bình $\le1/\rho=M$", giả thiết giữ (Delaunay chính xác; tầng rút độc lập với vị trí). Ghi chú: mọi đỉnh trên đường đi trong một tầng, trừ điểm xuất phát, không thuộc tầng trên (nếu thuộc, tìm kiếm ở tầng trên đã dừng ở đỉnh khác); mỗi đỉnh thuộc tầng trên với xác suất $\rho$, độc lập với vị trí, nên $\Pr[\text{đi}\ge s\text{ bước}]\le(1-\rho)^s$ và số bước kỳ vọng $\le1/\rho$, như danh sách nhảy; $\rho=1/16$ cho tối đa 16 bước kỳ vọng, không phụ thuộc $N$. Một câu nêu bài báo viết hằng số dưới dạng khác, học phần dùng $1/\rho$ suy từ phân phối tầng; hằng số in trong bài báo không được chép. Ghi chú 231 âm tiết (lập luận chứng minh, trần khoảng 250) |
-
-Đã tìm "1,07", "1{,}07" và "1/(1-" trong deck, `outline.md`, `storyboard.md` và `materials/lec-07/lecture-note.md`: deck không còn; `outline.md` (mục "Lượt sửa 2 …") đã sửa thành "trung bình $\le1/\rho=M$"; storyboard chỉ còn ở hàng lịch sử của bảng "Rà lại mạch 3" (giữ làm vết, hàng thay thế ở trên); `lecture-note.md` không có cận số bước này (chỉ có $\rho/(1-\rho)$ của kỳ vọng số tầng trên, đúng). Các chỗ $\rho/(1-\rho)=1/15$ ở H13 là kỳ vọng số tầng trên, không liên quan.
-
-### Mạch 4
-
-Căn cứ: `plan-guide-07.md` mục 4 và lưu ý của điều phối viên (sai số tái dựng gọi tên ở Q00; "Nhắc lại:" k-means ở Q02; cơ chế $k=2^b$ ở Q03; đọc hình Q04 bằng con số; giới hạn PQ ở Q07; "bất đối xứng" và 0,31 khác 0,18 ở Q06; nối Q08 với phân hoạch $G_j$ của P03; bảng tra mỗi truy vấn ở Q09; "Nhắc lại: $n_c$" và $786\,432$ ở Q11; hàng thời gian ở Q10). Không có trang mới. Âm tiết, dòng, ghi chú đếm bằng `check07.py`; "trước" đo trên bản đã commit sau mạch 3 (a9f151c).
-
-**Thứ tự và thời lượng hiện hành:** QT, Q00, Q02, Q03, Q04, Q05, Q07, Q06, Q08, Q09, Q11, Q10 (12 trang, không đổi). Phút: QT 0,5; Q00 3; Q02 2; Q03 1,5; Q04 2,5; Q05 3; Q07 2,5; Q06 3; Q08 2; Q09 3; Q11 1,5; Q10 2,5; tổng 27 (trước 28). Tổng phần giảng tạm là $19{,}5+21+21+27+17+12{,}5=118$ phút cho tới khi mạch 5 (17 → 19) được sửa; sau đó về 120.
-
-| Mã | Quyết định | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Phút | Thay đổi và lý do |
-|---|---|---|---:|---|---:|---|
-| QT | `giữ` | 39 → 39 | 2 | 84 → 84 | 0,5 | dòng dẫn đã nêu hai ý (mã ngắn, bảng tra) |
-| Q00 | `sửa` | 52 → 56 | 6 | 152 → 152 | 3 | "sai số tái dựng $\|x-\widehat x\|^2=0{,}25$" gọi tên và công thức trước khi Q03, Q05, Q06 dùng; câu hỏi "Tính mã và sai số tái dựng của $y$". −0,5 phút |
-| Q02 | `sửa` | 36 → 55 | 5 | 120 → 117 | 2 | thêm "Nhắc lại: k-means lặp hai bước, gán điểm cho tâm gần nhất rồi dời tâm về trung bình cụm." sau Đầu vào; ghi chú: điều kiện Lloyd cần không đủ, chỉ hội tụ tới cực tiểu cục bộ, phụ thuộc khởi tạo |
-| Q03 | `sửa` | 55 → 66 | 7 | 135 → 127 | 1,5 | thêm "Mã $b$ bit cần $k=2^b$ tâm; thêm 1 bit thì số tâm gấp đôi." sau Mô hình (cơ chế bùng nổ). Trang chi phí: trần 80, 7 dòng. −0,5 phút |
-| Q04 | `sửa` | 45 → 59 | 5 | 122 → 137 | 2,5 | thêm "Ví dụ. Hình: mã 4 byte thay 32 byte, nén 8 lần chưa tính bộ mã." Hai gạch `ul` đổi thành hai dòng `p` để trang vừa khung (bản `ul` tràn đáy 1600×900, đã xem ảnh); số dòng không đổi. Ghi chú: đoạn $x^{(j)}$ là nhóm $G_j$ của phần tiên quyết, gồm $D/m$ tọa độ liên tiếp (khép khác biệt ký hiệu $G_j$/$x^{(j)}$ của mạch 1). −0,5 phút |
-| Q05 | `giữ` | 20 → 20 | 5 | 91 → 91 | 3 | bảng hai đoạn, mã, tái dựng, sai số 0,18 đã đủ |
-| Q07 | `sửa` | 39 → 59 | 6 | 108 → 150 | 2,5 | thêm "Lưu ý: các đoạn mã hóa độc lập, nên PQ có ít bậc tự do hơn VQ cùng số mã." trước Kết luận (Kết luận vẫn là dòng cuối). Ghi chú: PQ là VQ bị ràng buộc; với bộ mã tối ưu, sai số tái dựng của PQ không nhỏ hơn của VQ cùng số tâm. Bảng so sánh: trần 80. −0,5 phút |
-| Q06 | `sửa` | 25 → 38 | 6 | 130 → 133 | 3 | thêm "Lưu ý: $q$ giữ nguyên, chỉ $x$ thay bằng $\widehat x$; $0{,}31$ khác sai số tái dựng $0{,}18$ của $x$." Ghi chú: hai đại lượng chỉ liên hệ qua bất đẳng thức tam giác $\|q-\widehat x\|\le\|q-x\|+\|x-\widehat x\|$ |
-| Q08 | `sửa` | 44 → 58 | 5 | 144 → 139 | 2 | thêm "Nhắc lại: bình phương Euclid cộng theo phân hoạch $G_1,\ldots,G_m$; $q^{(j)}$ gồm các tọa độ thuộc $G_j$." (nối dòng Nhắc lại của P03); ghi chú: $G_j$ là $D/m$ tọa độ liên tiếp của đoạn $j$ |
-| Q09 | `sửa` | 20 → 40 | 6 | 68 → 68 | 3 | thêm "Lưu ý: bảng lập một lần cho mỗi truy vấn, dùng chung cho mọi mã; đổi $q$ thì lập bảng mới." (điều kiện để chi phí lập bảng được phân bổ ở Q11). +1 phút |
-| Q11 | `sửa` | 49 → 68 | 7 | 122 → 146 | 1,5 | Mô hình tách; "Nhắc lại: $n_c$ là số véc-tơ được đo; với PQ, đo là chấm một mã." (định nghĩa ở A03); thêm "Với $k^*=256$, $D=3072$: lập bảng $786\,432$ phép toán, dùng lại cho cả $n_c$ mã." Ghi chú: lưu ý phần cứng (bộ đệm, cách xếp mã, véc-tơ hóa, băng thông). Trang chi phí: trần 80, 7 dòng. +0,5 phút |
-| Q10 | `sửa` | 51 → 61 | 6 | 162 → 158 | 2,5 | ô dữ liệu đọc "$5{,}12$ TB, ít hơn 24 lần"; thêm hàng "Thời gian, $10^{12}$ thao tác mỗi giây ¦ $\approx30{,}7$ giây ¦ $\approx5{,}12$ giây" để C04 có số trên mặt trang trước đó. Ghi chú: giả định một lần tra tốn ngang một lượt tọa độ; $122{,}88/5{,}12=24$; vẫn gấp hơn 500 lần ngân sách 10 ms. Trang chi phí: trần 80. −0,5 phút |
-
-**Số liệu tự tính lại:** VQ $\|x-c_i\|^2=3{,}05;\ 0{,}25;\ 5{,}45$ và $\|y-c_i\|^2=2{,}61;\ 4{,}21;\ 0{,}61$; PQ $0{,}08;\ 6{,}48$ và $7{,}30;\ 0{,}10$, sai số $0{,}18$; ADC $0{,}02+0{,}29=0{,}31$, giá trị đúng $0{,}07$; bảng $0{,}02;\ 7{,}22;\ 6{,}29;\ 0{,}29$, mã $(1,0)$ cho $13{,}51$; $2^{56}\approx7{,}2\cdot10^{16}$; $k^*D=256\cdot3072=786\,432$; $10^{10}\cdot512$ byte $=5{,}12$ TB; $122{,}88/5{,}12=24$; $Nm=5{,}12\cdot10^{12}$; $2^{64}\cdot128\cdot4\approx9{,}44\cdot10^{21}$, $2^{64}\cdot128\approx2{,}36\cdot10^{21}$.
-
-**Kiểm hình ở 390×844:** ở bề rộng này Reveal chuyển sang chế độ cuộn (`Reveal.isScrollView()` trả `true`), và ảnh 390 của `check07.py` (chụp sau `Reveal.slide`) có thể là trang liền trước; ảnh Q04, Q10, Q11 ở 390 được chụp lại theo phần tử `section` và không thấy tràn ngang (`scrollWidth = clientWidth = 1280`).
-
-#### Rà lại mạch 4 (2026-10-28)
-
-Căn cứ: hai báo cáo rà lại mạch 4 và danh sách sửa của điều phối viên. Bảng này thay các ô tương ứng của tiểu mục "Mạch 4"; thứ tự và thời lượng không đổi.
-
-| Mã | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Thay đổi và lý do |
-|---|---|---:|---|---|
-| Q02 | 55 → 55 | 5 | 117 → 116 | dòng "Nhắc lại:" k-means đưa lên trước Đầu vào; ghi chú "bộ mã đã học không nhất thiết tối ưu toàn cục" |
-| Q04 | 59 → 57 | 5 | 137 → 137 | Định nghĩa trên một dòng: "Lượng tử hóa tích (PQ) là VQ riêng trên từng đoạn $D/m$ chiều $x^{(1)},\ldots,x^{(m)}$ của $x$."; đã xem ảnh 1600 và 390 |
-| Q06 | 38 → 38 | 6 | 133 → 152 | ghi chú thay câu "chỉ liên hệ qua bất đẳng thức tam giác" bằng khai triển $\|q-\widehat x\|^2=\|q-x\|^2+\|x-\widehat x\|^2+2\langle q-x,\ x-\widehat x\rangle$, $0{,}31=0{,}07+0{,}18+0{,}06$ (tự tính: $\langle q-x,x-\widehat x\rangle=0{,}03$); căn bậc hai liên hệ qua bất đẳng thức tam giác (Jégou, Douze và Schmid, mục III-B) |
-| Q07 | 59 → 59 | 6 | 150 → 165 | ghi chú thêm lý do: mọi bộ mã PQ là một bộ mã VQ khả thi có $(k^*)^m$ tâm. Mặt trang giữ: bản Lưu ý có giải nghĩa "véc-tơ tái dựng phải là ghép các tâm con" dài 29 âm tiết một dòng (trần 20) nên không dùng |
-| Q11 | 68 → 70 | 7 | 146 → 146 | Mô hình nêu đơn vị đếm ("đếm phép toán trên tọa độ và lần tra ô bảng"); "Nhắc lại: … với PQ, đo là chấm một mã qua bảng tra"; dòng cuối trước Kết luận thành "Tổng: $k^*D+mn_c$ so với $Dn_c$; với $k^*=256$, $D=3072$: $k^*D=786\,432$, dùng lại cho cả $n_c$ mã." Trang chi phí: 70 âm tiết (trần 80), 7 dòng, dòng dài nhất 17 |
-
-### Mạch 5
-
-Căn cứ: `plan-guide-07.md` mục 5 và lưu ý của điều phối viên (không so với chỉ mục đảo từ khóa trên mặt trang I00; Nhận xét $y_3$ ở I01; lý do đẳng thức ở I02; I02B mới; đống $H$ ở I04; cái giá 8 mã ở I05; dữ liệu đọc, băng thông 0,9 TB/s và 3,6 ms ở I03; "bỏ lỡ" thành "bỏ sót"). Âm tiết, dòng, ghi chú đếm bằng `check07.py`; "trước" đo trên bản đã commit sau mạch 4 (48adf69).
-
-**Thứ tự và thời lượng hiện hành:** IT, I00, I01, I02, **I02B**, I04, I05, I03 (8 trang). Phút: IT 0,5; I00 2; I01 3; I02 3; I02B 3; I04 2,5; I05 2; I03 3; tổng 19 (trước 17). Chỉ số: I02B `#/5/5`, I04 `#/5/6`, I05 `#/5/7`, I03 `#/5/8`; IT vẫn `#/5/1`, số "5.".
-
-**Bảng tổng thời lượng phần giảng sau mạch 5 (kiểm cộng):**
-
-| Mạch | 1 | 2 | 3 | 4 | 5 | 6 | Tổng |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Phút | 19,5 | 21 | 21 | 27 | 19 | 12,5 | 120 |
-| Trang | 12 | 10 | 11 | 12 | 8 | 6 | 59 |
-
-Phần giảng trở lại đúng 120 phút; bài tập 60 phút. Mạch 6 (thêm C01B theo kế hoạch §8, 12,5 phút giữ nguyên) sẽ đưa số trang giảng lên 60.
-
-**Mục đầy đủ cho trang mới I02B — Ví dụ: truy vấn dư theo đúng danh sách**
-
-| Trường | Nội dung |
-|---|---|
-| Mạch, vị trí | mạch 5, sau I02, trước I04 (`#/5/5`) |
-| Mục đích | kiểm bằng số đẳng thức phần dư của I02; chỉ ra lỗi cài đặt dùng nhầm truy vấn dư của danh sách khác |
-| Hoạt động sinh viên | tính $r(y_8)$, $\widetilde q_1$, $\widetilde q_0$ và hai bình phương chuẩn; so với $\|q-y_8\|^2$ |
-| Đối tượng trung tâm | bảng hai hàng $\widetilde q_1$ (1,25) và $\widetilde q_0$ (31,25) |
-| Dữ kiện, ký hiệu kế thừa | $q=(6;3{,}5)$, $\mu_0$, $\mu_1$, $y_8\in L_1$ (I00, I01); $r(y)$, $\widetilde q_i$ (I02) |
-| Kiến thức đầu vào | phép trừ véc-tơ, bình phương chuẩn; ADC (Q08) |
-| Sản phẩm học tập | quy tắc: truy vấn dư lấy theo tâm của chính danh sách đang quét, mỗi danh sách một bảng tra |
-| Bằng chứng kiểm | dòng Kết luận; dòng `T ← bảng tra của q − μi` của I04; hàng phần dư IVF ở C03 |
-| Số liệu tự tính | $r(y_8)=(6{,}5-8;\ 2{,}5-2)=(-1{,}5;\ 0{,}5)$; $\widetilde q_1=(-2;\ 1{,}5)$, hiệu $(-0{,}5;\ 1)$, $0{,}25+1=1{,}25$; $\widetilde q_0=(4;\ 1{,}5)$, hiệu $(5{,}5;\ 1)$, $30{,}25+1=31{,}25$; $\|q-y_8\|^2=1{,}25$ |
-| Mặt trang | 21 âm tiết, 5 dòng, dòng dài nhất 11; hình dùng lại `tep-dao-du.svg`. Tiêu đề không chứa KaTeX (`h2` viết hoa đổi $y$ thành chữ hoa) |
-| Ghi chú | 102 âm tiết: kiểm trực tiếp, mỗi danh sách một bảng tra, sai lệch xuất hiện cả khi chưa lượng tử hóa, mã PQ chỉ cho ước lượng; hai câu "Kiểm tra trên ví dụ…", "Dùng nhầm…" chuyển từ ghi chú I02 sang, không lặp |
-| Phút; quyết định | 3; `thêm` |
-
-**Các trang sửa**
-
-| Mã | Quyết định | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Phút | Thay đổi và lý do |
-|---|---|---|---:|---|---:|---|
-| IT | `giữ` | 36 → 36 | 2 | 94 → 94 | 0,5 | — |
-| I00 | `giữ` (ghi chú `sửa`) | 49 → 49 | 4 | 131 → 156 | 2 | mặt trang không so với chỉ mục đảo từ khóa (Bài 14, sau bài này); ghi chú thêm một câu hướng tới Bài 14. −0,5 phút |
-| I01 | `sửa` | 25 → 28 | 8 | 168 → 173 | 3 | thêm "Nhận xét. $y_3\in L_0$ ($9{,}49<15{,}49$) nhưng $\|q-y_3\|^2=2{,}34$, hàng xóm gần thứ hai."; câu hỏi rút "Với $nprobe=3$, mở những danh sách nào?". Bản dài hơn của Nhận xét và câu hỏi tràn đáy khung 1600×900 (đã xem ảnh); 8 dòng (bảng xếp hạng tâm). Hộp câu hỏi chạm mũi tên điều khiển dưới nhưng không tràn khung. Ghi chú giải nghĩa 9,49 và 15,49, "bỏ sót" |
-| I02 | `sửa` | 43 → 55 | 5 | 178 → 148 | 3 | dòng Ví dụ. thay bằng "Đẳng thức đúng vì $q-y=(q-\mu_i)-(y-\mu_i)$; sai số chỉ xuất hiện khi thay $r(y)$ bằng mã PQ." (vì sao mã hóa phần dư đã có ở Nhu cầu và gạch "Trung bình $\|r(y)\|^2$ …"); phép kiểm $y_8$ sang I02B |
-| I04 | `sửa` | 32 → 51 | 3 | 125 → 125 | 2,5 | thêm "Lưu ý: $H$ là đống giữ $K$ kết quả tốt nhất trong các mã đã chấm, khác hàng đợi $C$ của SEARCH-LAYER."; Đầu ra đã nêu mã định danh; xếp hạng lại ở ghi chú. −0,5 phút |
-| I05 | `sửa` | 26 → 30 | 5 | 85 → 110 | 2 | Kết luận "… trả $y_8$, $y_3$, $y_7$ sau khi chấm 8 mã."; "giả sử ADC không sai số" đã có trên mặt trang. Ghi chú lời giải $nprobe=1$: 4 mã, recall@3 $=2/3$, "bỏ sót"; tăng $nprobe$ từ 1 lên 2 tìm thêm $y_3$, số mã tăng từ 4 lên 8 |
-| I03 | `sửa` | 48 → 66 | 8 | 191 → 186 | 3 | thêm "Mỗi truy vấn đọc $\approx3{,}3$ GB; 3,6 ms cần băng thông cỡ 0,9 TB/s."; Kết luận "… khoảng 1400 lần; với $10^{12}$ thao tác mỗi giây, khoảng 3,6 ms." Ghi chú "cỡ 1 TB/s" thành "khoảng 0,92 TB/s", tỷ lệ 1409. Trang chi phí: trần 80, 8 dòng |
-
-**Số liệu tự tính lại** (danh sách dựng lại từ `IVF_PTS` của `generate_svg.py`): $\|q-\mu_i\|^2$ = 18,25; 6,25; 36,25; 24,25 cho $\mu_0,\ldots,\mu_3$; $y_3$: 9,49 và 15,49, $\|q-y_3\|^2=2{,}34$; $L_1$: $y_8$ 1,25, $y_7$ 6,5, $y_5$ 7,25, $y_6$ 13; $L_0$: $y_3$ 2,34, $y_2$ 18,5, $y_4$ 20,34, $y_1$ 29; năm điểm gần nhất $y_8,y_3,y_7,y_5,y_6$; $T_1=3{,}072\cdot10^8$, $T_2=50\,331\,648\approx5{,}03\cdot10^7$, $T_3=3{,}2768\cdot10^9$, tổng $3{,}634\cdot10^9$; $5{,}12\cdot10^{12}/3{,}634\cdot10^9\approx1409$; $3{,}634$ ms; $6{,}4\cdot10^6\cdot520=3{,}328\cdot10^9$ byte, chia $3{,}634$ ms được $\approx0{,}92$ TB/s.
-
-**Lệch tạm thời có chủ đích:** I02B chưa có trong `materials/lec-07/lecture-note.md`; đồng bộ cùng lượt ghi chú sau mạch 7.
-
-Sửa bố cục I01 (2026-10-28): dòng Nhận xét về $y_3$ chuyển sang cột trái, dưới hình `tep-dao-o.svg`, để hộp Câu hỏi ở cột phải không còn đè mũi tên điều khiển dưới ở 1600×900 (đáy hộp khoảng y = 805, mũi tên khoảng y = 865–885; đã xem ảnh 1600 và 390). Mật độ không đổi: 28 âm tiết, 8 dòng, dòng dài nhất 13, ghi chú 173.
-
-#### Rà lại mạch 5 (2026-10-28)
-
-| Mã | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Thay đổi và lý do |
-|---|---|---:|---|---|
-| I02 | 55 → 54 | 5 | 148 → 148 | "Trung bình $\|r(y)\|^2$ không lớn hơn trung bình $\|y\|^2$" (khớp ghi chú: bằng nhau khi mọi tâm thô trùng gốc); dòng lý do viết lại "Vì $q-y=(q-\mu_i)-(y-\mu_i)$, đẳng thức đúng; sai số chỉ do thay $r(y)$ bằng mã PQ.", bỏ cặp ngoặc bọc công thức, không còn chữ đứng một mình trên dòng (đã xem ảnh 1600) |
-| I02B | 21 → 21 | 5 | 102 → 101 | ghi chú bỏ "thường gặp" (không có nguồn) |
-| I03 | 66 → 62 | 8 | 186 → 186 | dòng trước Kết luận suy ra 3,6 ms trước khi dùng: "Với $10^{12}$ thao tác mỗi giây: khoảng 3,6 ms; đọc $\approx3{,}3$ GB trong 3,6 ms cần cỡ 0,9 TB/s."; Kết luận "ít hơn quét đủ mã PQ khoảng 1400 lần." (vẫn là dòng cuối) |
-
-Ghi nhận cho mạch 6: hàng HNSW của C03 và ghi chú C03 cần đồng bộ ba giả thiết của H14 (phân phối tầng; Delaunay chính xác và tầng rút độc lập với vị trí; bậc trung bình bị chặn).
-
-### Mạch 6
-
-Căn cứ: `plan-guide-07.md` mục 6 và quyết định của điều phối viên (C03 đồng bộ ba giả thiết của H14; ô Bảo đảm LSH ở C00 bằng lời; C04 tách 5,2 TB và đối chiếu số; câu 3 sang C01B, thêm câu 4 chẩn đoán; ghi chú P02 ánh xạ câu tự kiểm; gợi ý đọc ở C05). Không thêm khái niệm mới: "xếp hạng lại" chỉ ở lời giải (đã có ở ghi chú I04). Âm tiết, dòng, ghi chú đếm bằng `check07.py`; "trước" đo trên bản đã commit sau mạch 5 (a94419b).
-
-**Thứ tự và thời lượng hiện hành:** CT, C03, C00, C04, C01, **C01B**, C05 (7 trang). Phút: CT 0,5; C03 1,5; C00 2,5; C04 2,5; C01 2,5; C01B 2,5; C05 0,5; tổng 12,5 (không đổi). Phần giảng: $19{,}5+21+21+27+19+12{,}5=120$ phút, 60 trang; bài tập 60 phút. Chỉ số: C01B `#/6/6`, C05 `#/6/7`; CT vẫn `#/6/1`, số "6.".
-
-**Ánh xạ câu tự kiểm → mục tiêu (ghi chú P02):** câu 1 → mục tiêu 2; câu 2 → mục tiêu 3; câu 3 → mục tiêu 3; câu 4 → mục tiêu 1 và 3.
-
-**Mục đầy đủ cho trang mới C01B — Câu hỏi tự kiểm tra (lặp tiêu đề C01)**
-
-| Trường | Nội dung |
-|---|---|
-| Mạch, vị trí | mạch 6, sau C01, trước C05 (`#/6/6`) |
-| Mục đích | câu 3 (đếm mã IVF-PQ, chuyển từ C01) và câu 4 (chẩn đoán độ thu hồi thấp theo hai nguồn thiếu điểm) |
-| Hoạt động sinh viên | tính $n_c$ và số lần tra; phân loại nguyên nhân độ thu hồi thấp và chọn tham số cần chỉnh |
-| Đối tượng trung tâm | $n_c\approx nprobe\,N/k_c$; hai nguồn thiếu điểm (không được đo, đo xấp xỉ) |
-| Dữ kiện, ký hiệu kế thừa | $k_c$, $nprobe$, $m$ (I00–I03); cột "Thiếu điểm vì" (A03); ví dụ $nprobe=1$ (I05); ADC (Q06, Q08) |
-| Kiến thức đầu vào | chi phí IVF-PQ; hai thừa số của mô hình chi phí |
-| Sản phẩm học tập | phép đếm có nêu giả thiết cân bằng; chẩn đoán gắn đúng thừa số |
-| Bằng chứng kiểm | lời giải và tiêu chí chấm trong ghi chú; câu 4 kiểm mục tiêu 1 (giải thích hai nguồn thiếu điểm) và mục tiêu 3 |
-| Số liệu tự tính | $16\cdot10^9/32\,000=500\,000$ mã; $\times8=4\cdot10^6$ lần tra; quét đủ $10^9\cdot8=8\cdot10^9$; tỷ lệ 2000 |
-| Mặt trang | 43 âm tiết, 3 dòng (dòng mở + hai câu đánh số 3, 4), dòng dài nhất 20 |
-| Ghi chú | 171 âm tiết (lời giải, tiêu chí chấm) |
-| Phút; quyết định | 2,5; `thêm` (tách C01) |
-
-**Các trang sửa**
-
-| Mã | Quyết định | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Phút | Thay đổi và lý do |
-|---|---|---|---:|---|---:|---|
-| CT | `giữ` | 41 → 41 | 2 | 88 → 88 | 0,5 | — |
-| C03 | `sửa` | 66 → 68 | 6 | 116 → 149 | 1,5 | hàng "Truy vấn HNSW": giả thiết "tầng rút độc lập vị trí; Delaunay chính xác; bậc trung bình bị chặn" (ba giả thiết của H14; "tầng rút độc lập vị trí" là phân phối tầng), cột công thức "$O(\log N)$ phép đo trung bình". Cận số bước mỗi tầng $\le1/\rho$ ghi ở ghi chú: thêm vào mặt trang làm dòng của hàng lên 22 âm tiết (trần 20). Bảng tổng kết: trần 80 |
-| C00 | `sửa` | 66 → 65 | 5 | 156 → 147 | 2,5 | ô Bảo đảm LSH "điểm gần thành ứng viên với xác suất cao" (bỏ $d_1$, $p_1$, $r$ chưa nhắc lại trên mặt trang); ô Chi phí LSH "$12\,288+8b$ byte $(b\ \text{dải})$". Ghi chú: công thức $1-(1-p_1^r)^b$ ở phần tiên quyết; hai câu chẩn đoán độ thu hồi thấp (danh sách không mở → tăng $nprobe$, bộ mã không giúp; PQ xếp sai → mã dài hơn hoặc xếp hạng lại, tăng $nprobe$ không giúp). Bảng so sánh: trần 80 |
-| C04 | `sửa` | 51 → 56 | 5 | 151 → 138 | 2,5 | dòng IVF-PQ "$5{,}2$ TB mã và mã định danh, khoảng $3{,}6\ \text{ms}$"; số 5,12 giây khớp hàng thời gian Q10, 3,6 ms khớp dòng I03; tình huống mở đầu có số ($10^{10}$, $D=3072$, 6 TB, 10 ms). Ghi chú: $nprobe$ chọn bằng $\operatorname{recall@K}$ đo trên tập truy vấn đại diện; ngưỡng độ thu hồi tối thiểu chưa được bài toán xác định |
-| C01 | `tách` | 49 → 36 | 3 | 188 → 135 | 2,5 | giữ dòng mở và câu 1, 2; câu 3 sang C01B; ghi chú tiêu chí cho câu 1, 2 |
-| C05 | `giữ` (ghi chú `sửa`) | 53 → 53 | 5 | 139 → 146 | 0,5 | ghi chú thêm gợi ý đọc: bài báo HNSW, Thuật toán 2 (SEARCH-LAYER), 1 (chèn), 5 (truy vấn), mục 4.2.1; bài báo PQ, mục II-B, III-A, IV-A–IV-C |
-| P02 | `sửa` | 48 → 53 | 3 | 135 → 157 | 1 | mục tiêu 1 thêm "và giải thích hai nguồn thiếu điểm" (năng lực giải thích, kiểm bằng câu tự kiểm 4); ghi chú ánh xạ câu 1–4 như trên. Không thêm "giải thích vì sao tham lam kẹt…" vào mục tiêu 2: dòng lên 28 âm tiết (trần 20), và rút gọn thì mất khai triển "lượng tử hóa tích (PQ)" ở lần đầu trên mặt trang |
-
-**Số liệu tự tính lại:** câu 1 $ef=2$: mở $u$ thêm $v{:}6$, loại $w{:}9$ ($9>8$), $W=\{v,u\}$; $ef=3$: mở $w$ thấy $z{:}2$, $W=\{z,v,u\}$. Câu 2: $(512+265)\cdot10^8=7{,}77\cdot10^{10}$ byte $=77{,}7$ GB $>64$ GB. Câu 3: như bảng C01B.
-
-**Lệch tạm thời có chủ đích:** C01B và câu tự kiểm 4 chưa có trong `materials/lec-07/lecture-note.md`; đồng bộ cùng lượt ghi chú sau mạch 7.
-
-#### Rà lại mạch 6 (2026-10-28)
-
-| Mã | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Thay đổi và lý do |
-|---|---|---:|---|---|
-| C01 | 36 → 36 | 3 | 135 → 173 | tiêu đề "Câu hỏi tự kiểm tra, câu 1–2" (lặp tiêu đề kèm bước, đối xứng với C01B); ghi chú lời giải câu 1 nêu thứ tự duyệt lân cận ($v$ rồi $w$) và kiểm thứ tự ngược lại: $w$ vào $W$ rồi bị $v$ đẩy ra, còn trong $C$, lần lấy $w{:}9>8$ gây dừng, kết quả vẫn $\{v,u\}$ (tự chạy lại) |
-| C01B | 43 → 42 | 3 | 171 → 171 | tiêu đề "Câu hỏi tự kiểm tra, câu 3–4"; câu 4 "IVF-PQ, $\operatorname{recall@10}$ thấp: nêu cách chỉnh khi hàng xóm ở danh sách không mở, khi ADC xếp sai thứ tự." (dòng 19 âm tiết; cụm "xếp sai thứ tự" nối bằng khoảng trắng không ngắt để không còn chữ đứng một mình) |
-| C03 | 68 → 71 | 6 | 149 → 149 | hàng ADC: "bình phương Euclid; các đoạn là phân hoạch tọa độ" (khớp P03, Q08). Bảng tổng kết: trần 80 |
-
-Tiêu đề C01, C01B đã xem ở 1600×900: không chạm mũi tên điều khiển trên.
-
-### Mạch 7
-
-Căn cứ: `plan-guide-07.md` mục 7 và lưu ý của điều phối viên. Đề giữ nguyên theo sổ nguồn `sources/reference-slides/princeton-vector-search/class-08-runbook-for-students.ipynb`; không thêm nhiệm vụ hay số liệu ngoài sổ, không điền trước số đo. Không có trang mới. Âm tiết, dòng, ghi chú đếm bằng `check07.py`; "trước" đo trên bản đã commit sau mạch 6 (f66415e).
-
-**Thứ tự và thời lượng:** RT, R00, R01, R02, R04, R05, R06, R07, R08 (9 trang), 60 phút không đổi (RT 0,5; R00 0; R01 5,5; R02 14; R04 10; R05 10; R06 6; R07 9; R08 5). Toàn deck sau lượt biên tập: 69 trang; phần giảng 60 trang, 120 phút; bài tập 9 trang, 60 phút.
-
-**Đối chiếu với sổ (đã đọc lại các ô):** ô 1 `faiss.omp_set_num_threads(32)`; ô 2 `SyntheticDataset(64, 1000_000, 10000, 100)`; ô 21 `gt_dis, gt = faiss.knn(xq, xb, k=10)`; ô 83 `faiss.ProductQuantizer(d, 4, 8)` ($D=64$, $m=4$, $b=8$; `pq_centroids` $(4,256,16)$, `xb_codes` $(10000,4)$); ô 88 và 99 `((pq_reconstruction - xb) ** 2).sum(1).mean()` (MSE không chia $D$); ô 99 ngân sách 6 byte, $m\in\{4,8,16\}$, `nbits = budget * 8 // M`, đo `decode(compute_codes(xb))`; $k^*D=262\,144;\ 4096;\ 512$; ô 149 `"IVF200,PQ16x8np"` ($N/k_c=50$); ô 155 năm giá trị $nprobe$, 50 lần × 100 truy vấn, `nok = (I[:, 0] == gt[:, 0]).sum()`; số mã được chấm $50\,nprobe$: 100; 250; 500; 1000; 2500.
-
-| Mã | Quyết định | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Phút | Thay đổi và lý do |
-|---|---|---|---:|---|---:|---|
-| RT | `giữ` | 40 → 40 | 2 | 92 → 92 | 0,5 | — |
-| R00 | `sửa` | 36 → 41 | 8 | 112 → 137 | 0 | ô vai trò của `gt`: "mã định danh 10 hàng xóm đúng, từ quét đủ" (nối $N_{10}(q)$ của bài toán tìm đúng với phép so ở R07); ghi chú: hàng `gt[i]` và phép so `gt[:, 0]` ở nhiệm vụ 3 |
-| R01 | `giữ` | 36 → 36 | 6 | 153 → 153 | 5,5 | — |
-| R02 | `giữ` (ghi chú `sửa`) | 34 → 34 | 3 | 201 → 218 | 14 | ghi chú: tái dựng chỉ là tra và ghép tâm đã lưu, không giải bài toán tối ưu mới. 218 âm tiết (lời giải và hướng dẫn chấm) |
-| R04 | `sửa` | 43 → 44 | 6 | 108 → 124 | 10 | hộp câu hỏi nêu MSE $=\frac1N\sum_i\|x_i-\widehat x_i\|^2$; ghi chú: không chia $D$, khớp ô 88 và 99 |
-| R05 | `giữ` | 62 → 62 | 5 | 178 → 178 | 10 | đề bài thực hành, trần 80 |
-| R06 | `giữ` | 31 → 31 | 3 | 140 → 140 | 6 | ghi chú hậu tố `np` (tắt huấn luyện hoán vị polysemous, không phải $nprobe$) còn đúng; không thêm nhiệm vụ ngoài sổ |
-| R07 | `sửa` | 29 → 34 | 3 | 165 → 174 | 9 | hàng thời gian thành "$(t_1-t_0)\cdot1000/5000$ ¦ ms trung bình mỗi truy vấn khi chạy theo lô ($50\times100$ lượt)" (gộp với hàng tổng ms, xem sửa bố cục bên dưới); ghi chú: không phải độ trễ một truy vấn đơn, báo cáo ghi số luồng và phần cứng, `nok` chỉ đo $\operatorname{recall@1}$ dù `search` trả 10. Đáy bảng sát mũi tên điều khiển dưới nhưng không chồng lấn (đã xem ảnh 1600) |
-| R08 | `giữ` (ghi chú `sửa`) | 37 → 37 | 7 | 156 → 199 | 5 | ghi chú: hai giả thuyết khi $nprobe$ tăng mà $\operatorname{recall@1}$ gần như không tăng (danh sách mở thêm ít chứa hàng xóm thật; sai số lượng tử hóa PQ làm hàng xóm thật bị xếp sau), nêu là giả thuyết cần đối chiếu số đo. 199 âm tiết (hướng dẫn chấm) |
-
-**Việc còn lại sau mạch 7 (ghi nhận):** đồng bộ `materials/lec-07/lecture-note.md` với các nội dung mới trên mặt trang (ví dụ năm điểm A00, A00B, A01; A01B; H01B; H03C và cột so sánh của vết; H08B; mô hình ba thừa số H14 với cận $1/\rho$; I02B; C01B và câu tự kiểm 4; mục tiêu 1 có "giải thích hai nguồn thiếu điểm").
-
-Sửa bố cục R07 (2026-10-28): hai hàng thời gian gộp thành một, "$(t_1-t_0)\cdot1000/5000$ ¦ ms trung bình mỗi truy vấn khi chạy theo lô ($50\times100$ lượt)", để đáy bảng không chạm chân trang và mũi tên điều khiển ở 1600×900 (đáy bảng khoảng y = 828, mũi tên khoảng y = 858–880; đã xem ảnh 1600 và 390). Mật độ: 34 âm tiết, 3 dòng, dòng dài nhất 16, ghi chú 174.
-
-### Lệch tạm thời với ghi chú bài giảng (tổng hợp, 2026-10-28)
-
-Theo quyết định của điều phối viên, `materials/lec-07/lecture-note.md` chưa sửa trong lượt biên tập deck; các nội dung sau có trên deck mà ghi chú bài giảng chưa có hoặc ghi khác, cần đồng bộ ở lượt ghi chú riêng:
-
-- Mạch 1: ví dụ năm điểm (A00, A00B; $\operatorname{recall@3}=2/3$ ở ghi chú A01); định nghĩa chỉ mục (A00B); độ thu hồi trung bình và phản ví dụ 0,9 (A01B); $n_c$ và cột "Thiếu điểm vì" (A03); phân hoạch $G_j$ ở dòng Nhắc lại (P03); mục tiêu 1 có "giải thích hai nguồn thiếu điểm" (P02).
-- Mạch 2: cực tiểu cục bộ có trang riêng và hình `cuc-tieu-cuc-bo.svg` (H01B); cột so sánh $d(c,q)$, $d(f,q)$ của vết và vết bước cuối (H03B, H03C); trạng thái $C\not\subseteq W$ với $ef=2$ (ghi chú H03C); hai nhánh duy trì của bất biến (H06).
-- Mạch 3: bảng số điểm mỗi tầng (H08B); quan hệ kề không đối xứng sau khi cắt bậc (H10B); mô hình ba thừa số, ba giả thiết và cận số bước $\le1/\rho$ (H14); kỳ vọng $1/15$ trên mặt trang (H13).
-- Mạch 4: dòng "Tổng: $k^*D+mn_c$ so với $Dn_c$" (Q11); phân hoạch $G_j$ ở Q08; giới hạn PQ (Q07); hàng thời gian 5,12 giây (Q10).
-- Mạch 5: truy vấn dư theo đúng danh sách (I02B); 3,3 GB và 0,9 TB/s (I03); đống $H$ khác hàng đợi $C$ (I04).
-- Mạch 6: câu tự kiểm 4 và trang C01B; hàng HNSW của C03 theo ba giả thiết; ô Bảo đảm LSH bằng lời (C00).
-- Mạch 7: công thức MSE không chia $D$ (R04); hàng R07 chia 5000 (ghi chú bài giảng dòng khoảng 676 ghi "tổng mili giây"); vai trò `gt` (R00).
-
-#### Rà lại mạch 7 (2026-10-28)
-
-| Mã | Âm tiết trước → sau | Dòng | Ghi chú trước → sau | Thay đổi và lý do |
-|---|---|---:|---|---|
-| R00 | 41 → 41 | 8 | 137 → 137 | kích thước mảng viết `$10^6{\times}64$` (và tương tự) để KaTeX không ngắt dòng giữa tích; đã xem ảnh 1600 |
-| R07 | 34 → 34 | 3 | 174 → 195 | ghi chú: "Gợi ý: chia …" thành câu kiểm hiểu "vì sao chia tổng thời gian cho 5000?" với lời đáp (50 lần gọi `search`, mỗi lần 100 truy vấn) |
-
-`outline.md`: hai bảng "Mạch phần giảng — 120 phút" cập nhật theo deck hiện tại (60 trang giảng; 19,5 / 21 / 21 / 27 / 19 / 12,5 phút; thêm A01B, H01B, H03C, H08B, I02B, C01B; bốn câu tự kiểm), ghi là bản hiện hành từ 2026-10-28; bỏ câu "giữ bản cũ cho tới khi mọi mạch xong". Đầu `storyboard.md` (mục "Hành trình khái niệm") chỉ tới mục 2026-10-27/28 và ghi thứ tự 69 trang, phút từng mạch.
-
-## Storyboard ghi chú theo chuẩn 2026-11 (đợt B6, 2026-11-11)
-
-Thay mục "Storyboard ghi chú tự học" (mã `L07-N`) phía trên. Mỗi chủ đề ghi vai trò trong mạch, kết nối vào, kết nối ra, kiến thức đầu vào, sản phẩm học tập, các khối có số hiệu và hình; ánh xạ `data-slide-id` ở `outline.md`, mục cùng đợt. Ví dụ tự dựng (năm điểm, đồ thị bảy đỉnh, đường thẳng mười hai điểm, ba tâm VQ, PQ hai đoạn, mười sáu điểm IVF, chèn $x=2{,}6$, bốn ứng viên của chọn đa dạng, chẩn đoán của Bài tập 07.13) giữ theo quyết định Q8; nguồn gốc ghi `review-log.md`, không ghi trong ghi chú.
-
-### lec-07-topic-01 — §1 Bài toán hàng xóm gần đúng
-
-- **Vai trò trong mạch:** đặt bài toán trung tâm (kho $10^{10}$ véc-tơ, 6 TB bộ nhớ trong, 10 ms mỗi truy vấn; quét đủ $30{,}72$ s) và công cụ đo (độ thu hồi, hai thừa số chi phí) cho mọi mục sau.
-- **Kết nối vào:** Định nghĩa 01.2, 01.8, 01.17, Mệnh đề 01.16; Định nghĩa 06.14, 06.22, Mệnh đề 06.26, Nhận xét 06.27, Định lý 06.36.
-- **Kết nối ra:** $n_c$ và $\widetilde d$ của Mệnh đề 07.7 dùng ở Mục 2 ($\widetilde d=d$), Mục 4 ($n_c=N$), Mục 5 (cả hai); Thuật toán 07.2 dùng lại trong Thuật toán 07.25, 07.32, 07.36.
-- **Khối:** Ví dụ 07.1 (năm điểm, vết đống) → Định nghĩa 07.1 → Thuật toán 07.2 → Mệnh đề 07.3 (bất biến, phản ví dụ, Trong thực hành: ô 21) → Định nghĩa 07.4 → Ví dụ 07.2 → Nhận xét 07.5 → Nhận xét 07.6 → Mệnh đề 07.7 (bảng bốn cấu trúc, Trong thực hành: xếp hạng lại) → Bài tập 07.1–07.3. Hình `note-cau-truc-chuong-07.svg` (mới), `truy-hoi-ngu-nghia.svg`.
-- **Sản phẩm:** tính $\mathcal N_K$, độ thu hồi, phân loại nguồn thiếu điểm.
-
-### lec-07-topic-02 — §2 Tìm kiếm trên đồ thị lân cận
-
-- **Vai trò trong mạch:** giảm $n_c$ bằng đường đi; chứng minh điều đồ thị bảo đảm (đúng trên $V$) và không bảo đảm.
-- **Kết nối vào:** Mệnh đề 07.7(b); Thuật toán 07.2 (bất biến).
-- **Kết nối ra:** `SEARCH-LAYER` và Mệnh đề 07.13 dùng ở Thuật toán 07.17, 07.20, Hệ quả 07.18; giới hạn "số bước tỷ lệ $N$" mở Mục 3.
-- **Khối:** Định nghĩa 07.8 → Ví dụ 07.3 → Thuật toán 07.9 (tham lam, thêm ở vòng sửa 1) → Định nghĩa 07.10 → Mệnh đề 07.11 → Ví dụ 07.4 ($ef=3$, cột kiểm dừng và $f$) → Thuật toán 07.12 → Mệnh đề 07.13 (năm bước, ba phản ví dụ) → Hệ quả 07.14 → Ví dụ 07.5 ($ef=2$) → Nhận xét 07.15 → Bài tập 07.4, 07.5. Hình `do-thi-vi-du`, `do-thi-tham-lam`, `cuc-tieu-cuc-bo`, `do-thi-chum`, `search-layer-trang-thai`, `do-thi-ef2`.
-- **Sản phẩm:** vết chạy tham lam và chùm; chứng minh bất biến.
-
-### lec-07-topic-03 — §3 HNSW
-
-- **Vai trò trong mạch:** rút ngắn đường đi bằng tầng; tính phân phối tầng, bộ nhớ, số phép đo; chỉ ra véc-tơ gốc chiếm 98 % bộ nhớ.
-- **Kết nối vào:** Thuật toán 07.12, Mệnh đề 07.13, Hệ quả 07.14; tuyến tính kỳ vọng, chuỗi hình học.
-- **Kết nối ra:** Ví dụ 07.10 (125,5 TB) vào Mục 6 và Tình huống 07.1; giới hạn bộ nhớ mở Mục 4.
-- **Khối:** Ví dụ 07.6 → Định nghĩa 07.16 → Ví dụ 07.7 → Thuật toán 07.17 → Hệ quả 07.18 → Mệnh đề 07.19 (bốn bước, ba phản ví dụ) → Ví dụ 07.8 → Ví dụ 07.9 → Thuật toán 07.20 → Mệnh đề 07.21 (phác thảo, "Chứng minh đầy đủ … nằm ngoài phạm vi học phần (Malkov và Yashunin, §4.2.1, tr.7)") → Mệnh đề 07.22 → Ví dụ 07.10 → Nhận xét 07.23 → Bài tập 07.6, 07.7. Hình `canh-dai-mot-chieu`, `do-thi-nhieu-tang`, `chen-vi-du`.
-- **Sản phẩm:** vết truy vấn và chèn; bảng tầng; bộ nhớ kỳ vọng.
-
-### lec-07-topic-04 — §4 Lượng tử hóa tích
-
-- **Vai trò trong mạch:** giảm chi phí một phép đo và bộ nhớ (122,88 TB → 5,12 TB), giữ $n_c=N$.
-- **Kết nối vào:** Mệnh đề 07.7; Thuật toán 07.2; bất đẳng thức tam giác (Định nghĩa 06.14).
-- **Kết nối ra:** Mệnh đề 07.30, 07.31 và Thuật toán 07.32 dùng ở Mệnh đề 07.35, Thuật toán 07.36; Ví dụ 07.16 (5,12 s) mở Mục 5.
-- **Khối:** Ví dụ 07.11 → Định nghĩa 07.24 → Thuật toán 07.25 → Nhận xét 07.26 (k-means) → Ví dụ 07.12 ($2^{64}$) → Định nghĩa 07.27 → Ví dụ 07.13 → Mệnh đề 07.28 (Trong thực hành: bài giảng 8 tr.33) → Ví dụ 07.14 → Ví dụ 07.15 → Định nghĩa 07.29 → Mệnh đề 07.30 (bảng $T$) → Mệnh đề 07.31 → Thuật toán 07.32 → Ví dụ 07.16 → Nhận xét 07.33 → Bài tập 07.8–07.10. Hình `luong-tu-hoa-vec-to`, `pq-tach-doan`, `pq-vi-du`, `pq-vi-du-adc`.
-- **Sản phẩm:** mã, véc-tơ tái dựng, bảng tra, ADC, cận sai số.
-
-### lec-07-topic-05 — §5 IVF-PQ
-
-- **Vai trò trong mạch:** ghép hai nhánh; mô hình chi phí $3{,}63\cdot10^9$ thao tác, 5,2 TB cho kho mở đầu.
-- **Kết nối vào:** Định nghĩa 07.24 (lượng tử hóa thô), Mệnh đề 07.30, 07.31, Thuật toán 07.32, Mệnh đề 07.7.
-- **Kết nối ra:** Mệnh đề 07.37 và Ví dụ 07.20 vào Mục 6, Tình huống 07.1, 07.2.
-- **Khối:** Ví dụ 07.17 (đủ 16 tọa độ) → Định nghĩa 07.34 → Ví dụ 07.18 (chuyển lên trước mệnh đề ở vòng sửa 1) → Mệnh đề 07.35 → Thuật toán 07.36 → Ví dụ 07.19 → Mệnh đề 07.37 → Ví dụ 07.20 → Nhận xét 07.38 → Bài tập 07.11–07.13. Hình `tep-dao`, `tep-dao-du`.
-- **Sản phẩm:** vết truy vấn IVF-PQ; chi phí theo $k_c$, $\mathit{nprobe}$; chẩn đoán độ thu hồi thấp.
-
-### lec-07-topic-06 — §6 So sánh và chọn chỉ mục
-
-- **Vai trò trong mạch:** đặt bốn cấu trúc trên cùng kho; câu trả lời có điều kiện nằm ở Tình huống 07.1.
-- **Kết nối vào:** Ví dụ 07.10, 07.16, 07.20; Mệnh đề 06.26, 07.21, 07.31; Hệ quả 07.18. **Kết nối ra:** Tình huống 07.1; Bài 12 (vào–ra), Bài 14 (danh sách đảo văn bản, chỉ mục không gian).
-- **Khối:** bảng so sánh → Bài tập 07.14.
-
-### lec-07-topic-07 — Đọc thêm (thu gọn)
-
-- **Vai trò:** biến thể của bước chọn lân cận trong Thuật toán 07.20; không là tiên quyết của mục nào. **Khối:** Thuật toán 07.39, Ví dụ 07.21; hình `note-lan-can-da-dang`.
-
-### lec-07-topic-08 — Tình huống áp dụng và ứng dụng
-
-- Tình huống 07.1 (6 TB, 10 ms; giả thiết thỏa theo mô hình đếm) và Tình huống 07.2 (sổ ô 2–38: 106 so với 31,7 khoảng cách; giả thiết cân bằng của Mệnh đề 07.37(b) bị vi phạm; quyết định Q4). Ứng dụng: Faiss `IndexIVFPQ`, ScaNN, DiskANN, Bài 12, Bài 14.
-
-### lec-07-topic-09, lec-07-topic-10
-
-- Tóm tắt: đoạn 6 câu dẫn số hiệu, kết quả theo mục, công thức (mỗi công thức một dòng hiển thị để vừa 390 px), giả thiết hay bị bỏ quên. Bài tập củng cố: một câu và liên kết tới `exercises.md` (Bài tập 07.15–07.19).
-
-### Vòng sửa 1 (2026-11-11)
-
-- Số hiệu chung từ 07.9 trở đi tăng 1 vì thêm Thuật toán 07.9 (tìm kiếm tham lam); bộ đếm Ví dụ, Tình huống, Bài tập không đổi. Các mục trên đã đổi số theo.
-- topic-01: Mục 1 nêu đủ ba điều kiện (kho $10^{10}$, 6 TB, 10 ms) và nhận từ Bài 06 Mệnh đề 06.26 (bộ lọc ứng viên) cùng Định lý 06.36 (bảo đảm Euclid chỉ khi $D=2$); Mệnh đề 07.7 thêm phần (d).
-- topic-02: Thuật toán 07.9 sau Ví dụ 07.3; $\prec$, $\preceq$ thành câu riêng và vào bảng ký hiệu.
-- topic-03: định nghĩa ô Voronoi, đồ thị Delaunay trước Mệnh đề 07.21; Bước 2 của phác thảo dùng biến đếm $G$; Thuật toán 07.20 thêm lập luận tính đúng và bảng chi phí; Nhận xét 07.23 dùng 53–388 byte suy từ Mệnh đề 07.22.
-- topic-05: Ví dụ 07.18 và hình `tep-dao-du` đứng trước Mệnh đề 07.35.
-- topic-07: Ví dụ 07.21 dùng $v_1,\ldots,v_4$ và hình `note-lan-can-da-dang.svg` (bản của hình deck với nhãn v1–v4, sinh bằng `generate_note_svg.py`).
-- `exercises.md`: mục `## Mức vận dụng (thực hành)` chứa Bài tập 07.17–07.19; 07.17 bỏ hai câu trùng 07.15; 07.16 dùng $k_c$, $N$, $k_c^{\mathrm{opt}}$, $g(k_c)$ và điểm cắt $N=4k_c^2/15$.
-
-
-## Sửa deck theo bảng phát hiện 2026-11-13
-
-Mục này thay mọi mục từng trang và mọi bảng thời gian ở trên cho deck hiện hành; các mục cũ giữ làm lịch sử. Căn cứ: bảng phát hiện 2026-11-13 trong `review-log.md` (31 dòng), quyết định điều phối `edit-decisions.md` (G1–G18, D07), ghi chú `materials/lec-07/lecture-note.md` và `exercises.md` (không sửa). Âm tiết đếm bằng script kiểm deck của điều phối viên (token có chữ cái, bỏ tiêu đề, KaTeX, giả mã, hình, ô bảng chỉ có số, ghi chú diễn giả); “GCDG” là số âm tiết ghi chú diễn giả; “trước” là deck md5 `47178aa7` (HEAD `45ddcf9`).
-
-**Số trang:** 69 → 84 = 68 trang giảng (120 phút) + 16 trang bài tập thực hành (60 phút). Thêm 15 trang: P03B, H06C, Q09B, Q09C, I02C, I03B, C06, C03B (tách C03) và bảy trang “Lời giải:” R01B, R02B, R04B, R05B, R06B, R07B, R08B. Không bỏ trang nào; không đổi `id`/`data-slide-id` của trang cũ. Đổi thứ tự: H14, H13 đứng trước H12 (thứ tự 07.21 → 07.22 → 07.23 của ghi chú). Nhịp giảng $120/68\approx1{,}76$ phút mỗi trang, chậm hơn mốc 1,2–1,5 của Bài 09, 10 vì 15 trang chứng minh, chi phí và tổng kết cần chạy tay.
-
-### Bản đồ mạch
-
-| Mạch | Tiền tố | Loại | Chức năng | Vào | Ra | Trang tiêu đề mạch | Trang bài toán có hình |
-|---|---|---|---|---|---|---|---|
-| 1. Bài toán hàng xóm gần đúng | P, A | giới thiệu và mô hình | Kho $10^{10}$ véc-tơ, tìm đúng/gần đúng, độ thu hồi, hai thừa số chi phí và hai nguồn thiếu điểm | Bài 01 (01.2, 01.8, 01.16, 01.17), Bài 06 (06.14, 06.26) | $S$, $n_c$, $\widetilde d$; Mệnh đề 07.3, 07.7 | P00 (bìa) | P01 |
-| 2. Tìm kiếm trên đồ thị lân cận | H | thuật toán | Tham lam, cực tiểu cục bộ, SEARCH-LAYER, bất biến, chi phí | Mệnh đề 07.7 | Bất biến đúng trên $V$; $\vert V\vert $ còn mở | HT, `id="mach-2"`, `#/2` | H00 |
-| 3. HNSW | H | thuật toán và chi phí | Cạnh dài, tầng, truy vấn, phân phối tầng, chèn, $O(\log N)$, bộ nhớ, tham số | SEARCH-LAYER | 125,5 TB, véc-tơ gốc 97,9% | NT, `#/3` | H06B |
-| 4. Lượng tử hóa tích (PQ) | Q | mô hình, thuật toán, chi phí | VQ, PQ, ADC, bảng tra, cận sai số, quét mã | 97,9% bộ nhớ là véc-tơ gốc | 5,12 TB, 5,12 s; $n_c=N$ | QT, `#/4` | Q00 |
-| 5. IVF-PQ | I | thuật toán, chi phí, ứng dụng | Tệp đảo, phần dư, truy vấn, chi phí, danh sách lệch | Bảng tra, cận sai số | 5,2 TB, 3,6 ms khi cân bằng; 3,3 lần khi lệch | IT, `#/5` | I00 |
-| 6. Tổng kết và tự kiểm tra | C | tổng kết | Hình bốn cấu trúc, hai bảng, trả lời có điều kiện, tự kiểm tra, nguồn | Mọi kết quả 07.1–07.37 | Chọn IVF-PQ có điều kiện; nối Bài 08 | CT, `#/6` | C06 |
-| 7. Bài tập thực hành | R | thực hành (60 phút) | Bài tập 07.17, 07.15, 07.18, 07.19 trên sổ Faiss, mỗi bài có trang “Lời giải:” | Mạch 4–5 | Phiếu số đo, đồ thị | RT, `#/7` | R00 |
-
-### Chu trình theo cụm
-
-| Cụm | Giới hạn có số | Ý tưởng | Chạy tay | Đầu vào/Đầu ra | Giả mã | Tính đúng | Chi phí |
-|---|---|---|---|---|---|---|---|
-| Quét đủ (mốc) | P01 | — | A00 (ghi chú diễn giả) | A00 | ghi chú | A00 (Mệnh đề 07.3) | A00 |
-| Tham lam | H00 | H01 | H01 | — | — | H01B (Mệnh đề 07.11) | ghi chú H01 |
-| SEARCH-LAYER | H01B | H03 (so với tham lam) | H03B, H03C | H04 | H05 | H06 | H06C |
-| Truy vấn HNSW | H06B | H07 | H09 (ví dụ) | H09 | H09 | H09 (Hệ quả 07.18) | H14 |
-| Chèn HNSW | H08 | H10 | H10 | H10B | H10B | ghi chú H10B (ba tính chất) | ghi chú H10B (số lời gọi) |
-| Mã hóa VQ | Q00 | Q00 | Q00 | Q02 | công thức Q02 | ghi chú Q02 (Thuật toán 07.2 với $K=1$) | Q02, Q03 |
-| Quét mã PQ | Q03 | Q04, Q08 | Q05, Q06, Q09 | Q09C | ba bước Q09C | Q09C | Q11, Q10 |
-| Truy vấn IVF-PQ | Q10 | I00, I02 | I01, I02B, I05 | I04 | I04 | ghi chú I04 | I03, I03B |
-
-Chu trình rút gọn có lý do: tham lam là trường hợp $ef=1$ của SEARCH-LAYER (Hệ quả 07.14), nên không có giả mã riêng; quét đủ là thuật toán mốc của Bài 01, chỉ phát biểu kết quả.
-
-### Mục tiêu và trang phục vụ
-
-| Mục tiêu (note:11–16) | Trang |
-|---|---|
-| 1. Tìm đúng, tìm gần đúng, độ thu hồi, hai nguồn thiếu điểm | A00, A00B, A01, A01B, A03; C01B câu 4 |
-| 2. Tham lam, SEARCH-LAYER, bất biến | H01–H06C; C01 câu 1 |
-| 3. Truy vấn, chèn HNSW, phân phối tầng, bộ nhớ, ba giả thiết | H06B–H12; C01 câu 2 |
-| 4. VQ, PQ, ADC, bảng tra, cận sai số | Q00–Q10, Q09B; R01–R05B |
-| 5. Truy vấn IVF-PQ, chi phí, danh sách lệch | I00–I03B; C01B câu 3; R06–R08B |
-| 6. So sánh, chọn chỉ mục | C06, C03, C03B, C00, C04 |
-
-### Từng trang
-
-### Mạch 1. Bài toán hàng xóm gần đúng
-
-| ID | Tiêu đề | Bước chu trình | Mục đích, hành động của sinh viên | Đối tượng trung tâm; dữ kiện kế thừa | Sản phẩm, bằng chứng | Khối ghi chú | Quyết định và lý do | ÂT trước → sau | GCDG trước → sau | Phút |
-|---|---|---|---|---|---|---|---|---|---|---:|
-| P00 | Chỉ mục hàng xóm gần đúng | ngoài chu trình | Đọc luận đề; nêu ba cấu trúc | Câu luận đề; Bài 06 (LSH) | Nêu đánh đổi đo ít/đo rẻ với thiếu hàng xóm | phần mở đầu | Sửa 2026-11-13: luận đề 24 → 20 âm tiết mỗi dòng (F46); ghi chú bỏ câu xuất xứ, đổi “lớp” thành “bài giảng”; sau kiểm lại: luận đề “Đồ thị nhiều tầng bớt phép đo, mã ngắn giảm chi phí đo; …” (20 âm tiết; bản trước 21) | 48 → 44 | 151 → 146 | 0,5 |
-| P03 | Tiên quyết và quy ước | cầu nối | Đối chiếu bốn dòng Nhắc lại với Bài 01, 06 | $\mathcal N_k$, $\operatorname{recall@}k$ (01.2, 01.17), 01.16(c), LSH 06.26, bất đẳng thức tam giác 06.14 | Dùng lại mà không định nghĩa lại | Kiến thức tiên quyết | Sửa 2026-11-13 (F25): thay hai dòng LSH/tổng theo nhóm bằng bốn dòng Nhắc lại của ghi chú; số khối ở ghi chú diễn giả (tối đa một số mỗi mặt trang); sau kiểm lại: ghi chú bỏ câu nêu chỗ dùng, “Năm kết quả” | 56 → 58 | 150 → 113 | 1,5 |
-| P03B | Tiên quyết và quy ước, ký hiệu | cầu nối | Đọc ký hiệu, quy ước chỉ số, công cụ xác suất | $\mathbb E[X]=\sum\Pr[X\ge t]$, chặn hợp, chuỗi hình học; $Y,q,K,d$ | Ký hiệu dùng đến hết bài | Kiến thức tiên quyết, Bảng ký hiệu | Thêm 2026-11-13 (tách P03, F25, F26): P03 cũ 56 âm tiết không chứa thêm được; ký hiệu $d$ Euclid và quy ước đếm từ 1/từ 0 theo note:66–67; sau kiểm lại: ghi chú thêm $Q$, $\mathcal C$, bỏ câu nêu chỗ dùng | — → 50 | — → 134 | 1 |
-| P02 | Mục tiêu học tập | ngoài chu trình | Đọc sáu mục tiêu | Sáu mục tiêu của ghi chú | Mỗi mục tiêu có trang phục vụ (bảng phủ mục tiêu dưới đây) | Mục tiêu học tập | Sửa 2026-11-13 (F24): 3 → 6 mục tiêu theo note:11–16, trong trần 80; ghi chú diễn giả bỏ câu chỉ đường | 55 → 78 | 157 → 137 | 1 |
-| P04 | Nội dung | ngoài chu trình | Định vị bảy mạch | Danh sách 1–7, Đọc trước | Số mạch khớp `#/2…7` | — | Sửa 2026-11-13: ghi chú bỏ câu khẩu hiệu (F43), “lớp” → “bài giảng” | 58 → 59 | 150 → 134 | 0,5 |
-| P05 | Vấn đề trung tâm | tình huống, vấn đề | Nêu nhu cầu và câu trả lời có điều kiện của năm mạch | $10^{10}$ véc-tơ; giả sử 6 TB, 10 ms | Nhắc lại bằng số ở C04 | Mục 1, Tình huống 07.1 | Sửa 2026-11-13 (F53, F41): thêm dòng trả lời mạch 6; “(giả định)” → “giả sử”; ghi chú bỏ câu xuất xứ | 54 → 57 | 149 → 126 | 1,5 |
-| P01 | Ví dụ: truy hồi ngữ nghĩa trên mười tỷ véc-tơ | ví dụ dẫn nhập | Tính 122,88 TB và $3{,}07\cdot10^{13}$ lượt; trả lời câu hỏi 3072/307,2 lần | Hình quy trình nhúng; BIODS 271 | Hai số dùng lại ở A00, Q10, C04 | §1, Bài tập 07.1(a) | Sửa 2026-11-13 (F44, F50, F40): thêm dòng “Tính …”; ghi chú bỏ khẳng định ngoài ghi chú và câu “giả định, không phải số đo”; thêm semantic retrieval, embedding model | 36 → 45 | 202 → 148 | 2 |
-| A00 | Bài toán $K$ hàng xóm gần nhất | hình thức hóa, thuật toán mốc | Viết đầu vào/đầu ra; đọc $\mathcal N_3(q)=\{4,2,5\}$; nêu Mệnh đề 07.3 | Năm khoảng cách của Ví dụ 07.1 | Tập đúng làm mốc cho mọi chỉ mục | Định nghĩa 07.1, Thuật toán 07.2, Mệnh đề 07.3 | Sửa 2026-11-13 (F26, F28): ký hiệu $\mathcal N_K$, tập chỉ số; thêm dòng Mệnh đề 07.3; bảng năm điểm viết thành một dòng dữ kiện để giữ 5 dòng | 48 → 57 | 142 → 137 | 2 |
-| A00B | Tìm hàng xóm gần đúng | hình thức hóa | Phân biệt tìm đúng/gần đúng; nêu hai cách thiếu $y_2$ | $\widehat{\mathcal N}_3(q)=\{4,5,1\}$ | Hai nguồn thiếu điểm | Định nghĩa 07.1, Ví dụ 07.2 | Sửa 2026-11-13 (F26, F40): $\widehat{\mathcal N}_K$; ANN, “chỉ mục hàng xóm (vector index)”; 59 → 56 | 59 → 56 | 150 → 134 | 2 |
-| A01 | Độ thu hồi tại $K$ | hình thức hóa, kiểm tra | Tính $\operatorname{recall@}3=2/3$ và câu hỏi $2/5$ | Hình Venn năm điểm (vẽ lại) | Lời giải Bài tập 07.2(a) | Định nghĩa 07.4, Ví dụ 07.2 | Sửa 2026-11-13 (F34, F47): bỏ ví dụ recall@5 ngoài ghi chú; `do-thu-hoi.svg` vẽ lại theo $\{4,2,5\}$, $\{4,5,1\}$; tr.8 | 45 → 45 | 105 → 136 | 2 |
-| A01B | Độ thu hồi trung bình | hình thức hóa, kiểm tra | Tính $0{,}9$ và tỷ lệ $9/10$ | Bài tập 07.2(b) | Phân biệt trung bình với tỷ lệ đúng hoàn toàn | Định nghĩa 07.4 | Giữ; ghi chú dẫn Bài tập 07.2(b), `nok` theo ô mã | 58 → 58 | 123 → 118 | 1,5 |
-| A02 | Bốn trục đánh giá chỉ mục | ứng dụng | Nêu điều kiện chọn B theo $(\tau,T_{\max})$ | Bảng bốn trục | Lời giải theo Bài tập 07.3 | Nhận xét 07.6 | Sửa 2026-11-13 (F39, F52): Lưu ý chuyển xuống ghi chú, 63 → 50; lời giải theo vùng của Bài tập 07.3 | 63 → 50 | 134 → 155 | 2 |
-| A03 | Hai thừa số chi phí và hai nguồn thiếu điểm | hình thức hóa (kết quả) | Đọc Mệnh đề 07.7; xếp bốn cấu trúc theo thừa số | $S$, $n_c$, $\widetilde d$ | Cột “Thiếu điểm vì” dùng lại ở C01B câu 4 | Mệnh đề 07.7 | Sửa 2026-11-13 (F28): thay dòng “Mô hình ≈” bằng phát biểu (a)–(d) gọn; đổi tiêu đề theo ghi chú; ngoại lệ mật độ (bảng so sánh) | 64 → 78 | 149 → 139 | 2 |
-
-Tổng mạch: 13 trang, 19,5 phút.
-
-### Mạch 2. Tìm kiếm trên đồ thị lân cận
-
-| ID | Tiêu đề | Bước chu trình | Mục đích, hành động của sinh viên | Đối tượng trung tâm; dữ kiện kế thừa | Sản phẩm, bằng chứng | Khối ghi chú | Quyết định và lý do | ÂT trước → sau | GCDG trước → sau | Phút |
-|---|---|---|---|---|---|---|---|---|---|---:|
-| HT | Tìm kiếm trên đồ thị lân cận | điểm vào mạch 2 | — | Dòng dẫn | — | — | Sửa 2026-11-13: tên đỉnh $\mathrm b$, $\mathrm s$, $\mathrm z$ chữ đứng (F26) | 34 → 34 | 82 → 80 | 0,5 |
-| H00 | Đồ thị lân cận | tình huống, vấn đề (trang bài toán có hình) | Đọc đồ thị bảy đỉnh, cấu trúc chỉ mục | Hình bảy đỉnh; $n_c=10^{10}$ | Nêu dữ liệu chỉ mục lưu | Định nghĩa 07.8 | Sửa 2026-11-13 (F40, F35): proximity graph, entry point, $\mathcal L(y)$; ghi chú bỏ câu xuất xứ, công thức $N(4D+s_{id}g)$ | 46 → 52 | 137 → 146 | 1,5 |
-| H01 | Tìm kiếm tham lam | trực giác, ví dụ chạy tay | Lập vết tham lam ba hàng | Vết $\mathrm e\to\mathrm a\to\mathrm b$ | Kết luận dừng ở $\mathrm b{:}5$ | Thuật toán 07.9, Ví dụ 07.3 | Sửa 2026-11-13 (F26, F40, F35): chữ đứng; greedy search; ghi chú bỏ câu xuất xứ | 47 → 53 | 111 → 124 | 1,5 |
-| H01B | Cực tiểu cục bộ | hình thức hóa (kết quả) | Phát biểu Mệnh đề 07.11; chứng minh trong ghi chú | Định nghĩa 07.10 | $\mathrm b$, $\mathrm z$ đều là cực tiểu cục bộ | Định nghĩa 07.10, Mệnh đề 07.11 | Sửa 2026-11-13 (F28): Nhận xét thay bằng Mệnh đề 07.11; local minimum | 47 → 47 | 126 → 155 | 1,5 |
-| H03 | Tìm kiếm chùm | trực giác (so với tham lam) | Nêu vai trò $W$, $C$, $ef$; đọc quy ước $\prec$ | Đồ thị bảy đỉnh | Quy ước $\prec$ dùng ở H05–H06 | §2.2 mở | Sửa 2026-11-13 (F27, F40, F41): thêm Quy ước $\prec$; beam width; ghi chú bỏ khẳng định chung | 58 → 59 | 169 → 147 | 2 |
-| H03B | Ví dụ: tìm kiếm chùm trên đồ thị bảy đỉnh | ví dụ chạy tay | Lập $C$, $W$ bốn bước | Bảng vết bốn hàng | Nhánh $\mathrm s$ còn trong $C$ | Ví dụ 07.4 | Sửa 2026-11-13: dòng “Tính …”; chữ đứng; ghi chú bỏ câu xuất xứ; sau kiểm lại: điều kiện mở viết $c\preceq f$ | 37 → 37 | 135 → 139 | 2,5 |
-| H03C | Ví dụ: tìm kiếm chùm trên đồ thị bảy đỉnh, bước cuối | ví dụ chạy tay, kiểm tra | Tính tiếp tới khi dừng; câu hỏi $ef=2$ | Bảng vết ba hàng | Lời giải Ví dụ 07.5 | Ví dụ 07.4, 07.5 | Sửa 2026-11-13 (F44): dòng “tính tiếp $C$, $W$ đến khi dừng”; ghi 7 phép đo; sau kiểm lại: gợi ý dừng khi $f\prec c$ | 35 → 37 | 125 → 138 | 2,5 |
-| H04 | Thuật toán: SEARCH-LAYER | Đầu vào/Đầu ra | Đọc đầu vào, đầu ra theo $\prec$ | Hình trạng thái $V,C,W$ | Phân biệt thấy/mở | Thuật toán 07.12 | Sửa 2026-11-13 (F27): đầu ra theo $\prec$ | 49 → 50 | 147 → 138 | 1,5 |
-| H05 | Thuật toán: SEARCH-LAYER | giả mã, đọc giả mã | Đọc thao tác quyết định (so với $f$) | Giả mã 13 dòng | Ví dụ mở $\mathrm s$ | Thuật toán 07.12 | Sửa 2026-11-13 (F27, F42): `f ≺ c`, `y ≺ f`; ghi chú bỏ câu chỉ đường | 8 → 8 | 186 → 150 | 2 |
-| H06 | Tính đúng: SEARCH-LAYER | tính đúng | Chứng minh bất biến khởi tạo–duy trì–kết thúc | Bảng bốn bước; hình $ef=2$ | Phản ví dụ $\mathrm z\notin V$ | Mệnh đề 07.13 | Sửa 2026-11-13 (F27): bất biến theo $\prec$; ghi chú bỏ “một tập” và câu “kiểm bằng chương trình” | 47 → 43 | 202 → 171 | 2,5 |
-| H06C | Chi phí: SEARCH-LAYER | chi phí | Đọc bảng chi phí bốn hàng; 7 và 4 phép đo | Bảng chi phí của ghi chú | Thừa số $\vert V\vert $ còn mở (dẫn vào mạch 3) | Thuật toán 07.12 (bảng chi phí), Nhận xét 07.15 | Thêm 2026-11-13 (F29): cụm thuật toán thiếu bước chi phí; ngoại lệ mật độ (bảng chi phí); sau kiểm lại: thêm dòng tổng chi phí kỳ vọng; ví dụ 7/4 phép đo chuyển xuống ghi chú; dòng Trường hợp biên rút gọn | — → 65 | — → 146 | 2 |
-
-Tổng mạch: 11 trang, 20 phút.
-
-### Mạch 3. Đồ thị thế giới nhỏ phân tầng (HNSW)
-
-| ID | Tiêu đề | Bước chu trình | Mục đích, hành động của sinh viên | Đối tượng trung tâm; dữ kiện kế thừa | Sản phẩm, bằng chứng | Khối ghi chú | Quyết định và lý do | ÂT trước → sau | GCDG trước → sau | Phút |
-|---|---|---|---|---|---|---|---|---|---|---:|
-| NT | Đồ thị thế giới nhỏ phân tầng (HNSW) | điểm vào mạch 3 | — | Dòng dẫn | — | — | Sửa 2026-11-13: 98% → 97,9% | 38 → 38 | 98 → 92 | 0,5 |
-| H06B | Ví dụ: cạnh dài | tình huống, vấn đề (trang bài toán có hình) | Tính số bước tham lam 6 và 3 | Đường thẳng 12 điểm | Vai trò cạnh dài | Ví dụ 07.6 | Sửa 2026-11-13 (F26, F44): $p_1,\ldots,p_{11}$; dòng “Tính …”; ghi chú bỏ câu xuất xứ | 47 → 47 | 148 → 140 | 2 |
-| H07 | Đồ thị nhiều tầng | hình thức hóa | Đọc cấu trúc tầng | Hình ba tầng | $Y_0\supseteq Y_1\supseteq\cdots$ | Định nghĩa 07.16 | Sửa 2026-11-13 (F35, F42): ghi chú bỏ câu chỉ đường và câu xuất xứ, thêm $Y_\ell$ | 57 → 57 | 157 → 118 | 1,5 |
-| H09 | Thuật toán: truy vấn HNSW | Đầu vào/Đầu ra, giả mã, tính đúng | Đọc giả mã; nêu Hệ quả 07.18 | Hình ba tầng gọn | Đầu ra đúng trên $V_0$ | Thuật toán 07.17, Hệ quả 07.18 | Sửa 2026-11-13 (F28, F41): đầu ra theo Hệ quả 07.18; $\mathit{efSearch}$; bỏ “thường” | 44 → 50 | 148 → 133 | 2,5 |
-| H08 | Phân phối tầng của điểm mới | hình thức hóa, chứng minh | Chứng minh $\Pr[\ell\ge k]=\rho^k$ | $U$, $m_L$, $\rho$ | Phân phối hình học | Mệnh đề 07.19 | Sửa 2026-11-13 (F42): ghi chú “đúng với mọi $m_L>0$” | 50 → 52 | 157 → 146 | 2 |
-| H08B | Ví dụ: số điểm mỗi tầng của kho mười tỷ véc-tơ | ví dụ vận dụng | Tính bảng $16^{-k}$, $N\rho^k$ | $\rho=1/16$ | Khoảng 8 tầng trên tầng 0 | Ví dụ 07.8 | Sửa 2026-11-13 (F50, F42): ghi chú bỏ câu mô phỏng ngoài ghi chú và câu chỉ đường | 12 → 12 | 107 → 71 | 1,5 |
-| H10 | Ví dụ: chèn một điểm vào đồ thị ba tầng | ví dụ chạy tay | Xác định lân cận ở tầng 1, 0 | Bảng ba tầng | Nối $p_2,p_4$; $p_3,p_2$ | Ví dụ 07.9 | Sửa 2026-11-13 (F26): $\mathit{efConstruction}$, $p_i$, $M_{\max}$ | 51 → 51 | 140 → 120 | 2 |
-| H10B | Thuật toán: chèn HNSW | Đầu vào/Đầu ra, giả mã | Đọc pha 1, pha 2; số lời gọi | Giả mã 10 dòng | Ba tính chất được giữ (ghi chú) | Thuật toán 07.20 | Sửa 2026-11-13 (F29, F49): ghi chú thêm số lời gọi và ba tính chất; “Thuật toán 3 của bài báo HNSW”; $\mathcal R$ | 33 → 33 | 151 → 138 | 2 |
-| H14 | Chi phí: truy vấn HNSW | chi phí (kết quả) | Đọc ba thừa số và ba giả thiết | Bảng ba thừa số | Cận $O(\log N)$ có điều kiện | Mệnh đề 07.21 | Sửa 2026-11-13 (F33, F48, F51): “$\le1/\rho$”; bỏ câu đính chính nguồn; đặt trước H13, H12 theo thứ tự ghi chú; sau kiểm lại: ghi chú mở bằng câu nối ba thừa số | 77 → 79 | 231 → 205 | 2 |
-| H13 | Chi phí: bộ nhớ HNSW | chi phí | Tính 264,5 byte và 97,9% | Bảng hai thành phần | Véc-tơ gốc chiếm 97,9% | Mệnh đề 07.22, Ví dụ 07.10 | Sửa 2026-11-13 (F33, F35): bỏ công thức 302 byte; 265 → 264,5; bỏ câu “giả định, không phải số đo” | 59 → 60 | 154 → 117 | 2 |
-| H12 | Ba tham số của HNSW | ứng dụng, kiểm tra | Chọn tham số để giảm độ trễ | Bảng ba tham số | Lời giải giảm $\mathit{efSearch}$ | Nhận xét 07.23 | Sửa 2026-11-13 (F34, F51): cột “Tăng tham số thì” theo note:976–981; chuyển sau H13; ngoại lệ mật độ (bảng); sau kiểm lại: ghi chú mở bằng câu nối về 122,88 TB véc-tơ gốc | 56 → 61 | 152 → 136 | 2 |
-
-Tổng mạch: 11 trang, 20 phút.
-
-### Mạch 4. Lượng tử hóa tích (PQ)
-
-| ID | Tiêu đề | Bước chu trình | Mục đích, hành động của sinh viên | Đối tượng trung tâm; dữ kiện kế thừa | Sản phẩm, bằng chứng | Khối ghi chú | Quyết định và lý do | ÂT trước → sau | GCDG trước → sau | Phút |
-|---|---|---|---|---|---|---|---|---|---|---:|
-| QT | Lượng tử hóa tích (PQ) | điểm vào mạch 4 | — | Dòng dẫn | — | — | Sửa 2026-11-13: ghi chú nhắc cận sai số | 39 → 39 | 84 → 86 | 0,5 |
-| Q00 | Lượng tử hóa véc-tơ | tình huống, vấn đề (trang bài toán có hình), ví dụ | Mã hóa $x$; câu hỏi $y$ | Ba tâm; $\mathcal C$ | Lời giải Bài tập 07.8 | Định nghĩa 07.24, Ví dụ 07.11 | Sửa 2026-11-13 (F26, F40): $\mathcal C$; codebook, centroid, reconstruction ở ghi chú | 56 → 53 | 152 → 152 | 2 |
-| Q02 | Thuật toán: mã hóa VQ | Đầu vào/Đầu ra, chi phí | Đọc argmin với phá hòa | $\mathcal C$ | $\Theta(kD)$ | Thuật toán 07.25, Nhận xét 07.26 | Sửa 2026-11-13 (F26): $\mathcal C$; công thức mã theo Định nghĩa 07.24 | 55 → 55 | 116 → 140 | 1,5 |
-| Q03 | Chi phí: một bộ mã lớn | chi phí (giới hạn của VQ) | Tính $9{,}4\cdot10^{21}$ byte | $k=2^{64}$, $D=128$ | Giới hạn dẫn vào PQ | Ví dụ 07.12 | Sửa 2026-11-13 (F34, F26): bỏ hàng k-means; thêm dòng kiểm $7{,}7\cdot10^7$ lần; bỏ $b$ | 72 → 67 | 127 → 77 | 1,5 |
-| Q04 | Mã PQ và tái dựng | hình thức hóa | Đọc định nghĩa PQ, tái dựng | Hình bốn đoạn | Mã $m\log_2k^*$ bit | Định nghĩa 07.27 | Sửa 2026-11-13 (F26): $\mathcal C^{(j)}$, $m\log_2k^*$ | 57 → 56 | 137 → 136 | 1,5 |
-| Q05 | Ví dụ: mã hóa PQ hai đoạn | ví dụ chạy tay | Tính tâm gần nhất từng đoạn | Bảng hai đoạn | Mã $(0,1)$, sai số 0,18 | Ví dụ 07.13 | Sửa 2026-11-13 (F44): “Tính …”; ghi chú Mệnh đề 07.28(b), bỏ câu xuất xứ | 22 → 22 | 91 → 123 | 2 |
-| Q07 | Chi phí: kích thước mã và bộ mã PQ | chi phí (kết quả) | Đọc Mệnh đề 07.28(c); so VQ/PQ | Bảng VQ–PQ | $2^{56}$ lần | Mệnh đề 07.28, Ví dụ 07.14 | Sửa 2026-11-13 (F26, F34, F50): $m\log_2k^*$; Lưu ý thay bằng Mệnh đề 07.28; ghi chú bỏ khẳng định ngoài ghi chú | 62 → 51 | 165 → 146 | 2 |
-| Q06 | Ví dụ: khoảng cách bất đối xứng của mã $(0,1)$ | tình huống, ví dụ dẫn nhập | Tính 0,31 so với 0,07 | Hình ADC | Sai lệch 0,24 = 0,18 + 0,06 | Ví dụ 07.15 | Sửa 2026-11-13 (F35): ghi chú bỏ câu xuất xứ | 40 → 40 | 152 → 131 | 1,5 |
-| Q08 | Khoảng cách bất đối xứng (ADC) | hình thức hóa | Đọc định nghĩa ADC/SDC | Tổng theo đoạn | $k^*$ số hạng mỗi đoạn | Định nghĩa 07.29 | Giữ mặt trang; ghi chú nêu SDC theo ghi chú | 58 → 58 | 139 → 145 | 1,5 |
-| Q09 | Bảng tra khoảng cách | thuật toán (ý tưởng), ví dụ | Lập bảng $T$; chấm hai mã | Bảng $2\times2$ | 0,31 và 13,51 | Mệnh đề 07.30 | Giữ; ghi chú dẫn Mệnh đề 07.30 | 40 → 40 | 68 → 68 | 2 |
-| Q09B | Cận sai số của khoảng cách bất đối xứng | hình thức hóa (kết quả), chứng minh, kiểm tra | Phát biểu (a), (b); kiểm $0{,}292\le0{,}424$; phản ví dụ bình phương | Ví dụ 07.15 | Cận cho khoảng cách, không cho bình phương | Mệnh đề 07.31 | Thêm 2026-11-13 (F23, nghiêm trọng): kết quả cốt lõi của mục tiêu 4 chưa có trang; sau kiểm lại: ghi chú mở bằng câu nối; bỏ “giả thiết hay bị bỏ quên” | — → 33 | — → 162 | 2,5 |
-| Q09C | Thuật toán: quét mã PQ bằng bảng tra | Đầu vào/Đầu ra, thuật toán, tính đúng | Đọc ba bước; nêu vì sao đúng theo $\widetilde d$ | Bảng $T$, đống $H$ | Đúng theo $\widetilde d$ (Mệnh đề 07.3) | Thuật toán 07.32 | Thêm 2026-11-13 (F28): thuật toán của ghi chú chưa có trang; sau kiểm lại: Đầu ra thêm “$H$ là đống giữ $K$ cặp nhỏ nhất”; ghi chú mở bằng câu nối | — → 59 | — → 132 | 2 |
-| Q11 | Chi phí: bảng tra và chấm mã | chi phí | So $k^*D+mn_c$ với $Dn_c$ | Bảng ba hàng | 512 lần tra thay 3072 lượt | Thuật toán 07.32 (bảng chi phí) | Sửa 2026-11-13: hàng lập bảng theo ghi chú ($mk^*$ ô × $D/m$); ghi chú bỏ khẳng định ngoài ghi chú | 76 → 77 | 146 → 132 | 2 |
-| Q10 | Chi phí: PQ quét đầy đủ | chi phí | Đọc 5,12 TB, 5,12 giây | Bảng hai cột | PQ không giảm $n_c$ | Ví dụ 07.16 | Sửa 2026-11-13 (F26, F35): $b=8$ → $k^*=256$; ghi chú bỏ câu “không phải số đo”; 512 lần | 67 → 65 | 158 → 139 | 1,5 |
-
-Tổng mạch: 14 trang, 24 phút.
-
-### Mạch 5. Tệp đảo kết hợp PQ (IVF-PQ)
-
-| ID | Tiêu đề | Bước chu trình | Mục đích, hành động của sinh viên | Đối tượng trung tâm; dữ kiện kế thừa | Sản phẩm, bằng chứng | Khối ghi chú | Quyết định và lý do | ÂT trước → sau | GCDG trước → sau | Phút |
-|---|---|---|---|---|---|---|---|---|---|---:|
-| IT | Tệp đảo kết hợp PQ (IVF-PQ) | điểm vào mạch 5 | — | Dòng dẫn | — | — | Sửa 2026-11-13: $\mathit{nprobe}$; nêu điều kiện cân bằng | 36 → 36 | 94 → 76 | 0,5 |
-| I00 | Tệp đảo (IVF) | tình huống, vấn đề (trang bài toán có hình) | Đọc bốn ô, chọn hai danh sách | Hình tệp đảo; 16 điểm | Chấm 8 điểm | Định nghĩa 07.34, Ví dụ 07.17 | Sửa 2026-11-13 (F40, F35): coarse quantizer, inverted list; ghi chú bỏ câu xuất xứ | 49 → 50 | 156 → 145 | 2 |
-| I01 | Chọn danh sách cần mở | thuật toán (bước chọn), ví dụ | Xếp bốn tâm; câu hỏi $\mathit{nprobe}=3$ | Bảng bốn tâm | $y_3$ ở ô bên cạnh | Định nghĩa 07.34, Bài tập 07.11(c) | Giữ mặt trang; ghi chú dẫn Bài tập 07.11(c) | 32 → 32 | 173 → 162 | 2,5 |
-| I02 | Mã hóa phần dư | tình huống, hình thức hóa | Đọc $r(y)$, $\widetilde q_i$, nội dung $L_i$ | Hình phần dư | Một bảng tra mỗi danh sách | §5.2 mở | Sửa 2026-11-13 (F31): bỏ “chính xác hơn với cùng số bit” và “(tâm thô là trọng tâm ô)”; residual, residual query | 55 → 52 | 148 → 90 | 2 |
-| I02B | Ví dụ: truy vấn dư theo đúng danh sách | ví dụ chạy tay | Tính 1,25 và 31,25 | Bảng hai truy vấn dư | Lỗi dùng nhầm $\widetilde q_0$ | Ví dụ 07.18 | Sửa 2026-11-13: ghi chú bỏ câu xuất xứ | 23 → 23 | 101 → 83 | 2 |
-| I02C | Phần dư và truy vấn dư | hình thức hóa (kết quả), chứng minh | Phát biểu (a), (b) với giả thiết trọng tâm | $\widetilde q_i$, $\widehat r(y)$ | (b) không áp dụng cho bốn tâm của ví dụ | Mệnh đề 07.35 | Thêm 2026-11-13 (F23, F31): cận sai số trên phần dư và phạm vi đúng của (b) | — → 53 | — → 169 | 2,5 |
-| I04 | Thuật toán: truy vấn IVF-PQ | Đầu vào/Đầu ra, giả mã, tính đúng | Đọc giả mã; câu tính đúng ở ghi chú | Giả mã 8 dòng | $H$ giữ đúng $K$ cặp đã chấm | Thuật toán 07.36 | Sửa 2026-11-13 (F29): ghi chú thêm lập luận tính đúng theo 07.35(a) và 07.3; sau kiểm lại: giả mã dùng δ | 51 → 43 | 125 → 143 | 2 |
-| I05 | Ví dụ: truy vấn IVF-PQ | ví dụ chạy tay, kiểm tra | Xác định kết quả, số mã; câu hỏi $K=4$, $\mathit{nprobe}=1$ | Bảng hai danh sách | Lời giải Bài tập 07.11(a): $3/4$ | Ví dụ 07.19, Bài tập 07.11(a) | Sửa 2026-11-13 (F44, F52): dòng “Xác định …”; câu hỏi theo Bài tập 07.11(a) | 30 → 39 | 110 → 150 | 2,5 |
-| I03 | Chi phí: truy vấn IVF-PQ | chi phí | Tính $3{,}63\cdot10^9$, 3,6 ms | Bảng ba bước | 1409 lần | Mệnh đề 07.37, Ví dụ 07.20 | Sửa 2026-11-13 (F35): ghi chú bỏ “giả định minh họa”; nêu (a)/(b) | 69 → 71 | 186 → 131 | 2 |
-| I03B | Ví dụ: danh sách lệch trên dữ liệu tổng hợp | ứng dụng, kiểm giả thiết | Tính 31,7 so với số đo 106 | Sổ thực hành, $k_c=4096$ | Đánh giá thấp 3,3 lần | Tình huống 07.2 | Thêm 2026-11-13 (F30): mục tiêu 5 chưa có trang | — → 57 | — → 135 | 2 |
-
-Tổng mạch: 10 trang, 20 phút.
-
-### Mạch 6. Tổng kết và tự kiểm tra
-
-| ID | Tiêu đề | Bước chu trình | Mục đích, hành động của sinh viên | Đối tượng trung tâm; dữ kiện kế thừa | Sản phẩm, bằng chứng | Khối ghi chú | Quyết định và lý do | ÂT trước → sau | GCDG trước → sau | Phút |
-|---|---|---|---|---|---|---|---|---|---|---:|
-| CT | Tổng kết và tự kiểm tra | điểm vào mạch 6 | — | Dòng dẫn | — | — | Sửa 2026-11-13: ghi chú thêm cận sai số và ngưỡng độ thu hồi | 41 → 41 | 88 → 90 | 0,5 |
-| C06 | Quét đủ và bốn chỉ mục trên kho mở đầu | trang mở mạch có hình | Đọc hình bộ nhớ, thời gian so với 6 TB, 10 ms | Hình `bon-chi-muc-kho-mo-dau.svg` | Câu hỏi: cấu trúc nào thỏa hai ngân sách | Tình huống 07.1, Ví dụ 07.10, 07.16, 07.20 | Thêm 2026-11-13 (F36): mạch tổng kết mở bằng trang có hình; sau kiểm lại: “Câu hỏi: Cấu trúc …” | — → 31 | — → 142 | 2 |
-| C03 | Kết quả và giả thiết không được bỏ | tổng kết | Đối chiếu năm kết quả của Mục 1–3 | Bảng năm hàng | Phản ví dụ ở ghi chú | Tóm tắt chương | Tách 2026-11-13 (F39, F23): 81 âm tiết vượt trần; thêm hàng Mệnh đề 07.3, 07.7 | 81 → 70 | 149 → 131 | 2 |
-| C03B | Kết quả và giả thiết không được bỏ, PQ và IVF-PQ | tổng kết | Đối chiếu bốn kết quả của Mục 4–5 | Bảng bốn hàng | Hàng cận sai số ADC | Tóm tắt chương | Thêm 2026-11-13 (tách C03; F23): hàng Mệnh đề 07.31 | — → 50 | — → 96 | 1,5 |
-| C00 | Thuật toán, bảo đảm và chi phí | tổng kết | So bốn thuật toán | Bảng bốn hàng | Bảo đảm bằng công thức | §6 | Sửa 2026-11-13 (F23, F34, F26): bảo đảm LSH và PQ theo note:1615–1617; $b$ bảng; $\vert V\vert \cdot D$; 80 → 67; sau kiểm lại: “với” chữ thường | 80 → 67 | 147 → 106 | 2,5 |
-| C04 | Câu trả lời cho vấn đề trung tâm | tổng kết (trả lời có điều kiện) | Trả lời bằng số của tình huống mở bài | Bốn dòng; 6 TB, 10 ms | Lưu ý kiểm giả thiết cân bằng | Tình huống 07.1 | Sửa 2026-11-13 (F30, F41, F43): thêm kiểm giả thiết; “giả sử”; ghi chú bỏ câu nói về chính văn bản | 58 → 56 | 138 → 148 | 2,5 |
-| C01 | Câu hỏi tự kiểm tra, câu 1–2 | kiểm tra | Trả lời hai câu, nêu kết quả đã dùng | Bài tập 07.5, 07.6(b) | 64,4 GB với $s_{id}=4$ | Bài tập 07.5, 07.6 | Sửa 2026-11-13 (F32): câu 2 theo Bài tập 07.6(b) | 36 → 35 | 173 → 182 | 2,5 |
-| C01B | Câu hỏi tự kiểm tra, câu 3–4 | kiểm tra | Trả lời hai câu | Bài tập 07.12, 07.13 | Gắn nguyên nhân với thừa số | Bài tập 07.12, 07.13 | Sửa 2026-11-13: ghi chú dẫn số bài tập | 43 → 43 | 171 → 143 | 2,5 |
-| C05 | Nguồn và tài liệu đọc | tổng kết | Ghi nguồn, mở ghi chú và bài tập | Nguồn; liên kết viewer | Câu nối Bài 08 | Tài liệu tham khảo | Sửa 2026-11-13 (F47): HNSW 2020, TPAMI 42(4); liên kết mmds.org; liên kết `exercises.md`; câu nối Bài 08; bỏ câu xuất xứ | 54 → 59 | 146 → 147 | 0,5 |
-
-Tổng mạch: 9 trang, 16,5 phút.
-
-### Mạch 7. Bài tập thực hành (60 phút)
-
-| ID | Tiêu đề | Bước chu trình | Mục đích, hành động của sinh viên | Đối tượng trung tâm; dữ kiện kế thừa | Sản phẩm, bằng chứng | Khối ghi chú | Quyết định và lý do | ÂT trước → sau | GCDG trước → sau | Phút |
-|---|---|---|---|---|---|---|---|---|---|---:|
-| RT | Bài tập thực hành | điểm vào mạch 7 | — | Dòng dẫn | — | — | Sửa 2026-11-13: ghi chú dẫn Bài tập 07.15, 07.17–07.19 | 40 → 40 | 92 → 100 | 1 |
-| R00 | Sổ thực hành và dữ liệu | trang mở mạch có hình | Đọc bốn luồng dữ liệu của sổ | Hình `thuc-hanh-du-lieu.svg` | Biết mảng nào dùng cho việc nào | Tình huống 07.2, `exercises.md` | Sửa 2026-11-13 (F36): bảng mảng thay bằng hình luồng dữ liệu; “Nhu cầu:” trên mặt trang | 53 → 31 | 137 → 156 | 5 |
-| R01 | Bài tập: mã PQ trên dữ liệu tổng hợp | đề (07.17) | Dự đoán ba kích thước; so PQ $4\times8$ với VQ 4096 tâm | Phiếu ba hàng | Bảng kích thước, ba so sánh | Bài tập 07.17 | Sửa 2026-11-13 (F38): thêm câu (b); $\log_2k^*$ thay $b$ | 43 → 74 | 153 → 128 | 6 |
-| R01B | Bài tập: mã PQ trên dữ liệu tổng hợp | Lời giải (07.17) | Đối chiếu lời giải | 4 byte; $(4,256,16)$; $(10\,000,4)$ | — | Bài tập 07.17 | Thêm 2026-11-13 (F37); sau kiểm lại: (a) một dòng; ba phép so (b) thành danh sách | — → 48 | — → 136 | 3 |
-| R02 | Bài tập: tái dựng véc-tơ thứ 123 | đề (07.15) | Viết vế phải ô mã 96; giải thích `True` | Ô mã 96–97 | Biểu thức và lời giải thích | Bài tập 07.15 | Sửa 2026-11-13 (F38, F43): ghi Bài tập 07.15; ghi chú bỏ phủ định chồng | 37 → 54 | 227 → 128 | 6 |
-| R02B | Bài tập: tái dựng véc-tơ thứ 123 | Lời giải (07.15) | Đối chiếu biểu thức `np.hstack` | Biểu thức | — | Bài tập 07.15 | Thêm 2026-11-13 (F37); sau kiểm lại: bỏ nhãn “Kiểm:” | — → 55 | — → 65 | 3 |
-| R04 | Bài tập: ba cấu hình cùng ngân sách 6 byte | đề (07.18a, b) | Dự đoán `dsub`, `ksub`, `code_size`; ghi MSE, thời gian | Phiếu ba hàng | Phiếu số đo | Bài tập 07.18 | Sửa 2026-11-13 (F26): cột `nbits` thay $b$; thêm `code_size` | 49 → 51 | 124 → 101 | 5 |
-| R04B | Bài tập: ba cấu hình cùng ngân sách 6 byte | Lời giải (07.18a, b) | Đối chiếu bảng dự đoán | Bảng ba hàng | — | Bài tập 07.18 | Thêm 2026-11-13 (F37); sau kiểm lại: dòng kiểm 48 bit chuyển xuống ghi chú, còn 6 dòng | — → 25 | — → 74 | 2 |
-| R05 | Bài tập: ba cấu hình cùng ngân sách 6 byte, giải thích | đề (07.18c) | Giải thích thời gian bằng $k^*D$; so MSE với bài giảng 8 | Nhắc lại chi phí mã hóa | Lời giải thích | Bài tập 07.18 | Sửa 2026-11-13: đề theo câu (c) của `exercises.md` | 66 → 67 | 176 → 78 | 4 |
-| R05B | Bài tập: ba cấu hình cùng ngân sách 6 byte, giải thích | Lời giải (07.18c) | Đối chiếu $262\,144$; $4\,096$; $512$ | — | — | Bài tập 07.18 | Thêm 2026-11-13 (G5); sau kiểm lại: tách dòng > 20 âm tiết | — → 57 | — → 76 | 3 |
-| R06 | Bài tập: chỉ mục IVF-PQ | đề (07.19a) | Đọc chuỗi cấu hình | Ô mã 149–151 | Phiếu năm cột | Bài tập 07.19 | Sửa 2026-11-13 (F40): “mã đa nghĩa (polysemous codes)”; $\log_2k^*$ | 34 → 58 | 140 → 98 | 4 |
-| R06B | Bài tập: chỉ mục IVF-PQ | Lời giải (07.19a) | Đối chiếu $k_c=200$, $m=16$, 16 byte, 50 | — | — | Bài tập 07.19 | Thêm 2026-11-13 (F37) | — → 58 | — → 71 | 2 |
-| R07 | Bài tập: chỉ mục IVF-PQ, đo theo số danh sách mở | đề (07.19b) | Chạy ô mã 152–155, ghi năm dòng | Ô mã 155 | Phiếu năm dòng | Bài tập 07.19 | Sửa 2026-11-13 (F43): bỏ câu tự hỏi tự trả lời và lời dặn; bảng ý nghĩa chuyển sang R07B | 38 → 42 | 194 → 97 | 6 |
-| R07B | Bài tập: chỉ mục IVF-PQ, đo theo số danh sách mở | Lời giải (07.19b) | Đối chiếu cột số mã $50\,\mathit{nprobe}$ | Phiếu năm dòng | — | Bài tập 07.19 | Thêm 2026-11-13 (F37) | — → 26 | — → 84 | 3 |
-| R08 | Bài tập: chỉ mục IVF-PQ, đồ thị và giải thích | đề (07.19c) | Vẽ đồ thị; so với Mệnh đề 07.37(a); xét `nok/100` | Nhắc lại công thức chi phí | Đồ thị và lập luận | Bài tập 07.19 | Sửa 2026-11-13 (F38, F41): câu hỏi theo 07.19(c); bảng chuyển sang R07B; sau kiểm lại: câu hỏi tách hai dòng | 42 → 50 | 199 → 84 | 5 |
-| R08B | Bài tập: chỉ mục IVF-PQ, đồ thị và giải thích | Lời giải (07.19c) | Đối chiếu dự đoán chi phí và lập luận | — | — | Bài tập 07.19 | Thêm 2026-11-13 (F38): lời giải theo `exercises.md`; sau kiểm lại: “tăng tuyến tính theo $\mathit{nprobe}$, cộng hằng $12\,800$”; bỏ nhãn “Kiểm:” | — → 58 | — → 80 | 2 |
-
-Tổng mạch: 16 trang, 60 phút.
-
-### Ngoại lệ mật độ (âm tiết đếm bằng script; trần 60, 80 cho mục tiêu, bảng so sánh, bảng chi phí, tổng kết, đề recitation)
-
-| Trang | Âm tiết trước → sau | Dòng | Loại và lý do |
-|---|---|---:|---|
-| P02 | 55 → 78 | 6 | mục tiêu, trần 80; sáu mục tiêu của ghi chú (đếm tay bằng `wc -w`: 78) |
-| A03 | 64 → 78 | 8 | bảng so sánh có phát biểu Mệnh đề 07.7 (3 dòng + bảng 5 hàng); trần 80, 8 dòng như trang bảng chi phí |
-| H06C | — → 65 | 8 | bảng chi phí 5 hàng + Mô hình + dòng tổng + Trường hợp biên |
-| H14 | 77 → 79 | 7 | bảng chi phí |
-| H12 | 56 → 61 | 5 | bảng so sánh ba tham số, trần 80 |
-| Q03 | 72 → 67 | 6 | bảng chi phí |
-| Q11 | 76 → 77 | 7 | bảng chi phí |
-| Q10 | 67 → 65 | 6 | bảng chi phí |
-| I03 | 69 → 71 | 8 | bảng chi phí |
-| C03 | 81 → 70 | 6 | bảng tổng kết (tách khỏi 81 âm tiết) |
-| C00 | 80 → 67 | 6 | bảng so sánh |
-| R01 | 43 → 74 | 7 | đề recitation (câu (a) + phiếu 4 hàng + câu (b) + Nguồn), trần 80 |
-| R05 | 66 → 67 | 3 | đề recitation |
-| R04, R07B | 51; 26 | 7 | phiếu số đo 4 hoặc 6 hàng (bảng vết); R04B rút về 6 dòng sau kiểm lại |
-
-Mọi trang khác ≤ 60 âm tiết; trang có bảng vết (H01, H03B, H03C, H10, Q09, I05) có 7–8 dòng, trong ngưỡng 8 của bảng vết; các trang còn lại ≤ 6 dòng. Ghi chú diễn giả trên 150 âm tiết chỉ ở trang chứng minh, lời giải hoặc tổng kết nguồn: H01B 155, H06 171, H14 179, Q09B 156, I02C 169 (chứng minh); A02 155, Q00 152, I01 162, C01 182 (lời giải); R00 156 (hướng dẫn chạy sổ); không trang nào vượt 250.
-
-### Thời gian
-
-| Mạch | 1 | 2 | 3 | 4 | 5 | 6 | Phần giảng | 7 (bài tập) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Trang | 13 | 11 | 11 | 14 | 10 | 9 | 68 | 16 |
-| Phút | 19,5 | 20 | 20 | 24 | 20 | 16,5 | 120 | 60 |
-
-Thời gian tiết kiệm: H08B, Q05, Q09, I02B, H03B chạy tay nhanh hơn lượt 2026-10-28 vì dữ kiện đã có trên trang trước; C04, C01, C01B giữ 2,5 phút. Phần bài tập: RT 1; R00 5; nhiệm vụ 1 (R01–R02B) 18; nhiệm vụ 2 (R04–R05B) 14; nhiệm vụ 3 (R06–R08B) 22.
-
-### Xuất xứ dữ kiện tự dựng
-
-Danh sách “Dữ kiện tự dựng” ở `review-log.md` (rl:911) không đổi; dữ kiện mới của đợt này đều lấy từ ghi chú (Ví dụ 07.1–07.20, Tình huống 07.1, 07.2, Bài tập 07.1–07.19). Câu xuất xứ đã bỏ khỏi ghi chú diễn giả theo G6.
+| 2 | `s02-04` (định nghĩa cực tiểu cục bộ) gộp vào `s02-03`; `s02-04` mới là "Ý tưởng: tìm kiếm chùm giữ $ef$ đỉnh" |
+| 3 | `s03-06` ↔ `s03-08`, `s03-07` ↔ `s03-09` (CHÈN-HNSW ngay sau tính đúng, phân phối tầng ngay trước chi phí); `s03-10` cài đặt thay bằng "Chi phí: TÌM-HNSW và CHÈN-HNSW" |
+| 5 | `s05-03` → `s05-04`, `s05-04` → `s05-05`, `s05-05` → `s05-06`; `s05-06` cài đặt bỏ; `s05-03` mới là "Ý tưởng: phần dư dùng chung bộ mã con" |
+| 6 | `s06-05` (so sánh) gộp vào `s06-01`; `s06-05` mới là "Tổng kết: giả thiết cân bằng trên dữ liệu thật" |
+| 7 | 03 → 08, 04 → 09, 05 → 10, 06 → 04, 07 → 05, 08 → 06, 09 → 07, 10 → 11, 11 → 12, 12 → 13; `s07-03` mới (lời giải 07.12, phần hai) |
+
+| Báo cáo | Xử lý | Chỗ sửa chính |
+|---|---|---|
+| mạch 6 (ưu tiên 1) | chấp nhận A1–A8 trong 9 trang: câu hỏi trung tâm và ba bước loại trên hình S21 (hiện dần) trước bảng; `s06-02` kể cách chạy từng thuật toán với hình chuỗi cải tiến S23; `s06-03` bảo đảm và giả thiết, hai công thức có chú giải; `s06-04` bất biến và chi phí, sửa hàng TÌM-IVF-PQ; Tình huống 07.2 thành trang `s06-05` với S24 và công thức danh sách lệch; `s06-06` hình ước S25, lời câu hỏi "ước của 3072"; `s06-07` ba câu mới, không câu nào đưa kiến thức mới | `s06-00`–`s06-07` |
+| mạch 7 (ưu tiên 2) | chấp nhận: thứ tự bài theo mục; mỗi lời giải có hình hay bảng có nhãn (S26–S30); cách tính và lý do trên mặt trang (K3, K5, K6, K8, K9); mô hình của $F$ và giả thiết cân bằng (T2, T7); đề và lời giải 07.14 cùng dạng (T4); lead `s07-00`. H6 làm thành sơ đồ không số S30 (số minh họa không có trong ghi chú). Bác bỏ H5, H4, H7, hàng VQ 32 bit (mục 18) | `s07-00`–`s07-13` |
+| mạch 3 (ưu tiên 3) | chấp nhận: lead; kết luận trên `s03-01`; câu nối cạnh dài sang tầng ở `s03-02`; tập đã đo và tổng 12 ở `s03-04`; bảo đảm và không bảo đảm tách hai cột ở `s03-05`; trang chi phí mới thay cài đặt (Đ1); ý tưởng và lý do của phép chèn, bất biến ở trang chạy tay; lý do phân phối tầng; $B$ tách nghĩa, giới hạn $125{,}5$ TB ở `s03-11`; lời giải `s03-12` nói đúng nghĩa cận; thứ tự Đ12. Giữ câu hỏi mạch ở `s03-09` (mục 18) | `s03-00`–`s03-12` |
+| mạch 4 (ưu tiên 4) | chấp nhận T1–T4, T6–T9, T13: mô hình 600 byte ở `s04-01`, bỏ tham chiếu tới trước; nguồn bộ mã (k-means) ở ghi chú diễn giả `s04-02`, `s04-10`; lý do VQ không đủ ở `s04-03` (hình S14); "4 cách ghép" ở S15; hình bảng tra S16b; câu hỏi mới A–D; bất biến trên bảng vết; tính đúng theo $\widetilde d$. T5, T10–T15 (tách `s04-11`, bỏ `s04-05`) không làm (mục 18) | `s04-00`–`s04-12` |
+| mạch 5 | chấp nhận: lead nêu lý do; vì sao sót ở `s05-01`; nguồn tâm thô ở `s05-02`; trang ý tưởng mới với hình S31; $\hat y=\mu_i+\hat e$ và bảng ba điểm cùng mã ở `s05-04`; dòng "Mới:" trên listing; chạy tay bốn hàng; bỏ trang cài đặt; mô hình và cột so sánh quét mã PQ ở `s05-08`; câu hỏi bài tập nêu 20 ứng viên | `s05-00`–`s05-09` |
+| mạch 2 | chấp nhận: lead có số; dòng lý do của Mệnh đề 07.4; bất đẳng thức tam giác có chú giải; định nghĩa cực tiểu cục bộ trên trang ví dụ; trang ý tưởng chùm với hình S5b; ký hiệu $\prec$ và "Nhắc lại:" ở listing; cột $\lvert V\rvert$ ở bảng vết; dòng bất biến; bộ nhớ và trường hợp trung bình ở `s02-12` (Đ9) | `s02-00`–`s02-13` |
+| mạch 1 | chấp nhận: dòng heap ở `s01-02`; vai trò trong hệ thống thật ở `s01-05` (Đ14); công thức độ thu hồi có chú giải, sửa ngoặc S2; ý tưởng và chi phí QUÉT-ĐẦY-ĐỦ có chú giải; nhãn S3; tiêu đề hai trang ứng dụng nêu bài toán; cột vai trò đổi gì lấy gì (Đ15); mô hình ở `s01-12` | `s01-02`–`s01-13` |
+| toàn bài | chấp nhận Đ1–Đ3, Đ5–Đ9, Đ12, Đ14–Đ16 và lead trang tiêu đề có số kế thừa (Đ10, viết thành câu khẳng định hay câu hỏi có số); Đ4, Đ11, Đ13 không làm (mục 18) | như các dòng trên |
+
+## 18. Đề xuất vòng 1 chưa làm
+
+Các đề xuất dưới đây chờ tác giả hay đã có quyết định ngược lại; không đưa lại vào vòng sau trừ khi tác giả yêu cầu.
+
+| Báo cáo | Đề xuất | Lý do không làm |
+|---|---|---|
+| toàn bài Đ4 | thêm trang "Ý tưởng: ghép tâm con thành tập tích" ở mạch 4, lấy chỗ của trang cài đặt mạch 5 | chuyển trang giữa hai mạch là thay đổi cấu trúc; chỗ trống ở mạch 5 dùng cho trang ý tưởng phần dư (báo cáo mạch 5); ý tập tích nằm ở `s04-03` (hình S14) và S15 ("4 cách ghép") |
+| toàn bài Đ11 | bỏ trắc nghiệm ở `s03-09`, đặt câu hỏi mạch ở trang chi phí | trang chi phí `s03-10` đã ở trần 40; câu hỏi `s03-09` có ba phương án sai ứng với ba nhầm lẫn thật (NT33) |
+| toàn bài Đ13 | `s02-11` thành trang chạy tay ▶ | trang là câu hỏi của mạch, lời giải trên mặt trang; vết bốn lượt ở ghi chú diễn giả; hình chồng lớp thêm bốn tệp cho một lần chạy mà `s02-06`, `s02-07` đã chạy tay cùng thủ tục |
+| mạch 4 T5, T10–T15 | tách `s04-11` thành hai trang, gộp `s04-05` vào trang thứ hai | đã quyết ở cổng (mục 14, điểm 2); thêm trang vượt trần 72 |
+| mạch 1 | bài tập cuối mạch mở đầu | mạch mở đầu theo khung NT11; bước 10 chỉ áp dụng cho mạch thuật toán (NT-DSFA-14); trần 72 |
+| mạch 1 | nhãn "cả LSH" trên S1 | băm nhạy cảm cục bộ chỉ xuất hiện ở mạch 6; nhãn đưa tên chưa định nghĩa vào mạch mở đầu |
+| mạch 1 | hình lưới ở `s01-10` | trang câu hỏi trắc nghiệm, lời giải là một số; có hình thì trần 30 buộc bỏ phương án hay dòng lời giải |
+| mạch 1 | nêu tên DiskANN | ghi chú 2d13b51 không dẫn hệ thống này (P1) |
+| mạch 1, toàn bài | thẻ "bài toán 1 · mạch 2–3" trên S1 | số mạch trên hình là chỉ dẫn điều hướng (VP8, VP22); giữ "bài toán 1", "bài toán 2" |
+| mạch 2 | "bộ nhớ tạm không giới hạn" ở `s02-12` | ghi chú không có phát biểu này (P1) |
+| mạch 2 | hình nhỏ ở `s02-10` | trang "Tính đúng:" ở trần 50 không hình; thêm hình thì trần 30 |
+| mạch 2 | tách thêm fragment trong `s02-06`, `s02-07` | mỗi trang đã có một fragment mỗi lượt (3 và 4 lượt); tách nữa thì một lượt thành hai bước không có trong ghi chú |
+| mạch 5 | "nguồn 2: xem bài tập cuối mạch" ở `s05-07` | chỉ dẫn tới trang sau (VP22); nguồn thiếu thứ hai nêu trực tiếp trên `s05-07` |
+| mạch 7 H4 | biểu đồ thanh "mã hóa $k^*D$" ở lời giải 07.15 | lời giải đã có bảng ba cấu hình; hình thứ hai trên cùng trang làm trần 30 |
+| mạch 7 H5 | hình `tich-va-tu-do-slide.svg` | ví dụ do người rà dựng, không có trong ghi chú (P1, NT23: một ví dụ mỗi mạch) |
+| mạch 7 H7 | hình thay hàng "phép tính" ở `s07-11` | trang đề bài; bảng số phép tính là dữ kiện tính được, hình không thêm thông tin |
+| mạch 7, mục 3 | hàng VQ 32 bit ($2^{32}\cdot64$ số thực) ở lời giải 07.12 | `exercises.md` 8954d7a không có so sánh này (BT-DSFA-11: lời giải khớp `exercises.md`) |
+| mạch 7 | so với mốc quét toàn kho trong lời giải 07.16 | `exercises.md` không có mốc này; dòng mô hình nêu $N=10^4$ và giả thiết cân bằng |
+| mạch 7 | số đo của sổ thực hành ngoài ô đã dẫn (K10) | chỉ dùng số mà ghi chú và `exercises.md` dẫn; số khác cần kiểm nguồn, chờ tác giả |
+
+## 19. Phản hồi vòng 2
+
+Tám báo cáo rà vòng 2: `nhan-xet-claude-storyboard-{toan-bai,mach1..7}-2026-12-23-vong2.md` (điểm: toàn bài 8–9; mạch 1, 2, 5: 8–8,5; mạch 3: 7–7,5; mạch 4: 7–8,5; mạch 6: 6–8; mạch 7: 7–7,5). Phân loại theo `phan-loai-sb-v2.md` của điều phối viên; thứ tự sửa: mạch 6, mạch 3, mạch 7, mạch 4, rồi mọi chỗ "không rút ra được" của mạch 1, 2, 5 và toàn bài. Không đổi mã trang, không thêm hay bỏ trang (72 + 14). Tiêu đề đổi: `s01-11` "Ứng dụng của bài toán 1: đồ thị phân tầng (hierarchical navigable small world, HNSW)", `s01-13` "Ứng dụng của bài toán 2: lượng tử hóa tích (product quantization, PQ)", `s02-04` "Ý tưởng: tìm kiếm chùm (beam search), bề rộng $ef$", `s03-10` "Chi phí: TÌM-HNSW", `s07-10` và `s07-13` bỏ ", câu (c)". Hình mới S32 (`truc-U-slide.svg`, `s03-08`). Mỗi trang sửa ghi lý do ở trường "Quyết định" (cụm "vòng 2", kèm báo cáo).
+
+| Báo cáo | Xử lý | Chỗ sửa chính |
+|---|---|---|
+| mạch 6 (ưu tiên 1) | chấp nhận: kể lại được từng thuật toán, bảo đảm và lý do đúng; liên kết ví dụ–toán | `s06-01` (nhãn S21 đủ số, ba bước loại có số); `s06-02` (hai tính chất chung thành công thức có chú giải; cột "Cách chạy" kể từng thuật toán bằng thao tác; S23 thêm tên phương pháp, nguồn thiếu, GIỮ-K-NHỎ-NHẤT gọi lại, bước dựng, mũi tên 125,5 TB); `s06-03` (bảo đảm: "tốt nhất trong tập đã đo"; PQ: "sai lệch ≤ sai số nén"; IVF: truy vấn dư riêng); `s06-04` (bất biến từng thuật toán, chi phí theo trường hợp, IVF đủ ba số hạng, HNSW nêu cận $4\log_2N$); `s06-05` (số hạng (3) $N/k_c$, dấu bằng, "×13" trên S24); `s06-06` (chú giải ba số hạng theo $n_c$, dòng thay số $2{,}0$ ms); `s06-07` câu 1 |
+| mạch 3 (ưu tiên 2) | chấp nhận | `s03-01` (cung $a_4$–$a_8$ "không dùng": thêm một cạnh dài vẫn 6 bước); `s03-02` (định nghĩa tầng ngẫu nhiên, công thức $Y_h$, nhãn "chọn đều để đếm", "cạnh dài"); `s03-04` ($V_0$ trong bảng, "3 bước thay 6; 12 phép đo thay 9"); `s03-05` (bảo đảm và không bảo đảm hai hàng); `s03-06` (ý tưởng chèn, chi phí CHÈN-HNSW, chú thích listing); `s03-07` (bất biến gắn với bước); `s03-08` (hình S32 trục $U$, $\mathbb E[\ell]=\rho+\rho^2+\cdots$); `s03-09` (lý do dấu "≤"); `s03-10` (chỉ TÌM-HNSW; lý do của $4\log_2N$: mỗi tầng tối đa 1 bước, 4 phép đo; một đơn vị); `s03-11` (Mô hình số thực 4 byte, dòng giới hạn); `s03-12` |
+| mạch 7 (ưu tiên 3) | chấp nhận: mỗi lời giải có hình hay bảng có nhãn; chỉ số mảng và phép ghép trên mặt trang; câu chữ bám `exercises.md` | lead `s07-00`; S26, S28, S29, S30 thêm nhãn; `s07-04`, `s07-05` (ánh xạ chỉ số vào công thức hiển thị); `s07-06`, `s07-07` (MSE "theo bài giảng", chú giải MÃ-HÓA-PQ); `s07-08`–`s07-10` (ranh giới tăng dần, "opt", "×16"); `s07-11` (`np` không phải nprobe); `s07-12` (16 + 8 byte, chú giải ba số hạng); `s07-13` (S30 bố cục ô như S18, "đo đúng: không giảm") |
+| mạch 4 (ưu tiên 4, cân bằng trực giác–chứng minh) | chấp nhận: ngân sách vào Mô hình; nghĩa của $d_{(K)}$ và khe trên S12; $\hat x=c_1$; giới hạn VQ có kết quả "không lưu được"; cặp đối "lưu / tái dựng" trên S14; tổng theo đoạn ở S15; lý do của $k^*D$ và chi phí MÃ-HÓA-PQ (`s04-05`); nguồn của $0{,}2646$ và số lệch theo đoạn (`s04-07`); Đầu ra (`s04-08`); hai fragment mỗi lượt *chấm mã*, *giữ* (`s04-09`); dòng xếp lại (`s04-10`); bất biến ba bước, "mọi trường hợp", $\tC mk^*$ ô, so với quét đầy đủ (`s04-11`); khép vòng mã PQ của $q$ (`s04-12`); nhãn bước siêu dữ liệu | `s04-00`–`s04-12` |
+| mạch 1 | chấp nhận các chỗ "không rút ra được": 4 byte và 1 TB trên S1; nghĩa của *có*, so cặp theo từ điển, lý do hàm riêng (chú thích trong cột phải listing `s01-07`); S3 trong suốt, cộng dồn, lớp 6 cho bước đảo; Mô hình `s01-09` chỉ giới hạn thời gian; `s01-11` một cột tham số chung (`efSearch`, `ef`, `hnsw.ef_search`), hai phía của đánh đổi; `s01-13` $m$, $\mathit{nbits}$ đo gì, bỏ `nprobe`; `s01-12` vẫn 10 ms, đơn vị 4 byte, "nén ít nhất"; mục 12 ghi chỗ lệch bước 10 | `s01-05`, `s01-07`, `s01-08`, `s01-09`, `s01-11`–`s01-13` |
+| mạch 2 | chấp nhận: lỗi lượt 3 ở `s02-06`; vai trò của $C$ và lý do dừng (`s02-04`, S5b cùng cách vẽ, nhãn $ef=1$, $ef=3$); Hệ quả "vì (a), (b)" (`s02-09`); tiền đề "rời $W$ không quay lại" và Khởi tạo bằng QUÉT-ĐẦY-ĐỦ (`s02-10`); $s_{id}$ và hệ quả "đường dài, đo nhiều" (`s02-12`); $\lvert V\rvert$ thay $n_c$ (`s02-01`); danh sách kề trên `s02-02`; Đầu ra (`s02-05`); dòng so với đi tham lam (`s02-07`); nhãn S7; lead `s02-00` thành câu khẳng định | `s02-00`–`s02-12` |
+| mạch 5 | chấp nhận: lead so với 10 ms; $d^2$ tới bốn tâm trên S18 và lớp 1 của S20; phản ví dụ $t\bmod4$ trên mười sáu điểm; nhãn S31; cột đối chứng "một bảng $\tilde q_1$", tọa độ truy vấn dư, đẳng thức với $e$, khung "gốc chung" thay nhãn "sai bảng" (`s05-04`); gốc heap trên các lớp và bước sắp kết quả (`s05-06`); ví dụ của nguồn 2 và QUÉT-MÃ-PQ ở trường hợp biên (`s05-07`); dữ kiện thay số, hàng $n_c$ và bộ nhớ $5{,}2$ TB (`s05-08`) | `s05-00`–`s05-09` |
+| toàn bài | chấp nhận A2, A3, A5 (theo cách của báo cáo mạch 1), B2 (lead `s03-00`), các ý nhóm C ở `s02-01`, `s02-12`, `s03-02`, `s03-09`, `s04-03`, `s06-04`, `s06-05`, dải quy trình trên S1; A4 làm trên S21 (nhãn "băm (Bài 06)", ghi chú diễn giả), không trên S1 (mục 18); A1, B1, B3, B4 và hai ý nhóm C không làm (mục 20) | như các dòng trên |
+
+Sau sửa: 72 + 14 trang; bộ đếm `chk-sb-dem-07.py` báo 0 trang vượt trần, trung vị phần giảng 30, cả deck 30; `chk-sb-dong-07.py` không báo; mọi dòng listing hai cột ≤ 38 ký tự (`cong/chk-cot.py`).
+
+## 20. Đề xuất vòng 2 chưa làm
+
+Các đề xuất dưới đây chờ tác giả hay trái một quy tắc; không đưa lại vào vòng sau trừ khi tác giả yêu cầu. Đề xuất đã ghi ở mục 18 không xét lại (nhãn "cả LSH" và thẻ "mạch 2–3" trên S1; `s02-11` thành trang ▶; tách fragment `s02-06`, `s02-07`; hàng VQ 32 bit của 07.12; mốc quét toàn kho của 07.16; H7).
+
+| Báo cáo | Đề xuất | Lý do không làm |
+|---|---|---|
+| mạch 6, mạch 4 | chữ tiếng Việt trong chỉ số dưới của `\underbrace` thay `.formula-legend` | không có chữ tiếng Việt trong `\text{}` (NT32); chú giải giữ dạng (k) và `.formula-legend` |
+| mạch 6 | dòng "Bộ nhớ: hình trang 6.1" | chỉ dẫn điều hướng (VP8, VP22) |
+| mạch 6 | số độ thu hồi của mười sáu điểm ở bước 3 của S21 | ví dụ thứ hai trong mạch Tổng kết (NT23); độ thu hồi của kho lớn chỉ biết khi đo, có thể giảm khi mở thêm (Bài tập 07.16 (c)) |
+| mạch 6 | câu tự kiểm tra 10,9 ms | ghi chú không có số này (P1) |
+| mạch 7 | chứng minh hai dòng "MSE tăng theo $m$" ở lời giải 07.15 | `exercises.md` chỉ nêu nhận định của bài giảng 8 (BT-DSFA-11) |
+| mạch 7 | số đo của sổ thực hành ở ô 99, ô 151–155 trên mặt trang | là câu (c), (d) làm ở nhà; lead `s07-00` nói chạy sổ ở nhà để kiểm |
+| mạch 7 | hàng tỷ lệ lập bảng (%) ở lời giải 07.16 | `exercises.md` không có số này (BT-DSFA-11) |
+| mạch 7 | số minh họa trên S30 | không có trong ghi chú và `exercises.md`; S30 giữ sơ đồ không số |
+| mạch 3 | đồng bộ `storyboard-chung.md` | không thuộc phạm vi ghi của người viết storyboard; điều phối viên đồng bộ |
+| mạch 3 | dùng lại hình ở `s03-10` | trang có hình thì trần 30, trang đang 40 |
+| mạch 3 | "cạnh hai chiều; CẮT-BẬC có thể để lại cạnh một chiều" | ghi chú không có phát biểu này (P1) |
+| mạch 4 | bỏ `.formula-legend` ở `s04-01` để bù số đếm | chú giải là thành phần bắt buộc của công thức trung tâm (NT31); số đếm bù bằng nhãn S12 |
+| mạch 4 | tên "bảng của $x$" ở `s04-04` | trang có hình ở 29/30; tên này thêm 3 đơn vị |
+| mạch 4 | nhãn "≈137 GB", "8 KB" trên S14 | hai số không có trong ghi chú (P1); cần bổ sung chú thích hình của ghi chú trước |
+| mạch 4 | tách tốt nhất, xấu nhất cho phần heap ở `s04-11` | ghi chú chỉ nói "trong mọi trường hợp" (P1); mặt trang ghi đúng cụm này |
+| mạch 4 | chuyển `s04-05` ra sau `s04-11` | đổi thứ tự cụm trong mạch không cần cho việc kể lại; giữ vị trí, ghi lệch có chủ ý ở mục 12 |
+| mạch 1 | dòng "số thực 4 byte" và "hòa thì chỉ số nhỏ trước" trên `s01-02` | giữ trung vị phần giảng ≤ 30; hai ý nằm ở nhãn S1 ("4 byte mỗi số") và chú thích listing `s01-07` ("so cặp theo từ điển") |
+| mạch 1 | câu "Chỉ mục phải chọn vài triệu véc-tơ đáng đo." trên `s01-10` | giữ trung vị phần giảng ≤ 30; câu nằm ở ghi chú diễn giả |
+| mạch 2 | mở rộng "Nhắc lại:" ở `s02-05` | giữ trung vị phần giảng ≤ 30; chỉ thêm dòng Đầu ra |
+| mạch 2 | thêm lý do vào từng hàng bảng cài đặt `s02-08` | giữ trung vị phần giảng ≤ 30; lý do ở ghi chú diễn giả |
+| mạch 2 | hàng "bảy đỉnh" ghi "$ef=1$ (đi tham lam)" ở `s02-12` | trang ở trần 40 |
+| mạch 5 | câu hỏi mạch mới "mở thêm $L_3$" ở `s05-06` | trang có hình ở 30/30; thêm câu hỏi và lời giải mới vượt trần |
+| mạch 5 | lý do "vì sao không mã hóa $y$ trực tiếp" trên mặt trang `s05-03` | ghi chú không nêu lý do (P1); hình S31 ghi trục "0 tới 10" và "$-2$ tới 3" |
+| mạch 5 | chuyển cột "Cách sửa" của `s05-09` vào lời giải | trang ở trần 40; ý "xếp lại không cứu được điểm chưa chấm" ở ghi chú diễn giả |
+| toàn bài A1 | trang chạy tay "mười sáu điểm, bốn tầng" và gộp `s03-08`, `s03-09` | dữ liệu không có trong ghi chú (P1), ví dụ thứ hai của mạch 3 (NT23), gộp và thêm trang là đổi cấu trúc; lý do của $4\log_2N$ đặt trên `s03-10` |
+| toàn bài B3 | lead `s04-00` nêu $12\,552{,}5$ byte | lead giữ "tối đa 600 byte thay 12 288" theo báo cáo mạch 4 |
+| toàn bài B4 | sửa bảng mạch của `storyboard-chung.md` | không thuộc phạm vi ghi; mục 5 của storyboard này đã khớp S21 và có S32 |
+| toàn bài C | ví dụ số một chiều trên tam giác S12 ($q=0$, $y=1$, $\hat y=1{,}3$) | ví dụ không có trong ghi chú (P1), ví dụ thứ hai của mạch 4 (NT23) |
+| toàn bài C | bất biến `s04-11` dạng "như QUÉT-ĐẦY-ĐỦ" | làm theo báo cáo mạch 4 (ba bước Khởi tạo, Duy trì, Kết thúc) |
+
+
+## 21. Phản hồi vòng 3
+
+Lượt sửa cuối theo tám báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong3.md`, ưu tiên mạch 6, mạch 7, mạch 3. Chỉ sửa mục nhỏ: chỗ "không rút ra được", nhãn, câu khẳng định của hình, giả thiết thiếu, số. Đề xuất cấu trúc ở mục 22. Đề xuất đã bác ở mục 18 và 20 không xét lại.
+
+| Báo cáo | Chấp nhận (chỗ sửa) | Bác bỏ hay hoãn, lý do |
+|---|---|---|
+| mạch 6 (ưu tiên 1) | `s06-01`: "đạt ngưỡng" như ghi chú Mục 6; S21: "tăng nprobe" chạm đường 10 ms ("tới 10 ms"), băm ở mép trên có nhãn "thêm 8 byte mỗi bảng", nhãn "4 byte mỗi số", mô tả hình bỏ lần lặp "quét đầy đủ". `s06-02`: S23 nhãn hàng "· (1)", "· (2)", một hộp QUÉT-ĐẦY-ĐỦ rẽ hai nhánh, nhãn vai trò gộp tên phương pháp, nhãn ý tưởng mỗi hộp, hộp LẬP-BẢNG-TRA · CHẤM-MÃ, "dựng: tầng ngẫu nhiên", "dựng: gán danh sách". `s06-03`: nghĩa của $v_0$ ở ghi chú diễn giả. `s06-04`: bất biến $H$ "trong số đã đo", chi phí cân bằng "nhỏ nhất". `s06-05`: tiêu đề "giả thiết cân bằng khi đo", Mô hình "truy vấn cùng phân phối kho", S24 bỏ cột chồng và cột quét đầy đủ (số vào ghi chú diễn giả). `s06-06`: ký hiệu ba số hạng vào chỉ số dưới của `\underbrace`, fragment 4 "khi cân bằng" | chữ tiếng Việt dưới `\underbrace` (công thức bộ nhớ dưới bảng `s06-04`, công thức (1) của `s06-02`, vế trái ở `s06-05`, fragment 1 của `s06-06`): NT32; ô "mười sáu điểm" trên S21: đã bác ở mục 20; "điểm vào ở tầng cao nhất" trên mặt `s06-03` và hàng HNSW "tầng 0 tới $N-1$" ở `s06-04`: hai trang ở trần 60, cận đã có ở `s03-10`; "$10^{12}$ phép tính/s" và "so với $m=512$" ở `s06-06`: trang ở 58/60, mỗi ý thêm 4–6 đơn vị; câu 1 của `s06-07` viết lại: thêm 1 đơn vị, vượt trần 40; đổi chỗ `s06-03` ↔ `s06-04`: mục 22 |
+| mạch 7 (ưu tiên 2) | `s07-00` theo NT-DSFA-17; `s07-01` "ô đếm từ 0; `d` $=64$"; tiêu đề `s07-04`, `s07-05` "tái dựng `xb[123]` (đếm từ 0)", câu (b) nêu ô 97 so gì; S29 dải "xb[123]", "khác ŷ₁₂₃"; `s07-06` trích dẫn bài giảng 8 vào ghi chú diễn giả, dòng nối 32 bit của 07.12 với 48 bit; `s07-07` bỏ "đo ở nhà (câu (c))"; `s07-08` câu nối đủ động từ, trích dẫn vào ghi chú diễn giả; S28 nhãn "$k_c^{\mathrm{opt}}$=128"; `s07-11` "cỡ danh sách trung bình", dòng `np`; `s07-12` $n_c=N/k_c\cdot\mathit{nprobe}$ trong công thức hiển thị; S30 nhãn "nguồn 1: không tăng", "nguồn 2: tăng được"; `s07-13` so $\widetilde d$ với $\widetilde d$ | hàng VQ 32 bit ở `s07-03`, chứng minh MSE ở `s07-07`, mốc quét toàn kho và tỷ lệ lập bảng ở `s07-12`: đã xét ở mục 18, 20 (BT-DSFA-11); "dãy $F$ giảm rồi tăng" ở `s07-10`: lời giải của `exercises.md` lập luận bằng ranh giới tăng dần (BT-DSFA-11); "(so ở 07.16)" ở `s07-08`: chỉ dẫn tới trang sau (VP22); câu (b) mới của `s07-06` "vì sao $m$ nhỏ cho MSE không lớn hơn": `exercises.md` chỉ hỏi thứ hạng theo nhận định của bài giảng |
+| mạch 3 (ưu tiên 3) | `s03-10`: sửa câu sai "mỗi tầng tối đa 1 bước" (tầng 2 của ví dụ đi 2 bước): cận chỉ cho đường thẳng $N=2^n$, $Y_h$ là bội của $2^h$, tiền đề "điểm vào gần $q$ nhất ở $Y_{h+1}$", $\lvert V_h\rvert\le4$ trong công thức hiển thị, "chỉ tầng 0: tới $N$", Việc của sinh viên khớp mặt trang. S10: "K = ef = 3", "2 bước", "1 bước", "gần $q$ nhất", "chỉ thêm $a_6$". S8: khoảng cách tới $q$, $q$ trên hai hàng, "có ích". `s03-06`: câu cạnh dài một dấu hai chấm, `ep ← {đỉnh đầu của W}` như `s03-03`. S11: $x$ chỉ ở tầng $h\le\ell$. `s03-08`: RÚT-TẦNG thành công thức hiển thị, (3) dạng $\sum_{h\ge1}\Pr[\ell\ge h]$, chú giải "bản sao ở tầng trên", $\mathbb E[\ell]=1/15$, dòng "Rút độc lập với vị trí". `s03-09`: lý do của "$\le$" ($\mathbf 1[\lvert Y_9\rvert\ge1]\le\lvert Y_9\rvert$), $\Pr[L\le8]\ge0{,}854$, "TÌM-HNSW: $L+1\le9$ lời gọi". `s03-12`: $M_{\max0}=32$ rồi 24 trong đề | $K$ trên dòng dữ kiện `s03-04`: trang có hình ở trần 30, $K$ thành nhãn S10; "ngân sách" ở `s03-11`: vượt trần 40; ba chỗ sửa ở `s03-05`: trang ở 49/50; gộp bốn tham số của `s03-07` vào một khối KaTeX: một khối có bốn quan hệ (`chk-sb-dong-07.py`, INLINEREL); "vừa khi trung bình $\le32$ mã" ở `s03-12`: trang ở trần 40; đổi chỗ trang chi phí: mục 22 |
+| mạch 1 | S3: bước vun lại heap ("nổi lên gốc", "chìm xuống", "gốc mới", "ở lại gốc"); listing `s01-07` chú thích "thay gốc, vun lại", dòng ≤ 34 ký tự; mục Quyết định của `s01-11` khớp mặt trang; số dòng `s01-07` "7; 10" ở mục 4.1 | nhãn "LSH: vẫn vượt" và thẻ "mạch 2, 3" trên S1: đã bác ở mục 18; dòng ý tưởng, chú giải `s01-07` và dòng Nhắc lại `s01-02` dài thêm: giữ trung vị phần giảng ≤ 30; `s01-11` viết lại hai dòng: vượt trần 40; `s01-13`, `s01-12` thêm chữ: hai trang ở trần 40 hay sát trần; `s01-10` câu lời giải dài hơn: đã bác ở mục 20; phương án A, B cho bài tập cuối mạch 1: mục 22 |
+| mạch 2 | S5b khung $ef=1$ vẽ cùng cách khung $ef=3$ (hộp $W$, $C$, "chờ mở", "mở tiếp", "rời $W$"); S6 nhãn "$f$" mỗi lớp | dòng chữ mới ở `s02-04`, `s02-03`, `s02-05`, `s02-10`, `s02-01`, `s02-12`, `s02-08`: các trang ở trần (30, 40, 50) hay giữ trung vị; tách hàng 4 của `s02-07` thành hai lượt bấm: đổi cách chạy tay đã chốt ở §2 (mỗi lượt một fragment); "$\operatorname{recall@}2=0$" ở `s02-11`: số không có trong ghi chú (P1); `s02-11` thành trang ▶: mục 22 |
+| mạch 4 | S15 bốn cách ghép dạng tổng; S16 nhãn "d² ước lượng", "d² đúng"; S14 nhãn "256⁴ = 2³²"; Đầu vào `s04-08` ghi $\mathit{ma}_1,\ldots,\mathit{ma}_N$; listing `s04-08` ≤ 34 ký tự | chữ tiếng Việt dưới `\underbrace` ở `s04-11`, `s04-03`, `s04-01`: NT32; bỏ `.formula-legend` ở `s04-01`, `s04-11`: đã bác ở mục 20 (NT31); dòng bộ nhớ thêm ở `s04-11`: trang ở 50/50; tên trục S12 "khoảng cách đúng", tiêu đề mới `s04-07`, hàng "xếp lại" và "không lấy căn" ở `s04-10`: hoãn, không ảnh hưởng kể lại; nhãn số một chiều trên S12: đã bác ở mục 20 |
+| mạch 5 | `s05-06`: tọa độ phần dư $e(y)$ trong ô "Chấm $d^2$" (số của S31; đã tính lại cả tám giá trị, ví dụ $\tilde q_1-e(y_7)=(-2{,}5;0{,}5)$ cho $6{,}5$); nhãn "không giữ" của $y_4$ thuộc lớp 5; `s05-08`: $s_{id}=8$ trong dòng Mô hình, ô bộ nhớ "$(\tC m+s_{id})N=5{,}2$ TB; tâm thô $1{,}23$ GB"; listing `s05-05` ≤ 34 ký tự, nhãn `▷ giữ` đứng riêng | câu hỏi "mở thêm $L_3$" ở `s05-06`: đã bác ở mục 20; dòng kết mới ở `s05-04`, `s05-07`, `s05-02`: các trang ở trần; cột "Cách sửa" ở `s05-09`: đã bác ở mục 20; lý do "dùng chung" ở `s05-03`: ghi chú chưa có câu này (P1), mục 22 |
+| toàn bài | 1.4 (1) `s03-10` như báo cáo mạch 3; (2) `s05-08` như báo cáo mạch 5; (3) `s01-11` mục Quyết định; C: `s06-05` chú giải (1) có giả thiết qua dòng Mô hình | A1 (trang mười sáu điểm), A4 (`s02-11` thành trang ▶): mục 22; A3 tiêu đề cột "Bề rộng chùm $ef$" ở `s01-11`: trang ở 39/40; "vài danh sách" ở `s01-13`: "danh sách" chưa học ở mạch 1 (quyết định vòng 2 của trang này); C `s02-12`, `s02-01`, `s04-03`: các trang ở trần; B: `storyboard-chung.md` ngoài phạm vi ghi (mục 22) |
+
+Sáu trang tiêu đề mạch sửa theo NT-DSFA-17: bỏ dòng dẫn; dòng từ khóa liệt kê kiến thức sinh viên nắm được sau mạch, theo thuật ngữ ghi chú, không số hay đối tượng của ví dụ; ghi chú diễn giả nêu kết quả kế thừa, ý cốt lõi (nội dung của dòng dẫn cũ) và đầu ra.
+
+Sau sửa: 72 + 14 trang; `chk-sb-dem-07.py` báo 0 trang vượt trần, trung vị phần giảng 30, cả deck 30; `chk-sb-dong-07.py` không báo; mọi dòng listing hai cột ≤ 34 ký tự, ≤ 14 dòng mỗi cột (`v2/chk-cot34.py`).
+
+## 22. Đề xuất cho tác giả
+
+Storyboard chốt sau 3 vòng. Các đề xuất dưới đây đổi cấu trúc, cần thêm nội dung vào ghi chú hay ngoài phạm vi của storyboard; chờ tác giả quyết.
+
+| Nguồn | Đề xuất | Lý do đề xuất | Lý do chưa làm |
+|---|---|---|---|
+| mạch 3, toàn bài 4.3 | đưa trang chi phí TÌM-HNSW (`s03-10`) lên ngay sau `s03-05`; thứ tự mới: mã giả, chạy tay, tính đúng, chi phí truy vấn, hai trang CHÈN-HNSW, phân phối tầng, kho mười tỷ, bộ nhớ, bài tập | TÌM-HNSW đi trọn một vòng; trang chi phí đứng ngay sau ví dụ ba tầng | đổi thứ tự cụm và đánh số lại mã trang |
+| toàn bài A1 | thay `s03-09` bằng trang chạy tay "đường thẳng mười sáu điểm, bốn tầng" ($q=13{,}4$, $K=ef=1$; bảng vết bốn tầng, 12 phép đo so với 15 của một tầng); câu hỏi mạch 3 chuyển sang trang này | sinh viên thấy được lập luận "mỗi tầng trên tối đa 1 bước" thay vì đọc nó | dữ liệu không có trong ghi chú (P1); ví dụ thứ hai của mạch 3 (NT23); cần thêm ví dụ vào ghi chú §3.2 trước |
+| mạch 6 | đổi chỗ `s06-03` ↔ `s06-04` (bất biến và chi phí trước, bảo đảm và giả thiết sau) | giả thiết cân bằng của trang bảo đảm dẫn thẳng sang `s06-05` | đổi thứ tự trang của mạch Tổng kết |
+| toàn bài A4, mạch 2 | `s02-11` thành trang chạy tay ▶ (bảng vết bốn lượt với $ef=2$, S7 bốn lớp, lời giải là fragment cuối) | câu hỏi của mạch 2 có lượt bấm, sinh viên đoán trước khi xem | đổi loại trang và quy ước fragment (§0 mục 5, §2); nêu lần thứ hai |
+| mạch 1 | bài tập cuối mạch 1: (A) ghi ngoại lệ "câu hỏi `s01-10` thay bài tập cuối mạch, Bài tập 07.1, 07.2 ở bảng bài tập về nhà"; (B) gộp `s01-09`, `s01-10`, trang được giải phóng dùng cho Bài tập 07.2 | bước 10 của NT-DSFA-14 cho mạch mở đầu | (A) thuộc `storyboard-chung.md`; (B) đổi cấu trúc mạch 1 |
+| mạch 5 | câu "mỗi danh sách một bộ mã con thì phải học và lưu $k_c$ bộ; phần dư cho phép một bộ" trên `s05-03` | lý do "dùng chung" của mã hóa phần dư | ghi chú chưa có câu này (P1); cần sửa ghi chú trước |
+| mạch 2 | "$\operatorname{recall@}2=0$" ở lời giải `s02-11` | áp dụng công thức trung tâm của mạch trên đồ thị bảy đỉnh | số không có trong ghi chú (P1) |
+| mạch 7 | "Hiệu tăng theo $k_c$ nên dãy $F$ giảm rồi tăng: chỉ cần so cặp kề." ở `s07-10` | nêu lý do của cách chọn theo ranh giới | lời giải `exercises.md` không có câu này (BT-DSFA-11) |
+| mạch 3, mạch 7, toàn bài B | đồng bộ `storyboard-chung.md`: mô tả `s03-10` bỏ "12 so với 9"; trang đầu tiên của $m_L$ là `s03-06`; nhãn bước của `s03-08`, `s03-09`; hàng mạch 3 cột "Đầu ra" thêm cận $4\log_2N$ và "$L+1\le9$ lời gọi"; liên kết 6 → 7 theo thứ tự bài mới; ngoại lệ §0.4 sửa thành 34 ký tự | khớp storyboard này | ngoài phạm vi ghi của người viết storyboard; điều phối viên đồng bộ |

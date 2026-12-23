@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 334" role="img" aria-labelledby="t d"><title id="t">Số tâm thô tốt nhất theo cỡ kho</title><desc id="d">Trục N thang log từ 10² tới 10⁷, bốn vùng 64, 256, 1024, 4096. Ba ranh giới nét đứt 1 092; 17 476; 279 620, hai ranh giới liền nhau gấp 16 lần. Dưới mỗi vùng: N ≤ 1 092; 1 093–17 476; 17 477–279 620; N ≥ 279 621. Dưới ranh giới: k_c,opt = 128, 512, 2048, cung ×4 giữa hai giá trị liền nhau. Chấm 2²⁰ trong vùng 4096: câu (b).</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1150" height="334" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="40.0" y="80.0" width="222.2" height="70.0" rx="0" fill="#dbe8f8" stroke="none" stroke-width="0"/>
+<text x="151.1" y="136.0" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="bold">64</text>
+<rect x="262.2" y="80.0" width="257.7" height="70.0" rx="0" fill="#edf4ff" stroke="none" stroke-width="0"/>
+<text x="391.0" y="136.0" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="bold">256</text>
+<rect x="519.9" y="80.0" width="257.7" height="70.0" rx="0" fill="#dbe8f8" stroke="none" stroke-width="0"/>
+<text x="648.7" y="136.0" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="bold">1024</text>
+<rect x="777.6" y="80.0" width="332.4" height="70.0" rx="0" fill="#f6e3d9" stroke="none" stroke-width="0"/>
+<text x="943.8" y="136.0" font-size="26" fill="#B15A2B" text-anchor="middle" font-weight="bold">4096</text>
+<line x1="40.0" y1="150.0" x2="1110.0" y2="150.0" stroke="#233247" stroke-width="2.5"/>
+<line x1="40.0" y1="150.0" x2="40.0" y2="158.0" stroke="#5b6778" stroke-width="2"/>
+<text x="40.0" y="180.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">10²</text>
+<line x1="254.0" y1="150.0" x2="254.0" y2="158.0" stroke="#5b6778" stroke-width="2"/>
+<text x="254.0" y="180.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">10³</text>
+<line x1="468.0" y1="150.0" x2="468.0" y2="158.0" stroke="#5b6778" stroke-width="2"/>
+<text x="468.0" y="180.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">10⁴</text>
+<line x1="682.0" y1="150.0" x2="682.0" y2="158.0" stroke="#5b6778" stroke-width="2"/>
+<text x="682.0" y="180.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">10⁵</text>
+<line x1="896.0" y1="150.0" x2="896.0" y2="158.0" stroke="#5b6778" stroke-width="2"/>
+<text x="896.0" y="180.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">10⁶</text>
+<line x1="1110.0" y1="150.0" x2="1110.0" y2="158.0" stroke="#5b6778" stroke-width="2"/>
+<text x="1110.0" y="180.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">10⁷</text>
+<line x1="262.2" y1="56.0" x2="262.2" y2="160.0" stroke="#9b2226" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="262.2" y="48.0" font-size="22" fill="#9b2226" text-anchor="middle" font-weight="bold">1 092</text>
+<text x="262.2" y="262" font-size="21" fill="#5b6778" text-anchor="middle" font-style="italic">k<tspan font-size="19" dy="5">c,opt</tspan><tspan dy="-5"> = 128</tspan></text>
+<line x1="519.9" y1="56.0" x2="519.9" y2="160.0" stroke="#9b2226" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="519.9" y="48.0" font-size="22" fill="#9b2226" text-anchor="middle" font-weight="bold">17 476</text>
+<text x="519.9" y="262" font-size="21" fill="#5b6778" text-anchor="middle" font-style="italic">k<tspan font-size="19" dy="5">c,opt</tspan><tspan dy="-5"> = 512</tspan></text>
+<line x1="777.6" y1="56.0" x2="777.6" y2="160.0" stroke="#9b2226" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="777.6" y="48.0" font-size="22" fill="#9b2226" text-anchor="middle" font-weight="bold">279 620</text>
+<text x="777.6" y="262" font-size="21" fill="#5b6778" text-anchor="middle" font-style="italic">k<tspan font-size="19" dy="5">c,opt</tspan><tspan dy="-5"> = 2048</tspan></text>
+<path d="M268.20517380187175,276 Q391.0446824642768,306 513.8841911266818,276" fill="none" stroke="#5b6778" stroke-width="2" marker-end="url(#m-gray)"/>
+<text x="391.0" y="326.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="bold">×4</text>
+<text x="391.0" y="48.0" font-size="21" fill="#9b2226" text-anchor="middle" font-weight="bold">×16</text>
+<path d="M525.8841911266818,276 Q648.7249461769916,306 771.5657012273015,276" fill="none" stroke="#5b6778" stroke-width="2" marker-end="url(#m-gray)"/>
+<text x="648.7" y="326.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="bold">×4</text>
+<text x="648.7" y="48.0" font-size="21" fill="#9b2226" text-anchor="middle" font-weight="bold">×16</text>
+<text x="151.1" y="218.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">N ≤ 1 092</text>
+<text x="391.0" y="218.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">1 093–17 476</text>
+<text x="648.7" y="218.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">17 477–279 620</text>
+<text x="943.8" y="218.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">N ≥ 279 621</text>
+<path d="M900.4083814418395,88 L908.4083814418395,98 L900.4083814418395,108 L892.4083814418395,98 Z" fill="#B15A2B" stroke="#B15A2B" stroke-width="1.5"/>
+<text x="914.4" y="104.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="bold">2²⁰: câu (b)</text></g></svg>

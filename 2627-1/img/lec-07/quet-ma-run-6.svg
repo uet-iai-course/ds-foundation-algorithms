@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" aria-hidden="true"><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1000" height="300" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="20.0" y="32.0" font-size="22" fill="#5b6778" text-anchor="start" font-weight="bold">mã</text>
+<rect x="20.0" y="46.0" width="180.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="36.0" y="79.0" font-size="22" fill="#233247" text-anchor="start" font-weight="normal">y₁ (0,1)</text>
+<text x="214.0" y="79.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="bold">0,31</text>
+<rect x="20.0" y="106.0" width="180.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="36.0" y="139.0" font-size="22" fill="#233247" text-anchor="start" font-weight="normal">y₂ (1,0)</text>
+<text x="214.0" y="139.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="bold">13,51</text>
+<rect x="20.0" y="166.0" width="180.0" height="48.0" rx="6" fill="#f6e3d9" stroke="#B15A2B" stroke-width="4"/>
+<text x="36.0" y="199.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">y₃ (0,0)</text>
+<text x="214.0" y="199.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="bold">6,31</text>
+<rect x="20.0" y="226.0" width="180.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="36.0" y="259.0" font-size="22" fill="#233247" text-anchor="start" font-weight="normal">y₄ (1,1)</text>
+<text x="515.0" y="28.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal"></text>
+<text x="465.0" y="70.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">tâm 0</text>
+<text x="575.0" y="70.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">tâm 1</text>
+<text x="400.0" y="120.0" font-size="21" fill="#5b6778" text-anchor="end" font-weight="normal">đoạn 1</text>
+<rect x="410.0" y="84.0" width="110.0" height="56.0" rx="0" fill="#f6e3d9" stroke="#B15A2B" stroke-width="4"/>
+<text x="465.0" y="120.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">0,02</text>
+<rect x="520.0" y="84.0" width="110.0" height="56.0" rx="0" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="575.0" y="120.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">7,22</text>
+<text x="400.0" y="176.0" font-size="21" fill="#5b6778" text-anchor="end" font-weight="normal">đoạn 2</text>
+<rect x="410.0" y="140.0" width="110.0" height="56.0" rx="0" fill="#f6e3d9" stroke="#B15A2B" stroke-width="4"/>
+<text x="465.0" y="176.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">6,29</text>
+<rect x="520.0" y="140.0" width="110.0" height="56.0" rx="0" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="575.0" y="176.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">0,29</text>
+<text x="880.0" y="32.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">H, K = 2</text>
+<rect x="790.0" y="60.0" width="180.0" height="50.0" rx="20" fill="#ffffff" stroke="#2f3e7a" stroke-width="4.5"/>
+<text x="880.0" y="93.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">y₂: 13,51</text>
+<rect x="790.0" y="150.0" width="180.0" height="50.0" rx="20" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.2"/>
+<text x="880.0" y="183.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">y₁: 0,31</text>
+<line x1="880.0" y1="110.0" x2="880.0" y2="150.0" stroke="#2f3e7a" stroke-width="2"/>
+<text x="782.0" y="92.0" font-size="21" fill="#2f3e7a" text-anchor="end" font-weight="bold">gốc</text></g></svg>

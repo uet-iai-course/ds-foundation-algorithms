@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" role="img" aria-labelledby="t d"><title id="t">Đi tham lam trên đồ thị bảy đỉnh</title><desc id="d">Bảy đỉnh e:9, a:7, b:5, s:8, t:4, u:2, z:1; cạnh e–a, a–b, e–s, s–t, t–u, u–z. Điểm vào e. Đường e, a, b tô đậm với lần chuyển 1, 2. Bốn đỉnh e, a, s, b đã đo, 4 phép đo. s: 8 &gt; 7, bị bỏ. b: cực tiểu cục bộ. t, u, z chưa đo; z gần nhất. Chú giải: nhãn a:7 nghĩa là d(q, a) = 7.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1000" height="340" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><line x1="150.0" y1="142.0" x2="310.0" y2="60.0" stroke="#B15A2B" stroke-width="6"/>
+<line x1="310.0" y1="60.0" x2="470.0" y2="60.0" stroke="#B15A2B" stroke-width="6"/>
+<line x1="150.0" y1="142.0" x2="310.0" y2="225.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="310.0" y1="225.0" x2="470.0" y2="225.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="470.0" y1="225.0" x2="630.0" y2="225.0" stroke="#aab3c2" stroke-width="2.5" stroke-dasharray="6 5"/>
+<line x1="630.0" y1="225.0" x2="790.0" y2="225.0" stroke="#aab3c2" stroke-width="2.5" stroke-dasharray="6 5"/>
+<circle cx="150.0" cy="142.0" r="32.0" fill="#f6e3d9" stroke="#233247" stroke-width="2"/>
+<text x="150.0" y="149.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">e:9</text>
+<circle cx="310.0" cy="60.0" r="32.0" fill="#f6e3d9" stroke="#233247" stroke-width="2"/>
+<text x="310.0" y="67.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">a:7</text>
+<circle cx="470.0" cy="60.0" r="32.0" fill="#f6e3d9" stroke="#233247" stroke-width="2"/>
+<text x="470.0" y="67.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">b:5</text>
+<circle cx="310.0" cy="225.0" r="32.0" fill="#f6e3d9" stroke="#233247" stroke-width="2"/>
+<text x="310.0" y="232.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">s:8</text>
+<circle cx="470.0" cy="225.0" r="32.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="470.0" y="232.6" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">t:4</text>
+<circle cx="630.0" cy="225.0" r="32.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="630.0" y="232.6" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">u:2</text>
+<circle cx="790.0" cy="225.0" r="32.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="790.0" y="232.6" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">z:1</text>
+<text x="150.0" y="198.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">điểm vào</text>
+<text x="310.0" y="281.0" font-size="20" fill="#9b2226" text-anchor="middle" font-weight="bold">bị bỏ</text>
+<text x="310.0" y="305.0" font-size="20" fill="#9b2226" text-anchor="middle" font-weight="normal">8 &gt; 7</text>
+<text x="470.0" y="116.0" font-size="20" fill="#B15A2B" text-anchor="middle" font-weight="bold">cực tiểu cục bộ</text>
+<text x="790.0" y="281.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">gần nhất</text>
+<line x1="180.3" y1="126.5" x2="279.7" y2="75.5" stroke="#B15A2B" stroke-width="0.1" marker-end="url(#m-a)"/>
+<circle cx="230.0" cy="79.0" r="13.0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<text x="230.0" y="86.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="bold">1</text>
+<line x1="344.0" y1="60.0" x2="436.0" y2="60.0" stroke="#B15A2B" stroke-width="0.1" marker-end="url(#m-a)"/>
+<circle cx="390.0" cy="38.0" r="13.0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<text x="390.0" y="45.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="bold">2</text>
+<rect x="800.0" y="40.0" width="180.0" height="46.0" rx="6" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="890.0" y="71.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">4 phép đo</text>
+<circle cx="824.0" cy="130.0" r="14.0" fill="#f6e3d9" stroke="#233247" stroke-width="2"/>
+<text x="850.0" y="137.0" font-size="20" fill="#233247" text-anchor="start" font-weight="normal">đã đo</text>
+<circle cx="824.0" cy="170.0" r="14.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="850.0" y="177.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">chưa đo</text>
+<text x="590.0" y="62.0" font-size="21" fill="#233247" text-anchor="start" font-weight="bold">nhãn a:7</text>
+<text x="590.0" y="96.0" font-size="21" fill="#233247" text-anchor="start" font-weight="normal">d(q, a) = 7</text></g></svg>

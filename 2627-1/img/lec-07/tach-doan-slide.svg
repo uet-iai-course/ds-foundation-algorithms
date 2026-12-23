@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-labelledby="t d"><title id="t">Lượng tử hóa tích chia véc-tơ thành đoạn</title><desc id="d">Véc-tơ tám ô chia bốn đoạn hai ô, đoạn 1 đến đoạn 4; mỗi đoạn mũi tên xuống một ô chỉ số 8 bit và một hộp 256 tâm con; dưới cùng mã 32 bit. Bên phải: VQ lưu 2³² tâm, tái dựng 2³² điểm; PQ lưu 1024 tâm, tái dựng 2³² điểm, 256⁴ = 2³².</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1200" height="380" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="40.0" y="50.0" width="82.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="81.0" y="81.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">0,4</text>
+<rect x="122.0" y="50.0" width="82.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="163.0" y="81.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">1,2</text>
+<rect x="204.0" y="50.0" width="82.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="245.0" y="81.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">0,7</text>
+<rect x="286.0" y="50.0" width="82.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="327.0" y="81.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">0,1</text>
+<rect x="368.0" y="50.0" width="82.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="409.0" y="81.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">2,3</text>
+<rect x="450.0" y="50.0" width="82.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="491.0" y="81.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">0,9</text>
+<rect x="532.0" y="50.0" width="82.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="573.0" y="81.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">1,5</text>
+<rect x="614.0" y="50.0" width="82.0" height="48.0" rx="6" fill="#ffffff" stroke="#233247" stroke-width="2"/>
+<text x="655.0" y="81.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">0,6</text>
+<rect x="40.0" y="50.0" width="164.0" height="48.0" rx="2" fill="none" stroke="#7B5EA7" stroke-width="4"/>
+<text x="122.0" y="38.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">đoạn 1</text>
+<line x1="122.0" y1="100.0" x2="122.0" y2="146.0" stroke="#7B5EA7" stroke-width="3" marker-end="url(#m-c)"/>
+<rect x="72.0" y="150.0" width="100.0" height="44.0" rx="6" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2.5"/>
+<text x="122.0" y="179.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">8 bit</text>
+<rect x="48.0" y="214.0" width="148.0" height="70.0" rx="6" fill="#ffffff" stroke="#5b6778" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="122.0" y="256.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal"></text>
+<text x="122.0" y="244.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">256</text>
+<text x="122.0" y="272.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">tâm con</text>
+<rect x="204.0" y="50.0" width="164.0" height="48.0" rx="2" fill="none" stroke="#7B5EA7" stroke-width="4"/>
+<text x="286.0" y="38.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">đoạn 2</text>
+<line x1="286.0" y1="100.0" x2="286.0" y2="146.0" stroke="#7B5EA7" stroke-width="3" marker-end="url(#m-c)"/>
+<rect x="236.0" y="150.0" width="100.0" height="44.0" rx="6" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2.5"/>
+<text x="286.0" y="179.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">8 bit</text>
+<rect x="212.0" y="214.0" width="148.0" height="70.0" rx="6" fill="#ffffff" stroke="#5b6778" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="286.0" y="256.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal"></text>
+<text x="286.0" y="244.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">256</text>
+<text x="286.0" y="272.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">tâm con</text>
+<rect x="368.0" y="50.0" width="164.0" height="48.0" rx="2" fill="none" stroke="#7B5EA7" stroke-width="4"/>
+<text x="450.0" y="38.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">đoạn 3</text>
+<line x1="450.0" y1="100.0" x2="450.0" y2="146.0" stroke="#7B5EA7" stroke-width="3" marker-end="url(#m-c)"/>
+<rect x="400.0" y="150.0" width="100.0" height="44.0" rx="6" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2.5"/>
+<text x="450.0" y="179.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">8 bit</text>
+<rect x="376.0" y="214.0" width="148.0" height="70.0" rx="6" fill="#ffffff" stroke="#5b6778" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="450.0" y="256.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal"></text>
+<text x="450.0" y="244.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">256</text>
+<text x="450.0" y="272.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">tâm con</text>
+<rect x="532.0" y="50.0" width="164.0" height="48.0" rx="2" fill="none" stroke="#7B5EA7" stroke-width="4"/>
+<text x="614.0" y="38.0" font-size="21" fill="#7B5EA7" text-anchor="middle" font-weight="bold">đoạn 4</text>
+<line x1="614.0" y1="100.0" x2="614.0" y2="146.0" stroke="#7B5EA7" stroke-width="3" marker-end="url(#m-c)"/>
+<rect x="564.0" y="150.0" width="100.0" height="44.0" rx="6" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="2.5"/>
+<text x="614.0" y="179.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">8 bit</text>
+<rect x="540.0" y="214.0" width="148.0" height="70.0" rx="6" fill="#ffffff" stroke="#5b6778" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="614.0" y="256.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal"></text>
+<text x="614.0" y="244.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">256</text>
+<text x="614.0" y="272.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">tâm con</text>
+<path d="M72.0,290.0 Q72.0,300.0 82.0,300.0 L358.0,300.0 Q368.0,300.0 368.0,310.0 Q368.0,300.0 378.0,300.0 L654.0,300.0 Q664.0,300.0 664.0,290.0" fill="none" stroke="#7B5EA7" stroke-width="2.2"/>
+<text x="368.0" y="340.0" font-size="23" fill="#7B5EA7" text-anchor="middle" font-weight="bold">mã 32 bit</text>
+<rect x="740.0" y="30.0" width="440.0" height="120.0" rx="10" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="760.0" y="70.0" font-size="23" fill="#233247" text-anchor="start" font-weight="bold">VQ: lưu 2³² tâm</text>
+<text x="760.0" y="112.0" font-size="22" fill="#5b6778" text-anchor="start" font-weight="normal">tái dựng 2³² điểm</text>
+<rect x="740.0" y="175.0" width="440.0" height="160.0" rx="10" fill="#ebe4f4" stroke="#7B5EA7" stroke-width="3"/>
+<text x="760.0" y="215.0" font-size="23" fill="#233247" text-anchor="start" font-weight="bold">PQ: lưu 1024 tâm</text>
+<text x="760.0" y="257.0" font-size="22" fill="#233247" text-anchor="start" font-weight="normal">tái dựng 2³² điểm</text>
+<text x="760.0" y="300.0" font-size="22" fill="#7B5EA7" text-anchor="start" font-weight="bold">256⁴ = 2³²</text></g></svg>

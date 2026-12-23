@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" role="img" aria-labelledby="t d"><title id="t">Tìm kiếm chùm với ef = 3 trên đồ thị bảy đỉnh</title><desc id="d">Trạng thái khởi tạo: e đã đo, trong W, chờ mở, là f; |V| = 1. Các lớp chạy tay vẽ lại trạng thái sau lượt 1 đến 7: lượt 1 mở e, đo a, s, chùm giữ s; lượt 2 mở a, đo b, e rời W; lượt 3 mở b; lượt 4 mở s, đo t, s rời W; lượt 5 mở t, đo u, a rời W; lượt 6 mở u, đo z, b rời W; lượt 7 mở z, C rỗng. Kết quả W là z, u, t sau 7 phép đo; đường e, s, t, u, z tô đậm.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1000" height="330" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><line x1="120.0" y1="177.0" x2="280.0" y2="95.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="280.0" y1="95.0" x2="440.0" y2="95.0" stroke="#aab3c2" stroke-width="2.5" stroke-dasharray="6 5"/>
+<line x1="120.0" y1="177.0" x2="280.0" y2="260.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="280.0" y1="260.0" x2="440.0" y2="260.0" stroke="#aab3c2" stroke-width="2.5" stroke-dasharray="6 5"/>
+<line x1="440.0" y1="260.0" x2="600.0" y2="260.0" stroke="#aab3c2" stroke-width="2.5" stroke-dasharray="6 5"/>
+<line x1="600.0" y1="260.0" x2="760.0" y2="260.0" stroke="#aab3c2" stroke-width="2.5" stroke-dasharray="6 5"/>
+<circle cx="120.0" cy="177.0" r="46.0" fill="none" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="7 5"/>
+<circle cx="120.0" cy="177.0" r="36.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="5"/>
+<text x="120.0" y="186.4" font-size="26" fill="#233247" text-anchor="middle" font-weight="bold">e:9</text>
+<circle cx="280.0" cy="95.0" r="36.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="280.0" y="104.4" font-size="26" fill="#5b6778" text-anchor="middle" font-weight="normal">a:7</text>
+<circle cx="440.0" cy="95.0" r="36.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="440.0" y="104.4" font-size="26" fill="#5b6778" text-anchor="middle" font-weight="normal">b:5</text>
+<circle cx="280.0" cy="260.0" r="36.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="280.0" y="269.4" font-size="26" fill="#5b6778" text-anchor="middle" font-weight="normal">s:8</text>
+<circle cx="440.0" cy="260.0" r="36.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="440.0" y="269.4" font-size="26" fill="#5b6778" text-anchor="middle" font-weight="normal">t:4</text>
+<circle cx="600.0" cy="260.0" r="36.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="600.0" y="269.4" font-size="26" fill="#5b6778" text-anchor="middle" font-weight="normal">u:2</text>
+<circle cx="760.0" cy="260.0" r="36.0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="760.0" y="269.4" font-size="26" fill="#5b6778" text-anchor="middle" font-weight="normal">z:1</text>
+<text x="80.0" y="145.0" font-size="24" fill="#2f3e7a" text-anchor="end" font-weight="bold" font-style="italic">f</text>
+<text x="10.0" y="34.0" font-size="26" fill="#2f3e7a" text-anchor="start" font-weight="bold">khởi tạo</text>
+<rect x="810.0" y="14.0" width="180.0" height="50.0" rx="6" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="900.0" y="48.0" font-size="26" fill="#233247" text-anchor="middle" font-weight="bold">|V| = 1</text>
+<circle cx="829.0" cy="104.0" r="14.0" fill="#f6e3d9" stroke="#233247" stroke-width="2"/>
+<text x="855.0" y="111.0" font-size="24" fill="#233247" text-anchor="start" font-weight="normal">đã đo</text>
+<circle cx="829.0" cy="148.0" r="14.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="5"/>
+<text x="855.0" y="155.0" font-size="24" fill="#233247" text-anchor="start" font-weight="normal">trong W</text>
+<circle cx="829.0" cy="192.0" r="16.0" fill="none" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="855.0" y="199.0" font-size="24" fill="#233247" text-anchor="start" font-weight="normal">chờ mở</text></g></svg>

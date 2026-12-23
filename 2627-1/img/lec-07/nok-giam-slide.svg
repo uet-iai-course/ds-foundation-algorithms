@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" role="img" aria-labelledby="t d"><title id="t">Vì sao mở thêm danh sách có thể làm giảm nok</title><desc id="d">Trái: bốn ô; ô đã mở viền liền, ô mở thêm viền đậm; y* trong ô đã mở, vẫn được mở; z trong ô mở thêm; sót vì ô không mở: không tăng. Phải: hai trục. Trục khoảng cách đúng: y* đứng trước z, đo đúng: không giảm. Trục ước lượng: z đứng trước y*, mũi tên lên hạng 1, sót vì ước lượng: tăng được.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1100" height="400" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="30.0" y="200.0" width="200.0" height="160.0" rx="0" fill="#f6e3d9" stroke="#B15A2B" stroke-width="5"/>
+<rect x="230.0" y="200.0" width="200.0" height="160.0" rx="0" fill="#dbe8f8" stroke="#2f3e7a" stroke-width="2.5"/>
+<rect x="30.0" y="40.0" width="200.0" height="160.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="230.0" y="40.0" width="200.0" height="160.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="420.0" y="222.0" font-size="22" fill="#2f3e7a" text-anchor="end" font-weight="bold">đã mở</text>
+<text x="40.0" y="222.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="bold">mở thêm</text>
+<path d="M250.0,217.0 L253.4,225.3 L262.4,226.0 L255.6,231.8 L257.6,240.5 L250.0,235.8 L242.4,240.5 L244.4,231.8 L237.6,226.0 L246.6,225.3 Z" fill="#9b2226" stroke="#9b2226" stroke-width="1.5"/>
+<text x="262.0" y="222.0" font-size="22" fill="#9b2226" text-anchor="start" font-weight="bold" font-style="italic">q</text>
+<circle cx="330.0" cy="290.0" r="9.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="344.0" y="296.0" font-size="22" fill="#2f3e7a" text-anchor="start" font-weight="bold" font-style="italic">y*</text>
+<text x="330.0" y="336.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="normal">vẫn được mở</text>
+<circle cx="150.0" cy="300.0" r="9.0" fill="#ffffff" stroke="#B15A2B" stroke-width="3"/>
+<text x="136.0" y="306.0" font-size="22" fill="#B15A2B" text-anchor="end" font-weight="bold" font-style="italic">z</text>
+<text x="230.0" y="388.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">ô không mở: không tăng</text>
+<text x="500.0" y="74.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">khoảng cách đúng</text>
+<line x1="500.0" y1="120.0" x2="1080.0" y2="120.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<text x="1080.0" y="74.0" font-size="21" fill="#2f3e7a" text-anchor="end" font-weight="bold">đo đúng: không giảm</text>
+<path d="M530.0,109.0 L532.9,116.0 L540.5,116.6 L534.7,121.5 L536.5,128.9 L530.0,125.0 L523.5,128.9 L525.3,121.5 L519.5,116.6 L527.1,116.0 Z" fill="#9b2226" stroke="#9b2226" stroke-width="1.5"/>
+<circle cx="680.0" cy="120.0" r="9.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="680.0" y="154.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">y*</text>
+<circle cx="860.0" cy="120.0" r="9.0" fill="#ffffff" stroke="#B15A2B" stroke-width="3"/>
+<text x="860.0" y="154.0" font-size="22" fill="#B15A2B" text-anchor="middle" font-weight="bold" font-style="italic">z</text>
+<text x="500.0" y="254.0" font-size="22" fill="#233247" text-anchor="start" font-weight="bold">ước lượng</text>
+<line x1="500.0" y1="300.0" x2="1080.0" y2="300.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<text x="1080.0" y="254.0" font-size="21" fill="#B15A2B" text-anchor="end" font-weight="bold">ước lượng: tăng được</text>
+<path d="M530.0,289.0 L532.9,296.0 L540.5,296.6 L534.7,301.5 L536.5,308.9 L530.0,304.9 L523.5,308.9 L525.3,301.5 L519.5,296.6 L527.1,296.0 Z" fill="#9b2226" stroke="#9b2226" stroke-width="1.5"/>
+<circle cx="680.0" cy="300.0" r="9.0" fill="#ffffff" stroke="#B15A2B" stroke-width="3"/>
+<text x="680.0" y="334.0" font-size="22" fill="#B15A2B" text-anchor="middle" font-weight="bold" font-style="italic">z</text>
+<circle cx="860.0" cy="300.0" r="9.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="860.0" y="334.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">y*</text>
+<path d="M860,150 C860,220 690,200 682,280" fill="none" stroke="#B15A2B" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#m-a)"/>
+<text x="800.0" y="222.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="bold">lên hạng 1</text></g></svg>

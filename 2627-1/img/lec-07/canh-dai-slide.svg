@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-labelledby="t d"><title id="t">Cạnh dài trên đường thẳng mười hai điểm</title><desc id="d">Hai hàng mười hai điểm s = 0, aᵢ = i, q giữa a₆ và a₇; khoảng cách tới q dưới a₄ đến a₈: 2,4; 1,4; 0,4; 0,6; 1,6. Hàng trên: chỉ thêm cạnh a₄–a₈ (nét đứt, không dùng); đường s, a₁, …, a₆ tô đậm, 6 bước; tới a₄ sau 4 bước; 1,4 &lt; 1,6 nên đi a₅. Hàng dưới: ba cạnh dài s–a₄, a₄–a₈, a₈–a₁₁; đường s, a₄, a₅, a₆ tô đậm, 3 bước; cạnh s–a₄ có ích.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-lgray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#aab3c2"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1200" height="430" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><line x1="60.0" y1="150.0" x2="1088.0" y2="150.0" stroke="#aab3c2" stroke-width="2"/>
+<line x1="90.0" y1="150.0" x2="178.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="178.0" y1="150.0" x2="266.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="266.0" y1="150.0" x2="354.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="354.0" y1="150.0" x2="442.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="442.0" y1="150.0" x2="530.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="530.0" y1="150.0" x2="618.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="618.0" y1="150.0" x2="706.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="706.0" y1="150.0" x2="794.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="794.0" y1="150.0" x2="882.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="882.0" y1="150.0" x2="970.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="970.0" y1="150.0" x2="1058.0" y2="150.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<path d="M442.0,150.0 Q618.0,80.0 794.0,150.0" fill="none" stroke="#aab3c2" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="618.0" y="86.0" font-size="22" fill="#5b6778" text-anchor="middle" font-weight="bold">không dùng</text>
+<line x1="90.0" y1="150.0" x2="178.0" y2="150.0" stroke="#B15A2B" stroke-width="7"/>
+<line x1="178.0" y1="150.0" x2="266.0" y2="150.0" stroke="#B15A2B" stroke-width="7"/>
+<line x1="266.0" y1="150.0" x2="354.0" y2="150.0" stroke="#B15A2B" stroke-width="7"/>
+<line x1="354.0" y1="150.0" x2="442.0" y2="150.0" stroke="#B15A2B" stroke-width="7"/>
+<line x1="442.0" y1="150.0" x2="530.0" y2="150.0" stroke="#B15A2B" stroke-width="7"/>
+<line x1="530.0" y1="150.0" x2="618.0" y2="150.0" stroke="#B15A2B" stroke-width="7"/>
+<text x="434.0" y="128.0" font-size="21" fill="#B15A2B" text-anchor="end" font-weight="bold">tới đây: 4 bước</text>
+<text x="824.0" y="214.0" font-size="21" fill="#233247" text-anchor="start" font-weight="normal">1,4 &lt; 1,6</text>
+<rect x="50.0" y="32.0" width="130.0" height="40.0" rx="6" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="115.0" y="60.0" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">6 bước</text>
+<circle cx="90.0" cy="150.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="90.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">s</text>
+<circle cx="178.0" cy="150.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="178.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₁</text>
+<circle cx="266.0" cy="150.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="266.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₂</text>
+<circle cx="354.0" cy="150.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="354.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₃</text>
+<circle cx="442.0" cy="150.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="442.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₄</text>
+<circle cx="530.0" cy="150.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="530.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₅</text>
+<circle cx="618.0" cy="150.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="618.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₆</text>
+<circle cx="706.0" cy="150.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="706.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₇</text>
+<circle cx="794.0" cy="150.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="794.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₈</text>
+<circle cx="882.0" cy="150.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="882.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₉</text>
+<circle cx="970.0" cy="150.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="970.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₁₀</text>
+<circle cx="1058.0" cy="150.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="1058.0" y="186.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₁₁</text>
+<text x="442.0" y="210.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">2,4</text>
+<text x="530.0" y="210.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1,4</text>
+<text x="618.0" y="210.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">0,4</text>
+<text x="706.0" y="210.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">0,6</text>
+<text x="794.0" y="210.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1,6</text>
+<path d="M644.2,120 L662.2,120 L653.2,134 Z" fill="#9b2226" stroke="#9b2226" stroke-width="1.5"/>
+<text x="653.2" y="114.0" font-size="22" fill="#9b2226" text-anchor="middle" font-weight="bold" font-style="italic">q</text>
+<line x1="60.0" y1="340.0" x2="1088.0" y2="340.0" stroke="#aab3c2" stroke-width="2"/>
+<line x1="90.0" y1="340.0" x2="178.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="178.0" y1="340.0" x2="266.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="266.0" y1="340.0" x2="354.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="354.0" y1="340.0" x2="442.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="442.0" y1="340.0" x2="530.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="530.0" y1="340.0" x2="618.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="618.0" y1="340.0" x2="706.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="706.0" y1="340.0" x2="794.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="794.0" y1="340.0" x2="882.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="882.0" y1="340.0" x2="970.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="970.0" y1="340.0" x2="1058.0" y2="340.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<path d="M90.0,340.0 Q266.0,260.0 442.0,340.0" fill="none" stroke="#2f3e7a" stroke-width="3"/>
+<path d="M442.0,340.0 Q618.0,260.0 794.0,340.0" fill="none" stroke="#2f3e7a" stroke-width="3"/>
+<path d="M794.0,340.0 Q926.0,260.0 1058.0,340.0" fill="none" stroke="#2f3e7a" stroke-width="3"/>
+<path d="M90.0,340.0 Q266.0,260.0 442.0,340.0" fill="none" stroke="#B15A2B" stroke-width="7"/>
+<line x1="442.0" y1="340.0" x2="530.0" y2="340.0" stroke="#B15A2B" stroke-width="7"/>
+<line x1="530.0" y1="340.0" x2="618.0" y2="340.0" stroke="#B15A2B" stroke-width="7"/>
+<text x="266.0" y="274.0" font-size="22" fill="#B15A2B" text-anchor="middle" font-weight="bold">có ích</text>
+<rect x="50.0" y="222.0" width="130.0" height="40.0" rx="6" fill="#fff2b8" stroke="#B15A2B" stroke-width="2.5"/>
+<text x="115.0" y="250.0" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">3 bước</text>
+<circle cx="90.0" cy="340.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="90.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">s</text>
+<circle cx="178.0" cy="340.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="178.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₁</text>
+<circle cx="266.0" cy="340.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="266.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₂</text>
+<circle cx="354.0" cy="340.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="354.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₃</text>
+<circle cx="442.0" cy="340.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="442.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₄</text>
+<circle cx="530.0" cy="340.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="530.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₅</text>
+<circle cx="618.0" cy="340.0" r="11.0" fill="#f6e3d9" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="618.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₆</text>
+<circle cx="706.0" cy="340.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="706.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₇</text>
+<circle cx="794.0" cy="340.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="794.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₈</text>
+<circle cx="882.0" cy="340.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="882.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₉</text>
+<circle cx="970.0" cy="340.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="970.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₁₀</text>
+<circle cx="1058.0" cy="340.0" r="11.0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="1058.0" y="376.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">a₁₁</text>
+<text x="442.0" y="400.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">2,4</text>
+<text x="530.0" y="400.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1,4</text>
+<text x="618.0" y="400.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">0,4</text>
+<text x="706.0" y="400.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">0,6</text>
+<text x="794.0" y="400.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1,6</text>
+<path d="M644.2,310 L662.2,310 L653.2,324 Z" fill="#9b2226" stroke="#9b2226" stroke-width="1.5"/>
+<text x="653.2" y="304.0" font-size="22" fill="#9b2226" text-anchor="middle" font-weight="bold" font-style="italic">q</text>
+<text x="1180.0" y="30.0" font-size="22" fill="#5b6778" text-anchor="end" font-weight="normal">s = 0, aᵢ = i</text></g></svg>
