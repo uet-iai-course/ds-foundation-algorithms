@@ -980,3 +980,45 @@
 .reveal.course-deck.lecture-04 .example-slide.ln-tight p { margin-top: 0.25em; margin-bottom: 0.25em; }
 .reveal.course-deck.lecture-04 .ln-figure.ln-h290 img, .reveal.course-deck.lecture-04 .ln-split .ln-figure.ln-h290 img { max-height: 290px; }
 .reveal.course-deck.lecture-04 .example-slide.ln-tight .ln-split > .ex-equation { margin-top: 0; margin-bottom: 0; }
+
+/* Bài 08 — lecture-08 (dòng dữ liệu: mô hình, lấy mẫu và lọc), dựng lại 2026-12-23 */
+/* Đề xuất thêm vào cuối lecture-course.css. Deck giữ lớp gốc lecture-stream (các lớp stream-* có sẵn)
+   và thêm lecture-08 cho các lớp riêng st-*: hình dưới chữ theo chiều cao (st-figure + st-hNNN), hình cạnh
+   chữ (st-split), chồng lớp chạy tay (handrun-stack), listing hai cột (st-code2), bảng gọn (st-compact),
+   ô tô đậm (st-hl), ô ở lại nền nhạt (st-stay), viền đứt (st-dash). */
+.reveal.course-deck.lecture-08 .example-slide p { margin: 10px 0; }
+.reveal.course-deck.lecture-08 .example-slide .ex-equation { margin: 8px 0; }
+.reveal.course-deck.lecture-08 .example-slide .ex-equation .katex-display { margin: .2em 0; }
+.reveal.course-deck.lecture-08 .question-box { margin: 12px 0; }
+.reveal.course-deck.lecture-08 .question-box p { margin: .3em 0; }
+.reveal.course-deck.lecture-08 .st-figure { margin: 6px 0; text-align: center; }
+.reveal.course-deck.lecture-08 .st-figure img { display: block; width: 100%; max-height: 330px; margin: 0 auto; object-fit: contain; }
+.reveal.course-deck.lecture-08 .st-figure.st-h220 img { max-height: 220px; }
+.reveal.course-deck.lecture-08 .st-figure.st-h250 img { max-height: 250px; }
+.reveal.course-deck.lecture-08 .st-figure.st-h290 img { max-height: 290px; }
+.reveal.course-deck.lecture-08 .st-figure.st-h380 img { max-height: 380px; }
+.reveal.course-deck.lecture-08 .st-figure.st-h430 img { max-height: 430px; }
+.reveal.course-deck.lecture-08 .st-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; align-items: center; }
+.reveal.course-deck.lecture-08 .st-split.st-split-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.reveal.course-deck.lecture-08 .st-split > div { min-width: 0; }
+.reveal.course-deck.lecture-08 figure.handrun-stack { display: grid; margin: 6px 0; }
+.reveal.course-deck.lecture-08 figure.handrun-stack > img { grid-area: 1 / 1; display: block; width: 100%; height: auto; max-height: 330px; margin: 0; object-fit: contain; }
+.reveal.course-deck.lecture-08 figure.handrun-stack.st-h290 > img { max-height: 290px; }
+.reveal.course-deck.lecture-08 .example-slide .st-compact th,
+.reveal.course-deck.lecture-08 .example-slide .st-compact td { padding: 5px 10px; }
+.reveal.course-deck.lecture-08 .example-slide .ex-table.st-compact { margin: 8px 0; }
+.reveal.course-deck.lecture-08 .ex-table .st-hl { outline: 3px solid #2f3e7a; outline-offset: -3px; font-weight: bold; background: #edf4ff; }
+.reveal.course-deck.lecture-08 .ex-table .st-stay { background: #f1f3f6; }
+.reveal.course-deck.lecture-08 .ex-table .st-dash { outline: 2px dashed #5b6778; outline-offset: -3px; }
+.reveal.course-deck.lecture-08 .ex-table tr.st-topline > * { border-top: 3px solid #2f3e7a; }
+.reveal.course-deck.lecture-08 .ex-grid2.st-code2 { grid-template-columns: auto auto; justify-content: start; gap: 16px; }
+.reveal.course-deck.lecture-08 .ex-grid2.st-code2 pre.ex-code { padding: 10px; margin: 6px 0; }
+.reveal.course-deck.lecture-08 .ex-grid2.st-code2 pre.ex-code code { white-space: pre; }
+.reveal.course-deck.lecture-08 .example-slide pre.ex-code.st-pre code { white-space: pre; }
+.reveal.course-deck.lecture-08 .ex-grid2.st-tables { grid-template-columns: auto auto; justify-content: start; gap: 24px; align-items: start; }
+.reveal.course-deck.lecture-08 .ex-table td.fragment, .reveal.course-deck.lecture-08 .ex-table tr.fragment { transition: opacity .2s; }
+@media (max-width: 700px) {
+  .reveal.course-deck.lecture-08 .st-split, .reveal.course-deck.lecture-08 .ex-grid2.st-tables { grid-template-columns: 1fr; }
+}
+.reveal.course-deck.lecture-08 .ex-table .st-ul { text-decoration: underline 3px #b15a2b; text-underline-offset: 4px; }
+.reveal.course-deck.lecture-08 .example-slide pre.ex-code code { padding: 2px 10px 2px 8px; }
