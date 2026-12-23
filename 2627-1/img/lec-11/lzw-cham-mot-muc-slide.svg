@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 250" role="img" aria-labelledby="t d"><title id="t">LZW: bộ giải mã chậm một mục</title><desc id="d">Hàng mã hóa: đọc a, b, phát 97, thêm ngay 256 = ab. Hàng giải mã: nhận 97, xuất a, ô thêm mục để trống với nhãn chưa có ký tự kế; nhận 98, xuất b, rồi mới thêm 256 = ab. Mũi tên chéo nét đứt từ mục 256 của hàng mã hóa tới mục 256 của hàng giải mã, nhãn chậm một mục; nhãn first: chữ đầu cạnh ô thêm mục.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="250" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="130.0" y="62.0" font-size="21" fill="#2f3e7a" text-anchor="end" font-weight="bold">mã hóa</text>
+<text x="130.0" y="182.0" font-size="21" fill="#2f3e7a" text-anchor="end" font-weight="bold">giải mã</text>
+<rect x="150.0" y="36.0" width="150.0" height="42.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="225.0" y="64.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">đọc a, b</text>
+<line x1="300.0" y1="57.0" x2="336.0" y2="57.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="340.0" y="36.0" width="130.0" height="42.0" rx="5" fill="#f1f3f6" stroke="#2f3e7a" stroke-width="2"/>
+<text x="405.0" y="64.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">phát 97</text>
+<line x1="470.0" y1="57.0" x2="506.0" y2="57.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="510.0" y="36.0" width="190.0" height="42.0" rx="5" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="605.0" y="64.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">256 = ab</text>
+<text x="605.0" y="104.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">thêm ngay</text>
+<rect x="150.0" y="156.0" width="150.0" height="42.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="225.0" y="184.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">nhận 97</text>
+<line x1="300.0" y1="177.0" x2="336.0" y2="177.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="340.0" y="156.0" width="130.0" height="42.0" rx="5" fill="#f1f3f6" stroke="#2f3e7a" stroke-width="2"/>
+<text x="405.0" y="184.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">xuất a</text>
+<line x1="470.0" y1="177.0" x2="506.0" y2="177.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="510.0" y="156.0" width="190.0" height="42.0" rx="5" fill="#ffffff" stroke="#5b6778" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="605.0" y="184.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal"></text>
+<text x="605.0" y="228.0" font-size="19" fill="#9b2226" text-anchor="middle" font-weight="normal">chưa có ký tự kế</text>
+<line x1="700.0" y1="177.0" x2="736.0" y2="177.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="740.0" y="156.0" width="130.0" height="42.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="805.0" y="184.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">nhận 98</text>
+<line x1="870.0" y1="177.0" x2="906.0" y2="177.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="910.0" y="156.0" width="110.0" height="42.0" rx="5" fill="#f1f3f6" stroke="#2f3e7a" stroke-width="2"/>
+<text x="965.0" y="184.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">xuất b</text>
+<line x1="1020.0" y1="177.0" x2="1036.0" y2="177.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="1040.0" y="156.0" width="132.0" height="42.0" rx="5" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="1106.0" y="183.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">256 = ab</text>
+<path d="M700,66 C860,72 1010,100 1100,150" fill="none" stroke="#7B5EA7" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#m-c)"/>
+<text x="900.0" y="66.0" font-size="20" fill="#7B5EA7" text-anchor="middle" font-weight="bold">chậm một mục</text>
+<text x="1106.0" y="230.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">first: chữ đầu</text></g></svg>

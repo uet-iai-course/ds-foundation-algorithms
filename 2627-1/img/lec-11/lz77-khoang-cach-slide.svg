@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 300" role="img" aria-labelledby="t d"><title id="t">Khoảng cách cụm lặp và cỡ cửa sổ</title><desc id="d">Dải 13 ô a a b a a c a b c a b c b đánh số 1 tới 13, nhãn thô: 104 bit, L = 4. Cung lùi d = 5 từ ô 7–8 về ô 2–3; cung lùi d = 3 từ ô 10–12 về ô 7–9. Dải W = 2 phủ ô 8–9, ô 7 đánh dấu ngoài W = 2. Dải W = 6 phủ cả hai cung, nhãn W = 6: đủ ở đây, cụm cách xa hơn?; cạnh dải W = 2 nhãn 10 bộ ba, 7 là (0,0,·). Dưới cùng, nhãn W = 6: năm ngoặc tách cụm 1, 2–3, 4–6, 7–9, 10–13 với bộ ba (0,0,a), (1,1,b), (3,2,c), (5,2,c), (3,3,b). Bên phải: khung nét đứt lặp cách nhiều chương, mũi tên tới nhãn W phải lớn theo.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="300" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="150.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="176.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="206.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="232.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="262.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="288.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>b</text>
+<rect x="318.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="344.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="374.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="400.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="430.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="456.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<rect x="486.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="512.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="542.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="568.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>b</text>
+<rect x="598.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="624.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<rect x="654.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="680.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="710.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="736.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>b</text>
+<rect x="766.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="792.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<rect x="822.0" y="96.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="848.0" y="124.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>b</text>
+<text x="176.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<text x="232.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<text x="288.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<text x="344.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<text x="400.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<text x="456.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">6</text>
+<text x="512.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">7</text>
+<text x="568.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">8</text>
+<text x="624.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">9</text>
+<text x="680.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">10</text>
+<text x="736.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">11</text>
+<text x="792.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">12</text>
+<text x="848.0" y="156.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">13</text>
+<text x="8.0" y="30.0" font-size="20" fill="#233247" text-anchor="start" font-weight="bold">thô: 104 bit</text>
+<text x="8.0" y="62.0" font-size="20" fill="#233247" text-anchor="start" font-weight="normal">L = 4</text>
+<path d="M540.0,92.0 Q400.0,24.0 260.0,92.0" fill="none" stroke="#B15A2B" stroke-width="3.5" marker-end="url(#m-a)"/>
+<text x="400.0" y="46.0" font-size="20" fill="#B15A2B" text-anchor="middle" font-weight="bold">d = 5</text>
+<path d="M736.0,92.0 Q652.0,40.0 568.0,92.0" fill="none" stroke="#B15A2B" stroke-width="3.5" marker-end="url(#m-a)"/>
+<text x="652.0" y="30.0" font-size="20" fill="#B15A2B" text-anchor="middle" font-weight="bold">d = 3</text>
+<rect x="542.0" y="168.0" width="108.0" height="26.0" rx="3" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="596.0" y="187.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">W = 2</text>
+<line x1="503.0" y1="172.0" x2="521.0" y2="190.0" stroke="#9b2226" stroke-width="3"/>
+<line x1="503.0" y1="190.0" x2="521.0" y2="172.0" stroke="#9b2226" stroke-width="3"/>
+<text x="496.0" y="188.0" font-size="19" fill="#9b2226" text-anchor="end" font-weight="normal">ngoài W = 2</text>
+<rect x="206.0" y="204.0" width="612.0" height="26.0" rx="3" fill="#f6e3d8" stroke="#B15A2B" stroke-width="1.5" opacity="0.8"/>
+<text x="514.0" y="223.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="bold">W = 6: đủ ở đây</text>
+<text x="554.0" y="246.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">cụm cách xa hơn?</text>
+<rect x="912.0" y="92.0" width="250.0" height="48.0" rx="5" fill="#ffffff" stroke="#5b6778" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1037.0" y="123.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">lặp cách nhiều chương</text>
+<line x1="1037.0" y1="144.0" x2="1037.0" y2="198.0" stroke="#5b6778" stroke-width="2" marker-end="url(#m-gray)"/>
+<text x="1037.0" y="223.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="bold">W phải lớn theo</text>
+<path d="M152.0,254.0 Q152.0,264.0 162.0,264.0 L166.0,264.0 Q176.0,264.0 176.0,274.0 Q176.0,264.0 186.0,264.0 L190.0,264.0 Q200.0,264.0 200.0,254.0" fill="none" stroke="#B15A2B" stroke-width="2.2"/>
+<text x="202.0" y="298.0" font-size="19" fill="#B15A2B" text-anchor="end" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>(0,0,a)</text>
+<path d="M208.0,254.0 Q208.0,264.0 218.0,264.0 L250.0,264.0 Q260.0,264.0 260.0,274.0 Q260.0,264.0 270.0,264.0 L302.0,264.0 Q312.0,264.0 312.0,254.0" fill="none" stroke="#B15A2B" stroke-width="2.2"/>
+<text x="212.0" y="298.0" font-size="19" fill="#B15A2B" text-anchor="start" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>(1,1,b)</text>
+<path d="M320.0,254.0 Q320.0,264.0 330.0,264.0 L390.0,264.0 Q400.0,264.0 400.0,274.0 Q400.0,264.0 410.0,264.0 L470.0,264.0 Q480.0,264.0 480.0,254.0" fill="none" stroke="#B15A2B" stroke-width="2.2"/>
+<text x="400.0" y="298.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>(3,2,c)</text>
+<path d="M488.0,254.0 Q488.0,264.0 498.0,264.0 L558.0,264.0 Q568.0,264.0 568.0,274.0 Q568.0,264.0 578.0,264.0 L638.0,264.0 Q648.0,264.0 648.0,254.0" fill="none" stroke="#B15A2B" stroke-width="2.2"/>
+<text x="568.0" y="298.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>(5,2,c)</text>
+<path d="M656.0,254.0 Q656.0,264.0 666.0,264.0 L754.0,264.0 Q764.0,264.0 764.0,274.0 Q764.0,264.0 774.0,264.0 L862.0,264.0 Q872.0,264.0 872.0,254.0" fill="none" stroke="#B15A2B" stroke-width="2.2"/>
+<text x="764.0" y="298.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>(3,3,b)</text>
+<text x="8.0" y="298.0" font-size="19" fill="#B15A2B" text-anchor="start" font-weight="bold">W = 6:</text>
+<text x="662.0" y="187.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">10 bộ ba:</text>
+<text x="752.0" y="187.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">7 là (0,0,·)</text></g></svg>

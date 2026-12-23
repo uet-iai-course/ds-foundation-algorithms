@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 520" aria-hidden="true"><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><g font-family="Arial, Helvetica, sans-serif"><rect x="224.0" y="32.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="256.0" y="32.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="288.0" y="32.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="320.0" y="32.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="352.0" y="32.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="384.0" y="32.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="416.0" y="32.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="192.0" y="64.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="224.0" y="64.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="256.0" y="64.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="288.0" y="64.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="320.0" y="64.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="352.0" y="64.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="384.0" y="64.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="192.0" y="96.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="224.0" y="96.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="320.0" y="96.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="384.0" y="96.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="192.0" y="128.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="256.0" y="128.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="288.0" y="128.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="224.0" y="160.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="256.0" y="160.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="320.0" y="160.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="352.0" y="160.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="384.0" y="160.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="416.0" y="160.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="256.0" y="192.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="192.0" y="224.0" width="28.0" height="28.0" rx="2" fill="#f2a65a" stroke="none" stroke-width="0" opacity="0.75"/>
+<rect x="191.0" y="31.0" width="30.0" height="30.0" rx="0" fill="none" stroke="#f2a65a" stroke-width="3.5"/>
+<text x="318.0" y="312.0" font-size="19" fill="#f2a65a" text-anchor="middle" font-weight="bold">30 ô khác 0</text>
+<rect x="444.0" y="40.0" width="214.0" height="152.0" rx="5" fill="#ffffff" stroke="#aab3c2" stroke-width="1.5"/>
+<rect x="489.5" y="60.0" width="125.0" height="20.0" rx="0" fill="#d7eeea" stroke="none" stroke-width="0"/>
+<line x1="452.0" y1="70.0" x2="652.0" y2="70.0" stroke="#233247" stroke-width="2"/>
+<line x1="489.5" y1="58.0" x2="489.5" y2="82.0" stroke="#00796B" stroke-width="2.5"/>
+<text x="489.5" y="54.0" font-size="19" fill="#00796B" text-anchor="middle" font-weight="normal">−22,5</text>
+<line x1="614.5" y1="58.0" x2="614.5" y2="82.0" stroke="#00796B" stroke-width="2.5"/>
+<text x="614.5" y="54.0" font-size="19" fill="#00796B" text-anchor="middle" font-weight="normal">−17,5</text>
+<circle cx="602.0" cy="70.0" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="527.0" cy="70.0" r="6.0" fill="#5b6778" stroke="#5b6778" stroke-width="1"/>
+<text x="551.0" y="102.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="bold">−18 ↦ −4</text>
+<text x="551.0" y="131.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="normal">lệch 2 ≤ 2,5</text>
+<text x="551.0" y="160.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">cũng ↦ −4</text>
+<text x="551.0" y="32.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">nhiều–một</text>
+<rect x="444.0" y="220.0" width="214.0" height="152.0" rx="5" fill="#ffffff" stroke="#aab3c2" stroke-width="1.5"/>
+<rect x="471.4" y="240.0" width="161.1" height="20.0" rx="0" fill="#d7eeea" stroke="none" stroke-width="0"/>
+<line x1="452.0" y1="250.0" x2="652.0" y2="250.0" stroke="#233247" stroke-width="2"/>
+<line x1="471.4" y1="238.0" x2="471.4" y2="262.0" stroke="#00796B" stroke-width="2.5"/>
+<text x="471.4" y="234.0" font-size="19" fill="#00796B" text-anchor="middle" font-weight="normal">−14,5</text>
+<line x1="632.6" y1="238.0" x2="632.6" y2="262.0" stroke="#00796B" stroke-width="2.5"/>
+<text x="632.6" y="234.0" font-size="19" fill="#00796B" text-anchor="middle" font-weight="normal">14,5</text>
+<circle cx="518.7" cy="250.0" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<text x="551.0" y="282.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="bold">−6 ↦ 0</text>
+<text x="551.0" y="311.0" font-size="19" fill="#00796B" text-anchor="middle" font-weight="normal">Q = 29</text>
+<text x="551.0" y="212.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">F₇₆, ô (7,6)</text></g></svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520" role="img" aria-labelledby="t d"><title id="t">Cây từ điển LZ78 sau sáu cặp</title><desc id="d">Gốc 0; cạnh a tới nút 1 = a, cạnh c tới nút 4 = c; dưới nút 1: cạnh a tới 3 = aa, cạnh b tới 2 = ab; dưới nút 2: cạnh c tới 5 = abc; dưới nút 5: cạnh b tới 6 = abcb. Nút 5, 6 viền đậm, nhãn mới. Đường nét đứt đậm từ nút 6 lên gốc, nhãn đọc lên: bcba, đảo: abcb; đường chấm từ gốc xuống 1, 2, 5, nhãn tra con.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="600" height="520" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><line x1="300.0" y1="62.0" x2="170.0" y2="128.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="221.0" y="101.0" font-size="21" fill="#233247" text-anchor="end" font-weight="bold" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<line x1="300.0" y1="62.0" x2="450.0" y2="128.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="389.0" y="101.0" font-size="21" fill="#233247" text-anchor="start" font-weight="bold" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<line x1="170.0" y1="172.0" x2="70.0" y2="243.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="106.0" y="213.5" font-size="21" fill="#233247" text-anchor="end" font-weight="bold" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<line x1="170.0" y1="172.0" x2="270.0" y2="243.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="234.0" y="213.5" font-size="21" fill="#233247" text-anchor="start" font-weight="bold" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>b</text>
+<line x1="270.0" y1="287.0" x2="270.0" y2="353.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="236.0" y="326.0" font-size="21" fill="#233247" text-anchor="end" font-weight="bold" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<line x1="270.0" y1="397.0" x2="270.0" y2="458.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="236.0" y="433.5" font-size="21" fill="#233247" text-anchor="end" font-weight="bold" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>b</text>
+<path d="M292.0,480.0 L292.0,375.0 L289.3,257.8 L184.3,152.0 L304.1,88.4" fill="none" stroke="#7B5EA7" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#m-c)"/>
+<path d="M270.3,4.9 L137.8,147.5 L229.6,280.1 L224.0,341.0" fill="none" stroke="#5b6778" stroke-width="3" stroke-dasharray="2 6" marker-end="url(#m-gray)"/>
+<circle cx="300.0" cy="40.0" r="22.0" fill="#f1f3f6" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="300.0" y="48.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">0</text>
+<rect x="118.0" y="128.0" width="104.0" height="44.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="170.0" y="156.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">1 = a</text>
+<rect x="398.0" y="128.0" width="104.0" height="44.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="450.0" y="156.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">4 = c</text>
+<rect x="18.0" y="243.0" width="104.0" height="44.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="70.0" y="271.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">3 = aa</text>
+<rect x="218.0" y="243.0" width="104.0" height="44.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="270.0" y="271.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">2 = ab</text>
+<rect x="218.0" y="353.0" width="104.0" height="44.0" rx="5" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="270.0" y="381.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">5 = abc</text>
+<rect x="218.0" y="458.0" width="104.0" height="44.0" rx="5" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="270.0" y="486.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">6 = abcb</text>
+<text x="332.0" y="383.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">mới</text>
+<text x="332.0" y="488.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">mới</text>
+<text x="590.0" y="300.0" font-size="20" fill="#7B5EA7" text-anchor="end" font-weight="bold">đọc lên: bcba</text>
+<text x="590.0" y="334.0" font-size="20" fill="#7B5EA7" text-anchor="end" font-weight="bold">đảo: abcb</text>
+<text x="208.0" y="325.0" font-size="19" fill="#5b6778" text-anchor="end" font-weight="normal">tra con</text></g></svg>

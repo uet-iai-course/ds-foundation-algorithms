@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 300" role="img" aria-labelledby="t d"><title id="t">Mã hóa LZ77 ba lượt đầu</title><desc id="d">Dải 15 ô a a c a a c a b c a b a a a c đánh số 1 tới 15; W = 6, L = 4. Bốn hàng dưới dải, mỗi hàng một vị trí con trỏ, thanh nền lịch sử và thanh viền nhìn trước. p = 0: phát (0, 0, a). p = 1: cung d = 1, a = a, c ≠ a, 2 phép so, phát (1, 1, c). p = 3: ba cung lùi d = 1, 2, 3 cho ℓ = 0 sau 1 phép so, ℓ = 1 sau 2 phép so, ℓ = 4 chạm g mà không phép so nào hỏng; cung d = 3 viền đậm, phát (3, 4, b), nguồn chồng lên đích; (2, 1, a) cũng hợp lệ. p = 8: lịch sử là ô 3 tới 8, 6 ô = W, ô 1 và 2 gạch chéo ra khỏi cửa sổ, nhìn trước ô 9 tới 12, thử d = 1..6.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="300" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="150.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="176.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="206.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="232.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="262.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="288.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<rect x="318.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="344.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="374.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="400.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="430.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="456.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<rect x="486.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="512.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="542.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="568.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>b</text>
+<rect x="598.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="624.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<rect x="654.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="680.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="710.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="736.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>b</text>
+<rect x="766.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="792.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="822.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="848.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="878.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="904.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>a</text>
+<rect x="934.0" y="70.0" width="52.0" height="40.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="960.0" y="98.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal" font-family='Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'>c</text>
+<text x="176.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<text x="232.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<text x="288.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<text x="344.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<text x="400.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<text x="456.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">6</text>
+<text x="512.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">7</text>
+<text x="568.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">8</text>
+<text x="624.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">9</text>
+<text x="680.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">10</text>
+<text x="736.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">11</text>
+<text x="792.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">12</text>
+<text x="848.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">13</text>
+<text x="904.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">14</text>
+<text x="960.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">15</text>
+<text x="8.0" y="30.0" font-size="21" fill="#233247" text-anchor="start" font-weight="bold">W = 6, L = 4</text></g></svg>

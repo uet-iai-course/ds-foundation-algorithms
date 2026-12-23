@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 462" role="img" aria-labelledby="t d"><title id="t">Bài toán, thuật toán chính và cải tiến</title><desc id="d">Hai cột. Cột chuỗi: LZ77: lùi, chép; mũi tên nhãn cụm xa hơn W tới LZ78: số cụm + ký tự, nhãn mọi khoảng cách, số cụm: thứ tự mục; mũi tên nhãn mỗi cặp thêm 9 bit (256 byte + EOS) tới LZW: chỉ mã, nhãn nạp sẵn mọi byte, nên không gửi ký tự. Mũi tên nét đứt nhãn ảnh ít lặp đúng sang cột ảnh. Cột ảnh: theo khối, cạnh đó lưới 8 × 8 với ô góc đậm, nhãn góc: 80 % năng lượng, khối gần phẳng, nhãn làm tròn: nhiều 0, loạt 0 ghi gộp; từ theo khối hai mũi tên: tới nhân ma trận, nhãn 8 192 → 1 024 phép nhân mỗi khối, tổng trong dùng lại; tới chọn q từng ảnh, nhãn q chung: phí bit, thử q lớn → nhỏ, 21 405 → 20 367 byte.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="462" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="180.0" y="30.0" font-size="24" fill="#2f3e7a" text-anchor="middle" font-weight="bold">chuỗi</text>
+<text x="850.0" y="30.0" font-size="24" fill="#2f3e7a" text-anchor="middle" font-weight="bold">ảnh</text>
+<line x1="452.0" y1="96.0" x2="452.0" y2="440.0" stroke="#aab3c2" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect x="30.0" y="50.0" width="300.0" height="52.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="180.0" y="83.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">LZ77: lùi, chép</text>
+<rect x="30.0" y="195.0" width="300.0" height="52.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="180.0" y="228.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">LZ78: số cụm + ký tự</text>
+<rect x="30.0" y="340.0" width="300.0" height="52.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="180.0" y="373.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">LZW: chỉ mã</text>
+<line x1="180.0" y1="104.0" x2="180.0" y2="190.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="180.0" y1="249.0" x2="180.0" y2="335.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<text x="196.0" y="140.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="bold">cụm xa hơn W</text>
+<text x="196.0" y="290.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="bold">mỗi cặp thêm 9 bit</text>
+<text x="170.0" y="272.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">mọi khoảng cách</text>
+<text x="200.0" y="318.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">(256 byte + EOS)</text>
+<text x="174.0" y="160.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">số cụm: thứ tự mục</text>
+<text x="180.0" y="422.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">nạp sẵn mọi byte</text>
+<text x="184.0" y="450.0" font-size="20" fill="#B15A2B" text-anchor="middle" font-weight="bold">nên không gửi ký tự</text>
+<line x1="334.0" y1="76.0" x2="655.0" y2="76.0" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#m-gray)"/>
+<text x="495.0" y="64.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="bold">ảnh ít lặp đúng</text>
+<rect x="660.0" y="50.0" width="200.0" height="52.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="760.0" y="83.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">theo khối</text>
+<rect x="920.0" y="30.0" width="11.0" height="11.0" rx="0" fill="#2f3e7a" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="931.0" y="30.0" width="11.0" height="11.0" rx="0" fill="#9fb0cf" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="942.0" y="30.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="953.0" y="30.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="964.0" y="30.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="975.0" y="30.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="986.0" y="30.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="997.0" y="30.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="920.0" y="41.0" width="11.0" height="11.0" rx="0" fill="#9fb0cf" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="931.0" y="41.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="942.0" y="41.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="953.0" y="41.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="964.0" y="41.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="975.0" y="41.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="986.0" y="41.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="997.0" y="41.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="920.0" y="52.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="931.0" y="52.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="942.0" y="52.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="953.0" y="52.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="964.0" y="52.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="975.0" y="52.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="986.0" y="52.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="997.0" y="52.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="920.0" y="63.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="931.0" y="63.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="942.0" y="63.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="953.0" y="63.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="964.0" y="63.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="975.0" y="63.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="986.0" y="63.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="997.0" y="63.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="920.0" y="74.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="931.0" y="74.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="942.0" y="74.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="953.0" y="74.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="964.0" y="74.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="975.0" y="74.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="986.0" y="74.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="997.0" y="74.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="920.0" y="85.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="931.0" y="85.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="942.0" y="85.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="953.0" y="85.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="964.0" y="85.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="975.0" y="85.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="986.0" y="85.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="997.0" y="85.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="920.0" y="96.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="931.0" y="96.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="942.0" y="96.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="953.0" y="96.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="964.0" y="96.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="975.0" y="96.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="986.0" y="96.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="997.0" y="96.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="920.0" y="107.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="931.0" y="107.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="942.0" y="107.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="953.0" y="107.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="964.0" y="107.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="975.0" y="107.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="986.0" y="107.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<rect x="997.0" y="107.0" width="11.0" height="11.0" rx="0" fill="#e7ecf4" stroke="#ffffff" stroke-width="0.8"/>
+<text x="1010.0" y="52.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">góc: 80 %</text>
+<text x="1010.0" y="76.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">năng lượng</text>
+<text x="1014.0" y="104.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">khối gần phẳng</text>
+<text x="964.0" y="145.0" font-size="20" fill="#00796B" text-anchor="middle" font-weight="bold">làm tròn: nhiều 0</text>
+<text x="968.0" y="170.0" font-size="20" fill="#00796B" text-anchor="middle" font-weight="normal">loạt 0 ghi gộp</text>
+<line x1="720.0" y1="104.0" x2="690.0" y2="300.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<line x1="800.0" y1="104.0" x2="960.0" y2="300.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
+<text x="674.0" y="180.0" font-size="21" fill="#B15A2B" text-anchor="end" font-weight="bold">8 192 → 1 024</text>
+<text x="670.0" y="213.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">phép nhân</text>
+<text x="666.0" y="246.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">mỗi khối</text>
+<text x="662.0" y="279.0" font-size="20" fill="#00796B" text-anchor="end" font-weight="bold">tổng trong dùng lại</text>
+<text x="905.0" y="196.0" font-size="21" fill="#B15A2B" text-anchor="start" font-weight="bold">q chung: phí bit</text>
+<text x="909.0" y="228.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">thử q lớn → nhỏ</text>
+<text x="940.0" y="258.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">21 405 → 20 367 byte</text>
+<rect x="580.0" y="305.0" width="230.0" height="52.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="695.0" y="338.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">nhân ma trận</text>
+<rect x="880.0" y="305.0" width="260.0" height="52.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="1010.0" y="338.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">chọn q từng ảnh</text></g></svg>

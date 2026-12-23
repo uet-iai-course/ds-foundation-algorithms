@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" role="img" aria-labelledby="t d"><title id="t">Số byte và sai số RMS của hai ảnh theo q</title><desc id="d">Trục ngang RMS, trục đứng số byte. Mỗi ảnh tám chấm q = 1, 2, 3, 4, 5, 10, 15, 25 nối thành đường: CHEETAH.GS ở trên và bên phải, CLOWN.GS ở dưới và bên trái; q = 1 ở trên trái, q = 25 ở dưới phải, mũi tên q tăng. Đường đứng nét đứt ε = 10. Chấm CHEETAH.GS ở q = 4 viền đậm, nhãn 11 731 (q = 4); chấm CLOWN.GS ở q = 4 nhãn 9 674 (q = 4); ngoặc ngang từ chấm này tới đường ε, nhãn còn dư 2,1.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1000" height="380" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><path d="M413.0,260.5 Q413.0,250.5 423.0,250.5 L449.5,250.5 Q459.5,250.5 459.5,240.5 Q459.5,250.5 469.5,250.5 L496.0,250.5 Q506.0,250.5 506.0,260.5" fill="none" stroke="#00796B" stroke-width="2.2"/>
+<text x="518.0" y="289.5" font-size="18" fill="#00796B" text-anchor="start" font-weight="bold">còn dư 2,1</text>
+<line x1="110.0" y1="330.0" x2="960.0" y2="330.0" stroke="#233247" stroke-width="2"/>
+<line x1="110.0" y1="330.0" x2="110.0" y2="30.0" stroke="#233247" stroke-width="2"/>
+<line x1="210.0" y1="330.0" x2="210.0" y2="336.0" stroke="#233247" stroke-width="2"/>
+<text x="210.0" y="358.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<line x1="410.0" y1="330.0" x2="410.0" y2="336.0" stroke="#233247" stroke-width="2"/>
+<text x="410.0" y="358.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">8</text>
+<line x1="610.0" y1="330.0" x2="610.0" y2="336.0" stroke="#233247" stroke-width="2"/>
+<text x="610.0" y="358.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">12</text>
+<line x1="810.0" y1="330.0" x2="810.0" y2="336.0" stroke="#233247" stroke-width="2"/>
+<text x="810.0" y="358.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">16</text>
+<line x1="104.0" y1="260.8" x2="110.0" y2="260.8" stroke="#233247" stroke-width="2"/>
+<text x="100.0" y="266.8" font-size="18" fill="#5b6778" text-anchor="end" font-weight="normal">10 000</text>
+<line x1="104.0" y1="145.4" x2="110.0" y2="145.4" stroke="#233247" stroke-width="2"/>
+<text x="100.0" y="151.4" font-size="18" fill="#5b6778" text-anchor="end" font-weight="normal">20 000</text>
+<line x1="104.0" y1="30.0" x2="110.0" y2="30.0" stroke="#233247" stroke-width="2"/>
+<text x="100.0" y="36.0" font-size="18" fill="#5b6778" text-anchor="end" font-weight="normal">30 000</text>
+<text x="960.0" y="358.0" font-size="19" fill="#233247" text-anchor="end" font-weight="bold">RMS</text>
+<text x="118.0" y="34.0" font-size="19" fill="#233247" text-anchor="start" font-weight="bold">byte</text>
+<line x1="510.0" y1="30.0" x2="510.0" y2="330.0" stroke="#9b2226" stroke-width="2.5" stroke-dasharray="8 5"/>
+<text x="518.0" y="48.0" font-size="19" fill="#9b2226" text-anchor="start" font-weight="bold">ε = 10</text>
+<path d="M225.0,55.3 L355.0,164.2 L440.0,213.6 L505.0,240.8 L555.0,258.1 L690.0,293.5 L770.0,306.1 L880.0,317.4" fill="none" stroke="#2f3e7a" stroke-width="2.5"/>
+<circle cx="225.0" cy="55.3" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="355.0" cy="164.2" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="440.0" cy="213.6" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="505.0" cy="240.8" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="555.0" cy="258.1" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="690.0" cy="293.5" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="770.0" cy="306.1" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="880.0" cy="317.4" r="6.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<path d="M195.0,135.8 L290.0,211.8 L355.0,245.5 L405.0,264.5 L440.0,276.5 L555.0,302.8 L625.0,312.5 L715.0,320.6" fill="none" stroke="#7B5EA7" stroke-width="2.5"/>
+<circle cx="195.0" cy="135.8" r="6.0" fill="#7B5EA7" stroke="#7B5EA7" stroke-width="1"/>
+<circle cx="290.0" cy="211.8" r="6.0" fill="#7B5EA7" stroke="#7B5EA7" stroke-width="1"/>
+<circle cx="355.0" cy="245.5" r="6.0" fill="#7B5EA7" stroke="#7B5EA7" stroke-width="1"/>
+<circle cx="405.0" cy="264.5" r="6.0" fill="#7B5EA7" stroke="#7B5EA7" stroke-width="1"/>
+<circle cx="440.0" cy="276.5" r="6.0" fill="#7B5EA7" stroke="#7B5EA7" stroke-width="1"/>
+<circle cx="555.0" cy="302.8" r="6.0" fill="#7B5EA7" stroke="#7B5EA7" stroke-width="1"/>
+<circle cx="625.0" cy="312.5" r="6.0" fill="#7B5EA7" stroke="#7B5EA7" stroke-width="1"/>
+<circle cx="715.0" cy="320.6" r="6.0" fill="#7B5EA7" stroke="#7B5EA7" stroke-width="1"/>
+<circle cx="505.0" cy="240.8" r="11.0" fill="none" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="521.0" y="228.8" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">11 731 (q = 4)</text>
+<text x="393.0" y="294.5" font-size="19" fill="#7B5EA7" text-anchor="end" font-weight="bold">9 674 (q = 4)</text>
+<text x="239.0" y="61.3" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="normal">q = 1</text>
+<text x="880.0" y="301.4" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="normal">q = 25</text>
+<text x="335.0" y="81.4" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">CHEETAH.GS</text>
+<text x="270.0" y="290.0" font-size="19" fill="#7B5EA7" text-anchor="end" font-weight="bold">CLOWN.GS</text>
+<path d="M585.0,259.6 L735.0,273.5" fill="none" stroke="#5b6778" stroke-width="2" marker-end="url(#m-gray)"/>
+<text x="660.0" y="244.5" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">q tăng</text></g></svg>

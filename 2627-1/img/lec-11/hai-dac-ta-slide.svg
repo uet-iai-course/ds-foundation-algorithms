@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 312" role="img" aria-labelledby="t d"><title id="t">Hai đặc tả khôi phục</title><desc id="d">Hai hàng cùng đường đi bộ nén φ, dòng bit, giải nén ψ. Hàng trên: văn bản x qua φ, dòng bit, ψ ra y = x, nhãn đúng từng byte (lossless); dưới φ nhãn φ đơn ánh, dưới dòng bit nhãn không ngắn mọi x. Hàng dưới: khối ảnh x và khối x′ gần x, nhãn hai khối gần nhau, cùng đi vào φ; dưới φ nhãn không đơn ánh, dưới dòng bit nhãn gộp: ngắn hơn; đầu ra y ≈ x với nhãn RMS ≤ ε (lossy).</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="312" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="20.0" y="30.0" width="190.0" height="60.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="115.0" y="68.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal">văn bản x</text>
+<rect x="270.0" y="30.0" width="160.0" height="60.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="350.0" y="68.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">bộ nén φ</text>
+<rect x="500.0" y="30.0" width="170.0" height="60.0" rx="5" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="585.0" y="68.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal">dòng bit</text>
+<rect x="740.0" y="30.0" width="160.0" height="60.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="820.0" y="68.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">giải nén ψ</text>
+<rect x="970.0" y="30.0" width="190.0" height="60.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="1065.0" y="68.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal">y = x</text>
+<line x1="212.0" y1="60.0" x2="266.0" y2="60.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="432.0" y1="60.0" x2="496.0" y2="60.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="672.0" y1="60.0" x2="736.0" y2="60.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="902.0" y1="60.0" x2="966.0" y2="60.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="20.0" y="163.0" width="190.0" height="44.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="115.0" y="192.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">khối ảnh x</text>
+<rect x="20.0" y="223.0" width="190.0" height="44.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="115.0" y="252.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">khối x′ gần x</text>
+<line x1="210.0" y1="185.0" x2="266.0" y2="207.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="210.0" y1="245.0" x2="266.0" y2="225.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="270.0" y="185.0" width="160.0" height="60.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="350.0" y="223.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">bộ nén φ</text>
+<rect x="500.0" y="185.0" width="170.0" height="60.0" rx="5" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="585.0" y="223.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal">dòng bit</text>
+<rect x="740.0" y="185.0" width="160.0" height="60.0" rx="5" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="820.0" y="223.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="bold">giải nén ψ</text>
+<rect x="970.0" y="185.0" width="190.0" height="60.0" rx="5" fill="#ffffff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="1065.0" y="223.3" font-size="23" fill="#233247" text-anchor="middle" font-weight="normal">y ≈ x</text>
+<line x1="432.0" y1="215.0" x2="496.0" y2="215.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="672.0" y1="215.0" x2="736.0" y2="215.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="902.0" y1="215.0" x2="966.0" y2="215.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<text x="350.0" y="120.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">φ đơn ánh</text>
+<text x="585.0" y="120.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">không ngắn mọi x</text>
+<text x="1065.0" y="120.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">đúng từng byte</text>
+<text x="1065.0" y="148.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="normal">(lossless)</text>
+<text x="115.0" y="292.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">hai khối gần nhau</text>
+<text x="350.0" y="275.0" font-size="21" fill="#B15A2B" text-anchor="middle" font-weight="bold">không đơn ánh</text>
+<text x="585.0" y="275.0" font-size="21" fill="#5b6778" text-anchor="middle" font-weight="normal">gộp: ngắn hơn</text>
+<text x="1065.0" y="275.0" font-size="21" fill="#B15A2B" text-anchor="middle" font-weight="bold">RMS ≤ ε</text>
+<text x="1065.0" y="303.0" font-size="21" fill="#B15A2B" text-anchor="middle" font-weight="normal">(lossy)</text></g></svg>
