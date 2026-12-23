@@ -1,1938 +1,1958 @@
-# Storyboard Bài 06: Tìm cặp tương đồng bằng LSH
+# Storyboard Bài 06 — Tìm cặp tương đồng bằng băm nhạy cảm cục bộ (dựng lại theo NT-DSFA-14, NT-DSFA-16)
 
-Bản viết mới ngày 28-09-2026, đã được gate độc lập PASS và điều phối viên chấp nhận trước triển khai. Chỉ dùng sườn MMDS 3e §§3.4–3.8 và các quyết định đã duyệt trong `outline.md`. Các mã trang và chủ đề chỉ phục vụ quy trình, không hiển thị trên mặt slide hoặc trong ghi chú diễn giả. Các đoạn “Nội dung công khai” là dự kiến mặt trang; đoạn “Diễn giải học thuật” định hướng nội dung notes, không chứa hướng dẫn giảng viên. Bố cục và phút là thông tin nội bộ.
+**Trạng thái:** chốt sau 3 vòng rà độc lập (2026-12-23); mục còn lại ở "Đề xuất cho tác giả" cuối tệp.
 
-## Bản đồ hành trình và chu trình cụm
+Tệp này thay toàn bộ storyboard cũ của Bài 06 (bản 2026-11-13, còn trong lịch sử git). Deck dựng lại toàn bộ, `data-slide-id` mới dạng `lec06-sKK-mm` (NT-DSFA-16 g); deck cũ và storyboard cũ chỉ được tham khảo về hình và ý.
 
-Cập nhật 2026-10-14 (căn chỉnh văn phong). Bảng dưới thay bảng cụm A–R ngày 28-09; bảng cũ được giữ trong lịch sử Git. Mạch 1 mở bằng trang bìa; mạch 2–7 mở bằng trang tiêu đề mạch `lec06-s0N-00`.
+- **Deck:** `2627-1/lecture-06-tim-cap-tuong-dong-bang-lsh.html` (giữ tên tệp; dựng lại toàn bộ nội dung).
+- **Nguồn nội dung (P1):** `materials/lec-06/lecture-note.md` (bản công bố 1342335); `materials/lec-06/exercises.md` (48632b9, Bài tập 06.11–06.31); gói thực hành `materials/lec-06/code/` (`phan_dai.py`, `chon_tham_so.py`, `ho_nhay_cam.py`, `ba_ho.py`, `mo_phong.py`, `du_lieu.py`, `bo_dem.py`, `check_practice.py`). Sách: MMDS ấn bản 3, Chương 3, §3.4–§3.8 (Leskovec, Rajaraman, Ullman 2020); trang chiếu MMDS Chương 3 và Stanford CS246 "LSH I", "LSH II" (so cụm ở `outline.md`, đầu tệp: chọn MMDS mọi cụm, hình góc theo cách tổ chức của CS246b). Khi ghi chú khác `outline.md`, dùng ghi chú (mục 12).
+- **Quy tắc áp dụng:** `NGUYEN-TAC-HOC-PHAN.md` NT-DSFA-6 … NT-DSFA-16 (đặc biệt NT-DSFA-14: trình tự mười bước, bố cục mạch, listing, chạy tay bằng `fragment`, "Mật độ trang listing"; NT-DSFA-16: trần 72 + 14, trang tính đúng trần 50, fragment ở mạch mở đầu và Tổng kết), VP-DSFA-1, -3, -4, -6, -8, -10, GC-DSFA-9; `NGUYEN-TAC-TRANG-CHIEU.md` NT1–NT34; P1–P11 trong `AGENTS.md`; `NGUYEN-TAC-VAN-PHONG.md` VP1–VP25.
+- **Kế hoạch gốc:** `planning/lec-06/outline.md` §0, §1, §2.3, §3, §4.1, §4.3, §5, §6, §9, §11.4, §13. Chỗ storyboard lệch dàn ý ghi ở mục 12.
+- **Vai lập tệp:** tác tử viết storyboard (Opus 5.5, `high`), `no-ai-slop` chế độ Edit cho mọi dòng mặt trang và ghi chú diễn giả. Mọi số đã tính lại: gói mã chạy `check_practice.py` ("Mọi phép kiểm của Bài 06 đều đạt.") cùng phép tính bổ sung `scratchpad/lec06/sb-so.py` (mục 9).
 
-| Mạch, loại và chức năng | Trang tiêu đề mạch; vai trò chu trình | Tình huống, đầu vào → sản phẩm | Các bước và mã trang | Phút |
-|---|---|---|---|---:|
-| 1. Bài toán tìm cặp tương đồng; giới thiệu | Trang bìa `lec06-s01-01` (câu luận đề) | Kho một triệu tài liệu; chữ ký Bài 05 → bài toán tìm cặp, nhu cầu và năm dòng trả lời có điều kiện | Bìa s01-01; tiên quyết s01-06; mục tiêu s01-02; nội dung s01-07; vấn đề trung tâm s01-08; tình huống s01-03; đặc tả s01-04; kiểm tra s01-05 | 10 |
-| 2. Phân dải chữ ký MinHash; thuật toán và chi phí | `lec06-s02-00`; bước `vấn đề` của cụm phân dải | Bốn tập đặc trưng, $b=2$, $r=1$, $t=2/3$ → $\mathcal C$, $P_{b,r}(s)$, $Q$, $K$ | Vấn đề s02-00, s02-01; trực giác và ví dụ s02-06; vết chạy s02-02–05; đặc tả s02-07; giả mã s02-08; tính đúng s02-09, s02-15; xác suất s02-10–12; chi phí s02-13, s02-16; kiểm tra s02-14 | 30 |
-| 3. Khoảng cách và họ nhạy cảm; khái niệm và mô hình | `lec06-s03-00`; bước `vấn đề` của cụm độ đo | Hai điểm, năm độ đo của sách → họ $(d_1,d_2,p_1,p_2)$, AND, OR | Vấn đề và ví dụ s03-00, s03-01; định nghĩa s03-02; độ đo s03-03–06 (chu trình rút gọn); họ s03-07–08; phép ghép s03-09–10; vận dụng s03-11; cơ chế s03-12; kiểm tra s03-13 | 28 |
-| 4. Các họ băm theo độ đo; thuật toán | `lec06-s04-00`; ngoài chu trình khái niệm | Vector bit, ba pháp tuyến, ba điểm → ba họ cơ sở và chi phí chữ ký | Thuật toán tổng quát s04-14; Hamming s04-01–02; góc s04-03, s04-05, s04-04, s04-12; Euclid s04-06, s04-07, s04-08, s04-13, s04-09; chi phí s04-10; kiểm tra s04-11 | 25,5 |
-| 5. Ứng dụng tìm cặp tương đồng; thực hành vận dụng | `lec06-s05-00`; ngoài chu trình khái niệm | Hai nguồn hồ sơ, mô hình vân tay $0{,}2$/$0{,}8$, Ví dụ 3.24 → đổi biểu diễn hoặc họ hàm | Thực thể s05-01; vân tay s05-02–04; bản tin s05-05, s05-07; kiểm tra s05-06, s05-08 | 15,5 |
-| 6. Tổng kết và tự kiểm tra; tổng kết | `lec06-s06-00`; ngoài chu trình khái niệm | Toàn bài → bảng kết quả, bảng thuật toán, sáu kết luận có điều kiện, câu hỏi, nguồn | s06-05, s06-02, s06-01, s06-03, s06-04, s06-08 | 11 |
-| 7. Bài tập vận dụng; recitation | `lec06-s07-00`; ngoài chu trình khái niệm | Bảy bài MMDS → bảng, biểu thức, chữ ký, thùng, xác suất | s07-01–07 (Bài 3.4.1, 3.4.2, 3.6.1, 3.7.1, 3.7.2, 3.7.5(a–c), 3.8.2) | 60 |
+## 0. Tóm tắt quyết định
 
-Tổng: 70 trang giảng, 120 phút; 8 trang bài tập, 60 phút; 78 trang. Trang tiêu đề mạch của mạch 7 lấy 0,5 phút từ Bài 3.4.1 (12 → 11,5 phút). Lượt sửa deck sau năm báo cáo (2026-10-14) thêm `lec06-s04-14` (thuật toán tìm cặp với họ nhạy cảm, 1,5 phút) ngay sau trang tiêu đề mạch 4; 1,5 phút lấy từ s04-01, s04-04, s04-06 (mỗi trang 2 → 1,5 phút); mạch 4 giữ 25,5 phút với 15 trang.
+1. **Bảy mạch theo bố cục NT-DSFA-14** (hai bài toán): 1 Mở đầu (khung NT11 và bước 1–3 của hai bài toán, ghi chú §1); 2 Tìm cặp có Jaccard cao: phân dải chữ ký; 3 Chọn số dải và số hàng theo ngưỡng; 4 Tìm cặp gần theo khoảng cách: họ nhạy cảm và phép ghép; 5 Họ hàm băm cho khoảng cách Hamming, góc và Euclid; 6 Tổng kết; 7 Bài tập trên lớp. Tên mạch 2–5 trùng tên mục `##` 2–5 của ghi chú (NT2, NT10); tên mạch 1 trên trang "Nội dung" là "Hai bài toán tìm cặp gần", tên mục `##` 1. Sáu mạch giảng (NT10: 5–7) cộng recitation (NT-DSFA-10).
+2. **Số trang: 72 + 13** (≤ 72 + 14 của NT-DSFA-16 a). Mạch 1: 11; mạch 2: 13; mạch 3: 10; mạch 4: 14; mạch 5: 14; mạch 6: 10 (gồm trang "Bài tập về nhà", NT15); recitation 13. Dàn ý §4.3 dự kiến 9, 15, 10, 13, 15, 6 (68) và 13 trang recitation; chỗ lệch và lý do ở mục 12.
+3. **Bài toán, thuật toán chính, cải tiến (NT-DSFA-16 d):**
+   - bài toán 1, tìm cặp có Jaccard cao trên chữ ký (Định nghĩa 06.1): tính chất Mệnh đề 06.4 (trùng cả một dải, $s^r$); thuật toán chính PHÂN-DẢI-VÀ-XÁC-MINH với KHÓA-DẢI, LẬP-THÙNG, PHÁT-CẶP, XÁC-MINH (Thuật toán 06.6), vòng đầy đủ: tính đúng Mệnh đề 06.7, xác suất Định lý 06.8, chi phí Mệnh đề 06.10; cải tiến CHỌN-SỐ-DẢI với NGƯỠNG-MỘT-NỬA (Thuật toán 06.13), vòng rút gọn có Mệnh đề 06.12, listing, chạy tay, chi phí, kỳ vọng $\mathbb E[K]$, $\mathbb E[Q]$ (Mệnh đề 06.14);
+   - bài toán 2, tìm cặp gần theo một độ đo khoảng cách (Định nghĩa 06.2, 06.3): tính chất bốn độ đo (Định nghĩa 06.16, 06.18, 06.19, Mệnh đề 06.17), họ nhạy cảm (Định nghĩa 06.20, Hệ quả 06.21); thuật toán chính TẠO-ỨNG-VIÊN-THEO-HỌ với RÚT-HÀM, KHÓA-HỌ, gọi lại PHÁT-CẶP, XÁC-MINH (Thuật toán 06.23), vòng đầy đủ: tính đúng (chứng minh sau Ví dụ 06.12), bộ tham số Mệnh đề 06.24, chi phí theo bảng của Thuật toán 06.23; cải tiến là ba họ cơ sở cho ba độ đo khác Jaccard: họ chọn tọa độ (Mệnh đề 06.28), họ siêu phẳng ngẫu nhiên với CHỮ-KÝ-DẤU, ƯỚC-LƯỢNG-GÓC (Định lý 06.30, Thuật toán 06.31), họ chiếu có dịch (Bổ đề 06.33, Định lý 06.34); chi phí ba họ Mệnh đề 06.35.
+4. **Listing (NT-DSFA-14 bước 6):** bốn trang listing (`s02-05`, `s03-04`, `s04-06`, `s05-06`), mỗi thủ tục của ghi chú một khối, tên viết hoa trùng khối thuật toán của ghi chú và trùng tên hàm Python của gói (mục 4.1). Listing đặt trong `<pre class="ex-code"><code class="language-plaintext" data-trim>`, cỡ chữ của khung, không thu nhỏ; chú thích `▷ …` cuối dòng mang đúng nhãn bước in nghiêng của ghi chú (*lập khóa*, *chèn thùng*, *phát cặp*, *khử lặp*, *xác minh*, *duyệt ước*, *tính ngưỡng*, *giữ cấu hình gần nhất*, *rút hàm*, *tích vô hướng*, *lấy dấu*, *đếm vị trí khác*), để fragment của trang chạy tay gọi cùng tên (GC29).
+5. **Ví dụ chạy tay (▶):** bốn trang, mỗi trang ngay sau listing của nó, `data-handrun=true`: `s02-06` (Ví dụ 06.4, bốn tập đặc trưng, $b=2$, $r=2$), `s03-05` (Ví dụ 06.8, $n=12$, $t=0{,}5$), `s04-07` (Ví dụ 06.12, bốn véc-tơ bit), `s05-07` (Ví dụ 06.15, ba pháp tuyến). Dữ liệu chỉ lấy từ ghi chú. Ngoài bốn trang này, fragment chỉ ở mạch 1 (`s01-07`) và mạch 6 (`s06-01`, ba lớp của H21; `s06-06`, lời giải bài tập tổng hợp) theo NT-DSFA-16 c.
+6. **Cài đặt (bước 7):** hai trang "điểm cần lưu ý" cho hai thuật toán chính (`s02-07`, `s04-08`), lấy từ ghi chú §2.2, §4.3, §5.1 và mã gói; không mã Python trên mặt trang (NT-DSFA-16 e). Điểm cài đặt của CHỌN-SỐ-DẢI (hòa giữ $r$ nhỏ) và CHỮ-KÝ-DẤU ($\operatorname{sign}(0)=+1$, pháp tuyến dùng chung) ở ghi chú diễn giả của trang listing.
+7. **Ứng dụng (bước 3):** hai bảng, mỗi bài toán một bảng ngay sau ví dụ của nó (`s01-08`: `Hệ thống | Tạo ứng viên | Xác minh`; `s01-11`: `Hệ thống | Dữ liệu | Tạo ứng viên | Xác minh`), mỗi hàng một hệ thống ghi chú dẫn: datasketch `MinHashLSH`, Spark `MinHashLSH` với `approxSimilarityJoin`, Lee và cộng sự 2022 (bài toán 1); Spark `BucketedRandomProjectionLSH`, đối sánh hồ sơ và truy vấn vân tay của MMDS §3.8 (bài toán 2). Nguồn ở ghi chú diễn giả và trang "Tài liệu tham khảo". Không số liệu hiệu năng.
+8. **Câu hỏi của mạch (NT33):** mạch 1 `s01-07` (trắc nghiệm, lời giải ở fragment); mạch 2 `s02-06` ▶; mạch 3 `s03-05` ▶ (trắc nghiệm); mạch 4 `s04-07` ▶; mạch 5 `s05-07` ▶; mạch 6 `s06-06` (Bài tập 06.12, lời giải ở fragment) và `s06-07` (tự kiểm tra, lời giải ở ghi chú diễn giả); recitation mỗi bài một "Câu hỏi (Bài tập 06.k):".
+9. **Bài tập cuối mạch (bước 10):** 06.1 (`s02-12`), 06.3 (`s03-09`), 06.6 (`s04-13`), 06.8 (`s05-13`), mỗi bài có "Lời giải:" trên mặt trang; 06.2, 06.4, 06.5, 06.7, 06.9 ở bảng "Bài tập về nhà" của Tổng kết; 06.10 chữa ở dòng "**Lưu ý:**" của `s05-12` (`s06-08`, cột `Mục | Bài tập | Đã chữa`); bài tổng hợp của Tổng kết là Bài tập 06.12 của tệp bài tập (`s06-06`: khoảng cách Jaccard, xác suất cùng MinHash, ghép đồng thời 2 rồi ít nhất một 2), không lấy từ tình huống của ghi chú và không trùng Bài tập 06.28; recitation 06.15–06.16, 06.17, 06.19, 06.20, 06.28 (dàn ý §11.4, `exercises.md` dòng 5).
+10. **VP-DSFA-10:** tên tiếng Việt đứng trước, kể cả tiêu đề; tiếng Anh trong ngoặc ở lần đầu trên mặt trang (mục 3). Giữ nguyên: **MinHash**, **Jaccard**, **Hamming**, **Euclid** (tên riêng), chữ viết tắt **LSH** (chỉ ở bìa và trong ngoặc lần đầu), tên hệ thống, lớp và tham số (`MinHashLSH`, `approxSimilarityJoin`, `BucketedRandomProjectionLSH`, `bucketLength`, `numHashTables`).
+11. **Hình:** 29 trang có hình, mỗi trang một hình mới `*-slide.svg` trong `2627-1/img/lec-06/` (H1–H17, H21–H26, H-R1b, H-R2, H-R3, H-R5, H-R6, H-R7, đặc tả ở mục 5; ba hình chồng lớp cho `s02-06`, `s04-07`, `s06-01`, thêm 10 tệp lớp); chưa vẽ ở bước này. Mỗi mạch nội dung có ít nhất hai hình (NT29): mạch 1 bốn (H1 chỉ vẽ bài toán), mạch 2 năm, mạch 3 hai, mạch 4 bốn, mạch 5 sáu; Tổng kết hai (H21 phễu trả lời, H22 cây chọn họ); recitation sáu (H-R1b thêm ở vòng 2). Câu khẳng định của mỗi hình nằm trên mặt trang và được đếm (NT30). Hình của ghi chú giữ nguyên cho ghi chú (NT25); bản `-slide.svg` vẽ lại cùng dữ liệu với nhãn ≤ 5 âm tiết.
+12. **Mật độ (bộ đếm mô phỏng quy tắc `deck_lint.py`, mục 10):** mọi trang ≤ trần của công cụ (50 cho "Tính đúng:", "Ý tưởng chứng minh:" không hình), trung vị phần giảng và cả deck 30; số đo ở mục 10.
+13. **Màu (NT32):** bốn đại lượng giữ màu cố định cả deck: `\tA` số hàng mỗi dải, bậc ghép đồng thời $r$; `\tB` số dải, bậc ghép ít nhất một $b$; `\tC` Jaccard của cặp $s$; `\tD` góc $\theta$. Chỉ tô khi trang có biểu diễn thứ hai của cùng đại lượng (hình, bảng, dòng thay số), và khi tô thì dòng thay số trên cùng trang tô cùng macro (`s02-01`, `s02-09`, `s03-02`, `s03-05`, `s03-07`, `s04-10`, `s05-04`, `s06-02`, `s06-03`, `s07-01`; vòng 3 đồng bộ với mặt trang).
+14. **Rà soát:** storyboard qua cổng NT của Claude, rồi vòng rà storyboard toàn bài và từng mạch bằng `codex_review.py` (Claude CLI khi Codex hết lượt), bảy tiêu chí và điều kiện dừng; `--ask` thêm yêu cầu kiểm trình tự NT-DSFA-14.
 
-**Cập nhật 2026-11-13 (sửa deck theo bảng phát hiện, `review-log.md` mục "Sửa deck theo bảng phát hiện 2026-11-13").** Bảng sau thay bảng trên cho deck hiện hành; bảng trên giữ làm lịch sử.
+## 1. Bảng mạch
 
-| Mạch, loại và chức năng | Trang tiêu đề mạch; trang mở có hình | Tình huống, đầu vào → sản phẩm | Các bước và mã trang | Trang | Phút |
-|---|---|---|---|---:|---:|
-| 1. Bài toán tìm cặp tương đồng; giới thiệu | Bìa `lec06-s01-01` | Kho một triệu tài liệu (Ví dụ 06.1); chữ ký Bài 05 → bài toán tìm cặp (Định nghĩa 06.1), năm câu trả lời có điều kiện | s01-01, s01-06, s01-02, s01-07, s01-08, s01-03, s01-04, s01-05 | 8 | 10 |
-| 2. Phân dải chữ ký MinHash; thuật toán và chi phí | `lec06-s02-00`; s02-01 có hình | Bốn tập đặc trưng → $\mathcal C$, $P_{b,r}(s)$, $Q$, $K$ | giới hạn có số và ý tưởng s02-01; ví dụ s02-06; chạy tay s02-02–05; Đầu vào/Đầu ra s02-07; giả mã s02-08; tính đúng s02-09, s02-15; xác suất s02-10–12; chi phí s02-13, s02-16; câu hỏi s02-14 | 17 | 29 |
-| 3. Khoảng cách và họ nhạy cảm; khái niệm | `lec06-s03-00`; s03-01 có hình | Hai điểm, năm độ đo → họ $(d_1,d_2,p_1,p_2)$, AND, OR | s03-01–06; s03-07–08; s03-09–12; s03-13 | 14 | 27 |
-| 4. Các họ băm theo độ đo; thuật toán | `lec06-s04-00`; **s04-15** bài toán có hình (mới) | Véc-tơ bit, hướng, điểm → ba họ cơ sở, chữ ký dấu, chi phí chữ ký | bài toán s04-15; Hamming s04-01–02; góc s04-03, s04-05, chạy tay s04-04, **Thuật toán 06.33 s04-16** (mới), tính đúng và ví dụ s04-12; Euclid s04-06, s04-07, s04-08, s04-13, s04-09; chi phí s04-10; câu hỏi s04-11 | 16 | 26 |
-| 5. Ứng dụng tìm cặp tương đồng; vận dụng | `lec06-s05-00`; s05-01 có hình | Hai nguồn hồ sơ, mô hình vân tay, bản tin → đổi biểu diễn hoặc họ hàm | thực thể s05-01, **s05-09** (Ví dụ 06.17), **s05-10** (Tình huống 06.1); vân tay s05-02–04; bản tin s05-05, s05-07, **s05-11** (Tình huống 06.3); câu hỏi s05-06, s05-08 | 12 | 18 |
-| 6. Tổng kết và tự kiểm tra | `lec06-s06-00`; **s06-09** có hình (mới) | Toàn bài → khung bốn khối, hai bảng, trả lời có điều kiện, câu hỏi, nguồn | s06-09, s06-05, s06-02, s06-01, s06-03 (gộp s06-04), s06-08 | 7 | 10 |
-| 7. Bài tập vận dụng; recitation | `lec06-s07-00`; không trang hình (lý do ở phiếu s07-00) | Bảy bài MMDS → bảy cặp trang đề / "Lời giải:" | s07-01/11, s07-02/12, s07-03/13, s07-04/14, s07-05/15, s07-06/16, s07-07/17 | 15 | 60 |
+| Mạch | Tên trên trang tiêu đề | Loại | Chức năng | Đầu vào | Đầu ra | Đóng góp vào câu hỏi trung tâm | Mục ghi chú, `note-topic-id` | Trang tiêu đề | Số trang | Phút | Câu hỏi của mạch / trang trả lời |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Mở đầu (trang "Nội dung": "Hai bài toán tìm cặp gần") | giới thiệu | bìa, tiên quyết, mục tiêu, nội dung, vấn đề trung tâm; bài toán 1, ví dụ bốn tập đặc trưng, ứng dụng; bài toán 2, ví dụ hai véc-tơ bốn chiều, ứng dụng | Bài 01 (Jaccard, xác minh, chỉ mục băm, thủ tục trộn); Bài 05 (chữ ký, Định lý 05.16, kho một triệu tài liệu) | hai bài toán có đầu vào, đầu ra, giới hạn; $499\,999\,500\,000$ cặp, $1{,}48$ ngày; $R_{1/2}=\{(1,4)\}$ sau sáu lần tính Jaccard; góc $38{,}05^\circ$, Euclid 6, Jaccard tập chỉ số 1 | đặt câu hỏi: chỉ so cặp nào | mở đầu, Mục tiêu, Tiên quyết, Ký hiệu, §1.1–§1.2; `topic-01`, `-02` | — (bìa `s01-01`) | 11 | 15 | giữ cặp theo (A) $\widehat s\ge t$ hay (B) $s\ge t$ (`s01-07`) / fragment của `s01-07` |
+| 2 | Tìm cặp có Jaccard cao: phân dải chữ ký | thuật toán | Mệnh đề 06.4; ý tưởng $b$ chỉ mục; năm cột; Định nghĩa 06.5; listing, chạy tay, cài đặt; tính đúng (Mệnh đề 06.7); Định lý 06.8 và ý tưởng chứng minh; chi phí (Mệnh đề 06.10); Bài tập 06.1 | sáu lần tính Jaccard cho một cặp; một hàng: cặp $s=0{,}3$ vào $\mathcal C$ với xác suất $0{,}3$ | $\mathcal C$ đúng Định nghĩa 06.5; $P_{b,r}(s)=1-(1-s^r)^b$; $O(nC+Q+KT_J)$ kỳ vọng; bốn tập: $Q=K=1$ | trả lời "chỉ so cặp chung thùng ở một dải" | §2.1–§2.4; `topic-03` … `-06` | `s02-00` | 13 | 25 | với $b=2$, $r=2$: $Q$, $K$, $\widehat R$ (`s02-06` ▶) / fragment 5 |
+| 3 | Chọn số dải và số hàng theo ngưỡng | thuật toán (cải tiến) | hai đường xác suất; Mệnh đề 06.12 và ý tưởng chứng minh; listing, chạy tay; chi phí và bất biến; Mệnh đề 06.14; kho một triệu tài liệu; Bài tập 06.3 | $(20,5)$ cố định: $s_{1/2}\approx0{,}5087$; với $t=0{,}8$, cặp $s=0{,}6$ vào $\mathcal C$ với xác suất $0{,}8019$ | $s_{1/2}=(1-2^{-1/b})^{1/r}<(1/b)^{1/r}$; $n=12$, $t=0{,}5$ cho $(4,3)$; $\mathbb E[K]$, $\mathbb E[Q]$; kỳ vọng ứng viên giả $\le10^8$ dưới giả thiết $s\le0{,}1$ | trả lời "chọn $(b,r)$ cho ngưỡng $t$" và đếm công việc của cả kho | §3.1–§3.3; `topic-07` … `-09` | `s03-00` | 10 | 16 | theo xấp xỉ $(1/b)^{1/r}$, cấu hình nào gần $0{,}5$ nhất (`s03-05` ▶) / fragment 7 |
+| 4 | Tìm cặp gần theo khoảng cách: họ nhạy cảm và phép ghép | thuật toán | bảng bốn độ đo; Mệnh đề 06.17; Định nghĩa 06.20, Hệ quả 06.21; hai phép ghép; listing, chạy tay, cài đặt; tính đúng; Mệnh đề 06.24; hai thứ tự ghép; chi phí; Bài tập 06.6 | phân dải chỉ dùng xác suất trùng một hàng bằng $s$; hai véc-tơ của Ví dụ 06.2 có Jaccard tập chỉ số 1 | khung chung cho mọi họ nhạy cảm; $(0{,}8;0{,}4)\to(0{,}8785;0{,}0985)$; hiệu $p_1-p_2$ từ $0{,}4$ lên $0{,}58$ với $(2,2)$, $0{,}78$ với $4\times4$ hàm; bốn véc-tơ bit: $Q=4$, $K=4$, $\widehat R=\{(1,3),(1,4)\}$ | trả lời "cách làm cho mọi độ đo có họ nhạy cảm" | §4.1–§4.4; `topic-10` … `-13` | `s04-00` | 14 | 25 | $Q$, $K$, $\widehat R$ của bốn véc-tơ bit (`s04-07` ▶) / fragment 5 |
+| 5 | Họ hàm băm cho khoảng cách Hamming, góc và Euclid | thuật toán (cải tiến) | họ chọn tọa độ (Mệnh đề 06.28); hàm dấu, Định lý 06.30 và ý tưởng chứng minh; listing, chạy tay; biên cố định; họ chiếu có dịch, Bổ đề 06.33, Định lý 06.34 và ý tưởng chứng minh; chi phí ba họ; Bài tập 06.8 | Thuật toán 06.23 cần một họ; MinHash không thấy góc $38{,}05^\circ$, Euclid 6 | $1-d_H/D$; $1-\theta/\pi$; $(a/2,2a,1/2,1/3)$ trong $\mathbb R^2$; $O(CmD)$ | trả lời "họ nào cho độ đo nào" | §5.1–§5.3; `topic-14` … `-16` | `s05-00` | 14 | 25 | góc ước lượng từ $(+,+,-)$, $(+,-,+)$ (`s05-07` ▶) / fragment 5 |
+| 6 | Tổng kết | tổng kết | vấn đề trung tâm có số; hai bảng tổng kết; bất biến và chi phí; ba giả thiết bị vi phạm; bài tập tổng hợp 06.12 có lời giải hiện dần; câu hỏi tự kiểm tra; bài tập về nhà; tài liệu | đầu ra mạch 2–5 | kho một triệu tài liệu: $\le10^8$ ứng viên giả kỳ vọng, sót cặp $s=0{,}8$ với xác suất $0{,}000356$; giả thiết không được bỏ | trả lời | Tóm tắt chương, Tình huống 06.1–06.3; `topic-18`, `-19` | `s06-00` | 10 | 14 | Bài tập 06.12: khoảng cách Jaccard, xác suất cùng MinHash và xác suất sau ghép của một cặp tập (`s06-06`) / fragment của `s06-06` |
+| 7 | Bài tập trên lớp | thực hành | Bài tập 06.15–06.16, 06.17, 06.19, 06.20, 06.28 | mạch 2–6 | lời giải khớp `exercises.md` | luyện | `exercises.md` | `s07-00` | 13 | 60 | mỗi bài một "Câu hỏi (Bài tập 06.k):" / trang lời giải kế tiếp |
 
-Tổng: 74 trang giảng, 120 phút (trung bình khoảng 1,62 phút mỗi trang); 15 trang bài tập, 60 phút; 89 trang. Thêm `lec06-s04-15`, `lec06-s04-16`, `lec06-s05-09`, `lec06-s05-10`, `lec06-s05-11`, `lec06-s06-09` và bảy trang "Lời giải:" `lec06-s07-11`…`17`; bỏ `lec06-s04-14`; gộp `lec06-s06-04` vào `lec06-s06-03`.
+Phần giảng 11 + 13 + 10 + 14 + 14 + 10 = 72 trang; 15 + 25 + 16 + 25 + 25 + 14 = 120 phút. Recitation 13 trang, 60 phút (trang tiêu đề 2; 06.15: 8; 06.16: 8; 06.17: 8; 06.19: 12; 06.20: 10; 06.28: 12).
 
-## Phân bổ thời gian khi phần giảng vượt 60 trang
+Liên kết giữa các mạch (NT13), mỗi liên kết nêu kết quả kế thừa và giới hạn mở mạch sau:
 
-Phần giảng có 70 trang cho 120 phút (69 trang trước lượt sửa deck sau năm báo cáo), trung bình khoảng 1,71 phút mỗi trang. Mười tám trang tăng thêm, gồm trang `lec06-s04-14` thêm sau năm báo cáo và mười bảy trang gồm 6 trang tiêu đề mạch (2,5 phút giảng và 0,5 phút recitation), 4 trang mở đầu hoặc kết luận mới (s01-06, s01-08, s06-05, s06-08) và 7 trang tách (s01-07, s02-15, s02-16, s04-12, s04-13, s05-07, s05-08), phút của trang tách chia lại từ trang gốc. Không phần nào chuyển sang đọc thêm; không bỏ ví dụ hay chứng minh cốt lõi.
+- **1 → 2.** Một hàng chữ ký đưa cặp $s=0{,}3$ vào tập ứng viên với xác suất $0{,}3$ và bỏ sót cặp $s=0{,}8$ với xác suất $0{,}2$ (câu cuối §1); xét mọi cặp tốn sáu lần tính Jaccard cho một cặp kết quả (Ví dụ 06.1).
+- **2 → 3.** Cấu hình $(20,5)$ có $P=1/2$ tại $s\approx0{,}5087$, không theo ngưỡng $t$: với $t=0{,}8$, cặp $s=0{,}6$ dưới ngưỡng vẫn vào $\mathcal C$ với xác suất $0{,}80$, còn với $(10,10)$ chỉ $0{,}06$ (`s03-01`). Câu cuối §2 của ghi chú nêu cùng giới hạn với $t=0{,}3$: cặp $s=0{,}3$ đạt ngưỡng vắng khỏi $\mathcal C$ với xác suất $0{,}9525$.
+- **3 → 4.** Mọi kết quả của phân dải dựa trên xác suất trùng một hàng bằng $s$ của MinHash; hai véc-tơ $(3,4,5,6)$, $(4,3,2,1)$ có Jaccard tập chỉ số 1 dù góc $38{,}05^\circ$ (câu cuối §3).
+- **4 → 5.** Thuật toán 06.23 nhận một họ nhạy cảm; Hamming, góc và Euclid chưa có họ nào (câu cuối §4).
+- **5 → 6.** Định lý 06.34 cho hằng số tường minh chỉ trong mặt phẳng; hai chuỗi khác một ký tự không có họ nào trong ba họ (câu cuối §5); Tổng kết trả lời câu hỏi trung tâm trên kho một triệu tài liệu.
+- **6 → 7.** Recitation luyện đường xác suất của ba cấu hình, bốn chuỗi phép ghép, chữ ký dấu bốn pháp tuyến, chiếu lên ba trục và vân tay 2 048 hàm.
 
-| Mạch | Trang trước → sau | Phút trước → sau | Bù trừ |
+Câu hỏi trọng tâm của mạch (NT13) và trang trả lời trên mặt trang (trang cuối mạch là bài tập theo NT-DSFA-14 bước 10, nên câu trả lời nằm ở các trang trước đó):
+
+- **Mạch 2.** Đọc ma trận chữ ký một lượt, chọn cặp nào để cặp $s=0{,}8$ gần như chắc vào và cặp $s=0{,}3$ hiếm khi vào? Trả lời ở `s02-08` ($\mathcal C$ đúng tập cặp trùng ở một dải), `s02-09` ($P_{b,r}(s)$), `s02-10` ($(20,5)$: cặp $0{,}8$ vào $0{,}9996$, cặp $0{,}3$ vào $0{,}0475$) và `s02-11` (chi phí).
+- **Mạch 3.** Chọn $(b,r)$ nào cho ngưỡng $t$, và cả kho có bao nhiêu ứng viên giả? Trả lời ở `s03-02` ($s_{1/2}$), `s03-05` ▶ ($(4,3)$) và `s03-08` ($\le10^8$).
+- **Mạch 4.** Khi dữ liệu không là tập, tạo ứng viên thế nào cho một độ đo bất kỳ? Trả lời ở `s04-09` (tính đúng) và `s04-10` (bộ tham số sau ghép).
+- **Mạch 5.** Họ nào cho Hamming, góc, Euclid, và tốn bao nhiêu? Trả lời ở `s05-02`, `s05-04`, `s05-10` và `s05-12`.
+
+## 2. Quy ước chung
+
+- **Khung:** `lecture-template.html`, 1280 × 720, `<html lang="vi" data-lecture="06">`, lớp gốc `course-deck lecture-lsh` như deck cũ (quy tắc riêng của bài đã có trong `lecture-course.css` dưới `.lecture-lsh`); không `<style>`. `data-slide-id` dạng `lec06-sKK-mm`; trang tiêu đề mạch `lec06-sKK-00` với `id="mach-K"`, mạch $K$ mở ở `#/K`. Chân trang: "Giải thuật nền tảng của Khoa học dữ liệu · Học kỳ 1, 2026–2027 · Bài 06".
+- **Fragment (trang ▶, `data-handrun=true`):**
+  - mỗi fragment là một bước, gọi theo tên thủ tục hay nhãn bước in nghiêng của ghi chú (mục 0.4);
+  - phần đổi ở bước đó được tô bằng viền đậm hay nền nhạt kèm nhãn chữ, không chỉ màu;
+  - fragment chỉ thêm, không ẩn hay thay phần đã hiện (không `fade-out`, không `current-visible`); khi hiện hết, trang chứa đủ mọi bước (NT23), nên ảnh chụp `Reveal.slide(h, v, 99)` là bản đầy đủ;
+  - hàng bảng dùng `<tr class="fragment">`; hình chồng lớp là một nhu cầu: lớp 0 và các lớp chạy tay chồng khít trong cùng khung, lớp sau hiện theo fragment; người viết deck đề xuất lớp CSS (kể cả việc dùng lại `handrun-stack`) cho điều phối viên duyệt, storyboard không chọn lớp. Lớp 0 là `<img>` (`role="img"`, `alt` mô tả trạng thái cuối) và các lớp `-run-k.svg` trong suốt có lớp `fragment`, `alt=""`, `aria-hidden="true"`, cùng `viewBox`;
+  - câu hỏi của mạch 2–5 đứng sẵn trên mặt trang ▶, bước trả lời hiện ở fragment kế và dòng "**Lời giải:**" là fragment cuối (NT33).
+- **Fragment ngoài trang ▶ (NT-DSFA-16 c):** `s01-07` (hàng bảng sáu cặp và lời giải câu hỏi của mạch 1), `s06-06` (ba bước lời giải Bài tập 06.12). Không trang nào khác dùng fragment.
+- **Số đếm (NT17), theo `deck_lint.py`:** token có chữ hay số tách bằng khoảng trắng, ngoài KaTeX, cộng 1 cho mỗi `$…$`, cộng đủ âm tiết của nhãn SVG dài hơn 5 âm tiết; trong ô bảng chỉ tính từ có chữ cái; tiêu đề, công thức hiển thị, `<pre>`, ghi chú diễn giả không tính. Trần của công cụ: 40 (trang chữ), 30 (trang có hình), 60 (tiêu đề khớp `CAP60_TITLE`: "Mục tiêu học tập", "Nội dung", "Bảng tổng kết", "Bảng tổng kết (tiếp)", "Tổng kết…", "So sánh…", "Tài liệu tham khảo"; trang "Bài tập …" không có "Lời giải:"). Trang "Tính đúng: …" và "Ý tưởng chứng minh: …" không hình được trần 50 theo NT-DSFA-16 c; `deck_lint.py` chỉ biết trần 40, nên trang nào vượt 40 có ngoại lệ `SYLL40` ở mục 11. Trang "Chi phí: …" trần 40. Trang ▶ đếm khi mọi fragment đã hiện. Số trong mục 6 là số đo của bộ đếm mô phỏng (mục 10) trên chữ trong ngoặc kép của trường "Mặt trang" cộng chữ của bảng; người viết deck đo lại bằng `deck_lint.py`.
+- **Quy ước ghi mặt trang trong tệp này:** chữ trên mặt trang đặt trong ngoặc kép thẳng `"…"`; ngoặc kép bên trong chữ sinh viên đọc viết `“…”`; bảng ghi `bảng \`Cột 1 | Cột 2\`: ô | ô; ô | ô` (mỗi hàng ngăn bằng `;`) hay dòng con `    - ô | ô`. Mô tả không thuộc mặt trang không đặt trong ngoặc kép thẳng. Nhãn hình viết trong «…» (chữ trong SVG, ≤ 5 âm tiết, không tính vào số đếm của bộ mô phỏng).
+- **Chỉ số ngoài KaTeX:** trong `<pre>`, chỉ số viết bằng ký tự chỉ số Unicode (`x₁`, `d₁`, `vᵢ`); chỉ số chạy hay biểu thức làm chỉ số trong ngoặc vuông (`SIG[i][c]`, `B[k]`, `h[j][i]`). Ký hiệu tập: `𝒞`, `𝓗`, `R̂`.
+- **Mật độ trang listing** (quy tắc tạm của NT-DSFA-14): chữ trong `<pre>` không tính vào NT17; mỗi thủ tục ≤ 20 dòng; mỗi trang tối đa hai cột (`div.ex-grid2`), mỗi cột ≤ 14 dòng kể cả dòng trống ngăn thủ tục; không thu cỡ chữ; chữ ngoài `<pre>` tính bình thường. Mọi listing của bài đạt (mục 4.1).
+- **Ghi chú diễn giả (NT22):** 40–150 âm tiết, tới khoảng 250 cho tính đúng, ý tưởng chứng minh và lời giải; không "chúng ta", "ta thấy", "rõ ràng"; không ghi "Bước k"; kết bằng `<p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 06, §k (…); …</p>`. Mục 6 ghi tóm tắt ghi chú diễn giả; người viết deck viết đủ câu theo tóm tắt, không chép nguyên văn câu của ghi chú từ 8 từ (NOTECOPY) và không lặp câu của mặt trang (DUPNOTE). Ghi chú diễn giả không gửi cho người rà, nên ý cần cho câu hỏi của mạch nằm trên mặt trang. Không "Hướng dẫn chấm", không tiêu chí chấm (NT-DSFA-12), không thời lượng (NT27), không câu quy trình hay chỉ dẫn cho người giảng; ghi chú của trang tiêu đề mạch là câu thường, không nhãn "Kế thừa:", "Nhiệm vụ:" (NT12).
+- **Văn phong mặt trang:** nhãn được phép `Đầu vào:`, `Đầu ra:`, `Mô hình:`, `Giả thiết:`, `Kết luận:`, `Bảo đảm:`, `Bất biến:`, `Câu hỏi:`, `Lời giải:`, `Nhắc lại:`, `Ký hiệu:`, `Trường hợp biên:`, `Diễn giải:`, `Lưu ý:`, `Trực quan.`, `Định nghĩa.`, `Mệnh đề.`, `Định lý.`, `Bổ đề.`, `Hệ quả.`, `Nhận xét.`, `Ví dụ.`, `Ý tưởng chứng minh.`; giới hạn tài nguyên của bài toán viết dưới dòng "**Mô hình:**" (nhãn của P3). Bước của chứng minh hay tính đúng là danh sách đánh số, tên bước in nghiêng (không in đậm), như nhãn của ghi chú (*Khởi tạo.*, *Duy trì.*, *Kết thúc.*, *Một dải.*, *Mọi dải.*, *Biến cố bù.*, *Chiếu về mặt phẳng.*, *Hướng đều.*, *Đếm góc.*, *Cặp gần.*, *Cặp xa.*; NT6, GC29); không nhãn "Ý tưởng": bước ý tưởng là câu thường hay tiêu đề dạng câu ≤ 16 âm tiết; dấu thập phân phẩy (`0{,}8` trong KaTeX, "0,8" trong chữ); không "→" nối hai cụm chữ (NT18); không mã nội bộ (VP8); ví dụ gọi bằng tên đối tượng (VP-DSFA-6): "bốn tập đặc trưng", "kho một triệu tài liệu", "hai véc-tơ bốn chiều", "bốn véc-tơ bit", "năm cột", "ba điểm trên trục thứ nhất".
+- **Năm dữ liệu xuyên suốt** (ghi chú, tính lại ở mục 9):
+  - bốn tập đặc trưng $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$, Jaccard sáu cặp $0,\ 1/4,\ 2/3,\ 0,\ 1/3,\ 1/5$, chữ ký bốn hàng $(1,3,0,1)$, $(0,2,0,0)$, $(0,3,0,0)$, $(3,0,1,0)$ (Ví dụ 06.1, 06.4, 06.6, 06.9; Bài tập 06.1, 06.2; MMDS Hình 3.2 và Bài 3.3.2);
+  - kho một triệu tài liệu: $499\,999\,500\,000$ cặp, chữ ký 256 thành phần, tài liệu $50\,000$ ký tự (Ví dụ 05.2; §1, §3.3);
+  - hai véc-tơ bốn chiều $x=(3,4,5,6)$, $y=(4,3,2,1)$ (Ví dụ 06.2, 06.15, Tình huống 06.3; MMDS Ví dụ 3.22);
+  - bốn véc-tơ bit $x_1=10101$, $x_2=11110$, $x_3=10100$, $x_4=00101$ (Ví dụ 06.12; cặp $x_1,x_2$ cũng ở Định nghĩa 06.19 và Ví dụ 06.14);
+  - năm cột của dải đầu ba hàng (Ví dụ 06.3; MMDS Ví dụ 3.11).
+
+## 3. Thuật ngữ, ký hiệu và màu
+
+Ký hiệu theo bảng ký hiệu của ghi chú: chỉ số cột, hàng chữ ký và dải đếm từ 1; góc đo bằng radian, độ chỉ để đọc; $\operatorname{sign}(0)=+1$; khoảng cách Hamming viết $d_H$ vì $h$ là hàm băm. MMDS viết khoảng cách Hamming là $h(x,y)$; cột "Công thức" của bảng `s04-01` ghi $d_H$ (vòng 2), lần đầu ký hiệu này lên mặt trang. Trong mã của gói, chỉ số đếm từ 0 (ghi chú diễn giả `s02-07`).
+
+| Tiếng Việt | Tiếng Anh (lần đầu trên mặt trang) | Trang đầu tiên | Nhắc lại ở | Ký hiệu | Màu |
+|---|---|---|---|---|---|
+| băm nhạy cảm cục bộ | locality-sensitive hashing, LSH | `s01-01` (bìa) và `s04-03` | `s06-03` | — | — |
+| tỉ lệ hàng trùng; chỉ mục băm | — (Bài 05, Bài 01) | `s01-02` (Nhắc lại) | `s01-07`, `s02-02` (chỉ mục) | $\widehat s$ | — |
+| xác minh | verification | `s01-02` | `s02-05` (XÁC-MINH) | $\widehat R$ | — |
+| ứng viên giả | false positive | `s01-02` (Nhắc lại) | `s03-08`, `s06-02` | — | — |
+| tập ứng viên; cặp ứng viên; tạo ứng viên | candidate pair; candidate generation | `s01-06` (H23, công thức $\widehat R=\mathcal C\cap R_t$); `s01-08` (tiêu đề cột) | `s02-04` (định nghĩa $\mathcal C$), `s02-05` | $\mathcal C$; $K=\lvert\mathcal C\rvert$ (`s02-05`) | — |
+| số lượt phát cặp | — | `s02-05` (Đầu ra) | `s02-06`, `s02-11`, `s03-07`, `s04-07` | $Q$ | — |
+| cặp bỏ sót | false negative (ghi chú diễn giả `s01-02`) | `s01-06` ("xác suất sót") | `s02-09`, `s06-01`, `s07-11` | — | — |
+| phân dải; dải | banding; band | `s02-04` (tiêu đề, định nghĩa); "dải" từ `s02-01` | `s02-05`, `s04-05`, `s06-03` | $b$, $r$, $j$ | $r$: `\tA`; $b$: `\tB` |
+| bộ của cột; khóa dải | — | `s02-04` | `s02-05` (KHÓA-DẢI) | $z_{j,c}$, $(j,z_{j,c})$ | — |
+| thùng; bảng băm | bucket (`s01-02`); hash table (ghi chú diễn giả) | `s01-02` (Nhắc lại) | `s02-02`, `s02-05`, `s04-06` | $B$ | — |
+| thời gian một lần tính Jaccard | — | `s02-11` (Mô hình) | `s06-04` | $T_J$ | — |
+| thời gian một hàm; một khoảng cách | — | `s04-11` (Mô hình) | `s06-04` | $T_h$; $T_d$ | — |
+| xác suất thành ứng viên | — | `s02-09` | `s03-01`, `s03-07` | $P_{b,r}(s)$ | $s$: `\tC` |
+| đường xác suất | S-curve | `s03-01` | `s07-02` | — | — |
+| ngưỡng một nửa | — | `s03-02` | `s03-04`, `s06-02` | $s_{1/2}$ | — |
+| độ đo khoảng cách | distance measure | `s01-09` | `s04-01` | $d$ | — |
+| khoảng cách $L_q$, Euclid | $L_q$ distance, Euclidean distance | `s04-01` | `s05-08` | $\lVert x-y\rVert_q$ | — |
+| khoảng cách Jaccard | Jaccard distance | `s04-01` | `s04-02`, `s06-06` | $d_J$ | — |
+| khoảng cách góc | angular distance | `s04-01` | `s05-04` | $\theta$ | $\theta$: `\tD` |
+| độ tương đồng cosin | cosine similarity (ghi chú diễn giả) | `s04-01` (ghi chú diễn giả) | — | $\cos\theta$ | — |
+| khoảng cách Hamming | Hamming distance | `s04-01` | `s05-01` | $d_H$ | — |
+| họ $(d_1,d_2,p_1,p_2)$-nhạy cảm | $(d_1,d_2,p_1,p_2)$-sensitive family | `s04-03` | `s04-04`, `s05-02` | $\mathcal H$, $p_1$, $p_2$ | — |
+| phép ghép đồng thời; phép ghép ít nhất một | AND-construction; OR-construction | `s04-05` | `s04-10`, `s06-06` | $r$, $b$ | $r$: `\tA`; $b$: `\tB` |
+| họ chọn tọa độ | bit-sampling family | `s05-02` | `s06-03` | $f_i$ | — |
+| hàm dấu; họ siêu phẳng ngẫu nhiên; pháp tuyến | sign function; random hyperplane; normal vector | `s05-03` | `s05-04` | $h_v$, $v$ | — |
+| đẳng hướng | isotropic | `s05-03` | `s05-04` | — | — |
+| chữ ký dấu | — | `s05-06` | `s05-07` | $\sigma(x)$, $m$, $\kappa$ | — |
+| họ chiếu có dịch; độ dài thùng | random projection with shift (tiêu đề); bucket width (ghi chú diễn giả) | `s05-09` | `s05-10` | $h_{u,\delta}$, $a$, $u$, $\delta$, $\ell$ | — |
+
+Không dùng trên mặt trang: "đáp án", "vector" ngoài ngoặc, "bucket" và "band" ngoài ngoặc, "phân bố", "sketch", "AND-construction" trong tiêu đề.
+
+## 4. Listing, công thức trung tâm, kết quả chính
+
+### 4.1 Listing
+
+| Trang | Thủ tục (tên trên listing và trong ghi chú) | Khối ghi chú | Hàm Python của gói | Số dòng | Bố cục |
+|---|---|---|---|---|---|
+| `s02-05` | PHÂN-DẢI-VÀ-XÁC-MINH; LẬP-THÙNG; KHÓA-DẢI; PHÁT-CẶP; XÁC-MINH | Thuật toán 06.6 | `phan_dai_va_xac_minh`, `lap_thung`, `khoa_dai`, `phat_cap`, `xac_minh` | 6; 7; 2; 4; 6 | hai cột: trái PHÂN-DẢI-VÀ-XÁC-MINH và LẬP-THÙNG (6 + 1 + 7 = 14 dòng, dài nhất 33 ký tự), phải KHÓA-DẢI, PHÁT-CẶP, XÁC-MINH (2 + 1 + 4 + 1 + 6 = 14 dòng, dài nhất 33 ký tự); mỗi cột ≤ 34 ký tự (vòng 3, bài học deck Bài 08) |
+| `s03-04` | CHỌN-SỐ-DẢI; NGƯỠNG-MỘT-NỬA | Thuật toán 06.13 | `chon_so_dai`, `nguong_mot_nua` | 9; 2 | một cột, 12 dòng (9 + 1 + 2), dài nhất 63 ký tự |
+| `s04-06` | TẠO-ỨNG-VIÊN-THEO-HỌ; RÚT-HÀM; KHÓA-HỌ | Thuật toán 06.23 | `tao_ung_vien_theo_ho`, `rut_ham`, `khoa_ho` (gọi lại `phat_cap`, `xac_minh`) | 10; 4; 3 | hai cột: trái TẠO-ỨNG-VIÊN-THEO-HỌ (10 dòng; XÁC-MINH một lời gọi), phải RÚT-HÀM, KHÓA-HỌ và hai dòng nối về PHÁT-CẶP, XÁC-MINH (4 + 1 + 3 + 1 + 2 = 11 dòng); dài nhất 34 và 33 ký tự, mỗi cột ≤ 34 ký tự (vòng 3) |
+| `s05-06` | CHỮ-KÝ-DẤU; ƯỚC-LƯỢNG-GÓC | Thuật toán 06.31 | `chu_ky_dau`, `uoc_luong_goc` | 5; 3 | một cột, 9 dòng, dài nhất 46 ký tự (vòng 3) |
+
+Người viết deck chép listing từ khối thuật toán của ghi chú, giữ tên thủ tục, tên biến và nhãn bước `▷ …` (chú thích đặt sát lệnh, không căn cột xa, để cột hai cột ≤ 34 ký tự, mỗi cột ≤ 14 dòng; khi chú thích làm dòng dài hơn, đặt nó ở dòng tiêu đề thủ tục); số dòng ở bảng là số dòng của listing trong mục 6 (dòng tiêu đề thủ tục tính); mọi cột ≤ 14 dòng kể cả dòng trống. Tên tệp Python của từng hàm kiểm bằng `grep -n "def " materials/lec-06/code/*.py` trước khi ghi vào ghi chú diễn giả.
+
+### 4.2 Công thức trung tâm (NT31)
+
+Mỗi mạch nội dung có ít nhất một công thức trung tâm (cột "Loại": trung tâm) đủ bốn thành phần: nhãn `\underbrace` (hay `\overbrace`) với dòng `.formula-legend`, dòng thay số từ ví dụ của mạch, dòng "**Trực quan.**", ≤ 4 thành phần có nhãn. Các công thức khác có nhãn và chú giải, không bắt buộc dòng trực quan.
+
+| Công thức | Trang | Loại | Chú giải (mỗi nhãn ≤ 6 âm tiết) | Dòng thay số (ví dụ của mạch) | Trực quan |
+|---|---|---|---|---|---|
+| $\tC{s}\cdots\tC{s}=\tC{s}^{\,\tA{r}}$ | `s02-01` | phụ | (1): $r$ hàng độc lập, mỗi hàng trùng với xác suất $s$ (vòng 2; một nhãn, dài hơn 6 âm tiết vì mang lý do của chứng minh) | năm hàng: cặp $0{,}8$ gấp 135 lần cặp $0{,}3$, chỉ còn $1/3$ (H26) | — |
+| $P_{b,r}(s)=1-\bigl(1-\tC{s}^{\,\tA{r}}\bigr)^{\tB{b}}$ | `s02-09` | trung tâm mạch 2 | (1): khác ở một dải; mũ $b$: dải độc lập | cặp $(1,4)$, $(2,2)$: $1-(5/9)^2=56/81$ | $r$ lớn hạ mọi cặp, cặp xa nhanh hơn; $b$ lớn nâng mọi cặp |
+| $s_{1/2}=\bigl(1-2^{-1/\tB{b}}\bigr)^{1/\tA{r}}<(1/\tB b)^{1/\tA r}$ | `s03-02` | trung tâm mạch 3 | (1) một dải trùng, mũ $1/r$: về một hàng; (2) trung bình một dải trùng | $(20,5)$: $0{,}5087$; xấp xỉ $0{,}5493$ | $r$ tăng, dải khó trùng: $s_{1/2}$ từ $0{,}51$ lên $0{,}76$ |
+| $\mathbb E[K]=\sum P_{b,r}(s_{cc'})$, $\mathbb E[Q]=\tB b\sum s_{cc'}^{\,\tA r}$ | `s03-07` | phụ | (1) vào $\mathcal C$; (2) trùng một dải; (3) mỗi dải một lượt | bốn tập, $(2,2)$: $1{,}1007$, $1{,}3161$ | $(1,4)$ góp $0{,}889$ vào $Q$, $0{,}691$ vào $K$ |
+| $d_J=1-\mathrm{SIM}=\Pr[h_\pi(S)\ne h_\pi(T)]$ | `s04-02` | phụ | (1): khoảng cách; (2): xác suất khác MinHash | $S_1$, $S_4$: $1/3$ | MinHash khác khi $\mathrm c$ đứng đầu $S_1\cup S_4$ |
+| $p\mapsto p^{\tA r}$; $p\mapsto1-(1-p)^{\tB b}$ | `s04-10` | trung tâm mạch 4 (có dòng "Chứng minh.") | (1) cả $r$ hàm trùng; (2) một trong $b$ trùng | bốn véc-tơ bit, $(2,2)$: $(1,3)$, $d_H=1$: $0{,}8\to0{,}64\to0{,}8704$; $(1,2)$, $d_H=3$: $0{,}4\to0{,}16\to0{,}2944$ | hiệu $0{,}4$ nở thành $0{,}58$ |
+| $\Pr_i[f_i(x)=f_i(y)]=1-d_H(x,y)/D$ | `s05-02` | phụ | (1): số vị trí khác | $D=5$, $(1,3)$: $(1;\,3;\,0{,}8;\,0{,}4)$, bộ của bốn véc-tơ bit | mỗi vị trí khác tách cặp; RÚT-HÀM chọn $i$ đều, có hoàn lại |
+| $\Pr_v[h_v(x)=h_v(y)]=1-\tD{\theta}/\pi$ | `s05-04` | trung tâm mạch 5 | (1): xác suất bị tách | hai véc-tơ bốn chiều, $\theta\approx0{,}664$ ($38{,}05^\circ$): $1-0{,}211=0{,}789$; bộ tham số $(\pi/6,\pi/2,5/6,1/2)$ | góc càng nhỏ, càng ít siêu phẳng tách |
+| $(a/2,2a,1/2,1/3)$-nhạy cảm | `s05-10` | phụ | (1) gần: $\ge1/2$; (2) xa: $\le1/3$ | $a=2$: cặp cách $\le1$, cặp cách $\ge4$ (ghi chú diễn giả, vòng 2) | — (dòng *Cặp xa* của `s05-11` mang ý trực quan) |
+| $h_{u,\delta}(x)=\lfloor(u\cdot x+\delta)/a\rfloor$ | `s05-09` | phụ | (1) hình chiếu; (2) dời biên | $(\pm0{,}25,0)$, $u=(1,0)$, $a=1$: $\delta=0{,}5$ chung thùng, $\delta=0{,}1$ tách | — (H16) |
+| Bổ đề: $\max(0,1-\ell/a)$ | `s05-10` | phụ | câu bổ đề | $(\pm0{,}25,0)$, $u=(1,0)$, $a=1$: $\ell=0{,}5$, chung thùng $0{,}5$ (mặt trang, vòng 2) | — |
+
+### 4.3 Kết quả chính
+
+| Kết quả | Trang | Loại | Giả thiết không được bỏ |
 |---|---|---|---|
-| 1 | 5 → 8 | 8 → 10 | +2 cho tiên quyết, nội dung, vấn đề trung tâm |
-| 2 | 14 → 17 | 32 → 30 | −2: rút ví dụ dải và trang đặc tả |
-| 3 | 13 → 14 | 30 → 28 | −2: bỏ hai bảng nhỏ AND, OR |
-| 4 | 11 → 14 → 15 | 26 → 25,5 | −0,5; s04-14 thêm sau năm báo cáo, 1,5 phút lấy từ ba trang ví dụ của mạch |
-| 5 | 6 → 9 | 16 → 15,5 | −0,5 |
-| 6 | 4 → 7 | 8 → 11 | +3 cho bảng kết quả và trang nguồn |
-| 7 | 7 → 8 | 60 → 60 | 0,5 phút trang tiêu đề lấy từ Bài 3.4.1 |
+| Mệnh đề 06.4 (trùng cả một dải) | `s02-01` | phụ | $r$ hoán vị chọn đều, độc lập |
+| Mệnh đề 06.7 (tính đúng PHÂN-DẢI-VÀ-XÁC-MINH) | `s02-08` | chính | bảng so khóa đầy đủ $(j,z)$; tập khác rỗng |
+| Định lý 06.8, Hệ quả 06.9 | `s02-09`, `s02-10` | chính | $n=br$ hoán vị đều, độc lập; cặp cố định |
+| Mệnh đề 06.10 (chi phí) | `s02-11` | phụ | kỳ vọng theo hàm băm của bảng |
+| Mệnh đề 06.12 (tăng, $s_{1/2}$, xấp xỉ) | `s03-02`, `s03-03` | chính | $b$, $r$ nguyên dương |
+| Mệnh đề 06.14 ($\mathbb E[K]$, $\mathbb E[Q]$) | `s03-07` | phụ | như Định lý 06.8 |
+| Mệnh đề 06.17, Định nghĩa 06.20, Hệ quả 06.21 | `s04-02` … `s04-04` | phụ | MinHash theo hoán vị đều; $d_1<d_2$, $p_1>p_2$ |
+| tính đúng Thuật toán 06.23 | `s04-09` | chính | bảng $F$ rút một lần, dùng chung |
+| Mệnh đề 06.24 (bộ tham số sau ghép) | `s04-10` | chính | các hàm rút độc lập |
+| Mệnh đề 06.28 (họ chọn tọa độ) | `s05-02` | phụ | $i$ đều; rút có hoàn lại |
+| Định lý 06.30 (xác suất cùng dấu) | `s05-04`, `s05-05` | chính | $v$ đẳng hướng, dùng chung cho $x$, $y$ |
+| Bổ đề 06.33, Định lý 06.34 | `s05-10`, `s05-11` | chính | $\delta$ đều trên $[0,a)$ (cận gần); $D=2$; $u$ đều |
+| Mệnh đề 06.35 (chi phí ba họ) | `s05-12` | phụ | hàm dùng chung cho mọi điểm |
 
+Kết quả chính có trang tính đúng, trang ý tưởng chứng minh hay dòng "**Chứng minh.**" trên trang của nó (Mệnh đề 06.24 ở `s04-10`); kết quả phụ có dòng "**Chứng minh.**" (`s02-01`) hay lý do một câu ở ghi chú diễn giả.
 
-**Phân bổ thời gian sau sửa 2026-11-13.** Nội dung cốt lõi của ghi chú được thêm trang (Thuật toán 06.33, Ví dụ 06.17, Tình huống 06.1 và 06.3, trang bài toán mạch 4, trang mở mạch 6); phút bù bằng cách bỏ s04-14, gộp s06-04 và rút phút ở các trang có ghi chú diễn giả đã bỏ câu ngoài ghi chú.
+## 5. Kế hoạch hình (NT25, NT29, NT30)
 
-| Mạch | Trang trước → sau | Phút trước → sau | Bù trừ |
+Mọi hình mới là SVG `*-slide.svg` trong `2627-1/img/lec-06/`, `role="img"`, `<title>` và `alt`, chữ ≥ 18 px ở kích thước hiển thị (đo theo `object-fit: contain`, bài học Bài 13); bộ sinh ở `../tools/courses/ds-foundation-algorithms/2627-1/img/lec-06/` (`generate_svg.py` có sẵn; thêm hàm mới, không sửa tay SVG). **Mọi nhãn trong SVG ≤ 5 âm tiết** (một công thức nội dòng tính một), vì NT17 cộng đủ âm tiết của nhãn dài hơn 5 vào số đếm; bộ kiểm nhãn của storyboard ở mục 10. Cột "Khẳng định" là câu trên mặt trang (chữ HTML, đã tính trong số đếm của mục 6), không phải chữ trong SVG. Phần tô dùng viền đậm và nhãn chữ, không chỉ màu; màu đại lượng theo mục 3; dấu thập phân phẩy trong mọi nhãn. Hình của ghi chú giữ nguyên (NT25); bản `-slide.svg` vẽ lại cùng dữ liệu. Hình chồng lớp (lớp CSS do người viết deck đề xuất, mục 2): các lớp `-run-k.svg` cùng `viewBox` với lớp 0, nền trong suốt, mỗi lớp chỉ thêm phần mới của một bước.
+
+| Mã | Tệp | Trang | Loại NT30 | Nội dung và nhãn | Phần tô | Khẳng định (dòng trên mặt trang, mục 6) |
+|---|---|---|---|---|---|---|
+| H1 | `bai-toan-kho-slide.svg` | `s01-05` | quá trình | hàng nhạt «$10^5$ tài liệu» → «$5\cdot10^9$ cặp» → «21 phút»; hàng đậm «$10^6$ tài liệu» → «$5\cdot10^{11}$ cặp» → «1,48 ngày»; nhãn mũi tên «256 phép so», «1 ns mỗi phép»; ngoặc «gấp 100 lần» | ô «$5\cdot10^{11}$ cặp» | "So chữ ký mọi cặp: $1{,}48$ ngày, gấp 100 lần kho $10^5$ tài liệu." |
+| H23 | `ba-vung-cap-slide.svg` | `s01-06` | cấu trúc | hai vòng «$\mathcal C$», «$R_t$»; giao «giữ»; $\mathcal C$ ngoài $R_t$ «ứng viên giả», «xác minh loại»; $R_t$ ngoài $\mathcal C$ «bỏ sót», «mất hẳn» | vùng bỏ sót (viền đứt) | công thức $\widehat R=\mathcal C\cap R_t$ và dòng "**Đầu ra:** $\widehat R$; xác suất sót tính từ $s$." |
+| H24 | `truc-ba-vung-slide.svg` | `s01-09` | cấu trúc | trục «khoảng cách $d$», vạch «$d_1$», «$d_2$»; ba đoạn «hay vào $\mathcal C$», «không ràng buộc», «hiếm vào $\mathcal C$»; nhãn «ít lần tính $d$» | đoạn giữa (viền đứt) | "**Đầu ra:** $\widehat R$, các cặp của $\mathcal C$ có $d\le d_1$." |
+| H25 | `ba-diem-goc-slide.svg` | `s01-10` | so sánh | gốc «$O$»; tia «$x$», «$2x$» nhãn «cùng hướng»; tia «$y$», góc «$38^\circ$»; đoạn «cách 6», «cách 9,27» (đúng tỉ lệ) | hai đoạn khoảng cách | "Góc: $2x$ gần $x$ hơn; Euclid: $y$ gần $x$ hơn; Jaccard không phân biệt." |
+| H26 | `luy-thua-dai-slide.svg` | `s02-01` | so sánh | trục «$r$» 1..5, thang log; đường «$s=0{,}8$» qua $0{,}8$ … $0{,}33$, đường «$s=0{,}3$» (nét đứt) qua $0{,}3$ … $0{,}0024$; tại $r=5$ ngoặc «gấp 135 lần», chấm «chỉ còn 1/3» | ngoặc tại $r=5$ | "Một dải tách hai cặp 135 lần; cặp gần chỉ còn $1/3$." |
+| H3 | `y-tuong-phan-dai-slide.svg` | `s02-02` | quá trình | ma trận $\mathrm{SIG}$ cắt thành «dải 1» … «dải $b$», mỗi dải «$r$ hàng»; mỗi dải một «bảng thùng»; mũi tên về «hợp», rồi «xác minh» | một thùng hai cột ở dải 1 | "Chung thùng ở một dải là đủ." |
+| H2 | `nam-cot-dai-slide.svg` | `s02-03` | cấu trúc | năm cột bộ ba $(1,3,0)$, $(0,2,1)$, $(0,1,3)$, $(0,2,1)$, $(2,2,1)$, nhãn «cột 1» … «cột 5»; bốn thùng; thùng $(0,2,1)$ chứa «2», «4»; «khác hàng đầu» trên cột 5 | thùng $(0,2,1)$ | "Chỉ cột 2 và 4 trùng cả ba hàng: chung thùng, thành cặp ứng viên." |
+| H4 | `thung-bon-tap-slide.svg` + `-run-1..4.svg` | `s02-06` | trạng thái, chồng lớp | lớp 0 chữ ký bốn hàng, «dải 1», «dải 2», hai bảng thùng rỗng; lớp 1 thùng dải 1; lớp 2 «phát cặp» $(1,4)$; lớp 3 thùng dải 2, «$(1,4)$ khác ở dải 2»; lớp 4 «xác minh», «1 lần Jaccard», «xét mọi cặp: 6» | thùng $(1,0)$ của dải 1 | fragment 3–5 và "**Lời giải:** $\widehat R=\{(1,4)\}$" |
+| H5 | `ba-buoc-xac-suat-slide.svg` | `s02-10` | quá trình | hai hàng ô; mũi tên «5 hàng», «20 dải», «lấy phần bù»; hàng «$s=0{,}8$»: $0{,}33$ → $0{,}000356$ → $0{,}9996$; hàng «$s=0{,}3$»: $0{,}0024$ → $0{,}9525$ → $0{,}0475$; ô cuối «gần như chắc», «sót» | hai ô cuối | ba bước *Một dải*, *Mọi dải*, *Biến cố bù* |
+| H6 | `duong-xac-suat-slide.svg` | `s03-01` | so sánh | trục $s$, $P$ từ 0 tới 1; vạch ngang nét đứt «$P=1/2$»; vạch đứng «$t=0{,}8$»; hai miền nhạt «nên ngoài $\mathcal C$», «nên trong $\mathcal C$»; bậc thang nét chấm «lý tưởng»; đường «$(20,5)$» nét liền, «$(10,10)$» nét đứt; tại $s=0{,}6$ chấm $0{,}80$, $0{,}06$ nhãn «ứng viên giả»; tại $s=0{,}8$ chấm $0{,}9996$, $0{,}68$ nhãn «sót 32%»; hai dấu «$s_{1/2}$» tại $0{,}51$, $0{,}76$ | hai chấm ở $s=0{,}6$ | "$t=0{,}8$: cặp $s=0{,}6$ vẫn vào $\mathcal C$ với xác suất $0{,}80$, $0{,}06$." |
+| H7 | `kho-mot-trieu-slide.svg` | `s03-08` | so sánh | hai thanh thang log «mọi cặp» $5\cdot10^{11}$, «ứng viên giả» $\le10^8$ (viền đứt, «cận trên»); mũi tên «$\times2\cdot10^{-4}$»; nhãn «$10^5$ phép/cặp»; dưới thanh «tới 579 ngày», «tới 2,8 giờ» | thanh ứng viên giả | "Ứng viên giả kỳ vọng $\le10^8$, xác minh $2{,}8$ giờ." |
+| H8 | `mien-gan-xa-slide.svg` | `s04-03` | so sánh (đồ thị) | trục ngang «$d$» trên $[0,1]$, trục dọc «xác suất trùng»; đường chéo xuống «MinHash: $1-d$»; vạch đứng «$d_1=0{,}3$», «$d_2=0{,}6$»; miền gần nền nhạt «$\ge0{,}7$», miền giữa viền đứt «không cận», miền xa «$\le0{,}4$»; chấm $(0{,}1;0{,}9)$ «cận, không phải giá trị» | miền giữa (viền đứt) | hai kéo theo của định nghĩa (công thức hiển thị) |
+| H9 | `ghep-nhom-slide.svg` | `s04-05` | cấu trúc | dải trên «một hàm» với nhãn «gần $0{,}8$, xa $0{,}4$»; $b$ hàng, mỗi hàng $r$ ô «$h_{j,i}$» vào ô «một khóa» («đồng thời»); các khóa vào «ứng viên» («ít nhất một»); nhãn «nhóm = dải», «hàm = hàng» | ô «một khóa» của nhóm 1 | "Phân dải: đồng thời $r$ hàng, ít nhất một $b$." |
+| H10 | `bon-vec-to-bit-slide.svg` + `-run-1..4.svg` | `s04-07` | trạng thái, chồng lớp | lớp 0 bốn véc-tơ bit, «hàm $i$: tọa độ $i$»; lớp 1 cột 1, 3 «nhóm 1», cột 2, 5 «nhóm 2»; lớp 2 thùng nhóm 1, mũi tên mẫu $x_4=00101$ → $(1,0,1)$; lớp 3 thùng nhóm 2; lớp 4 bốn cặp phát, $d_H$: 3, 1, 2, 1, hai cặp «giữ», hai cặp «giả» | hai thùng nhiều điểm | fragment 4–5 và "**Lời giải:** $\widehat R=\{(1,3),(1,4)\}$" |
+| H11 | `hai-thu-tu-ghep-slide.svg` | `s04-12` | so sánh | hai đường «$1-(1-p^4)^4$», «$(1-(1-p)^4)^4$», đường chéo «một hàm» với chấm $0{,}8$, $0{,}4$; bốn chấm $0{,}8785$, $0{,}0985$, $0{,}9936$, $0{,}5740$ | hai chấm của thứ tự 1 | "Thứ tự 1 … cách $0{,}78$", "Thứ tự 2 … cách $0{,}42$" |
+| H12 | `chon-toa-do-slide.svg` | `s05-01` | so sánh | $x=10101$, $y=11110$ xếp chồng, cột 1..5; cột 1, 3 «trùng»; cột 2, 4, 5 «khác» | hai cột trùng | "$x_i=y_i$ với xác suất $2/5=1-3/5$" |
+| H13 | `phap-tuyen-dau-slide.svg` | `s05-03` | cấu trúc | đường «$v\cdot x=0$», pháp tuyến «$v$»; nửa «dấu $+$», nửa «dấu $-$»; cặp góc nhỏ cùng phía «cùng dấu»; cặp góc tù hai phía «bị tách» | cặp bị tách | định nghĩa $h_v(x)=\operatorname{sign}(v\cdot x)$ và dòng "mọi hướng như nhau" |
+| H14 | `goc-tach-slide.svg` | `s05-05` | cấu trúc | đường tròn đơn vị, $x$, $y$, góc «$\theta$»; hai đường nét đứt «$\perp x$», «$\perp y$», cung nhỏ «$\theta$» giữa chúng; hai cung đối nhau «khác dấu»; phần còn lại «cùng dấu» | hai cung khác dấu | "**Lời giải:** $\perp x$, $\perp y$ lệch nhau $\theta$." |
+| H15 | `bien-co-dinh-slide.svg` | `s05-08` | so sánh | trục chiếu, biên cách 1; biên tại 0 «biên cố định»; hình chiếu $-0{,}25$, $0{,}25$ hai bên, «cặp gần», «tách khi $u_1\ne0$» | biên tại 0 | "Biên cố định tại 0, $a=1$: $(\pm0{,}25,0)$, cách $0{,}5$, khác thùng khi $u_1\ne0$." |
+| H16 | `chia-khoang-dich-slide.svg` | `s05-09` | cấu trúc | trục chiếu, biên dời theo «$\delta$», đoạn «rộng $a$»; hai hình chiếu cách «$\ell$», ngoặc «$\ell/a$: tách»; một biên ở hai vị trí dịch, trong và ngoài đoạn | đoạn $\ell$ | "Cặp $(\pm0{,}25,0)$ …: $\delta=0{,}5$ chung thùng, $\delta=0{,}1$ tách." |
+| H17 | `hinh-chieu-euclid-slide.svg` | `s05-11` | cấu trúc | đoạn $x$–$y$ «$\rho$»; trục «$u$»; góc «$\varphi$»; «$\ell=\rho\cos\varphi$»; nửa vòng hướng $u$, vạch $\pi/3$, $\pi/2$, cung $(\pi/3,\pi/2]$ «một phần ba» | cung $\varphi>\pi/3$ | bước *Cặp xa*: "$\varphi$ đều trên $[0,\pi/2]$ nên xác suất $\le1/3$" |
+| H21 | `pheu-tra-loi-slide.svg` + `-run-1..2.svg` | `s06-01` | quá trình, chồng lớp | lớp 0 «$5\cdot10^{11}$ cặp», nhánh «so chữ ký» → «1,48 ngày», «xác minh hết» → «579 ngày»; lớp 1 phễu «phân dải $(20,5)$» → «$\le10^8$ giả», «cận trên», thẻ «$s\le0{,}1$»; lớp 2 «xác minh» → «2,8 giờ», «sót 0,04%» | phễu và ô «$\le10^8$ giả» | "**Kết luận:** được, nếu hoán vị đều, độc lập và cặp xa có $s\le0{,}1$." |
+| H22 | `cay-chon-ho-slide.svg` | `s06-03` | cấu trúc | gốc «dữ liệu»; nhánh «tập» → «MinHash»; «véc-tơ bit» → «chọn tọa độ»; «hướng» → «siêu phẳng»; «Euclid» → «chiếu có dịch», thẻ «chỉ $D=2$»; «chuỗi» → ô viền đứt «chưa có»; mỗi lá công thức xác suất và số của ví dụ trong bài | ô «chưa có» | "Phân dải là khung này với họ MinHash, $p=s$." |
+| H-R1b | `ba-duong-de-slide.svg` | `s07-03` | so sánh | khung của H-R2; ba đường theo công thức, 27 chấm của `s07-02`, mức «1/2»; không chấm $s_{1/2}$ (vòng 2) | đoạn «dốc nhất» của $(50,5)$ | "**Nhắc lại:** $s_{1/2}$ là chỗ đường xác suất cắt mức một nửa; đọc trên hình rồi tính chính xác." |
+| H-R2 | `nguong-mot-nua-bai-tap-slide.svg` | `s07-04` | so sánh | ba đường «(10,3)», «(20,6)», «(50,5)» khác kiểu nét, qua 27 giá trị của `s07-02`; mức «1/2»; chấm «$s_{1/2}$» và chấm «xấp xỉ» trên mỗi đường | ba đoạn trên trục $s$ giữa chân hai vạch đứng, nhãn «0,058», «0,038», «0,033» (vòng 2) | "Xấp xỉ cho ngưỡng cao hơn: CHỌN-SỐ-DẢI dùng NGƯỠNG-MỘT-NỬA." |
+| H-R3 | `chuoi-ghep-de-slide.svg` | `s07-05` | quá trình | hộp «đồng thời $k$» ghi «$q^k$», «ít nhất một $k$» ghi «$1-(1-q)^k$»; bốn hàng (a)–(d) của đề; không chứa kết quả | — | "Áp từ trái sang phải; tìm xác suất trùng sau mỗi chuỗi (a)–(d) của hình." |
+| H-R5 | `goc-uoc-luong-slide.svg` | `s07-08` | so sánh | trục góc $0^\circ$–$180^\circ$, năm vạch «$\kappa=0$» … «$\kappa=4$»; ba hàng cặp; chấm rỗng «thật», chấm đặc «ước lượng» | mũi tên từ góc thật tới ước lượng | "$m=4$: bậc $45^\circ$; mịn hơn cần thêm pháp tuyến." |
+| H-R6 | `ba-truc-hai-thung-slide.svg` | `s07-10` | trạng thái | ba trục, biên $a=1$ mảnh, $a=2$ đậm; chấm «1», «2», «3» theo tọa độ; khung quanh nhóm chung thùng | nhóm chung thùng | "*phát cặp*, $a=1$: $(1,2)$, cách $\sqrt2$." và "$a=2$: cả ba; $(2,3)$ cách $\sqrt{21}$." |
+| H-R7 | `luoi-van-tay-slide.svg` | `s07-11` | cấu trúc | lưới 6×6, ba ô «ba ô»; ảnh A đủ ba ô «vào thùng»; ảnh B thiếu một ô «không vào»; «mỗi ô: 0,2», «cùng ngón: 0,8» | ba ô của hàm | "Một hàm chọn ba ô; ảnh vào thùng khi có điểm ở cả ba ô." |
+
+Hai mươi chín hình mới (vòng 1 và vòng 2, theo nhận xét vòng rà độc lập): H1–H17 (H6, H8, H15 vẽ lại; H15 đổi tệp thành `bien-co-dinh-slide.svg`), H21–H26 cho mạch 1, 2 và Tổng kết, H-R1b, H-R2, H-R3, H-R5, H-R6, H-R7 cho recitation. Cộng 10 tệp lớp chạy tay (H4: 4, H10: 4, H21: 2). Không vẽ: H18, H19, H20 của bản nháp (bỏ ở cổng); H27 (đường $P_{2,2}$ ở `s02-09`, vượt trần 30); H-R1 (gộp vào H-R2; vòng 2 tách lại phần đề thành H-R1b ở `s07-03`, không chấm lời giải); H-R4 và H-R8 (trang vượt trần khi có hình). Số hình mỗi mạch: 1: 4; 2: 5; 3: 2; 4: 4; 5: 6; Tổng kết: 2; recitation: 6.
+
+**Vòng 2.** Bảng trên giữ đặc tả vòng 1; nhãn và phần vẽ thêm ở vòng 2 ghi trong trường **Hình:** của từng trang ở mục 6, và trường đó là bản người vẽ dùng: H1 (nhánh «Jaccard tập gốc» → «579 ngày»), H3 (vẽ lại: một dải trùng là đủ, «trượt: 0,67»), H4 («$Q$ giữ 1», «một lần rút»), H6 («$P=1-(1-s^r)^b$», «cách 0,04»), H7 («Jaccard tập gốc», «1 ns/phép»), H8 («xác suất theo $h$», ba vùng của H24), H9 (chuỗi ba cột «một hàm» → «đồng thời 2» → «ít nhất một 2», «hiệu 0,4», «hiệu 0,58»), H10 (khóa «$(1\mid0,1)$», «không cặp lặp», «không sót»), H11 (giá trị trung gian của cặp xa, «xa đã lên 0,87», «cài bằng giao»), H13 (quạt 12 đường, «2/12 tách», «9/12 tách»), H14 (pháp tuyến mẫu, «$v\cdot x>0$», «$v\cdot y<0$»), H15 («$\pm0{,}25u_1$»), H16 («$\delta=0{,}1$», «$\delta=0{,}5$», «một hàm: $(u,\delta)$», «khóa: $r$ số thùng»), H21 (thẻ chi phí từng nhánh), H22 (biểu tượng lá, bốn ô của TẠO-ỨNG-VIÊN-THEO-HỌ), H23 («mọi cặp $\binom C2$», «tạo ứng viên», «xác minh»), H24 («xác suất đổi dần»), H25 («0,664 rad»), H26 («gấp 2,7 lần», «một hàng»), H-R2 (sửa hình học), H-R5 («$\cos=7/27$», «$z=-y$»). H1 chỉ vẽ bài toán (số tài liệu, số cặp, thời gian), không vẽ khung tạo ứng viên (quyết định cổng). Trang ▶ `s03-05`, `s05-07` dùng bảng HTML có hàng fragment; `s01-07` dùng bảng sáu cặp có hàng fragment.
+
+## 6. Từng trang
+
+Mỗi trang ghi: mạch và bước NT-DSFA-14; mục đích; việc của sinh viên; loại NT30; nguồn trong ghi chú; mặt trang (chữ trong ngoặc kép thẳng là chữ trên trang); hình hay fragment; tóm tắt ghi chú diễn giả; quyết định; số đếm (số đo của bộ đếm mục 10), `note-topic-id`, mục tiêu phục vụ.
+
+### Mạch 1 — Mở đầu: hai bài toán tìm cặp gần
+
+#### `lec06-s01-01` — Bìa
+
+- **Mạch / bước:** 1, khung NT11.
+- **Mặt trang:**
+  - tiêu đề `h1`: "Bài 06 — Tìm cặp tương đồng bằng băm nhạy cảm cục bộ"
+  - luận điểm (một dòng, 13 âm tiết): "Ghép nhiều hàm băm để cặp gần chung thùng, cặp xa thì không."
+  - dòng nguồn: "Theo MMDS, Chương 3 (mmds.org)"
+- **Ghi chú diễn giả:** luận điểm đúng cho mọi thuật toán của bài: phân dải băm mỗi cột $b$ lần, mỗi lần theo một dải; TẠO-ỨNG-VIÊN-THEO-HỌ băm mỗi điểm bằng $b$ nhóm hàm của một họ nhạy cảm; ba họ của mạch 5 là các hàm băm cho Hamming, góc và Euclid; CHỌN-SỐ-DẢI chọn số lần băm và độ dài khóa. Cơ chế: cặp gần có cùng giá trị băm với xác suất cao hơn cặp xa; ghép đồng thời nhiều hàm hạ xác suất của cặp xa, ghép ít nhất một nhiều nhóm giữ cặp gần, và cặp chỉ cần chung thùng một lần để được xác minh. Tên tiếng Anh: locality-sensitive hashing (LSH). Nguồn: ghi chú Bài 06, phần mở đầu; MMDS §3.4–§3.7.
+- **Quyết định:** sửa (vòng 1: luận điểm nói cả hai vế, cặp gần và cặp xa). **Số đếm:** không tính (bìa). **Mục tiêu:** —.
+
+#### `lec06-s01-02` — Tiên quyết và quy ước
+
+- **Mạch / bước:** 1, khung NT11.
+- **Mục đích:** nhắc kết quả Bài 01, Bài 05 dùng lại; quy ước ký hiệu.
+- **Việc của sinh viên:** nhớ lại chữ ký, xác suất trùng MinHash và bước xác minh.
+- **Loại NT30:** chữ (danh sách nhắc lại).
+- **Nguồn:** ghi chú, "Kiến thức tiên quyết", "Bảng ký hiệu".
+- **Mặt trang:**
+  - "**Nhắc lại:**"
+  - công thức hiển thị: $\mathrm{SIM}(S,T)=\frac{\lvert S\cap T\rvert}{\lvert S\cup T\rvert},\qquad\Pr_\pi\bigl[h_\pi(S)=h_\pi(T)\bigr]=\mathrm{SIM}(S,T)$
+  - "Chữ ký $\mathrm{SIG}$ cỡ $n\times C$; xác minh (verification) loại ứng viên giả (false positive)."
+  - "$\widehat s$: tỉ lệ hàng trùng; chỉ mục băm gom khóa trùng vào một thùng (bucket)."
+  - "Chỉ số từ 1; góc theo radian."
+- **Ghi chú diễn giả:** xác suất trùng là Định lý 05.16; chữ ký là Định nghĩa 05.12, 05.13; xác minh là Mệnh đề 01.16, với ứng viên giả (false positive) và cặp bỏ sót (false negative) theo đoạn sau Ví dụ 01.9. Chỉ mục băm (Định nghĩa 01.8, Ví dụ 01.5) gom bản ghi cùng khóa vào một thùng (bucket); mạch 2 dùng lại ý này. Thủ tục trộn (Bổ đề 01.14) tính Jaccard với không quá $\lvert S\rvert+\lvert T\rvert$ phép so. MMDS viết khoảng cách Hamming là $h(x,y)$; ở bài này $h$ luôn là hàm băm, khoảng cách Hamming là $d_H$. Quy ước $\operatorname{sign}(0)=+1$ dùng ở mạch 5. Nguồn: ghi chú Bài 06, "Kiến thức tiên quyết", "Bảng ký hiệu".
+- **Quyết định:** thêm. **note-topic-id:** `lec-06-topic-01`. **Mục tiêu:** —.
+
+#### `lec06-s01-03` — Mục tiêu học tập
+
+- **Mạch / bước:** 1, khung NT11, NT34.
+- **Mặt trang:** danh sách đánh số (`<ol>`), mỗi dòng ≤ 12 âm tiết (NT34); mục tiêu 1–4, 6 đúng nguyên văn ghi chú, mục tiêu 5 rút gọn (mục 13):
+  - "Lập vết phân dải chữ ký và xác minh ứng viên"
+  - "Tính xác suất, số ứng viên và chi phí"
+  - "Chọn số dải và số hàng theo ngưỡng"
+  - "Tính bộ tham số của họ sau phép ghép"
+  - "Chứng minh xác suất cùng dấu theo góc"
+  - "Chọn họ băm theo độ đo của dữ liệu"
+- **Ghi chú diễn giả:** mục tiêu 1–3 thuộc bài toán 1 (mạch 2, 3), mục tiêu 4–6 thuộc bài toán 2 (mạch 4, 5). Mỗi mục tiêu có trang giảng và bài tập riêng (bảng "Mục tiêu và bài tập" của tệp bài tập). Mục tiêu 5 nói về hai véc-tơ khác 0 và góc giữa chúng (Định lý 06.30). Nguồn: ghi chú Bài 06, "Mục tiêu học tập".
+- **Quyết định:** thêm. **Mục tiêu:** 1–6.
+
+#### `lec06-s01-04` — Nội dung
+
+- **Mạch / bước:** 1, khung NT11.
+- **Mặt trang:** danh sách đánh số (`<ol>`) khớp `#/N`:
+  - "Hai bài toán tìm cặp gần"
+  - "Tìm cặp có Jaccard cao: phân dải chữ ký"
+  - "Chọn số dải và số hàng theo ngưỡng"
+  - "Tìm cặp gần theo khoảng cách: họ nhạy cảm và phép ghép"
+  - "Họ hàm băm cho khoảng cách Hamming, góc và Euclid"
+  - "Tổng kết"
+  - "Bài tập trên lớp"
+- **Ghi chú diễn giả:** mạch 2–3 giải bài toán 1 trên chữ ký MinHash; mạch 4–5 giải bài toán 2 cho một độ đo bất kỳ, dùng lại các thủ tục con của mạch 2. Đọc trước: ghi chú Bài 06, Mục 1–2. Nguồn: ghi chú Bài 06, hình cấu trúc chương.
+- **Quyết định:** thêm. **Mục tiêu:** —.
+
+#### `lec06-s01-05` — Vấn đề trung tâm
+
+- **Mạch / bước:** 1, khung NT11 (câu hỏi trung tâm).
+- **Mục đích:** đặt bài toán dữ liệu lớn với số; thời gian so mọi cặp tăng theo bình phương số tài liệu.
+- **Việc của sinh viên:** đọc hai hàng của hình, tính lại $1{,}48$ ngày từ số cặp, 256 phép so và 1 ns mỗi phép.
+- **Loại NT30:** quá trình (H1).
+- **Nguồn:** ghi chú, mở đầu và đầu Mục 1; câu hỏi tự kiểm tra 1 của §1; hình `note-cau-truc-bai-06.svg`.
+- **Mặt trang:**
+  - hộp "**Câu hỏi:** tìm các cặp giống nhau trong $10^6$ tài liệu mà không so mọi cặp."
+  - "Chữ ký rút ngắn một lần so, không giảm số cặp: $1{,}48$ ngày."
+- **Hình:** `bai-toan-kho-slide.svg` (H1, chỉ vẽ bài toán). Hàng nhạt: «$10^5$ tài liệu» → «$5\cdot10^9$ cặp» → «21 phút». Hàng đậm: «$10^6$ tài liệu» → «$5\cdot10^{11}$ cặp» → «1,48 ngày». Nhãn trên mũi tên thứ hai «256 phép so», «1 ns mỗi phép»; ngoặc nối hai ô thời gian, nhãn «gấp 100 lần». Vòng 2: hàng đậm thêm nhánh thứ hai «Jaccard tập gốc», nhãn «$10^5$ phép/cặp» → «579 ngày»; H1 thành lớp 0 của H21 ở `s06-01`. Vòng 3: hai nhánh «so chữ ký» (nhãn «256 phép so») → «1,48 ngày» và «Jaccard tập gốc» (nhãn «$10^5$ phép/cặp») → «579 ngày» tách ra từ cùng ô «$5\cdot10^{11}$ cặp», để hình nói chữ ký không giảm số cặp; lớp 0 của H21 chỉ gồm hàng đậm này, cùng nhãn. Phần tô: ô «$5\cdot10^{11}$ cặp» viền đậm.
+- **Ghi chú diễn giả:** kho có $499\,999\,500\,000$ cặp; chữ ký 256 thành phần rút một lần so xuống 256 phép so, tổng $1{,}28\cdot10^{14}$ phép so, khoảng $1{,}48$ ngày ở 1 ns mỗi phép; kho $10^5$ tài liệu có $4\,999\,950\,000$ cặp, hơn 21 phút. Số tài liệu gấp 10 thì số cặp gấp 100. Hình chỉ vẽ bài toán (quyết định cổng). Lời giải của bài tách hai bước: tạo ứng viên (candidate generation) chọn một phần nhỏ các cặp, rồi xác minh tính Jaccard hay khoảng cách thật trên phần đó. Mạch 2–3 trả lời phần "chọn cặp nào từ chữ ký"; mạch 4–5 trả lời cho dữ liệu là véc-tơ số hay chuỗi bit, không có chữ ký MinHash. Nguồn: ghi chú Bài 06, Mục 1, câu hỏi tự kiểm tra 1; Ví dụ 05.2.
+- **Quyết định:** sửa (vòng 1: hàng $10^5$ và nhãn «1 ns mỗi phép» để sinh viên tính lại số; dải hướng giải không vẽ, theo cổng. Vòng 2: câu chữ ký rút ngắn một lần so; H1 thêm nhánh Jaccard tập gốc). Vòng 3: H1 tách hai nhánh từ cùng ô số cặp. **note-topic-id:** `lec-06-topic-01`. **Mục tiêu:** —.
+
+#### `lec06-s01-06` — Bài toán 1: cặp có Jaccard cao trên chữ ký
+
+- **Mạch / bước:** 1, bài toán 1, bước 1 (bài toán).
+- **Mục đích:** nêu đầu vào, đầu ra, giới hạn của bài toán trên chữ ký; vì sao đầu ra được thiếu mà không được thừa.
+- **Việc của sinh viên:** đọc ba vùng của hình: giữ, ứng viên giả bị loại, cặp bỏ sót mất hẳn.
+- **Loại NT30:** cấu trúc (H23, hình Venn) và công thức.
+- **Nguồn:** §1.1, Định nghĩa 06.1 và đoạn sau nó; Mệnh đề 01.16.
+- **Mặt trang:**
+  - "**Đầu vào:** $C$ tập, $\mathrm{SIG}$ từ $n$ hoán vị đều, độc lập, ngưỡng $t$."
+  - công thức hiển thị: $R_t=\{(c,c'):c<c',\ \mathrm{SIM}(S_c,S_{c'})\ge t\},\qquad \widehat R=\mathcal C\cap R_t$
+  - "**Đầu ra:** $\widehat R$; xác suất sót chỉ theo Jaccard $s$ của cặp."
+- **Hình:** `ba-vung-cap-slide.svg` (H23; vòng 2: khung chữ nhật lớn «mọi cặp $\binom C2$» bao hai vòng nhỏ; ô «$\mathrm{SIG}$» với mũi tên «tạo ứng viên» vào vòng $\mathcal C$; mũi tên «xác minh» từ vùng giao ra ô «$\widehat R$»; hình thay dòng "Mô hình:"; vòng 3: trên mũi tên «tạo ứng viên» nhãn «một lượt đọc», cạnh vòng $\mathcal C$ nhãn «$\lvert\mathcal C\rvert\ll\binom C2$»). Hai vòng giao nhau «$\mathcal C$: ứng viên» và «$R_t$: đạt ngưỡng»; vùng giao «giữ»; vùng $\mathcal C$ ngoài $R_t$ «ứng viên giả», «xác minh loại»; vùng $R_t$ ngoài $\mathcal C$ viền đứt, tô đậm, «bỏ sót», «mất hẳn». Phần tô: vùng bỏ sót.
+- **Ghi chú diễn giả:** mô hình chi phí: số lần tính Jaccard ít hơn nhiều $\binom C2$; hai vòng nhỏ trong khung «mọi cặp» của hình vẽ ý này. $\mathcal C$ do bước tạo ứng viên sinh ra từ $\mathrm{SIG}$, không phải $C$ (số tập). các tập khác rỗng, các hoán vị chọn đều, độc lập. Phương pháp gồm bộ tạo ứng viên đọc $\mathrm{SIG}$ trả tập $\mathcal C$ (tập ứng viên), rồi bước xác minh trên tập gốc. Theo Mệnh đề 01.16, $\widehat R=\mathcal C\cap R_t$: ứng viên giả bị loại, cặp bỏ sót không bước nào tìm lại; vì vậy $\widehat R\subseteq R_t$, đầu ra có thể thiếu nhưng không thừa. Xác suất lấy theo cách chọn hoán vị, các tập cố định. Bộ nhớ $O(nC)$ cho chữ ký cộng các bảng băm. Nguồn: ghi chú Bài 06, §1.1, Định nghĩa 06.1.
+- **Quyết định:** sửa (vòng 1: $\widehat R=\mathcal C\cap R_t$ trên mặt trang, hình H23, "hoán vị chọn đều". Vòng 2: H23 khung mọi cặp, nhãn $\mathcal C$: ứng viên, hai mũi tên; dòng "Mô hình:" thành hình; $s$ gọi tên). Vòng 3: Đầu vào nêu "độc lập"; H23 thêm «một lượt đọc», «$\lvert\mathcal C\rvert\ll\binom C2$». **note-topic-id:** `lec-06-topic-01`. **Mục tiêu:** 1, 2.
+
+#### `lec06-s01-07` — Ví dụ: bốn tập đặc trưng với ngưỡng một nửa
+
+- **Mạch / bước:** 1, bài toán 1, bước 2 (ví dụ); câu hỏi của mạch 1 (NT33); ví dụ tính tay của mạch (NT23).
+- **Mục đích:** xét mọi cặp trên dữ liệu nhỏ; thấy quyết định theo chữ ký giữ thêm ứng viên giả, nên quyết định cuối dùng tập gốc; cầu nối sang mạch 2.
+- **Việc của sinh viên:** tính sáu Jaccard và sáu $\widehat s$, chọn số dùng để quyết định.
+- **Loại NT30:** bảng (hàng hiện dần).
+- **Nguồn:** Ví dụ 06.1; câu cuối §1.
+- **Mặt trang:**
+  - công thức hiển thị: $S_1=\{\mathrm a,\mathrm d\},\ S_2=\{\mathrm c\},\ S_3=\{\mathrm b,\mathrm d,\mathrm e\},\ S_4=\{\mathrm a,\mathrm c,\mathrm d\};\qquad \mathrm{SIG}=\begin{pmatrix}1&3&0&1\\0&2&0&0\end{pmatrix};\qquad t=1/2$
+  - bảng `Cặp | $s$ | $\widehat s$ | theo $\widehat s$`: $(1,2)$ | $0$ | $0$ | ; $(1,3)$ | $1/4$ | $1/2$ | giả; $(1,4)$ | $2/3$ | $1$ | giữ; $(2,3)$ | $0$ | $0$ | ; $(2,4)$ | $1/3$ | $0$ | ; $(3,4)$ | $1/5$ | $1/2$ | giả
+  - "**Câu hỏi:** giữ cặp theo (A) $\widehat s\ge t$ hay (B) $s\ge t$?"
+  - "**Lời giải:** (B); sáu lần tính Jaccard cho một cặp."
+  - "Một hàng: cặp chung thùng thành ứng viên, xác suất $s$, không so từng đôi."
+  - công thức hiển thị: $\mathrm{SIG}_{1,\cdot}=(1,3,0,1):\ \{1,4\};\qquad \mathrm{SIG}_{2,\cdot}=(0,2,0,0):\ \{1,3,4\}\ \Rightarrow\ \mathcal C=\{(1,3),(1,4),(3,4)\}$
+  - công thức hiển thị: $\lvert\mathcal C\rvert=3<\tbinom42=6,\qquad \Pr\bigl[(c,c')\in\mathcal C\bigr]=s$
+- **Fragment:** sáu hàng bảng lần lượt (cột "theo $\widehat s$" hiện cùng "Lời giải:"), rồi dòng "Lời giải:", rồi dòng cầu nối "Một hàng: …" cùng công thức hai hàng (mạch mở đầu được dùng fragment, NT-DSFA-16 c).
+- **Ghi chú diễn giả:** $R_{1/2}=\{(1,4)\}$ vì chỉ $2/3\ge1/2$. Hai hàng chữ ký $(1,3,0,1)$, $(0,2,0,0)$ lập bằng $f_1$, $f_2$ của Ví dụ 05.14; cột 1 và 4 đều là $(1,0)$, nên $\widehat s(S_1,S_4)=1$. Phương án (A) dựa trên quan niệm chữ ký đủ để quyết định; theo (A), $(1,3)$ và $(3,4)$ là hai ứng viên giả của H23; $\widehat s$ chỉ có kỳ vọng bằng $s$, và hai hàng cho $\widehat s\in\{0,1/2,1\}$. Vì vậy chữ ký chỉ chọn ứng viên, tập gốc quyết định. So chữ ký mọi cặp để tính cột $\widehat s$ cũng tốn $1{,}48$ ngày như ở trang vấn đề trung tâm, nên $\widehat s$ không giải được bài toán; cần gom cặp theo giá trị mà không so từng đôi. Dòng cuối là đầu vào của mạch 2: chỉ mục băm gom các cột cùng giá trị ở một hàng (hàng 1 gom cột 1, 4; hàng 2 gom cột 1, 3, 4; với hàng 2, xác minh còn ba lần Jaccard thay sáu, nhưng hai cặp xa $(1,3)$, $(3,4)$ có $s=1/4$, $1/5$ vẫn vào $\mathcal C$); một hàng cho xác suất trùng bằng $s$ (Định lý 05.16), nên cặp $s=0{,}8$ sót với xác suất $0{,}2$ và cặp $s=0{,}3$ vào với xác suất $0{,}3$. Nguồn: ghi chú Bài 06, Ví dụ 06.1, câu cuối §1.
+- **Quyết định:** sửa (vòng 1: chữ ký và cột $\widehat s$ trên mặt trang; câu hỏi có hệ quả; cầu nối sang mạch 2. Vòng 2: bỏ (C); cột "theo $\widehat s$" khớp nhãn H23; cầu nối nêu cơ chế một hàng và hai hàng ứng viên của ma trận). Vòng 3: dòng nối nêu cơ chế chung thùng; hai công thức thùng của hai hàng và $\lvert\mathcal C\rvert=3<6$. **note-topic-id:** `lec-06-topic-01`. **Mục tiêu:** 1.
+
+#### `lec06-s01-08` — Ứng dụng: tạo ứng viên từ chữ ký trong hệ thống thật
+
+- **Mạch / bước:** 1, bài toán 1, bước 3 (ứng dụng).
+- **Mục đích:** cho thấy bộ tạo ứng viên từ chữ ký có trong hệ thống thật, và mỗi hệ thống xác minh ở đâu.
+- **Việc của sinh viên:** đọc vai trò của bước xác minh trong mỗi hệ thống.
+- **Loại NT30:** so sánh (bảng), cùng hai cột "Tạo ứng viên", "Xác minh" với `s01-11`.
+- **Nguồn:** §1.1, đoạn "Ứng dụng".
+- **Mặt trang:**
+  - bảng `Hệ thống | Tạo ứng viên (dải: nhóm hàng) | Xác minh`: datasketch `MinHashLSH` | trùng ít nhất một dải | ứng dụng tự tính; Spark `MinHashLSH` | trùng ít nhất một hàng | thư viện tính; Lee và cộng sự 2022 | $450$ dải, $20$ hàng | Jaccard, chỉnh sửa
+- **Ghi chú diễn giả:** datasketch, lớp `MinHashLSH`: truy vấn trả mọi tài liệu trùng truy vấn ở ít nhất một dải; ứng dụng cần ngưỡng chính xác phải tính lại Jaccard (tài liệu "MinHash LSH"), nếu không thì ứng viên giả còn trong kết quả. Apache Spark MLlib, `MinHashLSH` với phép nối `approxSimilarityJoin`: $r=1$, thư viện tính Jaccard thật của cặp chung thùng và chỉ trả cặp đạt ngưỡng (tài liệu "Locality Sensitive Hashing"). Lee và cộng sự 2022 lọc trùng dữ liệu huấn luyện mô hình ngôn ngữ: chữ ký $9\,000$ MinHash của tập cụm 5 từ, $450$ dải $20$ giá trị; ứng viên bị coi là trùng khi Jaccard thật và độ tương đồng chỉnh sửa (edit similarity) đều trên $0{,}8$ (§4.2, Phụ lục A). Dải là một đoạn hàng liên tiếp của chữ ký; mạch 2 định nghĩa. Nguồn: ghi chú Bài 06, §1.1.
+- **Quyết định:** sửa (vòng 1: tiêu đề không gọi tên thuật toán của mạch 2; "ít nhất một dải hàng", "dải một hàng", "450 dải, 20 hàng" để chữ "dải" tự nói là đoạn hàng của chữ ký; ngưỡng $0{,}8$ và chữ ký $9\,000$ MinHash xuống ghi chú để giữ trần 40. Vòng 2: tiêu đề cột nói nghĩa của dải; ô có chữ "trùng"). Vòng 3: Spark "trùng ít nhất một hàng". **note-topic-id:** `lec-06-topic-01`. **Mục tiêu:** 1.
+
+#### `lec06-s01-09` — Bài toán 2: cặp gần theo độ đo khoảng cách (distance measure)
+
+- **Mạch / bước:** 1, bài toán 2, bước 1 (bài toán).
+- **Mục đích:** vì sao cần bài toán 2; độ đo khoảng cách và bài toán với hai ngưỡng, cùng khung tạo ứng viên rồi xác minh.
+- **Việc của sinh viên:** đọc ba vùng của trục, chỉ ra cặp nào không bị ràng buộc.
+- **Loại NT30:** cấu trúc (H24, trục ba vùng) và công thức.
+- **Nguồn:** §1.2, Định nghĩa 06.2, 06.3 và đoạn sau.
+- **Mặt trang:**
+  - "MinHash chỉ đo Jaccard; véc-tơ số đo mức gần bằng khoảng cách."
+  - công thức hiển thị: $d(x,y)\ge0;\quad d(x,y)=0\iff x=y;\quad d(x,y)=d(y,x);\quad d(x,z)\le d(x,y)+d(y,z)$
+  - "**Đầu vào:** $C$ điểm; ngưỡng $d_1<d_2$."
+  - "**Đầu ra:** $\widehat R$, các cặp của $\mathcal C$ có $d\le d_1$."
+- **Hình:** `truc-ba-vung-slide.svg` (H24). Trục ngang «khoảng cách $d$», hai vạch «$d_1$», «$d_2$»; ba đoạn «hay vào $\mathcal C$» (nền đậm), «không ràng buộc» (viền đứt), «hiếm vào $\mathcal C$»; vòng 2: đoạn giữa thêm nhãn «xác suất đổi dần»; nhãn dưới trục «ít lần tính $d$» thay bằng mũi tên từ đoạn «hay vào $\mathcal C$» tới ô «$\widehat R$», nhãn «chỉ tính $d$ trên $\mathcal C$». Hình là bản gốc của H8 ở `s04-03`, cùng trục, cùng màu. Phần tô: đoạn giữa viền đứt.
+- **Ghi chú diễn giả:** MinHash chỉ đo Jaccard của tập; véc-tơ số hay chuỗi bit cần một hàm khoảng cách. Bốn tiên đề là không âm, bằng 0 đúng khi trùng điểm, đối xứng, bất đẳng thức tam giác. Tập ứng viên $\mathcal C$ chứa cặp $d\le d_1$ với xác suất cao, cặp $d\ge d_2$ với xác suất thấp; số lần tính $d$ nhỏ hơn nhiều $\binom C2$. Bước xác minh giữ cặp $d\le d_1$. Cặp có $d_1<d<d_2$ có thể thuộc hay không thuộc $\mathcal C$: khoảng hở giữa hai ngưỡng là nơi xác suất thành ứng viên đổi dần theo khoảng cách. Nguồn: ghi chú Bài 06, §1.2, Định nghĩa 06.2, 06.3.
+- **Quyết định:** sửa (vòng 1: dòng lý do, $\widehat R$ trên mặt trang, hình H24 thay dòng "Đầu ra" về $\mathcal C$ và dòng "Mô hình:". Vòng 2: dòng lý do theo ghi chú; H24 nhãn «xác suất đổi dần», mũi tên «chỉ tính $d$ trên $\mathcal C$»). **note-topic-id:** `lec-06-topic-02`. **Mục tiêu:** 6.
+
+#### `lec06-s01-10` — Ví dụ: hai véc-tơ bốn chiều theo góc và theo Euclid
+
+- **Mạch / bước:** 1, bài toán 2, bước 2 (ví dụ).
+- **Mục đích:** hai độ đo xếp hai cặp theo hai thứ tự ngược nhau; Jaccard của tập chỉ số không phân biệt; bài toán 2 phải nêu $d$.
+- **Việc của sinh viên:** tính góc từ $x\cdot y$ và hai chuẩn, so hai cặp theo từng độ đo.
+- **Loại NT30:** bảng và cấu trúc (H25).
+- **Nguồn:** Ví dụ 06.2 và câu sau nó; câu hỏi tự kiểm tra 3 của §1.
+- **Mặt trang:**
+  - công thức hiển thị: $x=(3,4,5,6),\ y=(4,3,2,1):\quad \cos\theta=\frac{x\cdot y}{\lVert x\rVert\lVert y\rVert}=\frac{40}{\sqrt{86}\sqrt{30}}\approx0{,}7875,\qquad \lVert x-y\rVert=\sqrt{1+1+9+25}=6$
+  - bảng `Đại lượng | $(x,y)$ | $(x,2x)$`: góc | $0{,}664$ rad | $0$; Euclid | $6$ | $\sqrt{86}\approx9{,}27$; Jaccard tập chỉ số khác 0 | $1$, như nhau | $1$, như nhau
+  - "Góc: $2x$ gần $x$ hơn; Euclid: $y$ gần $x$ hơn; Jaccard không phân biệt."
+- **Hình:** `ba-diem-goc-slide.svg` (H25, đúng tỉ lệ trong mặt phẳng sinh bởi $x$, $y$). Gốc «$O$»; tia qua «$x$» và «$2x$», nhãn «cùng hướng»; tia «$y$» lệch góc «$38^\circ$»; đoạn $x$–$y$ nhãn «cách 6», đoạn $x$–$2x$ nhãn «cách 9,27». Vòng 2: nhãn góc «0,664 rad»; dải dưới hai trục ngắn kiểu H24: trục «góc» chấm «$(x,2x)$» tại 0, «$(x,y)$» tại 0,664; trục «Euclid» chấm «$(x,y)$» tại 6, «$(x,2x)$» tại 9,27; chấm gần hơn của mỗi trục viền đậm; vòng 3: trục «góc» có hai vạch «$d_1=\pi/6$», «$d_2=\pi/2$» kiểu H24, đoạn giữa viền đứt nhãn «khoảng hở», nên $(x,2x)$ rơi vùng «hay vào $\mathcal C$», $(x,y)$ rơi khoảng hở. Phần tô: hai đoạn khoảng cách.
+- **Ghi chú diễn giả:** $\cos\theta=40/(\sqrt{86}\sqrt{30})\approx0{,}7875$, $\theta\approx0{,}664$ rad, tức $38{,}05^\circ$. $x-y=(-1,1,3,5)$, $\lVert x-y\rVert=6$; tổng trị tuyệt đối $10$ ở bảng bốn độ đo của mạch 4. Bốn tọa độ đều khác 0 nên hai tập chỉ số đều là $\{1,2,3,4\}$. Với $2x$: góc $0$, Euclid $\lVert x\rVert=\sqrt{86}\approx9{,}27$; kiểm $86+30-2\cdot40=36=6^2$. Mạch 5 dùng lại hai véc-tơ $x$, $y$ để chạy tay chữ ký dấu. Nguồn: ghi chú Bài 06, Ví dụ 06.2, câu hỏi tự kiểm tra 3; MMDS Ví dụ 3.22.
+- **Quyết định:** sửa (vòng 1: ví dụ ba điểm thay một cặp; tích vô hướng và hai chuẩn trên mặt trang; hàng tổng trị tuyệt đối chuyển xuống ghi chú; hình H25. Vòng 2: công thức góc và Euclid hiển thị; H25 thêm hai trục). Vòng 3: tiêu đề theo tên ví dụ; H25 thêm $d_1$, $d_2$ trên trục góc. **note-topic-id:** `lec-06-topic-02`. **Mục tiêu:** 6.
+
+#### `lec06-s01-11` — Ứng dụng: tạo ứng viên bằng hàm băm khác MinHash
+
+- **Mạch / bước:** 1, bài toán 2, bước 3 (ứng dụng).
+- **Mục đích:** ba hệ thống tạo ứng viên bằng hàm băm khác MinHash, với vai trò của bước xác minh.
+- **Việc của sinh viên:** đọc độ đo, hàm băm và bước xác minh của mỗi hệ thống.
+- **Loại NT30:** so sánh (bảng), cùng hai cột "Tạo ứng viên", "Xác minh" với `s01-08`.
+- **Nguồn:** §1.2, đoạn "Ứng dụng"; Tình huống 06.1, 06.2.
+- **Mặt trang:**
+  - bảng `Hệ thống | Dữ liệu | Tạo ứng viên | Xác minh`: Spark `BucketedRandomProjectionLSH` | véc-tơ, Euclid | chiếu ngẫu nhiên, chia đoạn | —; hồ sơ | ba trường | trùng ít nhất một trường | chấm điểm; vân tay | tập ô | đủ ba ô ngẫu nhiên | so ảnh
+- **Ghi chú diễn giả:** Spark `BucketedRandomProjectionLSH`: chiếu mỗi véc-tơ lên một véc-tơ đơn vị ngẫu nhiên rồi chia trục chiếu thành đoạn dài `bucketLength`; hai véc-tơ có hình chiếu cùng đoạn là cùng thùng (tài liệu "Locality Sensitive Hashing"); ghi chú không nêu bước xác minh của lớp này. Đối sánh hồ sơ khách hàng của hai công ty, mỗi bên khoảng $10^6$ hồ sơ: cặp trùng hoàn toàn ít nhất một trong ba trường là ứng viên, mỗi ứng viên được chấm điểm theo khoảng cách chỉnh sửa, tối đa 300 (MMDS §3.8.2–§3.8.3). Truy vấn vân tay: một hàm chọn ba ô đều, độc lập; ảnh có điểm đặc trưng ở cả ba ô vào thùng chung, và ảnh truy vấn chỉ so với ảnh chung thùng (MMDS §3.8.4–§3.8.5). Hai tình huống MMDS quay lại ở Tổng kết và recitation. Nguồn: ghi chú Bài 06, §1.2; Tình huống 06.1, 06.2.
+- **Quyết định:** sửa (vòng 1: cột "Dữ liệu" và "Xác minh"; "ba ô ngẫu nhiên" thay "ba ô cố định"; tên ba trường xuống ghi chú để giữ trần 40). Vòng 3: tiêu đề nói đúng mục đích; vân tay "đủ ba ô". **note-topic-id:** `lec-06-topic-02`. **Mục tiêu:** 6.
+
+### Mạch 2 — Tìm cặp có Jaccard cao: phân dải chữ ký
+
+#### `lec06-s02-00` — Tìm cặp có Jaccard cao: phân dải chữ ký
+
+- **Vị trí:** điểm vào mạch 2; `section.strand-title`, `id="mach-2"`.
+- **Mặt trang:** số "2."; tên "Tìm cặp có Jaccard cao: phân dải chữ ký"; lead (21 âm tiết) "Chỉ tính Jaccard cho cặp trùng trọn ít nhất một dải: cặp 0,8 gần chắc vào, 0,3 hiếm vào."; khóa "dải · khóa dải · thùng · xác suất thành ứng viên".
+- **Ghi chú diễn giả:** xét mọi cặp của bốn tập đặc trưng tốn sáu lần tính Jaccard cho một cặp kết quả; một hàng chữ ký đưa cặp $s=0{,}3$ vào tập ứng viên với xác suất $0{,}3$ và sót cặp $s=0{,}8$ với xác suất $0{,}2$. Mạch này ghép $r$ hàng thành một dải để hạ xác suất của cặp xa, lặp trên $b$ dải để nâng xác suất của cặp gần, rồi chứng minh tập ứng viên đúng định nghĩa, tính $P_{b,r}(s)$ và chi phí. Mạch 3 nhận công thức $P_{b,r}(s)$ để chọn $(b,r)$. Nguồn: ghi chú Bài 06, cuối §1, §2.
+- **Quyết định:** sửa (vòng 1: lead nêu vấn đề bằng số). Vòng 2: lead nêu mục tiêu bằng hai cặp 0,8 và 0,3. Vòng 3: lead "ít nhất một dải". **Mục tiêu:** 1, 2.
+
+#### `lec06-s02-01` — Cặp Jaccard $s$ trùng cả một dải $r$ hàng: xác suất $s^r$
+
+- **Mạch / bước:** 2, bước 4 (tính chất); kết quả phụ (không dòng "Trực quan.").
+- **Mục đích:** tính chất mà phân dải khai thác: ghép $r$ hàng làm xác suất của cặp xa giảm nhanh hơn của cặp gần, nhưng cặp gần cũng giảm.
+- **Việc của sinh viên:** đọc hai đường của hình tại $r=5$, so hai số.
+- **Loại NT30:** so sánh (H26) và công thức có nhãn thành phần.
+- **Nguồn:** Mệnh đề 06.4 và chứng minh; đoạn sau Mệnh đề 06.4.
+- **Mặt trang:**
+  - "**Mệnh đề.** Trùng cả $r$ hàng:"
+  - công thức hiển thị: $\underbrace{\tC{s}\cdot\tC{s}\cdots\tC{s}}_{(1)}=\tC{s}^{\,\tA{r}}$
+  - `.formula-legend`: "(1): $r$ hàng độc lập, mỗi hàng trùng với xác suất $s$."
+  - "Năm hàng: cặp gần gấp 135 lần cặp xa, chỉ còn $1/3$."
+- **Hình:** `luy-thua-dai-slide.svg` (H26). Trục hoành «$r$» từ 1 đến 5, trục tung thang log; hai đường «$s=0{,}8$» (nét liền) qua $0{,}8$; $0{,}64$; $0{,}51$; $0{,}41$; $0{,}33$ và «$s=0{,}3$» (nét đứt) qua $0{,}3$; $0{,}09$; $0{,}027$; $0{,}0081$; $0{,}0024$; tại $r=5$ ngoặc đứng nhãn «gấp 135 lần», chấm $0{,}33$ nhãn «chỉ còn 1/3»; vòng 3 trục tung nhãn «xác suất (log)»; vòng 2: tại $r=1$ ngoặc đứng nhãn «gấp 2,7 lần», dưới trục nhãn «một hàng»; chú thích hai đường «cặp gần $s=0{,}8$», «cặp xa $s=0{,}3$». Phần tô: chấm $0{,}33$ viền đậm.
+- **Ghi chú diễn giả:** câu hỏi của mạch: đọc chữ ký một lượt, chọn cặp nào để cặp $s=0{,}8$ gần như chắc vào và cặp $s=0{,}3$ hiếm khi vào. Chứng minh: mỗi hàng trùng với xác suất $s$ theo Định lý 05.16, các hoán vị độc lập nên nhân $r$ thừa số. Hình mang dòng thay số; với $r=5$: $0{,}8^5=0{,}32768$, $0{,}3^5=0{,}00243$, tỉ số khoảng $135$. Hai cặp của bốn tập đặc trưng: $(1,4)$ có $s=2/3$, $(1,3)$ có $s=1/4$; với $r=2$: $4/9$ và $1/16$. Chính cặp gần chỉ trùng cả dải với xác suất khoảng $1/3$, nên cần nhiều dải. Nguồn: ghi chú Bài 06, §2.1, Mệnh đề 06.4.
+- **Quyết định:** sửa (vòng 1: bỏ câu "Cặp $s=0{,}8$ hay vào", sai với một dải năm hàng; hình H26 mang dòng thay số $r=1,\ldots,5$; dòng chứng minh một câu xuống ghi chú để giữ trần 30). Vòng 2: tiêu đề mang câu khẳng định; chú giải nêu "độc lập"; dòng so 135 lần; H26 thêm mốc một hàng. Vòng 3: H26 trục «xác suất (log)». **note-topic-id:** `lec-06-topic-03`. **Mục tiêu:** 2.
+
+#### `lec06-s02-02` — Cặp gần dễ trượt một dải: dựng $b$ chỉ mục băm
+
+- **Mạch / bước:** 2, bước 5 (ý tưởng, so với thuật toán đã biết); vòng 1 dời lên trước ví dụ và định nghĩa.
+- **Mục đích:** ý tưởng của thuật toán bằng lời và hình, so với chỉ mục băm Bài 01: không so từng đôi, một dải chưa đủ nên dùng $b$ dải.
+- **Việc của sinh viên:** chỉ ra điểm giống và khác với chỉ mục số điện thoại.
+- **Loại NT30:** quá trình (H3).
+- **Nguồn:** §2.2, đoạn ý tưởng trước Thuật toán 06.6.
+- **Mặt trang:**
+  - "Như chỉ mục số điện thoại, khóa là bộ $r$ giá trị."
+  - "Không so từng đôi: chỉ cột cùng thùng mới sinh cặp."
+  - "Chung thùng ở một dải là đủ."
+- **Hình:** `y-tuong-phan-dai-slide.svg` (H3; vòng 2 vẽ lại: ma trận SIG cắt thành «dải 1», «dải 2», «dải 3», «…», «dải $b$», mỗi dải ngoặc «$r$ hàng» và mũi tên sang một «bảng thùng»; hai cột của một cặp gần viền đậm, ở dải 1, dải 2 nhãn «khác», hai cột rơi vào hai thùng, ở dải 3 nhãn «trùng», chung một thùng viền đậm; mũi tên từ thùng đó tới «ứng viên» rồi «xác minh»; thẻ cạnh dải 1 «trượt: 0,67»; vòng 3 trên hai cột viền đậm nhãn «cặp gần», cạnh thẻ «trượt: 0,67» thẻ «$s=0{,}8$, $r=5$». Phần tô: thùng chung ở dải 3).
+- **Ghi chú diễn giả:** chỉ mục băm của Bài 01 (Định nghĩa 01.8, Ví dụ 01.5) gom bản ghi cùng số điện thoại vào một thùng, chỉ so bản ghi trong cùng thùng. Phân dải lập $b$ chỉ mục, mỗi dải một chỉ mục, khóa là bộ $r$ giá trị chữ ký; thao tác quyết định là chèn cột vào thùng theo khóa, không có phép so từng đôi. Cặp nào chung thùng ở ít nhất một dải thì thành ứng viên; xác minh chỉ chạy trên các ứng viên. Đọc $\mathrm{SIG}$ một lượt theo dải. Nguồn: ghi chú Bài 06, §2.2.
+- **Quyết định:** sửa (vòng 1: dời từ `s02-04` lên; dòng "không so từng đôi"; "một dải chưa đủ cho cặp gần" đã ở `s02-01`, $b$ chỉ mục do H3 mang). Vòng 2: tiêu đề nêu lý do cần $b$ dải; H3 vẽ lại để thấy một dải trùng là đủ. Vòng 3: H3 thêm «cặp gần», «$s=0{,}8$, $r=5$». **note-topic-id:** `lec-06-topic-04`. **Mục tiêu:** 1.
+
+#### `lec06-s02-03` — Ví dụ: năm cột trên một dải ba hàng
+
+- **Mạch / bước:** 2, bước 5 (ví dụ của ý tưởng: chỉ mục của một dải); vòng 1 dời từ `s02-02`.
+- **Mục đích:** băm cả bộ $r$ giá trị: chỉ cột trùng mọi hàng của dải chung thùng.
+- **Việc của sinh viên:** đọc năm bộ, chỉ ra thùng có hai cột.
+- **Loại NT30:** cấu trúc (H2).
+- **Nguồn:** Ví dụ 06.3; MMDS Ví dụ 3.11.
+- **Mặt trang:**
+  - "Mỗi cột băm theo bộ ba giá trị của dải."
+  - "Chỉ cột 2 và 4 trùng cả ba hàng: chung thùng, thành cặp ứng viên."
+- **Hình:** `nam-cot-dai-slide.svg` (H2).
+- **Ghi chú diễn giả:** năm bộ $(1,3,0)$, $(0,2,1)$, $(0,1,3)$, $(0,2,1)$, $(2,2,1)$. Cột 5 trùng cột 2 ở hai hàng sau nhưng khác hàng đầu, nên khác thùng: trùng một phần dải không đủ. Cột 1 và 3 chung hàng nào cũng không đủ cả ba. Nguồn: ghi chú Bài 06, §2.1, Ví dụ 06.3.
+- **Quyết định:** sửa (vòng 1: dời sau trang ý tưởng). **note-topic-id:** `lec-06-topic-03`. **Mục tiêu:** 1.
+
+#### `lec06-s02-04` — Phân dải (banding): dải, khóa dải, tập ứng viên
+
+- **Mạch / bước:** 2, bước 5 (định nghĩa); vòng 1 dời từ `s02-03`.
+- **Mục đích:** định nghĩa đối tượng thuật toán tạo ra, thay số trên năm cột của trang trước.
+- **Việc của sinh viên:** đọc bộ $z_{1,c}$ của năm cột, chỉ ra cặp thuộc $\mathcal C$.
+- **Loại NT30:** công thức.
+- **Nguồn:** Định nghĩa 06.5 và đoạn sau nó.
+- **Mặt trang:**
+  - "**Định nghĩa.** Chia $n=br$ hàng thành $b$ dải (band), mỗi dải $r$ hàng. Bộ của cột $c$ ở dải $j$:"
+  - công thức hiển thị: $z_{j,c}=\bigl(\mathrm{SIG}_{(j-1)r+1,\,c},\ldots,\mathrm{SIG}_{jr,\,c}\bigr)$
+  - "Khóa dải là $(j,z_{j,c})$; tập ứng viên:"
+  - công thức hiển thị: $\mathcal C=\{(c,c'):c<c',\ \exists j:\ z_{j,c}=z_{j,c'}\}$
+  - "Năm cột, $r=3$: $z_{1,2}$, $z_{1,4}$ cùng là $(0,2,1)$, nên $(2,4)\in\mathcal C$."
+- **Ghi chú diễn giả:** khóa chứa chỉ số $j$ để hai bộ trùng nhau ở hai dải khác nhau không gom chung. $\mathcal C$ chỉ phụ thuộc chữ ký, không phụ thuộc cách cài bảng băm. Dải đầu của bốn tập đặc trưng với $r=2$: $z_{1,1}=(1,0)$, $z_{1,2}=(3,2)$, $z_{1,3}=(0,0)$, $z_{1,4}=(1,0)$; trang chạy tay dùng các bộ này. Nguồn: ghi chú Bài 06, §2.2, Định nghĩa 06.5.
+- **Quyết định:** sửa (vòng 1: dời sau ví dụ năm cột; dòng thay số; vai của $j$ ở ghi chú và ở `s02-07`). **note-topic-id:** `lec-06-topic-04`. **Mục tiêu:** 1.
+
+#### `lec06-s02-05` — Thuật toán: PHÂN-DẢI-VÀ-XÁC-MINH
+
+- **Mạch / bước:** 2, bước 6 (mã giả).
+- **Mục đích:** listing đầy đủ, thủ tục con trùng tên ghi chú và gói mã; nhãn bước đặt đúng dòng lệnh.
+- **Việc của sinh viên:** chỉ ra thao tác quyết định (chèn theo khóa trong LẬP-THÙNG) và dòng chạy đúng $K$ lần.
+- **Loại NT30:** listing hai cột.
+- **Nguồn:** Thuật toán 06.6; `phan_dai.py`.
+- **Mặt trang:**
+  - "**Đầu vào:** $\mathrm{SIG}$ cỡ $n\times C$, tập $S_1,\ldots,S_C$, $n=br$, ngưỡng $t$."
+  - "**Đầu ra:** $\mathcal C$ và $\widehat R$; $Q$: số lần chạy dòng *phát cặp*, $K=\lvert\mathcal C\rvert$."
+  - listing hai cột (`div.ex-grid2`), cột trái (14 dòng, dài nhất 33 ký tự; vòng 3: ≤ 34):
+
+```text
+PHÂN-DẢI-VÀ-XÁC-MINH(SIG,S,b,r,t)
+1  𝒞 ← ∅           ▷ tập, khử lặp
+2  với j = 1, …, b
+3    B ← LẬP-THÙNG(SIG, j, r)
+4    PHÁT-CẶP(B, 𝒞)
+5  trả 𝒞, XÁC-MINH(𝒞, S, t)
+
+LẬP-THÙNG(SIG, j, r)
+1  B ← bảng băm rỗng
+2  với c = 1, …, C
+3    k ← KHÓA-DẢI(SIG, j, c, r)
+4    nếu k ∉ B: B[k] ← []
+5    nối c vào B[k] ▷ chèn thùng
+6  trả B
+```
+
+  - cột phải (14 dòng, dài nhất 33 ký tự; nhãn bước của KHÓA-DẢI, PHÁT-CẶP, XÁC-MINH đặt ở dòng tiêu đề thủ tục để dòng ≤ 34):
+
+```text
+KHÓA-DẢI(SIG,j,c,r)  ▷ lập khóa
+1  trả (j, SIG[(j−1)r+1…jr][c])
+
+PHÁT-CẶP(B, 𝒞)      ▷ phát cặp
+1  với danh sách L của B, |L| ≥ 2
+2    với cặp c < c′ trong L
+3      thêm (c, c′) vào 𝒞
+
+XÁC-MINH(𝒞, S, t)   ▷ xác minh
+1  R̂ ← ∅
+2  với (c, c′) ∈ 𝒞    ▷ K lần
+3    nếu SIM(S[c],S[c′]) ≥ t
+4      thêm (c, c′) vào R̂
+5  trả R̂
+```
+
+- **Ghi chú diễn giả:** thao tác quyết định là chèn theo khóa $(j,z)$ trong bảng băm: hai cột cùng danh sách khi và chỉ khi bộ của chúng trùng ở dải $j$. PHÁT-CẶP duyệt mọi cặp trong mỗi danh sách có từ hai cột; $\mathcal C$ là tập nên cặp phát lần hai không đổi gì (bước *khử lặp*). $Q$ đếm cả lượt phát lặp, nên $K\le Q$; vòng của XÁC-MINH chạy đúng $K$ lần, mỗi lần một Jaccard trên tập gốc bằng thủ tục trộn. Hàm Python cùng tên trong `phan_dai.py`: `phan_dai_va_xac_minh`, `lap_thung`, `khoa_dai`, `phat_cap`, `xac_minh`. Nguồn: ghi chú Bài 06, §2.2, Thuật toán 06.6.
+- **Quyết định:** sửa (vòng 1: chú thích "tập, tự khử lặp"; nhãn *lập khóa*, *chèn thùng* đặt đúng dòng; XÁC-MINH tách vòng và phép thử; KHÓA-DẢI một dòng). Vòng 3: listing ≤ 34 ký tự; nhãn bước đặt ở dòng tiêu đề thủ tục. **note-topic-id:** `lec-06-topic-04`. **Mục tiêu:** 1.
+
+#### `lec06-s02-06` — Ví dụ: bốn tập đặc trưng, hai dải hai hàng ▶
+
+- **Mạch / bước:** 2, bước 6 (chạy tay); câu hỏi của mạch 2 (NT33); ví dụ tính tay của mạch (NT23).
+- **Mục đích:** chạy từng thủ tục trên chữ ký bốn hàng, theo thứ tự dòng của listing.
+- **Việc của sinh viên:** dự đoán thùng của mỗi dải, $Q$, $K$, $\widehat R$ trước mỗi fragment.
+- **Loại NT30:** trạng thái cấu trúc dữ liệu, chồng lớp (H4).
+- **Nguồn:** Ví dụ 06.4.
+- **Mặt trang:**
+  - "$(b,r)=(2,2)$, $t=1/2$."
+  - "**Câu hỏi:** tính $Q$, $K$, $\widehat R$."
+  - fragment 1: "*chèn thùng*, dải 1."
+  - fragment 2: "*phát cặp*: $(1,4)$, $Q=1$."
+  - fragment 3: "Dải 2: mọi thùng một cột."
+  - fragment 4: "*xác minh*: $K=1$, $2/3\ge1/2$."
+  - fragment 5: "**Lời giải:** $\widehat R=\{(1,4)\}$."
+- **Hình:** `thung-bon-tap-slide.svg` + `thung-bon-tap-run-1..4.svg` (H4), lớp $k$ hiện cùng fragment $k$: lớp 1 thùng dải 1, khóa ghi trên từng thùng «$(1,0)$: 1, 4» (viền đậm), «$(3,2)$: 2», «$(0,0)$: 3»; lớp 2 mũi tên «phát cặp» $(1,4)$; lớp 3 thùng dải 2 «$(0,3)$: 1», «$(3,0)$: 2», «$(0,1)$: 3», «$(0,0)$: 4», nhãn «$(1,4)$ khác ở dải 2», «$Q$ giữ 1»; lớp 4 «xác minh», nhãn «1 lần Jaccard», «xét mọi cặp: 6», «một bộ hoán vị» (vòng 3 thay «một lần rút»).
+- **Fragment:** năm bước, mỗi bước một dòng chữ; bốn bước đầu kèm một lớp hình.
+- **Ghi chú diễn giả:** chữ ký bốn hàng $(1,3,0,1)$, $(0,2,0,0)$, $(0,3,0,0)$, $(3,0,1,0)$. Dải 1 cho các bộ $(1,0)$, $(3,2)$, $(0,0)$, $(1,0)$: thùng $(1,0)$ chứa cột 1, 4, phát $(1,4)$. Dải 2 cho $(0,3)$, $(3,0)$, $(0,1)$, $(0,0)$: bốn thùng một cột, không phát gì; một dải là đủ cho $(1,4)$. Xác minh một lần thay vì sáu, $\widehat R=R_{1/2}$. Lần chạy này không sót cặp; với hoán vị khác, cặp $(1,4)$ thành ứng viên với xác suất $P_{2,2}(2/3)=56/81\approx0{,}691$. Nguồn: ghi chú Bài 06, §2.2, Ví dụ 06.4.
+- **Quyết định:** sửa (vòng 1: thứ tự fragment theo dòng của listing; nhãn lớp 3, lớp 4). Vòng 2: H4 thêm «$Q$ giữ 1», «một lần rút». Vòng 3: H4 ghi khóa trên từng thùng; «một bộ hoán vị». **note-topic-id:** `lec-06-topic-04`. **Mục tiêu:** 1.
+
+#### `lec06-s02-07` — Cài đặt: điểm cần lưu ý
+
+- **Mạch / bước:** 2, bước 7 (cài đặt).
+- **Mục đích:** ba điểm làm sai kết quả nếu cài ẩu, mỗi điểm một số trên bốn tập đặc trưng; không mã.
+- **Việc của sinh viên:** giải thích vì sao mỗi điểm cần.
+- **Loại NT30:** chữ (danh sách).
+- **Nguồn:** §2.2, phần Python; câu hỏi tự kiểm tra 1–2 của §2.
+- **Mặt trang:**
+  - "Chỉ so mã băm: $(1,0)$, $(3,2)$ va chạm, thêm $(1,2)$, $(2,4)$ ngoài $\mathcal C$."
+  - "Bảng chung, bỏ $j$: cột 3 dải 1, cột 4 dải 2 cùng $(0,0)$, phát $(3,4)$ ngoài $\mathcal C$."
+  - "$\mathcal C$ là tập; $Q$ đếm cả lượt phát lại."
+- **Ghi chú diễn giả:** điểm một: nếu chỉ so mã băm và $(1,0)$, $(3,2)$ va chạm, thùng dải 1 thành $\{1,2,4\}$; xác minh loại hai cặp thêm nhưng tốn thêm phép Jaccard. `dict` của Python so khóa đầy đủ, `tuple` dùng được làm khóa. Điểm hai: $(3,4)$ không trùng ở dải nào, nên phát nó làm sai $\mathcal C$ và $P_{b,r}(s)$. Điểm ba: $Q$ đếm theo lượt phát, không theo $\lvert\mathcal C\rvert$. Mã của gói đếm cột và dải từ 0: cặp `(0, 3)` của mã là $(1,4)$. Mỗi dải một bảng, dùng xong bỏ: bộ nhớ $O(rC)$ cho bảng cộng $O(K)$ cho $\mathcal C$. Nguồn: ghi chú Bài 06, §2.2 (Python), câu hỏi tự kiểm tra §2.
+- **Quyết định:** sửa (vòng 1: số trên bốn tập cho mỗi điểm; phản ví dụ $(3,4)$ khi bỏ $j$; điểm thứ ba về $Q$). Vòng 2: ba điểm nói hậu quả «ngoài $\mathcal C$»; điểm 2 nói rõ bảng dùng chung. **note-topic-id:** `lec-06-topic-04`. **Mục tiêu:** 1.
+
+#### `lec06-s02-08` — Tính đúng: PHÂN-DẢI-VÀ-XÁC-MINH
+
+- **Mạch / bước:** 2, bước 8 (bất biến).
+- **Mục đích:** chứng minh tập trả về đúng định nghĩa; sai sót chỉ từ cặp đúng ngoài $\mathcal C$, nối sang xác suất.
+- **Việc của sinh viên:** kiểm bất biến sau lượt 1 của bốn tập đặc trưng.
+- **Loại NT30:** chữ (chứng minh ba bước), không hình.
+- **Nguồn:** Mệnh đề 06.7 và chứng minh.
+- **Mặt trang:**
+  - "**Bất biến:** sau lượt $j$,"
+  - công thức hiển thị: $\mathcal C=\{(c,c'):c<c',\ \exists j'\le j:\ z_{j',c}=z_{j',c'}\}$
+  - danh sách đánh số:
+    1. "*Khởi tạo.* $\mathcal C=\varnothing$."
+    2. "*Duy trì.* Thùng $(j,z)$ chứa đúng cột có bộ $z$: lượt $j$ thêm đúng cặp trùng ở dải $j$."
+    3. "*Kết thúc.* Sau lượt $b$, $\mathcal C$ đúng định nghĩa; *xác minh* cho $\widehat R=\mathcal C\cap R_t$."
+  - "**Kết luận:** sai sót chỉ từ cặp đúng ngoài $\mathcal C$."
+- **Ghi chú diễn giả:** bước duy trì: *chèn thùng* gom các cột cùng khóa $(j,z_{j,c})$ vì bảng so khóa đầy đủ, nên không chạm danh sách của khóa khác; *phát cặp* thêm mọi cặp trong mỗi danh sách; *khử lặp* giữ $\mathcal C$ là tập. Kết thúc: Mệnh đề 01.16(c) cho $\widehat R=R_t$ khi và chỉ khi $R_t\subseteq\mathcal C$; thiếu sót chỉ do cặp đạt ngưỡng không trùng dải nào, không do cài đặt. Bốn tập đặc trưng: sau lượt 1, $\mathcal C=\{(1,4)\}$, đúng tập cặp trùng ở dải 1; lượt 2 không thêm. Trang sau tính xác suất một cặp vào $\mathcal C$. Thuật toán dừng vì vòng $j$ chạy $b$ lần, mỗi lần $C$ lượt. Nguồn: ghi chú Bài 06, §2.3, Mệnh đề 06.7.
+- **Quyết định:** sửa (vòng 1: dòng "Kết luận:"; mục *Duy trì* rút gọn, chi tiết xuống ghi chú; dòng bốn tập ở ghi chú để giữ trần 50). Vòng 2: *Duy trì* nêu cách giữ bất biến. **note-topic-id:** `lec-06-topic-05`. **Mục tiêu:** 1.
+
+#### `lec06-s02-09` — Xác suất thành ứng viên $P_{b,r}(s)$
+
+- **Mạch / bước:** 2, bước 8 (đánh giá: xác suất).
+- **Mục đích:** công thức trung tâm với nhãn thành phần, thay số, trực quan.
+- **Việc của sinh viên:** đọc vai trò của $r$ và $b$ trong công thức.
+- **Loại NT30:** công thức có nhãn thành phần.
+- **Nguồn:** Định lý 06.8; Ví dụ 06.4, 06.9.
+- **Mặt trang:**
+  - "**Định lý.** $n=br$ hoán vị đều, độc lập:"
+  - công thức hiển thị: $P_{\tB b,\tA r}(\tC s)=1-\Bigl(\underbrace{1-\tC{s}^{\,\tA{r}}}_{(1)}\Bigr)^{\tB{b}}$
+  - `.formula-legend`: "(1): khác ở một dải; mũ $b$: dải độc lập."
+  - "Cặp $(1,4)$, $(\tB b,\tA r)=(2,2)$: $1-(5/9)^{\tB2}=56/81$."
+  - "**Trực quan.** $r$ lớn hạ mọi cặp, cặp xa nhanh hơn; $b$ lớn nâng mọi cặp."
+- **Ghi chú diễn giả:** $P$ chỉ phụ thuộc $s$, $b$, $r$, không phụ thuộc kích thước tập. Lần chạy ở trang chạy tay là một lần rút hoán vị; $56/81$ là tỉ lệ các lần rút đưa $(1,4)$ vào $\mathcal C$. Sáu xác suất của bốn tập với $(2,2)$: $0$, $0{,}1211$, $0{,}6914$, $0$, $0{,}2099$, $0{,}0784$, tổng $1{,}1007$, là $\mathbb E[K]$ của mạch 3. Với $(20,5)$, $s=0{,}8$: $1-0{,}67232^{20}\approx0{,}999644$. Hệ quả 06.9: cặp đạt ngưỡng bị sót với xác suất đúng $(1-s^r)^b$; với $s=0{,}8$, $(20,5)$: $0{,}000356$, khoảng một cặp trong $2\,800$. Nguồn: ghi chú Bài 06, §2.3, Định lý 06.8, Hệ quả 06.9, Ví dụ 06.5, 06.9.
+- **Quyết định:** sửa (vòng 1: dòng "Trực quan." nói $r$ hạ mọi cặp; đường $P_{2,2}$ sáu chấm chưa vẽ vì trần 30 của trang có hình, mục "Đề xuất vòng 1 chưa làm"). **note-topic-id:** `lec-06-topic-05`. **Mục tiêu:** 2.
+
+#### `lec06-s02-10` — Ý tưởng chứng minh: xác suất thành ứng viên
+
+- **Mạch / bước:** 2, bước 8 (chứng minh); trả lời câu hỏi của mạch bằng số.
+- **Mục đích:** ba bước của chứng minh, cùng tên với nhãn của ghi chú; hình chạy ba bước cho cặp $s=0{,}8$ và $s=0{,}3$ với $(20,5)$.
+- **Việc của sinh viên:** tính ba số theo ba bước cho cặp $(1,4)$ với $(2,2)$: $4/9$, $25/81$, $56/81$; đối chiếu hai hàng của hình.
+- **Loại NT30:** quá trình (H5).
+- **Nguồn:** chứng minh Định lý 06.8; Hệ quả 06.9; Ví dụ 06.5.
+- **Mặt trang:** danh sách đánh số:
+  1. "*Một dải.* $s^r$."
+  2. "*Mọi dải.* Hàng rời nhau nên độc lập; khác cả $b$ dải: $(1-s^r)^b$."
+  3. "*Biến cố bù.* $1-(1-s^r)^b$."
+  - "$(20,5)$: cặp $0{,}8$ vào $0{,}9996$, cặp $0{,}3$ vào $0{,}0475$."
+- **Hình:** `ba-buoc-xac-suat-slide.svg` (H5). Hai hàng ô nối bằng mũi tên; trên mũi tên «5 hàng», «20 dải», «lấy phần bù». Hàng «$s=0{,}8$»: «một dải» $0{,}33$ → «khác mọi dải» $0{,}000356$ → «ít nhất một» $0{,}9996$. Hàng «$s=0{,}3$»: $0{,}0024$ → $0{,}9525$ → $0{,}0475$. Ô cuối hai hàng viền đậm, nhãn «gần như chắc», «hiếm». Phần tô: hai ô cuối.
+- **Ghi chú diễn giả:** bước *Mọi dải* dùng hai điều: các dải dùng tập hàng rời nhau, và các hoán vị độc lập, nên các biến cố "trùng ở dải $j$" độc lập; $(1-s^r)^b$ là xác suất bỏ sót của Hệ quả 06.9. Cặp $(1,4)$ với $(2,2)$: $4/9$, $(5/9)^2=25/81$, $56/81$. Hai hàng của hình: $0{,}67232^{20}\approx0{,}000356$, $(1-0{,}00243)^{20}\approx0{,}9525$; đó là câu trả lời của câu hỏi mạch: $(20,5)$ đưa cặp $s=0{,}8$ vào gần như chắc, cặp $s=0{,}3$ vào với xác suất khoảng $0{,}05$. Hàm băm của bảng không vào công thức vì bảng so khóa đầy đủ (Nhận xét 06.11 nói về hàm băm affine thay hoán vị: khi đó $P$ chỉ gần đúng). Nguồn: ghi chú Bài 06, §2.3, chứng minh Định lý 06.8.
+- **Quyết định:** sửa (vòng 1: H5 vẽ lại theo Ví dụ 06.5 cho hai cặp; bước 2 nói "sót"). Vòng 2: ba bước rút gọn; thêm dòng trả lời câu hỏi mạch với $(20,5)$. Vòng 3: bước *Mọi dải* nêu lý do độc lập; H5 «khác mọi dải». **note-topic-id:** `lec-06-topic-05`. **Mục tiêu:** 2.
+
+#### `lec06-s02-11` — Chi phí: PHÂN-DẢI-VÀ-XÁC-MINH
+
+- **Mạch / bước:** 2, bước 8 (độ phức tạp).
+- **Mục đích:** đếm bước × số lần × chi phí, tốt nhất, kỳ vọng, xấu nhất và bộ nhớ, với cột số của bốn tập.
+- **Việc của sinh viên:** đối chiếu cột "Bốn tập" với lần chạy tay.
+- **Loại NT30:** bảng đếm.
+- **Nguồn:** Mệnh đề 06.10; Ví dụ 06.6.
+- **Mặt trang:**
+  - "**Mô hình:** băm $O(1)$ kỳ vọng; Jaccard $T_J$."
+  - bảng `Bước | Số lần | Bốn tập | Đóng góp`: *lập khóa*, *chèn thùng* | $bC$ | $8$ | $O(nC)$; duyệt danh sách | $b$ | $2$ | $O(bC)$; *phát cặp* | $Q$ | $1$ | $O(Q)$; *xác minh* | $K$ | $1$ | $KT_J$
+  - "Tốt nhất $O(nC)$; xấu nhất $Q=b\binom C2$; trung bình phụ thuộc $s$."
+  - "Bộ nhớ: $O(rC+K)$."
+- **Ghi chú diễn giả:** mỗi lượt *lập khóa*, *chèn thùng* tốn $O(r)$; duyệt danh sách tốn $O(C)$ mỗi dải. $Q=\sum_j\sum_L\binom{\lvert L\rvert}{2}$ là số lượt phát, $K=\lvert\mathcal C\rvert\le Q$; kỳ vọng $O(nC+Q+KT_J)$. Tốt nhất mọi thùng một cột: $Q=K=0$, chi phí $O(nC)$ của một lượt đọc chữ ký. Xấu nhất mọi cột trùng mọi dải: $Q=b\binom C2$, $K=\binom C2$, tốn hơn xét mọi cặp. Bộ nhớ ngoài $\mathrm{SIG}$: $O(rC)$ cho bảng một dải cộng $O(K)$ cho $\mathcal C$. Bốn tập đặc trưng: 8 lượt chèn đọc 16 giá trị; một Jaccard tốn không quá $\lvert S_1\rvert+\lvert S_4\rvert=5$ phép so. Bảng một dải bỏ trước dải sau. Số $Q$, $K$ phụ thuộc dữ liệu; mạch 3 tính kỳ vọng của chúng. Nguồn: ghi chú Bài 06, §2.4, Mệnh đề 06.10, Ví dụ 06.6.
+- **Quyết định:** sửa (vòng 1: cột "Bốn tập" thay cột "Mỗi lần"; tốt nhất và bộ nhớ trên mặt trang). Vòng 2: tốt nhất và xấu nhất đọc được. Vòng 3: ba trường hợp trên một dòng. **note-topic-id:** `lec-06-topic-06`. **Mục tiêu:** 2.
+
+#### `lec06-s02-12` — Bài tập: bốn dải một hàng
+
+- **Mạch / bước:** 2, bước 10 (bài tập).
+- **Mục đích:** chạy lại thuật toán với $(4,1)$, so công việc với $(2,2)$.
+- **Việc của sinh viên:** lập thùng bốn dải, đếm $Q$, $K$.
+- **Loại NT30:** bảng.
+- **Nguồn:** Bài tập 06.1 (ghi chú §2.4).
+- **Mặt trang:**
+  - "**Câu hỏi:** bốn tập, $(b,r)=(4,1)$, $t=1/2$: tìm $Q$, $\mathcal C$ và $\widehat R$."
+  - bảng `Dải | Hàng | Thùng nhiều cột`: $1$ | $(1,3,0,1)$ | $1:\{1,4\}$; $2$ | $(0,2,0,0)$ | $0:\{1,3,4\}$; $3$ | $(0,3,0,0)$ | $0:\{1,3,4\}$; $4$ | $(3,0,1,0)$ | $0:\{2,4\}$
+  - "**Lời giải:** $Q=8$; $\mathcal C=\{(1,3),(1,4),(2,4),(3,4)\}$; $\widehat R=\{(1,4)\}$."
+  - "$Q=8$, $K=4$: ba ứng viên giả so với $(2,2)$."
+- **Ghi chú diễn giả:** mỗi dải một hàng: khóa là cặp gồm $j$ và giá trị của hàng. Dải 2 và 3 đều có thùng giá trị 0 chứa cột 1, 3, 4, phát ba cặp mỗi dải; $(1,4)$ phát ở dải 1, 2, 3; $(1,3)$, $(3,4)$ phát hai lần, khử lặp giữ một. $Q=8$ lượt phát, $K=4$ ứng viên, ba ứng viên giả bị xác minh loại; bốn lần tính Jaccard thay vì một. Bài tập 06.2 (về nhà) tính $P_{2,2}$ và $P_{4,1}$ tại $s=1/4$ và $2/3$. Nguồn: ghi chú Bài 06, §2.4, Bài tập 06.1.
+- **Quyết định:** sửa (vòng 1: dòng kết nói vì sao $Q$ gấp đôi $K$). Vòng 2: bảng có hàng chữ ký; dòng so với $(2,2)$. **note-topic-id:** `lec-06-topic-06`. **Mục tiêu:** 1, 2.
+
+### Mạch 3 — Chọn số dải và số hàng theo ngưỡng
+
+#### `lec06-s03-00` — Chọn số dải và số hàng theo ngưỡng
+
+- **Vị trí:** điểm vào mạch 3; `section.strand-title`, `id="mach-3"`.
+- **Mặt trang:** số "3."; tên "Chọn số dải và số hàng theo ngưỡng"; lead (21 âm tiết) "Chọn số dải, số hàng để đường xác suất vượt một nửa đúng tại ngưỡng, rồi đếm ứng viên kỳ vọng."; khóa "đường xác suất · ngưỡng một nửa · số ứng viên kỳ vọng".
+- **Ghi chú diễn giả:** mạch 2 cho $P_{b,r}(s)$ với $(b,r)$ cho trước; cấu hình $(20,5)$ có $P=1/2$ tại $s\approx0{,}5087$, nên với $t=0{,}3$ cặp $s=0{,}3$ đạt ngưỡng vắng khỏi $\mathcal C$ với xác suất $0{,}9525$. Mạch này chọn $(b,r)$ theo $t$ và đếm công việc kỳ vọng trên kho một triệu tài liệu. Nguồn: ghi chú Bài 06, cuối §2, §3.
+- **Quyết định:** thêm. **Mục tiêu:** 3.
+
+#### `lec06-s03-01` — Ngưỡng 0,8: hai cấu hình cùng 100 hàng
+
+- **Mạch / bước:** 3, bước 1–2 của cải tiến (giới hạn của cấu hình cố định, ví dụ).
+- **Mục đích:** giới hạn bằng số: cấu hình cố định không hợp mọi ngưỡng; đường lý tưởng là bậc thang tại $t$, nên chỗ dốc nhất phải đặt tại $t$.
+- **Việc của sinh viên:** đọc bốn chấm trên hình: ứng viên giả tại $s=0{,}6$, cặp sót tại $s=0{,}8$.
+- **Loại NT30:** so sánh (H6).
+- **Nguồn:** đầu §3; Ví dụ 06.7.
+- **Mặt trang:**
+  - "$t=0{,}8$, cặp $s=0{,}6$: $(20,5)$ đưa vào $\mathcal C$ với xác suất $0{,}80$, $(10,10)$ $0{,}06$."
+  - "Đường xác suất (S-curve) tốt: thấp bên trái $t$, cao bên phải, vượt $1/2$ tại $t$."
+- **Hình:** `duong-xac-suat-slide.svg` (H6, vẽ lại ở vòng 1; vòng 2 thêm nhãn trục dọc «$P=1-(1-s^r)^b$» và đoạn «cách 0,04» từ dấu $s_{1/2}=0{,}76$ tới vạch $t$; đặc tả ở mục 5).
+- **Ghi chú diễn giả:** $n=100$ có chín cấu hình $(b,r)$ với $br=100$. Bảng của Ví dụ 06.7: $P_{20,5}$ bằng $0{,}047494$; $0{,}470051$; $0{,}999644$ và $P_{10,10}$ bằng $0{,}000059$; $0{,}009723$; $0{,}678860$ tại $s=0{,}3$; $0{,}5$; $0{,}8$. Với $t=0{,}8$, $(10,10)$ ít ứng viên giả hơn nhưng sót cặp $s=0{,}8$ với xác suất $0{,}321$, chấm «sót 32%» của hình. Hai số trên mặt trang là $0{,}8019$ theo $(20,5)$ và $0{,}0588$ theo $(10,10)$. Đường lý tưởng là bậc thang tại $t$; đường xác suất (S-curve) dốc nhất quanh ngưỡng một nửa, nên trang sau đặt ngưỡng một nửa tại $t$. Nguồn: ghi chú Bài 06, §3.1, Ví dụ 06.7.
+- **Quyết định:** sửa (vòng 1: tiêu đề nói một ngưỡng; dòng "đường tốt"; H6 thêm bậc thang lý tưởng, hai miền và chấm $s=0{,}8$). Vòng 2: dòng thay số $t=0{,}8$, cặp $s=0{,}6$; H6 thêm nhãn. **note-topic-id:** `lec-06-topic-07`. **Mục tiêu:** 3.
+
+#### `lec06-s03-02` — Ngưỡng một nửa của đường xác suất
+
+- **Mạch / bước:** 3, bước 4 (tính chất).
+- **Mục đích:** công thức trung tâm của mạch, với nhãn thành phần, thay số, trực quan.
+- **Việc của sinh viên:** tính $s_{1/2}$ của $(20,5)$, so với xấp xỉ.
+- **Loại NT30:** công thức có nhãn thành phần.
+- **Nguồn:** Mệnh đề 06.12; đoạn sau chứng minh.
+- **Mặt trang:**
+  - "**Mệnh đề.** $P_{b,r}$ tăng ngặt, bằng $1/2$ tại"
+  - công thức hiển thị: $s_{1/2}=\Bigl(\underbrace{1-2^{-1/\tB b}}_{(1)}\Bigr)^{1/\tA r}<\Bigl(\underbrace{\frac{1}{\tB b}}_{(2)}\Bigr)^{1/\tA r}$
+  - `.formula-legend`: "(1) một dải trùng · mũ $1/r$: về một hàng · (2) trung bình một dải trùng"
+  - "$(\tB{20},\tA5)$: $s_{1/2}\approx0{,}5087$, xấp xỉ $0{,}5493$."
+  - "**Trực quan.** $r$ tăng, dải khó trùng: $s_{1/2}$ từ $0{,}51$ lên $0{,}76$."
+- **Ghi chú diễn giả:** (1) là xác suất một dải phải trùng để $(1-s^r)^b=1/2$; (2) lấy căn bậc $r$ đưa xác suất của dải về Jaccard của một hàng. Tăng $r$ dời ngưỡng sang phải, tăng $b$ dời sang trái. Tại xấp xỉ $0{,}5493$ của $(20,5)$, $Ppprox0{,}6415$. Xấp xỉ $(1/b)^{1/r}$ hay dùng luôn lớn hơn ngưỡng thật; $(16,4)$: $0{,}4538$ so với $0{,}5$; $(10,10)$: $0{,}7631$ so với $0{,}7943$. Ngưỡng một nửa (thuật ngữ của bài) là nơi đường xác suất cắt mức $1/2$; cặp có $s$ lớn hơn nó thành ứng viên với xác suất lớn hơn $1/2$. Nguồn: ghi chú Bài 06, §3.1, Mệnh đề 06.12.
+- **Quyết định:** sửa (vòng 1: ba nhãn thành phần; dòng "Trực quan." dùng số của H6). Vòng 2: chú giải nói xấp xỉ đo gì; dòng trực quan có số. Vòng 3: ngoặc (2) dưới $1/b$. **note-topic-id:** `lec-06-topic-07`. **Mục tiêu:** 3.
+
+#### `lec06-s03-03` — Ý tưởng chứng minh: ngưỡng một nửa
+
+- **Mạch / bước:** 3, bước 4 (chứng minh).
+- **Mục đích:** ba bước (a), (b), (c) của chứng minh.
+- **Việc của sinh viên:** kiểm bước (b) bằng $(20,5)$.
+- **Loại NT30:** chữ (chứng minh ba bước), không hình.
+- **Nguồn:** chứng minh Mệnh đề 06.12.
+- **Mặt trang:** danh sách đánh số:
+  1. "(a) *Tăng ngặt.* $q=s^r$: một dải trùng; $s$ lớn thì $q$ lớn, ít nhất một dải trùng dễ hơn."
+  2. "(b) *Đi ngược ba bước.* Mọi dải trượt: $(1-s^r)^b=1/2$; một dải trượt: $2^{-1/b}$; một dải trùng: $s^r=1-2^{-1/b}$."
+  3. "(c) *Bernoulli.* $(1+1/b)^b\ge2$ cho $2^{-1/b}\ge b/(b+1)$, và $b/(b+1)>1-1/b$; lấy căn bậc $r$."
+- **Ghi chú diễn giả:** (a) là hợp của hai hàm tăng ngặt $s\mapsto s^r$ và $q\mapsto1-(1-q)^b$. (b) đi ngược ba bước *Một dải*, *Mọi dải*, *Biến cố bù* của trang ý tưởng chứng minh ở mạch 2; nghiệm duy nhất theo (a); lấy căn bậc $r$ về một hàng. Ở (c), $\frac b{b+1}-\bigl(1-\frac1b\bigr)=\frac1{b(b+1)}>0$, nên $1-2^{-1/b}<1/b$; căn bậc $r$ là hàm tăng nên giữ chiều bất đẳng thức. Kiểm (b) với $(20,5)$: $2^{-1/20}\approx0{,}96594$, $1-0{,}96594=0{,}03406$, căn bậc 5 cho $0{,}5087$. Nguồn: ghi chú Bài 06, §3.1, chứng minh Mệnh đề 06.12.
+- **Quyết định:** thêm. Vòng 2: (a), (b) viết theo trực giác, bản hình thức ở ghi chú diễn giả. **note-topic-id:** `lec-06-topic-07`. **Mục tiêu:** 3.
+
+#### `lec06-s03-04` — Thuật toán: CHỌN-SỐ-DẢI
+
+- **Mạch / bước:** 3, bước 5–6 (ý tưởng, mã giả).
+- **Mục đích:** duyệt mọi ước của $n$, giữ cấu hình có ngưỡng gần $t$ nhất.
+- **Việc của sinh viên:** nói ý tưởng bằng một câu, chỉ ra đầu ra đi vào đâu.
+- **Loại NT30:** listing một cột.
+- **Nguồn:** §3.2; Thuật toán 06.13; `chon_tham_so.py`.
+- **Mặt trang:**
+  - "Thử mọi cách chia $n$ hàng, giữ cách đặt $s_{1/2}$ gần $t$ nhất."
+  - "**Đầu vào:** $n$ hàng chữ ký, ngưỡng Jaccard $t$."
+  - "**Đầu ra:** $(b,r)$ cho PHÂN-DẢI-VÀ-XÁC-MINH."
+  - listing:
+
+```text
+CHỌN-SỐ-DẢI(n, t)
+1  tốt nhất ← chưa có; sai lệch ← +∞
+2  với r = 1, …, n
+3      nếu r không là ước của n: sang r kế  ▷ duyệt ước
+4      b ← n / r
+5      s½ ← NGƯỠNG-MỘT-NỬA(b, r)       ▷ tính ngưỡng
+6      nếu |s½ − t| < sai lệch          ▷ giữ cấu hình gần nhất
+7          tốt nhất ← (b, r); sai lệch ← |s½ − t|
+8  trả tốt nhất
+
+NGƯỠNG-MỘT-NỬA(b, r)
+1  trả (1 − 2^(−1/b))^(1/r)
+```
+
+- **Ghi chú diễn giả:** thuật toán giống tìm phần tử nhỏ nhất của dãy, với khóa so $\lvert s_{1/2}-t\rvert$. Phép so ngặt "<" giữ cấu hình gặp trước khi hòa, tức cấu hình có $r$ nhỏ hơn. Hàm `chon_so_dai(100, 0.5)` của gói trả $(20,5)$. Biến thể khi sót cặp đắt: chỉ xét cấu hình có $s_{1/2}\le t$. Đường xác suất của một cấu hình vẽ bằng `duong_xac_suat`. Nguồn: ghi chú Bài 06, §3.2, Thuật toán 06.13.
+- **Quyết định:** sửa (vòng 1: câu ý tưởng thay câu so sánh; đầu vào nói nghĩa của $n$, $t$; đầu ra nói nơi dùng). **note-topic-id:** `lec-06-topic-08`. **Mục tiêu:** 3.
+
+#### `lec06-s03-05` — Ví dụ: chọn cấu hình cho 12 hàng, ngưỡng 0,5 ▶
+
+- **Mạch / bước:** 3, bước 6 (chạy tay); câu hỏi của mạch 3 (NT33); ví dụ tính tay của mạch (NT23).
+- **Mục đích:** chạy CHỌN-SỐ-DẢI trên sáu ước của 12; thấy xấp xỉ chọn sai.
+- **Việc của sinh viên:** chọn đáp án trắc nghiệm trước khi hàng cuối hiện.
+- **Loại NT30:** bảng vết (hàng hiện dần).
+- **Nguồn:** Ví dụ 06.8.
+- **Mặt trang:**
+  - "**Câu hỏi:** dòng 5 dùng xấp xỉ $(1/b)^{1/r}$ thì trả (A) $(4,3)$, (B) $(6,2)$ hay (C) $(3,4)$?"
+  - bảng `$(\tB b,\tA r)$ | $s_{1/2}$ | $\lvert s_{1/2}-t\rvert$ | $\lvert(1/b)^{1/r}-t\rvert$ | tốt nhất`: $(12,1)$ | $0{,}0561$ | $0{,}4439$ | $0{,}4167$ | $(12,1)$; $(6,2)$ | $0{,}3303$ | $0{,}1697$ | $0{,}0918$ | $(6,2)$; $(4,3)$ | $0{,}5419$ | $0{,}0419$ | $0{,}13$ | $(4,3)$; $(3,4)$ | $0{,}6739$ | $0{,}1739$ | $0{,}2598$ | $(4,3)$; $(2,6)$ | $0{,}8149$ | $0{,}3149$ | $0{,}3909$ | $(4,3)$; $(1,12)$ | $0{,}9439$ | $0{,}4439$ | $0{,}5$ | $(4,3)$
+  - "**Lời giải:** (B): xấp xỉ luôn lớn hơn, lệch $0{,}09$ nhưng $s_{1/2}$ thật $0{,}33$; thuật toán trả $(4,3)$."
+- **Fragment:** sáu hàng (mỗi hàng một lượt *duyệt ước*, *tính ngưỡng*, *giữ cấu hình gần nhất*), rồi dòng "Lời giải:". Ô "tốt nhất" đổi giá trị ở hàng 1–3 viền đậm.
+- **Ghi chú diễn giả:** các $r=5,7,8,9,10,11$ không là ước của 12: *duyệt ước* bỏ qua. Hàng cuối hòa $0{,}4439$ với hàng đầu, phép so ngặt giữ $(12,1)$ ở lượt đó rồi đã thay. Theo xấp xỉ, sai lệch là $0{,}13$; $0{,}0918$; $0{,}2598$ cho (A), (B), (C), nên (B); xấp xỉ luôn lớn hơn $s_{1/2}$ (trang ngưỡng một nửa) nên đẩy lệch lựa chọn. (C) $(3,4)$ đảo vai $b$ và $r$, có $s_{1/2}=0{,}6739$. Cột "sai lệch" là $\lvert s_{1/2}-t\rvert$; *giữ cấu hình gần nhất* đổi tốt nhất ở hàng 1, 2, 3 rồi giữ $(4,3)$. Xấp xỉ $(1/6)^{1/2}=0{,}4082$ gần $0{,}5$ hơn $(1/4)^{1/3}=0{,}6300$, nên dùng xấp xỉ sẽ chọn $(6,2)$, ngưỡng thật $0{,}3303$ xa $t$. Với $(4,3)$: $P_{4,3}(0{,}3)\approx0{,}1037$, $P_{4,3}(0{,}8)\approx0{,}9433$. Nguồn: ghi chú Bài 06, §3.2, Ví dụ 06.8.
+- **Quyết định:** sửa (vòng 1: cột cấu hình $(b,r)$ và cột "tốt nhất" sau mỗi lượt; lời giải nêu lý do). Vòng 2: câu hỏi về xấp xỉ; hai cột lệch thật, lệch xấp xỉ. Vòng 3: hai cột lệch viết bằng công thức; lời giải "xấp xỉ luôn lớn hơn". **note-topic-id:** `lec-06-topic-08`. **Mục tiêu:** 3.
+
+#### `lec06-s03-06` — Chi phí: CHỌN-SỐ-DẢI
+
+- **Mạch / bước:** 3, bước 8 (bất biến, chi phí).
+- **Mục đích:** bất biến của vòng và số phép tính.
+- **Việc của sinh viên:** đếm số lần *tính ngưỡng* khi $n=12$, $n=100$.
+- **Loại NT30:** chữ.
+- **Nguồn:** §3.2, đoạn sau Thuật toán 06.13.
+- **Mặt trang:**
+  - "**Bất biến:** sau lượt $r$, giữ ước $r'\le r$ gần $t$ nhất."
+  - "*Khởi tạo* sai lệch $+\infty$; *kết thúc* tại $r=n$."
+  - "$n=12$: 12 lượt, 6 lần *tính ngưỡng*; $O(n)$."
+  - "**Nhận xét.** Sót đắt hơn: chỉ xét $s_{1/2}\le t$, để $P(t)\ge1/2$."
+- **Ghi chú diễn giả:** $n$ lượt *duyệt ước*, $\nu(n)$ lần *tính ngưỡng*, với $\nu(n)$ là số ước của $n$: $\nu(12)=6$, $\nu(100)=9$; bộ nhớ $O(1)$; mọi đầu vào cùng $n$ lượt. Duy trì: lượt có ước chỉ thay tốt nhất khi sai lệch nhỏ hơn hẳn. Bất biến suy ra kết quả đúng khi $r=n$. Biến thể "chỉ xét $s_{1/2}\le t$" chỉ bảo đảm $P(t)\ge1/2$, tức sót tại $t$ không quá một nửa, chưa bảo đảm sót nhỏ; với $n=12$, $t=0{,}5$ nó trả $(6,2)$, trùng lựa chọn sai của xấp xỉ ở trang trước nhưng vì lý do khác (vòng 3 chuyển ví dụ này khỏi mặt trang). Chi phí không đáng kể so với lượt đọc chữ ký $O(nC)$; cái giá thật nằm ở $Q$ và $K$ mà cấu hình gây ra, xét ở trang sau. Nguồn: ghi chú Bài 06, §3.2.
+- **Quyết định:** sửa (vòng 1: khởi tạo, kết thúc; số của $n=12$). Vòng 2: nhận xét chọn $s_{1/2}\le t$ khi sót đắt. Vòng 3: nhận xét nói đúng giới hạn của biến thể; ví dụ $(6,2)$ xuống ghi chú diễn giả. **note-topic-id:** `lec-06-topic-08`. **Mục tiêu:** 3.
+
+#### `lec06-s03-07` — Kỳ vọng của phân dải: số ứng viên, số lượt phát
+
+- **Mạch / bước:** 3, bước 8 (đánh giá công việc kỳ vọng).
+- **Mục đích:** công thức kỳ vọng của $K$ và $Q$, thay số trên bốn tập đặc trưng.
+- **Việc của sinh viên:** cộng cột của bảng; so $(2,2)$ với $(4,1)$.
+- **Loại NT30:** công thức có nhãn thành phần và bảng.
+- **Nguồn:** Mệnh đề 06.14; Ví dụ 06.9.
+- **Mặt trang:**
+  - "**Mệnh đề.** $s_{cc'}$: Jaccard của $(c,c')$."
+  - công thức hiển thị: $\mathbb E[K]=\sum_{c<c'}\underbrace{P_{\tB b,\tA r}(s_{cc'})}_{(1)},\qquad\mathbb E[Q]=\underbrace{\tB b}_{(3)}\sum_{c<c'}\underbrace{s_{cc'}^{\,\tA r}}_{(2)},\qquad O\bigl(nC+\mathbb E[Q]+\mathbb E[K]\,T_J\bigr)$
+  - `.formula-legend`: "(1) vào $\mathcal C$ · (2) trùng một dải · (3) mỗi dải một lượt"
+  - bảng `Cặp | $s$ | $P_{\tB2,\tA2}(s)$ | $\tB2s^{\tA2}$`: $(1,2)$ | $0$ | $0$ | $0$; $(1,3)$ | $1/4$ | $0{,}121$ | $0{,}125$; $(1,4)$ | $2/3$ | $0{,}691$ | $0{,}889$; $(2,3)$ | $0$ | $0$ | $0$; $(2,4)$ | $1/3$ | $0{,}210$ | $0{,}222$; $(3,4)$ | $1/5$ | $0{,}078$ | $0{,}080$; tổng | | $1{,}1007$ | $1{,}3161$
+  - "**Trực quan.** $(1,4)$ góp $0{,}889$ vào $Q$, $0{,}691$ vào $K$."
+- **Ghi chú diễn giả:** chứng minh bằng tuyến tính của kỳ vọng: $K$ là tổng các chỉ báo "cặp thuộc $\mathcal C$", $Q$ là tổng theo dải các chỉ báo "cặp trùng ở dải $j$". $\mathbb E[Q]$ với $(2,2)$: $2(0+1/16+4/9+0+1/9+1/25)=2\,369/1\,800$. Hệ số $b$: mỗi dải một lần phát. Với $(4,1)$: $\mathbb E[K]\approx3{,}0641$, $\mathbb E[Q]=5{,}8$. Một lần chạy của Ví dụ 06.4 có $K=1$; kỳ vọng $1{,}1007$ là trung bình trên các lần chọn hoán vị. Nguồn: ghi chú Bài 06, §3.3, Mệnh đề 06.14, Ví dụ 06.9.
+- **Quyết định:** sửa (vòng 1: bảng sáu cặp thay dòng thay số; hệ số $b$ (mỗi dải một lần phát) và số của $(4,1)$ ở ghi chú). Vòng 2: thêm nhãn (3) và chi phí trong công thức; dòng trực quan có số; bỏ dòng nhắc lại. **note-topic-id:** `lec-06-topic-09`. **Mục tiêu:** 2.
+
+#### `lec06-s03-08` — Kho một triệu tài liệu với 20 dải 5 hàng
+
+- **Mạch / bước:** 3, bước 9 (đánh giá trên dữ liệu lớn).
+- **Mục đích:** cận trên của số ứng viên giả kỳ vọng và thời gian xác minh, với giả thiết nêu rõ.
+- **Việc của sinh viên:** nhân số cặp với xác suất.
+- **Loại NT30:** so sánh (H7).
+- **Nguồn:** §3.3, đoạn kho một triệu tài liệu.
+- **Mặt trang:**
+  - "**Giả thiết:** mọi cặp ngoài kết quả có $s\le0{,}1$."
+  - "$P$ tăng: mỗi cặp đó vào $\mathcal C$ với xác suất $\le P_{20,5}(0{,}1)$."
+  - "Ứng viên giả kỳ vọng $\le10^8$, xác minh $2{,}8$ giờ."
+- **Hình:** `kho-mot-trieu-slide.svg` (H7; vòng 1 thêm mũi tên «$\times2\cdot10^{-4}$» giữa hai thanh và nhãn «$10^5$ phép/cặp»; vòng 2 thêm nhãn «Jaccard tập gốc», «1 ns/phép»).
+- **Ghi chú diễn giả:** $499\,999\,500\,000\times1{,}9998\cdot10^{-4}\approx10^8$; vì $P$ tăng, mọi cặp $s\le0{,}1$ có xác suất không quá $P_{20,5}(0{,}1)$, nên $10^8$ là cận trên của kỳ vọng, không phải số đếm. Một phép Jaccard trên hai tài liệu $50\,000$ ký tự tính khoảng $10^5$ ns: $10^8$ lần cho khoảng $10^{13}$ ns, so với $5\cdot10^{16}$ ns nếu xác minh mọi cặp. Lọc thêm bằng $\widehat s$ trên chữ ký (Nhận xét 06.15) giảm số Jaccard nhưng thêm cặp sót. Nguồn: ghi chú Bài 06, §3.3, Nhận xét 06.15.
+- **Quyết định:** sửa (vòng 1: chuỗi lý lẽ "$P$ tăng, nên…" trên mặt trang; 579 ngày do nhãn H7 mang). Vòng 2: H7 thêm «Jaccard tập gốc». **note-topic-id:** `lec-06-topic-09`. **Mục tiêu:** 2, 3.
+
+#### `lec06-s03-09` — Bài tập: hai cấu hình cho ngưỡng 0,8
+
+- **Mạch / bước:** 3, bước 10 (bài tập).
+- **Mục đích:** đổi ứng viên giả lấy cặp sót.
+- **Việc của sinh viên:** tính bốn xác suất, chọn cấu hình theo mục tiêu.
+- **Loại NT30:** bảng.
+- **Nguồn:** Bài tập 06.3 (ghi chú §3.3).
+- **Mặt trang:**
+  - "**Câu hỏi:** so $(20,5)$ với $(10,10)$."
+  - bảng `$(b,r)$ | sót $s=0{,}8$ | vào $\mathcal C$, $s=0{,}3$`: $(20,5)$ | $0{,}000356$ | $0{,}047494$; $(10,10)$ | $0{,}321140$ | $0{,}000059$
+  - "**Lời giải:** $(10,10)$ ít ứng viên giả hơn 800 lần, sót $0{,}32$."
+  - "Chỉ xét $s_{1/2}\le t$ vẫn trả $(10,10)$; sót nhỏ cần $(20,5)$."
+- **Ghi chú diễn giả:** sót $=(1-s^r)^b$: $0{,}67232^{20}$ và $(1-0{,}8^{10})^{10}=0{,}892626^{10}\approx0{,}321$. Vào $\mathcal C$ $=P_{b,r}(0{,}3)$, sót $=1-P$. $0{,}047494/0{,}000059\approx805$. CHỌN-SỐ-DẢI với $t=0{,}8$ trả $(10,10)$, sai lệch $0{,}0369$: tiêu chí $\lvert s_{1/2}-t\rvert$ không nói giá của cặp sót. Chọn $(10,10)$ khi xác minh đắt và sót được phép; chọn $(20,5)$ khi sót đắt. Biến thể "chỉ xét $s_{1/2}\le t$" cũng trả $(10,10)$, vì $s_{1/2}=0{,}7631\le0{,}8$; khi đó $P_{10,10}(0{,}8)\approx0{,}68$, sót $0{,}32$: biến thể chỉ giữ sót dưới một nửa. Sót nhỏ cần $s_{1/2}$ thấp hẳn dưới $t$, như $(20,5)$ với $s_{1/2}=0{,}5087$. Bài tập 06.4 (về nhà) tính cận số ứng viên giả của $(10,10)$ trên kho một triệu tài liệu. Nguồn: ghi chú Bài 06, §3.3, Bài tập 06.3.
+- **Quyết định:** sửa (vòng 1: "vào $\mathcal C$" thay "nhận"; lời giải nối với CHỌN-SỐ-DẢI; dòng kết nêu lựa chọn). Vòng 2: dòng cuối nói lựa chọn. Vòng 3: dòng cuối gỡ mâu thuẫn với `s03-06`. **note-topic-id:** `lec-06-topic-09`. **Mục tiêu:** 2, 3.
+
+### Mạch 4 — Tìm cặp gần theo khoảng cách: họ nhạy cảm và phép ghép
+
+#### `lec06-s04-00` — Tìm cặp gần theo khoảng cách: họ nhạy cảm và phép ghép
+
+- **Vị trí:** điểm vào mạch 4; `section.strand-title`, `id="mach-4"`.
+- **Mặt trang:** số "4."; tên "Tìm cặp gần theo khoảng cách: họ nhạy cảm và phép ghép"; lead (22 âm tiết) "Véc-tơ không có MinHash: một họ hàm cho cặp gần trùng nhiều hơn cặp xa thay được vai đó."; khóa "độ đo khoảng cách · họ nhạy cảm · ghép đồng thời · ghép ít nhất một".
+- **Ghi chú diễn giả:** mọi kết quả của mạch 2–3 chỉ dùng một tính chất của MinHash: một hàng trùng với xác suất $s$. Hai véc-tơ bốn chiều có Jaccard tập chỉ số 1 dù góc $38{,}05^\circ$. Mạch này tách tính chất đó thành định nghĩa họ nhạy cảm, viết lại phân dải cho một họ bất kỳ, và tính bộ tham số sau ghép. Mạch 5 cung cấp họ cho Hamming, góc, Euclid. Nguồn: ghi chú Bài 06, cuối §3, §4.
+- **Quyết định:** sửa (vòng 1: lead nêu vấn đề). **Mục tiêu:** 4.
+
+#### `lec06-s04-01` — So sánh bốn độ đo khoảng cách
+
+- **Mạch / bước:** 4, bước 4 (tính chất của dữ liệu bài toán 2).
+- **Mục đích:** bốn độ đo dùng trong bài trên một bảng, mỗi độ đo một ví dụ số.
+- **Việc của sinh viên:** tính lại một ô mỗi hàng.
+- **Loại NT30:** so sánh (bảng).
+- **Nguồn:** Định nghĩa 06.16, 06.18, 06.19, Mệnh đề 06.17; Ví dụ 06.10, 06.11.
+- **Mặt trang:**
+  - bảng `Độ đo | Công thức | Ví dụ | Miền`: Euclid (Euclidean distance) | $\lVert x-y\rVert_2$ | $(2,7)$, $(6,4)$: $5$ | véc-tơ số; Jaccard (Jaccard distance) | $1-\mathrm{SIM}(S,T)$ | $S_1$, $S_4$: $1/3$ | tập; góc (angular distance) | $\arccos\frac{x\cdot y}{\lVert x\rVert_2\lVert y\rVert_2}$ | $(1,2,-1)$, $(2,1,1)$: $60^\circ$ | véc-tơ khác 0; Hamming (Hamming distance) | $d_H$: số vị trí khác | $x_1=10101$, $x_2=11110$: $3$ | véc-tơ bit
+  - "$(3,4,5,6)$, $(4,3,2,1)$: tập chỉ số khác 0 như nhau nên $d_J=0$, dù góc $38{,}05^\circ$."
+  - "**Nhắc lại:** cặp $d\le d_1$ hay vào $\mathcal C$, cặp $d\ge d_2$ hiếm vào."
+- **Ghi chú diễn giả:** MinHash và phân dải chỉ phục vụ Jaccard; hai véc-tơ bốn chiều của mạch 1 có cùng tập chỉ số khác 0, nên MinHash coi chúng trùng nhau dù góc $38{,}05^\circ$. Mạch này tìm cho mỗi độ đo một họ hàm đóng vai MinHash. Cặp bit $x_1$, $x_2$ là hai véc-tơ của trang chạy tay. Cặp đầu: $L_1=7$, $L_\infty=4$. $L_q$ là $\bigl(\sum_i\lvert x_i-y_i\rvert^q\bigr)^{1/q}$, $q\ge1$; $L_\infty$ là độ lệch lớn nhất. Phản ví dụ $q=1/2$ với ba điểm $(0,0)$, $(1,0)$, $(1,1)$: khoảng cách $4$ giữa hai đầu lớn hơn tổng $2$. Góc nằm trong $[0,\pi]$; $\cos\theta$ là độ tương đồng cosin (cosine similarity), còn $1-\cos\theta$ không là độ đo ($1>0{,}586$ ở ghi chú). Hamming chỉ cho hai véc-tơ cùng độ dài. Nguồn: ghi chú Bài 06, §4.1, Định nghĩa 06.16–06.19, Ví dụ 06.10, 06.11.
+- **Quyết định:** sửa (vòng 1: dòng cuối dùng hai véc-tơ của mạch 1). Vòng 2: dòng cuối nói $d_J=0$; cột công thức ghi $d_H$. Vòng 3: dòng nhắc lại bài toán 2; "tập chỉ số khác 0". **note-topic-id:** `lec-06-topic-10`. **Mục tiêu:** 6.
+
+#### `lec06-s04-02` — Khoảng cách Jaccard là xác suất khác MinHash
+
+- **Mạch / bước:** 4, bước 4 (tính chất nối hai bài toán).
+- **Mục đích:** viết tính chất của MinHash theo khoảng cách, chuẩn bị định nghĩa họ.
+- **Việc của sinh viên:** thay $S_1$, $S_4$.
+- **Loại NT30:** công thức có nhãn thành phần.
+- **Nguồn:** Mệnh đề 06.17.
+- **Mặt trang:**
+  - "**Mệnh đề.** $d_J$ là độ đo khoảng cách:"
+  - công thức hiển thị: $\underbrace{d_J(S,T)}_{(1)}=1-\mathrm{SIM}(S,T)=\underbrace{\Pr_\pi\bigl[h_\pi(S)\ne h_\pi(T)\bigr]}_{(2)}$
+  - `.formula-legend`: "(1): khoảng cách; (2): xác suất khác MinHash."
+  - "**Trực quan.** $S_1$, $S_4$: MinHash khác khi $\mathrm c$ đứng đầu $S_1\cup S_4$, xác suất $1/3$."
+- **Ghi chú diễn giả:** $S_1\cup S_4=\{\mathrm a,\mathrm c,\mathrm d\}$; MinHash khác nhau đúng khi phần tử đứng đầu hợp theo hoán vị là $\mathrm c$, xác suất $1/3=1-2/3$. Đẳng thức thứ hai là Định lý 05.16 viết cho biến cố bù. Bất đẳng thức tam giác của $d_J$ suy từ đẳng thức này: nếu $h(S)\ne h(U)$ thì $h(S)\ne h(T)$ hoặc $h(T)\ne h(U)$, rồi lấy xác suất. Mạch 2 dùng đúng tính chất "xác suất trùng giảm theo khoảng cách"; định nghĩa họ nhạy cảm giữ lại tính chất này cho độ đo khác. Nguồn: ghi chú Bài 06, §4.1, Mệnh đề 06.17.
+- **Quyết định:** sửa (vòng 1: cơ chế cụ thể trong "Trực quan."; hai bước chứng minh ở ghi chú). **note-topic-id:** `lec-06-topic-10`. **Mục tiêu:** 4.
+
+#### `lec06-s04-03` — Họ hàm băm nhạy cảm cục bộ
+
+- **Mạch / bước:** 4, bước 5 (định nghĩa).
+- **Mục đích:** định nghĩa họ $(d_1,d_2,p_1,p_2)$-nhạy cảm; hai bảo đảm và miền giữa.
+- **Việc của sinh viên:** chỉ ra miền không có bảo đảm.
+- **Loại NT30:** cấu trúc (H8).
+- **Nguồn:** Định nghĩa 06.20.
+- **Mặt trang:**
+  - "**Định nghĩa.** Họ $\mathcal H$ là $(d_1,d_2,p_1,p_2)$-nhạy cảm ($(d_1,d_2,p_1,p_2)$-sensitive), $d_1<d_2$, $p_1>p_2$, khi với mọi $x$, $y$:"
+  - công thức hiển thị: $d(x,y)\le d_1\Rightarrow\Pr_h[h(x)=h(y)]\ge p_1;\qquad d(x,y)\ge d_2\Rightarrow\Pr_h[h(x)=h(y)]\le p_2$
+  - "Băm nhạy cảm cục bộ (locality-sensitive hashing, LSH) dùng họ như vậy."
+- **Hình:** `mien-gan-xa-slide.svg` (H8, vẽ lại ở vòng 1 thành đồ thị; vòng 2: trục dọc «xác suất theo $h$», đường MinHash nhãn «ví dụ: MinHash», dưới ba miền dùng lại nhãn và kiểu của H24 «hay vào $\mathcal C$», «không ràng buộc», «hiếm vào $\mathcal C$»; vòng 3 tách hai tầng: vùng đồ thị chỉ giữ cận của một hàm «$\ge0{,}7$», «không cận», «$\le0{,}4$» cùng đường «ví dụ: MinHash»; ba ô của H24 thành dải riêng dưới trục, tiêu đề nhỏ «đích bài toán»; mũi tên đứt từ «$\le0{,}4$» xuống «hiếm vào $\mathcal C$», nhãn «còn xa»; đặc tả ở mục 5).
+- **Ghi chú diễn giả:** rút một $h$, băm cả hai điểm: xác suất lấy theo cách rút $h$ từ $\mathcal H$, cặp $x$, $y$ cố định. Đường «MinHash: $1-d$» trên hình là ví dụ của trang sau, với $d_1=0{,}3$, $d_2=0{,}6$; chấm $(0{,}1;0{,}9)$ cho thấy $p_1$ là cận, không phải giá trị. $p_1$ là cận dưới cho cả miền gần, $p_2$ là cận trên cho cả miền xa; giữa $d_1$ và $d_2$ định nghĩa không nói gì. Họ tốt khi $p_1$ lớn, $p_2$ nhỏ, khoảng $d_2-d_1$ hẹp. Nguồn: ghi chú Bài 06, §4.2, Định nghĩa 06.20.
+- **Quyết định:** sửa (vòng 1: H8 vẽ thành đồ thị). Vòng 2: H8 dùng lại ba vùng của H24. Vòng 3: H8 tách cận của một hàm khỏi đích của bài toán. **note-topic-id:** `lec-06-topic-11`. **Mục tiêu:** 4.
+
+#### `lec06-s04-04` — MinHash là một họ nhạy cảm, nhưng một hàm chưa đủ
+
+- **Mạch / bước:** 4, bước 5 (ví dụ của định nghĩa).
+- **Mục đích:** áp định nghĩa vào họ đã biết; cận khác giá trị.
+- **Việc của sinh viên:** so cận $p_1=0{,}7$ với xác suất đúng của cặp $d_J=0{,}1$.
+- **Loại NT30:** chữ và công thức.
+- **Nguồn:** Hệ quả 06.21 và đoạn sau.
+- **Mặt trang:**
+  - "**Hệ quả.** Với $d_J$ và $d_1<d_2$ trong $[0,1]$, MinHash là họ $(d_1,d_2,1-d_1,1-d_2)$-nhạy cảm."
+  - "Họ $(0{,}3;0{,}6;0{,}7;0{,}4)$: cặp gần có thể chỉ trùng $0{,}7$, cặp xa vẫn tới $0{,}4$."
+  - "Cần nhiều hàm: gần lên sát 1, xa xuống sát 0."
+- **Ghi chú diễn giả:** chứng minh từ Mệnh đề 06.17: $d_J\le d_1$ cho xác suất trùng $1-d_J\ge1-d_1$; $d_J\ge d_2$ cho $1-d_J\le1-d_2$. Lỗi hay gặp: đọc $p_1$ là xác suất của mọi cặp gần (câu hỏi tự kiểm tra 3 của §4). Nguồn: ghi chú Bài 06, §4.2, Hệ quả 06.21.
+- **Quyết định:** thêm. Vòng 2: đổi vai: một hàm chưa đủ. **note-topic-id:** `lec-06-topic-11`. **Mục tiêu:** 4.
+
+#### `lec06-s04-05` — Hai phép ghép: đồng thời và ít nhất một
+
+- **Mạch / bước:** 4, bước 5 (ý tưởng của thuật toán, so với phân dải).
+- **Mục đích:** hai phép ghép; phân dải là trường hợp riêng.
+- **Việc của sinh viên:** chỉ ra $r$ và $b$ của phân dải trên hình.
+- **Loại NT30:** cấu trúc (H9).
+- **Nguồn:** Định nghĩa 06.22; Nhận xét 06.25.
+- **Mặt trang:**
+  - "**Định nghĩa.** Ghép đồng thời (AND-construction): cả $r$ hàm trùng."
+  - "Ghép ít nhất một (OR-construction): một trong $b$ hàm trùng."
+  - "Phân dải: đồng thời $r$ hàng, ít nhất một $b$."
+- **Hình:** `ghep-nhom-slide.svg` (H9; vòng 1 nhãn «nhóm = dải», «hàm = hàng»; vòng 2 dải trên vẽ thành chuỗi ba cột ô «một hàm» → «đồng thời 2» → «ít nhất một 2», hai hàng «cặp gần» $0{,}8\to0{,}64\to0{,}8704$ và «cặp xa» $0{,}4\to0{,}16\to0{,}2944$; mũi tên nhãn «hạ», «nâng»; ngoặc dọc đầu «hiệu 0,4», cuối «hiệu 0,58», viền đậm; vòng 3 «hiệu» thay «cách», vì «cách» chỉ dùng cho $d$).
+- **Ghi chú diễn giả:** một hàm quá hẹp để tách gần với xa: với hàm đọc một tọa độ, cặp bit gần $(x_1,x_3)$ trùng với xác suất $0{,}8$, cặp xa $(x_1,x_2)$ với $0{,}4$; cần nhiều hàm để cặp gần lên sát 1 và cặp xa xuống sát 0. Phân dải là ghép đồng thời $r$ MinHash trong một dải, rồi ghép ít nhất một trên $b$ dải. Thuật toán của mạch này làm đúng như phân dải, với hàng chữ ký thay bằng hàm rút từ một họ bất kỳ: một nhóm $r$ hàm cho một khóa, $b$ nhóm cho $b$ bảng thùng. Nguồn: ghi chú Bài 06, §4.3, Định nghĩa 06.22, Nhận xét 06.25.
+- **Quyết định:** sửa (vòng 1: dòng phân dải; H9 thêm động lực "một hàm quá hẹp"). Vòng 2: H9 thành chuỗi ba bước có số. Vòng 3: H9 «hiệu» thay «cách». **note-topic-id:** `lec-06-topic-12`. **Mục tiêu:** 4.
+
+#### `lec06-s04-06` — Thuật toán: TẠO-ỨNG-VIÊN-THEO-HỌ
+
+- **Mạch / bước:** 4, bước 6 (mã giả).
+- **Mục đích:** listing; gọi lại PHÁT-CẶP và XÁC-MINH.
+- **Việc của sinh viên:** chỉ ra chỗ khác PHÂN-DẢI-VÀ-XÁC-MINH.
+- **Loại NT30:** listing hai cột.
+- **Nguồn:** Thuật toán 06.23; `ho_nhay_cam.py`.
+- **Mặt trang:**
+  - "KHÓA-HỌ ghép đồng thời $r$ hàm; hợp qua $b$ nhóm là ghép ít nhất một."
+  - "**Đầu vào:** $x_1,\ldots,x_C$, $\mathcal H$, $b$, $r$, $d$, $d_1$."
+  - "**Đầu ra:** $\mathcal C$, $\widehat R$."
+  - listing hai cột, cột trái (10 dòng, dài nhất 34 ký tự; vòng 3: ≤ 34):
+
+```text
+TẠO-ỨNG-VIÊN-THEO-HỌ(x,𝓗,b,r,d,d₁)
+1  F ← RÚT-HÀM(𝓗, b, r); 𝒞 ← ∅
+2  với j = 1, …, b
+3    B ← bảng băm rỗng
+4    với c = 1, …, C
+5      k ← KHÓA-HỌ(x[c], j, F)
+6      nếu k ∉ B: B[k] ← []
+7      nối c vào B[k] ▷ chèn thùng
+8    PHÁT-CẶP(B, 𝒞) ▷ phát cặp
+9  trả 𝒞, XÁC-MINH(𝒞, x, d, d₁)
+```
+
+  - cột phải (11 dòng, dài nhất 33 ký tự; nhãn bước của RÚT-HÀM, KHÓA-HỌ ở dòng tiêu đề thủ tục):
+
+```text
+RÚT-HÀM(𝓗, b, r)       ▷ rút hàm
+1  với j = 1, …, b; i = 1, …, r
+2    rút h[j][i] từ 𝓗, độc lập
+3  trả F = (h[j][i])
+
+KHÓA-HỌ(x, j, F)       ▷ lập khóa
+1  z ← (h[j][1](x),…,h[j][r](x))
+2  trả (j, z)
+
+PHÁT-CẶP: như phân dải, khử lặp
+XÁC-MINH: giữ cặp d ≤ d₁
+```
+
+- **Ghi chú diễn giả:** ba dòng khác phân dải là dòng 1 (*rút hàm*), dòng 5 (KHÓA-HỌ) và điều kiện của XÁC-MINH; $d_2$ chỉ dùng khi đánh giá bộ tham số. Khác phân dải ở hai chỗ: khóa tính bằng $r$ hàm của nhóm $j$ thay vì đọc $r$ hàng chữ ký, và xác minh dùng $d\le d_1$ thay vì Jaccard. PHÁT-CẶP và XÁC-MINH giữ nguyên tên và nhãn *phát cặp*, *khử lặp*, *xác minh* của mạch 2. Với $\mathcal H$ là MinHash và $r$ hàng mỗi dải, thuật toán là phân dải. Hàm Python: `tao_ung_vien_theo_ho`, `rut_ham`, `khoa_ho`. Nguồn: ghi chú Bài 06, §4.3, Thuật toán 06.23.
+- **Quyết định:** sửa (vòng 1: dòng nối lý thuyết–mã; XÁC-MINH một lời gọi). Vòng 2: listing ≤ 38 ký tự mỗi dòng; PHÁT-CẶP, XÁC-MINH viết tách. Vòng 3: listing ≤ 34 ký tự. **note-topic-id:** `lec-06-topic-12`. **Mục tiêu:** 4.
+
+#### `lec06-s04-07` — Ví dụ: bốn véc-tơ bit, hai nhóm hai tọa độ ▶
+
+- **Mạch / bước:** 4, bước 6 (chạy tay); câu hỏi của mạch 4 (NT33); ví dụ tính tay của mạch (NT23).
+- **Mục đích:** chạy TẠO-ỨNG-VIÊN-THEO-HỌ với khoảng cách Hamming.
+- **Việc của sinh viên:** lập khóa từng nhóm, đếm $Q$, $K$, xác minh.
+- **Loại NT30:** trạng thái cấu trúc dữ liệu, chồng lớp (H10).
+- **Nguồn:** Ví dụ 06.12.
+- **Mặt trang:**
+  - "$d_H$, $d_1=1$, $(b,r)=(2,2)$."
+  - "**Câu hỏi:** tính $Q$, $K$, $\widehat R$."
+  - fragment 1: "*rút hàm*: tọa độ $\{1,3\}$, $\{2,5\}$."
+  - fragment 2: "*chèn thùng*, nhóm 1: $Q=3$."
+  - fragment 3: "nhóm 2: $Q=4$, $K=4$."
+  - fragment 4: "*xác minh*: $d_H\le1$."
+  - fragment 5: "**Lời giải:** $\widehat R=\{(1,3),(1,4)\}$."
+- **Hình:** `bon-vec-to-bit-slide.svg` + `bon-vec-to-bit-run-1..4.svg` (H10), lớp $k$ hiện cùng fragment $k$; vòng 1: lớp 0 nhãn «hàm $i$: tọa độ $i$»; lớp 2 mũi tên mẫu $x_4=00101$ → khóa «$(1\mid0,1)$», dưới hai phần nhãn «nhóm», «bit»; lớp 2 và lớp 3 nhãn «phát cặp» trên mũi tên từ thùng vào $\mathcal C$ (vòng 3: mỗi lượt bấm một nhóm dòng của listing); lớp 3 nhãn «không cặp lặp»; lớp 4 tô hai cặp giả $(1,2)$, $(2,3)$, nhãn «giả», và cạnh $(2,4)$, $(3,4)$ nhãn «ngoài $\mathcal C$: 4, 2», «không sót».
+- **Fragment:** năm bước; bốn bước đầu kèm một lớp hình.
+- **Ghi chú diễn giả:** $x_1=10101$, $x_2=11110$, $x_3=10100$, $x_4=00101$; hàm của họ là "đọc tọa độ $i$" (họ chọn tọa độ của mạch 5). Nhóm 1 lấy tọa độ 1, 3: khóa $(1,1,1)$ cho $x_1$, $x_2$, $x_3$ và $(1,0,1)$ cho $x_4$. Nhóm 2 lấy tọa độ 2, 5: $(2,0,1)$, $(2,1,0)$, $(2,0,0)$, $(2,0,1)$, thùng $(2,0,1)$ chứa $x_1$, $x_4$. không cặp lặp nên $K=Q$; $Q=3+1=4$, $\mathcal C=\{(1,2),(1,3),(2,3),(1,4)\}$, $d_H$ lần lượt $3,1,2,1$. Hai cặp ngoài $\mathcal C$ có $d_H(x_2,x_4)=4$, $d_H(x_3,x_4)=2$, đều trên $d_1$: lần chạy này không sót; $(1,2)$, $(2,3)$ là hai ứng viên giả bị xác minh loại. Nguồn: ghi chú Bài 06, §4.3, Ví dụ 06.12.
+- **Quyết định:** sửa (vòng 1: *rút hàm* nói tọa độ; lớp hình nhãn hàm, khóa mẫu, cặp giả). Vòng 2: tọa độ viết $\{1,3\}$; H10 thêm nhãn khóa, «không cặp lặp», «không sót». Vòng 3: fragment theo nhóm dòng của listing; *xác minh* thành lượt bấm riêng. **note-topic-id:** `lec-06-topic-12`. **Mục tiêu:** 4.
+
+#### `lec06-s04-08` — Cài đặt: điểm cần lưu ý
+
+- **Mạch / bước:** 4, bước 7 (cài đặt).
+- **Mục đích:** ba điểm giữ cho xác suất đúng định nghĩa; không mã.
+- **Việc của sinh viên:** giải thích hậu quả khi bỏ mỗi điểm.
+- **Loại NT30:** chữ (danh sách).
+- **Nguồn:** §4.3, đoạn sau bảng chi phí; Nhận xét 06.26.
+- **Mặt trang:**
+  - "Rút $F$ một lần: rút lại sai xác suất."
+  - "Nhóm chung bảng: khóa chứa $j$."
+  - "Không lấy “trùng một trong các hàm” làm khóa: $x$, $z$ chung thùng qua $y$."
+- **Ghi chú diễn giả:** hai điểm băm bằng hai hàm khác nhau thì xác suất trùng không còn theo Định nghĩa 06.20. Spark dùng $r=1$, `numHashTables` là $b$, chỉ có ghép ít nhất một; muốn ghép đồng thời phải tự ghép khóa (Nhận xét 06.26). "Trùng ít nhất một hàm" không bắc cầu: $x$, $y$ trùng $h_1$, $y$, $z$ trùng $h_2$ thì một bảng thùng theo khóa đó kéo $x$, $z$ vào chung thùng dù hai điểm không trùng hàm nào; vì vậy thuật toán ghép đồng thời trong khóa và ít nhất một giữa các bảng, còn thứ tự ít nhất một trước phải giao các tập ứng viên (câu hỏi tự kiểm tra 1 của ghi chú §4.4). Mã gói đếm từ 0 như mạch 2. Nguồn: ghi chú Bài 06, §4.3, Nhận xét 06.26.
+- **Quyết định:** sửa (vòng 1: mỗi điểm kèm hậu quả; điểm Spark xuống ghi chú). Vòng 2: điểm 3 tự đứng được, không nhắc thứ tự chưa học. **note-topic-id:** `lec-06-topic-12`. **Mục tiêu:** 4.
+
+#### `lec06-s04-09` — Tính đúng: TẠO-ỨNG-VIÊN-THEO-HỌ
+
+- **Mạch / bước:** 4, bước 8 (bất biến).
+- **Mục đích:** cùng bất biến như mạch 2, với khóa họ.
+- **Việc của sinh viên:** kiểm bất biến sau nhóm 1 của bốn véc-tơ bit.
+- **Loại NT30:** chữ (chứng minh ba bước), không hình.
+- **Nguồn:** chứng minh sau Ví dụ 06.12.
+- **Mặt trang:**
+  - "**Bất biến:** sau lượt $j$, $\mathcal C$ đúng bằng tập cặp trùng cả một nhóm $j'\le j$."
+  - danh sách đánh số:
+    1. "*Khởi tạo.* $\mathcal C=\varnothing$."
+    2. "*Duy trì.* Cùng khóa đúng khi trùng cả $r$ hàm nhóm $j$."
+    3. "*Kết thúc.* Sau nhóm $b$, *xác minh* giữ cặp $d\le d_1$."
+  - "**Kết luận:** sai sót chỉ từ cặp gần ngoài $\mathcal C$."
+- **Ghi chú diễn giả:** chứng minh lặp lại Mệnh đề 06.7 với khóa họ: bảng so khóa đầy đủ, $F$ cố định trong lần chạy, mỗi điểm một khóa; *chèn thùng* gom điểm cùng khóa nhóm $j$, *phát cặp* thêm cặp trùng cả nhóm $j$ và khử lặp. Tính đúng nói về tập $\mathcal C$; xác suất để cặp gần vào $\mathcal C$ là bộ tham số sau ghép. Đầu ra $\widehat R=\{(c,c')\in\mathcal C:d(x_c,x_{c'})\le d_1\}$; cặp gần bị sót chỉ khi không trùng cả nhóm nào. Sau nhóm 1 của bốn véc-tơ bit: $\mathcal C=\{(1,2),(1,3),(2,3)\}$. Nguồn: ghi chú Bài 06, §4.3, chứng minh tính đúng của Thuật toán 06.23.
+- **Quyết định:** sửa (vòng 1: "đúng bằng"; dòng kiểm sau nhóm 1). Vòng 2: thêm dòng **Kết luận:**; bỏ dòng sau nhóm 1 (đã có ở H10). **note-topic-id:** `lec-06-topic-12`. **Mục tiêu:** 4.
+
+#### `lec06-s04-10` — Bộ tham số sau phép ghép
+
+- **Mạch / bước:** 4, bước 8 (đánh giá: xác suất).
+- **Mục đích:** công thức trung tâm của mạch, nhãn thành phần, thay số, trực quan.
+- **Việc của sinh viên:** tính xác suất của hai cặp bit sau ghép đồng thời 2 rồi ít nhất một 2.
+- **Loại NT30:** công thức có nhãn thành phần.
+- **Nguồn:** Mệnh đề 06.24 và chứng minh.
+- **Mặt trang:**
+  - "**Mệnh đề.** Hàm độc lập:"
+  - công thức hiển thị: $(d_1,d_2,p_1,p_2)\ \mapsto\ \bigl(d_1,d_2,\underbrace{p_1^{\tA r}}_{(1)},p_2^{\tA r}\bigr),\qquad p\ \mapsto\ \underbrace{1-(1-p)^{\tB b}}_{(2)}$
+  - `.formula-legend`: "(1) cả $r$ hàm trùng · (2) một trong $b$ trùng"
+  - "$(\tB b,\tA r)=(2,2)$, cặp $(1,3)$, $d_H=1$: $\tfrac45\to(\tfrac45)^{\tA2}\to0{,}8704$."
+  - "$(1,2)$, $d_H=3$: $\tfrac25\to(\tfrac25)^{\tA2}\to0{,}2944$."
+  - "**Chứng minh.** Nhân $r$ xác suất; bù $b$ lần trượt."
+  - "**Trực quan.** Hiệu $0{,}4$ nở thành $0{,}58$."
+- **Ghi chú diễn giả:** *Ghép đồng thời.* Cặp $d\le d_1$ trùng mỗi hàm với xác suất ít nhất $p_1$, độc lập, nên trùng cả $r$ hàm với xác suất ít nhất $p_1^r$; tương tự cận trên $p_2^r$. *Ghép ít nhất một.* Xác suất khác mọi hàm nhiều nhất $(1-p_1)^b$, nên trùng ít nhất một ít nhất $1-(1-p_1)^b$. Cặp $(1,3)$: $0{,}8^2=0{,}64$, $1-0{,}36^2=0{,}8704$; cặp $(1,2)$: $0{,}4^2=0{,}16$, $1-0{,}84^2=0{,}2944$. Chứng minh: các hàm độc lập nên đồng thời nhân $r$ xác suất; ít nhất một là biến cố bù của việc trượt cả $b$ nhóm. Hai ánh xạ áp cho cả $p_1$ và $p_2$, đều tăng trên $[0,1]$ nên cận đi đúng chiều. Cặp $(x_1,x_3)$ có $d_H=1$ trùng một hàm tọa độ với xác suất $0{,}8$, cặp $(x_1,x_2)$ có $d_H=3$ với $0{,}4$; nên việc $(1,2)$ vào $\mathcal C$ ở trang chạy tay là biến cố có xác suất $0{,}2944$. Ghép theo thuật toán cho $1-(1-p^r)^b$, chính là $P_{b,r}(s)$ khi $p=s$. Với $(4,4)$: $0{,}8\to0{,}8785$, $0{,}4\to0{,}0985$ (trang hai thứ tự ghép). Nguồn: ghi chú Bài 06, §4.4, Mệnh đề 06.24.
+- **Quyết định:** sửa (vòng 1: thay số trên hai cặp bit với $(2,2)$; dòng "Trực quan." nói rõ). Vòng 2: thay số có $d_H$; dòng trực quan nói khoảng cách nở ra. Vòng 3: thay số bằng $4/5$, $2/5$; "Hiệu". **note-topic-id:** `lec-06-topic-13`. **Mục tiêu:** 4.
+
+#### `lec06-s04-11` — Chi phí: TẠO-ỨNG-VIÊN-THEO-HỌ
+
+- **Mạch / bước:** 4, bước 8 (độ phức tạp).
+- **Mục đích:** bảng đếm, kỳ vọng và xấu nhất.
+- **Việc của sinh viên:** đếm số lần tính hàm trên bốn véc-tơ bit.
+- **Loại NT30:** bảng đếm.
+- **Nguồn:** bảng chi phí của Thuật toán 06.23.
+- **Mặt trang:**
+  - "**Mô hình:** hàm $T_h$, khoảng cách $T_d$."
+  - bảng `Bước | Số lần | Bốn véc-tơ | Đóng góp`: *rút hàm* | $br$ | $4$ | $O(br)$; *lập khóa*, *chèn thùng* | $bC$ | $8$ khóa, $16$ hàm | $brC\,T_h$; duyệt danh sách | $b$ | $2$ | $O(bC)$; *phát cặp* | $Q$ | $4$ | $O(Q)$; *xác minh* | $K$ | $4$ thay $6$ | $KT_d$
+  - "**Bộ nhớ:** $O(br+rC+K)$."
+  - "Tốt nhất $Q=0$; xấu nhất $Q=b\binom C2$."
+- **Ghi chú diễn giả:** mỗi lượt *lập khóa* tốn $rT_h$. Bốn véc-tơ bit: $br=4$ hàm, $bC=8$ khóa, mỗi khóa $r=2$ lần đọc tọa độ, tức 16 lần tính hàm; $Q=K=4$, bốn lần tính $d_H$ thay vì sáu. Tốt nhất khi mọi thùng một điểm; xấu nhất $K=\binom C2$. Hàm có $D$ tham số (siêu phẳng, chiếu) tốn $O(brD)$ để rút. $Q$ và $K$ phụ thuộc dữ liệu như ở mạch 2. Nguồn: ghi chú Bài 06, §4.3, bảng chi phí Thuật toán 06.23.
+- **Quyết định:** sửa (vòng 1: cột "Bốn véc-tơ"; tốt nhất). Vòng 2: thêm dòng bộ nhớ. Vòng 3: bộ nhớ $O(br+rC+K)$. **note-topic-id:** `lec-06-topic-12`. **Mục tiêu:** 4.
+
+#### `lec06-s04-12` — Hai thứ tự ghép trên mười sáu hàm
+
+- **Mạch / bước:** 4, bước 9 (so sánh hai cách ghép).
+- **Mục đích:** thứ tự ghép quyết định cận nào được cải thiện.
+- **Việc của sinh viên:** đọc bốn chấm trên hình.
+- **Loại NT30:** so sánh (H11).
+- **Nguồn:** Ví dụ 06.13.
+- **Mặt trang:**
+  - "Hai mức $0{,}8$, $0{,}4$ như hai cặp bit, $4\times4$ hàm:"
+  - "Thứ tự 1, đồng thời trước: $(0{,}8785;0{,}0985)$, $p_1-p_2=0{,}78$."
+  - "Thứ tự 2, ít nhất một trước: $(0{,}9936;0{,}5740)$, $p_1-p_2=0{,}42$."
+- **Hình:** `hai-thu-tu-ghep-slide.svg` (H11; vòng 1 ghi công thức trên hai đường «$1-(1-p^4)^4$», «$(1-(1-p)^4)^4$» và hai chấm $0{,}8$, $0{,}4$ trên đường chéo; vòng 2 nhãn «thứ tự thuật toán» trên đường thứ tự 1, dọc đường của cặp xa giá trị trung gian «0,4 → 0,026 → 0,10» và «0,4 → 0,87 → 0,57», nhãn «xa đã lên 0,87» viền đậm, «giao tập ứng viên» (vòng 3 thay «cài bằng giao»)).
+- **Ghi chú diễn giả:** "hiệu" là $p_1-p_2$: một hàm cho $0{,}4$; thứ tự 1 nới ra $0{,}78$, thứ tự 2 chỉ còn $0{,}42$. Thứ tự 1: $0{,}8^4=0{,}4096$, $1-0{,}5904^4\approx0{,}8785$; $0{,}4^4=0{,}0256$, $1-0{,}9744^4\approx0{,}0985$. Thứ tự 2: $1-0{,}2^4=0{,}9984$, $0{,}9984^4\approx0{,}9936$; $1-0{,}6^4=0{,}8704$, $0{,}8704^4\approx0{,}5740$. Thứ tự 2 không lập được bằng một bảng thùng, vì "trùng ít nhất một hàm" không bắc cầu; phải giao các tập ứng viên. Ví dụ hai cặp A, B của ghi chú cho thấy hai thứ tự quyết định ngược nhau. Nguồn: ghi chú Bài 06, §4.4, Ví dụ 06.13.
+- **Quyết định:** sửa (vòng 1: khoảng cách $p_1-p_2$ của hai thứ tự; H11 ghi công thức). Vòng 2: hai mức gọi theo cặp bit; $p_1-p_2$; H11 thêm giá trị trung gian. Vòng 3: H11 «giao tập ứng viên». **note-topic-id:** `lec-06-topic-13`. **Mục tiêu:** 4.
+
+#### `lec06-s04-13` — Bài tập: họ MinHash $(0{,}3;0{,}6;0{,}7;0{,}4)$
+
+- **Mạch / bước:** 4, bước 10 (bài tập).
+- **Mục đích:** đọc cận đúng chiều; tính bộ tham số sau ghép.
+- **Việc của sinh viên:** ba cận, rồi hai phép ghép.
+- **Loại NT30:** bảng.
+- **Nguồn:** Bài tập 06.6 (ghi chú §4.4).
+- **Mặt trang:**
+  - "**Câu hỏi:** (a) cận của xác suất trùng khi $d_J=0{,}2$, $0{,}5$, $0{,}8$; (b) bộ tham số khi $(b,r)=(2,2)$."
+  - bảng `$d_J$ | Cận`: $0{,}2$ | $\ge0{,}7$; $0{,}5$ | không có; $0{,}8$ | $\le0{,}4$
+  - "**Lời giải:** (b) $1-(1-0{,}7^2)^2=0{,}7399$, $1-(1-0{,}4^2)^2=0{,}2944$: họ $(0{,}3;0{,}6;0{,}7399;0{,}2944)$."
+  - "Kiểm: $d_J=0{,}2$: $0{,}8704\ge0{,}7399$, như cặp bit $(1,3)$; hiệu $0{,}45$ thay $0{,}3$."
+- **Ghi chú diễn giả:** $0{,}5$ nằm giữa hai ngưỡng nên định nghĩa không cho cận. Kiểm: cặp $d_J=0{,}2$ trùng một hàm với xác suất đúng $0{,}8$, sau ghép $1-(1-0{,}64)^2=0{,}8704\ge0{,}7399$. Bài tập 06.5 (về nhà) tính Hamming và góc của ba véc-tơ bit. Nguồn: ghi chú Bài 06, §4.4, Bài tập 06.6.
+- **Quyết định:** sửa (vòng 1: dòng kiểm). Vòng 2: dòng kiểm nối với cặp bit $(1,3)$ và khoảng cách $0{,}45$. Vòng 3: "hiệu" thay "cách". **note-topic-id:** `lec-06-topic-13`. **Mục tiêu:** 4.
+
+### Mạch 5 — Họ hàm băm cho khoảng cách Hamming, góc và Euclid
+
+#### `lec06-s05-00` — Họ hàm băm cho khoảng cách Hamming, góc và Euclid
+
+- **Vị trí:** điểm vào mạch 5; `section.strand-title`, `id="mach-5"`.
+- **Mặt trang:** số "5."; tên "Họ hàm băm cho khoảng cách Hamming, góc và Euclid"; lead (24 âm tiết) "TẠO-ỨNG-VIÊN-THEO-HỌ cần một họ cho mỗi độ đo: đọc một vị trí, lấy dấu, hay chiếu có dịch."; khóa "chọn tọa độ · hàm dấu · chiếu có dịch".
+- **Ghi chú diễn giả:** TẠO-ỨNG-VIÊN-THEO-HỌ nhận một họ nhạy cảm bất kỳ, nhưng đến đây mới có họ cho Jaccard. Hai véc-tơ bốn chiều có góc $38{,}05^\circ$ và Euclid 6 mà MinHash không thấy. Mạch này cho ba họ: chọn tọa độ cho Hamming, siêu phẳng ngẫu nhiên cho góc, chiếu có dịch cho Euclid; mỗi họ một xác suất trùng có chứng minh và một chi phí. Nguồn: ghi chú Bài 06, cuối §4, §5.
+- **Quyết định:** sửa (vòng 1: lead nối với thuật toán của mạch 4). **Mục tiêu:** 5, 6.
+
+#### `lec06-s05-01` — Ví dụ: đọc một tọa độ ngẫu nhiên của hai chuỗi bit
+
+- **Mạch / bước:** 5, bước 1–2 của họ thứ nhất (ví dụ dẫn).
+- **Mục đích:** xác suất trùng của một tọa độ ngẫu nhiên đếm từ số vị trí khác.
+- **Việc của sinh viên:** đếm vị trí trùng.
+- **Loại NT30:** so sánh (H12).
+- **Nguồn:** Ví dụ 06.14.
+- **Mặt trang:**
+  - "TẠO-ỨNG-VIÊN-THEO-HỌ cần một họ; MinHash chỉ cho tập."
+  - "$x=10101$, $y=11110$ ($x_1$, $x_2$ của bốn véc-tơ bit): $d_H=3$, $D=5$."
+  - "Chọn $i$ đều trong 5 vị trí: $x_i=y_i$ với xác suất $2/5=1-3/5$."
+- **Hình:** `chon-toa-do-slide.svg` (H12).
+- **Ghi chú diễn giả:** $x$, $y$ là $x_1$, $x_2$ của bốn véc-tơ bit ($d_H=3$ trên trang chạy tay). Hai vị trí trùng là 1 và 3. Xác suất trùng giảm tuyến tính theo $d_H$, đúng dạng của Định nghĩa 06.20. Bốn véc-tơ bit của mạch 4 đã dùng đúng loại hàm này. Nguồn: ghi chú Bài 06, §5.1, Ví dụ 06.14.
+- **Quyết định:** sửa (vòng 1: dòng đầu nêu vấn đề). Vòng 3: nêu $x_1$, $x_2$ của bốn véc-tơ bit. **note-topic-id:** `lec-06-topic-14`. **Mục tiêu:** 6.
+
+#### `lec06-s05-02` — Họ chọn tọa độ (bit-sampling) cho khoảng cách Hamming
+
+- **Mạch / bước:** 5, bước 4 (tính chất, kết quả).
+- **Mục đích:** họ thứ nhất và bộ tham số của nó.
+- **Việc của sinh viên:** viết bộ tham số khi $D=5$, $d_1=1$, $d_2=3$.
+- **Loại NT30:** công thức có nhãn thành phần.
+- **Nguồn:** Định nghĩa 06.27; Mệnh đề 06.28 và đoạn sau.
+- **Mặt trang:**
+  - "**Mệnh đề.** $f_i(x)=x_i$, $i$ đều trên $\{1,\ldots,D\}$:"
+  - công thức hiển thị: $\Pr_i\bigl[f_i(x)=f_i(y)\bigr]=1-\frac{\overbrace{d_H(x,y)}^{(1)}}{D}$; họ $\bigl(d_1,d_2,1-\frac{d_1}{D},1-\frac{d_2}{D}\bigr)$-nhạy cảm
+  - `.formula-legend`: "(1): số vị trí khác."
+  - "$D=5$, $d_1=1$, $d_2=3$: $(1;\,3;\,0{,}8;\,0{,}4)$, như bốn véc-tơ bit."
+  - "**Trực quan.** Mỗi vị trí khác: thêm $1/D$."
+  - "RÚT-HÀM: $i$ đều, có hoàn lại; chỉ cho véc-tơ bit."
+- **Ghi chú diễn giả:** RÚT-HÀM của TẠO-ỨNG-VIÊN-THEO-HỌ rút $i$ đều. Bộ $(1;3;0{,}8;0{,}4)$ là bộ mà ghép $(4,4)$ đưa thành $(0{,}8785;0{,}0985)$ ở trang hai thứ tự ghép. Họ chỉ có $D$ hàm, nên $m=br$ hàm rút có hoàn lại, và với $m>D$ hai hàm có thể trùng nhau. Họ chỉ dùng cho véc-tơ bit: với véc-tơ số, giá trị $3$ và $4$ khác nhau như $3$ và $300$. Bộ $(1,3,0{,}8;0{,}4)$ khớp hai số $0{,}8$, $0{,}4$ ở đầu Mục 4 của ghi chú. Nguồn: ghi chú Bài 06, §5.1, Mệnh đề 06.28.
+- **Quyết định:** sửa (vòng 1: dòng thay số nối với bốn véc-tơ bit). Vòng 2: dòng RÚT-HÀM và giới hạn véc-tơ bit. Vòng 3: dòng trực quan "thêm $1/D$". **note-topic-id:** `lec-06-topic-14`. **Mục tiêu:** 6.
+
+#### `lec06-s05-03` — Hàm dấu theo một siêu phẳng ngẫu nhiên
+
+- **Mạch / bước:** 5, bước 5 (ý tưởng và định nghĩa họ thứ hai).
+- **Mục đích:** băm véc-tơ theo phía của nó đối với một siêu phẳng qua gốc.
+- **Việc của sinh viên:** xác định dấu của hai điểm trên hình.
+- **Loại NT30:** cấu trúc (H13).
+- **Nguồn:** Định nghĩa 06.29.
+- **Mặt trang:**
+  - "**Định nghĩa.** Hàm dấu (sign function) theo pháp tuyến (normal vector) $v$:"
+  - công thức hiển thị: $h_v(x)=\operatorname{sign}(v\cdot x),\qquad\operatorname{sign}(0)=+1$
+  - "Họ siêu phẳng ngẫu nhiên (random hyperplane): $v$ đẳng hướng (isotropic), mọi hướng như nhau."
+- **Hình:** `phap-tuyen-dau-slide.svg` (H13; vòng 1 thêm một cặp góc nhỏ cùng phía, nhãn «cùng dấu», và một cặp góc tù, nhãn «bị tách»; vòng 2 thêm quạt 12 đường mảnh qua gốc cách đều $15^\circ$: cặp góc $30^\circ$ có 2 đường chen giữa, nhãn «2/12 tách», cặp góc $135^\circ$ có 9 đường, nhãn «9/12 tách»; vòng 3: số đo «$30^\circ$», «$135^\circ$» trên hai cặp; các tia lệch $7{,}5^\circ$ so với đường quạt để không đường nào trùng một tia; một đường quạt tô đậm làm đường «$v\cdot x=0$»).
+- **Ghi chú diễn giả:** đẳng hướng nghĩa là hướng $v/\lVert v\rVert$ đều trên mặt cầu đơn vị; véc-tơ chuẩn tắc nhiều chiều là một cách sinh (Blum, Hopcroft, Kannan, §2.5). Dấu chỉ phụ thuộc hướng của $x$: $x$ và $2x$ luôn cùng dấu; chỉ hướng của $v$ có vai trò, nên siêu phẳng đi qua gốc. Cặp góc nhỏ ít bị tách hơn cặp góc tù. Nguồn: ghi chú Bài 06, §5.2, Định nghĩa 06.29.
+- **Quyết định:** sửa (vòng 1: nghĩa của "đẳng hướng"; H13 thêm hai cặp). Vòng 2: H13 thêm quạt 12 đường. Vòng 3: H13 thêm số đo, tia lệch đường quạt. **note-topic-id:** `lec-06-topic-15`. **Mục tiêu:** 5.
+
+#### `lec06-s05-04` — Xác suất cùng dấu theo góc
+
+- **Mạch / bước:** 5, bước 8 (đánh giá: xác suất), kết quả chính của mạch.
+- **Mục đích:** công thức trung tâm của mạch, nhãn, thay số, trực quan.
+- **Việc của sinh viên:** thay $\theta$ của hai véc-tơ bốn chiều; đọc bộ tham số với $(\pi/6,\pi/2)$.
+- **Loại NT30:** công thức có nhãn thành phần.
+- **Nguồn:** Định lý 06.30.
+- **Mặt trang:**
+  - "**Định lý.** $v$ đẳng hướng; $x$, $y$ khác 0, góc $\theta$:"
+  - công thức hiển thị: $\Pr_v\bigl[h_v(x)=h_v(y)\bigr]=1-\underbrace{\tD\theta/\pi}_{(1)}$
+  - `.formula-legend`: "(1): xác suất tách."
+  - "Hai véc-tơ bốn chiều, $\tD\theta\approx0{,}664$ ($38{,}05^\circ$): $1-0{,}211=0{,}789$."
+  - "Họ $(d_1,d_2,1-d_1/\pi,1-d_2/\pi)$; $(\pi/6,\pi/2)$ cho $(5/6,1/2)$."
+  - "**Trực quan.** Quạt 12 đường: $30^\circ$ bị 2 tách, $135^\circ$ bị 9."
+- **Ghi chú diễn giả:** số hạng (1) là xác suất siêu phẳng tách $x$ và $y$. Dòng thay số dùng hai véc-tơ bốn chiều của mạch: $\theta\approx0{,}664$ rad ($38{,}05^\circ$), $\theta/\pi\approx0{,}211$. Với $\theta=\pi/3$: $1-1/3=2/3$. Hệ quả: với khoảng cách góc, họ siêu phẳng ngẫu nhiên là $(\theta_1,\theta_2,1-\theta_1/\pi,1-\theta_2/\pi)$-nhạy cảm. Hai véc-tơ cùng phương: $\theta=0$ hay $\pi$, xác suất $1$ hay $0$ (trường hợp biên của ghi chú). Nguồn: ghi chú Bài 06, §5.2, Định lý 06.30.
+- **Quyết định:** sửa (vòng 1: bộ tham số của họ). Vòng 2: ký hiệu $d_1$, $d_2$ như `s04-03`; góc ghi cả độ. Vòng 3: dòng trực quan đọc quạt 12 đường. **note-topic-id:** `lec-06-topic-15`. **Mục tiêu:** 5.
+
+#### `lec06-s05-05` — Ý tưởng chứng minh: xác suất cùng dấu
+
+- **Mạch / bước:** 5, bước 8 (chứng minh).
+- **Mục đích:** ba bước của chứng minh, cùng tên với ghi chú.
+- **Việc của sinh viên:** chỉ hai cung khác dấu trên hình; giải thích vì sao mỗi cung dài đúng $\theta$.
+- **Loại NT30:** cấu trúc (H14).
+- **Nguồn:** chứng minh Định lý 06.30.
+- **Mặt trang:**
+  - danh sách đánh số:
+    1. "*Chiếu về mặt phẳng* $(x,y)$."
+    2. "*Hướng đều* trên đường tròn."
+    3. "*Đếm góc*: hai cung $\theta$."
+  - "**Câu hỏi:** vì sao mỗi cung dài $\theta$?"
+  - "**Lời giải:** $\perp x$, $\perp y$ lệch nhau $\theta$."
+- **Hình:** `goc-tach-slide.svg` (H14; vòng 1 thêm hai đường nét đứt vuông góc với $x$ và với $y$, nhãn «$\perp x$», «$\perp y$», cung nhỏ «$\theta$» giữa hai đường, cạnh góc $\theta$ giữa $x$, $y$; vòng 2 thêm một pháp tuyến mẫu $v$ trong một cung tô, nhãn «$v\cdot x>0$», «$v\cdot y<0$», và nhãn «dấu đổi» trên hai đường $\perp x$, $\perp y$; vòng 3 hai nhãn này thành «$v\cdot x$ đổi dấu», «$v\cdot y$ đổi dấu»).
+- **Ghi chú diễn giả:** $v=v_\Pi+v_\perp$; vì $x,y\in\Pi$, $v\cdot x=v_\Pi\cdot x$: phần của $v$ vuông góc với mặt phẳng không đổi hai tích. Đường vuông góc với $x$ và đường vuông góc với $y$ là $x$, $y$ quay $90^\circ$, nên lệch nhau đúng $\theta$; vì vậy mỗi cung khác dấu dài $\theta$, và cả vòng dài $2\pi$. Đẳng hướng cho hướng $v_\Pi$ đều trên đường tròn của $\Pi$. Siêu phẳng tách $x$, $y$ đúng khi đường thẳng $v_\Pi^\perp$ đi giữa hai véc-tơ, tức $v_\Pi$ rơi vào một trong hai cung đối nhau dài $\theta$: xác suất $2\theta/(2\pi)=\theta/\pi$. Bài tập 06.8 kiểm lại bằng cách tích phân theo góc cực. Nguồn: ghi chú Bài 06, §5.2, chứng minh Định lý 06.30.
+- **Quyết định:** sửa (vòng 1: câu hỏi đổi thành vì sao mỗi cung dài $\theta$, lời giải đọc được trên H14). Vòng 2: H14 thêm pháp tuyến mẫu. Vòng 3: H14 nhãn «$v\cdot x$ đổi dấu», «$v\cdot y$ đổi dấu». **note-topic-id:** `lec-06-topic-15`. **Mục tiêu:** 5.
+
+#### `lec06-s05-06` — Thuật toán: CHỮ-KÝ-DẤU và ƯỚC-LƯỢNG-GÓC
+
+- **Mạch / bước:** 5, bước 6 (mã giả).
+- **Mục đích:** listing; chữ ký dấu ước lượng góc.
+- **Việc của sinh viên:** chỉ ra tham số dùng chung cho mọi điểm.
+- **Loại NT30:** listing một cột.
+- **Nguồn:** Thuật toán 06.31; `ba_ho.py`.
+- **Mặt trang:**
+  - "**Đầu vào:** $x$; pháp tuyến chung $v_1,\ldots,v_m$."
+  - "**Đầu ra:** $\sigma(x)$; $\widehat\theta=\pi\kappa/m$."
+  - "Một vị trí khác dấu có xác suất $\theta/\pi$: $\mathbb E[\widehat\theta]=\theta$."
+  - "Làm họ: RÚT-HÀM rút $v$; KHÓA-HỌ ghép $r$ dấu."
+  - listing:
+
+```text
+CHỮ-KÝ-DẤU(x, v₁, …, v_m)
+1  với i = 1, …, m
+2      p ← vᵢ · x           ▷ tích vô hướng
+3      σᵢ ← +1 nếu p ≥ 0, khác −1 ▷ lấy dấu
+4  trả σ = (σ₁, …, σ_m)
+
+ƯỚC-LƯỢNG-GÓC(σ(x), σ(y))
+1  κ ← số i có σᵢ(x) ≠ σᵢ(y) ▷ đếm vị trí khác
+2  trả θ̂ = πκ / m
+```
+
+- **Ghi chú diễn giả:** mỗi vị trí khác dấu là một phép thử Bernoulli với xác suất $\theta/\pi$, nên $\mathbb E[\kappa]=m\theta/\pi$ và $\mathbb E[\widehat\theta]=\theta$. Tỉ lệ hàng trùng của chữ ký MinHash ước lượng Jaccard; ở đây $\pi$ nhân tỉ lệ vị trí khác dấu ước lượng góc. Chi phí $O(mD)$ mỗi điểm, như nhau ở mọi trường hợp. Quy ước $\operatorname{sign}(0)=+1$ ở dòng *lấy dấu*. Chữ ký dấu dùng làm $m=br$ hàm của TẠO-ỨNG-VIÊN-THEO-HỌ. Hàm Python: `chu_ky_dau`, `uoc_luong_goc`. Nguồn: ghi chú Bài 06, §5.2, Thuật toán 06.31.
+- **Quyết định:** sửa (vòng 1: nối với TẠO-ỨNG-VIÊN-THEO-HỌ và $\mathbb E[\widehat\theta]=\theta$). Vòng 2: lý do $\mathbb E[\widehat\theta]=\theta$; dòng làm họ. Vòng 3: nhãn bước *đếm vị trí khác* trong listing. **note-topic-id:** `lec-06-topic-15`. **Mục tiêu:** 5.
+
+#### `lec06-s05-07` — Ví dụ: chữ ký dấu của hai véc-tơ bốn chiều ▶
+
+- **Mạch / bước:** 5, bước 6 (chạy tay); câu hỏi của mạch 5 (NT33); ví dụ tính tay của mạch (NT23).
+- **Mục đích:** chạy hai thủ tục với ba pháp tuyến; thấy $m=3$ cho ước lượng thô.
+- **Việc của sinh viên:** tính sáu tích vô hướng, đếm vị trí khác.
+- **Loại NT30:** bảng vết (hàng hiện dần).
+- **Nguồn:** Ví dụ 06.15.
+- **Mặt trang:**
+  - công thức hiển thị: $x=(3,4,5,6),\qquad y=(4,3,2,1)$
+  - "**Câu hỏi:** so $\widehat\theta$ với $38{,}05^\circ$."
+  - bảng `Pháp tuyến | $v\cdot x$ | $v\cdot y$ | khác`: $v_1=(1,-1,1,1)$ | $10\ (+)$ | $4\ (+)$ | không; $v_2=(-1,1,-1,1)$ | $2\ (+)$ | $-2\ (-)$ | có; $v_3=(1,1,-1,-1)$ | $-4\ (-)$ | $4\ (+)$ | có
+  - "*đếm vị trí khác*: $\sigma(x)=(+,+,-)$, $\sigma(y)=(+,-,+)$, $\kappa=2$."
+  - "**Lời giải:** ba dấu cho bước $60^\circ$; $\kappa=2$ nên $\widehat\theta=120^\circ$."
+- **Fragment:** ba hàng bảng (mỗi hàng *tích vô hướng*, *lấy dấu*), rồi dòng *đếm vị trí khác*, rồi "Lời giải:".
+- **Ghi chú diễn giả:** chữ ký $\sigma(x)=(+,+,-)$, $\sigma(y)=(+,-,+)$. Với $m=3$, $\widehat\theta$ chỉ nhận $0$, $60^\circ$, $120^\circ$, $180^\circ$: ước lượng nhảy theo bậc $180^\circ/m$. Ba pháp tuyến $\pm1$ này chỉ để tính tay; chúng cố định, không đẳng hướng, nên kỳ vọng $\mathbb E[\widehat\theta]=\theta$ của trang thuật toán không áp cho chúng; Tình huống 06.3 dùng 16 pháp tuyến $\pm1$ và được $45^\circ$. Với $2x$: chữ ký trùng $\sigma(x)$, $\widehat\theta=0$, dù Euclid $\sqrt{86}\approx9{,}27$. Nguồn: ghi chú Bài 06, §5.2, Ví dụ 06.15, Tình huống 06.3.
+- **Quyết định:** sửa (vòng 1: cột dấu; hai dãy dấu trên mặt trang). Vòng 2: lời giải không còn "kỳ vọng đúng góc". Vòng 3: lời giải nói vì sao $120^\circ$. **note-topic-id:** `lec-06-topic-15`. **Mục tiêu:** 5.
+
+#### `lec06-s05-08` — Euclid: biên cố định tách cặp gần
+
+- **Mạch / bước:** 5, bước 1–2 của họ thứ ba (giới hạn, ví dụ dẫn).
+- **Mục đích:** hàm dấu không thấy độ dài; chiếu và chia đoạn cố định thì sai với cặp gần.
+- **Việc của sinh viên:** tính thùng của hai điểm $(\pm0{,}25,0)$ với biên cố định.
+- **Loại NT30:** so sánh (H15).
+- **Nguồn:** đầu §5.3; Ví dụ 06.16.
+- **Mặt trang:**
+  - "$x=(3,4,5,6)$, $2x$: cùng chữ ký dấu, cách $9{,}27$."
+  - "Chiếu lên $u$, mỗi đoạn $a$ một thùng."
+  - "Biên cố định tại 0, $a=1$: $(\pm0{,}25,0)$, cách $0{,}5$, khác thùng khi $u_1\ne0$."
+- **Hình:** `bien-co-dinh-slide.svg` (H15, vẽ lại ở vòng 1). Trục chiếu, các biên cách 1, biên tại 0 tô đậm nhãn «biên cố định»; hai hình chiếu $-0{,}25$, $0{,}25$ hai bên biên, nhãn «cặp gần», «tách khi $u_1\ne0$» (vòng 3 sửa nhãn «luôn tách»: với $u=(0,\pm1)$ hai điểm chiếu về 0, chung thùng); vòng 2 dưới hai hình chiếu nhãn «$\pm0{,}25u_1$»; vòng 3 góc phải một hình nhỏ: hai điểm trên mặt phẳng, một hướng $u$ xiên, hai mũi tên chiếu xuống trục, nhãn «chiếu lên $u$».
+- **Ghi chú diễn giả:** hai điểm $(\pm0{,}25,0)$ cách $0{,}5=a/2$, là cặp gần theo bộ tham số $(a/2,2a,1/2,1/3)$. Với mọi hướng $u$ có $u_1\ne0$, hai hình chiếu $\pm0{,}25u_1$ nằm hai phía biên $0$; không có gì ngẫu nhiên, nên xác suất chung thùng là $0$, dưới cận $1/2$. Dịch biên một lượng ngẫu nhiên sửa điều này. Ví dụ ba điểm $w_1$, $w_2$, $w_3$ của ghi chú (Ví dụ 06.16) dùng cặp cách $\sqrt2>a/2$, không phải cặp gần; đề xuất sửa ghi chú ở mục 13. Nguồn: ghi chú Bài 06, §5.3, đoạn sau Định lý 06.34.
+- **Quyết định:** sửa (vòng 1: ví dụ sai số liệu thay bằng cặp $(\pm0{,}25,0)$ của ghi chú; H15 vẽ lại). Vòng 2: hai dòng gọn, "với mọi hướng"; H15 thêm nhãn. Vòng 3: sửa "với mọi hướng" thành "khi $u_1\ne0$"; dòng ý tưởng chiếu; H15 sửa nhãn. **note-topic-id:** `lec-06-topic-16`. **Mục tiêu:** 6.
+
+#### `lec06-s05-09` — Họ chiếu có dịch (random projection with shift)
+
+- **Mạch / bước:** 5, bước 5 (định nghĩa họ thứ ba) và bổ đề một hướng.
+- **Mục đích:** định nghĩa họ, vai từng thành phần, thay số trên cặp $(\pm0{,}25,0)$.
+- **Việc của sinh viên:** tính thùng của cặp với hai giá trị $\delta$.
+- **Loại NT30:** cấu trúc (H16).
+- **Nguồn:** Định nghĩa 06.32; Bổ đề 06.33.
+- **Mặt trang:**
+  - "**Định nghĩa.** $u$ đơn vị đẳng hướng; độ dài thùng $a$; $\delta$ đều trên $[0,a)$:"
+  - công thức hiển thị: $h_{u,\delta}(x)=\Bigl\lfloor\frac{\underbrace{u\cdot x}_{(1)}+\underbrace{\delta}_{(2)}}{a}\Bigr\rfloor$
+  - `.formula-legend`: "(1) hình chiếu · (2) dời biên"
+  - "Cặp $(\pm0{,}25,0)$, $u=(1,0)$, $a=1$: $\delta=0{,}5$ chung thùng, $\delta=0{,}1$ tách."
+- **Hình:** `chia-khoang-dich-slide.svg` (H16; vòng 1 thêm ngoặc trên đoạn $\ell$ nhãn «$\ell/a$: tách» và một biên ở hai vị trí dịch, một trong đoạn, một ngoài đoạn; vòng 2 hai vị trí đó nhãn «$\delta=0{,}1$», «$\delta=0{,}5$»; góc hình nhãn «một hàm: $(u,\delta)$», «khóa: $r$ số thùng»).
+- **Ghi chú diễn giả:** phần nguyên của phép chia cho $a$ là số thứ tự đoạn. $\delta=0{,}5$: $\lfloor0{,}25\rfloor=\lfloor0{,}75\rfloor=0$; $\delta=0{,}1$: $\lfloor-0{,}15\rfloor=-1$, $\lfloor0{,}35\rfloor=0$; tách với xác suất $\ell/a=0{,}5$. Với $u$ cố định, hai hình chiếu cách nhau $\ell=\lvert u\cdot(x-y)\rvert$; một biên rơi giữa chúng với xác suất $\ell/a$ khi $\ell<a$, và luôn có biên khi $\ell\ge a$. Hình chiếu giữ thông tin độ dài: $x$ và $2x$ có hình chiếu khác nhau. Spark `BucketedRandomProjectionLSH` không dùng độ dịch (Nhận xét 06.36). Mã giả RÚT-HÀM-CHIẾU chưa có trong ghi chú (mục 13). Nguồn: ghi chú Bài 06, §5.3, Định nghĩa 06.32, Bổ đề 06.33.
+- **Quyết định:** sửa (vòng 1: nhãn thành phần, thay số trên cặp mới; Bổ đề sang `s05-10`). Vòng 2: "đẳng hướng"; H16 thêm nhãn hai vị trí dịch và nhãn nối thuật toán. **note-topic-id:** `lec-06-topic-16`. **Mục tiêu:** 6.
+
+#### `lec06-s05-10` — Bộ tham số của họ chiếu có dịch trong mặt phẳng
+
+- **Mạch / bước:** 5, bước 8 (đánh giá: bộ tham số).
+- **Mục đích:** họ chiếu là họ nhạy cảm với Euclid, hằng số tường minh trong $\mathbb R^2$.
+- **Việc của sinh viên:** đọc bốn tham số với $a=2$.
+- **Loại NT30:** công thức có nhãn thành phần.
+- **Nguồn:** Định lý 06.34.
+- **Mặt trang:**
+  - "**Bổ đề.** Hình chiếu cách $\ell$: xác suất chung thùng $\max(0,1-\ell/a)$."
+  - "Cặp $(\pm0{,}25,0)$, $u=(1,0)$, $a=1$: $\ell=0{,}5$, chung thùng $0{,}5$."
+  - "**Định lý.** Euclid, trong $\mathbb R^2$:"
+  - công thức hiển thị: $h_{u,\delta}:\ \bigl(\underbrace{a/2}_{(1)},\ \underbrace{2a}_{(2)},\ \tfrac12,\ \tfrac13\bigr)$-nhạy cảm
+  - `.formula-legend`: "(1) gần: $\ge1/2$ · (2) xa: $\le1/3$"
+- **Ghi chú diễn giả:** cặp $(\pm0{,}25,0)$ với $u=(1,0)$: tách khi $\delta<0{,}25$ (thùng $-1$, $0$) hay $\delta\ge0{,}75$ (thùng $0$, $1$), chung thùng khi $0{,}25\le\delta<0{,}75$; xác suất $0{,}5=1-\ell/a$, đúng biên $1/2$ của định lý vì cặp cách $a/2$. Một biên rơi vào đoạn $\ell$ với xác suất $\ell/a$; $\ell\ge a$ thì luôn có biên. Với $a=2$: cặp cách $\le1$ là cặp gần, cặp cách $\ge4$ là cặp xa; cặp cách $5$ chung thùng với xác suất $\le1/3$ (Bài tập 06.9(c)). RÚT-HÀM của họ này rút $u$ rồi $\delta$, mọi điểm dùng chung. Bổ đề 06.33 chuyển từ trang định nghĩa sang đây (vòng 1). Ví dụ của Bổ đề: $\ell=0{,}5$, $a=2$ cho $0{,}75$. Hằng số $1/3$ dùng hướng đều trên đường tròn; nhiều chiều ở phần Đọc thêm của ghi chú. Hai hằng số $1/2$, $1/3$ chỉ chứng minh cho $D=2$; trong $\mathbb R^D$ tổng quát, Datar và cộng sự (2004, §3.2) cho họ có dạng tương tự. Khoảng giữa $a/2$ và $2a$ không có cận; ghép đồng thời và ít nhất một (mạch 4) thu hẹp khoảng xác suất. Nguồn: ghi chú Bài 06, §5.3, Định lý 06.34.
+- **Quyết định:** sửa (vòng 1: nhận Bổ đề; chú giải gọn). Vòng 2: dòng thay số của Bổ đề lên mặt trang; dòng $a=2$ xuống ghi chú diễn giả. **note-topic-id:** `lec-06-topic-16`. **Mục tiêu:** 6.
+
+#### `lec06-s05-11` — Ý tưởng chứng minh: họ chiếu có dịch
+
+- **Mạch / bước:** 5, bước 8 (chứng minh).
+- **Mục đích:** hai bước *Cặp gần*, *Cặp xa*, cùng tên với ghi chú.
+- **Việc của sinh viên:** chỉ cung $\varphi>\pi/3$ trên hình.
+- **Loại NT30:** cấu trúc (H17).
+- **Nguồn:** chứng minh Định lý 06.34.
+- **Mặt trang:** danh sách đánh số:
+  1. "*Cặp gần.* $\rho\le a/2$, nên Bổ đề cho $1-\ell/a\ge1/2$ với mọi $u$."
+  2. "*Cặp xa.* $\rho\ge2a$; chung thùng cần $\rho\cos\varphi<a$, tức $\cos\varphi<1/2$, $\varphi>\pi/3$; $\varphi$ đều trên $[0,\pi/2]$ nên xác suất $\le1/3$."
+- **Hình:** `hinh-chieu-euclid-slide.svg` (H17; vòng 1 thêm nửa vòng hướng $u$ với hai vạch $\pi/3$, $\pi/2$, cung $(\pi/3,\pi/2]$ tô đậm nhãn «một phần ba»).
+- **Ghi chú diễn giả:** $\rho=\lVert x-y\rVert$, $\varphi$ là góc nhọn giữa đoạn nối và đường chiếu. Cặp gần: cận đúng với từng hướng $u$, lấy kỳ vọng theo $u$ giữ cận. Cặp xa: $\cos\varphi<a/\rho\le1/2$; $u$ đều trên đường tròn nên $\varphi$ đều trên $[0,\pi/2]$, và $\Pr[\varphi>\pi/3]=(\pi/2-\pi/3)/(\pi/2)=1/3$. Nguồn: ghi chú Bài 06, §5.3, chứng minh Định lý 06.34.
+- **Quyết định:** sửa (vòng 1: vì sao $1/3$). Vòng 3: thêm $\cos\varphi<1/2$. **note-topic-id:** `lec-06-topic-16`. **Mục tiêu:** 6.
+
+#### `lec06-s05-12` — So sánh ba họ
+
+- **Mạch / bước:** 5, bước 8 (chi phí).
+- **Mục đích:** bảng tóm tắt ba họ: cách rút, xác suất trùng, chi phí lập $m$ hàm cho $C$ điểm.
+- **Việc của sinh viên:** tính số phép nhân cho kho một triệu véc-tơ.
+- **Loại NT30:** so sánh (bảng).
+- **Nguồn:** Mệnh đề 06.35; Bài tập 06.10.
+- **Mặt trang:**
+  - "**Mô hình:** $C$ điểm $D$ chiều, $m$ hàm dùng chung."
+  - bảng `Họ | Độ đo | RÚT-HÀM rút | Xác suất trùng | Thao tác | Lưu`: chọn tọa độ | Hamming | $i$ | $1-d_H/D$ | $O(Cm)$ | $m$ chỉ số; siêu phẳng | góc | $v$ | $1-\theta/\pi$ | $O(CmD)$ | $mD$ số; chiếu có dịch | Euclid | $u$, $\delta$ | $\ge1/2$, $\le1/3$ | $O(CmD)$ | $mD+m$ số
+  - "$C=10^6$, $D=1\,000$, $m=200$: $2\cdot10^{11}$ phép nhân cho chữ ký dấu."
+  - "**Lưu ý:** hai chuỗi khác một ký tự: ba họ đều không đo được."
+- **Ghi chú diễn giả:** xác suất của họ chiếu là hai cận trong mặt phẳng. Bài tập 06.10: $2\cdot10^5$ tham số; chữ ký $2\cdot10^8$ bit, tức $2{,}5\cdot10^7$ byte. Chi phí tạo ứng viên sau đó như mạch 4: $O(Q)$ phát cặp và $KT_d$ xác minh. Họ chọn tọa độ rẻ nhất nhưng chỉ cho véc-tơ bit. Nguồn: ghi chú Bài 06, §5.3, Mệnh đề 06.35, Bài tập 06.10.
+- **Quyết định:** sửa (vòng 1: cột "Rút", "Xác suất trùng"; dòng chuỗi). Vòng 2: cột "RÚT-HÀM rút". Vòng 3: câu về chuỗi có động từ. **note-topic-id:** `lec-06-topic-16`. **Mục tiêu:** 6.
+
+#### `lec06-s05-13` — Bài tập: xác suất cùng dấu trong mặt phẳng
+
+- **Mạch / bước:** 5, bước 10 (bài tập).
+- **Mục đích:** áp Định lý 06.30 cho góc tù.
+- **Việc của sinh viên:** tính góc, rồi xác suất.
+- **Loại NT30:** chữ và công thức.
+- **Nguồn:** Bài tập 06.8 (ghi chú §5.2).
+- **Mặt trang:**
+  - "**Câu hỏi:** $x=(1,0)$, $y=(-1,1)$, $v$ đẳng hướng: tính góc và xác suất cùng dấu."
+  - "**Lời giải:** $x\cdot y=-1$, $\lVert y\rVert_2=\sqrt2$, $\cos\theta=-1/\sqrt2$, $\theta=3\pi/4$."
+  - "Xác suất cùng dấu $1-3/4=1/4$."
+- **Ghi chú diễn giả:** kiểm bằng góc cực $\alpha$ của $v$: $v\cdot x=\cos\alpha$, $v\cdot y=\sin\alpha-\cos\alpha$; cùng dương khi $\alpha\in(\pi/4,\pi/2)$, cùng âm khi $\alpha\in(5\pi/4,3\pi/2)$, tổng $\pi/2$ trên $2\pi$. Bài tập 06.7, 06.9, 06.10 (về nhà) luyện ba họ và chi phí. Nguồn: ghi chú Bài 06, §5.2, Bài tập 06.8.
+- **Quyết định:** thêm. **note-topic-id:** `lec-06-topic-15`. **Mục tiêu:** 5.
+
+### Mạch 6 — Tổng kết
+
+#### `lec06-s06-00` — Tổng kết
+
+- **Vị trí:** điểm vào mạch 6; `section.strand-title`, `id="mach-6"`.
+- **Mặt trang:** số "6."; tên "Tổng kết"; lead (21 âm tiết) "Trả lời câu hỏi trung tâm có điều kiện, rồi chọn thuật toán, họ băm và cách xác minh theo dữ liệu."; khóa "phân dải · chọn số dải · họ nhạy cảm · ba họ · xác minh".
+- **Ghi chú diễn giả:** mạch 2–5 cho hai thuật toán chính, một thủ tục chọn tham số và ba họ hàm băm. Tổng kết trả lời câu hỏi trung tâm bằng số của kho một triệu tài liệu, đặt các kết quả cạnh nhau với giả thiết của từng kết quả, rồi nối ba kết quả của bài toán 2 trên một cặp tập. Nguồn: ghi chú Bài 06, Tóm tắt chương.
+- **Quyết định:** sửa (vòng 1: khóa thêm "xác minh"). **Mục tiêu:** 1–6.
+
+#### `lec06-s06-01` — Vấn đề trung tâm
+
+- **Mạch / bước:** 6, trả lời câu hỏi trung tâm (NT15), trước mọi bảng (vòng 1, A1).
+- **Mục đích:** câu trả lời có điều kiện, kể lại bằng phễu số của kho một triệu tài liệu: so mọi cặp, tạo ứng viên, xác minh.
+- **Việc của sinh viên:** đọc từng tầng của phễu, chỉ ra giả thiết đứng sau mỗi số.
+- **Loại NT30:** quá trình (H21, phễu hiện dần).
+- **Nguồn:** Tóm tắt chương; §3.3; mở đầu Mục 1.
+- **Mặt trang:**
+  - hộp "**Câu hỏi:** tìm cặp giống nhau trong $10^6$ tài liệu, không so mọi cặp."
+  - fragment 3: "**Kết luận:** được, nếu hoán vị đều, độc lập và cặp xa có $s\le0{,}1$."
+- **Hình:** `pheu-tra-loi-slide.svg` + `pheu-tra-loi-run-1..2.svg` (H21). Thẻ chung «1 ns mỗi phép». Lớp 0, tầng trên: ô «$5\cdot10^{11}$ cặp»; hai nhánh «so chữ ký» (thẻ «256 phép/cặp») → «1,48 ngày», «Jaccard tập gốc» (thẻ «$10^5$ phép/cặp») → «579 ngày». Lớp 1, tầng giữa: phễu «20 dải × 5 hàng», thẻ «$\le10^8$ lượt phát» trên mũi tên, cạnh đó thẻ «$\times20\cdot0{,}1^5$» → ô «$\le10^8$ giả», nhãn viền đứt «cận trên», thẻ «$s\le0{,}1$» và thẻ «$s$: Jaccard». Lớp 2, tầng dưới: ô «xác minh» → «2,8 giờ», thẻ «$10^5$ phép/cặp»; nhánh bên «sót $0{,}000356$», thẻ «hoán vị độc lập» và nhãn «$s=0{,}8$»; ô cuối «giữ $s\ge0{,}8$». Phần tô: ô «$\le10^8$ giả» và ô «2,8 giờ» viền đậm.
+- **Fragment:** lớp 1, lớp 2, rồi dòng "Kết luận:" (Tổng kết được dùng fragment, NT-DSFA-16 c).
+- **Ghi chú diễn giả:** "cặp giống nhau" là cặp có Jaccard $s$ trên ngưỡng, ở đây $t=0{,}8$. Tầng trên: kho có $499\,999\,500\,000$ cặp; so chữ ký 256 thành phần của mọi cặp mất khoảng $1{,}48$ ngày, xác minh mọi cặp trên tập gốc, $10^5$ phép mỗi cặp ở 1 ns mỗi phép, mất khoảng 579 ngày. Tầng giữa: phân dải $(20,5)$ đọc chữ ký một lượt; số lượt phát kỳ vọng $\mathbb E[Q]=b\sum s^r\le20\cdot5\cdot10^{11}\cdot10^{-5}=10^8$; số ứng viên giả kỳ vọng không quá $10^8$ khi mọi cặp còn lại có $s\le0{,}1$ (Mệnh đề 06.14, §3.3); đó là cận trên. Tầng dưới: xác minh $10^8$ cặp mất khoảng $2{,}8$ giờ; một cặp $s=0{,}8$ bị sót với xác suất $0{,}000356$. Hai điều kiện: hoán vị đều, độc lập (Định lý 06.8) và giả thiết về phân bố Jaccard của các cặp còn lại. Dữ liệu là véc-tơ: thay MinHash bằng họ của độ đo và dùng TẠO-ỨNG-VIÊN-THEO-HỌ (trang sau). Nguồn: ghi chú Bài 06, §3.3, Tóm tắt chương.
+- **Quyết định:** sửa (vòng 1, A1: dòng "thay $5\cdot10^{11}$ lần so" bỏ vì che bước xác minh; phễu H21 kể lại cả ba tầng. Vòng 2: thẻ «256 phép/cặp», «1 ns mỗi phép», «$\le10^8$ lượt phát», ô «giữ $s\ge0{,}8$»; câu hỏi giữ nguyên chữ của `s01-05`). Vòng 3: phễu ghi «20 dải × 5 hàng», thẻ «$\times20\cdot0{,}1^5$», «$s$: Jaccard». Vòng 3: H21 «20 dải × 5 hàng», «$\times20\cdot0{,}1^5$», «$s$: Jaccard». **Mục tiêu:** 2, 3.
+
+#### `lec06-s06-02` — Tổng kết: tìm cặp có Jaccard cao
+
+- **Mạch / bước:** 6, bảng tổng kết (NT15, P4), bài toán 1.
+- **Mục đích:** mỗi hàng kể đủ một thuật toán: vai trò (chính hay cải tiến và chỗ yếu nó sửa), các bước theo tên thủ tục, ví dụ trong bài có bước trung gian, bảo đảm; dải công thức có nhãn nghĩa và dòng thay số.
+- **Việc của sinh viên:** đọc một hàng, kể lại ví dụ của hàng đó bằng số.
+- **Loại NT30:** so sánh (bảng) và công thức.
+- **Nguồn:** Tóm tắt chương, ý 1–4; Ví dụ 06.4, 06.8, 06.9; Mệnh đề 06.12, 06.14.
+- **Mặt trang:**
+  - bảng `Thuật toán | Vai trò | Các bước | Ví dụ | Bảo đảm`: PHÂN-DẢI-VÀ-XÁC-MINH | chính: trùng một dải là đủ | KHÓA-DẢI, LẬP-THÙNG; PHÁT-CẶP; XÁC-MINH | bốn tập, $(2,2)$: $\mathbb E[K]=1{,}1007$, $K=1$, $\widehat R=\{(1,4)\}$ | sót $(1-s^r)^b$; $(20,5)$: cặp $0{,}8$ sót $0{,}000356$, cặp $0{,}3$ vào $0{,}0475$; CHỌN-SỐ-DẢI | cải tiến: một $(b,r)$ chỉ hợp một ngưỡng | duyệt ước $r$; NGƯỠNG-MỘT-NỬA; giữ gần $t$ nhất | $n=12$, $t=0{,}5$: $(4,3)$, $s_{1/2}=0{,}5419$ | $\lvert s_{1/2}-t\rvert$ nhỏ nhất
+  - công thức hiển thị: $P_{b,r}(s)=1-\bigl(\underbrace{1-\tC s^{\tA r}}_{(1)}\bigr)^{\tB b}\qquad P_{b,r}\bigl(\underbrace{s_{1/2}}_{(2)}\bigr)=\tfrac12\iff s_{1/2}=\bigl(1-2^{-1/\tB b}\bigr)^{1/\tA r}\qquad \mathbb E[K]=\textstyle\sum\underbrace{P_{b,r}(s_{cc'})}_{(3)}$
+  - `.formula-legend`: "(1) khác ở một dải · (2) ngưỡng một nửa · (3) mỗi cặp góp xác suất"
+- **Ghi chú diễn giả:** nhãn (1): một dải khác với xác suất $1-s^r$; mũ $b$ vì các dải độc lập, cặp bị sót khi khác ở mọi dải. Nhãn (3): kỳ vọng tuyến tính, mỗi cặp góp xác suất thành ứng viên của nó; lần chạy của Ví dụ 06.4 cho $K=1$. "Sót đúng $(1-s^r)^b$" là giá trị, không phải cận, cho từng cặp cố định dưới giả thiết hoán vị đều, độc lập. Bất biến theo dải: sau dải $j$, mọi cặp trùng ở một dải $j'\le j$ đã vào $\mathcal C$ (Mệnh đề 06.7). CHỌN-SỐ-DẢI bảo đảm cấu hình có ngưỡng một nửa gần $t$ nhất trong các ước của $n$, vì $P_{b,r}$ tăng ngặt nên phương trình $P=1/2$ có đúng một nghiệm; nó không bảo đảm số ứng viên giả. Với $n=12$, $t=0{,}5$: $(4,3)$ cho $s_{1/2}=0{,}5419$. Dải công thức: $P_{b,r}$ là Định lý 06.8, $s_{1/2}$ là Mệnh đề 06.12, $\mathbb E[K]$ là Mệnh đề 06.14; $1{,}1007$ là tổng sáu xác suất của bốn tập với $(2,2)$. Nguồn: ghi chú Bài 06, Tóm tắt chương.
+- **Quyết định:** sửa (vòng 1, A2: cột "Ví dụ trong bài"; dải công thức. Vòng 2: cột "Vai trò", "Các bước" theo tên thủ tục; cột "Vì sao đúng" bỏ vì bất biến ở `s06-04`; nhãn nghĩa và dòng thay số). Vòng 3: tiêu đề nói bài toán 1; vai trò nêu ý tưởng; công thức NGƯỠNG-MỘT-NỬA; số $(20,5)$ trong ô bảo đảm. **Mục tiêu:** 1, 2, 3.
+
+#### `lec06-s06-03` — Tổng kết: chọn họ theo dữ liệu
+
+- **Mạch / bước:** 6, bảng tổng kết (NT15), bài toán 2, dạng cây chọn (vòng 1, A3).
+- **Mục đích:** kể lại thuật toán chính của bài toán 2 và cách chọn họ theo loại dữ liệu, mỗi nhánh với xác suất trùng và một số của bài.
+- **Việc của sinh viên:** đi theo cây từ loại dữ liệu tới họ, đọc xác suất trùng của nhánh.
+- **Loại NT30:** cấu trúc (H22, cây chọn).
+- **Nguồn:** Tóm tắt chương, ý 5–7; Mệnh đề 06.17, 06.24, 06.28; Định lý 06.30, 06.34; đoạn cuối §5.3.
+- **Mặt trang:**
+  - "Bài toán 2: cặp $d\le d_1$ theo độ đo $d$."
+  - "Họ $(d_1,d_2,p_1,p_2)$: cặp cách $\le d_1$ trùng với xác suất $\ge p_1$, cặp cách $\ge d_2$ với xác suất $\le p_2$."
+  - "Dữ liệu khác tập: TẠO-ỨNG-VIÊN-THEO-HỌ với họ theo độ đo, xác minh bằng $d$."
+  - "Phân dải: thuật toán này với MinHash, $p=s$."
+  - "**Bảo đảm:** ghép đồng thời $\tA r$, ít nhất một $\tB b$ cho $(d_1,d_2,1-(1-p_1^{\tA r})^{\tB b},1-(1-p_2^{\tA r})^{\tB b})$."
+- **Hình:** `cay-chon-ho-slide.svg` (H22, vòng 2 thêm biểu tượng nhỏ cho mỗi lá). Gốc «dữ liệu»; năm nhánh:
+  - «tập» → «MinHash», «$1-d_J$», «$S_1,S_4$: 2/3»; biểu tượng hai tập chồng nhau;
+  - «véc-tơ bit» → «chọn tọa độ», «$1-d_H/D$», «$x_1,x_2$: 2/5»; biểu tượng năm ô bit của $x_1=10101$, $x_2=11110$, một cột khoanh (thu nhỏ H12);
+  - «hướng» → «siêu phẳng», «$1-\theta/\pi$», «$38^\circ$: 0,789»; biểu tượng đường tròn có $x$, $y$, đường nét đứt «$v\cdot x=0$» với pháp tuyến «$v$», nhãn «dấu của $v\cdot x$», hai cung đối nhau tô đậm «khác dấu», mỗi cung nhãn «$\theta$» (thu nhỏ H14);
+  - «Euclid» → «chiếu có dịch», «cách $\le a/2$: $\ge1/2$», «cách $\ge2a$: $\le1/3$», thẻ «hằng số: $D=2$»; biểu tượng trục có đoạn «$a$» dời bởi «$\delta$», mũi tên «chiếu lên $u$», hai chấm hình chiếu cách «$\ell$», một biên giữa hai chấm nhãn «tách» (thu nhỏ H16);
+  - «chuỗi» → ô viền đứt «chưa có trong bài».
+  Bốn họ nối vào hộp TẠO-ỨNG-VIÊN-THEO-HỌ vẽ thành bốn ô nối nhau «RÚT-HÀM» → «KHÓA-HỌ» → «PHÁT-CẶP» → «XÁC-MINH», dòng phụ «$b$ nhóm, $r$ hàm», «khóa mỗi nhóm», «chung một khóa», «$d\le d_1$»; hai ô PHÁT-CẶP, XÁC-MINH cùng kiểu viền với thủ tục cùng tên của bài toán 1, nhãn «gọi lại» (vòng 3); cạnh hộp hai thẻ «nhóm là dải», «hàm là hàng» thay lưới của H9; dưới hộp thẻ ví dụ «bốn véc-tơ bit, $(2,2)$» → «giữ $(1,3)$, $(1,4)$». Phần tô: hộp TẠO-ỨNG-VIÊN-THEO-HỌ viền đậm.
+- **Ghi chú diễn giả:** tính đúng của khung không cần độc lập: $\mathcal C$ đúng bằng tập cặp chung khóa ở một nhóm; độc lập chỉ cần cho xác suất trong dòng "Bảo đảm:", nên cặp gần bị sót với xác suất $\le(1-p_1^r)^b$. Số trên các lá là ví dụ của bài: $2/3$ cho $S_1$, $S_4$ của bốn tập (Mệnh đề 06.17), $2/5$ cho $x_1=10101$, $x_2=11110$ (Ví dụ 06.14), $1-0{,}21136\approx0{,}789$ cho hai véc-tơ bốn chiều (Định lý 06.30). Bảo đảm của TẠO-ỨNG-VIÊN-THEO-HỌ là cận: $p_1$ chặn dưới xác suất trùng của mọi cặp gần, $p_2$ chặn trên của mọi cặp xa (Mệnh đề 06.24); xác suất cùng dấu là giá trị với pháp tuyến đẳng hướng. Họ chiếu có dịch có hằng số tường minh chỉ trong mặt phẳng, với $d_2=4d_1$ (Định lý 06.34). Hai chuỗi khác nhau một ký tự không có họ nào trong ba họ của bài. Nguồn: ghi chú Bài 06, Tóm tắt chương, §5.3.
+- **Quyết định:** sửa (vòng 1, A3: bảng sáu cột thay bằng cây chọn. Vòng 2: dòng định nghĩa họ; dòng ba họ mới; lá có biểu tượng "hàm làm gì"; số $3/5$ (đáp số của `s06-06`) đổi thành $2/3$ của $S_1$, $S_4$; hộp khung bốn bước). Vòng 3: dòng bài toán 2; tên thủ tục trong hộp; ví dụ bốn véc-tơ bit; bỏ lưới $b\times r$. **Mục tiêu:** 4, 5, 6.
+
+#### `lec06-s06-04` — Tổng kết: bất biến và chi phí
+
+- **Mạch / bước:** 6, tính đúng và chi phí của mọi thuật toán (bài học Bài 05).
+- **Mục đích:** một trang đặt bất biến, chi phí kỳ vọng và xấu nhất cạnh nhau, với số của kho một triệu tài liệu.
+- **Việc của sinh viên:** so chi phí xấu nhất với so mọi cặp; chỉ ra đại lượng làm nên lợi ích.
+- **Loại NT30:** so sánh (bảng).
+- **Nguồn:** Mệnh đề 06.7, 06.10, 06.14; §3.2; Thuật toán 06.23, 06.31; Mệnh đề 06.35.
+- **Mặt trang:**
+  - "**Ký hiệu:** $Q$ lượt phát, $K$ ứng viên; $T_J$, $T_d$ một khoảng cách, $T_h$ một hàm."
+  - bảng `Thuật toán | Bất biến | Kỳ vọng | Xấu nhất | Bộ nhớ`: PHÂN-DẢI-VÀ-XÁC-MINH | $\mathcal C$: cặp trùng một dải $j'\le j$ | $O(nC+\mathbb E[Q]+\mathbb E[K]T_J)$ | $O(nC+b\binom C2+\binom C2T_J)$ | $O(rC+K)$; CHỌN-SỐ-DẢI | tốt nhất đã duyệt | $O(n)$ | $O(n)$ | $O(1)$; TẠO-ỨNG-VIÊN-THEO-HỌ | $\mathcal C$: cặp trùng một nhóm $j'\le j$ | $O(brC\,T_h+\mathbb E[Q]+\mathbb E[K]T_d)$ | $O(brC\,T_h+b\binom C2+\binom C2T_d)$ | $O(br+rC+K)$; ba họ, ƯỚC-LƯỢNG-GÓC | — | $O(Cm)$; $O(CmD)$; $\mathbb E[\widehat\theta]=\theta$ | $O(Cm)$; $O(CmD)$ | $m$; $mD$
+  - "Tốt nhất: mọi thùng một cột."
+  - "Kho $10^6$, $(20,5)$: $Q$ xấu nhất $10^{13}$, kỳ vọng $\le10^8$."
+- **Ghi chú diễn giả:** $T_J$, $T_h$, $T_d$ là thời gian một lần tính Jaccard, một hàm, một khoảng cách. Bất biến đọc là: sau lượt $j$, $\mathcal C$ đúng bằng tập cặp trùng ở một dải (một nhóm) $j'\le j$. Kỳ vọng của kho: $\mathbb E[Q]=b\sum s^r\le10^8$ lượt phát và $\le10^8$ ứng viên giả khi các cặp còn lại có $s\le0{,}1$; xấu nhất $10^{13}$, gấp 20 lần số cặp. Chọn tọa độ tốn $O(Cm)$; siêu phẳng và chiếu tốn $O(CmD)$; ƯỚC-LƯỢNG-GÓC trả $\widehat\theta=\pi\kappa/m$, kỳ vọng đúng $\theta$. Tốt nhất khi mọi thùng một phần tử: $Q=0$, $K=0$. Xấu nhất khi mọi cột trùng mọi dải: $b\binom C2=20\cdot5\cdot10^{11}=10^{13}$ lượt phát cộng $\binom C2$ lần xác minh, tốn hơn cả xét mọi cặp (ghi chú §2.4, trường hợp (b)). Kỳ vọng tính từ Jaccard của các cặp (Mệnh đề 06.14); lợi ích nằm ở $\mathbb E[Q]$, $\mathbb E[K]$. Bộ nhớ của phân dải ngoài $\mathrm{SIG}$: $O(rC)$ cho bảng một dải cộng $O(K)$ cho $\mathcal C$. Ba họ lưu $m$ chỉ số hay $mD$ tham số (Mệnh đề 06.35). Nguồn: ghi chú Bài 06, Mệnh đề 06.10, §3.2, §4.3, §5.2.
+- **Quyết định:** sửa (vòng 1, A4: cột kỳ vọng; dòng số của kho. Vòng 2: dòng "Ký hiệu:", cột bộ nhớ, dòng tốt nhất, xấu nhất viết đủ, hàng ba họ và ƯỚC-LƯỢNG-GÓC, dòng số cùng đơn vị lượt phát). Vòng 3: ký hiệu đủ $T_J$, $T_d$, $T_h$; ô bất biến của ba họ "—"; $\mathbb E[\widehat\theta]=\theta$ sang cột kỳ vọng; bộ nhớ $O(br+rC+K)$. **Mục tiêu:** 2.
+
+#### `lec06-s06-05` — Tổng kết: giả thiết không được bỏ
+
+- **Mạch / bước:** 6, bảng `Kết quả | Giả thiết không được bỏ | Công thức hoặc thuật toán` (NT15, P4), thêm cột "Khi bỏ" (vòng 1, A5).
+- **Mục đích:** mỗi xác suất của bài dựa trên một cách rút ngẫu nhiên; mỗi hàng một ví dụ của bài khi bỏ giả thiết.
+- **Việc của sinh viên:** đọc cột "Khi bỏ", nối với Tình huống 06.1, 06.3.
+- **Loại NT30:** so sánh (bảng).
+- **Nguồn:** Định lý 06.8, Mệnh đề 06.24, Định lý 06.30, 06.34; Tình huống 06.1, 06.3; ví dụ $(\pm\varepsilon,0)$ của §5.3.
+- **Mặt trang:**
+  - bảng `Kết quả | Giả thiết không được bỏ | Công thức hoặc thuật toán | Khi bỏ`: phân dải | hoán vị đều, độc lập | $1-(1-s^r)^b$ | hàm affine: $P_{b,r}$ chỉ xấp xỉ; sau ghép | hàm rút độc lập, dùng chung | $p^r$, $1-(1-p)^b$ | rút $F$ riêng từng điểm: $p^r$ sai; cùng dấu | pháp tuyến đẳng hướng | $1-\theta/\pi$ | 16 hướng $\pm1$: $45^\circ$, thật $38^\circ$; chiếu có dịch | $\delta$, $u$ đều; $D=2$ | $(a/2,2a,1/2,1/3)$ | biên cố định: $(\pm0{,}25,0)$ tách khi $u_1\ne0$
+- **Ghi chú diễn giả:** Nhận xét 06.11: chữ ký lập bằng hàm băm hàng affine của Bài 05 không cho mọi hoán vị với xác suất bằng nhau, nên $P_{b,r}(s)$ chỉ là xấp xỉ. Tình huống 06.1: ba khóa tên, địa chỉ, điện thoại là ghép ít nhất một với $r=1$, nhưng hàm cố định nên không tính được xác suất sót; chất lượng đo gián tiếp bằng $f=(45-\bar\tau)/35$, ví dụ $\bar\tau=31$ cho $f=0{,}4$. Hai điểm băm bằng hai hàm khác nhau thì xác suất trùng không còn theo Định nghĩa 06.20. Tình huống 06.3: 16 pháp tuyến $\pm1$ cho $45^\circ$ so với $38{,}05^\circ$; độ lệch do pháp tuyến không đẳng hướng, không mất khi dùng hết 16 hướng. Con số $120^\circ$ của ví dụ ba pháp tuyến là sai số khác, do dùng ít bit, và giảm khi $m$ tăng. Một điểm cài đặt cũng là giả thiết của tính đúng: bảng so khóa đầy đủ $(j,z)$; chỉ so mã băm thì dải 1 của bốn tập phát thêm $(1,2)$, $(2,4)$. Chiếu với biên cố định: hai điểm $(\pm\varepsilon,0)$ với $\varepsilon\le a/4$, như $(\pm0{,}25,0)$ với $a=1$ của mạch 5, nằm hai phía biên $0$, luôn khác thùng dù là cặp gần. Nguồn: ghi chú Bài 06, Tình huống 06.1, 06.3, §5.3.
+- **Quyết định:** sửa (vòng 1, A5: cột "Khi bỏ". Vòng 2: ô "Khi bỏ" nói kết quả nào hỏng; hàng cùng dấu sửa đúng nguồn sai số ($45^\circ$ của 16 pháp tuyến $\pm1$, không phải $120^\circ$); hàng phân dải theo Nhận xét 06.11; hàng chiếu dùng cặp $(\pm0{,}25,0)$). Vòng 3: "hàm rút độc lập"; ô "Khi bỏ" của hàng sau ghép không nhắc ứng dụng; biên cố định "khi $u_1\ne0$". **Mục tiêu:** 6.
+
+#### `lec06-s06-06` — Bài tập: khoảng cách Jaccard và phép ghép
+
+- **Mạch / bước:** 6, bài tập tổng hợp có lời giải hiện dần (NT15, NT-DSFA-16 c; bài học Bài 05).
+- **Mục đích:** nối ba kết quả trên một bài của sách: $d_J$ (Mệnh đề 06.17), xác suất cùng MinHash, bộ tham số sau ghép (Mệnh đề 06.24).
+- **Việc của sinh viên:** tính từng hàng của bảng cho cặp $S$, $T$ trước mỗi fragment.
+- **Loại NT30:** bảng (hàng hiện dần).
+- **Nguồn:** `exercises.md` Bài tập 06.12; MMDS Bài 3.5.4, §3.5.7, tr.102.
+- **Mặt trang:**
+  - "**Câu hỏi:** $S=\{1,2,3,4\}$, $T=\{2,3,4,5\}$; đối chứng $S_1$, $S_3$."
+  - bảng `Đại lượng | Công thức | $S$, $T$ | $S_1$, $S_3$`: $d_J$ | $1-\lvert S\cap T\rvert/\lvert S\cup T\rvert$ | $2/5$ | $3/4$; cùng MinHash | $1-d_J$ | $3/5$ | $1/4$; ghép đồng thời 2 | $p^2$ | $9/25$ | $1/16$; ít nhất một 2 | $1-(1-p^2)^2$ | $369/625$ | $31/256$
+  - "**Lời giải:** tỉ số tăng từ $2{,}4$ lên $4{,}9$."
+- **Fragment:** cột "Đại lượng" và "Công thức" hiện từ đầu để câu hỏi đứng được trước lượt bấm (vòng 3); bốn hàng giá trị lần lượt (hai cột giá trị cùng hiện), rồi dòng "Lời giải:" (Tổng kết được dùng fragment, NT-DSFA-16 c).
+- **Ghi chú diễn giả:** (a) $S\cap T=\{2,3,4\}$, $S\cup T$ có 5 phần tử, $\mathrm{SIM}=3/5$, $d_J=2/5$. (b) Mệnh đề 06.17: xác suất cùng MinHash là $1-d_J=3/5$. (c) một nhóm hai hàm trùng với xác suất $(3/5)^2=9/25$; hai nhóm độc lập cho $1-(16/25)^2=369/625$. Kiểm bằng công thức hợp hai biến cố độc lập: $9/25+9/25-(9/25)^2=369/625$. Cặp đối chứng $S_1=\{\mathrm a,\mathrm d\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$: $\mathrm{SIM}=1/4$, $d_J=3/4$; $1/16$; $1-(15/16)^2=31/256\approx0{,}121$, cũng là một số hạng của $\mathbb E[K]$ trong Ví dụ 06.9. Tỉ số $(3/5)/(1/4)=2{,}4$; $0{,}5904/0{,}1211\approx4{,}9$: phép ghép nới rộng khoảng cách giữa cặp gần và cặp xa. Hai phép ghép này chính là phân dải $(2,2)$; $31/256$ là số hạng của $\mathbb E[K]=1{,}1007$. Nguồn: `exercises.md`, Bài tập 06.12; MMDS Bài 3.5.4.
+- **Quyết định:** sửa (vòng 1, A6: bảng bốn hàng. Vòng 2: cột cặp đối chứng $S_1$, $S_3$ trên mặt trang; lời giải nêu tỉ số). Vòng 3: cột Đại lượng hiện từ đầu. **Mục tiêu:** 4.
+
+#### `lec06-s06-07` — Câu hỏi tự kiểm tra
+
+- **Mạch / bước:** 6, câu hỏi tự kiểm tra (NT15).
+- **Mục đích:** ba câu ngắn, mỗi câu đủ dữ kiện trên mặt trang, lời giải ở ghi chú diễn giả (AGENTS.md, mạch kết luận).
+- **Việc của sinh viên:** trả lời và nêu kết quả đã dùng.
+- **Loại NT30:** chữ.
+- **Nguồn:** Câu hỏi ôn cuối chương 1–2.
+- **Mặt trang:**
+  - "**Câu hỏi:** trả lời và nêu kết quả đã dùng."
+  - danh sách đánh số:
+    1. "$(10,10)$ sót cặp $s=0{,}9$ với xác suất nào?"
+    2. "Giữ góc $\le\pi/6$, loại góc $\ge\pi/2$: họ nào, bộ nào?"
+    3. "Câu 2 sau đồng thời 4, ít nhất một 4: bộ nào?"
+- **Ghi chú diễn giả:** lời giải. (1) $0{,}9^{10}\approx0{,}348678$, sót $(1-0{,}348678)^{10}\approx0{,}013739$ (Hệ quả 06.9). (2) So bằng góc nên chọn họ siêu phẳng ngẫu nhiên; Định lý 06.30 cho $(\pi/6,\pi/2,5/6,1/2)$. (3) Ghép đồng thời 4: $(5/6)^4\approx0{,}4823$ và $0{,}0625$; ít nhất một 4: $0{,}9281$ và $0{,}2275$, bộ $(\pi/6,\pi/2;0{,}9281;0{,}2275)$ (Mệnh đề 06.24). Câu ôn thứ ba của ghi chú (ba khóa hồ sơ) có lời giải ở trang giả thiết không được bỏ. Nguồn: ghi chú Bài 06, Câu hỏi ôn cuối chương.
+- **Quyết định:** sửa (vòng 1, A7. Vòng 2: câu 3 không lộ đáp số câu 2). **Mục tiêu:** 2, 4, 6.
+
+#### `lec06-s06-08` — Bài tập về nhà
+
+- **Mạch / bước:** 6, bài tập về nhà trong Tổng kết (NT15, NT-DSFA-10; quyết định điều phối viên 2026-12-23).
+- **Mục đích:** giao bài theo mục, đánh dấu bài đã chữa trên trang và bài làm trên lớp.
+- **Loại NT30:** bảng.
+- **Nguồn:** ghi chú Bài 06; `exercises.md`.
+- **Mặt trang:**
+  - bảng `Mục | Bài tập | Đã chữa`: §2 | 06.1, 06.2 | 06.1; §3 | 06.3, 06.4 | 06.3; §4 | 06.5, 06.6 | 06.6; §5 | 06.7–06.10 | 06.8, 06.10; tệp bài tập | 06.11–06.14, 06.18, 06.21–06.27, 06.29 | 06.12; trên lớp | 06.15–06.17, 06.19, 06.20, 06.28 | cả sáu; thực hành | 06.30, 06.31 | —
+- **Ghi chú diễn giả:** 06.2 so $P_{2,2}$ với $P_{4,1}$; 06.4 cận số ứng viên giả của $(10,10)$; 06.5, 06.7 tính Hamming, góc, xác suất chọn tọa độ; 06.9 chiếu có dịch $a=2$, câu (b), (c); 06.24 phân dải bằng MapReduce; 06.27 tình huống đối sánh mục trích dẫn. Lời giải và gợi ý ở tệp bài tập Bài 06. Nguồn: ghi chú Bài 06; `exercises.md`.
+- **Quyết định:** sửa (vòng 2: cột "Đã chữa" khớp trang: 06.10 ở `s05-12`; 06.9 về nhà). **Mục tiêu:** 1–6.
+
+#### `lec06-s06-09` — Tài liệu tham khảo
+
+- **Mạch / bước:** 6, tài liệu (NT15), nguồn của mọi ứng dụng.
+- **Mặt trang:**
+  - "Leskovec, Rajaraman, Ullman (2020), *Mining of Massive Datasets*, Chương 3."
+  - "Datar và cộng sự (2004), SCG'04, §3.2."
+  - "Blum, Hopcroft, Kannan (2020), *Foundations of Data Science*, §2.5."
+  - "Lee và cộng sự (2022), ACL, arXiv:2107.06499."
+  - "datasketch, “MinHash LSH”; Apache Spark, “Locality Sensitive Hashing”."
+  - "Ghi chú bài giảng · Bài tập" (hai liên kết `material-viewer.html?doc=materials/lec-06/lecture-note.md&deck=lecture-06-tim-cap-tuong-dong-bang-lsh.html` và `…doc=materials/lec-06/exercises.md&deck=…`)
+  - "Còn mở: chuỗi; hằng số khi $D>2$."
+  - "Bài 07: hàng xóm gần đúng."
+- **Ghi chú diễn giả:** sách MMDS và trang chiếu của các tác giả (mmds.org, Stanford CS246) là nguồn chính của Mục 1–5 và ba tình huống; Datar và cộng sự cho độ dịch đều; Blum, Hopcroft, Kannan cho cách sinh pháp tuyến đẳng hướng; Lee và cộng sự, datasketch và Spark là nguồn của các trang ứng dụng (truy cập 2026-12-23). Còn mở: ba họ của bài không đo được khoảng cách giữa hai chuỗi, và họ chiếu có dịch có hằng số tường minh chỉ khi $D=2$ (§5.3, Đọc thêm). Dòng Bài 07 theo `sources/source.md` (Bài 7: nối trực tiếp từ LSH, so LSH, HNSW và PQ). Nguồn: ghi chú Bài 06, tài liệu tham khảo.
+- **Quyết định:** sửa (vòng 1, A8: dòng "Còn mở"; "Stanford CS246" chuyển xuống ghi chú). Vòng 3: "Còn mở" nêu hằng số khi $D>2$. **Mục tiêu:** —.
+
+### Mạch 7 — Bài tập trên lớp
+
+Mỗi bài một trang đề ("**Câu hỏi (Bài tập 06.k; MMDS Bài x, tr.y):**", đề dịch từ sách, giữ nguyên dữ liệu và nhiệm vụ) và một trang lời giải cùng tiêu đề, mở bằng "**Lời giải:**", bước gọi theo tên thủ tục hay nhãn bước của bài giảng, bảng có nhãn cột hoặc hình có nhãn trên phần tử (vòng 1: mỗi lời giải một bảng hay hình kể lại được cách giải), dòng cuối nói bài luyện lựa chọn nào. Lời giải khớp `exercises.md` (BT-DSFA-11). Không fragment: lời giải là bảng kết quả, không phải vết chạy tay. Thứ tự theo mục của sách: §3.4, §3.6, §3.7, §3.8.
+
+#### `lec06-s07-00` — Bài tập trên lớp
+
+- **Vị trí:** điểm vào phần bài tập trên lớp; `section.strand-title`, `id="mach-7"`.
+- **Mặt trang:** số "7."; tên "Bài tập trên lớp"; lead (19 âm tiết) "Mỗi bài một lựa chọn: số dải, chuỗi ghép, số pháp tuyến, độ dài thùng, cách chia hàm."; khóa "MMDS §3.4 · §3.6 · §3.7 · §3.8".
+- **Ghi chú diễn giả:** sáu bài của MMDS, mỗi bài một trang đề và một trang lời giải; mọi bài phục vụ câu hỏi trung tâm, tìm cặp gần mà không so mọi cặp, qua một lựa chọn tham số. Lời giải đầy đủ và gợi ý ở tệp bài tập Bài 06. Nguồn: `exercises.md`, Bài tập 06.15–06.17, 06.19, 06.20, 06.28.
+- **Quyết định:** sửa (vòng 1: lead nói lựa chọn của từng bài; vòng 2: "số pháp tuyến" thay "góc từ dấu"). Vòng 2: lead "số pháp tuyến". Vòng 3: lead "cách chia hàm". **Mục tiêu:** 2–6.
+
+#### `lec06-s07-01` — Bài tập: đường xác suất của ba cấu hình
+
+- **Mạch / bước:** 7, đề Bài tập 06.15.
+- **Việc của sinh viên:** chia ba nhóm, mỗi nhóm tính một cấu hình (tổ chức lớp, không đưa lên trang).
+- **Nguồn:** `exercises.md` Bài tập 06.15; MMDS Bài 3.4.1, §3.4.4, tr.96.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 06.15; MMDS Bài 3.4.1, tr.96):** tính $P_{b,r}(s)$ tại $s=0{,}1;\,0{,}2;\,\ldots;\,0{,}9$ cho ba cấu hình $(b,r)=(10,3)$, $(20,6)$, $(50,5)$."
+  - "**Nhắc lại:** $s$ là Jaccard, $b$ dải, $r$ hàng mỗi dải."
+  - công thức hiển thị: $P_{b,r}(\tC s)=\underbrace{1-\underbrace{\bigl(1-\underbrace{\tC s^{\tA r}}_{(1)}\bigr)^{\tB b}}_{(2)}}_{(3)}$
+  - dòng `.formula-legend`: "(1) một dải trùng · (2) mọi dải khác · (3) thành ứng viên"
+- **Ghi chú diễn giả:** công thức là Định lý 06.8; mỗi giá trị tính theo ba bước *Một dải*, *Mọi dải*, *Biến cố bù*, đúng ba dấu ngoặc dưới của công thức. Sách viết cấu hình theo $(r,b)=(3,10)$, $(6,20)$, $(5,50)$; trang dùng thứ tự $(b,r)$ của bài giảng. Nguồn: `exercises.md`, Bài tập 06.15; MMDS Bài 3.4.1.
+- **Quyết định:** sửa (vòng 1: dòng "Nhắc lại:" và công thức có dấu ngoặc dưới). **Mục tiêu:** 2.
+
+#### `lec06-s07-02` — Bài tập: đường xác suất của ba cấu hình
+
+- **Mạch / bước:** 7, lời giải Bài tập 06.15.
+- **Loại NT30:** bảng (chuyển vị: cột là $s$); ba đường vẽ ở H-R2 của `s07-04`.
+- **Nguồn:** lời giải Bài tập 06.15.
+- **Mặt trang:**
+  - "**Lời giải:** $s=0{,}5$, $(10,3)$:"
+  - "*Một dải* $0{,}5^3=0{,}125$; *Mọi dải* $0{,}875^{10}\approx0{,}2631$; *Biến cố bù* $P\approx0{,}7369$."
+  - bảng `$(b,r)$, $n$ | $0{,}1$ | $0{,}2$ | $0{,}3$ | $0{,}4$ | $0{,}5$ | $0{,}6$ | $0{,}7$ | $0{,}8$ | $0{,}9$`: $(10,3)$, $30$ | $0{,}0100$ | $0{,}0772$ | $0{,}2394$ | $0{,}4839$ | $0{,}7369$ | $0{,}9123$ | $0{,}9850$ | $0{,}9992$ | $>0{,}9999$; $(20,6)$, $120$ | $2\cdot10^{-5}$ | $0{,}0013$ | $0{,}0145$ | $0{,}0788$ | $0{,}2702$ | $0{,}6154$ | $0{,}9182$ | $0{,}9977$ | $>0{,}9999$; $(50,5)$, $250$ | $0{,}0005$ | $0{,}0159$ | $0{,}1145$ | $0{,}4023$ | $0{,}7956$ | $0{,}9825$ | $0{,}9999$ | $>0{,}9999$ | $>0{,}9999$
+  - "$(10,3)$, $(50,5)$ cùng ngưỡng gần $0{,}4$; $(50,5)$ dốc hơn, cần 250 hàng, gấp 8."
+- **Ghi chú diễn giả:** kiểm $s=0{,}1$, $(10,3)$: $0{,}999^{10}\approx0{,}99004488$, $P\approx0{,}00995512$. Giá trị chín chữ số ở tệp bài tập; tại $s=0{,}9$, $(50,5)$ cho $1-4{,}1\cdot10^{-20}$. Cột $n=br$ là số hàng chữ ký cần lập. Cấu hình $(20,6)$ có ngưỡng một nửa lớn nhất, nên đường dời sang phải. Nguồn: `exercises.md`, lời giải Bài tập 06.15.
+- **Quyết định:** sửa (vòng 1: nhãn ba bước, cột $n$, vế chi phí của dòng kết). Vòng 2: dòng kết so hai cấu hình và giá bằng hàng. **Mục tiêu:** 2.
+
+#### `lec06-s07-03` — Bài tập: ngưỡng một nửa so với xấp xỉ
+
+- **Mạch / bước:** 7, đề Bài tập 06.16.
+- **Nguồn:** `exercises.md` Bài tập 06.16; MMDS Bài 3.4.2, §3.4.4, tr.96.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 06.16; MMDS Bài 3.4.2, tr.96):** ba cấu hình của Bài tập 06.15: tính ngưỡng một nửa $s_{1/2}$, nghiệm của $1-(1-s^r)^b=1/2$, rồi so với $(1/b)^{1/r}$."
+  - "**Nhắc lại:** $s_{1/2}$ là chỗ đường xác suất cắt mức một nửa; đọc trên hình rồi tính chính xác."
+  - "$(1/b)^{1/r}$ là chỗ $s^r=1/b$: trung bình một dải trùng."
+- **Hình:** `ba-duong-de-slide.svg` (H-R1b, vòng 2, cùng khung với H-R2). Trục «$s$» từ 0 đến 1, trục «$P$»; ba đường vẽ theo công thức với bước dày, «(10,3)» nét liền, «(20,6)» nét đứt, «(50,5)» nét chấm; 27 chấm của bảng `s07-02` đặt lên trên; đường ngang mảnh «mức 1/2»; đoạn $(50,5)$ từ $0{,}3$ đến $0{,}6$ viền đậm, nhãn «dốc nhất». Không có chấm $s_{1/2}$: đó là lời giải. Phần tô: đoạn «dốc nhất».
+- **Ghi chú diễn giả:** dùng NGƯỠNG-MỘT-NỬA (Thuật toán 06.13) và Mệnh đề 06.12(b), (c). Bài có dấu (!) trong sách. Nguồn: `exercises.md`, Bài tập 06.16; MMDS Bài 3.4.2.
+- **Quyết định:** sửa (vòng 1: dòng "Nhắc lại:"). Vòng 2: thêm H-R1b. Vòng 3: nghĩa của xấp xỉ. **Mục tiêu:** 3.
+
+#### `lec06-s07-04` — Bài tập: ngưỡng một nửa so với xấp xỉ
+
+- **Mạch / bước:** 7, lời giải Bài tập 06.16.
+- **Loại NT30:** so sánh (H-R2; hình thay bảng, bảng ở ghi chú diễn giả).
+- **Nguồn:** lời giải Bài tập 06.16.
+- **Mặt trang:**
+  - "**Lời giải:** NGƯỠNG-MỘT-NỬA, $(10,3)$:"
+  - công thức hiển thị: $(1-s^r)^{10}=\tfrac12\ \Rightarrow\ s^r=1-2^{-1/10}\approx0{,}0670\ \Rightarrow\ s_{1/2}=0{,}0670^{1/3}\approx0{,}4061$
+  - "Tại xấp xỉ, $s^r=1/b$:"
+  - công thức hiển thị: $P=1-\bigl(1-\tfrac1b\bigr)^b>1-e^{-1}\approx0{,}63,\qquad 1-x<e^{-x}$
+  - "$P$ tăng theo $s$: xấp xỉ nằm bên phải $s_{1/2}$."
+  - "Chọn theo xấp xỉ: ngưỡng thật thấp hơn $t$; CHỌN-SỐ-DẢI dùng NGƯỠNG-MỘT-NỬA."
+- **Hình:** `nguong-mot-nua-bai-tap-slide.svg` (H-R2, gộp ba đường của H-R1). Trục «$s$» từ 0 đến 1, trục «$P$»; ba đường «(10,3)» nét liền, «(20,6)» nét đứt, «(50,5)» nét chấm, qua 27 giá trị của `s07-02`; đường ngang mảnh «mức 1/2». Trên mỗi đường: chấm đặc «$s_{1/2}$» trên mức một nửa tại $0{,}4061$, $0{,}5694$, $0{,}4244$; chấm rỗng «xấp xỉ» tại $0{,}4642$, $0{,}6070$, $0{,}4573$, nhãn «$P=0{,}65$», «$0{,}64$», «$0{,}64$»; từ mỗi chấm một vạch đứng mảnh xuống trục $s$; đoạn viền đậm trên trục $s$ giữa hai chân vạch, nhãn «0,058», «0,038», «0,033»; ba đường vẽ theo công thức, không nối gấp khúc 27 chấm; bên phải khung phóng to $s\in[0{,}38;0{,}48]$ cho bốn chấm của $(10,3)$ và $(50,5)$; vòng 3: ba đoạn không chồng nhau, mỗi cấu hình một ray mảnh dưới trục $s$ cùng kiểu nét với đường của nó, xếp từ trên xuống $(10,3)$, $(20,6)$, $(50,5)$, vạch đứng kéo từ chấm xuống ray của nó, đoạn viền đậm trên ray. Phần tô: ba đoạn trên trục $s$ (vòng 2 sửa hình học: hai chấm ở hai mức $P$ khác nhau nên không nối ngang được).
+- **Ghi chú diễn giả:** $(1-s^r)^{10}=1/2$ cho $s^r=1-2^{-1/10}\approx0{,}066967$; kiểm $0{,}406088^3\approx0{,}066967$. Bảng của lời giải: $s_{1/2}$ là $0{,}4061$, $0{,}5694$, $0{,}4244$; xấp xỉ $0{,}4642$, $0{,}6070$, $0{,}4573$; chênh $0{,}0581$, $0{,}0376$, $0{,}0329$; $P$ tại xấp xỉ $0{,}6513$, $0{,}6415$, $0{,}6358$. Tại xấp xỉ mỗi dải trùng với xác suất $1/b$, nên $P=1-(1-1/b)^b>1-1/e\approx0{,}632$ với mọi $b$; cột cuối không phụ thuộc $r$ và giảm dần về $0{,}632$. Vì $P$ tăng ngặt theo $s$ (Mệnh đề 06.12(a)), điểm có $P>1/2$ nằm bên phải $s_{1/2}$; đó là Mệnh đề 06.12(c). Dùng xấp xỉ để chọn cấu hình có thể sai như Ví dụ 06.8. Nguồn: `exercises.md`, lời giải Bài tập 06.16.
+- **Quyết định:** sửa (vòng 1: phép biến đổi trên mặt trang, lý do thay "như Mệnh đề 06.12", hình H-R2 thay bảng). Vòng 2: tên NGƯỠNG-MỘT-NỬA, bước trung gian, $1-1/e$, dòng lựa chọn; H-R2 sửa hình học. Vòng 3: bước trung gian trong công thức; lý do $1-x<e^{-x}$; dòng lựa chọn; H-R2 mỗi cấu hình một ray. **Mục tiêu:** 3.
+
+#### `lec06-s07-05` — Bài tập: bốn chuỗi phép ghép trên họ MinHash
+
+- **Mạch / bước:** 7, đề Bài tập 06.17.
+- **Nguồn:** `exercises.md` Bài tập 06.17; MMDS Bài 3.6.1, §3.6.4, tr.108.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 06.17; MMDS Bài 3.6.1, tr.108):** MinHash trùng với xác suất $p$."
+  - "Áp từ trái sang phải; tìm xác suất trùng sau mỗi chuỗi (a)–(d) của hình."
+  - "**Lưu ý:** lời giải tính thêm tại $p=0{,}8$ (cặp gần), $p=0{,}4$ (cặp xa)."
+- **Hình:** `chuoi-ghep-de-slide.svg` (H-R3, không chứa kết quả). Hàng chú giải: hộp «đồng thời $k$» ghi «$q^k$», hộp «ít nhất một $k$» ghi «$1-(1-q)^k$». Bốn hàng là đề của sách, hình thay danh sách chữ (NT30): (a) «đồng thời 2» → «ít nhất một 3»; (b) «ít nhất một 3» → «đồng thời 2»; (c) «đồng thời 2» → «ít nhất một 2» → «đồng thời 2»; (d) «ít nhất một 2» → «đồng thời 2» → «ít nhất một 2» → «đồng thời 2»; mỗi hàng bắt đầu ở ô «$p$», kết thúc ở ô «?». Phần tô: hai hộp chú giải viền đậm.
+- **Ghi chú diễn giả:** mỗi phép áp Mệnh đề 06.24 lên xác suất của phép trước: ghép đồng thời bậc $k$ thay $q$ bằng $q^k$, ghép ít nhất một bậc $k$ thay $q$ bằng $1-(1-q)^k$. Kết quả viết dạng hàm của $p$, kèm xác suất sau từng phép; hai giá trị $0{,}8$, $0{,}4$ là hai mức của Ví dụ 06.13. Nguồn: `exercises.md`, Bài tập 06.17; MMDS Bài 3.6.1.
+- **Quyết định:** sửa (vòng 1: "xác suất trùng sau chuỗi ghép", thứ tự áp, dòng "Lưu ý:", hình H-R3). **Mục tiêu:** 4.
+
+#### `lec06-s07-06` — Bài tập: bốn chuỗi phép ghép trên họ MinHash
+
+- **Mạch / bước:** 7, lời giải Bài tập 06.17.
+- **Loại NT30:** bảng.
+- **Nguồn:** lời giải Bài tập 06.17.
+- **Mặt trang:**
+  - "**Lời giải:** (b) tại $p=0{,}8$: *ít nhất một* 3 cho $0{,}992$, *đồng thời* 2 cho $0{,}9841$."
+  - bảng `Chuỗi | $f(p)$ | số hàm | $0{,}8$ | $0{,}4$ | chênh | sót gần`: (a) phân dải | $1-(1-p^2)^3$ | $6$ | $0{,}9533$ | $0{,}4073$ | $0{,}546$ | $0{,}047$; (b) | $\bigl[1-(1-p)^3\bigr]^2$ | $6$ | $0{,}9841$ | $0{,}6147$ | $0{,}369$ | $0{,}016$; (c) | $\bigl[1-(1-p^2)^2\bigr]^2$ | $8$ | $0{,}7576$ | $0{,}0867$ | $0{,}671$ | $0{,}242$; (d) | $\bigl[1-(1-q^2)^2\bigr]^2$, $q=1-(1-p)^2$ | $16$ | $0{,}9877$ | $0{,}4244$ | $0{,}563$ | $0{,}012$
+  - "(c) chênh nhất, sót $24\%$; (d) sót $1\%$, tốn 16 hàm."
+- **Ghi chú diễn giả:** chênh của bốn chuỗi: $0{,}546$; $0{,}369$; $0{,}671$; $0{,}563$. Số hàm là tích các bậc: $2\cdot3$, $3\cdot2$, $2\cdot2\cdot2$, $2\cdot2\cdot2\cdot2$. (c) tách xa nhất nhưng hạ cặp gần xuống $0{,}7576$; (d) giữ cặp gần ở $0{,}9877$ và đẩy cặp xa xuống $0{,}4244$ với 16 hàm. Phân dải là chuỗi "đồng thời $r$, ít nhất một $b$". Tại $p=1/2$: (a) $37/64$, (b) $49/64$, cùng sáu hàm, khác thứ tự. Kiểm (b) tại $0{,}8$: $1-0{,}984064=0{,}015936$. Nguồn: `exercises.md`, lời giải Bài tập 06.17.
+- **Quyết định:** sửa (vòng 1: nhãn hai phép ghép, cột số hàm, dòng kết nêu lựa chọn; (d) ở ghi chú). Vòng 2: cột chênh, sót gần; dòng kết nói giá. Vòng 3: "(a) phân dải". **Mục tiêu:** 4.
+
+#### `lec06-s07-07` — Bài tập: chữ ký dấu với bốn pháp tuyến
+
+- **Mạch / bước:** 7, đề Bài tập 06.19.
+- **Nguồn:** `exercises.md` Bài tập 06.19; MMDS Bài 3.7.2, §3.7.6, tr.113–114.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 06.19; MMDS Bài 3.7.2, tr.113–114):** pháp tuyến $v_1=(1,1,1,-1)$, $v_2=(1,1,-1,1)$, $v_3=(1,-1,1,1)$, $v_4=(-1,1,1,1)$; véc-tơ $x=(2,3,4,5)$, $y=(-2,3,-4,5)$, $z=(2,-3,4,-5)$."
+  - "(a) Tính chữ ký dấu của ba véc-tơ theo CHỮ-KÝ-DẤU."
+  - "(b) Với mỗi cặp, tính góc ước lượng $\widehat\theta$ theo ƯỚC-LƯỢNG-GÓC và góc thật."
+- **Ghi chú diễn giả:** (a) dùng CHỮ-KÝ-DẤU (Thuật toán 06.31), (b) dùng ƯỚC-LƯỢNG-GÓC với $m=4$. Quy ước $\operatorname{sign}(0)=+1$ không cần ở đây: không tích vô hướng nào bằng 0. Nguồn: `exercises.md`, Bài tập 06.19; MMDS Bài 3.7.2.
+- **Quyết định:** sửa (vòng 1: tên hai thủ tục và nghĩa của $\widehat\theta$ trong đề, như `exercises.md`). Vòng 2: $\operatorname{sign}(0)=+1$ xuống ghi chú diễn giả. **Mục tiêu:** 5.
+
+#### `lec06-s07-08` — Bài tập: chữ ký dấu với bốn pháp tuyến
+
+- **Mạch / bước:** 7, lời giải Bài tập 06.19.
+- **Loại NT30:** bảng và so sánh (H-R5).
+- **Nguồn:** lời giải Bài tập 06.19.
+- **Mặt trang:**
+  - "**Lời giải:** *tích vô hướng*, *lấy dấu*:"
+  - bảng `Véc-tơ | $v_1$ | $v_2$ | $v_3$ | $v_4$ | Chữ ký`: $x$ | $4$ | $6$ | $8$ | $10$ | $(+,+,+,+)$; $y$ | $-8$ | $10$ | $-4$ | $6$ | $(-,+,-,+)$; $z$ | $8$ | $-10$ | $4$ | $-6$ | $(+,-,+,-)$
+  - "*đếm vị trí khác*: $\kappa=2,2,4$ cho $(x,y)$, $(x,z)$, $(y,z)$; $\widehat\theta=45^\circ\cdot\kappa$."
+  - "$m=4$: bậc $45^\circ$; mịn hơn cần thêm pháp tuyến."
+- **Hình:** `goc-uoc-luong-slide.svg` (H-R5). Trục góc từ $0^\circ$ đến $180^\circ$, năm vạch đậm nhãn «$\kappa=0$» … «$\kappa=4$»; ba hàng «$(x,y)$», «$(x,z)$», «$(y,z)$»; chấm rỗng «thật» tại $74{,}97^\circ$, $105{,}03^\circ$, $180^\circ$; chấm đặc «ước lượng» tại $90^\circ$, $90^\circ$, $180^\circ$; mũi tên ngắn viền đậm từ góc thật về ước lượng; vòng 2 trên hàng «$(x,y)$» nhãn «$\cos=14/54$» (vòng 3 thay «$7/27$»), trên hàng «$(x,z)$» nhãn «$z=-y$»; vòng 3 cạnh hai mũi tên tô nhãn «lệch $15^\circ$». Phần tô: hai mũi tên lệch $15^\circ$.
+- **Ghi chú diễn giả:** $\lVert x\rVert^2=\lVert y\rVert^2=\lVert z\rVert^2=54$; $x\cdot y=14$, nên $\cos=14/54=7/27$ và góc $\approx74{,}97^\circ$; $x\cdot z=-14$ cho $105{,}03^\circ$; $y\cdot z=-54$, nên $z=-y$: chữ ký đảo hết dấu và góc $180^\circ$ khớp đúng. Mỗi vị trí khác dấu với xác suất $\theta/\pi$ khi pháp tuyến đẳng hướng; bốn pháp tuyến $\pm1$ cố định không đẳng hướng, nên Định lý 06.30 không cho bảo đảm, như Tình huống 06.3. Dùng đủ 16 pháp tuyến $\pm1$ với $\operatorname{sign}(0)=+1$, có 6 pháp tuyến tách $x$ và $y$: ước lượng $67{,}5^\circ$, vẫn lệch $7{,}5^\circ$; thêm pháp tuyến chỉ làm mịn khi chúng đẳng hướng. Nguồn: `exercises.md`, lời giải Bài tập 06.19.
+- **Quyết định:** sửa (vòng 1: công thức $\widehat\theta$ trên mặt trang, hình H-R5 thay dòng góc thật). Vòng 2: $45^\circ\cdot\kappa$; dòng lựa chọn số pháp tuyến; H-R5 thêm nhãn. Vòng 3: H-R5 «$\cos=14/54$», «lệch $15^\circ$»; ghi chú diễn giả có 16 pháp tuyến. **Mục tiêu:** 5.
+
+#### `lec06-s07-09` — Bài tập: chiếu lên ba trục
+
+- **Mạch / bước:** 7, đề Bài tập 06.20.
+- **Nguồn:** `exercises.md` Bài tập 06.20; MMDS Bài 3.7.5(a–c), §3.7.6, tr.114.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 06.20; MMDS Bài 3.7.5(a–c), tr.114):** $w_1=(1,2,3)$, $w_2=(0,2,4)$, $w_3=(4,3,2)$; chiếu lên ba trục, biên cố định."
+  - "Tọa độ thứ $i$ bằng $\xi$: thùng $\lfloor\xi/a\rfloor$ của trục $i$."
+  - "Cặp là ứng viên khi cùng thùng ở ít nhất một trục."
+  - "(a) Gán thùng với $a=1$; (b) với $a=2$; (c) tìm cặp ứng viên ở hai trường hợp."
+- **Ghi chú diễn giả:** cùng ba điểm với Ví dụ 06.16; đây là ghép ít nhất một ba hàm, $r=1$. Chỉ so thùng trong cùng một trục; số hiệu trục là một phần của khóa. Nguồn: `exercises.md`, Bài tập 06.20; MMDS Bài 3.7.5.
+- **Quyết định:** sửa (vòng 1: nghĩa của $\xi$). **Mục tiêu:** 6.
+
+#### `lec06-s07-10` — Bài tập: chiếu lên ba trục
+
+- **Mạch / bước:** 7, lời giải Bài tập 06.20.
+- **Loại NT30:** bảng và so sánh (H-R6).
+- **Nguồn:** lời giải Bài tập 06.20.
+- **Mặt trang:**
+  - "**Lời giải:** TẠO-ỨNG-VIÊN-THEO-HỌ, $r=1$, $b=3$; *lập khóa*:"
+  - bảng `Điểm | $a=1$ | $a=2$`: $w_1$ | $(1,2,3)$ | $(0,1,1)$; $w_2$ | $(0,2,4)$ | $(0,1,2)$; $w_3$ | $(4,3,2)$ | $(2,1,1)$
+  - "*phát cặp*, $a=1$: $(1,2)$, cách $\sqrt2$."
+  - "$a=2$: cả ba; $(2,3)$ cách $\sqrt{21}$."
+  - "$a$ cỡ cặp gần; gấp đôi nhận cặp xa nhất."
+- **Hình:** `ba-truc-hai-thung-slide.svg` (H-R6). Ba trục ngang «trục 1», «trục 2», «trục 3», vạch 0 đến 5; biên $a=1$ vạch mảnh tại mọi số nguyên, biên $a=2$ vạch đậm tại 0, 2, 4; chấm «1», «2», «3» tại tọa độ (trục 1: 1, 0, 4; trục 2: 2, 2, 3, hai chấm trùng đặt lệch; trục 3: 3, 4, 2); khung viền đậm quanh nhóm chung thùng khi $a=2$ ({1,2} ở trục 1; {1,2,3} ở trục 2; {1,3} ở trục 3), khung viền đứt quanh {1,2} của $a=1$ ở trục 2. Phần tô: khung {1,2,3} ở trục 2.
+- **Ghi chú diễn giả:** các bước *lập khóa*, *chèn thùng*, *phát cặp* của TẠO-ỨNG-VIÊN-THEO-HỌ, mỗi nhóm một hàm. Khoảng cách: $\lVert w_1-w_2\rVert=\sqrt2\approx1{,}41$, $\lVert w_1-w_3\rVert=\sqrt{11}\approx3{,}32$, $\lVert w_2-w_3\rVert=\sqrt{21}\approx4{,}58$. $a=1$ chỉ giữ cặp gần nhất; $a=2$ nhận cả cặp xa nhất. Ở trục 1 với $a=1$, biên cố định tại 1 tách $w_1$, $w_2$ như Ví dụ 06.16. Hàm cố định nên không có xác suất nào được bảo đảm; độ dịch ngẫu nhiên của Định nghĩa 06.32 sửa điều này. Nguồn: `exercises.md`, lời giải Bài tập 06.20.
+- **Quyết định:** sửa (vòng 1: mở bằng "Lời giải:", gọi tên thủ tục, khoảng cách, hình H-R6). Vòng 2: nhãn bước; dòng chọn $a$. **Mục tiêu:** 6.
+
+#### `lec06-s07-11` — Bài tập: vân tay với 2 048 hàm
+
+- **Mạch / bước:** 7, đề Bài tập 06.28.
+- **Nguồn:** `exercises.md` Bài tập 06.28; MMDS Bài 3.8.2, §3.8.7, tr.121.
+- **Mặt trang:**
+  - "**Câu hỏi (Bài tập 06.28; MMDS Bài 3.8.2, tr.121):**"
+  - "**Mô hình:** ô có điểm: $0{,}2$; cùng ngón giữ điểm: $0{,}8$."
+  - "Một hàm chọn ba ô; ảnh vào thùng khi có điểm ở cả ba ô."
+  - "(a) Ít nhất một $2\,048$ hàm: ứng viên khác ngón, sót cùng ngón."
+  - "(b) Đồng thời hai nhóm, mỗi nhóm ít nhất một $1\,024$ hàm."
+- **Hình:** `luoi-van-tay-slide.svg` (H-R7, bản trang chiếu của `phep-thu-van-tay.svg` trong ghi chú, cùng dữ liệu, NT25). Lưới 6×6 ô, ba ô viền đậm nhãn «ba ô»; ảnh A có chấm ở đủ ba ô, nhãn «vào thùng»; ảnh B thiếu một ô, nhãn «không vào»; chú thích «điểm đặc trưng», «mỗi ô: 0,2», «giữ mỗi điểm: 0,8» (vòng 3 thay «cùng ngón: 0,8»); vòng 3 thêm ảnh A′ cùng ngón với A, giữ chấm ở cả ba ô, nhãn «giữ cả ba». Phần tô: ba ô của hàm.
+- **Ghi chú diễn giả:** đề dùng các giả thiết độc lập của Tình huống 06.2. Một hàm đưa hai ảnh khác ngón vào thùng chung với xác suất $p_F=(0{,}2^3)^2$, hai ảnh cùng ngón với $p_T=0{,}2^3\cdot0{,}8^3$; dùng Mệnh đề 06.24. Hai cách dùng cùng $2\,048$ hàm. Nguồn: `exercises.md`, Bài tập 06.28; MMDS Bài 3.8.2.
+- **Quyết định:** sửa (vòng 1: dòng "Mô hình:", điều kiện vào thùng, hai câu hỏi viết lại theo `exercises.md`, hình H-R7). Vòng 3: H-R7 thêm ảnh A′. **Mục tiêu:** 4.
+
+#### `lec06-s07-12` — Bài tập: vân tay với 2 048 hàm
+
+- **Mạch / bước:** 7, lời giải Bài tập 06.28.
+- **Loại NT30:** bảng.
+- **Nguồn:** lời giải Bài tập 06.28.
+- **Mặt trang:**
+  - "**Lời giải:** một hàm, $p_F$ khác ngón, $p_T$ cùng ngón:"
+  - công thức hiển thị: $p_F=(0{,}2^3)^2=0{,}000064,\qquad p_T=0{,}2^3\cdot0{,}8^3=0{,}004096$
+  - bảng `Cách ghép | Ứng viên khác ngón | Sót cùng ngón`: ít nhất một $1\,024$ | $1-(1-p_F)^{1024}\approx0{,}0634$ | $(1-p_T)^{1024}\approx0{,}01495$; ít nhất một $2\,048$ | $1-(1-p_F)^{2048}\approx0{,}1228$ | $(1-p_T)^{2048}\approx0{,}000224$; hai lần $1\,024$, giao | $0{,}0634^2\approx0{,}004024$ | $1-(1-0{,}01495)^2\approx0{,}0297$
+  - "**Kết luận:** so đắt: hai nhóm; sót đắt: một nhóm."
+- **Ghi chú diễn giả:** $p_F=(0{,}2^3)^2=0{,}000064$, $p_T=0{,}2^3\cdot0{,}8^3=0{,}004096$. Hàng mốc: một nhóm $1\,024$ hàm cho $1-(1-p_F)^{1024}\approx0{,}0634$ và $(1-p_T)^{1024}\approx0{,}01495$. Kiểm $e^{-0{,}131072}\approx0{,}87715$, nên $1-(1-p_F)^{2048}\approx0{,}1228$. Hai nhóm cho ứng viên giả ít hơn khoảng 30 lần ($0{,}122849/0{,}004024\approx30{,}5$); một nhóm $2\,048$ sót ít hơn khoảng 130 lần ($0{,}029680/0{,}000224\approx132$). Giá trị $0{,}000224$ là cận dưới của xác suất sót thật, theo bất đẳng thức Jensen như Tình huống 06.2. Nguồn: `exercises.md`, lời giải Bài tập 06.28.
+- **Quyết định:** sửa (vòng 1: hàng mốc, tên phép ghép ở cột đầu, dòng "Kết luận:" nêu lựa chọn). Vòng 2: công thức $p_F$, $p_T$; số $0{,}01495$ thống nhất; cài bằng giao; cùng $2\,048$ hàm. Vòng 3: lời giải nói $p_F$, $p_T$ là gì; hàng "hai lần, giao". **Mục tiêu:** 4.
+
+## 7. Bản đồ mục tiêu (NT34)
+
+Mục tiêu 1–4, 6 đúng nguyên văn ghi chú; mục tiêu 5 rút gọn (mục 13). Cột "Bài tập" ghi bài trong ghi chú trước, bài của `exercises.md` sau dấu chấm phẩy (bảng "Mục tiêu và bài tập" của tệp bài tập). Cột "Trang sinh viên làm" là trang có "Câu hỏi:" hay bài tập kiểm đúng động từ của mục tiêu.
+
+| Mục tiêu | Trang | Trang sinh viên làm | Bài tập |
 |---|---|---|---|
-| 1 | 8 → 8 | 10 → 10 | 0 |
-| 2 | 17 → 17 | 30 → 29 | s02-12 2,5 → 2; s02-14 3 → 2,5 |
-| 3 | 14 → 14 | 28 → 27 | s03-07 3 → 2,5; s03-13 3 → 2,5 |
-| 4 | 15 → 16 | 25,5 → 26 | −s04-14 (1,5); +s04-15 (1,5); +s04-16 (2); s04-05, s04-09 2,5 → 2; s04-07 2 → 1,5 |
-| 5 | 9 → 12 | 15,5 → 18 | +s05-09 (1,5), +s05-10 (2), +s05-11 (1,5); s05-01, s05-03, s05-04 2,5 → 2; s05-02 2 → 1,5; s05-07 1,5 → 1 |
-| 6 | 7 → 7 | 11 → 10 | +s06-09 (1); −s06-04 (2) |
-| 7 | 8 → 15 | 60 → 60 | mỗi bài chia phút cũ cho trang đề và trang "Lời giải:" |
+| 1. Lập vết phân dải chữ ký và xác minh ứng viên | `s01-06`, `s01-07`, `s01-08`, `s02-02` … `s02-08`, `s02-12` | `s02-06` ▶, `s02-12` | 06.1; 06.24 |
+| 2. Tính xác suất, số ứng viên và chi phí | `s02-01`, `s02-09`, `s02-10`, `s02-11`, `s03-07`, `s03-08`, `s03-09`, `s06-01`, `s06-04`, `s06-07`, `s07-02` | `s03-09`, `s06-07` (câu 1), `s07-02` | 06.1, 06.2, 06.4, 06.10; 06.15, 06.30 |
+| 3. Chọn số dải và số hàng theo ngưỡng | `s03-01` … `s03-06`, `s03-09`, `s07-04` | `s03-05` ▶, `s07-04` | 06.3; 06.16, 06.30 |
+| 4. Tính bộ tham số của họ sau phép ghép | `s04-02` … `s04-13`, `s06-06`, `s06-07`, `s07-06`, `s07-12` | `s04-13`, `s06-06`, `s06-07` (câu 3), `s07-06` | 06.6, 06.7; 06.12, 06.17, 06.28, 06.29 |
+| 5. Chứng minh xác suất cùng dấu theo góc | `s05-03` … `s05-07`, `s05-13`, `s07-08` | `s05-05` ("Câu hỏi:" vì sao mỗi cung dài $\theta$), `s05-13` | 06.8; 06.13, 06.19, 06.22, 06.25, 06.31 |
+| 6. Chọn họ băm theo độ đo của dữ liệu | `s01-09`, `s01-10`, `s01-11`, `s04-01`, `s05-01`, `s05-02`, `s05-08` … `s05-12`, `s06-03`, `s06-05`, `s06-07`, `s07-10` | `s06-07` (câu 2: giữ góc $\le\pi/6$, loại góc $\ge\pi/2$, chọn họ và bộ tham số), `s06-03` (H22), `s07-10` | 06.5, 06.7, 06.9, 06.10; 06.11, 06.14, 06.18, 06.20, 06.21, 06.26 |
 
-## Ngoại lệ mật độ và bố cục
+Trang không phục vụ mục tiêu riêng: bìa, "Tiên quyết và quy ước", "Nội dung", "Vấn đề trung tâm" (`s01-05`), trang tiêu đề mạch, "Bài tập về nhà" (`s06-08`), "Tài liệu tham khảo" (khung NT11, NT15, NT-DSFA-10). Phần đọc thêm của ghi chú (khoảng cách chỉnh sửa, 06.37–06.39) không có trang; Bài tập 06.23 thuộc phần đó.
 
-- `lec06-s01-07` (Nội dung): 8 dòng, vì trang phải liệt kê đủ bảy mạch và dòng Đọc trước; danh sách chia hai cột trong `agenda-slide` để vừa khung, không thu nhỏ chữ.
-- `lec06-s01-01` (bìa): câu luận đề 24 âm tiết, trong trần 25 của bìa, vì viết đầy đủ "Băm nhạy cảm theo tính cục bộ (locality-sensitive hashing, LSH)" và "thùng (bucket)" ở lần đầu.
-- Trang tiêu đề mạch 3–7: dòng dẫn 21–23 âm tiết, trong trần 25 âm tiết của dòng dẫn.
-- `lec06-s02-08`: giả mã 12 dòng đứng riêng, kèm một thẻ trạng thái nhỏ, đúng quy định giả mã dài hơn tám dòng.
-- Trang trần 80 âm tiết: `lec06-s01-02` (mục tiêu, 76), `lec06-s06-01` (tổng kết, 78), `lec06-s06-05` (bảng kết quả, 63), `lec06-s06-02` (bảng thuật toán, 53), `lec06-s04-10` (bảng chi phí, 69), `lec06-s07-07` (đề recitation, 71). Không trang nội dung nào vượt 60 âm tiết.
-- Lượt sửa deck sau năm báo cáo (2026-10-14), đếm bằng `density.py` của vai sinh viên (token có chữ hoặc chữ số, ô chỉ có số bị bỏ): trang trần 80 là `lec06-s01-02` (79), `lec06-s01-07` (56), `lec06-s02-13` (67), `lec06-s02-16` (41; 40 sau lượt sửa cuối), `lec06-s04-10` (76), `lec06-s06-05` (78), `lec06-s06-02` (74; 76 sau lượt sửa cuối), `lec06-s06-01` (73; 76 sau lượt sửa cuối), `lec06-s06-08` (65, trang nguồn, ngoại lệ mới: trang tổng kết liệt kê nguồn và móc nối Bài 07) và bảy trang đề recitation (29–77). Mọi trang trần 60 có ≤ 60 âm tiết, mọi dòng ≤ 20 âm tiết.
-- Trang có bảng dữ liệu (s02-02, s02-04, s02-05, s02-14, s03-06, s04-01, s04-04, s04-06, s07-02) đếm 7 dòng vì hàng tiêu đề và mỗi hàng bảng là một dòng; bảng chi phí và bảng so sánh (s02-13, s04-10, s06-05) theo trần 8 hàng. Bảng `lec06-s06-05` có đúng 8 hàng gồm hàng tiêu đề.
-- Trang đề recitation giữ một dòng ngắn "Nguồn: MMDS, Bài …, tr.…" (lớp `ex-note`) theo quyết định của điều phối viên; từ lượt sửa deck sau năm báo cáo, tên đầy đủ của sách và chữ viết tắt MMDS đã có ở trang Nội dung.
+## 8. Câu hỏi của mạch (NT33)
 
-- **Sửa 2026-11-13** (đếm bằng `check_deck.py` của điều phối viên: token có chữ, bỏ tiêu đề, KaTeX, `pre`, hình, ô chỉ có số; mục tiêu đếm lại bằng tay). Trang trần 80: `lec06-s01-02` (mục tiêu, 78; đếm tay 19 + 11 + 14 + 19 + 15), `lec06-s02-13` (bảng chi phí, 66), `lec06-s04-10` (bảng chi phí, 75; thêm hàng "So hai chữ ký"), `lec06-s06-05` (bảng kết quả, 80), `lec06-s06-02` (bảng thuật toán, 62), `lec06-s06-01` (tổng kết, 73; 70 sau kiểm lại), `lec06-s06-08` (trang nguồn, 61), `lec06-s07-07` (đề recitation, 75). Mọi trang khác ≤ 60: `lec06-s01-06` 60, `lec06-s02-01` 60, `lec06-s05-10` 60, `lec06-s05-09` 59, `lec06-s06-03` 57. Trang bảng 7–8 dòng: `lec06-s05-03` (7, thêm dòng "Tính"), `lec06-s04-10` (8), `lec06-s06-05` (8), `lec06-s07-11` (7), `lec06-s07-14` (8), `lec06-s07-15` (7). Ghi chú diễn giả trên 150 âm tiết: `lec06-s06-03` (186, lời giải bốn câu, trần ~250), `lec06-s02-09` (155, tính đúng, không đổi).
-
-## Quy tắc thể hiện và giới hạn chung
-
-Dùng hệ lớp của `lecture-style.css`: trang tiêu đề/mục lục như Lecture 02, `example-slide`, `ex-grid2`, `ex-card`, `ex-equation`, `ex-table`, `ex-code`, `ex-note`, `ex-source`, và `cost-slide`. Tỷ lệ các vùng dưới đây là quyết định bố cục, không là chỉ dẫn giảm cỡ chữ. Bảng là HTML, công thức là KaTeX, giả mã là `pre/code` có `data-trim`; sơ đồ và hình học dùng SVG vẽ lại. Không dùng `fragment`.
-
-Mỗi phiếu chỉ định một trọng tâm và thứ tự đọc. Dữ kiện/giả thiết quyết định kết luận hiện trên mặt trang. Ghi chú mở rộng chứng minh, biên, lỗi và nguồn. Nếu nội dung vượt khung ở pha 2, tách trang và quay lại gate cho phạm vi thay đổi cùng hai trang lân cận; không giảm thang chữ. Những dữ kiện dùng chung viện dẫn V01–V12 trong outline; phiếu vẫn nêu giá trị cần quan sát. Không dùng màu làm dấu phân biệt duy nhất.
-
-## Phiếu từng trang
-
-Cập nhật 2026-10-14: phiếu được xếp theo thứ tự trang của deck sau căn chỉnh văn phong (77 trang, bảy mạch; 78 trang từ lượt sửa deck sau năm báo cáo). Mỗi phiếu cũ giữ nội dung lập kế hoạch ban đầu và thêm dòng **Căn chỉnh 2026-10-14** ghi quyết định, lý do, số âm tiết mặt trang trước → sau (đếm bằng `dens.py`, không tính tiêu đề, công thức, giả mã, ô số và ghi chú diễn giả), tiêu đề cũ nếu đổi và loại bài tập. Dòng **Ánh xạ ghi chú** đổi từ mã N sang `note-topic-id` và số hiệu của ghi chú bài giảng. Phiếu mới (6 trang tiêu đề mạch, 4 trang thêm, 7 trang tách) có đủ các trường: mạch, mục đích, thao tác của sinh viên, đối tượng trung tâm, dữ kiện kế thừa, kiến thức đầu vào, sản phẩm, bằng chứng, kết nối, nguồn, quyết định và thời lượng. Nội dung mặt trang hiện hành là tệp HTML; trường "Nội dung công khai dự kiến" của phiếu cũ là bản kế hoạch trước căn chỉnh.
-
-### Mạch 1. Bài toán tìm cặp tương đồng
-
-#### lec06-s01-01 — Tìm cặp tương đồng bằng LSH
-
-- **Mục đích và vai trò:** Định vị bài trong mạch biểu diễn và tìm cặp.
-- **Thông điệp:** Bài học xây cơ chế chọn cặp sau khi đã có chữ ký.
-- **Nội dung công khai dự kiến:** Tên bài; tên học phần; học kỳ 1, năm học 2026–2027; “Băm nhạy cảm theo tính cục bộ (LSH)”.
-- **Đầu vào và giả thiết:** Bài 05 đã cung cấp chữ ký MinHash.
-- **Dữ kiện, hình thức hóa và vết chạy:** Không có ví dụ số; tên và số bài theo source.md.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Tiêu đề lớn ở giữa trên; học phần và học kỳ phía dưới theo title-slide. Một cụm tên giúp sinh viên năm 2 nhận nhiệm vụ mới; không thêm công thức hay mục tiêu dài.
-- **Kết nối vào–ra:** Nhận kết quả Bài 05; trang nội dung xác định những thành phần của quy trình cần xây.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Chữ ký là đầu vào của bước chọn cặp. Việc biểu diễn từng tài liệu đã được giải quyết ở Bài 05; bài này xét việc tổ chức phép so giữa nhiều tài liệu.
-- **Nguồn:** sources/source.md, bảng Thứ tự đề xuất, dòng 6; B §3.4 tr.91–92/PDF 20–21.
-- **Ánh xạ ghi chú:** `lec-06-topic-01` (mã cũ `N01`); số hiệu: mở chương. **Thời lượng:** 0,5 phút (trước 0.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: câu luận đề lên bìa và viết đầy đủ LSH; nguồn chuyển vào ghi chú diễn giả. Âm tiết mặt trang 32 → 49.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11: viết đầy đủ "locality-sensitive hashing" và "(bucket)" trong câu luận đề (24 âm tiết, trần 25 của bìa); ghi chú bỏ mẫu dấu hai chấm báo kịch tính. Âm tiết mặt trang 51 → 51.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả bỏ câu lấy "Bài này" làm chủ ngữ (F20). Âm tiết mặt trang 49 → 49.
-
-#### lec06-s01-06 — Tiên quyết và quy ước
-
-- **Mạch và mục đích:** Mạch 1, giới thiệu. Nêu lại ba kết quả Bài 05 và quy ước ký hiệu trước khi dùng.
-- **Thao tác của sinh viên:** Đọc ba dòng Nhắc lại và hai dòng Ký hiệu; đối chiếu $s$ với $\widehat s$.
-- **Đối tượng trung tâm:** Định lý MinHash $\Pr[h_\pi(A)=h_\pi(B)]=\mathrm{SIM}(A,B)$ và ma trận $\mathrm{SIG}\in V^{n\times C}$.
-- **Dữ kiện và ký hiệu kế thừa:** Jaccard, MinHash, chữ ký từ ghi chú Bài 05, Mục 2, 6, 7.
-- **Kiến thức đầu vào:** Xác suất cơ bản, tập hợp.
-- **Sản phẩm học tập:** Danh sách ký hiệu dùng trong bài.
-- **Bằng chứng kiểm tra:** Câu 3–4 của trang câu hỏi s01-05 (phân biệt $s$ với $\widehat s$).
-- **Kết nối vào–ra:** Vào: bìa. Ra: mục tiêu học tập và nội dung dùng các ký hiệu này.
-- **Nguồn:** Ghi chú Bài 05; MMDS §3.3.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: mạch mở đầu bắt buộc có trang Nhắc lại/Ký hiệu. Âm tiết mặt trang — → 58.
-- **Ánh xạ ghi chú:** `lec-06-topic-18`; số hiệu: Kiến thức tiên quyết; Nhận xét 06.2. **Thời lượng:** 1,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (sinh viên): bỏ $V$ chưa định nghĩa, viết "$\mathrm{SIG}$ cỡ $n\times C$". Âm tiết mặt trang 58 → 59.
-- **Sửa 2026-11-13:** quyết định `sửa`: F10, thêm dòng "Nhắc lại:" biến cố bù, độc lập, chặn hợp, tuyến tính kỳ vọng, Cauchy–Schwarz (ghi chú, Kiến thức tiên quyết); gộp hai dòng "Ký hiệu:" và tách dòng "Quy ước:" để giữ ≤ 6 dòng, ≤ 60 âm tiết; ghi chú diễn giả dẫn Định lý 05.10, Mệnh đề 05.12, nêu bất đẳng thức Jensen, bỏ câu chỉ đường tới ghi chú Bài 05 (F20). Âm tiết mặt trang 59 → 60.
-
-#### lec06-s01-02 — Mục tiêu học tập
-
-- **Mục đích và vai trò:** Nhận diện thứ tự bảy phần và ba năng lực quan sát được của bài học.
-- **Thông điệp:** Tạo và xác minh tập ứng viên, tính xác suất để chọn tham số, và chọn họ băm theo độ đo là ba đầu ra học tập.
-- **Nội dung công khai dự kiến:** Bài toán tìm cặp tương đồng Phân dải chữ ký MinHash Khoảng cách và họ nhạy cảm Các họ băm theo độ đo Ứng dụng tìm cặp tương đồng Tổng kết và tự kiểm tra Bài tập vận dụng Mục tiêu học tập Tạo và xác minh tập cặp ứng viên bằng phân dải chữ ký. Tính xác suất một cặp thành ứng viên; chọn số dải, số hàng và cách ghép AND/OR. Chọn họ băm theo độ đo và áp dụng cho thực thể, vân tay, bản tin.
-- **Đầu vào và giả thiết:** Tên bài và chữ ký.
-- **Dữ kiện, hình thức hóa và vết chạy:** Không áp dụng ví dụ số.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Hai vùng: danh mục bảy phần 60% bên trái; ba mục tiêu 40% bên phải. Tiêu đề và mục lục giữ cỡ chữ agenda-slide; mục tiêu dùng cỡ chữ nội dung của example-slide. CSS chỉ chia lưới, không đổi font. Đọc mục tiêu rồi liên hệ từng phần; ba mục tiêu gộp MT1–MT6, được kiểm ở phần kết.
-- **Kết nối vào–ra:** Chữ ký Bài 05 → ba sản phẩm học tập; số cặp của kho triệu tài liệu tạo nhu cầu đầu tiên. Kết bài s06-03/04 kiểm lại ba năng lực.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Phần 1 đặt bài toán: sau khi có chữ ký, số cặp vẫn tăng bậc hai. Phần 2 chia chữ ký thành dải để sinh cặp ứng viên, xác minh chúng, rồi tính xác suất và chi phí. Phần 3 và 4 mở rộng cách làm từ Jaccard sang các độ đo khác qua khái niệm họ băm nhạy cảm. Phần 5 áp dụng vào ba bài toán của sách. Ba mục tiêu được kiểm ở các trang câu hỏi cuối mỗi phần và ở phần tổng kết; mục tiêu 2 bao gồm phép ghép AND/OR của phần 3, mục tiêu 3 bao gồm ba ứng dụng của phần 5.
-- **Nguồn:** B § §3.4–3.8 tr.91–122; outline mục 5.
-- **Ánh xạ ghi chú:** `lec-06-topic-01` (mã cũ `N01`); số hiệu: Mục tiêu học tập. **Thời lượng:** 1 phút (trước 1 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `tách`: trang gộp mục lục và mục tiêu 89 âm tiết vượt trần 80; tách thành Mục tiêu và Nội dung. Âm tiết mặt trang 89 → 76. Tiêu đề cũ: “Nội dung và mục tiêu”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B2, B6, B11: mục tiêu viết bằng lời thay $P_{b,r}(s)$ và $(d_1,d_2,p_1,p_2)$; "dải (band)"; ghi chú nêu thao tác mỗi mục tiêu đòi, bỏ bảng ánh xạ điều phối. Âm tiết mặt trang 76 → 79.
-- **Sửa 2026-11-13:** quyết định `sửa`: F4, năm mục tiêu viết lại theo ghi chú (note:11–15): phân biệt ứng viên giả/cặp bỏ sót và chứng minh đầu ra đúng; đếm công việc phát cặp, xác minh; năm độ đo; chi phí chữ ký; đối sánh thực thể, vân tay, bản tin. Đếm tay (token có chữ, bỏ KaTeX): 19 + 11 + 14 + 19 + 15 = 78 ≤ 80; mỗi dòng ≤ 20. Âm tiết mặt trang 79 → 78.
-
-#### lec06-s01-07 — Nội dung
-
-- **Mạch và mục đích:** Mạch 1, giới thiệu. Liệt kê bảy mạch với số và tên trùng trang tiêu đề mạch; dòng Đọc trước.
-- **Thao tác của sinh viên:** Đọc thứ tự mạch; mở giáo trình đúng mục.
-- **Đối tượng trung tâm:** Danh sách bảy mạch.
-- **Dữ kiện và ký hiệu kế thừa:** Mục tiêu học tập ở trang trước.
-- **Kiến thức đầu vào:** Không.
-- **Sản phẩm học tập:** Lộ trình bài học.
-- **Bằng chứng kiểm tra:** Số mạch trên trang khớp `#/N` (kiểm bằng trình duyệt).
-- **Kết nối vào–ra:** Vào: mục tiêu. Ra: vấn đề trung tâm trả lời theo cùng số mạch.
-- **Nguồn:** MMDS §§3.4–3.8, tr.91–122.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: phần mục lục tách từ trang gộp; ol 1–7 khớp tên trang tiêu đề mạch, thêm Đọc trước. Âm tiết mặt trang — → 45.
-- **Ánh xạ ghi chú:** `lec-06-topic-01`; số hiệu: —. **Thời lượng:** 0,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11: viết đầy đủ tác giả, tên sách và "MMDS, ấn bản 3"; ghi chú bỏ nhãn "Mạch N", nêu mạch 4 và 5 là hai nhánh song song. Âm tiết mặt trang 47 → 56.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: trung bình (rà lại mạch): ghi chú nêu đúng phạm vi song song, phần ứng dụng dùng lại thuật toán tổng quát. Âm tiết mặt trang 56 → 56.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả bỏ "thuật toán tìm cặp với họ nhạy cảm" (F2, trang s04-14 bị bỏ); mạch 4 mô tả theo Mục 4 của ghi chú. Âm tiết mặt trang 53 → 53.
-
-#### lec06-s01-08 — Vấn đề trung tâm
-
-- **Mạch và mục đích:** Mạch 1, giới thiệu. Nêu bài toán dữ liệu lớn trong một dòng và câu trả lời có điều kiện của mạch 2–6.
-- **Thao tác của sinh viên:** Đọc nhu cầu; đối chiếu năm dòng với sáu dòng trả lời của s06-01 (bốn dòng đầu tương ứng dòng 1–4, dòng cuối và nhu cầu tương ứng dòng 5–6); mạch 7 là bài tập nên không có dòng riêng.
-- **Đối tượng trung tâm:** Kho $10^6$ tài liệu, khoảng $5\cdot10^{11}$ cặp.
-- **Dữ kiện và ký hiệu kế thừa:** Ví dụ 3.10 (số tài liệu, số cặp).
-- **Kiến thức đầu vào:** Tổ hợp chập hai.
-- **Sản phẩm học tập:** Năm dòng trả lời có điều kiện, thu hồi bằng sáu dòng có số ở s06-01.
-- **Bằng chứng kiểm tra:** Trang s06-01 trả lời theo cùng thứ tự các dòng.
-- **Kết nối vào–ra:** Vào: nội dung. Ra: ví dụ kho một triệu tài liệu cho số liệu chi tiết.
-- **Nguồn:** MMDS Ví dụ 3.10, tr.92.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: mạch mở đầu bắt buộc có trang vấn đề trung tâm; mỗi dòng 2–6 là câu trả lời có điều kiện của mạch cùng số. Âm tiết mặt trang — → 59.
-- **Ánh xạ ghi chú:** `lec-06-topic-01`; số hiệu: Hệ quả 06.8 (dòng 2). **Thời lượng:** 1,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: A1, B1: năm dòng viết bằng lời, không ký hiệu chưa định nghĩa; dòng AND/OR nêu đúng cơ chế AND rồi OR với hàm độc lập; dòng cuối là giới hạn chung; bỏ số $5\cdot10^{11}$ trước khi được tính; danh sách không đánh số theo mạch; ghi chú bỏ câu chỉ đường. Âm tiết mặt trang 59 → 59.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ (rà lại mạch): dòng cuối thành kết luận có điều kiện "Chưa giả thiết phân bố tương đồng: xấu nhất xét mọi cặp"; rút dòng 1–2 để giữ trần 60. Âm tiết mặt trang 59 → 60.
-- **Sửa 2026-11-13:** quyết định `sửa`: F14, mỗi dòng là câu trả lời có điều kiện kèm số của ghi chú (Ví dụ 06.4, 06.12; ba họ; Nhận xét 06.40; Mục 2.5); ghi chú diễn giả bỏ câu chỉ đường "Dòng đầu… Dòng thứ hai…" (F20) và đưa trường hợp xấu nhất $K=\binom C2$ vào ghi chú. Âm tiết mặt trang 60 → 59.
-- **Sửa sau kiểm lại 2026-11-13:** mục 7, 9: dòng ba họ thêm "($D=2$)" cho Euclid; ghi chú diễn giả thay "Dòng cuối" bằng tên kết quả ($\mathbb E[K]\le N+10^8$). Âm tiết mặt trang 59 → 59.
-
-#### lec06-s01-03 — Ví dụ: kho một triệu tài liệu
-
-- **Mục đích và vai trò:** Tính riêng dung lượng chữ ký và số phép so cặp.
-- **Thông điệp:** Dung lượng chữ ký tuyến tính không làm số cặp mất bậc hai.
-- **Nội dung công khai dự kiến:** $C=10^6$ tài liệu, chữ ký $n=250$ thành phần, 4 byte/thành phần. Dung lượng chữ ký $10^6\cdot250\cdot4=10^9$ byte Số cặp cần so $\binom{10^6}{2}=499\,999\,500\,000$ Giả sử mỗi cặp mất $1\,\mu s$: tổng thời gian khoảng $5{,}79$ ngày. Chữ ký giảm chi phí mỗi cặp; số cặp vẫn tăng bậc hai.
-- **Đầu vào và giả thiết:** Tổ hợp chập 2; byte và đơn vị thời gian.
-- **Dữ kiện, hình thức hóa và vết chạy:** V01; $10^6\cdot250\cdot4$; $499999500000\cdot10^{-6}/86400=5{,}78703125$. Giả định thời gian, không phép đo.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Trái 45% là phép tính dung lượng; phải 55% là số cặp và thời gian. Đọc cùng $C$ trên hai nhánh. Năm 2 cần tách hai đại lượng có đơn vị khác; diễn giải thời gian chi tiết vào notes.
-- **Kết nối vào–ra:** Bản đồ mục 1→giới hạn số cặp; giới hạn dẫn tới đặc tả chỉ tìm cặp đạt ngưỡng.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Ví dụ 3.10 là phép tính minh họa của sách. Nếu bài toán yêu cầu xuất độ tương đồng của mọi cặp thì kích thước đầu ra đã là bậc hai. Nhu cầu ở đây chỉ gồm những cặp đủ tương đồng.
-- **Nguồn:** B Ex 3.10 tr.92/PDF 21; M PDF 24; S3 PDF 10–14.
-- **Ánh xạ ghi chú:** `lec-06-topic-01` (mã cũ `N01`); số hiệu: Ví dụ 06.1. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: đổi sang khuôn trang ví dụ (dữ kiện, yêu cầu, bước, Kết luận); bỏ dòng nguồn. Âm tiết mặt trang 46 → 51. Tiêu đề cũ: “Chi phí so sánh mọi cặp chữ ký”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ: thêm bước $499\,999{,}5$ giây; kết luận nêu chữ ký $10^9$ byte; ghi chú bỏ "bản soạn", mở bằng việc tính số của vấn đề trung tâm. Âm tiết mặt trang 52 → 52.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ (rà lại toán): đơn vị $1\,\mu\mathrm{s}$. Âm tiết mặt trang 52 → 52.
-- **Sửa 2026-11-13:** quyết định `sửa`: F19, câu "giả định minh họa, không phải số đo" thay bằng "Giả định mỗi lần so một cặp chữ ký mất $1\,\mu$s" (note:80); dẫn Ví dụ 06.1. Âm tiết mặt trang 51 → 51.
-
-#### lec06-s01-04 — Bài toán tìm cặp tương đồng
-
-- **Mục đích và vai trò:** Nêu dữ liệu đã có và tiêu chuẩn chấp nhận cặp.
-- **Thông điệp:** Bài toán nhận các tập, chữ ký và ngưỡng, trả mọi cặp đạt ngưỡng; cách làm là chỉ xác minh cặp ứng viên, chấp nhận khả năng bỏ sót.
-- **Nội dung công khai dự kiến:** Đầu vào: các tập $S_1,\ldots,S_C$ hữu hạn, không rỗng; ma trận chữ ký $\mathrm{SIG}$ cỡ $n\times C$; ngưỡng $t\in[0,1]$. Đầu ra: mọi cặp $c<d$ có $\mathrm{SIM}(S_c,S_d)\ge t$. [Hình: Chữ ký tạo khóa dải, sinh cặp ứng viên duy nhất rồi xác minh trên tập gốc.] Chỉ xác minh các cặp ứng viên; đổi lại, cặp đạt ngưỡng có thể bị bỏ sót.
-- **Đầu vào và giả thiết:** Jaccard, MinHash Bài 05; cùng phép thử theo hàng.
-- **Dữ kiện, hình thức hóa và vết chạy:** Ký hiệu $C,n,\mathrm{SIG},s,\widehat s$ giữ Bài 05. Chưa dùng $b,r$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Hai dòng “Đầu vào”, “Đầu ra” ở trên; sơ đồ quy trình rộng ở giữa; câu chốt về cách làm và khả năng bỏ sót ở cuối. Ký hiệu phụ ($V$, $s$, $\widehat s$, tính chất MinHash) nằm trong ghi chú để mặt trang chỉ còn bài toán.
-- **Kết nối vào–ra:** Số cặp quá lớn→cặp cần tìm; kiểm tra mở đầu xác nhận phần chi phí còn thiếu.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Đặt $s=\mathrm{SIM}(S_c,S_d)$, tính trên hai tập gốc; $\widehat s$ là tỷ lệ thành phần trùng của hai cột chữ ký, phụ thuộc các phép thử đã lấy. $V$ là miền giá trị của một thành phần chữ ký. Bài 05 cho $\Pr[h(S_c)=h(S_d)]=s$ với MinHash lý tưởng: cặp càng tương đồng thì càng dễ trùng thành phần chữ ký, và đó là cơ sở để chọn ứng viên. Xác minh Jaccard cho một cặp là quyết định xác định; việc cặp ấy có được đưa vào tập ứng viên hay không phụ thuộc các phép thử. Hình là sơ đồ của cả quy trình; cách tạo khóa dải từ chữ ký được xây dựng ở phần 2.
-- **Nguồn:** B §3.4 tr.91–92, §3.4.3 tr.95–96; P5, commit 5530bd6, đoạn ký hiệu.
-- **Ánh xạ ghi chú:** `lec-06-topic-01` (mã cũ `N01`); số hiệu: Định nghĩa 06.1. **Thời lượng:** 2 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: nhãn Đầu vào/Đầu ra in đậm; câu luận đề đã lên bìa nên câu cuối đổi thành Lưu ý. Âm tiết mặt trang 40 → 28.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11: "cặp bỏ sót (false negative)" trong dòng Lưu ý. Âm tiết mặt trang 28 → 35.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả "(Định nghĩa 06.1)" thay "(Định nghĩa 06.1 của ghi chú)" (G4). Âm tiết mặt trang 35 → 35.
-
-#### lec06-s01-05 — Câu hỏi về bài toán tìm cặp
-
-- **Mục đích và vai trò:** Phân biệt giảm kích thước từng đối tượng với giảm số cặp.
-- **Thông điệp:** Số cặp tăng bậc hai theo số tài liệu; tập ứng viên giảm số phép xác minh; quyết định cuối dựa trên Jaccard gốc, không dựa trên tỷ lệ trùng chữ ký.
-- **Nội dung công khai dự kiến:** Câu hỏi: Với $C=10^5$ tài liệu và $1\,\mu s$ mỗi cặp, tính số cặp và tổng thời gian. So với $C=10^6$, số cặp giảm bao nhiêu lần? Trong kho $10^6$ tài liệu, bộ tạo ứng viên trả $10^6$ cặp. Số phép xác minh giảm bao nhiêu lần so với xét mọi cặp? Cặp $S_1,S_4$ của Bài 05 có $\widehat s=1$ trên hai thành phần chữ ký và $s=2/3$. Đại lượng nào quyết định cặp có đạt ngưỡng $t$?
-- **Đầu vào và giả thiết:** V01 và hợp đồng s01-04.
-- **Dữ kiện, hình thức hóa và vết chạy:** Câu 1 dùng dữ kiện luyện tập $C=10^5$; câu 2 dùng cặp $S_1,S_4$ được nhắc lại trên mặt trang; đáp án $4\,999\,950\,000$ cặp, gần 1,4 giờ, giảm khoảng 100 lần; $\widehat s=1$, $s=2/3$, quyết định theo $s$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Nhãn “Câu hỏi:” và ba câu đánh số toàn chiều rộng; dòng nguồn ghi dữ kiện luyện tập. Không câu nào có đáp án trên mặt s01-03, s01-04.
-- **Kết nối vào–ra:** Hợp đồng→tự kiểm; nhu cầu tập ứng viên dẫn vào phân dải.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Câu 1: $\binom{10^5}{2}=4\,999\,950\,000$ cặp, khoảng $5\,000$ giây, tức gần 1,4 giờ; giảm số tài liệu 10 lần làm số cặp giảm khoảng 100 lần vì số cặp tăng bậc hai. Câu 2: hai hàng chữ ký trùng nên $\widehat s=1$, còn $s=|\{a,d\}|/|\{a,c,d\}|=2/3$; quyết định dựa trên $s$, tính ở bước xác minh. Tiêu chí: thấy tăng bậc hai, phân biệt tương đồng thật với ước lượng. Câu về $10^6$ cặp ứng viên không còn trên trang này.
-- **Nguồn:** B Ex 3.10/ §3.4 tr.91–92; câu kiểm tra trực tiếp dữ kiện nguồn.
-- **Ánh xạ ghi chú:** `lec-06-topic-01` (mã cũ `N01`); số hiệu: Bài tập 06.1; Nhận xét 06.2. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tách câu dài; câu 2 cũ (bộ tạo trả $10^6$ cặp) chuyển sang trang trả lời vấn đề trung tâm làm con số thu hồi. Âm tiết mặt trang 80 → 42. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: trung bình (sư phạm), nhẹ (sinh viên): thêm "Nhắc lại:" bốn tập và chữ ký trước khi dùng; gộp thành hai câu hỏi có nhiệm vụ. Âm tiết mặt trang 42 → 43.
-- **Sửa 2026-11-13:** quyết định `sửa`: F19, bỏ "số liệu câu 1–2 là dữ kiện luyện tập"; dẫn Bài tập 06.1(b, c). Âm tiết mặt trang 43 → 43.
-
-### Mạch 2. Phân dải chữ ký MinHash
-
-#### lec06-s02-00 — 2. Phân dải chữ ký MinHash
-
-- **Mạch và vị trí:** điểm vào mạch 2; trang tiêu đề mạch `section.strand-title`, `id="mach-2"`, mở tại `#/2`.
-- **Mục đích:** nêu nhiệm vụ của mạch bằng một dòng dẫn và tối đa năm cụm từ khóa; không định nghĩa, công thức, hình hay bài tập.
-- **Thao tác của sinh viên:** đọc dòng dẫn, nhận ra kết quả kế thừa và nhiệm vụ mới.
-- **Đối tượng trung tâm:** tên mạch, trùng từng chữ với dòng 2 của trang Nội dung `lec06-s01-07`.
-- **Dữ kiện và ký hiệu kế thừa:** Ma trận chữ ký, định lý MinHash, ngưỡng $t$; kho một triệu tài liệu.
-- **Sản phẩm giao cho mạch sau:** tập ứng viên $\mathcal C$, $P_{b,r}(s)$, $Q$, $K$.
-- **Vai trò chu trình:** bước `vấn đề` của cụm phân dải: dòng dẫn nêu đúng nhu cầu gom cột giống nhau vào cùng thùng.
-- **Bằng chứng:** trang kiểm tra cuối mạch; số mạch khớp `#/2` khi duyệt bằng trình duyệt.
-- **Nguồn:** kế hoạch căn chỉnh 2026-10-14, mục A; `AGENTS.md`, "Trang tiêu đề mạch".
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: trang tiêu đề mạch bắt buộc. Âm tiết mặt trang — → 32 (dòng dẫn ≤ 25 âm tiết theo quy tắc trang tiêu đề mạch).
-- **Ánh xạ ghi chú:** `lec-06-topic-02`. **Thời lượng:** 0,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: C: ghi chú bỏ "Mạch này", "giao cho mạch sau". Âm tiết mặt trang 32 → 32.
-- **Sửa 2026-11-13:** quyết định `sửa`: F20, F23: bỏ câu "Phần này chứng minh…"; ghi chú 102 → 84 âm tiết, nêu đầu ra của mạch. Âm tiết mặt trang 32 → 32.
-
-#### lec06-s02-01 — Dải, khóa dải và cặp ứng viên
-
-- **Mục đích và vai trò:** Mô tả quy tắc đưa hai cột vào cùng nhóm.
-- **Thông điệp:** Chia chữ ký thành dải; cặp trùng toàn bộ ít nhất một dải là ứng viên, và cột càng tương đồng càng dễ thành ứng viên.
-- **Nội dung công khai dự kiến:** [Hình: Chữ ký được chia thành b dải, mỗi dải r hàng; mỗi dải tạo khóa riêng.] Chia $n=br$ hàng thành $b$ dải. Phần của một cột trong dải là bộ $r$ giá trị có thứ tự (tuple); hai cột trùng dải khi hai tuple bằng nhau. Chung ít nhất một dải → cặp ứng viên. Hai cột càng tương đồng càng dễ trùng ở ít nhất một dải. Cặp dưới ngưỡng vẫn thành ứng viên gọi là ứng viên giả. Mỗi dải dùng một bảng thùng riêng; cùng bộ giá trị ở hai dải khác nhau không vào cùng thùng.
-- **Đầu vào và giả thiết:** SIG và nhu cầu ứng viên.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT1 trực giác; chưa áp công thức xác suất.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** SVG chữ ký với ngoặc dải ở trái 60%, hai câu quy tắc ở phải 40%. Năm 2 thấy AND trong dải và OR giữa dải bằng quan hệ nhóm; ký hiệu đặt cạnh ngoặc.
-- **Kết nối vào–ra:** Ứng viên cần được tạo→nhóm các đoạn bằng nhau; SIG nhỏ cho phép chạy từng bước.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Theo §3.4.1, cách tiếp cận chung là băm mỗi đối tượng nhiều lần sao cho đối tượng tương đồng dễ vào cùng thùng hơn; cặp vào cùng thùng ở ít nhất một lần băm là cặp ứng viên. Với chữ ký MinHash, mỗi dải là một lần băm: phần $r$ giá trị của một cột trong dải tạo thành một bộ có thứ tự (tuple). Cột càng giống nhau thì từng thành phần càng dễ trùng, nên càng dễ trùng toàn bộ một dải. Cặp không tương đồng mà vẫn thành ứng viên là ứng viên giả; cặp tương đồng không thành ứng viên là cặp bị bỏ sót. So hai tuple rẻ hơn nhiều so với đọc hai tập gốc.
-- **Nguồn:** B §3.4.1 tr.92–93/PDF 21–22; M PDF 44–46.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Định nghĩa 06.3. **Thời lượng:** 1 phút (trước 1 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: mở bằng Nhu cầu; bỏ chuỗi mũi tên; tách ex-note sang ghi chú; định nghĩa cặp ứng viên bằng "gọi là". Âm tiết mặt trang 84 → 59. Tiêu đề cũ: “Ý tưởng phân dải chữ ký”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B12, B11: thêm dòng ví dụ dẫn nhập (cột 2 và 4 cùng $(0,2,1)$), đổi "Ý nghĩa" thành "Trực quan." đặt trước định nghĩa; "cặp ứng viên (candidate pair)". Âm tiết mặt trang 59 → 59.
-- **Sửa 2026-11-13:** quyết định `sửa`: F17, "Nhu cầu:" có số ($10^9$ byte, $499\,999\,500\,000$ cặp); thêm dòng "Băm một hàng: cặp $s=0{,}3$ chung thùng với xác suất $0{,}3$" (note:166) và "Trực quan." theo khuôn "Tương tự … nhưng …"; dòng "Ví dụ." cột 2 và 4 chuyển sang s02-06 (đã có) để giữ 6 dòng; ghi chú diễn giả bỏ câu "So hai tuple rẻ hơn…" và câu AND/OR (đã ở s03-12). Âm tiết mặt trang 57 → 60.
-
-#### lec06-s02-06 — Ví dụ: năm cột, dải ba hàng
-
-- **Mục đích và vai trò:** Phân biệt trùng một thành phần với trùng tuple nhiều hàng.
-- **Thông điệp:** Trùng dải đòi trùng cả r thành phần; trùng một hàng chưa đủ. Cột cùng thùng khi và chỉ khi tuple bằng nhau.
-- **Nội dung công khai dự kiến:** Chữ ký có $n=12$ hàng, chia $b=4$ dải, mỗi dải $r=3$ hàng. Dải đầu Cột 1 Cột 2 Cột 3 Cột 4 Cột 5 Hàng 1 1 0 0 0 2 Hàng 2 3 2 1 2 2 Hàng 3 0 1 3 1 1 Tuple ở dải đầu: cột 2 và cột 4 cùng là $(0,2,1)$; cột 3 là $(0,1,3)$. Cột 2 và 4 thành ứng viên; cột 2 và 3 chỉ trùng một hàng nên chưa trùng dải. Chỉ dải đầu được cho trong Hình 3.7; chín hàng còn lại chưa có dữ kiện.
-- **Đầu vào và giả thiết:** V02 đã có $r=1$; nay thay dữ kiện sang V03.
-- **Dữ kiện, hình thức hóa và vết chạy:** V03; cặp 2,3 trùng hàng đầu nhưng khác tuple; cặp 2,4 là ứng viên bất kể dải còn lại.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ma trận 3 × 5 chiếm 60% trên; hai tuple so sánh ở dưới. Phần 9 hàng thiếu chỉ ghi “các dải khác chưa có dữ kiện”. Năm 2 thấy điều kiện AND thất bại tại hàng 2; không dựng tổng ứng viên từ dữ liệu thiếu.
-- **Kết nối vào–ra:** Nhận định nghĩa dải từ s02-01; vết chạy s02-02–05 áp dụng phân dải trên chữ ký của Bài 05.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Ví dụ 3.11: cột 2 và 4 có cùng tuple $(0,2,1)$ ở dải đầu nên chắc chắn vào cùng thùng của dải này và thành cặp ứng viên, bất kể ba dải còn lại. Sách giả định có rất nhiều thùng, nên hai tuple khác nhau như $(1,3,0)$ và $(0,2,1)$ gần như không va chạm; từ đây xem hai cột cùng thùng khi và chỉ khi tuple bằng nhau. Cột 2 và 3 chỉ trùng hàng đầu nên chưa trùng dải đầu, nhưng vẫn có thể thành ứng viên nếu trùng một trong ba dải chưa được cho.
-- **Nguồn:** B Ex 3.11/Hình 3.7 tr.92–93/PDF 21–22; M 45–46.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Ví dụ 06.2. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: khuôn trang ví dụ; còn một câu Kết luận; ex-note chuyển sang ghi chú. Âm tiết mặt trang 67 → 43. Tiêu đề cũ: “Ví dụ trùng dải với ba hàng”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (sư phạm): một câu kết luận, dùng cặp 2–5 trùng hai hàng làm phản ví dụ. Âm tiết mặt trang 55 → 48.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả dẫn Ví dụ 06.2, bỏ câu "Sách giả định có rất nhiều thùng" (ngoài ghi chú), thay bằng phép so khóa đầy đủ của Mệnh đề 06.5. Âm tiết mặt trang 36 → 36.
-
-#### lec06-s02-02 — Ví dụ: bốn tập đặc trưng
-
-- **Mục đích và vai trò:** Đọc đúng hàng, cột và tham số của vết chạy.
-- **Thông điệp:** Cùng dữ kiện tập gốc và chữ ký cho phép kiểm kết quả sau phân dải.
-- **Nội dung công khai dự kiến:** $S_1=\{a,d\},\quad S_2=\{c\}$ $S_3=\{b,d,e\},\quad S_4=\{a,c,d\}$ Dữ kiện Ví dụ 3.8, MMDS; giữ chữ ký từ Bài 05. Hàng $S_1$ $S_2$ $S_3$ $S_4$ 1 1 3 0 1 2 0 2 0 0 $b=2,\quad r=1,\quad t=2/3$ Với $r=1$, mỗi hàng là một dải. Khóa của cột $c$ ở dải $j$ là cặp $(j,\text{tuple})$.
-- **Đầu vào và giả thiết:** Ký hiệu từ s01-04 và quy tắc dải.
-- **Dữ kiện, hình thức hóa và vết chạy:** V02; các số 1,3,0,1 là giá trị chữ ký, cột 1–4 là mã tài liệu. Phân dải là phép áp dụng mới đã duyệt.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Bảng tập gốc ở trái 45%; ma trận có nhãn cột/hàng/dải ở phải 55%. Giữ vị trí ma trận ở hai trang sau. Năm 2 đọc đồng thời đối tượng và biểu diễn; không lặp cách tính MinHash.
-- **Kết nối vào–ra:** Quy tắc nhóm→đầu vào cụ thể; dải 1 là bước cập nhật đầu tiên.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Các chữ ký thuộc Ví dụ 3.8 của sách. Hai hàm cố định chỉ dùng chạy thuật toán; định lý xác suất ở phần sau xét mô hình hoán vị đều độc lập. Với một hàng mỗi dải, tuple có một thành phần.
-- **Nguồn:** B Ex 3.8 tr.85–86/PDF 14–15; áp dụng §3.4.1 tr.92–93; P5, commit 5530bd6.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Ví dụ 06.3. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: ví dụ xuyên suốt gọi bằng tên; thêm yêu cầu; nguồn sang ghi chú. Âm tiết mặt trang 32 → 22. Tiêu đề cũ: “Phân dải chữ ký của bốn tập”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (mạch): ghi chú nêu lý do $r=1$ và nơi kiểm điều kiện cả tuple. Âm tiết mặt trang 22 → 22.
-- **Sửa 2026-11-13:** quyết định `sửa`: F11, dòng khóa viết $k_{j,c}=(j,z_{j,c})$ với $z_{j,c}$ là tuple (bảng ký hiệu của ghi chú); ghi chú diễn giả bỏ câu chỉ đường "được kiểm ở câu hỏi cuối phần", "được dùng lại" (F20), dẫn Ví dụ 06.3, 05.12, Bài tập 06.2(b). Âm tiết mặt trang 22 → 20.
-
-#### lec06-s02-03 — Ví dụ: bốn tập đặc trưng, thùng của dải 1
-
-- **Mục đích và vai trò:** Chèn bốn mã tài liệu theo khóa dải đầu.
-- **Thông điệp:** Khóa đầy đủ giữ đúng nhóm trong một dải.
-- **Nội dung công khai dự kiến:** Tài liệu Giá trị dải 1 1 1 2 3 3 0 4 1 Khóa (dải, tuple) Danh sách mã $(1,(1))$ 1, 4 $(1,(3))$ 2 $(1,(0))$ 3 Cặp phát ở dải 1: $(1,4)$. Lần chèn tài liệu 4 tạo thùng có hai phần tử; thùng đơn không phát cặp.
-- **Đầu vào và giả thiết:** V02, tuple một thành phần.
-- **Dữ kiện, hình thức hóa và vết chạy:** Bốn lượt chèn ở dải 1: tài liệu 1 và 4 cùng khóa $(1,(1))$; tài liệu 2, 3 ở thùng đơn; cặp phát $(1,4)$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Bảng giá trị dải 1 bên trái; bảng khóa (dải, tuple) và danh sách mã bên phải; dòng cặp phát và câu chốt ở dưới.
-- **Kết nối vào–ra:** Đầu vào→nhóm dải 1; dải 2 dùng cùng phép chèn nhưng không chung miền khóa.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Sau bốn lượt chèn, mỗi tài liệu xuất hiện đúng một lần trong thùng của nó ở dải 1. Chỉ một thùng có hai phần tử nên chỉ phát cặp (1,4). Mã dải là một thành phần của khóa, khác giá trị chữ ký 1.
-- **Nguồn:** B §3.4.1 tr.92–93 trên dữ kiện Ex 3.8; V02.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Ví dụ 06.3. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: gộp hai bảng thành một bảng bốn hàng để không quá sáu dòng. Âm tiết mặt trang 38 → 29. Tiêu đề cũ: “Thùng của dải 1”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B18: bảng cùng khuôn "Khóa dải | Tài liệu | Cặp phát" với s02-04. Âm tiết mặt trang 33 → 37.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 30 → 30.
-
-#### lec06-s02-04 — Ví dụ: bốn tập đặc trưng, hợp qua hai dải
-
-- **Mục đích và vai trò:** Phát cặp dải 2 và khử lặp qua các dải.
-- **Thông điệp:** Tổng lượt phát cặp có thể lớn hơn số ứng viên duy nhất.
-- **Nội dung công khai dự kiến:** Khóa dải 2 Mã Cặp phát $(2,(0))$ 1, 3, 4 (1,3), (1,4), (3,4) $(2,(2))$ 2 ∅ Dải 1 đã phát $(1,4)$. Số lượt phát trước khử lặp: $Q=1+3=4$. Tập ứng viên sau khử lặp: $\mathcal C=\{(1,3),(1,4),(3,4)\}$ Số cặp phân biệt: $K=|\mathcal C|=3$. Cặp (1,4) phát hai lần nhưng chỉ được xác minh một lần.
-- **Đầu vào và giả thiết:** Thùng dải 1; mọi cặp không thứ tự trong danh sách.
-- **Dữ kiện, hình thức hóa và vết chạy:** V02;$\binom32=3$; cặp 14 được phát ở cả hai dải.8 lượt chèn cho toàn vết chạy.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ma trận trái 45% giữ nguyên; bảng dải 2 và dòng hợp cặp phải 55%. Cặp 14 lặp có nhãn “đã có”. Năm 2 phân biệt lượt xử lý và phần tử của tập; không chỉ dùng màu.
-- **Kết nối vào–ra:** Nhóm dải 1→nhiều dải; tập đã khử lặp là đầu vào xác minh.
-- **Diễn giải học thuật, lời giải và tiêu chí:** $Q$ đếm lượt trước khử lặp; $K$ đếm cặp phân biệt. Một cặp được sinh nhiều lần vẫn chỉ xác minh một lần khi lưu trong tập. Khóa có số dải nên giá trị 0 ở dải 1 không tự ghép với 0 ở dải 2.
-- **Nguồn:** B §3.4.1, 3.4.3 tr.92–96; áp dụng V02.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Ví dụ 06.3. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: bỏ lưới hai cột; định nghĩa $Q$, $K$ bằng "là". Âm tiết mặt trang 39 → 34. Tiêu đề cũ: “Hợp các cặp qua hai dải”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B18: cột "Mã" đổi thành "Tài liệu". Âm tiết mặt trang 36 → 37.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 35 → 35.
-
-#### lec06-s02-05 — Ví dụ: bốn tập đặc trưng, xác minh
-
-- **Mục đích và vai trò:** Tính Jaccard cho ba ứng viên và chọn kết quả.
-- **Thông điệp:** Xác minh loại cặp dưới ngưỡng trong tập ứng viên.
-- **Nội dung công khai dự kiến:** Giữ cặp có Jaccard gốc ít nhất $t=2/3$. Cặp Giao Hợp Jaccard Kết quả (1,3) {d} {a,b,d,e} $1/4$ Loại (1,4) {a,d} {a,c,d} $2/3$ Giữ (3,4) {d} {a,b,c,d,e} $1/5$ Loại Kết quả là $\{(1,4)\}$; hai cặp $(1,3)$ và $(3,4)$ là ứng viên giả. Xác minh chỉ loại ứng viên giả; nó không khôi phục cặp đạt ngưỡng chưa được sinh.
-- **Đầu vào và giả thiết:** Tập V02 và $\mathcal C$ ở trang trước.
-- **Dữ kiện, hình thức hóa và vết chạy:** V02 giữ $t$; $\widehat s_{14}=1$ nhưng $s_{14}=2/3$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Bảng 3 hàng cặp/giao-hợp/Jaccard/kết quả ở giữa, ngưỡng trên bảng. Năm 2 tính lại tử và mẫu trước quyết định; notes giữ danh sách hợp đầy đủ.
-- **Kết nối vào–ra:** Nhận $\mathcal C$ từ s02-04; trang đặc tả s02-07 hình thức hóa ứng viên và đầu ra đã chạy tay.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Hợp của $S_1$ và $S_3$ là $\{a,b,d,e\}$; hợp của $S_1$ và $S_4$ là $\{a,c,d\}$; hợp của $S_3$ và $S_4$ là $\{a,b,c,d,e\}$. Cặp $(1,3)$ và $(3,4)$ là ứng viên giả ở tầng tạo cặp. Xác minh không thể khôi phục một cặp đạt ngưỡng đã bị bỏ sót bởi phân dải.
-- **Nguồn:** B §3.4.3 tr.95–96; Ex 3.8; dữ kiện; V02.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Ví dụ 06.3. **Thời lượng:** 2 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: định nghĩa ứng viên giả trên trang; ex-note "không khôi phục cặp chưa sinh" chuyển sang s02-15. Âm tiết mặt trang 53 → 38. Tiêu đề cũ: “Xác minh bằng Jaccard gốc”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11: "ứng viên giả (false positive)". Âm tiết mặt trang 38 → 40.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 40 → 40.
-
-#### lec06-s02-07 — Thuật toán: phân dải và xác minh
-
-- **Mục đích và vai trò:** Viết điều kiện trước và sau của phân dải.
-- **Thông điệp:** Đầu ra là các cặp ứng viên — cùng khóa ở ít nhất một dải — có Jaccard gốc đạt ngưỡng.
-- **Nội dung công khai dự kiến:** Đầu vào: $\mathrm{SIG}\in V^{n\times C}$; $b,r$ nguyên dương, $n=br$; các tập $S_1,\ldots,S_C$; ngưỡng $t\in[0,1]$. Khóa dải $k_{j,c}=\bigl(j,\mathrm{SIG}_{(j-1)r+1:jr,c}\bigr)$ Tập ứng viên: $\mathcal C=\{(c,d):c<d,\ \exists j:\ k_{j,c}=k_{j,d}\}$. Đầu ra: $\{(c,d)\in\mathcal C:\ \mathrm{SIM}(S_c,S_d)\ge t\}$.
-- **Đầu vào và giả thiết:** Ví dụ tuple và cùng dải.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT1; $j=1,\ldots,b$;$c=1,\ldots,C$; V02 khóa $(2,(0))$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ba dòng vào/khóa/ra toàn chiều ngang; khóa ở khung giữa. Năm 2 ánh xạ (j, tuple) của vết chạy sang ký hiệu lát ma trận; diễn giải chỉ số ở notes, không thêm chứng minh trên cùng trang.
-- **Kết nối vào–ra:** Tuple đã thấy→hợp đồng; giả mã thực hiện đúng hợp đồng này.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Hàm băm bảng chỉ định nơi tra cứu; phép bằng vẫn so cả số dải và tuple. Điều kiện tồn tại một dải giải thích phép hợp ứng viên. Đầu ra dùng thứ tự $c<d$ để hai cách gọi một cặp có cùng biểu diễn. Các tập $S_c$ hữu hạn, không rỗng để Jaccard xác định. Đặc tả chưa nói mọi cặp đạt ngưỡng đều nằm trong $\mathcal C$; khả năng bỏ sót được phân tích ở các trang xác suất.
-- **Nguồn:** B §3.4.1, 3.4.3 tr.92–96; diễn đạt đặc tả đã duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Định nghĩa 06.3; Thuật toán 06.4. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tiền tố Thuật toán:, nhãn Đầu vào/Đầu ra in đậm. Âm tiết mặt trang 18 → 15. Tiêu đề cũ: “Đặc tả phân dải và xác minh”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (toán, sinh viên): Đầu vào ghi tập "hữu hạn, không rỗng"; bỏ $V$; ghi chú giải thích ký hiệu cắt lát. Âm tiết mặt trang 13 → 18.
-- **Sửa 2026-11-13:** quyết định `sửa`: F11, ô "Khóa dải" theo Định nghĩa 06.3: $z_{j,c}=(\mathrm{SIG}_{(j-1)r+1,c},\ldots,\mathrm{SIG}_{jr,c})$, $k_{j,c}=(j,z_{j,c})$; ghi chú diễn giả bỏ "phân tích ở các trang xác suất" (F20), dẫn Hệ quả 06.8. Âm tiết mặt trang 18 → 18.
-
-#### lec06-s02-08 — Thuật toán: phân dải và xác minh
-
-- **Mục đích và vai trò:** Theo dõi khởi tạo, vòng lặp, phát cặp và kết quả trả về.
-- **Thông điệp:** Dựng thùng trước khi phát cặp giúp tránh xét mọi cặp của kho.
-- **Nội dung công khai dự kiến:** B ← từ điển rỗng; CAND ← tập rỗng với j = 1,…,b và c = 1,…,C: z ← bản sao SIG[(j−1)r+1 : jr, c] k ← (j, z) nếu k chưa có trong B: B[k] ← [] B[k].append(c) với mỗi danh sách L trong B: với mỗi c < d thuộc L: CAND.add((c,d)) OUT ← tập rỗng với mỗi (c,d) trong CAND: nếu SIM(S_c,S_d) ≥ t: OUT.add((c,d)) trả OUT` Vết chạy $b=2,r=1$ $bC=8$ lượt chèn $Q=4$ lượt phát cặp $K=3$ lần kiểm Jaccard 1 cặp kết quả
-- **Đầu vào và giả thiết:** HT1; đọc từ điển, danh sách và tập; các tập gốc hữu hạn không rỗng sẵn có; $t\in[0,1]$.
-- **Dữ kiện, hình thức hóa và vết chạy:** V02 nối vào dòng chèn 8 lần, phát 4 lần, kiểm 3 lần; không có vòng trên mọi cặp kho.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Khối giả mã lớn trái 70%; phải 30% ba trạng thái “thùng→cặp duy nhất→kết quả” kèm 8/4/3. Năm 2 đã biết vòng lặp, cần thấy dữ liệu truyền giữa pha; notes mô tả chi tiết so khóa và Jaccard.
-- **Kết nối vào–ra:** Hợp đồng→thủ tục; bất biến chứng minh việc dựng nhóm và phát cặp.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Khóa được sao chép để phân tích bộ nhớ thống nhất. Khi khóa chưa có trong từ điển, thuật toán tạo danh sách rỗng rồi mới nối mã tài liệu; khi khóa đã có, thuật toán nối vào danh sách hiện tại. Các vòng lặp đều trên tập hữu hạn. Tập CAND khử lặp sau mỗi lần phát. Jaccard gốc được tính trực tiếp cho mỗi cặp duy nhất; bỏ kiểm chữ ký ở bước 6 của sách và bắt buộc kiểm gốc trên mọi ứng viên. Trong sách, bước 7 kiểm gốc mới được ghi là tùy chọn.
-- **Nguồn:** B §3.4.1 tr.92–93, §3.4.3 tr.95–96; giả mã diễn đạt và lựa chọn baseline đã duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Thuật toán 06.4. **Thời lượng:** 3 phút (trước 3.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: đổi tiêu đề; ghi chú diễn giả thành đoạn đọc giả mã. Âm tiết mặt trang 17 → 13. Tiêu đề cũ: “Thuật toán phân dải và xác minh”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: kiểm trình duyệt: thẻ trạng thái tách "$b=2$, $r=1$" khỏi tiêu đề để công thức không ngắt dòng. Âm tiết mặt trang 12 → 12.
-- **Sửa 2026-11-13:** quyết định `sửa`: F21, câu "bỏ bước 6 … bước 7 tùy chọn" thay bằng Nhận xét 06.6: luôn kiểm Jaccard gốc; lọc theo $\widehat s$ có thể thêm cặp bỏ sót khi $\widehat s<t\le s$. Âm tiết mặt trang 11 → 11.
-
-#### lec06-s02-09 — Tính đúng: phân dải và xác minh
-
-- **Mục đích và vai trò:** Giải thích vì sao thuật toán trả đúng kết quả theo tập ứng viên.
-- **Thông điệp:** Tính đúng của dựng thùng không bảo đảm thu đủ mọi cặp tương đồng.
-- **Nội dung công khai dự kiến:** Bất biến: ở dải đang xét, mỗi mã đã xử lý thuộc đúng nhóm khóa của nó. Bước Lập luận Khởi tạo Trước dải đầu, $B$ rỗng. Đầu dải $j$, chưa có khóa mang $j$; giữ các dải trước. Duy trì Tạo danh sách nếu khóa mới, rồi nối mã vào đúng nhóm. Kết thúc Hai mã cùng nhóm khi và chỉ khi cùng khóa; phát cặp trong mọi nhóm rồi hợp cho đúng $\mathcal C$. Đầu ra gồm đúng các cặp trong $\mathcal C$ có $s\ge t$; cặp ngoài $\mathcal C$ không được xét. Các vòng lặp hữu hạn; $C<2$ hoặc thùng có dưới hai phần tử không phát cặp.
-- **Đầu vào và giả thiết:** Giả mã và đầu ra HT1.
-- **Dữ kiện, hình thức hóa và vết chạy:** B rỗng trước dải đầu. Trước dải j chưa có khóa mang j; các dải trước giữ nguyên. Mỗi lượt chèn tạo đúng danh sách nếu cần rồi thêm đúng một mã, không di chuyển mã khác.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ba bước khởi tạo/duy trì/kết thúc xếp dọc với một kết luận dưới. Năm 2 nối bất biến với dòng chèn đã thấy; proof đầy đủ và tập rỗng vào notes.
-- **Kết nối vào–ra:** Thủ tục→bảo đảm có điều kiện; xác suất bước tới mô tả việc một cặp được sinh.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Chứng minh theo số lượt chèn ở từng dải. Trước dải đầu tiên, từ điển $B$ rỗng. Ở đầu mỗi dải $j$, chưa có khóa mang chỉ số $j$, còn các nhóm của những dải trước được giữ nguyên. Vì chưa xử lý mã nào ở dải $j$, bất biến của dải này đúng. Nếu khóa mới, danh sách rỗng được tạo trước khi nối mã; nếu khóa đã có, các mã trước đó được giữ nguyên. Mỗi lượt bổ sung đúng một mã vào nhóm khóa của nó và không chuyển mã khác. Khi dựng thùng kết thúc, phát mọi cặp trong từng thùng cho đúng quan hệ tồn tại dải; phép hợp khử lặp. Kiểm Jaccard gốc xác định đầu ra trong tập ứng viên. Đầu vào của đặc tả là các tập hữu hạn không rỗng; tập rỗng nằm ngoài miền phân tích này.
-- **Nguồn:** B §3.4.1, 3.4.3; chứng minh suy từ thủ tục nguồn, đã duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-02` (mã cũ `N02`); số hiệu: Mệnh đề 06.5. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `tách`: 103 âm tiết, vượt 1,5 lần trần; giữ mệnh đề, bất biến và bảng khởi tạo–duy trì–kết thúc. Âm tiết mặt trang 103 → 59. Tiêu đề cũ: “Tính đúng của phân dải”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B13: bất biến hai chiều "danh sách khóa $(j,z)$ bằng tập cột đã chèn có tuple $z$"; bảng dùng "cột" thay "mã". Âm tiết mặt trang 59 → 60.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 60 → 60.
-
-#### lec06-s02-15 — Tính đúng: phân dải và xác minh
-
-- **Mạch và mục đích:** Mạch 2, thuật toán. Hoàn tất lập luận tính đúng: phát cặp, xác minh, dừng, trường hợp biên.
-- **Thao tác của sinh viên:** Nối bất biến của s02-09 với hai vòng cuối của giả mã.
-- **Đối tượng trung tâm:** Đẳng thức $\mathrm{CAND}=\mathcal C$ và đầu ra $\{(c,d)\in\mathcal C:s\ge t\}$.
-- **Dữ kiện và ký hiệu kế thừa:** Bất biến và giả mã s02-08, s02-09; vết chạy bốn tập đặc trưng.
-- **Kiến thức đầu vào:** Tập hợp, khử lặp.
-- **Sản phẩm học tập:** Phát biểu đầy đủ của Mệnh đề 06.5 kèm điều kiện dừng và biên.
-- **Bằng chứng kiểm tra:** Câu 1 của s02-14; Bài tập 06.2.
-- **Kết nối vào–ra:** Vào: bất biến s02-09. Ra: giới hạn "cặp ngoài $\mathcal C$ không được xét" dẫn tới xác suất s02-10.
-- **Nguồn:** MMDS §§3.4.1, 3.4.3, tr.92–96; CLRS §2.1 cho khuôn bất biến.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: phần thứ hai tách từ s02-09: phát cặp, xác minh, dừng, biên, lưu ý. Âm tiết mặt trang — → 59.
-- **Ánh xạ ghi chú:** `lec-06-topic-02`; số hiệu: Mệnh đề 06.5; Nhận xét 06.6. **Thời lượng:** 1 phút.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ: "mã tài liệu" trong ghi chú. Âm tiết mặt trang 60 → 60.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả "định lý kế tiếp" thay bằng "$1-P_{b,r}(s)$ của Định lý 06.7" (F20). Âm tiết mặt trang 59 → 59.
-
-#### lec06-s02-10 — Xác suất trùng một dải
-
-- **Mục đích và vai trò:** Suy xác suất AND từ các hàng độc lập.
-- **Thông điệp:** Một dải $r$ hàng trùng với xác suất $s^r$.
-- **Nội dung công khai dự kiến:** Tính đúng chỉ xét cặp trong $\mathcal C$; cần biết cặp tương đồng vào $\mathcal C$ với xác suất bao nhiêu. Cặp tập không rỗng cố định có Jaccard $s$; các MinHash lý tưởng được chọn đều, độc lập. Gọi $E_i$ là biến cố hai cột trùng ở hàng $i$ của dải: $\Pr(E_i)=s$. $\Pr(E_1\cap\cdots\cap E_r)=s^r$ Trùng dải $s^r$ Không trùng dải $1-s^r$ Với $s=0{,}8$ và $r=5$: $0{,}8^5=0{,}32768$ và $1-0{,}32768=0{,}67232$.
-- **Đầu vào và giả thiết:** Định lý MinHash Bài 05 và độc lập; phép trùng tuple V03.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT3; V04 $s=0{,}8,r=5$ cho $s^r=0{,}32768$; thất bại dải=0,67232.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Bên trái 55% ghi các sự kiện theo hàng; phải 45% công thức và thế số. Năm 2 ghép nghĩa “tất cả” với phép nhân; giả thiết hiện phía trên, còn khác mô hình V02 ở notes.
-- **Kết nối vào–ra:** Tính đúng theo ứng viên→khả năng một dải nhận cặp; nhiều dải dùng biến cố bù.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Tính độc lập thuộc các lần chọn hàm, chưa thuộc các cặp dữ liệu. Hai hàm cố định trong ví dụ đã cho không được dùng để suy công thức này. Giá trị $s=0{,}8$ là tương đồng thật, không là tỷ lệ trùng của một chữ ký quan sát.
-- **Nguồn:** B §3.4.2 tr.93–94/PDF 22–23; Ex 3.12 tr.94.
-- **Ánh xạ ghi chú:** `lec-06-topic-03` (mã cũ `N03`); số hiệu: Ví dụ 06.4. **Thời lượng:** 2 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: Nhu cầu và Giả thiết thành dòng có nhãn; bỏ hai thẻ, số đưa vào dòng Ví dụ. Âm tiết mặt trang 57 → 49.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (sư phạm): dòng ví dụ số đặt trước công thức $s^r$. Âm tiết mặt trang 49 → 52.
-- **Sửa 2026-11-13:** quyết định `sửa`: F22, ghi chú diễn giả viết khẳng định: "Xác suất lấy theo cách chọn hoán vị; cặp được cố định trước", bỏ hai câu "không thuộc … / không là …". Âm tiết mặt trang 52 → 52.
-
-#### lec06-s02-11 — Xác suất thành ứng viên
-
-- **Mục đích và vai trò:** Dùng biến cố bù để suy xác suất ít nhất một dải trùng.
-- **Thông điệp:** Cặp có Jaccard s thành ứng viên với xác suất 1−(1−s^r)^b; với 20 dải 5 hàng, cặp có s=0,8 hiếm khi bị bỏ sót.
-- **Nội dung công khai dự kiến:** Các dải dùng những phép thử độc lập; cặp thành ứng viên khi ít nhất một dải trùng. Không dải nào trùng với xác suất $(1-s^r)^b$. Lấy biến cố bù: $P_{b,r}(s)=1-(1-s^r)^b$ Với $b=20$, $r=5$, $s=0{,}8$: $P_{20,5}(0{,}8)\approx0{,}999644$ Chỉ khoảng 1 trên 3 000 cặp có Jaccard $0{,}8$ bị bỏ sót.
-- **Đầu vào và giả thiết:** Sự kiện dải ở trang trước; các nhóm hàm độc lập.
-- **Dữ kiện, hình thức hóa và vết chạy:** V04, HT3; $0{,}67232^{20}=0{,}000356058$; cả hai xác suất theo một cặp $s=0{,}8$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Hai hàng sự kiện→công thức trên; thế số dưới. Năm 2 thấy phép bù sau phép nhân theo dải; chưa đưa đồ thị trước khi biết trục tung.
-- **Kết nối vào–ra:** Một dải→hợp nhiều dải; đồ thị dùng công thức để chọn tham số.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Xác suất bỏ sót tại một cặp đạt ngưỡng là $1-P(s)$. Tại $s=0{,}8$, giá trị này là $(0{,}67232)^{20}\approx0{,}000356$, khoảng 1 trên 2 800; sách làm tròn thành khoảng 1 trên 3 000. Các nhóm hàng độc lập vì toàn bộ các MinHash thành phần độc lập. Cặp dữ liệu được giữ cố định suốt phép suy. Với $r=1$, đường xác suất lõm và không có đầy đủ dạng chữ S.
-- **Nguồn:** B §3.4.2 tr.93–95; M PDF 54; S3 PDF 49.
-- **Ánh xạ ghi chú:** `lec-06-topic-03` (mã cũ `N03`); số hiệu: Định lý 06.7; Hệ quả 06.8. **Thời lượng:** 2 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: khuôn trang kết quả: Định lý, Chứng minh một dòng, Ý nghĩa có số. Âm tiết mặt trang 43 → 46.
-- **Sửa 2026-11-13:** quyết định `sửa`: F13, định lý nêu đủ giả thiết "$n=br$ MinHash lý tưởng (hoán vị chọn đều) được chọn độc lập"; F12, "(Định lý 06.7)" đứng sau phát biểu, bỏ khỏi dòng "Ví dụ."; F18, ghi chú diễn giả "khoảng 1 trên 2 800" (note:380), dẫn Hệ quả 06.8. Âm tiết mặt trang 46 → 50.
-
-#### lec06-s02-12 — Đường cong S và chọn số dải
-
-- **Mục đích và vai trò:** Phân biệt ba đại lượng ngưỡng và so cấu hình cùng $n$.
-- **Thông điệp:** Đường xác suất ứng viên tăng dốc quanh (1/b)^{1/r}; chọn b, r để vùng dốc nằm thấp hơn t khi cần ít bỏ sót, cao hơn t khi cần ít ứng viên giả.
-- **Nội dung công khai dự kiến:** [Hình: Xác suất ứng viên theo Jaccard thật của cấu hình 20 dải 5 hàng và 10 dải 10 hàng, cùng 100 hàng.] $b=20$, $r=5$: $P(s)=1/2$ tại $s\approx0{,}509$; xấp xỉ $(1/b)^{1/r}\approx0{,}549$. Tại ngưỡng $t=0{,}8$: cấu hình $b=20$, $r=5$ bỏ sót khoảng $0{,}036\%$, cấu hình $b=r=10$ khoảng $32\%$. Chọn $b,r$ với $(1/b)^{1/r}\approx t$; thấp hơn $t$ để ít bỏ sót, cao hơn $t$ để ít ứng viên giả.
-- **Đầu vào và giả thiết:** HT3; ngưỡng $t$ từ đặc tả.
-- **Dữ kiện, hình thức hóa và vết chạy:** V04, HT4; $s_{1/2}=(1-2^{-1/b})^{1/r}\approx0{,}509$ và $(1/b)^{1/r}\approx0{,}549$ cho $(20,5)$; bỏ sót tại $t=0{,}8$: $0{,}036\%$ và $32\%$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Đồ thị lớn toàn chiều rộng; hai dòng ngắn (điểm $P=1/2$ so với xấp xỉ; bỏ sót tại $t$) và câu chốt nêu quy tắc §3.4.3. Công thức nghiệm nằm trong ghi chú.
-- **Kết nối vào–ra:** Xác suất→quyết định tham số; số ứng viên và lượt phát quyết định chi phí thực tế.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Đường $P_{b,r}(s)$ có dạng chữ S khi $r>1$: thấp ở Jaccard nhỏ, tăng dốc quanh một ngưỡng rồi gần 1. Phương trình $P(s)=1/2$ cho $s^r=1-2^{-1/b}$, nên điểm xác suất một nửa là $(1-2^{-1/b})^{1/r}$; giá trị $(1/b)^{1/r}$ chỉ xấp xỉ vùng dốc, không bằng nghiệm này và không phải ngưỡng chấp nhận $t$. Hai cấu hình trong hình cùng dùng 100 hàng. Tại $s=0{,}8$, xác suất bỏ sót của cấu hình $b=20$, $r=5$ là $(1-0{,}8^5)^{20}\approx0{,}000356$, của cấu hình $b=r=10$ là $(1-0{,}8^{10})^{10}\approx0{,}321$. Đây là xác suất theo từng cặp có Jaccard cho trước, không phải tỷ lệ lỗi của một kho chưa biết phân bố tương đồng. Quy tắc chọn tham số lấy từ bước 4 của §3.4.3.
-- **Nguồn:** B Ex 3.12 tr.94–95, Bài 3.4.2 tr.96; S4 PDF 34/trang in 37; so $n$ cố định.
-- **Ánh xạ ghi chú:** `lec-06-topic-03` (mã cũ `N03`); số hiệu: Ví dụ 06.5; Mệnh đề 06.9; Nhận xét 06.10. **Thời lượng:** 2,5 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `giữ`: chỉ đổi câu cuối thành Kết luận và bỏ dòng nguồn. Âm tiết mặt trang 35 → 31.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B6, B7, B11, B20: "nghiệm một nửa $s_{1/2}$", "(S-curve)"; ghi chú: chữ S cần $b\ge2$ và $r\ge2$, bỏ câu biên soạn về dấu chấm thập phân của hình (ngoại lệ hình giữ như cũ). Âm tiết mặt trang 32 → 37.
-- **Sửa 2026-11-13:** quyết định `sửa`: F5, kết luận "chọn $b,r$ với $(1/b)^{1/r}\approx t$; đặt thấp hơn $t$ để ít bỏ sót, cao hơn $t$ để ít ứng viên giả" (Nhận xét 06.10); F22, ghi chú diễn giả tách ba vai trò $t$, $s_{1/2}$, $(1/b)^{1/r}$ và câu "$P_{b,r}(s)$ là xác suất của một cặp…". Âm tiết mặt trang 37 → 37. **Thời lượng:** 2 phút (trước 2,5).
-
-#### lec06-s02-13 — Chi phí: phân dải và xác minh
-
-- **Mục đích và vai trò:** Gắn từng số hạng chi phí với pha thuật toán.
-- **Thông điệp:** Chi phí là O(nC+Q+ΣT_J) thời gian và O(nC+K) bộ nhớ phụ; Q và K phụ thuộc dữ liệu, xấu nhất vẫn bậc hai.
-- **Nội dung công khai dự kiến:** Mô hình: SIG đã có; mỗi mã một từ máy; xử lý tuple dài $r$ tốn $O(r)$, thao tác bảng băm kỳ vọng $O(1)$. $u_{j,z}$: số mã trong thùng $(j,z)$; $T_J(c,d)$: thời gian tính Jaccard của cặp $(c,d)$. Pha Công việc Chi phí kỳ vọng Dựng thùng $bC$ tuple, mỗi tuple dài $r$ $O(nC)$ Phát và khử lặp $Q=\sum_{j,z}\binom{u_{j,z}}2$ $O(Q)$ Kiểm tập gốc $K=|\mathcal C|$ cặp duy nhất $\sum_{(c,d)\in\mathcal C}T_J(c,d)$ Thời gian $O(nC+Q+\sum T_J)$; bộ nhớ phụ $O(nC+K)$, ngoài SIG đầu vào. Xấu nhất mọi cột chung thùng: $K=\binom C2$; phân dải không giảm bậc hai vô điều kiện.
-- **Đầu vào và giả thiết:** Giả mã, khử lặp;$u_{j,z}$ là kích thước thùng;$K=|\mathcal C|$.
-- **Dữ kiện, hình thức hóa và vết chạy:** V02:8 chèn,4 phát,3 kiểm; V01 không tự có tỷ lệ giảm. SIG $nC$ từ là đầu vào riêng. $T_J$ không giả định hằng.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Mô hình một dòng trên; bảng 3 hàng trọng tâm; công thức tổng và xấu nhất dưới. Năm 2 truy chi phí về thao tác đã chạy. Notes chứa biểu diễn tập sắp xếp và phân rã bộ nhớ chi tiết.
-- **Kết nối vào–ra:** Tham số→lượng công việc; kiểm tra phần yêu cầu phối hợp thuật toán, xác suất và giới hạn.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Dựng thùng xử lý $bC$ tuple, mỗi tuple dài $r$, nên tốn $O(brC)=O(nC)$. Phát cặp tốn một thao tác cho mỗi trong $Q$ lượt, kể cả lượt phát lại. Nếu các tập được lưu theo thứ tự tăng, phép trộn hai dãy cho $T_J(c,d)=O(|S_c|+|S_d|)$. Khóa sao chép chiếm tối đa $nC$ từ, danh sách thùng $bC$ mã, tập cặp $K$ phần tử. Nếu mọi cột chung mỗi thùng thì $Q=b\binom C2$ và $K=\binom C2$. Trong mô hình MinHash độc lập, với $s_{cd}=\mathrm{SIM}(S_c,S_d)$, $\mathbb E[K]=\sum_{c<d}P_{b,r}(s_{cd})$: lượng công việc phụ thuộc phân bố tương đồng của kho.
-- **Nguồn:** B §3.4.1, 3.4.3; phân tích suy từ giả mã đã duyệt, N04; U PDF 14; đối chiếu quan hệ ứng viên–công việc.
-- **Ánh xạ ghi chú:** `lec-06-topic-04` (mã cũ `N04`); số hiệu: Mệnh đề 06.11. **Thời lượng:** 2,5 phút (trước 3.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `tách`: 90 âm tiết; bảng đổi về cột Bước, Số lần, Chi phí mỗi lần, Đóng góp; bộ nhớ và xấu nhất sang s02-16. Âm tiết mặt trang 90 → 53. Tiêu đề cũ: “Chi phí phân dải và xác minh”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: A5, B12, B18: mô hình ghi tập gốc đã sắp xếp trong bộ nhớ chính; cột đóng góp ghi biểu thức đếm trước ký hiệu tiệm cận; "mã tài liệu"; ghi chú: trường hợp đĩa ($2K$ lần đọc ngẫu nhiên) và bước 6 của §3.4.3. Âm tiết mặt trang 54 → 67.
-- **Sửa 2026-11-13:** quyết định `sửa`: F21, ghi chú diễn giả bỏ "$2K$ lần đọc ngẫu nhiên" và "bước 6" (ngoài ghi chú), thêm nhầm lẫn $Q$/$K$ (note:337) và ba số của Ví dụ 06.6; ghi chú 152 → 135. Âm tiết mặt trang 66 → 66.
-
-#### lec06-s02-16 — Chi phí: bộ nhớ và trường hợp xấu nhất
-
-- **Mạch và mục đích:** Mạch 2, chi phí. Bộ nhớ, thay số trên bốn tập đặc trưng và trường hợp xấu nhất.
-- **Thao tác của sinh viên:** Thay $bC=8$, $Q=4$, $K=3$; tính $Q$, $K$ khi mọi cột chung thùng.
-- **Đối tượng trung tâm:** $Q=b\binom C2$, $K=\binom C2$.
-- **Dữ kiện và ký hiệu kế thừa:** Bảng chi phí s02-13; vết chạy bốn tập.
-- **Kiến thức đầu vào:** Tổ hợp chập hai.
-- **Sản phẩm học tập:** Kết luận phân dải không giảm bậc hai vô điều kiện.
-- **Bằng chứng kiểm tra:** Câu 1 của s06-03; Bài tập 06.4.
-- **Kết nối vào–ra:** Vào: bảng chi phí. Ra: câu hỏi s02-14; mạch 3 khái quát sang độ đo khác.
-- **Nguồn:** Phân tích chi phí từ thủ tục MMDS §3.4.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: phần thứ hai tách từ s02-13. Âm tiết mặt trang — → 38.
-- **Ánh xạ ghi chú:** `lec-06-topic-04`; số hiệu: Ví dụ 06.6; Nhận xét 06.12; Mệnh đề 06.13. **Thời lượng:** 1,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: A5, B18: bộ nhớ phụ ghi "ngoài SIG và tập gốc". Âm tiết mặt trang 38 → 41.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: trung bình (rà lại mạch): công thức $\mathbb E[K]$, $\mathbb E[Q]$ (Mệnh đề 06.13) lên mặt trang thay dòng bộ số bốn tập, bộ số chuyển vào ghi chú. Âm tiết mặt trang 41 → 40.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả dẫn Nhận xét 06.12, dòng nguồn dẫn Mệnh đề 06.11, 06.13. Âm tiết mặt trang 39 → 39.
-
-#### lec06-s02-14 — Câu hỏi về phân dải
-
-- **Mục đích và vai trò:** Giải thích vai trò khử lặp, xác minh và độc lập.
-- **Thông điệp:** Đổi cấu hình dải trên cùng chữ ký đổi tập ứng viên; công thức xác suất cho thấy đánh đổi giữa ứng viên giả và bỏ sót.
-- **Nội dung công khai dự kiến:** Câu hỏi: $S_1=\{a,d\},\quad S_2=\{c\}$ $S_3=\{b,d,e\},\quad S_4=\{a,c,d\}$ Hàng $S_1$ $S_2$ $S_3$ $S_4$ 1 1 3 0 1 2 0 2 0 0 Với cùng chữ ký, $b=1$, $r=2$ và $t=2/3$: tính $Q$, $K$ và tập kết quả. Viết $P_{2,1}(s)$ và $P_{1,2}(s)$; tính tại $s=1/4$ và $s=2/3$. Vì sao vết chạy với hai hàm cố định không chứng minh được các công thức xác suất ấy?
-- **Đầu vào và giả thiết:** V02 hiển thị lại SIG và ba Jaccard cần dùng; các công thức phần 2.
-- **Dữ kiện, hình thức hóa và vết chạy:** Đáp án: $b=1,r=2$ cho $Q=K=1$, kết quả $\{(1,4)\}$; $P_{2,1}(s)=1-(1-s)^2$, $P_{1,2}(s)=s^2$, tại $s=1/4$: $7/16$, $1/16$; tại $s=2/3$: $8/9$, $4/9$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Tập gốc bên trái, ma trận chữ ký bên phải; ba câu đánh số bên dưới. Câu 1 đổi cấu hình để không lặp vết chạy đã hiện.
-- **Kết nối vào–ra:** Chi phí→kiểm phần; Jaccard là một độ đo nền, phần 3 xây các cách đo gần khác.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Câu 1: một dải hai hàng cho các tuple $(1,0)$, $(3,2)$, $(0,0)$, $(1,0)$; chỉ cột 1 và 4 chung thùng, nên $Q=K=1$ và $(1,4)$ đạt ngưỡng $2/3$. So với $b=2,r=1$ ($K=3$), đòi trùng cả hai hàng đã loại hai ứng viên giả. Câu 2: $P_{2,1}(s)=1-(1-s)^2$, $P_{1,2}(s)=s^2$; tại $s=1/4$ là $7/16$ và $1/16$; tại $s=2/3$ là $8/9$ và $4/9$. Cấu hình một dải hai hàng nhận ít cặp xa hơn nhưng cũng bỏ sót cặp gần nhiều hơn. Câu 3: công thức là xác suất trên cách chọn ngẫu nhiên các MinHash; một bộ hàm cố định chỉ cho một kết quả xác định trên dữ liệu đã cho. Tiêu chí: tính đúng tuple hai hàng, phân biệt $Q$ và $K$, thấy đánh đổi giữa hai cấu hình, nêu đúng nguồn ngẫu nhiên.
-- **Nguồn:** B Ex 3.8/ §3.4; câu kiểm tra áp dụng nguyên dữ kiện nguồn, tham số đã duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-02, lec-06-topic-03` (mã cũ `N02,N03,N04`); số hiệu: Bài tập 06.2, 06.3. **Thời lượng:** 3 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: câu 3 viết "Giải thích vì sao"; tập và bảng gộp để không quá sáu dòng. Âm tiết mặt trang 42 → 32. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả dẫn "Bài tập 06.2(b), 06.3(b, c)" thay "Ghi chú bài giảng: …" (G4). Âm tiết mặt trang 32 → 32. **Thời lượng:** 2,5 phút (trước 3).
-
-### Mạch 3. Khoảng cách và họ nhạy cảm
-
-#### lec06-s03-00 — 3. Khoảng cách và họ nhạy cảm
-
-- **Mạch và vị trí:** điểm vào mạch 3; trang tiêu đề mạch `section.strand-title`, `id="mach-3"`, mở tại `#/3`.
-- **Mục đích:** nêu nhiệm vụ của mạch bằng một dòng dẫn và tối đa năm cụm từ khóa; không định nghĩa, công thức, hình hay bài tập.
-- **Thao tác của sinh viên:** đọc dòng dẫn, nhận ra kết quả kế thừa và nhiệm vụ mới.
-- **Đối tượng trung tâm:** tên mạch, trùng từng chữ với dòng 3 của trang Nội dung `lec06-s01-07`.
-- **Dữ kiện và ký hiệu kế thừa:** Phân dải chỉ phục vụ Jaccard; xác suất trùng một hàng bằng $s$.
-- **Sản phẩm giao cho mạch sau:** định nghĩa họ nhạy cảm, công thức ghép, phân dải là AND rồi OR.
-- **Vai trò chu trình:** bước `vấn đề` của cụm độ đo khoảng cách.
-- **Bằng chứng:** trang kiểm tra cuối mạch; số mạch khớp `#/3` khi duyệt bằng trình duyệt.
-- **Nguồn:** kế hoạch căn chỉnh 2026-10-14, mục A; `AGENTS.md`, "Trang tiêu đề mạch".
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: trang tiêu đề mạch bắt buộc. Âm tiết mặt trang — → 38 (dòng dẫn ≤ 25 âm tiết theo quy tắc trang tiêu đề mạch).
-- **Ánh xạ ghi chú:** `lec-06-topic-05`. **Thời lượng:** 0,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (mạch, sư phạm): dòng dẫn nêu cả độ đo, họ băm và phép ghép; từ khóa "Bốn độ đo"; ghi chú bỏ nhãn quy trình. Âm tiết mặt trang 38 → 36.
-- **Sửa 2026-11-13:** quyết định `sửa`: F11, từ khóa "Năm độ đo" (note:13); ghi chú diễn giả bỏ "Phần này định nghĩa…" (F20), thêm "véc-tơ (vector)" ở lần dùng đầu (G13). Âm tiết mặt trang 36 → 36.
-
-#### lec06-s03-01 — Độ đo khoảng cách
-
-- **Mục đích và vai trò:** Tính ba cách đo trên cùng hai điểm.
-- **Thông điệp:** Cách định nghĩa khoảng cách quyết định ý nghĩa của gần nhau.
-- **Nội dung công khai dự kiến:** Phân dải dùng MinHash nên chỉ phục vụ Jaccard trên tập. Với vector hay chuỗi, cần một độ đo khác và một phép băm hợp với độ đo ấy. [Hình: Hai điểm (2,7) và (6,4), chênh lệch tọa độ 4 và 3; đoạn thẳng nối hai điểm dài L₂ = 5.] $x=(2,7),\quad y=(6,4)$ $L_1=4+3=7$ $L_2=\sqrt{4^2+3^2}=5$ $L_\infty=\max(4,3)=4$ Cùng hai điểm, ba độ đo cho ba giá trị; ngưỡng “gần” chỉ có nghĩa khi đã chọn độ đo.
-- **Đầu vào và giả thiết:** Tọa độ, hình học phẳng; Jaccard đã đo hai tập.
-- **Dữ kiện, hình thức hóa và vết chạy:** V05:$\sqrt{4^2+3^2}=5$, $4+3=7$, $\max(4,3)=4$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Hình tọa độ trái 60% giữ tỷ lệ, trục $x_1,x_2$; phải 40% ba phép tính cùng thứ tự. Năm 2 đã có hình học, cần thấy cùng dữ liệu cho ba quy tắc; định nghĩa tổng quát sang trang sau.
-- **Kết nối vào–ra:** Phân dải mới có xác suất gắn Jaccard trên tập; vector và chuỗi cần độ đo riêng. Ba cách đo của cùng cặp điểm dẫn sang miền và tiên đề metric.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Đoạn thẳng nối hai điểm cho khoảng cách Euclid. Đường đi theo hai trục có tổng độ dài 7. Độ lệch lớn nhất bằng 4. Các giá trị mô tả ba cách đo, không phải ba ước lượng của cùng một đại lượng.
-- **Nguồn:** B §3.5.2/Ex 3.13 tr.97–98/PDF 26–27.
-- **Ánh xạ ghi chú:** `lec-06-topic-05` (mã cũ `N05`); số hiệu: Ví dụ 06.7. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: mở bằng Nhu cầu; tách câu dài; Kết luận một câu. Âm tiết mặt trang 55 → 32. Tiêu đề cũ: “Khoảng cách giữa hai điểm”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (sư phạm): ví dụ viết "tổng độ lệch", "độ dài đoạn thẳng", "độ lệch lớn nhất" thay $L_1,L_2,L_\infty$ chưa định nghĩa. Âm tiết mặt trang 34 → 45.
-- **Sửa 2026-11-13:** quyết định `sửa`: F22, ghi chú diễn giả: "Ba giá trị là ba cách đo khác nhau" thay câu tương phản; dẫn Ví dụ 06.7; G13. Âm tiết mặt trang 45 → 45.
-
-#### lec06-s03-02 — Độ đo khoảng cách và chuẩn véc-tơ
-
-- **Mục đích và vai trò:** Nêu miền và bốn tiên đề trước khi dùng độ đo.
-- **Thông điệp:** Độ đo mô tả gần–xa bằng một hàm có điều kiện xác định.
-- **Nội dung công khai dự kiến:** Khoảng cách trên miền X $d(x,y)\ge0$. $d(x,y)=0\iff x=y$. $d(x,y)=d(y,x)$. $d(x,z)\le d(x,y)+d(y,z)$. Chuẩn trên vector $x,y\in\mathbb R^D,\ q\ge1$ $\|x-y\|_q=\left(\sum_{i=1}^D|x_i-y_i|^q\right)^{1/q}$ $\|x-y\|_\infty=\max_i|x_i-y_i|$ Với $q\ge1$, $\|x-y\|_q$ thỏa bốn tiên đề; $L_1$, $L_2$, $L_\infty$ ở trang trước là ba trường hợp.
-- **Đầu vào và giả thiết:** V05, kiểu hàm và bất đẳng thức.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT5; không áp định nghĩa chuẩn $q<1$; $D$ số chiều, không là khoảng cách.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Khung định nghĩa ở trên 60%; dòng họ chuẩn và V05 nhãn 5/7/4 ở dưới 40%. Năm 2 chuyển số cụ thể sang miền và ký hiệu; chứng minh Minkowski không nằm tuyến chính.
-- **Kết nối vào–ra:** Ba phép đo cụ thể→tiên đề; Jaccard có khoảng cách tương ứng cho tập.
-- **Diễn giải học thuật, lời giải và tiêu chí:** $d$ nhận giá trị không âm; điều kiện bằng 0 tách điểm; đối xứng không phụ thuộc thứ tự cặp; bất đẳng thức tam giác chặn đường trực tiếp bằng đường qua điểm thứ ba. Với $q\ge1$, bất đẳng thức tam giác của $\|\cdot\|_q$ là bất đẳng thức Minkowski. Tuyến bài dùng $q=1,2,\infty$.
-- **Nguồn:** B §3.5.1–2 tr.97–98; bổ sung $q\ge1$ để sửa phát biểu quá rộng của nguồn.
-- **Ánh xạ ghi chú:** `lec-06-topic-05` (mã cũ `N05`); số hiệu: Định nghĩa 06.14. **Thời lượng:** 2 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: định nghĩa bằng "là", bốn dòng tiên đề gộp còn hai; một khối công thức. Âm tiết mặt trang 24 → 25.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: C: "Ý nghĩa" đổi thành "Nhận xét."; "$L_2$ (Euclid)". Âm tiết mặt trang 25 → 26.
-- **Sửa 2026-11-13:** quyết định `sửa`: F11, "Độ đo khoảng cách (metric)" theo Định nghĩa 06.14; G13, tiêu đề "chuẩn véc-tơ", dòng chuẩn ghi "véc-tơ (vector)" ở lần dùng đầu trên mặt trang. Âm tiết mặt trang 26 → 32.
-
-#### lec06-s03-03 — Khoảng cách Jaccard
-
-- **Mục đích và vai trò:** Chuyển tương đồng tập sang khoảng cách và đọc bước chứng minh tam giác.
-- **Thông điệp:** MinHash biểu diễn khoảng cách Jaccard bằng xác suất khác nhau.
-- **Nội dung công khai dự kiến:** $d_J(A,B)=1-\mathrm{SIM}(A,B)=\Pr[h(A)\ne h(B)]$ Các tập hữu hạn, không rỗng. Ví dụ: $d_J(S_1,S_4)=1-2/3=1/3$. Bất đẳng thức tam giác, dùng cùng một MinHash lý tưởng $h$ cho ba tập: $\{h(A)\ne h(C)\}\subseteq\{h(A)\ne h(B)\}\cup\{h(B)\ne h(C)\}$ $d_J(A,C)\le d_J(A,B)+d_J(B,C)$ Nếu $h(A)=h(B)$ và $h(B)=h(C)$ thì $h(A)=h(C)$; lấy xác suất và chặn hợp, không cần độc lập.
-- **Đầu vào và giả thiết:** Tiên đề metric; định lý MinHash Bài 05 và chặn hợp.
-- **Dữ kiện, hình thức hóa và vết chạy:** Cặp S1,S4 có SIM=2/3 → d_J=1/3; d_J(A,B)=Pr[h(A)≠h(B)] bằng lấy bù định lý MinHash; cùng h cho ba tập → bao hàm sự kiện → chặn hợp → tam giác.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Một chuỗi suy luận toàn chiều rộng: ví dụ cặp đã học, nhận diện khoảng cách với xác suất khác băm, bao hàm sự kiện, rồi cận tam giác. Giữ miền không rỗng và cùng h; không thêm hình trang trí.
-- **Kết nối vào–ra:** Khái niệm metric→mô hình tập đã biết; khoảng cách góc mở miền vector theo hướng.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Nếu $h(A)\ne h(C)$ thì không thể đồng thời $h(A)=h(B)$ và $h(B)=h(C)$. Định lý MinHash cho $\Pr[h(A)=h(B)]=\mathrm{SIM}(A,B)$; lấy bù được $\Pr[h(A)\ne h(B)]=d_J(A,B)$. Cặp $S_1,S_4$ có Jaccard $2/3$ nên khoảng cách $1/3$. Lấy xác suất của bao hàm sự kiện và chặn hợp cho $d_J(A,C)\le d_J(A,B)+d_J(B,C)$. Các tiên đề còn lại theo định nghĩa giao, hợp trên tập không rỗng.
-- **Nguồn:** B §3.5.3 tr.98–99/PDF 27–28; P5; miền tập không rỗng.
-- **Ánh xạ ghi chú:** `lec-06-topic-05` (mã cũ `N05`); số hiệu: Mệnh đề 06.15. **Thời lượng:** 2 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: định nghĩa bằng "là"; Chứng minh một dòng; đổi tên tập thứ ba thành $W$ để không trùng $C$. Âm tiết mặt trang 39 → 33.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B14: thêm "Mệnh đề. $d_J$ là khoảng cách…" trước chứng minh. Âm tiết mặt trang 34 → 46.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 45 → 45.
-
-#### lec06-s03-04 — Khoảng cách góc
-
-- **Mục đích và vai trò:** Tính góc và nêu miền mà góc là metric.
-- **Thông điệp:** Khoảng cách góc phân biệt các hướng, độc lập với độ dài vector.
-- **Nội dung công khai dự kiến:** Với $x,y\ne0$: $\theta(x,y)=\arccos\dfrac{x\cdot y}{\|x\|_2\|y\|_2}\in[0,\pi]$. Ví dụ $x=(1,2,-1)$, $y=(2,1,1)$. Tích và chuẩn $x\cdot y=3$ $\|x\|_2=\|y\|_2=\sqrt6$ Góc $\cos\theta=\frac{3}{6}=\frac12$ $\theta=\pi/3=60^\circ$ Góc là khoảng cách trên các hướng, hoặc các vector đơn vị. $x$ và $2x$ cùng hướng; vector 0 không có hướng. Khoảng cách góc ở ví dụ là $\pi/3$, không là $1-\cos\theta=1/2$.
-- **Đầu vào và giả thiết:** Tích vô hướng, chuẩn Euclid, và điều kiện d=0.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT5, V06; góc radian $\theta=\arccos((x\cdot y)/(\|x\|\|y\|))$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Trái 50% hai vector chuẩn hóa thành hướng; phải 50% tích/chuẩn/góc ba dòng. Năm 2 phân biệt cosin và góc bằng đơn vị; nhận xét $1-\cos\theta$ ở notes.
-- **Kết nối vào–ra:** Jaccard đo tập→góc đo hướng; chuỗi dùng phép thay đổi rời rạc.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Cosin là độ tương đồng bằng $1/2$ trong ví dụ; khoảng cách góc bằng $\pi/3$. Hai bội dương có góc 0 nên chỉ xem góc là metric sau đồng nhất hướng hoặc chuẩn hóa. Hai vector đối hướng có góc $\pi$. Bất đẳng thức tam giác: trên mặt cầu đơn vị, góc là độ dài cung lớn ngắn nhất nối hai hướng, và đường đi qua hướng thứ ba không ngắn hơn cung ấy. Phép băm dấu phần 4 sử dụng đúng góc này.
-- **Nguồn:** B §3.5.4/Ex 3.14 tr.99/PDF 28; S4 PDF 45/trang in 48; đối chiếu thuật ngữ.
-- **Ánh xạ ghi chú:** `lec-06-topic-05` (mã cũ `N05`); số hiệu: Định nghĩa 06.16; Ví dụ 06.8; Nhận xét 06.17. **Thời lượng:** 2 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: bốn khối công thức thành bảng hai hàng; Lưu ý thay ex-note. Âm tiết mặt trang 41 → 27.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B9, B11: định nghĩa ghi "trên các hướng (vector đơn vị)"; "độ tương đồng cosin (cosine similarity)"; công thức bọc ngoặc để không ngắt dòng. Âm tiết mặt trang 27 → 38.
-- **Sửa 2026-11-13:** quyết định `sửa`: G13 "véc-tơ đơn vị" trên mặt trang và trong ghi chú diễn giả. Âm tiết mặt trang 38 → 38.
-
-#### lec06-s03-05 — Khoảng cách chỉnh sửa
-
-- **Mục đích và vai trò:** Theo dõi phép chèn/xóa và tính khoảng cách theo LCS.
-- **Thông điệp:** Khoảng cách chỉnh sửa trong bài đếm phép chèn và xóa.
-- **Nội dung công khai dự kiến:** Khoảng cách chỉnh sửa là số thao tác ít nhất để biến chuỗi này thành chuỗi kia; mỗi bước chèn hoặc xóa một ký tự. Biến $x=$ `abcde` thành $y=$ `acfdeg`: Thao tác Chuỗi sau thao tác Xóa b `acde` Chèn f `acfde` Chèn g `acfdeg` $L$ là độ dài dãy con chung dài nhất (không cần liên tiếp); ở đây là `acde`, $L=4$. $d_{\rm edit}(x,y)=|x|+|y|-2L=5+6-2\cdot4=3$
-- **Đầu vào và giả thiết:** Chuỗi, dãy con, độ dài; chỉ chèn/xóa.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT5, V07; $5+6-8=3$; dãy con $acde$. Không có phép thay thế một bước.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Vết bốn trạng thái trên 70% ngang, mỗi mũi tên ghi thao tác; công thức dưới 30%. Năm 2 thấy dữ liệu còn lại trước công thức; proof hai cận và định nghĩa LCS đầy đủ trong notes.
-- **Kết nối vào–ra:** Góc đo thay hướng→chuỗi đo thao tác sửa; Hamming sẽ giữ cố định độ dài/vị trí.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Một phương án tối ưu giữ một dãy con chung và xóa/chèn các ký tự khác. Giữ $L$ ký tự cần $|x|-L$ lần xóa và $|y|-L$ lần chèn. Ngược lại, các ký tự không bị xóa tạo thành dãy con chung nên không giữ quá $L$. Đây là lập luận giá trị tối ưu, không cung cấp thuật toán quy hoạch động tính dãy con chung dài nhất (longest common subsequence, LCS). Chương 3 của MMDS không xây họ LSH riêng cho khoảng cách chỉnh sửa; bài này dùng nó để so với Hamming và minh họa tiên đề metric.
-- **Nguồn:** B §3.5.5/Ex 3.15–16 tr.100/PDF 29.
-- **Ánh xạ ghi chú:** `lec-06-topic-05` (mã cũ `N05`); số hiệu: Ví dụ 06.9; Định nghĩa 06.18; Mệnh đề 06.19. **Thời lượng:** 2 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: bảng ba thao tác thay bằng một dòng vết; định nghĩa bằng "là". Âm tiết mặt trang 66 → 40. Tiêu đề cũ: “Khoảng cách chỉnh sửa chuỗi”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11, nhẹ: "(edit distance)", "(longest common subsequence)"; công thức $|x|+|y|-2L$ thành dòng "Mệnh đề."; ghi chú phân biệt Levenshtein. Âm tiết mặt trang 40 → 58.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả: câu "Đây là lập luận giá trị tối ưu, không cung cấp…" viết khẳng định (F22). Âm tiết mặt trang 57 → 57.
-
-#### lec06-s03-06 — Khoảng cách Hamming
-
-- **Mục đích và vai trò:** Đếm tọa độ khác nhau trên vector cùng độ dài.
-- **Thông điệp:** Hamming giữ vị trí và đếm số bất đồng.
-- **Nội dung công khai dự kiến:** Chỉ số 1 2 3 4 5 x 1 0 1 0 1 y 1 1 1 1 0 So sánh Trùng Khác Trùng Khác Khác $d_H(x,y)=\sum_{i=1}^D\mathbf1[x_i\ne y_i]=3$ $\mathbf1[E]=1$ nếu $E$ đúng, bằng 0 nếu $E$ sai. Hamming đếm vị trí khác trên hai vector cùng chiều.
-- **Đầu vào và giả thiết:** Vector rời rạc cùng chiều; khác với phép chèn/xóa.
-- **Dữ kiện, hình thức hóa và vết chạy:** V08, HT5; hai vị trí trùng 1,3 dùng lại trong s04-01/02.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Hai hàng bit thẳng cột, nhãn “trùng/khác” dưới từng vị trí; công thức dưới. Năm 2 đếm trực tiếp trước dùng mẫu số $D$; notes chứng minh tam giác theo tọa độ.
-- **Kết nối vào–ra:** Chuỗi có thể đổi chiều→vector cố định chiều; các độ đo đã đủ để diễn đạt họ gần–xa.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Nếu $x_i\ne z_i$ thì ít nhất một trong $x_i\ne y_i$ hoặc $y_i\ne z_i$ đúng. Cộng theo tọa độ cho bất đẳng thức tam giác.
-- **Nguồn:** B §3.5.6/Ex 3.17 tr.101/PDF 30.
-- **Ánh xạ ghi chú:** `lec-06-topic-05` (mã cũ `N05`); số hiệu: Ví dụ 06.10; Định nghĩa 06.20; Nhận xét 06.21. **Thời lượng:** 1,5 phút (trước 1.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `giữ`: thêm câu định nghĩa bằng "là" và dòng Ký hiệu; bỏ câu kết luận thừa. Âm tiết mặt trang 32 → 31.
-- **Sửa 2026-11-13:** quyết định `sửa`: G13; ghi chú diễn giả "chưa giải bài toán tìm cặp" viết khẳng định. Âm tiết mặt trang 31 → 31.
-
-#### lec06-s03-07 — Họ băm nhạy cảm theo tính cục bộ
-
-- **Mục đích và vai trò:** Diễn giải đầy đủ bốn tham số và nguồn xác suất.
-- **Thông điệp:** Họ LSH khái quát MinHash: với hàm chọn ngẫu nhiên, cặp gần trùng với xác suất ít nhất p1, cặp xa không quá p2.
-- **Nội dung công khai dự kiến:** Khái quát MinHash: chọn ngẫu nhiên một hàm $h$ từ họ $\mathcal H$; cặp gần dễ trùng, cặp xa khó trùng. Với $0\le d_1<d_2$ và $0\le p_2<p_1\le1$, họ $\mathcal H$ là $(d_1,d_2,p_1,p_2)$-nhạy cảm nếu với mọi cặp $x,y$, xác suất trùng $P=\Pr[h(x)=h(y)]$ thỏa: $d(x,y)\le d_1\ \Rightarrow\ P\ge p_1$ $d(x,y)\ge d_2\ \Rightarrow\ P\le p_2$ [Hình: Cặp gần có xác suất trùng ít nhất p1, cặp xa có xác suất trùng không quá p2, miền giữa không được bảo đảm.] Xác suất lấy theo cách chọn $h$, cùng $h$ cho hai đối tượng; miền giữa không được bảo đảm.
-- **Đầu vào và giả thiết:** Metric, sự kiện va chạm MinHash đã biết.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT6; cùng hàm $h$ áp cho hai đối tượng; không lấy xác suất trên “mỗi hàm cố định”.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Trục khoảng cách chia gần/giữa/xa chiếm 45% trên; hai bất đẳng thức lớn dưới. Năm 2 cần liên kết hướng≤với≥xác suất; không vẽ đường cong cụ thể cho mọi họ.
-- **Kết nối vào–ra:** Các độ đo→mô hình xác suất chung; MinHash kiểm định định nghĩa bằng một ví dụ đã quen.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Độ đo xác định cặp gần và xa; một họ băm phải có phân phối lấy mẫu và hai cận xác suất tương ứng. Nguồn ngẫu nhiên là phép lấy $h$ từ họ có phân phối. Với dữ liệu và $h$ đã cố định, kết quả trùng là xác định. Định nghĩa chỉ đòi hai cận; không đòi đẳng thức giữa xác suất va chạm và một độ tương đồng.
-- **Nguồn:** B §3.6.1 tr.103–104/PDF 32–33; S4 PDF 19/trang in 22 và PDF 20/trang in 23.
-- **Ánh xạ ghi chú:** `lec-06-topic-06` (mã cũ `N06`); số hiệu: Định nghĩa 06.22. **Thời lượng:** 3 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: Nhu cầu và Định nghĩa có nhãn; giữ điều kiện trên mặt trang. Âm tiết mặt trang 53 → 40.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B12, B15, B11: Nhu cầu có số của MinHash trước định nghĩa; hai công thức hiển thị hết chiều ngang, hình chuyển xuống; "(locality-sensitive family)". Âm tiết mặt trang 41 → 52.
-- **Sửa 2026-11-13:** quyết định `sửa`: F9, `mien-gan-xa.svg` vẽ lại (viewBox 730×300, ba ô chữ ba–bốn dòng), nhãn nhỏ nhất 19,5 px khi chiếu 1280×720 (trước 14,7 px); F22, ghi chú diễn giả "Định nghĩa đòi hai cận; họ MinHash cho thêm đẳng thức…" (Nhận xét 06.24). Âm tiết mặt trang 51 → 51. **Thời lượng:** 2,5 phút (trước 3).
-- **Sửa sau kiểm lại 2026-11-13:** mục 2: `mien-gan-xa.svg` bỏ dòng "Pr[h(x)=h(y)]" ở ô giữa, ô giữa chỉ còn "Giữa", "d₁ < d < d₂", "không có cận chung" (note:871, 873); nhãn nhỏ nhất vẫn 19,5 px; trình xem ghi chú 06 hiển thị đúng. Âm tiết mặt trang 51 → 51.
-
-#### lec06-s03-08 — Ví dụ: họ MinHash theo Jaccard
-
-- **Mục đích và vai trò:** Chuyển cận khoảng cách thành cận va chạm.
-- **Thông điệp:** MinHash cho một trường hợp cụ thể của họ nhạy cảm.
-- **Nội dung công khai dự kiến:** Định lý MinHash: $\Pr[h(A)=h(B)]=\mathrm{SIM}(A,B)=1-d_J(A,B)$. Cặp gần $d_J\le0{,}3$ thì xác suất trùng $\ge0{,}7$. Cặp xa $d_J\ge0{,}6$ thì xác suất trùng $\le0{,}4$. Vậy họ MinHash là $(0{,}3;\ 0{,}6;\ 0{,}7;\ 0{,}4)$-nhạy cảm. Tổng quát: họ MinHash là $(d_1,d_2,1-d_1,1-d_2)$-nhạy cảm với mọi $0\le d_1<d_2\le1$.
-- **Đầu vào và giả thiết:** HT6; tập hữu hạn không rỗng, MinHash lý tưởng.
-- **Dữ kiện, hình thức hóa và vết chạy:** B Ex 3.18; phân biệt bộ tham số này với V09(.2, .6, .8, .4) sẽ dùng cho ghép.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Bảng 2 hàng miền khoảng cách/phép trừ/cận xác suất; dòng bộ 4 dưới. Năm 2 thực hiện $1-d$ để thấy đảo hướng bất đẳng thức; không thêm đồ thị trùng chức năng.
-- **Kết nối vào–ra:** Định nghĩa→một họ có thật; phép ghép sẽ thay cận xác suất của họ cơ sở.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Từ tính đơn điệu giảm của $1-d$, miền gần cho cận dưới còn miền xa cho cận trên. Hai ngưỡng không quyết định hành vi trong miền giữa. Bộ tham số suy trực tiếp từ định lý MinHash.
-- **Nguồn:** B §3.6.2/Ex 3.18 tr.104–105/PDF 33–34.
-- **Ánh xạ ghi chú:** `lec-06-topic-06` (mã cũ `N06`); số hiệu: Hệ quả 06.23; Ví dụ 06.11. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tiền tố Ví dụ:; hai thẻ chứa câu thành hai dòng. Âm tiết mặt trang 36 → 35. Tiêu đề cũ: “Họ MinHash theo Jaccard”.
-- **Sửa 2026-11-13:** quyết định `sửa`: F16, thêm dòng "Tính bộ tham số với $d_1=0{,}3$, $d_2=0{,}6$."; ghi chú diễn giả dẫn Ví dụ 06.11, Nhận xét 06.24. Âm tiết mặt trang 35 → 40.
-
-#### lec06-s03-09 — Phép ghép đồng thời
-
-- **Mục đích và vai trò:** Suy biến đổi xác suất AND và các cận của họ.
-- **Thông điệp:** Ghép đồng thời r hàm độc lập biến họ (d1,d2,p1,p2) thành (d1,d2,p1^r,p2^r): giảm mạnh xác suất của cặp xa nhưng cũng giảm cặp gần.
-- **Nội dung công khai dự kiến:** Một phép thử chỉ tách $p_1$ và $p_2$ một độ chênh nhỏ; phép ghép khuếch đại độ chênh này. Trùng một dải tương ứng với ghép đồng thời $r$ MinHash. Phép ghép đồng thời (AND): chọn $r$ hàm độc lập từ họ; nhận cặp khi cả $r$ hàm trùng. Với $p=\Pr[h(x)=h(y)]$ của một cặp cố định: $g(x)=(h_1(x),\ldots,h_r(x)),\qquad\Pr[g(x)=g(y)]=p^r$ Họ mới là $(d_1,d_2,p_1^r,p_2^r)$-nhạy cảm. $p$ $p^4$ 0,8 0,4096 0,4 0,0256 Cặp xa hiếm trùng hơn nhiều, nhưng cặp gần cũng giảm từ 0,8 xuống khoảng 0,41.
-- **Đầu vào và giả thiết:** Dải nhiều hàng V03, họ 4 tham số, độc lập.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT7; $p$ va chạm cặp cố định;$r=4,p=.8$ cho.4096;$p=.4$ cho.0256.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Nhóm $r$ phép thử trái 55%, ngoặc tuple; phải 45% phép nhân và cận. Năm 2 đối chiếu đúng cấu trúc một dải trước khái quát; chi tiết tính đơn điệu ở notes.
-- **Kết nối vào–ra:** Họ cơ sở→AND; OR bổ sung cơ hội trùng để giảm bỏ sót.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Cặp dữ liệu được giữ cố định; mỗi phép thử cơ sở trùng với xác suất $p$. Sự kiện bằng tuple là giao của $r$ sự kiện trùng. Độc lập cho tích $p^r$. Hàm $p\mapsto p^r$ tăng trên [0,1], nên bảo toàn hướng hai cận gần/xa. Khi $r>1$, xác suất trong (0,1) giảm; nhiều cặp gần cũng khó được chọn hơn.
-- **Nguồn:** B §3.6.3 tr.105–106/PDF 34–35; S4 PDF 25/trang in 28.
-- **Ánh xạ ghi chú:** `lec-06-topic-07` (mã cũ `N07`); số hiệu: Định nghĩa 06.25; Mệnh đề 06.26. **Thời lượng:** 2,5 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tách câu dài; bảng nhỏ thành dòng Ví dụ. Âm tiết mặt trang 73 → 45.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: A1, B5, B12: Nhu cầu "cần hạ $p_2$ về gần 0"; dòng ví dụ nêu họ $(0{,}2;\ 0{,}6;\ 0{,}8;\ 0{,}4)$ của Ví dụ 3.19 và đứng trước công thức; ghi chú nêu AND tăng tỷ số, không tăng hiệu. Âm tiết mặt trang 45 → 53.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 52 → 52.
-
-#### lec06-s03-10 — Phép ghép ít nhất một
-
-- **Mục đích và vai trò:** Suy biến đổi xác suất OR bằng biến cố bù.
-- **Thông điệp:** Ghép ít nhất một b hàm biến họ (d1,d2,p1,p2) thành (d1,d2,1−(1−p1)^b,1−(1−p2)^b): tăng cả hai xác suất; đặt sau AND để kéo cặp gần lên.
-- **Nội dung công khai dự kiến:** AND làm giảm cả hai xác suất. Phép ghép ít nhất một (OR) chọn $b$ hàm độc lập và nhận cặp khi ít nhất một hàm trùng; hợp các dải tương ứng với OR. Không hàm nào trùng với xác suất $(1-p)^b$; lấy biến cố bù, cặp được nhận với xác suất $1-(1-p)^b$ Họ mới là $(d_1,d_2,1-(1-p_1)^b,1-(1-p_2)^b)$-nhạy cảm. $p$ $1-(1-p)^4$ 0,8 0,9984 0,4 0,8704 OR tăng cả hai xác suất; đặt sau AND, nó tăng lại cận gần.
-- **Đầu vào và giả thiết:** AND và phép bù; hợp dải V02.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT7;$b=4,p=.8$ cho.9984;$p=.4$ cho.8704.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** $b$ bảng trái 55% mũi tên vào phép hợp; phải 45% sự kiện không trùng và bù. Năm 2 gắn OR với hợp ứng viên đã chạy; không diễn đạt OR thành bằng một tuple.
-- **Kết nối vào–ra:** AND lọc chặt→OR bù cơ hội; hai thứ tự ghép cho hành vi khác nhau.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Độc lập là điều kiện để nhân $b$ xác suất $1-p$. Biểu thức $1-(1-p)^b$ tăng theo $p$ nên biến đổi được hai cận của họ. Với $p=0{,}4$, OR 4 cho $1-0{,}6^4=0{,}8704$: cặp xa cũng dễ được nhận hơn, nên OR thường đặt sau AND. Quan hệ “trùng ở ít nhất một bảng” có thể không bắc cầu, nên nói chung không thay được bằng phép bằng của một mã đơn.
-- **Nguồn:** B §3.6.3 tr.106–107; S4 PDF 27/trang in 30.
-- **Ánh xạ ghi chú:** `lec-06-topic-07` (mã cũ `N07`); số hiệu: Định nghĩa 06.25; Mệnh đề 06.26. **Thời lượng:** 2,5 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tách câu dài; bảng nhỏ thành dòng Ví dụ. Âm tiết mặt trang 73 → 53.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B12: Nhu cầu có số, ví dụ trước định nghĩa; ghi chú: từng phép ghép riêng không tăng độ chênh; số hiệu 06.25 → 06.26. Âm tiết mặt trang 54 → 57.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ: dấu câu trong ghi chú. Âm tiết mặt trang 57 → 57.
-- **Sửa 2026-11-13:** quyết định `sửa`: F21, bỏ câu "OR thường đặt sau AND" (ngoài ghi chú). Âm tiết mặt trang 55 → 55.
-
-#### lec06-s03-11 — Ví dụ: hai thứ tự ghép trên 16 phép thử
-
-- **Mục đích và vai trò:** So sánh AND–OR với OR–AND trên cùng 16 phép thử.
-- **Thông điệp:** Cùng số hàm cơ sở không cho cùng đánh đổi.
-- **Nội dung công khai dự kiến:** Họ $(0{,}2;\ 0{,}6;\ 0{,}8;\ 0{,}4)$-nhạy cảm, cùng 16 phép thử cơ sở độc lập. Thứ tự Biến đổi xác suất Cận gần Cận xa AND 4 → OR 4 $F(p)=1-(1-p^4)^4$ 0,878497 0,098535 OR 4 → AND 4 $G(p)=[1-(1-p)^4]^4$ 0,993615 0,573952 AND rồi OR đưa hai cận $0{,}8$ và $0{,}4$ thành $0{,}88$ và $0{,}10$, độ chênh tăng; OR rồi AND giữ cặp gần tốt hơn nhưng nhận cặp xa tới $0{,}57$. Các số là cận biến đổi từ $p_1,p_2$, không là xác suất chính xác của mọi cặp.
-- **Đầu vào và giả thiết:** HT7 và phép thế xác suất.
-- **Dữ kiện, hình thức hóa và vết chạy:** V09; trung gian $p^4$=.4096/.0256; OR 4=.9984/.8704; dùng số chưa làm tròn.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Hai cột 50/50 cùng hàng: cấu trúc→công thức→cận gần/xa. Năm 2 so cùng tiêu chí và giữ 16 hàm; proof đã có nên mặt trang chỉ so phép ghép và giá trị.
-- **Kết nối vào–ra:** Hai quy tắc→lựa chọn cấu trúc; cấu trúc cần được hiện thực qua bảng và có chi phí.
-- **Diễn giải học thuật, lời giải và tiêu chí:** AND–OR cho cận xa nhỏ hơn nhưng cận gần cũng nhỏ hơn. OR–AND giữ cặp gần nhiều hơn đồng thời nhận cặp xa nhiều hơn. Hai kết luận cùng được đọc từ bảng; không có thứ tự tốt hơn vô điều kiện theo cả hai loại lỗi. Vì $F$ và $G$ tăng trên $[0,1]$, chúng biến cận dưới của cặp gần thành cận dưới và cận trên của cặp xa thành cận trên; chỉ một cặp có xác suất cơ sở đúng bằng $p$ mới có xác suất ghép đúng bằng $F(p)$ hoặc $G(p)$.
-- **Nguồn:** B Ex 3.19–20 tr.106–108/PDF 35–37.
-- **Ánh xạ ghi chú:** `lec-06-topic-07` (mã cũ `N07`); số hiệu: Ví dụ 06.12. **Thời lượng:** 2,5 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tiền tố Ví dụ:; Lưu ý đứng trước Kết luận. Âm tiết mặt trang 71 → 52. Tiêu đề cũ: “So sánh hai thứ tự ghép”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: C: dòng dữ kiện thêm nhiệm vụ "tính cận theo hai thứ tự ghép". Âm tiết mặt trang 57 → 60.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 55 → 55.
-
-#### lec06-s03-12 — Phân dải như phép ghép AND rồi OR
-
-- **Mục đích và vai trò:** Nối biểu thức logic với lưu trữ và số phép thử.
-- **Thông điệp:** Với AND rồi OR, mỗi nhóm AND tạo khóa tuple và bước OR hợp các tập cặp.
-- **Nội dung công khai dự kiến:** [Hình: Mười sáu phép thử chia bốn nhóm AND; phép OR hợp cặp của bốn nhóm.] AND $r$ rồi OR $b$ tương ứng với phân dải: tính $br$ giá trị → tạo $b$ tuple → tra $b$ bảng → hợp cặp. Với họ MinHash, $p=s$ nên $F(s)=1-(1-s^4)^4=P_{4,4}(s)$, đường cong S với $b=r=4$. Số phép thử đo chi phí tính hàm; kích thước thùng quyết định số lượt phát cặp.
-- **Đầu vào và giả thiết:** Giả mã phân dải và hai phép ghép.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT7; sơ đồ thực hiện AND_r rồi OR_b. Với V09, đây là AND 4 rồi OR 4. Hai thứ tự đều dùng 16 giá trị, nhưng OR rồi AND phải hợp cặp trong từng nhóm OR rồi giao các tập cặp của những nhóm OR; chi phí phát và kiểm cặp vẫn phụ thuộc Q, K.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Sơ đồ 4 bước ngang trên; bảng nhỏ thao tác/số lượng dưới. Năm 2 chuyển ký hiệu xác suất thành thao tác lập trình quen; không tạo bảo đảm tốc độ từ số hàm.
-- **Kết nối vào–ra:** Xác suất ghép→cơ chế và chi phí; kiểm tra phần nối miền metric với điều kiện họ.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Trong cấu trúc AND rồi OR, mỗi nhóm AND lưu trực tiếp một tuple; bước OR hợp các tập cặp qua nhiều bảng. Với thứ tự OR rồi AND, mỗi nhóm OR hợp các cặp từ các bảng cơ sở của nhóm, rồi bước AND lấy giao các tập cặp của những nhóm ấy. Quan hệ OR không được thay bằng phép bằng nhau của một tuple. Dù việc tính hàm băm ít tốn kém, thùng lớn vẫn phát nhiều cặp. Giá trị $br$ chỉ đo số phép thử cơ sở, mỗi phép có chi phí tùy họ.
-- **Nguồn:** B §3.6.3 tr.105–108; liên hệ thuật toán §3.4.1 đã duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-07` (mã cũ `N07`); số hiệu: Nhận xét 06.27. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: bỏ chuỗi mũi tên; ex-note thành dòng thường. Âm tiết mặt trang 46 → 33. Tiêu đề cũ: “Thực hiện AND rồi OR bằng phân dải”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: số hiệu Nhận xét 06.26 → 06.27. Âm tiết mặt trang 34 → 34.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 33 → 33.
-
-#### lec06-s03-13 — Câu hỏi về độ đo và phép ghép
-
-- **Mục đích và vai trò:** Đọc cận họ, phân biệt miền và tính ghép.
-- **Thông điệp:** Vận dụng phép ghép để mở rộng khoảng cách hai cận, và tính hai độ đo mới trên dữ kiện nhỏ.
-- **Nội dung công khai dự kiến:** Câu hỏi: Áp dụng AND 2 rồi OR 2 cho họ MinHash $(0{,}3;\ 0{,}6;\ 0{,}7;\ 0{,}4)$. Tính hai cận mới và so độ chênh $p_1-p_2$ trước và sau. Tính khoảng cách chỉnh sửa (chèn, xóa) giữa `abc` và `bca`. Tính góc giữa $(1,1,0)$ và $(1,0,0)$.
-- **Đầu vào và giả thiết:** HT5–HT7; bộ tham số Ex 3.18.
-- **Dữ kiện, hình thức hóa và vết chạy:** Đáp án: $(0{,}3;\ 0{,}6;\ 0{,}7399;\ 0{,}2944)$; khoảng cách chỉnh sửa 2; góc $45^\circ$. Câu cũ trùng s03-07/08, s03-04 và Bài 3.6.1(a) đã thay.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Một khối gồm 3 nhiệm vụ độc lập, mỗi yêu cầu tối đa 2 dòng. Năm 2 kiểm cùng ba điều kiện vừa xây; lời giải và tiêu chí trong notes, không thêm ví dụ ngoài nguồn.
-- **Kết nối vào–ra:** Cơ chế ghép→tự kiểm; các họ Hamming/góc/Euclid cung cấp phép thử cơ sở cụ thể.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Câu 1: AND 2 cho $0{,}49$ và $0{,}16$; OR 2 cho $1-0{,}51^2=0{,}7399$ và $1-0{,}84^2=0{,}2944$. Họ mới là $(0{,}3;\ 0{,}6;\ 0{,}7399;\ 0{,}2944)$-nhạy cảm; độ chênh $p_1-p_2$ tăng từ $0{,}3$ lên $0{,}4455$, với điều kiện các hàm độc lập. Câu 2: dãy con chung dài nhất là `bc`, $L=2$, nên khoảng cách là $3+3-2\cdot2=2$ (xóa `a` đầu, chèn `a` cuối). Câu 3: tích vô hướng 1, hai chuẩn $\sqrt2$ và 1, nên $\cos\theta=1/\sqrt2$ và $\theta=\pi/4=45^\circ$. Tiêu chí: ghép đúng thứ tự và nêu độc lập, xác định đúng dãy con chung, tính đúng chuẩn.
-- **Nguồn:** B Ex 3.18 tr.105, Bài 3.6.1(a) tr.108, §3.5.4 tr.99; kiểm tra trực tiếp định nghĩa.
-- **Ánh xạ ghi chú:** `lec-06-topic-05, lec-06-topic-07` (mã cũ `N05,N06,N07`); số hiệu: Bài tập 06.5, 06.7. **Thời lượng:** 3 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `giữ`: chỉ bỏ dòng nguồn. Âm tiết mặt trang 48 → 36. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B17: câu 1 (21 âm tiết) tách thành hai câu. Âm tiết mặt trang 38 → 39.
-- **Sửa 2026-11-13:** quyết định `sửa`: F19, bỏ "số liệu là dữ kiện luyện tập"; dẫn Bài tập 06.5(c, d), 06.7. Âm tiết mặt trang 37 → 37. **Thời lượng:** 2,5 phút (trước 3).
-
-### Mạch 4. Các họ băm theo độ đo
-
-#### lec06-s04-00 — 4. Các họ băm theo độ đo
-
-- **Mạch và vị trí:** điểm vào mạch 4; trang tiêu đề mạch `section.strand-title`, `id="mach-4"`, mở tại `#/4`.
-- **Mục đích:** nêu nhiệm vụ của mạch bằng một dòng dẫn và tối đa năm cụm từ khóa; không định nghĩa, công thức, hình hay bài tập.
-- **Thao tác của sinh viên:** đọc dòng dẫn, nhận ra kết quả kế thừa và nhiệm vụ mới.
-- **Đối tượng trung tâm:** tên mạch, trùng từng chữ với dòng 4 của trang Nội dung `lec06-s01-07`.
-- **Dữ kiện và ký hiệu kế thừa:** Định nghĩa họ nhạy cảm, phép ghép.
-- **Sản phẩm giao cho mạch sau:** thuật toán tìm cặp với họ nhạy cảm (s04-14), dùng lại ở vân tay; ba họ cơ sở và giả thiết của bảo đảm, dùng ở tổng kết.
-- **Vai trò chu trình:** ngoài chu trình khái niệm (dòng dẫn nêu nhu cầu chung của ba họ; s04-01 có Nhu cầu riêng).
-- **Bằng chứng:** trang kiểm tra cuối mạch; số mạch khớp `#/4` khi duyệt bằng trình duyệt.
-- **Nguồn:** kế hoạch căn chỉnh 2026-10-14, mục A; `AGENTS.md`, "Trang tiêu đề mạch".
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: trang tiêu đề mạch bắt buộc. Âm tiết mặt trang — → 40 (dòng dẫn ≤ 25 âm tiết theo quy tắc trang tiêu đề mạch).
-- **Ánh xạ ghi chú:** `lec-06-topic-08`. **Thời lượng:** 0,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B4, C: từ khóa thêm "Thuật toán chung", rút còn bốn cụm; ghi chú nêu mạch 4 và 5 là hai nhánh song song, bỏ "giao cho mạch sau". Âm tiết mặt trang 40 → 32.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: trung bình (rà lại mạch): ghi chú sửa phạm vi "song song". Âm tiết mặt trang 32 → 32.
-- **Sửa 2026-11-13:** quyết định `sửa`: F2, từ khóa "Chọn tọa độ · Siêu phẳng · Chữ ký dấu · Chiếu có dịch · Chi phí chữ ký" (bỏ "Thuật toán chung"); ghi chú diễn giả nêu thuật toán phân dải kế thừa, họ còn thiếu, bỏ câu chỉ đường; ghi chú 99 → 77. Âm tiết mặt trang 32 → 36.
-- **Sửa sau kiểm lại 2026-11-13:** mục 9: ghi chú diễn giả bỏ câu chỉ đường "Ba họ cùng giả thiết của chúng đi vào bảng tổng kết." Âm tiết mặt trang 36 → 36.
-
-#### lec06-s04-14 — Thuật toán: tìm cặp với họ nhạy cảm (đã bỏ 2026-11-13)
-
-- **Mạch và mục đích:** Mạch 4, thuật toán. Phát biểu thuật toán tìm cặp với một họ $(d_1,d_2,p_1,p_2)$-nhạy cảm bất kỳ, để ba họ cơ sở của mạch có chỗ dùng chung và Bài 07 có chế độ truy vấn để dẫn lại.
-- **Thao tác của sinh viên:** Đọc Đầu vào, Đầu ra; so giả mã với giả mã phân dải s02-08 và chỉ ra hai dòng khác (tạo khóa, xác minh); đọc bảo đảm theo cặp.
-- **Đối tượng trung tâm:** Khóa $(j,g_j(x))$ với $g_j=(h_{j1},\ldots,h_{jr})$, $h_{ji}$ lấy độc lập từ $\mathcal H$; xác minh bằng $d(x_c,x_e)\le d_1$.
-- **Dữ kiện và ký hiệu kế thừa:** Định nghĩa họ nhạy cảm (s03-07), AND $r$ rồi OR $b$ (s03-09, s03-10, s03-12), giả mã và bất biến của phân dải (s02-08, s02-09).
-- **Kiến thức đầu vào:** Phép ghép, tập ứng viên $\mathcal C$.
-- **Sản phẩm học tập:** Bảo đảm: cặp có $d\le d_1$ thành ứng viên với xác suất $\ge1-(1-p_1^r)^b$, cặp có $d\ge d_2$ với xác suất $\le1-(1-p_2^r)^b$.
-- **Bằng chứng kiểm tra:** Câu hỏi kho ảnh 128 chiều (s06-04, câu 6) và hàng "Tìm cặp với họ nhạy cảm" của bảng s06-02.
-- **Kết nối vào–ra:** Vào: trang tiêu đề mạch 4. Ra: họ chọn tọa độ s04-01 cung cấp $\mathcal H$ đầu tiên. Ghi chú diễn giả nêu biến thể truy vấn cho Bài 07.
-- **Nguồn:** MMDS §3.4.1, tr.92–93; §3.6.3, tr.105–108.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `thêm` theo A4 của điều phối viên (phát hiện nghiêm trọng của vai chuyên gia: mạch 4 thiếu trang đặc tả và giả mã cho thuật toán tổng quát). Âm tiết mặt trang — → 39; giả mã 7 dòng; mạch 4 thành 15 trang, trang Nội dung không đổi.
-- **Ánh xạ ghi chú:** `lec-06-topic-07`; ghi chú không có khối riêng, gần nhất là Thuật toán 06.4 và Mệnh đề 06.26. **Thời lượng:** 1,5 phút (lấy từ s04-01, s04-04, s04-06).
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ: ghi chú giải thích chỉ số $e$. Âm tiết mặt trang 39 → 39.
-- **Sửa 2026-11-13:** quyết định `bỏ`: F2 và D06, ghi chú không có thuật toán "tìm cặp với họ nhạy cảm" (note:1006, 1395; storyboard cũ ghi "ghi chú không có khối riêng"), trang mở mạch 4 bằng tên và giả mã, dùng chỉ số $e$ ngoài bảng ký hiệu. Chức năng của trang (khóa $(j,g_j(x))$, $br$ hàm độc lập dùng chung, bảo đảm qua Mệnh đề 06.26) chuyển vào ghi chú diễn giả của trang bài toán mới `lec06-s04-15`. 1,5 phút chuyển cho s04-15. Âm tiết mặt trang 39 → —.
-
-#### lec06-s04-15 — Véc-tơ bit, hướng và điểm
-
-- **Mạch và vị trí:** mạch 4, trang bài toán có hình ngay sau trang tiêu đề mạch (quy ước 2026-10-28/29; D06).
-- **Mục đích:** nêu nhu cầu và khó khăn chính của mạch bằng ba cặp có số của ghi chú: kho lưu thành véc-tơ bit hoặc véc-tơ số, MinHash chỉ băm tập, nên khối chữ ký của Thuật toán 06.4 còn thiếu một họ băm cho từng độ đo.
-- **Thao tác của sinh viên:** đọc ba cặp và khoảng cách của chúng trên hình; chỉ ra khối nào của khung phải thay, khối nào giữ.
-- **Đối tượng trung tâm:** hình `ho-bam-theo-do-do.svg` (mới): $10101$, $11110$ với Hamming 3; $(1,2,-1)$, $(2,1,1)$ với góc $\pi/3$; $(2,7)$, $(6,4)$ với Euclid 5; ô "Họ băm ?" và ba khối giữ nguyên.
-- **Dữ kiện và ký hiệu kế thừa:** Ví dụ 06.10, 06.8, 06.7; Thuật toán 06.4; Nhận xét 06.27; Mệnh đề 06.26.
-- **Sản phẩm học tập:** nhu cầu "mỗi độ đo cần một họ có bộ tham số chứng minh được"; ghi chú diễn giả nêu khóa $(j,g_j(x))$ với $br$ hàm chọn độc lập, dùng chung, và bảo đảm $1-(1-p_1^r)^b$ cho cặp gần (chức năng của trang s04-14 đã bỏ).
-- **Bằng chứng kiểm tra:** hàng "Ba họ cơ sở" của s06-05, câu hỏi s04-11.
-- **Kết nối vào–ra:** vào: định nghĩa họ và phép ghép (mạch 3); ra: họ chọn tọa độ s04-01.
-- **Nguồn:** note:1004–1006, 1395; MMDS §3.6.3, §3.7.
-- **Ánh xạ ghi chú:** `lec-06-topic-08`; Mục 4 (đoạn mở). **Thời lượng:** 1,5 phút (lấy từ s04-14 đã bỏ).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 44; ghi chú diễn giả 129 âm tiết.
-- **Sửa sau kiểm lại 2026-11-13:** mục 5: `ho-bam-theo-do-do.svg`, hai mũi tên Khóa dải → Ứng viên → Xác minh bắt đầu ở mép phải khối trước (khối rộng 145, cách 180). Âm tiết mặt trang 44 → 44.
-
-#### lec06-s04-01 — Họ băm chọn tọa độ
-
-- **Mục đích và vai trò:** Mở phần 4: định nghĩa họ băm chọn tọa độ cho Hamming và chạy trên cặp $x,y$ của định nghĩa $d_H$.
-- **Thông điệp:** Có đúng $D-d_H(x,y)$ chỉ số cho hai vector cùng giá trị băm.
-- **Nội dung công khai dự kiến:** Họ LSH cho khoảng cách Hamming trên vector $D$ chiều, $D>0$: $h_I(x)=x_I,\qquad I\in\{1,\ldots,D\}$ Chỉ số $I$ 1 2 3 4 5 $h_I(x)$ 1 0 1 0 1 $h_I(y)$ 1 1 1 1 0 Cùng giá trị băm Có Không Có Không Không Một lần chọn $I$ cho một hàm; cùng hàm đó băm mọi vector của kho. Có $D-d_H(x,y)=5-3=2$ chỉ số cho $x,y$ cùng giá trị băm.
-- **Đầu vào và giả thiết:** Hamming và khung họ; phép đọc phần tử mảng.
-- **Dữ kiện, hình thức hóa và vết chạy:** V08; $D=5,d_H=3$; cùng $I$ cho cả hai vector.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn và công thức hàm ở trên; bảng giá trị băm theo từng chỉ số; dòng phụ về một hàm chung; câu chốt đếm chỉ số thuận lợi. Năm 2 thấy hàm và đầu ra trước công thức xác suất.
-- **Kết nối vào–ra:** Định nghĩa metric chưa tự cung cấp họ LSH. Bắt đầu xây và kiểm riêng phép thử tọa độ cho Hamming; số vị trí trùng dẫn tới chứng minh đếm ở s04-02.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Tính metric chưa bảo đảm có họ LSH; với mỗi độ đo cần chỉ ra nguồn ngẫu nhiên và chứng minh xác suất va chạm riêng. Hamming cho họ đơn giản nhất: hàm chỉ đọc một tọa độ. Cặp $x,y$ là cặp đã dùng khi định nghĩa $d_H$. Nếu mỗi vector dùng một chỉ số riêng thì không còn một hàm chung, và việc hai giá trị băm bằng nhau không nói gì về khoảng cách. Mỗi lần tính chỉ đọc một tọa độ, tốn $O(1)$ khi truy cập mảng mất thời gian hằng.
-- **Nguồn:** B §3.7.1 tr.109/PDF 38; dữ kiện Ex 3.17 tr.101.
-- **Ánh xạ ghi chú:** `lec-06-topic-08` (mã cũ `N08`); số hiệu: Ví dụ 06.13; Định nghĩa 06.28. **Thời lượng:** 1,5 phút (trước 2 phút; lượt sửa deck chuyển 0,5 phút cho s04-14).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: mở bằng Nhu cầu có dữ kiện; ex-note sang ghi chú. Âm tiết mặt trang 46 → 32.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B7, nhẹ: "vector có $D$ thành phần rời rạc"; hàm định nghĩa bằng câu "là"; thời lượng 2 → 1,5 phút cho s04-14. Âm tiết mặt trang 32 → 41.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: trung bình (rà lại mạch): ghi chú mở bằng câu nối với thuật toán tìm cặp với họ nhạy cảm. Âm tiết mặt trang 41 → 41.
-- **Sửa 2026-11-13:** quyết định `sửa`: G13; ghi chú diễn giả bỏ câu nối với "thuật toán tìm cặp với họ nhạy cảm" (F2). Âm tiết mặt trang 41 → 41.
-
-#### lec06-s04-02 — Tính nhạy cảm của họ chọn tọa độ
-
-- **Mục đích và vai trò:** Chứng minh bằng đếm xác suất va chạm của họ chọn tọa độ và nêu bộ tham số nhạy cảm theo định nghĩa ở phần 3.
-- **Thông điệp:** Họ chọn tọa độ là $(d_1,d_2,1-d_1/D,1-d_2/D)$-nhạy cảm; ghép cần chỉ số độc lập.
-- **Nội dung công khai dự kiến:** Chọn $I$ đều trong $D$ chỉ số; có đúng $D-d_H(x,y)$ chỉ số thuận lợi. $\Pr[h_I(x)=h_I(y)]=\frac{D-d_H(x,y)}D=1-\frac{d_H(x,y)}D$ $D=5,\quad d_H(x,y)=3\quad\Rightarrow\quad \Pr=2/5$ Với $d_1<d_2$, họ chọn tọa độ là $(d_1,d_2,1-d_1/D,1-d_2/D)$-nhạy cảm. Ghép AND hoặc OR cần các chỉ số độc lập, lấy có hoàn lại.
-- **Đầu vào và giả thiết:** Số chỉ số trùng ở s04-01, phân phối đều.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT8; V08 trùng 2 trên 5. Họ hữu hạn không giới hạn số lần lấy mẫu độc lập.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn nêu phép đếm; hai dòng công thức (tổng quát, ví dụ); dòng bộ tham số nhạy cảm; câu chốt về ghép. Năm 2 dùng xác suất hữu hạn để chứng minh; không đưa thêm đường cong.
-- **Kết nối vào–ra:** Phép thử→bảo đảm; dữ liệu theo hướng cần một phép thử dùng tích vô hướng.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Mỗi chỉ số có xác suất $1/D$, nên cộng trên $D-d_H$ chỉ số thuận lợi cho công thức; phép đếm cho giá trị chính xác. Xác suất giảm tuyến tính theo $d_H$, nên $d_H\le d_1$ cho xác suất ít nhất $1-d_1/D$ và $d_H\ge d_2$ cho xác suất nhiều nhất $1-d_2/D$; đó là hai điều kiện của định nghĩa họ nhạy cảm. Họ chỉ có $D$ hàm phân biệt, nhưng điều đó không giới hạn số phép thử: lấy có hoàn lại thì các chỉ số độc lập và công thức $p^r$ của phép AND áp dụng được. Chọn $r$ chỉ số khác nhau không cho công thức $p^r$.
-- **Nguồn:** B §3.7.1 tr.109; sửa diễn giải giới hạn số hàm độc lập của nguồn.
-- **Ánh xạ ghi chú:** `lec-06-topic-08` (mã cũ `N08`); số hiệu: Mệnh đề 06.29; Nhận xét 06.30. **Thời lượng:** 2 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: thêm dòng Giả thiết; Lưu ý thay câu kết luận. Âm tiết mặt trang 37 → 39.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (toán): miền $0\le d_1<d_2\le D$; ghi chú nêu giới hạn $D$ hàm của MMDS và lấy có hoàn lại; số hiệu 06.28 → 06.29. Âm tiết mặt trang 40 → 40.
-- **Sửa 2026-11-13:** quyết định `sửa`: G13; ghi chú diễn giả bỏ câu "MMDS xem việc họ chỉ có $D$ hàm … giới hạn độ dốc" (ngoài ghi chú). Âm tiết mặt trang 39 → 39.
-
-#### lec06-s04-03 — Hàm băm dấu theo siêu phẳng
-
-- **Mục đích và vai trò:** Định nghĩa hàm băm dấu theo siêu phẳng qua gốc cho khoảng cách góc và chạy một pháp tuyến trên dữ kiện Ví dụ 3.22.
-- **Thông điệp:** Giá trị băm là phía của siêu phẳng chứa vector; chỉ phụ thuộc hướng.
-- **Nội dung công khai dự kiến:** Pháp tuyến $v\ne0$ xác định siêu phẳng qua gốc $\{x: v\cdot x=0\}$; hàm băm ghi phía chứa vector: $h_v(x)=\operatorname{sign}(v\cdot x),\qquad \operatorname{sign}(0)=+1$ [Hình: Pháp tuyến vuông góc mặt phân chia, hướng vào nửa không gian có dấu dương.] $x=(3,4,5,6),\ y=(4,3,2,1)$ $v_1=(1,-1,1,1)$ $v_1\cdot x=3-4+5+6=10$ $v_1\cdot y=4-3+2+1=4$ $h_{v_1}(x)=h_{v_1}(y)=+1$: cùng phía siêu phẳng. Giá trị băm chỉ phụ thuộc hướng của $x$, phù hợp khoảng cách góc.
-- **Đầu vào và giả thiết:** Tích vô hướng, vector V10 hiển thị đầy đủ; x=(3,4,5,6), y=(4,3,2,1).
-- **Dữ kiện, hình thức hóa và vết chạy:** V10, HT9 cơ chế; pháp tuyến vuông góc siêu phẳng, khác đường chia trong hình hai chiều.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn và định nghĩa ở trên; hình pháp tuyến bên trái; phép tính $v_1\cdot x$, $v_1\cdot y$ bên phải; câu chốt về hướng. Năm 2 đã có tích vô hướng từ đại số tuyến tính.
-- **Kết nối vào–ra:** Tọa độ đơn→phép thử theo hướng; nhiều pháp tuyến tạo chữ ký dấu.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Khoảng cách góc không đổi khi nhân vector với một số dương, nên phép thử phù hợp phải chỉ phụ thuộc hướng. Dấu của $v\cdot x$ có tính chất này: nhân $x$ với $c>0$ không đổi dấu. Pháp tuyến vuông góc với mặt phân chia. Một pháp tuyến $v$ được giữ cố định khi băm mọi vector; quy tắc dấu tại 0 làm hàm xác định. Pháp tuyến $v_1$ lấy từ Ví dụ 3.22 chỉ minh họa phép tính; phân phối của pháp tuyến ngẫu nhiên được nêu cùng chứng minh xác suất.
-- **Nguồn:** B §3.7.2–3/Ex 3.22 tr.109–111; S4 PDF 48/trang in 51; hình pháp tuyến.
-- **Ánh xạ ghi chú:** `lec-06-topic-09` (mã cũ `N09`); số hiệu: Ví dụ 06.14; Định nghĩa 06.31. **Thời lượng:** 2 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `giữ`: tách khối công thức dài; câu cuối thành Ý nghĩa. Âm tiết mặt trang 38 → 29.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B12, B11: thêm Nhu cầu ($\theta(x,2x)=0$), "Ý nghĩa" thành "Trực quan."; "(hyperplane)"; hàm định nghĩa bằng câu "là"; hình thu nhỏ để vừa khung. Âm tiết mặt trang 29 → 45.
-- **Sửa 2026-11-13:** quyết định `sửa`: F9, `phap-tuyen-dau.svg` nhãn nhỏ nhất 30 (trước 26), hiển thị 19,2 px khi chiếu 1280×720 (trước 16,6 px); F19, F22, ghi chú diễn giả: "Pháp tuyến $v_1$ có tọa độ $\pm1$ và cố định; phân phối đẳng hướng là giả thiết của Định lý 06.32", bỏ "không phải chính mặt đó". Âm tiết mặt trang 45 → 45.
-
-#### lec06-s04-05 — Tính nhạy cảm của họ siêu phẳng
-
-- **Mục đích và vai trò:** Chứng minh xác suất cùng dấu $1-\theta/\pi$ dưới pháp tuyến đẳng hướng và nêu bộ tham số nhạy cảm; đặt trước chữ ký dấu vì s04-04 dùng kết quả này.
-- **Thông điệp:** Họ siêu phẳng là $(d_1,d_2,1-d_1/\pi,1-d_2/\pi)$-nhạy cảm.
-- **Nội dung công khai dự kiến:** $x,y\ne0$ tạo góc $\theta\in[0,\pi]$ (radian); pháp tuyến $v$ đẳng hướng, tức mọi hướng đồng khả năng. [Hình: Hai miền pháp tuyến tách hai vector, tổng góc 2 theta trên vòng tròn 2 pi.] Hai cung hướng tách $x$ và $y$, mỗi cung rộng $\theta$: $\Pr[h_v(x)\ne h_v(y)]=\frac{2\theta}{2\pi}=\frac\theta\pi$ $\Pr[h_v(x)=h_v(y)]=1-\frac\theta\pi$ $\theta=\pi/3\Rightarrow\Pr[h_v(x)=h_v(y)]=2/3$. Với $0\le d_1<d_2\le\pi$, họ siêu phẳng là $(d_1,d_2,1-d_1/\pi,1-d_2/\pi)$-nhạy cảm.
-- **Đầu vào và giả thiết:** Khoảng cách góc N05; dấu, pháp tuyến và siêu phẳng.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT9; V06 đổi 60° thành $\pi/3$; V10 là phân phối khác được ghi rõ.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn nêu giả thiết; hình hai cung tách bên trái; hai đẳng thức xác suất và ví dụ $\pi/3$ bên phải; câu chốt bộ tham số. Năm 2 thấy tỷ phần góc trước công thức; chứng minh chiếu về mặt phẳng ở ghi chú.
-- **Kết nối vào–ra:** Hàm băm dấu ở s04-03 → xác suất va chạm và bộ tham số; quan hệ $p_{\ne}=\theta/\pi$ cho quy tắc ước lượng góc ở s04-04.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Khi $0<\theta<\pi$, hai vector sinh một mặt phẳng và dấu của $v\cdot x$, $v\cdot y$ chỉ phụ thuộc hình chiếu của $v$ lên mặt phẳng đó. Tính đẳng hướng làm hướng của hình chiếu phân phối đều trên vòng tròn; hình chiếu bằng 0 có xác suất 0. Hai dấu khác nhau đúng khi hướng chiếu rơi vào một trong hai cung rộng $\theta$. Hai trường hợp biên khớp công thức: $\theta=0$ cho cùng dấu với xác suất 1, $\theta=\pi$ cho khác dấu với xác suất 1 vì tích vô hướng bằng 0 có xác suất 0. Góc phải đo bằng radian; thay số độ vào $1-\theta/\pi$ cho kết quả sai. MMDS viết cùng bộ tham số theo độ: $(180-d)/180$.
-- **Nguồn:** B §3.7.2/Hình 3.13 tr.109–110; S4 PDF 49/trang in 52.
-- **Ánh xạ ghi chú:** `lec-06-topic-09` (mã cũ `N09`); số hiệu: Định lý 06.32. **Thời lượng:** 2,5 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `giữ`: thêm nhãn Giả thiết và số hiệu. Âm tiết mặt trang 32 → 28.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11, nhẹ: "(isotropic)"; ví dụ nêu cặp $(1,2,-1)$, $(2,1,1)$; số hiệu 06.31 → 06.32. Âm tiết mặt trang 29 → 32.
-- **Sửa 2026-11-13:** quyết định `sửa`: G13 trong ghi chú diễn giả. Âm tiết mặt trang 31 → 31. **Thời lượng:** 2 phút (trước 2,5).
-- **Sửa sau kiểm lại 2026-11-13:** mục 10: ghi chú diễn giả "Theo độ, bộ tham số là $(180-d)/180$." Âm tiết mặt trang 31 → 31.
-
-#### lec06-s04-04 — Ví dụ: chữ ký dấu của hai véc-tơ, ba pháp tuyến
-
-- **Mục đích và vai trò:** Ghép $m$ hàm dấu thành chữ ký và áp quy tắc $\widehat\theta=\pi\widehat p_{\ne}$ trên Ví dụ 3.22; phân biệt sai lệch do mẫu nhỏ và do pháp tuyến không đẳng hướng.
-- **Thông điệp:** Quy tắc ước lượng chỉ có bảo đảm khi pháp tuyến đẳng hướng và đủ nhiều; ba pháp tuyến dấu $\pm1$ cho $120^\circ$ so với góc thật $38{,}05^\circ$.
-- **Nội dung công khai dự kiến:** $m$ pháp tuyến cho chữ ký $m$ bit; xác suất khác dấu là $p_{\ne}=\Pr[h_v(x)\ne h_v(y)]=\theta/\pi$. Quy tắc ước lượng: $\widehat\theta=\pi\widehat p_{\ne}$, với $\widehat p_{\ne}$ là tỷ lệ bit khác. Pháp tuyến $v_i\cdot x$ $v_i\cdot y$ Dấu của $x$, $y$ $v_1=(1,-1,1,1)$ 10 4 +, + $v_2=(-1,1,-1,1)$ 2 −2 +, − $v_3=(1,1,-1,-1)$ −4 4 −, + $\widehat p_{\ne}=\frac23,\qquad\widehat\theta=\pi\cdot\frac23=120^\circ,\qquad\theta\approx38{,}05^\circ$ Ba pháp tuyến dấu $\pm1$ cố định chỉ minh họa phép tính; chúng không có phân phối đẳng hướng. Ước lượng lệch xa góc thật vì chỉ có ba bit và pháp tuyến không đẳng hướng.
-- **Đầu vào và giả thiết:** Hàm dấu (s04-03) và quan hệ $p_{\ne}=\theta/\pi$ dưới pháp tuyến đẳng hướng (s04-05). Ba pháp tuyến dấu trong bảng là dữ kiện cố định của Ví dụ 3.22.
-- **Dữ kiện, hình thức hóa và vết chạy:** V10; $x\cdot y=40$, chuẩn bình phương 86 và 30. Ba pháp tuyến là mẫu cố định dấu ±1.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn nêu chữ ký và quy tắc ước lượng; bảng ba pháp tuyến với hai tích và hai dấu; dòng công thức ước lượng và góc thật; dòng phụ và câu chốt về hai nguồn sai lệch. Góc thật bằng arccos và trường hợp 16 pháp tuyến vào ghi chú.
-- **Kết nối vào–ra:** Quan hệ $p_{\ne}=\theta/\pi$ đã chứng minh ở s04-05 → quy tắc ước lượng; giới hạn của ví dụ dẫn sang họ cho khoảng cách Euclid ở s04-06.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Chữ ký dấu thay xác suất khác dấu bằng tỷ lệ bit khác quan sát được trên $m$ pháp tuyến độc lập. Góc thật: $x\cdot y=40$, $\|x\|_2^2=86$, $\|y\|_2^2=30$, nên $\theta=\arccos(40/\sqrt{2580})\approx38{,}047579^\circ$. Có hai nguồn sai lệch tách biệt. Mẫu ba bit có phương sai lớn. Ngay cả khi dùng đủ 16 vector dấu $\pm1$ trong bốn chiều với quy tắc dấu tại 0 đã nêu, chỉ 4 vector cho hai dấu khác nhau, nên ước lượng là $45^\circ$, vẫn khác góc thật; đó là sai lệch do phân phối không đẳng hướng.
-- **Nguồn:** B §3.7.3/Ex 3.22 tr.111/PDF 40.
-- **Ánh xạ ghi chú:** `lec-06-topic-09` (mã cũ `N09`); số hiệu: Ví dụ 06.15. **Thời lượng:** 1,5 phút (trước 2 phút; lượt sửa deck chuyển 0,5 phút cho s04-14).
-- **Căn chỉnh 2026-10-14:** quyết định `tách`: 66 âm tiết; ví dụ giữ ở trang này, quy tắc ước lượng sang s04-12. Âm tiết mặt trang 66 → 31. Tiêu đề cũ: “Chữ ký dấu và ước lượng góc”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: C: nửa câu định nghĩa "chữ ký dấu (sketch)" trước khi dùng; thời lượng 2 → 1,5 phút. Âm tiết mặt trang 31 → 41.
-- **Sửa 2026-11-13:** quyết định `sửa`: G13, tiêu đề "hai véc-tơ"; F19, ghi chú diễn giả dẫn Ví dụ 06.15, bỏ câu "lấy từ Ví dụ 3.22 là dữ kiện cố định … thực thi của quy tắc"; trang là bước chạy tay ngay trước Đầu vào/Đầu ra của s04-16. Âm tiết mặt trang 41 → 41. **Thời lượng:** 1,5 phút.
-
-#### lec06-s04-16 — Thuật toán: chữ ký dấu và ước lượng góc
-
-- **Mạch và vị trí:** mạch 4, cụm thuật toán chữ ký dấu: sau vết chạy tay s04-04, trước trang đúng/áp dụng s04-12 (F6).
-- **Mục đích:** đặc tả Thuật toán 06.33: "Đầu vào:", "Đầu ra:", giả mã 7 dòng của ghi chú, một câu đọc giả mã nêu thao tác quyết định.
-- **Thao tác của sinh viên:** đối chiếu giả mã với vết chạy s04-04 (bước 2, 3 với $m=3$); chỉ ra bước chọn pháp tuyến chạy một lần, dùng chung.
-- **Đối tượng trung tâm:** giả mã chữ ký dấu và ước lượng $\widehat\theta_{cd}=\pi\widehat p_{\ne}$.
-- **Dữ kiện và ký hiệu kế thừa:** Định nghĩa 06.31, Định lý 06.32, Ví dụ 06.15; ký hiệu $m$, $v$, $\widehat p_{\ne}$, $\widehat\theta$ của bảng ký hiệu.
-- **Sản phẩm học tập:** thuật toán có đặc tả đầy đủ; chi phí $O(mD)$ bộ nhớ, $O(CmD)$, $O(m)$ mỗi cặp nêu trong ghi chú diễn giả và hàng mới của s04-10.
-- **Bằng chứng kiểm tra:** recitation s07-05/s07-15 (Bài tập 06.24); hàng "Chữ ký dấu, ước lượng góc" của s06-02.
-- **Kết nối vào–ra:** vào: s04-04; ra: tính đúng của ước lượng và ví dụ số ở s04-12.
-- **Nguồn:** note:1168–1204; MMDS §3.7.3; Blum, Hopcroft, Kannan §2.5.
-- **Ánh xạ ghi chú:** `lec-06-topic-09`; Thuật toán 06.33. **Thời lượng:** 2 phút. Giả mã giữ chữ "số i có" của ghi chú (sau kiểm lại).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 35; ghi chú diễn giả 146 âm tiết.
-- **Sửa sau kiểm lại 2026-11-13:** mục 1: giả mã khôi phục "số i có" theo note:1185 (lỗi phông mã là việc CSS chung, điều phối viên báo người dùng); ghi chú diễn giả "vòng tính dấu và bước ước lượng" thay "bước 2 và bước 3". Âm tiết mặt trang 35 → 35.
-
-#### lec06-s04-12 — Ước lượng góc từ chữ ký dấu
-
-- **Mạch và mục đích:** Mạch 4, thuật toán. Quy tắc ước lượng góc từ chữ ký dấu và đối chiếu với ví dụ.
-- **Thao tác của sinh viên:** Đổi tỷ lệ bit khác $2/3$ thành $\widehat\theta=120^\circ$, so với $38{,}05^\circ$.
-- **Đối tượng trung tâm:** $\widehat\theta=\pi\widehat p_{\ne}$.
-- **Dữ kiện và ký hiệu kế thừa:** Định lý 06.32 (s04-05); chữ ký dấu của ví dụ s04-04.
-- **Kiến thức đầu vào:** Tỷ lệ, góc radian.
-- **Sản phẩm học tập:** Quy tắc ước lượng và hai nguồn sai lệch (ít bit, phân phối không đẳng hướng).
-- **Bằng chứng kiểm tra:** Bài 3.7.2 (s07-05); Bài tập 06.24.
-- **Kết nối vào–ra:** Vào: ví dụ ba pháp tuyến. Ra: độ lớn bị bỏ qua dẫn tới họ chiếu s04-06.
-- **Nguồn:** MMDS §3.7.3, Ví dụ 3.22, tr.110–111.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: phần thứ hai tách từ s04-04; nhãn "Quy tắc:" đổi thành "Thuật toán." theo quyết định điều phối viên. Âm tiết mặt trang — → 42.
-- **Ánh xạ ghi chú:** `lec-06-topic-09`; số hiệu: Thuật toán 06.33. **Thời lượng:** 1 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (toán, chuyên gia): nhãn "Quy tắc ước lượng."; "$2\pi/3$, tức $120^\circ$"; ghi chú thêm độ lệch chuẩn $\pi\sqrt{p(1-p)/m}$ (khoảng $42^\circ$ với $m=3$) và quan hệ $m$ với $n$; số hiệu 06.32 → 06.33. Âm tiết mặt trang 43 → 46.
-- **Sửa 2026-11-13:** quyết định `sửa`: F6, F12: bỏ nhãn "Quy tắc ước lượng." (quy tắc nay ở Thuật toán 06.33, s04-16); dòng đầu là lập luận đúng của bộ ước lượng $\mathbb E[\widehat p_{\ne}]=\theta/\pi$ (Định lý 06.32, tuyến tính kỳ vọng); F21, ghi chú diễn giả bỏ số "khoảng $42^\circ$", thay bằng phương sai $(\theta/\pi)(1-\theta/\pi)/m$ của ghi chú; F23, ghi chú 167 → 125. Âm tiết mặt trang 45 → 38.
-
-#### lec06-s04-06 — Ví dụ: ba điểm trên trục thứ nhất
-
-- **Mục đích và vai trò:** Mở cụm Euclid: nêu vì sao cần giữ độ lớn tọa độ chiếu và chạy phép chia khoảng trên trục cố định của Bài 3.7.5.
-- **Thông điệp:** Mã là chỉ số khoảng rộng $a$ chứa tọa độ chiếu; trục cố định có biên cố định có thể tách cặp gần.
-- **Nội dung công khai dự kiến:** Khoảng cách Euclid phụ thuộc độ lớn, nên phép băm giữ tọa độ chiếu thay vì chỉ giữ dấu: chia trục thành các khoảng rộng $a$ và trả chỉ số khoảng. $z_1=(1,2,3),\ z_2=(0,2,4),\ z_3=(4,3,2)$; trục thứ nhất, $a=1$; mã là phần nguyên của tọa độ thứ nhất chia cho $a$. Điểm Tọa độ chiếu Khoảng chứa Mã $z_1$ 1 $[1,2)$ 1 $z_2$ 0 $[0,1)$ 0 $z_3$ 4 $[4,5)$ 4 Ba mã khác nhau nên trục này chưa tạo cặp; khoảng đóng bên trái, mở bên phải.
-- **Đầu vào và giả thiết:** Chuẩn Euclid, phép chiếu và hàm sàn.
-- **Dữ kiện, hình thức hóa và vết chạy:** Bài 3.7.5 giữ dữ kiện; chỉ minh họa một trục, a=1. Chưa giải hai trục khác/a=2.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn nêu nhu cầu giữ độ lớn; dòng dữ kiện; bảng điểm/tọa độ chiếu/khoảng/mã; câu chốt. Năm 2 thấy điểm đúng biên thuộc khoảng nào; ghi chú phân biệt trục cố định với hướng ngẫu nhiên.
-- **Kết nối vào–ra:** Góc bỏ độ dài→lượng tử hóa hình chiếu; biên khoảng đòi đặc tả dịch ngẫu nhiên.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Hàm dấu chỉ giữ phía của siêu phẳng nên mất thông tin độ lớn; hai điểm cùng hướng nhưng cách xa vẫn cùng dấu. Chiếu lên một trục rồi chia khoảng giữ được độ lớn của hiệu hình chiếu. Bài 3.7.5 ký hiệu ba điểm là $p_1,p_2,p_3$; tài liệu đổi thành $z_1,z_2,z_3$ để không trùng với hai cận xác suất $p_1,p_2$ của họ nhạy cảm. Đây là thực thi trên trục cố định của bài tập nguồn, không là bảo đảm xác suất của họ hướng ngẫu nhiên. Với trục cố định, hai điểm rất gần nhưng nằm hai phía một biên luôn bị tách; điều này dẫn tới phép dịch ngẫu nhiên.
-- **Nguồn:** B §3.7.4 tr.111–113; Bài 3.7.5(a) tr.114/PDF 43, phần minh họa đã duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-10` (mã cũ `N10`); số hiệu: Ví dụ 06.16. **Thời lượng:** 1,5 phút (trước 2 phút; lượt sửa deck chuyển 0,5 phút cho s04-14).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: mở bằng Nhu cầu; tách câu dài. Âm tiết mặt trang 78 → 38. Tiêu đề cũ: “Chia trục chiếu thành khoảng”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B7, B18: "mã thùng"; ghi chú: hàm cùng dạng trong $\mathbb R^3$, $u=e_1$, $\delta=0$; thời lượng 2 → 1,5 phút. Âm tiết mặt trang 38 → 48.
-- **Sửa 2026-11-13:** quyết định `sửa`: F16, dòng dữ kiện mang yêu cầu "Tính mã thùng $\lfloor x_1/a\rfloor$ trên trục thứ nhất" (giữ 7 dòng của trang bảng); F19, bỏ câu đổi ký hiệu $p_i\to z_i$ của sách; dẫn Ví dụ 06.16. Âm tiết mặt trang 48 → 42.
-
-#### lec06-s04-07 — Họ chiếu có dịch ngẫu nhiên
-
-- **Mục đích và vai trò:** Định nghĩa họ chiếu có dịch ngẫu nhiên cho khoảng cách Euclid trong mặt phẳng, xuất phát từ hạn chế của biên cố định ở s04-06.
-- **Thông điệp:** Dịch đều của biên khoảng cho xác suất theo khoảng cách hình chiếu.
-- **Nội dung công khai dự kiến:** Biên cố định luôn tách hai điểm gần nằm hai phía biên; họ chiếu chọn ngẫu nhiên cả hướng chiếu và vị trí biên. [Hình: Trục hình chiếu chia khoảng độ rộng a, biên ka trừ delta; hai hình chiếu có khoảng cách ell.] Trong $\mathbb R^2$: $u$ là hướng đơn vị chọn đều; $a>0$. $\delta$ chọn đều trên $[0,a)$, độc lập với $u$. $h_{u,\delta}(x)=\left\lfloor\frac{u\cdot x+\delta}{a}\right\rfloor$ Mã $k$ ứng với khoảng $[ka-\delta,(k+1)a-\delta)$ trên trục $u$; cùng $(u,\delta)$ cho mọi điểm.
-- **Đầu vào và giả thiết:** Phép chiếu chia khoảng, hàm sàn; nguồn ngẫu nhiên của họ.
-- **Dữ kiện, hình thức hóa và vết chạy:** HT10; u, hướng; δ, dịch; a, độ rộng; D=2. Không dùng t cho dịch.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Hình trục chiếu với biên dịch ở trên 60%; công thức và ba tham số dưới 40%. Năm 2 phân biệt đổi hướng với dời lưới; phần attribution Datar ở notes, không đưa p-stable.
-- **Kết nối vào–ra:** Thực thi một trục→họ ngẫu nhiên; cố định hướng để tính xác suất theo dịch.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Trục cố định ở trang trước là trường hợp $u$ bằng một vector cơ sở và $\delta=0$. Hàm chiếu áp dụng được ở mọi số chiều; chỉ phần chứng minh cận dùng hai chiều. Chọn $\delta$ đều làm vị trí biên trên trục không ưu tiên điểm nào, nên một cặp gần chỉ bị tách với xác suất nhỏ. Hàm vẫn dùng chung một cặp $(u,\delta)$ cho mọi điểm; nếu mỗi điểm có phép dịch riêng thì so mã không còn ý nghĩa. Công thức lượng tử hóa với dịch đều đối chiếu Datar §3.2; hướng đơn vị đều trong mặt phẳng và cận hai chiều theo mô hình MMDS.
-- **Nguồn:** B §3.7.4 tr.111–113; D §3.2PDF 3; bổ sung đã được điều phối viên duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-10` (mã cũ `N10`); số hiệu: Định nghĩa 06.34. **Thời lượng:** 2 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: câu mở thành Nhu cầu; câu cuối thành Lưu ý. Âm tiết mặt trang 57 → 37.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B7, trung bình (sư phạm): định nghĩa trên $\mathbb R^D$ với $u$ đều trên mặt cầu đơn vị; Nhu cầu có ví dụ cực đoan $0{,}99$ và $1{,}01$; ghi chú: cận chỉ cho $D=2$, MMDS không có độ dịch. Âm tiết mặt trang 37 → 46.
-- **Sửa 2026-11-13:** quyết định `sửa`: G13; ghi chú diễn giả dẫn Định nghĩa 06.34, bỏ câu đối chiếu nguồn trùng dòng Nguồn. Âm tiết mặt trang 46 → 46. **Thời lượng:** 1,5 phút (trước 2).
-
-#### lec06-s04-08 — Xác suất chung thùng khi cố định hướng
-
-- **Mục đích và vai trò:** Tính xác suất theo dịch bằng độ dài phần biên chia cặp.
-- **Thông điệp:** Khoảng cách hình chiếu quyết định phần dịch làm hai điểm khác thùng.
-- **Nội dung công khai dự kiến:** Cố định $u$; đặt $\ell=|u\cdot(x-y)|$ là khoảng cách giữa hai hình chiếu. Chỉ $\delta$ còn ngẫu nhiên. $0\le\ell<a$ Trong một chu kỳ dài $a$, các vị trí biên nằm giữa hai hình chiếu chiếm độ dài $\ell$; khi đó hai điểm khác thùng. $\ell\ge a$ Hai hình chiếu không thể cùng nằm trong một khoảng nửa mở rộng $a$. $\Pr_\delta[h(x)=h(y)\mid u]=\max(0,\,1-\ell/a)$ Hình chiếu càng gần, xác suất chung thùng càng lớn; còn phải lấy trung bình theo $u$.
-- **Đầu vào và giả thiết:** HT10, phân phối đều của $\delta$, độ dài chu kỳ.
-- **Dữ kiện, hình thức hóa và vết chạy:** Trường hợp $\ell=0$ cho 1; $\ell\ge a$ cho 0; chiều dài không âm. Không tự thêm dữ kiện thực nghiệm.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn cố định $u$ và định nghĩa $\ell$; hai thẻ cho hai trường hợp $\ell<a$ và $\ell\ge a$; công thức chung $\max(0,1-\ell/a)$; câu chốt nối sang bước lấy trung bình theo $u$.
-- **Kết nối vào–ra:** Đặc tả ngẫu nhiên→xác suất có điều kiện; cận chiếu nối tới khoảng cách Euclid.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Vì $\delta$ đều trên $[0,a)$, vị trí biên modulo $a$ đều trên một chu kỳ. Khi $0<\ell<a$, hai điểm khác thùng đúng khi một biên rơi giữa hai hình chiếu, với xác suất $\ell/a$; điểm biên có xác suất 0. Khi $\ell=0$, hai hình chiếu trùng nhau nên luôn chung thùng, khớp công thức. Khi $\ell\ge a$, xác suất bằng 0. Kết quả mới có điều kiện theo $u$. Bước tiếp theo dùng quan hệ $\ell\le\|x-y\|_2$ và phân phối của hướng để chuyển sang cận theo khoảng cách Euclid.
-- **Nguồn:** B §3.7.4; điều kiện dịch từ D §3.2; chứng minh hình học của bản soạn, đã duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-10` (mã cũ `N10`); số hiệu: Bổ đề 06.35. **Thời lượng:** 1 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `tách`: 77 âm tiết; phát biểu bổ đề ở trang này, chứng minh hai trường hợp sang s04-13. Âm tiết mặt trang 77 → 28.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: số hiệu Bổ đề 06.34 → 06.35. Âm tiết mặt trang 29 → 29.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 28 → 28.
-
-#### lec06-s04-13 — Chứng minh: xác suất chung thùng khi cố định hướng
-
-- **Mạch và mục đích:** Mạch 4, kết quả. Chứng minh hai trường hợp của Bổ đề 06.35.
-- **Thao tác của sinh viên:** Tính độ dài đoạn biên làm hai điểm khác thùng; gộp hai trường hợp.
-- **Đối tượng trung tâm:** $\max(0,1-\ell/a)$.
-- **Dữ kiện và ký hiệu kế thừa:** Định nghĩa họ chiếu có dịch s04-07; phát biểu bổ đề s04-08.
-- **Kiến thức đầu vào:** Phân phối đều trên một đoạn.
-- **Sản phẩm học tập:** Chứng minh có hai trường hợp, nêu bước dùng dịch đều.
-- **Bằng chứng kiểm tra:** Câu 3 của s04-11; Bài tập 06.10(a,b).
-- **Kết nối vào–ra:** Vào: s04-08. Ra: định lý họ chiếu hai chiều s04-09 lấy trung bình theo $u$.
-- **Nguồn:** MMDS §3.7.4, tr.112; Datar và cộng sự §3.2.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: phần chứng minh tách từ s04-08. Âm tiết mặt trang — → 44.
-- **Ánh xạ ghi chú:** `lec-06-topic-10`; số hiệu: Bổ đề 06.35. **Thời lượng:** 2 phút.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 44 → 44.
-
-#### lec06-s04-09 — Tính nhạy cảm của họ chiếu hai chiều
-
-- **Mục đích và vai trò:** Suy hai cận với đúng miền hai chiều.
-- **Thông điệp:** Họ chiếu trong $\mathbb R^2$ là $(a/2,2a,1/2,1/3)$-nhạy cảm; hằng số $1/3$ chỉ đúng cho hai chiều.
-- **Nội dung công khai dự kiến:** $\rho=\|x-y\|_2$; $P=\Pr[h(x)=h(y)]$ là trung bình theo $u$ của $\max(0,1-\ell/a)$. [Hình: Đoạn nối hai điểm dài rho tạo góc nhọn phi với trục u; hình chiếu dài ell bằng rho nhân trị tuyệt đối cos phi.] Cặp gần, $\rho\le a/2$ $\ell\le\rho\ \Rightarrow\ P\ge1-\rho/a\ge1/2$ Cặp xa, $\rho\ge2a$ $\phi$: góc nhọn giữa $x-y$ và trục chiếu. Chung thùng cần $\ell=\rho|\cos\phi|<a$: $|\cos\phi|<a/\rho\le\tfrac12\ \Rightarrow\ \phi>\tfrac\pi3$ $u$ đều trong $\mathbb R^2$ nên $\phi$ đều trên $[0,\pi/2]$: $P\le\frac{\pi/2-\pi/3}{\pi/2}=1/3$ Họ chiếu trong $\mathbb R^2$ là $(a/2,\,2a,\,1/2,\,1/3)$-nhạy cảm.
-- **Đầu vào và giả thiết:** Công thức va chạm theo độ dài chiếu ell ở s04-08; u đều trong mặt phẳng và delta đều độc lập. Quan hệ ell=rho|cos phi| được thiết lập trực tiếp trên trang này.
-- **Dữ kiện, hình thức hóa và vết chạy:** Hình tam giác nối rho, ell và phi. Gần dùng ell≤rho. Xa cần ell<a; rho≥2a suy |cos phi|<1/2 và phi>pi/3, rồi chặn bằng tỷ lệ miền góc đều. Không dùng điều kiện cần như điều kiện đủ.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Hai cột: trái là SVG hinh-chieu-euclid.svg và cận gần; phải là chuỗi cận xa. Hình ghi rho, ell, phi, trục u, đường vuông góc nét đứt; không ấn định tỷ lệ rho với độ rộng a. Nhãn font 32–38 trong viewBox 610×335; giữ thang chữ chung.
-- **Kết nối vào–ra:** Xác suất theo $\ell$→bảo đảm theo $\rho$; cùng khung họ cho phép so chi phí ba phép thử.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Cận gần đúng với mọi hướng nên vẫn đúng sau khi lấy trung bình theo $u$. Với cặp xa, điều kiện $\phi>\pi/3$ là cần nhưng chưa đủ để chung thùng, nên kết quả là cận trên. Hình tam giác chỉ biểu diễn quan hệ chiếu; nó không đặt tỷ lệ cố định giữa $\rho$ và $a$. Tính đều của góc nhọn dùng đúng hai chiều; trong số chiều lớn hơn, hướng ngẫu nhiên tập trung gần vuông góc với $x-y$, nên hằng số $1/3$ không chuyển sang mọi chiều. Giống các họ trước, độ chênh giữa $1/2$ và $1/3$ được khuếch đại bằng AND và OR.
-- **Nguồn:** B §3.7.4 tr.112–113/Hình 3.14; S4 PDF 57–58; giả thiết và proof bổ sung đã duyệt.
-- **Ánh xạ ghi chú:** `lec-06-topic-10` (mã cũ `N10`); số hiệu: Định lý 06.36; Nhận xét 06.37. **Thời lượng:** 2,5 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: bố cục còn sáu dòng, một khối công thức; thêm số hiệu. Âm tiết mặt trang 37 → 38.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B12, B15, nhẹ: "Định lý." lên đầu trang, chứng minh theo thứ tự cặp gần → cặp xa; công thức nội dòng bọc ngoặc; "tức" → "nên"; ghi chú: cận xa không cần dịch đều, nhận xét định tính §3.7.5; số hiệu 06.35 → 06.36. Âm tiết mặt trang 39 → 43.
-- **Sửa 2026-11-13:** quyết định `sửa`: F18, câu "MMDS §3.7.5 nêu định tính … sách không tính hai xác suất này" thay bằng tóm tắt Nhận xét 06.37 ($P(\rho)$ giảm chặt, họ $(d_1,d_2,P(d_1),P(d_2))$-nhạy cảm với $D\ge2$); bỏ câu rào về hình. Âm tiết mặt trang 42 → 42. **Thời lượng:** 2 phút (trước 2,5).
-
-#### lec06-s04-10 — Chi phí: chữ ký theo ba họ
-
-- **Mục đích và vai trò:** Đếm phép tính và tham số lưu của một hàm trong ba họ trước khi viết tiệm cận; tách chi phí tính chữ ký khỏi chi phí phân dải đã có ở phần 2.
-- **Thông điệp:** Chi phí mỗi phép thử phụ thuộc lượng tọa độ được đọc.
-- **Nội dung công khai dự kiến:** Mô hình: vector đặc $D$ chiều, mỗi số một từ máy, mỗi phép đọc, nhân, cộng tốn thời gian hằng. Họ Phép tính của một hàm Thời gian Tham số lưu Chọn tọa độ 1 lần đọc $O(1)$ 1 chỉ số Siêu phẳng $D$ nhân, $D-1$ cộng, 1 so sánh $O(D)$ $D$ từ Chiếu có dịch $D$ nhân, $D$ cộng, 1 chia, 1 lấy sàn $O(D)$ $D+1$ từ Chữ ký $m$ hàm cho $C$ vector: $C\cdot m$ lần tính, tức $O(Cm)$ với họ chọn tọa độ và $O(CmD)$ với hai họ còn lại. Đây là chi phí tính chữ ký; dựng thùng, phát $Q$ cặp và xác minh $K$ cặp tính như ở phần 2.
-- **Đầu vào và giả thiết:** Các hàm cơ sở và mô hình chi phí N04.
-- **Dữ kiện, hình thức hóa và vết chạy:** Suy đếm trực tiếp từ $h_I$, $h_u$, $h_{u,\delta}$; vector đặc là điều kiện. Không gán $O(1)$ cho tích vô hướng $D$ chiều.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn nêu mô hình chi phí; bảng 4 cột (họ, phép tính của một hàm, thời gian, tham số lưu) cho ba họ; dòng tổng $C\cdot m$ lần tính; câu chốt nối với $Q$, $K$ của phần 2.
-- **Kết nối vào–ra:** Các bảo đảm→chi phí thực hiện; kiểm tra phần yêu cầu giữ đúng giả thiết.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Các số trong bảng là phép đếm từ định nghĩa hàm, không phải số đo. Bộ nhớ gồm hai phần: tham số của $m$ hàm, là $m$ chỉ số hoặc $O(mD)$ từ, dùng chung cho cả kho; và chữ ký, $m$ giá trị cho mỗi vector. Chữ ký dấu chỉ cần $m$ bit cho mỗi vector, chữ ký chiếu cần $m$ số nguyên. Với vector thưa có $\mathrm{nnz}(x)$ thành phần khác 0, tích vô hướng chỉ cần duyệt $\mathrm{nnz}(x)$ thành phần, nên $D$ trong bảng được thay bằng $\mathrm{nnz}(x)$. Sau khi có chữ ký, phân dải dùng lại đúng thuật toán của phần 2 với $n=br$ hàm.
-- **Nguồn:** B §3.7.1–4 tr.109–113; suy chi phí từ công thức nguồn.
-- **Ánh xạ ghi chú:** `lec-06-topic-17` (mã cũ `N08,N09,N10`); số hiệu: Mệnh đề 06.38. **Thời lượng:** 1,5 phút (trước 1.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: 102 âm tiết; bảng đổi về khuôn Bước, Số lần, Chi phí mỗi lần, Đóng góp; chi tiết phép tính sang ghi chú. Âm tiết mặt trang 102 → 69. Tiêu đề cũ: “Chi phí tính chữ ký theo họ băm”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B12, C: cột "Phép tính mỗi lần" ghi số phép tính trước $O(\cdot)$; dòng tổng; ghi chú nêu $m$ đóng vai $n$; số hiệu 06.37 → 06.38. Âm tiết mặt trang 70 → 76.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: trung bình, nhẹ (rà lại mạch): kết luận dẫn thuật toán tổng quát và nêu $m=br$. Âm tiết mặt trang 76 → 76.
-- **Sửa 2026-11-13:** quyết định `sửa`: F6, thêm hàng "So hai chữ ký | 1 mỗi cặp | $m$ | $O(m)$" (Thuật toán 06.33); kết luận "thùng, $Q$, $K$ tính thêm như phân dải, với $m=br$" thay "như thuật toán tổng quát" (F2); G13; bảng chi phí 5 hàng, 8 dòng; trần 80. Âm tiết mặt trang 71 → 75.
-
-#### lec06-s04-11 — Câu hỏi về các họ theo độ đo
-
-- **Mục đích và vai trò:** Kiểm tra phần 4 bằng dữ kiện mới: họ chọn tọa độ kèm AND 2, góc $3\pi/4$ cho họ siêu phẳng, xác suất có điều kiện và cận hai chiều của họ chiếu.
-- **Thông điệp:** Mỗi công thức va chạm gắn với một phép lấy mẫu cụ thể.
-- **Nội dung công khai dự kiến:** Câu hỏi: Với $x=11001$ và $y=10011$, tính xác suất trùng của một hàm chọn tọa độ và của AND 2 với chỉ số độc lập. Tính xác suất cùng dấu của $x=(1,0)$ và $y=(-1,1)$ dưới pháp tuyến đẳng hướng. Với $a=2$ và $u$ cố định, hai hình chiếu cách nhau $\ell=0{,}5$: tính xác suất chung thùng theo $\delta$. Xác định cận xác suất của cặp có $\|x-y\|_2=5$ trong $\mathbb R^2$.
-- **Đầu vào và giả thiết:** Bộ tham số của ba họ (s04-02, s04-05, s04-09) và xác suất có điều kiện của họ chiếu (s04-08); dữ kiện luyện tập mới, không trùng các ví dụ đã giải.
-- **Dữ kiện, hình thức hóa và vết chạy:** Đáp án 2/5;60°=π/3→2/3; u đều hai chiều, δ đều độc lập. Không giải thêm V11 các trục còn lại.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ba nhiệm vụ một cột, rộng 90%; dữ kiện tách dòng công thức. Năm 2 kiểm không chỉ phép thế mà cả điều kiện; đáp án giữ ở notes.
-- **Kết nối vào–ra:** Chi phí/họ→kiểm tra; ứng dụng sẽ chọn lại biểu diễn và quy tắc sinh cặp.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Câu 1: hai vector khác tại vị trí 2 và 4, nên $d_H=2$, xác suất trùng $1-2/5=3/5$; AND 2 cho $(3/5)^2=9/25=0{,}36$ khi hai chỉ số lấy độc lập, có hoàn lại. Câu 2: $x\cdot y=-1$, $\|x\|_2=1$, $\|y\|_2=\sqrt2$, nên $\cos\theta=-1/\sqrt2$, $\theta=3\pi/4$; xác suất cùng dấu $1-3/4=1/4$. Câu 3: $1-0{,}5/2=0{,}75$; vì $5\ge2a=4$ nên cặp là cặp xa và xác suất chung thùng không quá $1/3$, với $u$ đều trong mặt phẳng và $\delta$ đều độc lập. Tiêu chí: đếm đúng $d_H$ và nêu điều kiện độc lập; đổi góc sang radian trước khi dùng $1-\theta/\pi$; phân biệt xác suất có điều kiện theo $u$ với cận sau khi lấy trung bình theo $u$.
-- **Nguồn:** B Ex 3.17, Ex 3.14, §3.7.1–4; kiểm trực tiếp dữ kiện/giả thiết đã học.
-- **Ánh xạ ghi chú:** `lec-06-topic-08, lec-06-topic-09, lec-06-topic-10` (mã cũ `N08,N09,N10`); số hiệu: Bài tập 06.8–06.10. **Thời lượng:** 2,5 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tách câu 3 thành hai câu ngắn. Âm tiết mặt trang 68 → 50. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B16, B7: câu 4 ghi $a=2$ và $u$ đều; ghi chú: cận xa đúng với mọi $\delta$. Âm tiết mặt trang 51 → 58.
-- **Sửa 2026-11-13:** quyết định `sửa`: F19, bỏ "số liệu là dữ kiện luyện tập"; dẫn Bài tập 06.8, 06.9(a), 06.10(a, c). Âm tiết mặt trang 57 → 57.
-
-### Mạch 5. Ứng dụng tìm cặp tương đồng
-
-#### lec06-s05-00 — 5. Ứng dụng tìm cặp tương đồng
-
-- **Mạch và vị trí:** điểm vào mạch 5; trang tiêu đề mạch `section.strand-title`, `id="mach-5"`, mở tại `#/5`.
-- **Mục đích:** nêu nhiệm vụ của mạch bằng một dòng dẫn và tối đa năm cụm từ khóa; không định nghĩa, công thức, hình hay bài tập.
-- **Thao tác của sinh viên:** đọc dòng dẫn, nhận ra kết quả kế thừa và nhiệm vụ mới.
-- **Đối tượng trung tâm:** tên mạch, trùng từng chữ với dòng 5 của trang Nội dung `lec06-s01-07`.
-- **Dữ kiện và ký hiệu kế thừa:** Khung biểu diễn, họ, ghép, thùng, xác minh.
-- **Sản phẩm giao cho mạch sau:** xác suất mô hình vân tay; giới hạn của hàm khóa cố định.
-- **Vai trò chu trình:** ngoài chu trình khái niệm (ba ứng dụng có Nhu cầu riêng).
-- **Bằng chứng:** trang kiểm tra cuối mạch; số mạch khớp `#/5` khi duyệt bằng trình duyệt.
-- **Nguồn:** kế hoạch căn chỉnh 2026-10-14, mục A; `AGENTS.md`, "Trang tiêu đề mạch".
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: trang tiêu đề mạch bắt buộc. Âm tiết mặt trang — → 36 (dòng dẫn ≤ 25 âm tiết theo quy tắc trang tiêu đề mạch).
-- **Ánh xạ ghi chú:** `lec-06-topic-11`. **Thời lượng:** 0,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B4, C: ghi chú mở bằng quan hệ với các họ theo độ đo, bỏ "giao cho mạch sau"; 95 âm tiết. Âm tiết mặt trang 36 → 36.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: trung bình (rà lại mạch): ghi chú nêu OR 1024 là thuật toán tổng quát với họ hàm ba ô, $r=1$, $b=1024$. Âm tiết mặt trang 36 → 36.
-- **Sửa 2026-11-13:** quyết định `sửa`: F11, từ khóa "Hàm ba ô cho vân tay" (Định nghĩa 06.41); ghi chú diễn giả viết lại theo đoạn kết Mục 5 của ghi chú, bỏ "OR 1024 là thuật toán tìm cặp với họ…" (F2). Âm tiết mặt trang 36 → 36.
-- **Sửa sau kiểm lại 2026-11-13:** mục 6: ghi chú diễn giả thêm "ở đối sánh thực thể, bước chấm điểm đóng vai bước xác minh" (Định nghĩa 06.39), thống nhất với s05-09. Âm tiết mặt trang 36 → 36.
-
-#### lec06-s05-01 — Đối sánh thực thể
-
-- **Mục đích và vai trò:** Mở phần 5: nhận ra phép OR của ba hàm khóa (phân dải $b=3$, $r=1$) trong bài toán đối sánh thực thể và hệ quả bỏ sót.
-- **Thông điệp:** Khớp một trường tạo cặp cần xét, chưa xác nhận cùng người.
-- **Nội dung công khai dự kiến:** Tìm cặp hồ sơ cùng một người giữa hai nguồn, mỗi nguồn $10^6$ hồ sơ: chấm điểm mọi cặp cần $10^{12}$ lần. [Hình: Khớp tên, địa chỉ hoặc điện thoại sinh ứng viên; hợp cặp trước khi chấm điểm và xác minh.] Ba hàm khóa: tên, địa chỉ, điện thoại trùng hoàn toàn. Cặp thành ứng viên khi trùng ít nhất một khóa, tức OR của ba hàm. Chỉ ứng viên được chấm điểm; cặp không trùng hoàn toàn khóa nào bị bỏ sót.
-- **Đầu vào và giả thiết:** OR, khử lặp, xác minh; không giả định ba trường độc lập xác suất.
-- **Dữ kiện, hình thức hóa và vết chạy:** B §3.8: quy mô và tên trường nguồn; không tự tạo hồ sơ người. Mô hình điểm/ngày chỉ đọc thêm.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Sơ đồ hai nguồn→ba nhánh khóa→hợp ứng viên→chấm điểm chiếm 75%; câu giới hạn dưới. Năm 2 nhận cấu trúc OR đã biết trong miền mới; không đưa bảng hồ sơ tự đặt.
-- **Kết nối vào–ra:** Họ cơ sở→ứng dụng có quy tắc khớp riêng; vân tay cung cấp mô hình xác suất cụ thể.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Ba hàm khóa đóng vai trò ba dải, mỗi dải một hàm: phân dải với $b=3$, $r=1$. Trong ví dụ của sách, thay cho bảng băm, hồ sơ được sắp lần lượt theo tên, địa chỉ, điện thoại và chỉ các hồ sơ liền nhau có cùng khóa được chấm điểm; kết quả như dùng bảng băm. Điểm của một cặp là 100 cho mỗi trường, trừ điểm phạt tăng theo bình phương khoảng cách chỉnh sửa, có hiệu chỉnh bằng bảng tên tương đương như Bill và William. Khớp một khóa chưa đủ kết luận cùng người, vì nhiều người có thể chung địa chỉ hoặc điện thoại. Ngưỡng điểm được kiểm bằng trường ngày tạo hồ sơ, không tham gia điểm; cách kiểm này ở mục Đọc thêm. Chưa có phân phối của các trường nên chưa gán được bốn tham số của họ nhạy cảm.
-- **Nguồn:** B §3.8.1–3 tr.114–117/PDF 43–46.
-- **Ánh xạ ghi chú:** `lec-06-topic-11` (mã cũ `N11`); số hiệu: Định nghĩa 06.39; Nhận xét 06.40; Tình huống 06.1. **Thời lượng:** 2,5 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: mở bằng Nhu cầu; tách câu dài; Kết luận một câu. Âm tiết mặt trang 69 → 52.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B10, B11: OR trên ba hàm cố định, không áp được $1-(1-p)^b$; "(entity resolution)"; ghi chú ghi chu trình rút gọn. Âm tiết mặt trang 52 → 60.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ: dấu chấm thừa trong ghi chú. Âm tiết mặt trang 60 → 60.
-- **Sửa 2026-11-13:** quyết định `sửa`: F20, ghi chú diễn giả bỏ câu "Chu trình được rút gọn…" và câu chấm điểm (nay ở s05-09, s05-10), thêm hai nguyên nhân sai khác của Nhận xét 06.40; ghi chú 140 → 106. Âm tiết mặt trang 60 → 60. **Thời lượng:** 2 phút (trước 2,5).
-- **Sửa sau kiểm lại 2026-11-13:** mục 10: ghi chú diễn giả "Có thể sắp hồ sơ theo từng trường thay cho bảng băm." (tài liệu không làm chủ ngữ). Âm tiết mặt trang 60 → 60.
-
-#### lec06-s05-09 — Ví dụ: chấm điểm tên Bill và William
-
-- **Mạch và vị trí:** mạch 5, cụm đối sánh thực thể, sau s05-01 (F7).
-- **Mục đích:** chạy bước chấm điểm thay bước xác minh: khoảng cách chỉnh sửa của Bill, William và mức trừ $\kappa d^2$ (Ví dụ 06.17).
-- **Thao tác của sinh viên:** tìm dãy con chung dài nhất, tính $d=5$, mức trừ $25\kappa$ và $4\kappa$ khi dùng bảng tên tương đương.
-- **Đối tượng trung tâm:** $d=4+7-2\cdot3=5$; $\kappa d^2$.
-- **Dữ kiện và ký hiệu kế thừa:** Mệnh đề 06.19; thang 300 điểm của Định nghĩa 06.39.
-- **Sản phẩm học tập:** con số của bước chấm điểm, nối khoảng cách chỉnh sửa (mạch 3) với ứng dụng.
-- **Bằng chứng kiểm tra:** câu 1 của s05-06 (Bài tập 06.12).
-- **Kết nối vào–ra:** vào: s05-01; ra: kiểm chất lượng nhóm điểm s05-10.
-- **Nguồn:** note:1426–1435; MMDS §3.8.2, tr.115–116.
-- **Ánh xạ ghi chú:** `lec-06-topic-11`; Ví dụ 06.17. **Thời lượng:** 1,5 phút.
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 59; ghi chú diễn giả 118 âm tiết.
-- **Sửa sau kiểm lại 2026-11-13:** mục 4: ghi chú diễn giả đặt "(Mệnh đề 06.19)" sau phép tính $d=4+7-2\cdot3=5$. Âm tiết mặt trang 59 → 59.
-
-#### lec06-s05-10 — Kiểm kết quả đối sánh bằng trường ngày
-
-- **Mạch và vị trí:** mạch 5, cụm đối sánh thực thể, sau s05-09 (F7; mục tiêu 5 dẫn Tình huống 06.1–06.4).
-- **Mục đích:** đưa Tình huống 06.1 lên deck: hàm khóa cố định không cho xác suất bỏ sót, nên chất lượng tập kết quả được ước lượng bằng trường ngày.
-- **Thao tác của sinh viên:** đọc mô hình hỗn hợp, suy $\eta=(45-\bar\tau)/35$, đọc kết luận mức 185 điểm.
-- **Đối tượng trung tâm:** $\bar\tau=10\eta+45(1-\eta)$.
-- **Dữ kiện và ký hiệu kế thừa:** Nhận xét 06.40; độ trễ 0–90 ngày, trung bình 45 và 10 ngày.
-- **Sản phẩm học tập:** phép đo gián tiếp chất lượng khi không có bảo đảm xác suất; giới hạn: cặp bỏ sót không đo được.
-- **Bằng chứng kiểm tra:** Bài tập 06.27 (tự học, cùng mô hình hỗn hợp).
-- **Kết nối vào–ra:** vào: s05-09; ra: vân tay s05-02, nơi có mô hình xác suất.
-- **Nguồn:** note:1574–1597; MMDS §3.8.3, tr.116–117.
-- **Ánh xạ ghi chú:** `lec-06-topic-19`; Tình huống 06.1. **Thời lượng:** 2 phút.
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 60; ghi chú diễn giả 150 âm tiết.
-
-#### lec06-s05-02 — Hàm ba ô cho vân tay
-
-- **Mục đích và vai trò:** Định nghĩa biểu diễn vân tay bằng tập ô và họ băm ba ô; nêu vì sao MMDS không dùng MinHash ở đây.
-- **Thông điệp:** Chỉ ảnh chứa đặc trưng ở cả ba ô mới vào thùng chung.
-- **Nội dung công khai dự kiến:** Ảnh vân tay đã chuẩn hóa kích thước và hướng được biểu diễn bằng tập ô lưới chứa điểm đặc trưng, tức nơi đường vân kết thúc hoặc nhập vào nhau. [Hình: Ba ô được chọn trước khi xét ảnh; ảnh có đủ ba ô vào thùng chung, mỗi ảnh thiếu ô có thùng riêng.] Mỗi hàm $f$ ứng với ba ô chọn ngẫu nhiên trước khi xét ảnh. Ảnh có điểm đặc trưng ở cả ba ô vào thùng chung của $f$. Mỗi ảnh còn lại vào một thùng đơn riêng. Hai ảnh va chạm theo $f$ khi cả hai có điểm đặc trưng ở đủ ba ô.
-- **Đầu vào và giả thiết:** Đặc trưng vân tay là nơi đường vân kết thúc hoặc nhập vào nhau; chuẩn hóa kích thước và hướng trước biểu diễn bằng tập ô. Không giả định sinh viên biết xử lý ảnh.
-- **Dữ kiện, hình thức hóa và vết chạy:** V12; lưới chỉ là sơ đồ khái niệm, không là dữ liệu ảnh thực. Singleton cho ảnh thiếu ô bảo đảm không va chạm với nhau.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Lưới ba ô đánh dấu bằng số/viền trái 50%; quy tắc hai nhánh thùng chung/thùng đơn phải 50%. Năm 2 tránh nhầm “không đạt” là một thùng 0 chung; không dùng ảnh raster.
-- **Kết nối vào–ra:** Ứng dụng thực thể thiếu mô hình xác suất → họ vân tay có mô hình cụ thể; các giả thiết $0{,}2$ và $0{,}8$ cho xác suất va chạm ở s05-03.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Tập ô có thể so bằng Jaccard, nhưng lưới chỉ khoảng 1000 ô nên tập đã nhỏ; MMDS dùng một họ khác thay vì rút gọn bằng MinHash. Chuẩn hóa kích thước và hướng làm cùng một ô có ý nghĩa so sánh giữa các ảnh. Có hai bài toán: một–nhiều, so một ảnh truy vấn với cả kho; nhiều–nhiều, tìm mọi cặp trong kho. Với bài toán thứ nhất, các thùng của nhiều hàm được dựng trước và ảnh truy vấn chỉ được so với ảnh trong các thùng chứa nó. Nếu gom mọi ảnh thiếu ô vào cùng một thùng, chúng sẽ va chạm với nhau và xác suất va chạm khác mô hình $q_T$, $q_F$.
-- **Nguồn:** B §3.8.4–5 tr.117–118/PDF 46–47.
-- **Ánh xạ ghi chú:** `lec-06-topic-12` (mã cũ `N12`); số hiệu: Định nghĩa 06.41. **Thời lượng:** 2 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: mở bằng Nhu cầu; câu 31 âm tiết chuyển sang ghi chú. Âm tiết mặt trang 86 → 59.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ: "(minutia)". Âm tiết mặt trang 59 → 60.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ (rà lại mạch): ghi chú nêu hàm ba ô chọn ngẫu nhiên, khác ba hàm khóa cố định. Âm tiết mặt trang 60 → 60.
-- **Sửa 2026-11-13:** quyết định `sửa`: F11, tiêu đề "Hàm ba ô cho vân tay"; dòng "ba ô chọn từ lưới trước khi xét ảnh" theo Định nghĩa 06.41 (thay "chọn ngẫu nhiên"); ghi chú diễn giả: xác suất va chạm tính dưới mô hình sinh ảnh (Mệnh đề 06.42). Âm tiết mặt trang 60 → 60. **Thời lượng:** 1,5 phút (trước 2).
-
-#### lec06-s05-03 — Ví dụ: xác suất va chạm của hàm ba ô
-
-- **Mục đích và vai trò:** Tính $q_F$, $q_T$ của một hàm ba ô theo mô hình MMDS và cho thấy một hàm chưa đủ, dẫn tới phép ghép ở trang sau.
-- **Thông điệp:** Mô hình xác suất cho hai xác suất cơ sở khác nhau.
-- **Nội dung công khai dự kiến:** Mô hình: một ô có điểm đặc trưng với xác suất $0{,}2$; với hai ảnh cùng ngón, nếu ảnh thứ nhất có đặc trưng ở một ô thì ảnh thứ hai có đặc trưng ở ô đó với xác suất $0{,}8$. Các ô độc lập. Cặp ảnh Cùng có đặc trưng ở một ô Cùng có đủ ba ô Khác ngón $0{,}2^2=0{,}04$ $q_F=0{,}04^3=0{,}000064$ Cùng ngón $0{,}2\cdot0{,}8=0{,}16$ $q_T=0{,}16^3=0{,}004096$ Một hàm nhận cặp cùng ngón với xác suất chỉ khoảng $1/244$; cần ghép nhiều hàm. Các số là xác suất theo mô hình của sách, không phải số đo trên dữ liệu vân tay.
-- **Đầu vào và giả thiết:** Xác suất có điều kiện, ba ô cùng đạt; quy tắc thùng s05-02.
-- **Dữ kiện, hình thức hóa và vết chạy:** V12; một ô: cùng ngón $0{,}16$, khác ngón $0{,}04$; rồi lũy thừa 3. Không đổi $0{,}8$ thành xác suất vô điều kiện.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn nêu mô hình và giả thiết độc lập; bảng hai hàng loại cặp/xác suất một ô/xác suất ba ô; câu chốt về $q_T\approx1/244$. Năm 2 theo hai tầng nhân, phân biệt xác suất điều kiện $0{,}8$ và xác suất chung $0{,}16$.
-- **Kết nối vào–ra:** Quy tắc thùng→xác suất cơ sở; xác suất nhỏ cần ghép nhiều phép thử để giảm bỏ sót.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Gọi $E_1,E_2$ là sự kiện ảnh thứ nhất, thứ hai có đặc trưng tại ô đang xét. Với hai ảnh cùng ngón, $\Pr(E_1\cap E_2)=\Pr(E_1)\Pr(E_2\mid E_1)=0{,}2\cdot0{,}8=0{,}16$; với hai ảnh khác ngón, hai ảnh độc lập nên được $0{,}2^2$. $q_T$ và $q_F$ là xác suất cả hai ảnh cùng có đủ ba ô được chọn; ba ô chọn trước khi xét ảnh, nên không điều kiện hóa rằng ảnh truy vấn đã chứa cả ba ô. Tỷ số $q_T/q_F=64$ cho thấy một hàm đã phân biệt hai loại cặp, nhưng $q_T$ quá nhỏ để dùng một mình. MMDS viết “khoảng một phần 200”; giá trị đúng là $1/244{,}14$.
-- **Nguồn:** B Ex 3.23/ §3.8.5 tr.118–120/PDF 47–49.
-- **Ánh xạ ghi chú:** `lec-06-topic-12` (mã cũ `N12`); số hiệu: Mệnh đề 06.42. **Thời lượng:** 2,5 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: 99 âm tiết; hai dòng Giả thiết, bảng hai hàng, một Kết luận; ex-note sang ghi chú. Âm tiết mặt trang 99 → 55. Tiêu đề cũ: “Xác suất va chạm của hàm ba ô”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: số hiệu Mệnh đề 06.41 → 06.42. Âm tiết mặt trang 56 → 56.
-- **Sửa 2026-11-13:** quyết định `sửa`: F16, thêm dòng "Tính $q_F$, $q_T$."; F19, bỏ "MMDS viết khoảng một phần 200" và "không phải số đo trên dữ liệu vân tay". Trang bảng 7 dòng. Âm tiết mặt trang 55 → 56. **Thời lượng:** 2 phút (trước 2,5).
-
-#### lec06-s05-04 — Phép ghép trong đối sánh vân tay
-
-- **Mục đích và vai trò:** Tính và so sai số của OR 1024 với AND hai nhóm.
-- **Thông điệp:** Tăng tính chọn lọc bằng AND làm tăng bỏ sót theo mô hình.
-- **Nội dung công khai dự kiến:** OR 1024 hàm nâng xác suất nhận cặp cùng ngón; AND hai nhóm OR 1024 hạ xác suất nhận cặp khác ngón. Cấu trúc Số hàm Nhận cặp khác ngón Bỏ sót cặp cùng ngón OR 1024 1024 $0{,}0634$ $0{,}0150$ AND 2 nhóm OR 1024 2048 $0{,}00402$ $0{,}0297$ Với AND 2 nhóm: $P_F=\left[1-(1-q_F)^{1024}\right]^2$, $P_{\rm miss}=1-\left[1-(1-q_T)^{1024}\right]^2$. AND giảm cặp khác ngón khoảng 16 lần, đổi lại bỏ sót tăng gấp đôi; hai cấu trúc dùng số hàm khác nhau.
-- **Đầu vào và giả thiết:** q_F, q_T ở trang trước, AND/OR độc lập.
-- **Dữ kiện, hình thức hóa và vết chạy:** V12; phép ghép dùng số chưa làm tròn; hai nhóm tổng 2048 phép thử, khác ngân sách OR 1024.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn nêu vai trò của OR và AND; bảng hai cấu trúc (số hàm, nhận cặp khác ngón, bỏ sót cặp cùng ngón); dòng công thức cho cấu trúc AND; câu chốt định lượng. Giá trị chưa làm tròn và quy trình truy vấn ở ghi chú.
-- **Kết nối vào–ra:** Xác suất ba ô → khuếch đại; ứng dụng khung OR–AND qua hợp mã ảnh trong từng nhóm, giao hai hợp rồi xác minh. Với tìm mọi cặp, hợp/giao trên tập cặp phát từ thùng. Sau đó bản tin thay biểu diễn thay vì thay phép ghép.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Giá trị chưa làm tròn: OR 1024 cho $1-(1-q_F)^{1024}=0{,}063436634$ và $(1-q_T)^{1024}=0{,}014951892$; AND hai nhóm cho $0{,}004024207$ và $0{,}029680224$. Sách lấy $0{,}063^2$ nên được $0{,}00397$, lệch do làm tròn trung gian. Với bài toán một–nhiều, xác suất nhận cặp khác ngón cũng là tỷ lệ kho phải so với ảnh truy vấn: khoảng $6{,}3\%$ với OR, khoảng $1/250$ với AND. Thực hiện với một ảnh truy vấn: hợp các ảnh trong những thùng chứa nó ở nhóm thứ nhất, làm tương tự ở nhóm thứ hai, lấy giao hai hợp rồi so ảnh truy vấn với các ảnh còn lại. Hợp và giao chỉ xử lý mã ảnh; phép so vân tay mới là phần tốn kém.
-- **Nguồn:** B §3.8.5/Ex 3.23 tr.118–120/PDF 47–49.
-- **Ánh xạ ghi chú:** `lec-06-topic-12` (mã cũ `N12`); số hiệu: Ví dụ 06.18; Tình huống 06.2. **Thời lượng:** 2,5 phút (trước 3 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: một dòng dẫn, bảng hai hàng, một khối công thức. Âm tiết mặt trang 69 → 54.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: A2, B17: dòng Giả thiết độc lập (giả định MMDS) thay dòng 21 âm tiết; $P_{\rm miss}$ đổi thành $1-P_T$; ghi chú: chỉ độc lập có điều kiện, $0{,}0150$ là cận dưới theo Jensen. Âm tiết mặt trang 60 → 57.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: trung bình (rà lại mạch): ghi chú nêu OR 1024 là thuật toán tổng quát, AND hai nhóm OR lấy giao hai tập cặp. Âm tiết mặt trang 57 → 57.
-- **Sửa 2026-11-13:** quyết định `sửa`: F19, F21, F23: bỏ "sách lấy $0{,}063^2$ …" và "OR 1024 là thuật toán tìm cặp…"; dẫn Ví dụ 06.18; ghi chú 166 → 149. Âm tiết mặt trang 53 → 53. **Thời lượng:** 2 phút (trước 2,5).
-
-#### lec06-s05-05 — Bản tin gần trùng
-
-- **Mục đích và vai trò:** Nêu bài toán bản tin gần trùng, quy tắc shingle theo từ dừng (Ví dụ 3.24) và hệ quả: Jaccard phản ánh phần văn xuôi, khác shingle ký tự.
-- **Thông điệp:** Biểu diễn phải phù hợp với tiêu chuẩn cùng văn bản.
-- **Nội dung công khai dự kiến:** Một bản tin được nhiều báo đăng lại kèm quảng cáo khác nhau; cần cặp trang cùng văn bản gốc. Văn xuôi có nhiều từ dừng (từ rất thường gặp) hơn quảng cáo. Shingle: một từ dừng và hai từ tiếp theo. Từ dừng của ví dụ: I, that, you, for, your. Buy Sudzo. Không có từ dừng nên không có shingle. I recommend that you buy Sudzo for your laundry. “I recommend that” · “that you buy” “you buy Sudzo” · “for your laundry” · “your laundry …” Shingle tập trung ở văn xuôi, nên Jaccard phản ánh phần bản tin hơn phần quảng cáo.
-- **Đầu vào và giả thiết:** Từ dừng là từ rất thường gặp; danh sách ví dụ I, that, you, for, your. Shingle lấy từ dừng và hai token kế tiếp. Token sau laundry chưa được cho.
-- **Dữ kiện, hình thức hóa và vết chạy:** that + you + buy → that you buy. Buy Sudzo không có từ dừng trong danh sách. Câu dài có bốn shingle xác định và your laundry x chưa xác định x. Mật độ từ dừng cao hơn trong văn xuôi của tình huống nguồn giải thích mục đích biểu diễn.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Câu dẫn nêu bài toán; dòng quy tắc shingle; hai thẻ cho câu quảng cáo và câu văn xuôi; câu chốt về Jaccard. So sánh $0{,}75$/$0{,}25$/$1/3$ ở ghi chú.
-- **Kết nối vào–ra:** Ứng dụng phép ghép→lựa chọn đặc trưng; kiểm tra phần nối biểu diễn với ý nghĩa kết quả.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Shingle thứ năm “your laundry x” có $x$ là từ đứng sau câu, chưa được cho. MMDS so sánh hai trang, mỗi trang nửa bản tin, nửa quảng cáo: nếu chung bản tin mà khác quảng cáo, Jaccard theo shingle từ dừng có thể khoảng $0{,}75$; nếu chung quảng cáo mà khác bản tin, khoảng $0{,}25$. Với shingle 10 ký tự liên tiếp, hai trường hợp đều cho khoảng $1/3$, nên không phân biệt được. Quy tắc chỉ ưu tiên văn xuôi; một câu quảng cáo viết dạng văn xuôi vẫn tạo shingle. Mục tiêu là cùng văn bản, không phải cùng chủ đề; bài toán cùng chủ đề cần kỹ thuật khác. Sau khi có tập shingle mới, MinHash, phân dải và xác minh Jaccard được dùng lại nguyên vẹn.
-- **Nguồn:** B §3.8.6/Ex 3.24 tr.120–121/PDF 49–50.
-- **Ánh xạ ghi chú:** `lec-06-topic-13` (mã cũ `N13`); số hiệu: Định nghĩa 06.43; Tình huống 06.3. **Thời lượng:** 1,5 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `tách`: 108 âm tiết; nhu cầu và định nghĩa ở trang này, ví dụ Sudzo sang s05-07. Âm tiết mặt trang 108 → 58. Tiêu đề cũ: “Shingle theo từ dừng cho bản tin”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11: "từ dừng (stop word)". Âm tiết mặt trang 58 → 56.
-- **Sửa 2026-11-13:** quyết định `sửa`: F21, F22: bỏ "thường vài trăm từ", "bài toán cùng chủ đề cần kỹ thuật khác"; định nghĩa từ dừng theo Định nghĩa 06.43; số $0{,}75$/$0{,}25$/$1/3$ chuyển sang s05-11. Âm tiết mặt trang 56 → 56.
-
-#### lec06-s05-07 — Ví dụ: shingle theo từ dừng
-
-- **Mạch và mục đích:** Mạch 5, ví dụ. Chạy quy tắc shingle theo từ dừng trên Ví dụ 3.24.
-- **Thao tác của sinh viên:** Liệt kê shingle của hai câu; nhận ra shingle còn thiếu từ.
-- **Đối tượng trung tâm:** Bốn shingle xác định của câu văn xuôi.
-- **Dữ kiện và ký hiệu kế thừa:** Định nghĩa shingle theo từ dừng s05-05.
-- **Kiến thức đầu vào:** Shingle Bài 05.
-- **Sản phẩm học tập:** Danh sách shingle và giải thích câu quảng cáo không có shingle.
-- **Bằng chứng kiểm tra:** Câu hỏi s05-08; Bài tập 06.14.
-- **Kết nối vào–ra:** Vào: s05-05. Ra: câu hỏi ứng dụng s05-06, s05-08.
-- **Nguồn:** MMDS §3.8.6, Ví dụ 3.24, tr.120–121.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: ví dụ tách từ s05-05. Âm tiết mặt trang — → 57.
-- **Ánh xạ ghi chú:** `lec-06-topic-13`; số hiệu: Ví dụ 06.19. **Thời lượng:** 1,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: C: dòng dữ kiện thêm nhiệm vụ "liệt kê shingle". Âm tiết mặt trang 57 → 60.
-- **Sửa 2026-11-13:** quyết định `giữ`: không có phát hiện trên trang; rà G13 và dẫn chiếu, không đổi. Âm tiết mặt trang 60 → 60. **Thời lượng:** 1 phút (trước 1,5), bù cho trang bản tin s05-11.
-
-#### lec06-s05-11 — Ví dụ: bản tin gần trùng, 20 dải 5 hàng
-
-- **Mạch và vị trí:** mạch 5, cụm bản tin gần trùng, sau s05-07 (F7).
-- **Mục đích:** đưa Tình huống 06.3 lên deck: với $(b,r)=(20,5)$, cặp cùng bản tin ($\approx0{,}75$) và cặp cùng quảng cáo ($\approx0{,}25$) có xác suất thành ứng viên $0{,}995564$ và $0{,}019351$; shingle ký tự cho cả hai khoảng $1/3$.
-- **Thao tác của sinh viên:** thế Jaccard vào (2.1); so với $s_{1/2}\approx0{,}509$; giải thích vì sao shingle ký tự không tách được hai loại cặp.
-- **Đối tượng trung tâm:** bảng hai loại cặp × hai biểu diễn.
-- **Dữ kiện và ký hiệu kế thừa:** Định lý 06.7, Mệnh đề 06.9, Định nghĩa 06.43, Ví dụ 06.19.
-- **Sản phẩm học tập:** đổi biểu diễn làm hai loại cặp tách xa trên trục Jaccard, nên đường cong S phân biệt được chúng.
-- **Bằng chứng kiểm tra:** s05-08 (Bài tập 06.14) cho bước tạo shingle; câu 2 của s06-03 cho chọn cấu hình.
-- **Kết nối vào–ra:** vào: s05-07; ra: câu hỏi s05-06, s05-08.
-- **Nguồn:** note:1616–1635; MMDS §3.8.6, tr.120–121.
-- **Ánh xạ ghi chú:** `lec-06-topic-19`; Tình huống 06.3. **Thời lượng:** 1,5 phút.
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 55; ghi chú diễn giả 126 âm tiết.
-
-#### lec06-s05-06 — Câu hỏi về đối sánh thực thể và vân tay
-
-- **Mục đích và vai trò:** Kiểm tra phần 5 bằng dữ kiện mới: tạo ứng viên và xác minh trong đối sánh thực thể, OR 512 cho vân tay, shingle từ dừng trên câu mới.
-- **Thông điệp:** Biểu diễn và bước kiểm cuối xác định ý nghĩa của kết quả.
-- **Nội dung công khai dự kiến:** Câu hỏi: Hai hồ sơ có tên “Bob S. Jomes” và “Robert Jones Jr.”, cùng địa chỉ, khác điện thoại. Xác định cặp có thành ứng viên không, qua hàm khóa nào, và bước nào quyết định hai hồ sơ cùng người. Dùng OR 512 thay cho OR 1024 với $q_F,q_T$ đã có. Tính xác suất nhận cặp khác ngón và xác suất bỏ sót cặp cùng ngón. Với từ dừng I, that, you, for, your, liệt kê các shingle có đủ hai từ theo sau trong câu “The report said that you should wait for your turn.”
-- **Đầu vào và giả thiết:** Ba cơ chế s05-01–05.
-- **Dữ kiện, hình thức hóa và vết chạy:** Câu 1 dùng cặp tên của MMDS §3.8.1; câu 2 (OR 512) và câu 3 (câu “The report said…”) là dữ kiện luyện tập mới, dùng $q_F$, $q_T$ và danh sách từ dừng của nguồn.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ba nhiệm vụ trong một khối; mỗi nhiệm vụ ghi tên miền để tránh đổi ngữ cảnh ngầm. Năm 2 phân biệt đối tượng/ứng viên/kết quả, đáp án ở notes.
-- **Kết nối vào–ra:** Ba ứng dụng→kiểm tra; tổng kết thu hồi toàn quy trình chọn và kiểm cặp.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Câu 1: tên không trùng hoàn toàn, điện thoại khác, địa chỉ trùng, nên cặp thành ứng viên qua khóa địa chỉ. Bước chấm điểm theo ba trường và ngưỡng điểm quyết định hai hồ sơ cùng người; trùng địa chỉ không đủ. Câu 2: $1-(1-0{,}000064)^{512}\approx0{,}0322$ và $(1-0{,}004096)^{512}\approx0{,}1223$; so với OR 1024, cặp khác ngón giảm khoảng một nửa nhưng bỏ sót tăng khoảng tám lần. Câu 3: “that you should”, “you should wait”, “for your turn”; shingle bắt đầu bằng “your” chỉ có một từ theo sau trong câu. Tiêu chí: phân biệt tạo ứng viên với xác minh; dùng giá trị $q_F,q_T$ chưa làm tròn và đúng chiều của bỏ sót; chỉ bắt đầu shingle tại từ dừng.
-- **Nguồn:** B §3.8.1–6 tr.114–121; kiểm quy tắc nguồn.
-- **Ánh xạ ghi chú:** `lec-06-topic-11, lec-06-topic-12` (mã cũ `N11,N12,N13`); số hiệu: Bài tập 06.12, 06.13. **Thời lượng:** 1,5 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `tách`: 107 âm tiết; câu shingle sang s05-08. Âm tiết mặt trang 107 → 50. Tiêu đề cũ: “Câu hỏi về các ứng dụng”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: A2, nhẹ: dữ kiện hồ sơ lên dòng "Câu hỏi:"; câu vân tay nêu giả định độc lập của MMDS. Âm tiết mặt trang 51 → 58.
-- **Sửa 2026-11-13:** quyết định `sửa`: F19, bỏ "số liệu câu 3 là dữ kiện luyện tập"; dẫn Bài tập 06.12, 06.13. Âm tiết mặt trang 57 → 57.
-
-#### lec06-s05-08 — Câu hỏi về shingle theo từ dừng
-
-- **Mạch và mục đích:** Mạch 5, kiểm tra. Câu hỏi về shingle theo từ dừng, tách từ s05-06.
-- **Thao tác của sinh viên:** Liệt kê shingle có đủ hai từ theo sau.
-- **Đối tượng trung tâm:** Câu luyện tập "The report said that you should wait for your turn."
-- **Dữ kiện và ký hiệu kế thừa:** Danh sách năm từ dừng của Ví dụ 3.24.
-- **Kiến thức đầu vào:** Định nghĩa 06.43.
-- **Sản phẩm học tập:** Ba shingle và một shingle chưa xác định.
-- **Bằng chứng kiểm tra:** Lời giải trong ghi chú diễn giả; Bài tập 06.14.
-- **Kết nối vào–ra:** Vào: s05-07. Ra: mạch tổng kết.
-- **Nguồn:** MMDS §3.8.6; câu luyện tập do bản soạn đặt.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: câu hỏi tách từ s05-06. Âm tiết mặt trang — → 30. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Ánh xạ ghi chú:** `lec-06-topic-13`; số hiệu: Bài tập 06.14. **Thời lượng:** 1 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: C: ghi chú bỏ "bản soạn". Âm tiết mặt trang 30 → 30.
-- **Sửa 2026-11-13:** quyết định `sửa`: F19, bỏ "câu luyện tập không lấy từ sách"; dẫn Bài tập 06.14. Âm tiết mặt trang 30 → 30.
-
-### Mạch 6. Tổng kết và tự kiểm tra
-
-#### lec06-s06-00 — 6. Tổng kết và tự kiểm tra
-
-- **Mạch và vị trí:** điểm vào mạch 6; trang tiêu đề mạch `section.strand-title`, `id="mach-6"`, mở tại `#/6`.
-- **Mục đích:** nêu nhiệm vụ của mạch bằng một dòng dẫn và tối đa năm cụm từ khóa; không định nghĩa, công thức, hình hay bài tập.
-- **Thao tác của sinh viên:** đọc dòng dẫn, nhận ra kết quả kế thừa và nhiệm vụ mới.
-- **Đối tượng trung tâm:** tên mạch, trùng từng chữ với dòng 6 của trang Nội dung `lec06-s01-07`.
-- **Dữ kiện và ký hiệu kế thừa:** Kết quả của mạch 2–5.
-- **Sản phẩm giao cho mạch sau:** bảng kết quả, bảng thuật toán, trả lời vấn đề trung tâm; nối Bài 07.
-- **Vai trò chu trình:** ngoài chu trình khái niệm.
-- **Bằng chứng:** trang kiểm tra cuối mạch; số mạch khớp `#/6` khi duyệt bằng trình duyệt.
-- **Nguồn:** kế hoạch căn chỉnh 2026-10-14, mục A; `AGENTS.md`, "Trang tiêu đề mạch".
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: trang tiêu đề mạch bắt buộc. Âm tiết mặt trang — → 39 (dòng dẫn ≤ 25 âm tiết theo quy tắc trang tiêu đề mạch).
-- **Ánh xạ ghi chú:** `lec-06-topic-14`. **Thời lượng:** 0,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B4, C: dòng dẫn "Muốn trả lời bài toán kho một triệu tài liệu…"; ghi chú 92 âm tiết, bỏ câu "Mạch này không đưa khái niệm mới". Âm tiết mặt trang 39 → 39.
-- **Sửa 2026-11-13:** quyết định `sửa`: ghi chú diễn giả "bốn thuật toán" (bảng s06-02 sau khi bỏ hàng thuật toán tổng quát). Âm tiết mặt trang 39 → 39.
-
-#### lec06-s06-09 — Khung tìm cặp bốn khối
-
-- **Mạch và vị trí:** mạch 6, trang mở có hình ngay sau trang tiêu đề mạch (F8; mẫu C06 của Bài 08).
-- **Mục đích:** nhắc lại số của tình huống mở bài ($499\,999\,500\,000$ cặp, $5{,}79$ ngày) và chỉ thành phần của khung mà từng phần đã xây hoặc thay, trước hai bảng tổng kết.
-- **Thao tác của sinh viên:** trả lời "Câu hỏi:" mỗi khối cần giả thiết nào để có bảo đảm.
-- **Đối tượng trung tâm:** hình `quy-trinh-cap.svg` (dùng lại của s01-04 và ghi chú).
-- **Dữ kiện và ký hiệu kế thừa:** Ví dụ 06.1; sơ đồ bốn khối của Mục 1.
-- **Sản phẩm học tập:** danh sách giả thiết theo khối, khớp hàng của s06-05.
-- **Bằng chứng kiểm tra:** lời giải trong ghi chú diễn giả.
-- **Kết nối vào–ra:** vào: trang tiêu đề mạch 6; ra: s06-05.
-- **Nguồn:** note:127–131, 1660–1664.
-- **Ánh xạ ghi chú:** `lec-06-topic-14`; Ví dụ 06.1. **Thời lượng:** 1 phút.
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 57; ghi chú diễn giả 81 âm tiết.
-- **Sửa sau kiểm lại 2026-11-13:** mục 6: dòng "Ứng dụng đổi biểu diễn hoặc họ hàm; thùng và xác minh giữ nguyên." (note:1663); dòng đầu rút "khối khóa dải, khối ứng viên" để giữ 60 âm tiết. Âm tiết mặt trang 57 → 60.
-
-#### lec06-s06-05 — Kết quả và giả thiết không được bỏ
-
-- **Mạch và mục đích:** Mạch 6, tổng kết. Bảng bảy kết quả của mạch 2–5 với giả thiết không được bỏ.
-- **Thao tác của sinh viên:** Nêu giả thiết của từng kết quả và hậu quả khi bỏ.
-- **Đối tượng trung tâm:** Bảng Kết quả, Giả thiết không được bỏ, Công thức hoặc thuật toán.
-- **Dữ kiện và ký hiệu kế thừa:** Mệnh đề 06.5, Định lý 06.7, Định nghĩa 06.22, Mệnh đề 06.26.
-- **Kiến thức đầu vào:** Mạch 2–4.
-- **Sản phẩm học tập:** Danh sách giả thiết có phản ví dụ trong ghi chú diễn giả.
-- **Bằng chứng kiểm tra:** Câu 4–5 của s06-04.
-- **Kết nối vào–ra:** Vào: trang tiêu đề mạch 6. Ra: bảng thuật toán s06-02.
-- **Nguồn:** Tổng hợp MMDS §§3.4–3.7.
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: mạch kết luận bắt buộc có bảng Kết quả, Giả thiết không được bỏ, Công thức hoặc thuật toán. Âm tiết mặt trang — → 63.
-- **Ánh xạ ghi chú:** `lec-06-topic-14`; số hiệu: Mệnh đề 06.5; Định lý 06.7; Định nghĩa 06.22; Mệnh đề 06.26. **Thời lượng:** 2 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B3: thêm hàng ba họ cơ sở, vân tay (giả định độc lập), khóa thực thể; $P$ đổi thành $\Pr[h(x)=h(y)]$; 8 hàng bảng (trần 8). Âm tiết mặt trang 63 → 78.
-- **Sửa 2026-11-13:** quyết định `sửa`: F13, cột "Công thức hoặc thuật toán"; hàng "MinHash chọn đều, độc lập trong và giữa các dải"; hàng vân tay rút "va chạm độc lập (giả định MMDS)" để giữ trần 80; G13 trong ghi chú. Âm tiết mặt trang 78 → 80. **Thời lượng:** 2 phút.
-
-#### lec06-s06-02 — Thuật toán, bảo đảm và chi phí
-
-- **Mục đích và vai trò:** So năm thuật toán của bài theo đầu vào, bảo đảm và chi phí trong cùng mô hình từ máy.
-- **Thông điệp:** Bảo đảm là xác suất theo cặp và có giả thiết; chi phí chữ ký cộng với chi phí phân dải và xác minh.
-- **Nội dung công khai dự kiến:** Đại lượng Ý nghĩa Hệ quả $P_{b,r}(s)$ Xác suất cặp Jaccard $s$ thành ứng viên Cặp đạt ngưỡng bị bỏ sót với xác suất $1-P_{b,r}(s)$ $Q$ Lượt phát cặp trước khử lặp Thời gian phát cặp $O(Q)$ $K$ Cặp duy nhất phải xác minh Ứng viên giả bị loại, nhưng tốn thời gian xác minh Trường hợp xấu nhất, mọi đối tượng chung thùng: $K=\tbinom C2$, không nhanh hơn so mọi cặp. Xác minh loại được ứng viên giả nhưng không lấy lại cặp bị bỏ sót.
-- **Đầu vào và giả thiết:** HT2, HT3, mô hình chi phí N04.
-- **Dữ kiện, hình thức hóa và vết chạy:** V01 và V02 giữ vai trò; không tự tuyên bố giảm cặp tuyến tính.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Bảng bốn cột Thuật toán | Đầu vào | Bảo đảm | Chi phí, năm hàng: phân dải và xác minh, tìm cặp với họ nhạy cảm, chữ ký chọn tọa độ, chữ ký dấu, chữ ký chiếu có dịch. Nội dung công khai dự kiến ở trên là bản kế hoạch cũ.
-- **Kết nối vào–ra:** Vào: s06-05 (giả thiết). Ra: s06-01 dùng hàng phân dải để chặn $K$.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Chi phí ba họ cơ sở chỉ là chi phí lấy chữ ký; thuật toán tổng quát lấy chữ ký bằng $br$ hàm rồi chạy phân dải và xác minh bằng $d$. Ứng viên giả làm tăng $K$; bước xác minh không khôi phục được cặp bỏ sót. Đổi $b$, $r$ dịch vùng chuyển tiếp, nên giảm một loại sai số thường làm tăng loại kia.
-- **Nguồn:** B §3.4.2–3, §3.6.3; sources/source.md, Bài 07.
-- **Ánh xạ ghi chú:** `lec-06-topic-14` (mã cũ `N14`); số hiệu: Thuật toán 06.4, 06.33; Mệnh đề 06.11, 06.38. **Thời lượng:** 1,5 phút (trước 1.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: đổi vai trò thành bảng Thuật toán, Đầu vào, Bảo đảm, Chi phí; nội dung cũ chuyển sang s06-01 và ghi chú diễn giả. Âm tiết mặt trang 82 → 53. Tiêu đề cũ: “Chi phí và hai loại sai số”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B7, A4: thêm hàng thuật toán tìm cặp với họ nhạy cảm; đầu vào chiếu "$\mathbb R^D$", bảo đảm "khi $D=2$"; bỏ $\Sigma^D$; ghi chú bỏ cặp câu khẩu hiệu. Âm tiết mặt trang 54 → 74.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ: "$Cbr$ lần tính hàm, cộng phân dải". Âm tiết mặt trang 74 → 76.
-- **Sửa 2026-11-13:** quyết định `sửa`: F2, bỏ hàng "Tìm cặp với họ nhạy cảm" (không có trong ghi chú); F6, hàng "Chữ ký dấu, ước lượng góc" theo Thuật toán 06.33 ($\mathbb E[\widehat p_{\ne}]=\theta/\pi$; $O(CmD)$, $O(m)$ mỗi cặp); F22, ghi chú "tăng $b$ giảm bỏ sót và tăng $\mathbb E[K]$". Âm tiết mặt trang 75 → 62. **Thời lượng:** 1,5 phút.
-
-#### lec06-s06-01 — Câu trả lời cho vấn đề trung tâm
-
-- **Mục đích và vai trò:** Trả lời vấn đề trung tâm s01-08 bằng các kết luận có điều kiện, theo thứ tự các dòng của s01-08; thu hồi bài toán kho một triệu tài liệu bằng một chặn kỳ vọng cho $K$ dưới giả định về phân bố tương đồng.
-- **Thông điệp:** Mỗi bảo đảm có giả thiết riêng; số cặp phải xác minh chỉ nhỏ khi dữ liệu có ít cặp tương đồng, và tuyến tính kỳ vọng cho phép tính chặn đó.
-- **Nội dung công khai dự kiến:** [Hình: Chữ ký tạo khóa, hợp cặp ứng viên rồi kiểm tập gốc.] Biểu diễn và độ đo: Jaccard trên tập, góc, Euclid, Hamming. Họ $(d_1,d_2,p_1,p_2)$-nhạy cảm và cấu trúc ghép: AND $r$ rồi OR $b$ là phân dải. Dựng thùng, khử lặp $Q$ lượt phát thành $K$ cặp, xác minh trên dữ liệu gốc. Ba ứng dụng chỉ thay bước 1 hoặc 2: bản tin đổi biểu diễn, vân tay và thực thể đổi họ hàm; bước 3 giữ nguyên.
-- **Đầu vào và giả thiết:** N01–N13; không có khái niệm mới.
-- **Dữ kiện, hình thức hóa và vết chạy:** Ba bước gắn với kết quả từng phần (độ đo của phần 3; họ và AND–OR của phần 3–4; $Q$, $K$ và xác minh của phần 2); câu chốt nêu ứng dụng nào đổi bước nào.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Sơ đồ một hàng hai tầng để nhãn đọc được; mỗi bước một danh từ/thao tác. Năm 2 cần nhận ra các quyết định nối nhau; ví dụ chi tiết không lặp trên mặt trang.
-- **Kết nối vào–ra:** Vào: s06-02 (bảng thuật toán, chi phí $O(nC+Q+\sum T_J)$), s02-16 (ghi chú: $\mathbb E[K]=\sum P_{b,r}(s_{cd})$), s05-04 (số vân tay). Ra: câu hỏi tự kiểm tra s06-03, s06-04 và Bài 07.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Sáu dòng: phân dải $b=20$, $r=5$ bỏ sót cặp $s=0{,}8$ với xác suất $\approx0{,}00036$; AND 4 rồi OR 4 đưa $(0{,}8;0{,}4)$ thành $(0{,}88;0{,}10)$; chi phí chữ ký $O(Cm)$ hoặc $O(CmD)$ kèm giả thiết của từng họ; vân tay OR 1024 cho $0{,}0634$ và $0{,}0150$ dưới giả định độc lập; giả định $s\le0{,}1$ cho mọi cặp ngoài $N$ cặp gần cho $\mathbb E[K]\le N+10^8$ vì $P_{20,5}(0{,}1)=1{,}9998\cdot10^{-4}$; khi $N\ll10^8$ xác minh khoảng 100 giây thay cho $5{,}79$ ngày. Số $10^6$ cặp ứng viên cũ giữ trong ghi chú như số liệu luyện tập. Nội dung công khai dự kiến ở trên là bản kế hoạch cũ.
-- **Nguồn:** B §3.4.3 và §3.8, tr.95–96, 114–121.
-- **Ánh xạ ghi chú:** `lec-06-topic-14` (mã cũ `N14`); số hiệu: Tóm tắt chương. **Thời lượng:** 2 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: gộp s06-01 và s06-02 cũ thành năm kết luận có điều kiện theo thứ tự trang vấn đề trung tâm; thu hồi kho một triệu tài liệu bằng số cặp và giả định luyện tập; bỏ hình (đã ở s01-04). Âm tiết mặt trang 64 → 78. Tiêu đề cũ: “Quy trình tìm cặp tương đồng”.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: A3, C: tiêu đề "Câu trả lời cho vấn đề trung tâm"; bỏ dòng giả định $10^6$ cặp; thêm giả định $s\le0{,}1$ cho cặp nền, $\mathbb E[K]\le N+10^8$ và khoảng 100 giây; dòng 3–4 có số và giả thiết; số $10^6$ cặp giữ trong ghi chú như số liệu luyện tập. Âm tiết mặt trang 80 → 73.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: trung bình (rà lại mạch, toán): dòng 3 nêu bảo đảm và giả thiết của ba họ, chi phí tách khỏi giả thiết; dòng 6 "thời gian xác minh kỳ vọng không quá khoảng 100 giây", $1\,\mu\mathrm{s}$; ghi chú dẫn Mệnh đề 06.13, không cần các cặp độc lập, $\mathbb E[Q]\le20N+10^8$, cùng giả định $1\,\mu\mathrm{s}$ với s01-03. Âm tiết mặt trang 73 → 76.
-- **Sửa 2026-11-13:** quyết định `sửa`: F19, F21, F23: bỏ "Số liệu luyện tập: bộ tạo trả $10^6$ cặp…" và "giả định $s\le0{,}1$ là dữ kiện minh họa"; dẫn Ví dụ 06.4, 06.12, 06.18, Nhận xét 06.12; ghi chú 165 → 141. Âm tiết mặt trang 73 → 73. **Thời lượng:** 2 phút.
-- **Sửa sau kiểm lại 2026-11-13:** mục 7, 9: thêm dòng "Khóa thực thể cố định: không có xác suất bỏ sót." (khớp s01-08); gộp hai dòng giả định phân bố và thời gian thành một dòng có $N\ll10^8$, $100$ giây, $5{,}79$ ngày, giữ 6 dòng, 70 âm tiết (trần 80); ghi chú diễn giả gọi tên kết quả thay "Dòng k", bỏ câu $\mathbb E[Q]$ để giữ 145 âm tiết. Âm tiết mặt trang 73 → 70.
-
-#### lec06-s06-03 — Câu hỏi tự kiểm tra
-
-- **Mục đích và vai trò:** Kiểm tra tổng hợp MT1–MT3 bằng dữ kiện mới: đếm $Q$, $K$; ngưỡng và xác suất với $b=10$, $r=4$; bộ tham số MinHash và AND 2.
-- **Thông điệp:** Hợp đồng đầu ra và mô hình xác suất cần được phân biệt.
-- **Nội dung công khai dự kiến:** Câu hỏi: SIG có hai hàng $(2,1,2,0)$ và $(1,1,1,1)$; $b=2$, $r=1$. Tính $Q$, $K$ và nêu cặp được phát lặp. Với $b=10$, $r=4$, tính ngưỡng xấp xỉ $(1/b)^{1/r}$ và xác suất thành ứng viên của cặp có $s=0{,}8$ và $s=0{,}3$. Viết bộ tham số của họ MinHash với $d_1=0{,}2$, $d_2=0{,}5$, rồi của họ sau AND 2.
-- **Đầu vào và giả thiết:** Thuật toán phân dải, $P_{b,r}(s)$, định nghĩa họ nhạy cảm và phép AND; dữ kiện luyện tập không trùng các vết chạy đã giải.
-- **Dữ kiện, hình thức hóa và vết chạy:** Câu 1→MT1; câu 2→MT2; câu 3→MT3. Đáp án đã tính lại: $Q=7$, $K=6$; $0{,}562$, $0{,}9949$, $0{,}0781$; $(0{,}2;\ 0{,}5;\ 0{,}64;\ 0{,}25)$.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ba yêu cầu một cột; đáp án và tiêu chí chỉ ở ghi chú.
-- **Kết nối vào–ra:** Giới hạn→tự kiểm nửa đầu; trang sau kiểm phép ghép/họ/ứng dụng.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Câu 1: dải 1 cho thùng $\{1,3\}$, dải 2 cho thùng $\{1,2,3,4\}$; $Q=1+6=7$, $K=6$, cặp $(1,3)$ phát hai lần. Câu 2: ngưỡng $0{,}1^{1/4}\approx0{,}562$; $P(0{,}8)=1-(1-0{,}4096)^{10}\approx0{,}9949$, $P(0{,}3)=1-(1-0{,}0081)^{10}\approx0{,}0781$. Câu 3: $(0{,}2;\ 0{,}5;\ 0{,}8;\ 0{,}5)$, sau AND 2 là $(0{,}2;\ 0{,}5;\ 0{,}64;\ 0{,}25)$ với hai hàm độc lập. Tiêu chí: đếm cả lượt phát lặp trong $Q$ và chỉ đếm một lần trong $K$; dùng đúng thứ tự AND trong dải rồi OR giữa các dải; giữ nguyên $d_1$, $d_2$ khi ghép.
-- **Nguồn:** B Ex 3.8, §3.4.2, Ex 3.18 tr.105; tổng hợp mục tiêu MT1–MT3.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N14`); số hiệu: Bài tập 06.3, 06.4, Nhận xét 06.10 (2026-11-11; trước là Bài tập 06.16–06.18). **Thời lượng:** 2,5 phút (trước 2.5 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: mở bằng "Câu hỏi: trả lời và nêu kết quả đã dùng."; câu MinHash chuyển sang s06-04, câu "giữ r, tăng b" chuyển vào đây. Âm tiết mặt trang 52 → 34. Tiêu đề cũ: “Câu hỏi tổng hợp về phân dải”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ (toán): ghi chú gọi $0{,}1^{1/4}$ là xấp xỉ, thêm nghiệm một nửa $\approx0{,}509$; "kỳ vọng của $K$". Âm tiết mặt trang 34 → 34.
-- **Sửa 2026-11-13:** quyết định `sửa` và `gộp` s06-04: F1, F15: bốn câu dùng dữ kiện ghi chú (Bài tập 06.4, 06.3(a), 06.6, 06.11) thay sáu câu có dữ kiện ngoài ghi chú; ghi chú diễn giả có lời giải, kết quả đã dùng và tiêu chí (186 âm tiết, trong trần ~250 của lời giải). Âm tiết mặt trang 34 → 57. **Thời lượng:** 2,5 phút.
-
-#### lec06-s06-04 — Câu hỏi tự kiểm tra (đã gộp vào s06-03, 2026-11-13)
-
-- **Mục đích và vai trò:** Kiểm tra tổng hợp MT4–MT6: AND–OR trên họ siêu phẳng, chọn họ và chi phí cho một ứng dụng mới, đánh đổi hai loại sai số khi tăng $b$.
-- **Thông điệp:** Kết quả số chỉ có ý nghĩa trong mô hình đã nêu.
-- **Nội dung công khai dự kiến:** Câu hỏi: Họ siêu phẳng với cặp gần $\theta\le\pi/6$, cặp xa $\theta\ge\pi/2$. Tính $p_1$, $p_2$ và hai cận sau AND 2 rồi OR 2. Kho $C$ ảnh, mỗi ảnh một vector đặc trưng thực 128 chiều; cặp cần tìm có góc nhỏ. Chọn họ cơ sở và nêu chi phí tính chữ ký $m$ bit. Giữ $r$, tăng $b$: xác định ảnh hưởng tới số cặp bỏ sót và tới $K$.
-- **Đầu vào và giả thiết:** Họ siêu phẳng, công thức AND/OR, bảng chi phí ba họ, $P_{b,r}(s)$ và hai loại sai số.
-- **Dữ kiện, hình thức hóa và vết chạy:** Câu 1→MT4; câu 2→MT5–MT6; câu 3→MT2, MT6. Đáp án đã tính lại: $5/6$, $1/2$, $0{,}9066$, $0{,}4375$; $128\,Cm$ phép nhân.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ba yêu cầu một cột; đáp án và tiêu chí chỉ ở ghi chú.
-- **Kết nối vào–ra:** Tự kiểm nửa đầu→nửa sau; bài tập nguồn cung cấp vết chạy đầy đủ hơn.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Câu 1: $p_1=1-1/6=5/6$, $p_2=1/2$; $F(p)=1-(1-p^2)^2$ cho $F(5/6)\approx0{,}9066$ và $F(1/2)=0{,}4375$. Câu 2: họ siêu phẳng, vì góc chỉ phụ thuộc hướng; tính chữ ký cần $C\cdot m\cdot128$ phép nhân, tức $O(CmD)$ với $D=128$, và lưu $m$ bit mỗi ảnh cùng $128m$ số cho các pháp tuyến. Câu 3: $P_{b,r}(s)$ tăng với mọi $s$, nên ít cặp bỏ sót hơn nhưng nhiều cặp xa thành ứng viên hơn, $K$ và thời gian xác minh tăng. Tiêu chí: đổi góc sang radian trước khi dùng $1-\theta/\pi$; tách chi phí tính chữ ký khỏi chi phí phân dải; nêu đủ hai chiều của đánh đổi.
-- **Nguồn:** B Ex 3.19–20, §3.7.2, §3.8.5; tổng hợp MT4–MT6.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N14`); số hiệu: Bài tập 06.7, 06.11, Mệnh đề 06.38 (2026-11-11; trước là Bài tập 06.15, 06.19, 06.27). **Thời lượng:** 2 phút (trước 2 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: mở bằng "Câu hỏi: trả lời và nêu kết quả đã dùng."; đánh số tiếp 4–6. Âm tiết mặt trang 69 → 51. Tiêu đề cũ: “Câu hỏi tổng hợp về họ băm và ứng dụng”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B17: câu 6 rút còn 18 âm tiết. Âm tiết mặt trang 55 → 52.
-- **Sửa 2026-11-13:** quyết định `gộp` vào `lec06-s06-03`: F1, F15, "Câu hỏi tự kiểm tra" 2–4 câu; ba câu cũ dùng dữ kiện ngoài ghi chú (vector 128 chiều, cấu hình $b=10$, $r=4$) và dẫn sai Bài tập 06.15, 06.19, 06.27. 2 phút: 0,5 cho s06-03, 1 cho s06-09, 0,5 trả về phần giảng. Âm tiết mặt trang 41 → —.
-
-#### lec06-s06-08 — Nguồn và tài liệu đọc
-
-- **Mạch và mục đích:** Mạch 6, tổng kết. Nguồn, ghi công mmds.org, liên kết ghi chú bài giảng, nối sang Bài 07.
-- **Thao tác của sinh viên:** Mở ghi chú bài giảng; xác định mục sách tương ứng từng mạch.
-- **Đối tượng trung tâm:** Danh mục nguồn.
-- **Dữ kiện và ký hiệu kế thừa:** Toàn bài.
-- **Kiến thức đầu vào:** Không.
-- **Sản phẩm học tập:** Danh mục đọc và liên kết viewer.
-- **Bằng chứng kiểm tra:** Liên kết viewer mở được (kiểm bằng trình duyệt).
-- **Kết nối vào–ra:** Vào: câu hỏi tự kiểm tra. Ra: mạch bài tập; Bài 07 (căn cứ `sources/source.md`, dòng Bài 7).
-- **Nguồn:** MMDS 3e Chương 3; Stanford CS246 LSH I–II; Datar và cộng sự (2004).
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: mạch kết luận bắt buộc có trang nguồn, ghi công mmds.org và liên kết ghi chú. Âm tiết mặt trang — → 56.
-- **Ánh xạ ghi chú:** `lec-06-topic-15`; số hiệu: Hướng dẫn đọc thêm và tài liệu tham khảo. **Thời lượng:** 0,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11, B17: HNSW, PQ viết đầy đủ trong ghi chú, mặt trang "chỉ mục đồ thị HNSW và lượng tử hóa tích (PQ)"; tên đầy đủ Datar và cộng sự; nhãn "Đối chiếu:" thành "Nguồn:"; trang nguồn theo trần 80 (ngoại lệ). Âm tiết mặt trang 64 → 65.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ (rà lại toán): ghi chú tách bài về nhà (06.15–06.19, 06.26, 06.27, 06.29, 06.30) khỏi bài giải trên lớp; từ 2026-11-11 các số này là bài MMDS tự học trong `exercises.md`. Âm tiết mặt trang 65 → 65.
-- **Sửa 2026-11-13:** quyết định `sửa`: F24, "đồ thị thế giới nhỏ phân tầng (HNSW)"; G14, liên kết `exercises.md` cạnh liên kết ghi chú và liên kết Bài 07; ghi chú diễn giả bỏ câu mô tả ghi chú và tiêu chí so sánh Bài 07 ngoài ghi chú. Trang nguồn 61 âm tiết, ngoại lệ trần 80 như lượt trước (65). Âm tiết mặt trang 57 → 61.
-
-### Mạch 7. Bài tập vận dụng
-
-#### lec06-s07-00 — 7. Bài tập vận dụng
-
-- **Mạch và vị trí:** điểm vào mạch 7; trang tiêu đề mạch `section.strand-title`, `id="mach-7"`, mở tại `#/7`.
-- **Mục đích:** nêu nhiệm vụ của mạch bằng một dòng dẫn và tối đa năm cụm từ khóa; không định nghĩa, công thức, hình hay bài tập.
-- **Thao tác của sinh viên:** đọc dòng dẫn, nhận ra kết quả kế thừa và nhiệm vụ mới.
-- **Đối tượng trung tâm:** tên mạch, trùng từng chữ với dòng 7 của trang Nội dung `lec06-s01-07`.
-- **Dữ kiện và ký hiệu kế thừa:** Toàn bộ kết quả của bài.
-- **Sản phẩm giao cho mạch sau:** lời giải bảy trang đề, Bài tập 06.20–06.25, 06.28.
-- **Vai trò chu trình:** ngoài chu trình khái niệm.
-- **Bằng chứng:** trang kiểm tra cuối mạch; số mạch khớp `#/7` khi duyệt bằng trình duyệt.
-- **Nguồn:** kế hoạch căn chỉnh 2026-10-14, mục A; `AGENTS.md`, "Trang tiêu đề mạch".
-- **Căn chỉnh 2026-10-14:** quyết định `thêm`: trang tiêu đề mạch bắt buộc. Âm tiết mặt trang — → 40 (dòng dẫn ≤ 25 âm tiết theo quy tắc trang tiêu đề mạch).
-- **Ánh xạ ghi chú:** `lec-06-topic-16`. **Thời lượng:** 0,5 phút.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: C: nhãn "Nhu cầu:" in đậm; "bảy bài"; từ khóa rút gọn; ghi chú: Bài 3.4.4 là đọc thêm. Âm tiết mặt trang 41 → 36.
-- **Sửa 2026-11-13:** quyết định `sửa`: F25, ghi chú diễn giả "Lời giải theo Bài tập 06.20–06.25 và 06.28" thay "nằm trong ghi chú bài giảng". Mạch 7 không có trang bài toán có hình (F8, nhẹ): mỗi trang đề đã mang dữ kiện của bài sách, mẫu Bài 10 (X01) cũng mở thẳng bằng bài sách; thêm trang hình sẽ lấy phút của 60 phút bài tập. Âm tiết mặt trang 35 → 35.
-- **Sửa sau kiểm lại 2026-11-13:** mục 8: mạch 7 nay có hình trên trang đề đầu tiên s07-01; lý do cũ ("không trang hình") thay bằng: hình đường cong S đặt ở s07-01, không thêm trang riêng để giữ 60 phút bài tập. Âm tiết mặt trang 35 → 35.
-
-#### lec06-s07-01 — Bài tập: bảng giá trị đường cong S
-
-- **Mục đích và vai trò:** Tính đủ bảng xác suất của Bài 3.4.1.
-- **Thông điệp:** Tham số dải quyết định đường xác suất cho từng giá trị tương đồng.
-- **Nội dung công khai dự kiến:** Câu hỏi: Tính $P(s)=1-(1-s^r)^b$ với $s=0{,}1;\ 0{,}2;\ \ldots;\ 0{,}9$ cho ba cấu hình: Cấu hình $r$ $b$ 1 3 10 2 6 20 3 5 50 Sản phẩm: bảng 9 hàng × 3 cột xác suất. Có thể dùng máy tính cho lũy thừa; chỉ làm tròn kết quả cuối.
-- **Đầu vào và giả thiết:** HT3; giữ nguyên cả ba cấu hình và chín giá trị $s$.
-- **Dữ kiện, hình thức hóa và vết chạy:** R1 phần đầu; đáp án 27 giá trị ở bảng lời giải phía sau trong storyboard; không đổi thứ tự (r, b).
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Trên là công thức/dữ kiện; dưới bảng trống 9 hàng × 3 cột chỉ chứa nhãn để làm bài. Năm 2 tính có hệ thống, không cần chép số nguồn dài; đáp án trong notes/ghi chú.
-- **Kết nối vào–ra:** Tự kiểm→tính đường xác suất; bảng dẫn tới điểm xác suất một nửa.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Đáp án theo $s=0{,}1;\ldots;0{,}9$. Cấu hình $(r,b)=(3,10)$: $0{,}009955$; $0{,}077181$; $0{,}239449$; $0{,}483871$; $0{,}736924$; $0{,}912267$; $0{,}985015$; $0{,}999234$; $0{,}999998$. Cấu hình $(6,20)$: $0{,}000020$; $0{,}001279$; $0{,}014479$; $0{,}078809$; $0{,}270187$; $0{,}615415$; $0{,}918186$; $0{,}997712$; $0{,}9999997$. Cấu hình $(5,50)$: $0{,}000500$; $0{,}015875$; $0{,}114540$; $0{,}402284$; $0{,}795551$; $0{,}982534$; $0{,}999899$; $0{,}999999998$; giá trị cuối làm tròn thành 1 nhưng không bằng 1 chính xác. Tiêu chí: giữ đúng $r$ và $b$, tính đủ 27 giá trị, chỉ làm tròn sau lũy thừa.
-- **Nguồn:** B Bài 3.4.1, §3.4.4, tr.96/PDF 25; dịch nguyên yêu cầu, không lược cấu hình.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N16`); số hiệu: Bài tập 06.20. **Thời lượng:** 11,5 phút (trước 12 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tiền tố Bài tập:; bảng cấu hình thành một dòng công thức; giữ dòng nguồn số bài sách. Âm tiết mặt trang 37 → 34. Tiêu đề cũ: “Bảng giá trị đường cong S”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B8: ghi chú thêm giá trị $s=0{,}9$ của $(5,50)$: $1-4{,}1\cdot10^{-20}$. Âm tiết mặt trang 37 → 36.
-- **Sửa 2026-11-13:** quyết định `sửa`: F3, lời giải chuyển sang trang "Lời giải:" kế tiếp; ghi chú diễn giả trang đề còn mục đích kiểm, gợi ý, lỗi thường gặp và hướng dẫn chấm theo bước (10 điểm); F25, dẫn "Bài tập 06.20" (tệp bài tập). Âm tiết mặt trang 33 → 33. **Thời lượng:** 6 phút (trước 11,5; 5,5 sang s07-11).
-- **Sửa sau kiểm lại 2026-11-13:** mục 8: thêm hình `xac-suat-phan-dai.svg` (hai đường đã giảng của Ví dụ 06.5, không lộ ba cấu hình của đề), lớp `lsh-figure` (với `lsh-short` nhãn chỉ 15,4 px; nay 22,5 px); gộp dòng "Lập bảng" và "Lưu ý" để vừa khung; ảnh 1600×900 không tràn. Âm tiết mặt trang 33 → 29.
-
-#### lec06-s07-11 — Bài tập: bảng giá trị đường cong S
-
-- **Mạch và vị trí:** mạch 7, trang "Lời giải:" cùng tiêu đề, ngay sau trang đề `lec06-s07-01` (F3; quy ước 2026-10-28/29).
-- **Mục đích:** trình bày lời giải Bài tập 06.20 của tệp bài tập, cùng số và cùng bước: năm hàng $s=0{,}2;0{,}4;0{,}5;0{,}6;0{,}8$ của bảng 27 giá trị (bốn hàng còn lại trong ghi chú diễn giả) và giá trị $1-4{,}1\cdot10^{-20}$ tại $s=0{,}9$.
-- **Thao tác của sinh viên:** so bài làm với từng bước; chấm theo hướng dẫn ở ghi chú diễn giả trang đề.
-- **Nguồn:** `exercises.md`, Bài tập 06.20.
-- **Ánh xạ ghi chú:** `lec-06-topic-16`; Bài tập 06.20. **Thời lượng:** 5,5 phút (từ s07-01).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 17; ghi chú diễn giả 48 âm tiết.
-
-#### lec06-s07-02 — Bài tập: nghiệm một nửa của đường cong S
-
-- **Mục đích và vai trò:** Giải ngưỡng chính xác và so xấp xỉ cho ba cấu hình nguồn.
-- **Thông điệp:** Nghiệm $P(s)=1/2$ khác xấp xỉ $b^{-1/r}$.
-- **Nội dung công khai dự kiến:** Câu hỏi: Với ba cấu hình của bài trước, tìm $s$ sao cho $P(s)=1/2$ và so với xấp xỉ $(1/b)^{1/r}$. $(r,b)$ Nghiệm của $P(s)=1/2$ $(1/b)^{1/r}$ $(3,10)$ $(6,20)$ $(5,50)$ Sản phẩm: phép biến đổi giải $s$ và bảng ba cặp giá trị.
-- **Đầu vào và giả thiết:** Bảng xác suất, biến đổi lũy thừa; không thêm điểm bất động.
-- **Dữ kiện, hình thức hóa và vết chạy:** R1 phần hai; nghiệm (.406088134, .569353387, .424394480); xấp xỉ (.464158883, .606962231, .457305052).
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Khối đề trên; bảng trống 3 hàng cấu hình/chính xác/xấp xỉ dưới. Năm 2 thực hiện đại số thay vì đọc đồ thị; hai giá trị đặt cạnh để không đồng nhất.
-- **Kết nối vào–ra:** Bảng P →ngưỡng; phép ghép tổng quát tiếp tục thao tác xác suất.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Từ $(1-s^r)^b=1/2$ suy ra $s=(1-2^{-1/b})^{1/r}$. Nghiệm chính xác: $0{,}406088$; $0{,}569353$; $0{,}424394$. Xấp xỉ $(1/b)^{1/r}$: $0{,}464159$; $0{,}606962$; $0{,}457305$. Cả ba xấp xỉ đều lớn hơn nghiệm chính xác, nên dùng xấp xỉ sẽ ước lượng ngưỡng hơi cao. Tiêu chí: có bước biến đổi, tính đủ ba cấu hình và nêu chiều sai lệch của xấp xỉ.
-- **Nguồn:** B Bài 3.4.2, §3.4.4, tr.96/PDF 25; giữ yêu cầu và toàn cấu hình bài 3.4.1.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N16`); số hiệu: Bài tập 06.21. **Thời lượng:** 6 phút (trước 6 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tiền tố Bài tập:; đề tự chứa bằng bảng cấu hình. Âm tiết mặt trang 36 → 30. Tiêu đề cũ: “Ngưỡng của đường cong S”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B6: tiêu đề "Bài tập: nghiệm một nửa của đường cong S"; ghi chú dùng "nghiệm một nửa $s_{1/2}$". Âm tiết mặt trang 31 → 30.
-- **Sửa 2026-11-13:** quyết định `sửa`: F3, lời giải chuyển sang trang "Lời giải:" kế tiếp; ghi chú diễn giả trang đề còn mục đích kiểm, gợi ý, lỗi thường gặp và hướng dẫn chấm theo bước (10 điểm); F25, dẫn "Bài tập 06.21" (tệp bài tập). Âm tiết mặt trang 29 → 29. **Thời lượng:** 3 phút (trước 6).
-
-#### lec06-s07-12 — Bài tập: nghiệm một nửa của đường cong S
-
-- **Mạch và vị trí:** mạch 7, trang "Lời giải:" cùng tiêu đề, ngay sau trang đề `lec06-s07-02` (F3; quy ước 2026-10-28/29).
-- **Mục đích:** trình bày lời giải Bài tập 06.21 của tệp bài tập, cùng số và cùng bước: phép biến đổi và bảng ba nghiệm so với ba xấp xỉ; kết luận chiều sai lệch.
-- **Thao tác của sinh viên:** so bài làm với từng bước; chấm theo hướng dẫn ở ghi chú diễn giả trang đề.
-- **Nguồn:** `exercises.md`, Bài tập 06.21.
-- **Ánh xạ ghi chú:** `lec-06-topic-16`; Bài tập 06.21. **Thời lượng:** 3 phút (từ s07-02).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 22; ghi chú diễn giả 56 âm tiết.
-
-#### lec06-s07-03 — Bài tập: xác suất qua nhiều tầng ghép
-
-- **Mục đích và vai trò:** Viết xác suất cho bốn chuỗi AND/OR của Bài 3.6.1.
-- **Thông điệp:** Thứ tự phép ghép được giữ trong từng trạng thái trung gian.
-- **Nội dung công khai dự kiến:** Câu hỏi: Bắt đầu từ họ MinHash với xác suất trùng $p$ của một hàm; các hàm độc lập. Viết xác suất trùng sau mỗi chuỗi ghép: Ý Thứ tự ghép (a) AND 2 → OR 3 (b) OR 3 → AND 2 (c) AND 2 → OR 2 → AND 2 (d) OR 2 → AND 2 → OR 2 → AND 2 Sản phẩm: bốn biểu thức xác suất, ghi rõ từng tầng trung gian.
-- **Đầu vào và giả thiết:** HT7; các cấu hình nguyên nguồn.
-- **Dữ kiện, hình thức hóa và vết chạy:** R2; lời giải các trạng tháiq 1, q 2, q 3 ở mục đáp án. Không thêm yêu cầu mã.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Bốn hàng chuỗi thao tác, mỗi hàng mũi tên bằng chữ; cột kết quả để trống. Năm 2 theo thứ tự từ trái sang phải trước mở ngoặc lồng; notes ghi từng trạng thái.
-- **Kết nối vào–ra:** Ngưỡng→hợp phép biến đổi; họ Hamming cho vết chạy cụ thể của hàm cơ sở.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Đáp án: (a) $1-(1-p^2)^3$; (b) $[1-(1-p)^3]^2$; (c) $[1-(1-p^2)^2]^2$; (d) đặt $q_1=1-(1-p)^2$, $q_2=q_1^2$, $q_3=1-(1-q_2)^2$, kết quả là $q_3^2$. Mỗi tầng AND nâng xác suất của tầng trước lên lũy thừa, mỗi tầng OR lấy bù của tích các bù. Tiêu chí: giữ đúng thứ tự ghép, lấy bù đúng ở OR, nhân đúng ở AND.
-- **Nguồn:** B Bài 3.6.1(a–d), §3.6.4, tr.108/PDF 37.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N16`); số hiệu: Bài tập 06.22. **Thời lượng:** 10 phút (trước 10 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tiền tố Bài tập:; bảng bốn ý thành bốn dòng (a)–(d). Âm tiết mặt trang 64 → 43. Tiêu đề cũ: “Xác suất qua nhiều tầng ghép”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11: nguồn "MMDS" thay "MMDS 3e". Âm tiết mặt trang 54 → 53.
-- **Sửa 2026-11-13:** quyết định `sửa`: F3, lời giải chuyển sang trang "Lời giải:" kế tiếp; ghi chú diễn giả trang đề còn mục đích kiểm, gợi ý, lỗi thường gặp và hướng dẫn chấm theo bước (10 điểm); F25, dẫn "Bài tập 06.22" (tệp bài tập). Âm tiết mặt trang 42 → 42. **Thời lượng:** 5 phút (trước 10).
-
-#### lec06-s07-13 — Bài tập: xác suất qua nhiều tầng ghép
-
-- **Mạch và vị trí:** mạch 7, trang "Lời giải:" cùng tiêu đề, ngay sau trang đề `lec06-s07-03` (F3; quy ước 2026-10-28/29).
-- **Mục đích:** trình bày lời giải Bài tập 06.22 của tệp bài tập, cùng số và cùng bước: bốn chuỗi ghép với xác suất trung gian; $37/64$ và $49/64$ tại $p=1/2$.
-- **Thao tác của sinh viên:** so bài làm với từng bước; chấm theo hướng dẫn ở ghi chú diễn giả trang đề.
-- **Nguồn:** `exercises.md`, Bài tập 06.22.
-- **Ánh xạ ghi chú:** `lec-06-topic-16`; Bài tập 06.22. **Thời lượng:** 5 phút (từ s07-03).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 24; ghi chú diễn giả 63 âm tiết.
-
-#### lec06-s07-04 — Bài tập: hàm chọn tọa độ trên bốn véc-tơ
-
-- **Mục đích và vai trò:** Liệt kê hàm Hamming nhận từng cặp của bốn vector.
-- **Thông điệp:** Mỗi cặp được nhận bởi đúng các tọa độ mà nó trùng.
-- **Nội dung công khai dự kiến:** Câu hỏi: Họ gồm sáu hàm $h_i(x)=x_i$, $i=1,\ldots,6$. Vector 1 2 3 4 5 6 A 0 0 0 0 0 0 B 1 1 0 0 1 1 C 0 1 0 1 0 1 D 0 1 1 1 0 0 Xác định các hàm làm từng cặp thành ứng viên: AB, AC, AD, BC, BD, CD. Sản phẩm: sáu tập chỉ số.
-- **Đầu vào và giả thiết:** HT8; chỉ số 1–6; cùng $i$ ở hai vector.
-- **Dữ kiện, hình thức hóa và vết chạy:** R3; giữ 4 vector nguồn, đổi tên nhãn A–D để phân biệt mã đối tượng và giá trị.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Trái 45% bảng 4 × 6 bit; phải 55% danh sách 6 cặp có chỗ ghi tập chỉ số. Năm 2 đối chiếu thẳng cột, tránh chỉ đếm Hamming mà thiếu tên hàm.
-- **Kết nối vào–ra:** Biểu thức ghép→phép thử hữu hạn; chữ ký dấu thay phép đọc tọa độ bằng tích vô hướng.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Đáp án: AB: $\{3,4\}$; AC: $\{1,3,5\}$; AD: $\{1,5,6\}$; BC: $\{2,3,6\}$; BD: $\{2\}$; CD: $\{1,2,4,5\}$. Hàm $h_i$ làm một cặp thành ứng viên khi hai vector trùng ở vị trí $i$; số hàm của mỗi cặp bằng $6-d_H$. Sách cho bốn vector dạng chuỗi 000000, 110011, 010101, 011100; tên A–D chỉ để gọi cặp. Tiêu chí: đủ sáu cặp, đánh chỉ số từ 1 và so cùng vị trí.
-- **Nguồn:** B Bài 3.7.1, §3.7.6, tr.113/PDF 42; nhãn A–D chỉ thay cách gọi.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N16`); số hiệu: Bài tập 06.23. **Thời lượng:** 6 phút (trước 6 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: bảng 4 × 6 thành một dòng KaTeX với tên vector chữ đứng. Âm tiết mặt trang 38 → 32. Tiêu đề cũ: “Hàm chọn tọa độ trên bốn vector”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11: nguồn "MMDS" thay "MMDS 3e"; tên vector A–D giữ theo sách. Âm tiết mặt trang 33 → 32.
-- **Sửa 2026-11-13:** quyết định `sửa`: F3, lời giải chuyển sang trang "Lời giải:" kế tiếp; ghi chú diễn giả trang đề còn mục đích kiểm, gợi ý, lỗi thường gặp và hướng dẫn chấm theo bước (10 điểm); F25, dẫn "Bài tập 06.23" (tệp bài tập). G13, tiêu đề "véc-tơ". Âm tiết mặt trang 31 → 31. **Thời lượng:** 3 phút (trước 6).
-
-#### lec06-s07-14 — Bài tập: hàm chọn tọa độ trên bốn véc-tơ
-
-- **Mạch và vị trí:** mạch 7, trang "Lời giải:" cùng tiêu đề, ngay sau trang đề `lec06-s07-04` (F3; quy ước 2026-10-28/29).
-- **Mục đích:** trình bày lời giải Bài tập 06.23 của tệp bài tập, cùng số và cùng bước: bảng sáu cặp, tập chỉ số và $d_H$; số hàm bằng $6-d_H$.
-- **Thao tác của sinh viên:** so bài làm với từng bước; chấm theo hướng dẫn ở ghi chú diễn giả trang đề.
-- **Nguồn:** `exercises.md`, Bài tập 06.23.
-- **Ánh xạ ghi chú:** `lec-06-topic-16`; Bài tập 06.23. **Thời lượng:** 3 phút (từ s07-04).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 20; ghi chú diễn giả 83 âm tiết.
-
-#### lec06-s07-05 — Bài tập: chữ ký dấu của ba véc-tơ
-
-- **Mục đích và vai trò:** Tính đủ chữ ký và đối chiếu góc thật cho Bài 3.7.2.
-- **Thông điệp:** Bốn phép thử cố định cho một ước lượng góc có thể sai lệch.
-- **Nội dung công khai dự kiến:** Câu hỏi: $v_1=(1,1,1,-1)$ $v_2=(1,1,-1,1)$ $v_3=(1,-1,1,1)$ $v_4=(-1,1,1,1)$ $x=(2,3,4,5),\ y=(-2,3,-4,5),\ z=(2,-3,4,-5)$ Tính chữ ký dấu của cả ba vector. Với mỗi cặp, tính góc ước lượng từ chữ ký và góc thật. Quy ước $\operatorname{sign}(0)=+1$. Sản phẩm: bảng tích/dấu và bảng ba cặp góc.
-- **Đầu vào và giả thiết:** Cơ chế chữ ký dấu; quy tắc dấu tại 0 là +1; máy tính hỗ trợ arccos.
-- **Dữ kiện, hình thức hóa và vết chạy:** R4 giữ nguyên ba vector và bốn pháp tuyến. Đây là mẫu dấu cố định, không được gán phân phối đẳng hướng.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Dữ kiện bốn pháp tuyến ở trên theo nhóm 2 × 2; ba vector ở giữa; nhiệm vụ ở đáy. Sinh viên năm 2 cần đủ dữ kiện trên một trang; các bảng kết quả thuộc notes để giữ khả năng đọc.
-- **Kết nối vào–ra:** Băm tọa độ cung cấp chữ ký rời rạc; tích vô hướng cung cấp chữ ký dấu; bài kế tiếp dùng phép chiếu để gán thùng Euclid.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Tích với $v_1,\ldots,v_4$: $x$ cho $(4,6,8,10)$, $y$ cho $(-8,10,-4,6)$, $z$ cho $(8,-10,4,-6)$. Chữ ký lần lượt là $(+,+,+,+)$, $(-,+,-,+)$ và $(+,-,+,-)$. Góc ước lượng của các cặp $xy$, $xz$, $yz$: $90^\circ$; $90^\circ$; $180^\circ$. Góc thật: $\cos\theta=14/54$, $-14/54$, $-1$, tức xấp xỉ $74{,}97^\circ$; $105{,}03^\circ$; $180^\circ$. Tiêu chí: tính đúng tích và dấu, dùng cùng bốn pháp tuyến, chuẩn bình phương bằng 54 và đổi radian sang độ rõ ràng.
-- **Nguồn:** B Bài 3.7.2(a–c) và câu hỏi chung, §3.7.6, tr.113–114/PDF 42–43.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N16`); số hiệu: Bài tập 06.24. **Thời lượng:** 10 phút (trước 10 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tiền tố Bài tập:; ex-note quy ước dấu thành dòng Quy ước. Âm tiết mặt trang 39 → 29. Tiêu đề cũ: “Chữ ký dấu và góc giữa ba vector”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: B11: nguồn "MMDS" thay "MMDS 3e". Âm tiết mặt trang 30 → 29.
-- **Sửa 2026-11-13:** quyết định `sửa`: F3, lời giải chuyển sang trang "Lời giải:" kế tiếp; ghi chú diễn giả trang đề còn mục đích kiểm, gợi ý, lỗi thường gặp và hướng dẫn chấm theo bước (10 điểm); F25, dẫn "Bài tập 06.24" (tệp bài tập). G13, tiêu đề "véc-tơ". Âm tiết mặt trang 28 → 28. **Thời lượng:** 5 phút (trước 10).
-
-#### lec06-s07-15 — Bài tập: chữ ký dấu của ba véc-tơ
-
-- **Mạch và vị trí:** mạch 7, trang "Lời giải:" cùng tiêu đề, ngay sau trang đề `lec06-s07-05` (F3; quy ước 2026-10-28/29).
-- **Mục đích:** trình bày lời giải Bài tập 06.24 của tệp bài tập, cùng số và cùng bước: mười hai tích, ba chữ ký, bảng ba cặp với góc ước lượng và góc thật.
-- **Thao tác của sinh viên:** so bài làm với từng bước; chấm theo hướng dẫn ở ghi chú diễn giả trang đề.
-- **Nguồn:** `exercises.md`, Bài tập 06.24.
-- **Ánh xạ ghi chú:** `lec-06-topic-16`; Bài tập 06.24. **Thời lượng:** 5 phút (từ s07-05).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 20; ghi chú diễn giả 90 âm tiết.
-- **Sửa sau kiểm lại 2026-11-13:** mục 3: ghi chú diễn giả "cả ví dụ nằm ngoài bảo đảm của định lý; cặp $y$, $z$ cho đúng $180^\circ$ vì $y=-z$" (ex:287). Âm tiết mặt trang 20 → 20.
-
-#### lec06-s07-06 — Bài tập: thùng chiếu trên ba trục
-
-- **Mục đích và vai trò:** Gán thùng ở hai độ rộng và hợp đúng theo cùng trục.
-- **Thông điệp:** Độ rộng khoảng thay tập cặp ứng viên ngay cả với trục cố định.
-- **Nội dung công khai dự kiến:** Câu hỏi: $z_1=(1,2,3),\ z_2=(0,2,4),\ z_3=(4,3,2)$ Ba hàm chiếu trên ba trục; khoảng $[ja,(j+1)a)$, $j\in\mathbb Z$. Gán thùng khi $a=1$. Lặp lại khi $a=2$. Tìm các cặp ứng viên trong mỗi trường hợp. Sản phẩm: hai bảng mã theo trục và hai tập cặp.
-- **Đầu vào và giả thiết:** Phần giảng chỉ minh họa trục thứ nhất với a=1; hàm sàn và thùng tách theo trục đã được định nghĩa.
-- **Dữ kiện, hình thức hóa và vết chạy:** R5 giữ nguyên (a–c); phần (d) chuyển sang N15. Các biên khoảng giữ nguyên sách.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Ba điểm và quy ước biên ở trên; hai bảng trống có cùng cột trục 1,2,3 ở dưới. Sinh viên năm 2 so hai độ rộng trên cùng dữ kiện; đáp án tập cặp thuộc notes.
-- **Kết nối vào–ra:** Phép băm dấu dùng hướng; phép chiếu chia khoảng dùng tọa độ và độ rộng. Bài vân tay kế tiếp dùng lại phép ghép để so sai số.
-- **Diễn giải học thuật, lời giải và tiêu chí:** Với $a=1$, mã của ba điểm lần lượt là $(1,2,3),(0,2,4),(4,3,2)$, chỉ có cặp $(1,2)$. Với $a=2$, các mã là $(0,1,1),(0,1,2),(2,1,1)$, cả ba cặp đều là ứng viên. Tiêu chí: dùng hàm sàn đúng tại biên, chỉ so trong cùng trục, hợp và khử lặp đúng. Ba trục cố định không tự cho bảo đảm xác suất của họ hướng ngẫu nhiên. Sách ký hiệu ba điểm là $p_1,p_2,p_3$.
-- **Nguồn:** B Bài 3.7.5(a–c), §3.7.6, tr.114/PDF 43; chuyển (d) sang đọc thêm.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N16`); số hiệu: Bài tập 06.25. **Thời lượng:** 8 phút (trước 8 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: tiền tố Bài tập:. Âm tiết mặt trang 41 → 30. Tiêu đề cũ: “Thùng chiếu trên ba trục”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: nhẹ: khoảng $[ka,(k+1)a)$, $k\in\mathbb Z$, bọc ngoặc để không ngắt dòng; ghi chú nêu sách viết $j$. Âm tiết mặt trang 30 → 29.
-- **Lượt sửa cuối 2026-10-14 (sau hai lượt rà lại):** quyết định `sửa`: nhẹ: "mã thùng" trong ghi chú. Âm tiết mặt trang 29 → 29.
-- **Sửa 2026-11-13:** quyết định `sửa`: F3, lời giải chuyển sang trang "Lời giải:" kế tiếp; ghi chú diễn giả trang đề còn mục đích kiểm, gợi ý, lỗi thường gặp và hướng dẫn chấm theo bước (10 điểm); F25, dẫn "Bài tập 06.25" (tệp bài tập). F19, bỏ câu ký hiệu $p_1,p_2,p_3$ của sách. Âm tiết mặt trang 29 → 29. **Thời lượng:** 4 phút (trước 8).
-
-#### lec06-s07-16 — Bài tập: thùng chiếu trên ba trục
-
-- **Mạch và vị trí:** mạch 7, trang "Lời giải:" cùng tiêu đề, ngay sau trang đề `lec06-s07-06` (F3; quy ước 2026-10-28/29).
-- **Mục đích:** trình bày lời giải Bài tập 06.25 của tệp bài tập, cùng số và cùng bước: bảng mã thùng với $a=1$, $a=2$ và hai tập cặp ứng viên; trục trùng của từng cặp.
-- **Thao tác của sinh viên:** so bài làm với từng bước; chấm theo hướng dẫn ở ghi chú diễn giả trang đề.
-- **Nguồn:** `exercises.md`, Bài tập 06.25.
-- **Ánh xạ ghi chú:** `lec-06-topic-16`; Bài tập 06.25. **Thời lượng:** 4 phút (từ s07-06).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 35; ghi chú diễn giả 71 âm tiết.
-- **Sửa sau kiểm lại 2026-11-13:** mục 11: nhãn "Lưu ý:" thay "Kết luận:". Âm tiết mặt trang 35 → 35.
-
-#### lec06-s07-07 — Bài tập: hai cấu trúc ghép cho vân tay
-
-- **Mục đích và vai trò:** Tính hai loại lỗi với cùng 2048 hàm cơ sở.
-- **Thông điệp:** Cùng ngân sách hàm có thể ưu tiên giảm bỏ sót hoặc giảm ứng viên giả.
-- **Nội dung công khai dự kiến:** Câu hỏi: Mỗi ô có điểm đặc trưng với xác suất $0{,}2$. Với hai ảnh cùng ngón, xác suất ảnh thứ hai có đặc trưng tại ô đã có của ảnh thứ nhất là $0{,}8$. Mỗi phép thử chọn ba ô từ lưới trước khi xét ảnh; các phép thử độc lập theo mô hình. Tính xác suất nhận cặp khác ngón (ứng viên giả) và bỏ sót cặp cùng ngón của OR 2048. So với AND hai nhóm OR 1024 độc lập. Sản phẩm: bảng hai xác suất cho hai cấu trúc cùng 2048 phép thử.
-- **Đầu vào và giả thiết:** Mô hình vân tay, xác suất cơ sở và AND/OR đã học; không dùng tiên quyết từ phần đọc thêm.
-- **Dữ kiện, hình thức hóa và vết chạy:** R6 giữ nguyên Bài 3.8.2(a, b). Hai cấu trúc cùng 2048 phép thử; đây là trang kiểm tra tổng hợp của phần 7.
-- **Bố cục, thứ tự đọc, lý do phù hợp năm 2 và giới hạn:** Giả thiết mô hình ở trên; hai sơ đồ nhóm ở giữa; hai nhiệm vụ dưới. Sinh viên năm 2 cần suy xác suất cơ sở rồi áp dụng phép ghép; không dùng giá trị đã làm tròn làm đầu vào.
-- **Kết nối vào–ra:** Các phép băm cơ sở dẫn đến việc chọn cách khuếch đại; bài kết thúc bằng đánh đổi có điều kiện giữa hai loại lỗi.
-- **Diễn giải học thuật, lời giải và tiêu chí:** $q_F=0{,}000064$, $q_T=0{,}004096$. OR 2048 cho xác suất nhận cặp khác ngón $1-(1-q_F)^{2048}\approx0{,}122849$ và bỏ sót $(1-q_T)^{2048}\approx0{,}000224$. AND hai nhóm OR 1024 cho $0{,}004024$ và $0{,}029680$. Cùng 2048 hàm, OR 2048 gần như không bỏ sót nhưng nhận khoảng $12\%$ cặp khác ngón; AND hai nhóm nhận khoảng 30 lần ít hơn, đổi lại bỏ sót khoảng $3\%$. Tiêu chí: suy đúng hai xác suất cơ sở, nêu độc lập, ghép đúng thứ tự, dùng giá trị chưa làm tròn và so cùng 2048 hàm.
-- **Nguồn:** B Bài 3.8.2(a, b), §3.8.7, tr.121/PDF 50; kiểm tra tổng hợp.
-- **Ánh xạ ghi chú:** `lec-06-topic-16` (mã cũ `N16`); số hiệu: Bài tập 06.28. **Thời lượng:** 8 phút (trước 8 phút).
-- **Căn chỉnh 2026-10-14:** quyết định `sửa`: 98 âm tiết; tách giả thiết thành dòng có nhãn. Âm tiết mặt trang 98 → 73. Tiêu đề cũ: “So sánh hai cấu trúc ghép cho vân tay”. Loại bài tập: trang câu hỏi, lời giải trong ghi chú diễn giả.
-- **Lượt sửa deck 2026-10-14 (năm báo cáo):** quyết định `sửa`: A2: dòng giả định độc lập của MMDS; ghi chú: không suy từ việc chọn hàm độc lập, $(1-q_T)^{2048}$ là cận dưới. Âm tiết mặt trang 75 → 77.
-- **Sửa 2026-11-13:** quyết định `sửa`: F3, lời giải chuyển sang trang "Lời giải:" kế tiếp; ghi chú diễn giả trang đề còn mục đích kiểm, gợi ý, lỗi thường gặp và hướng dẫn chấm theo bước (10 điểm); F25, dẫn "Bài tập 06.28" (tệp bài tập). Âm tiết mặt trang 75 → 75. **Thời lượng:** 4 phút (trước 8).
-
-#### lec06-s07-17 — Bài tập: hai cấu trúc ghép cho vân tay
-
-- **Mạch và vị trí:** mạch 7, trang "Lời giải:" cùng tiêu đề, ngay sau trang đề `lec06-s07-07` (F3; quy ước 2026-10-28/29).
-- **Mục đích:** trình bày lời giải Bài tập 06.28 của tệp bài tập, cùng số và cùng bước: $q_F$, $q_T$; bảng OR 2048 so với AND hai nhóm OR 1024; so sánh cùng 2048 hàm.
-- **Thao tác của sinh viên:** so bài làm với từng bước; chấm theo hướng dẫn ở ghi chú diễn giả trang đề.
-- **Nguồn:** `exercises.md`, Bài tập 06.28.
-- **Ánh xạ ghi chú:** `lec-06-topic-16`; Bài tập 06.28. **Thời lượng:** 4 phút (từ s07-07).
-- **Sửa 2026-11-13:** quyết định `thêm`. Âm tiết mặt trang — → 39; ghi chú diễn giả 82 âm tiết.
-
-## Kiến trúc ghi chú bài giảng tự học
-
-**Cập nhật 2026-10-14 (căn chỉnh văn phong, giai đoạn 1).** Ghi chú được viết lại thành một chương theo "Cấu trúc bắt buộc của một chương" trong `AGENTS.md`: tiêu đề `# Bài 06 — Tìm cặp tương đồng bằng LSH`, một đoạn giới thiệu, dòng liên kết bộ trang chiếu, Mục tiêu học tập (năm mục tiêu như trang `lec06-s01-02` dự kiến), Kiến thức tiên quyết, Bảng ký hiệu (23 dòng), Bản đồ chủ đề, các mục `## 1.`–`## 5.` ứng với mạch 1–5, Tình huống áp dụng và ứng dụng, Tóm tắt chương, Bài tập củng cố (ba mức) và Hướng dẫn đọc thêm và tài liệu tham khảo. Mỗi chủ đề có chú thích `note-topic-id` duy nhất ngay trước tiêu đề mục; số $k$ của `lec-06-topic-k` giữ số của mã N cũ, ba chủ đề 17–19 được thêm. Môi trường đánh số dùng một bộ đếm chung cho Định nghĩa, Định lý, Mệnh đề, Bổ đề, Hệ quả, Nhận xét, Thuật toán (06.1–06.42) và bộ đếm riêng cho Ví dụ (06.1–06.18), Tình huống (06.1–06.4), Bài tập (06.1–06.28). Nội dung học thuật của các phiếu N dưới đây được giữ; mỗi tiêu đề phiếu ghi thêm mã chủ đề và vị trí mới. Phiếu trang deck (`data-slide-id` ↔ `note-topic-id`) được cập nhật ở giai đoạn 2.
-
-| Mã cũ | `note-topic-id` | Mục ghi chú mới | Số hiệu trong ghi chú | Thay đổi so với phiếu cũ |
+| Mạch | Trang | Câu hỏi | Loại | Lời giải trên mặt trang |
 |---|---|---|---|---|
-| — | `lec-06-topic-18` | Kiến thức tiên quyết | — | Thêm: Jaccard, shingle, MinHash, chữ ký, hàm băm thay hoán vị (dẫn ghi chú Bài 05 theo mục vì Bài 05 chưa đánh số), công cụ xác suất, tích vô hướng |
-| N01 | `lec-06-topic-01` | 1 | Ví dụ 06.1; Định nghĩa 06.1; Nhận xét 06.2; Bài tập 06.1 | Mục 1 mở bằng kết quả Bài 05, Ví dụ 06.1, trực giác, định nghĩa; hình `quy-trinh-cap.svg` làm hình cấu trúc chương có đoạn đọc hình |
-| N02 | `lec-06-topic-02` | 2.1–2.2 | Ví dụ 06.2–06.3; Định nghĩa 06.3; Thuật toán 06.4; Mệnh đề 06.5; Nhận xét 06.6; Bài tập 06.2 | Ví dụ Hình 3.7 đứng trước định nghĩa; vết chạy đứng trước giả mã; chứng minh chia năm bước; thêm "Bỏ giả thiết" và "Trong thực hành" |
-| N03 | `lec-06-topic-03` | 2.3–2.4 | Ví dụ 06.4–06.5; Định lý 06.7; Hệ quả 06.8; Mệnh đề 06.9; Nhận xét 06.10; Bài tập 06.3 | Ví dụ 3.12 đứng trước định lý; định lý bốn phần; năm phản ví dụ "Bỏ giả thiết"; Bài tập 06.3 thêm câu $P_{2,1}$, $P_{1,2}$ từ trang `lec06-s02-14` |
-| N04 | `lec-06-topic-04` | 2.5 | Ví dụ 06.6; Mệnh đề 06.11, 06.13; Nhận xét 06.12; Bài tập 06.4 | Bảng đếm theo cột Bước, Số lần, Chi phí mỗi lần, Đóng góp; kỳ vọng $K$, $Q$ thành mệnh đề có chứng minh |
-| N05 | `lec-06-topic-05` | 3.1–3.5 | Ví dụ 06.7–06.10; Định nghĩa 06.14, 06.16, 06.18, 06.20; Mệnh đề 06.15, 06.19; Nhận xét 06.17, 06.21; Bài tập 06.5 | Chu trình rút gọn (khái niệm phụ); ví dụ trước định nghĩa; Bài tập 06.5 thêm hai câu của trang `lec06-s03-13` |
-| N06 | `lec-06-topic-06` | 3.6 | Định nghĩa 06.22; Hệ quả 06.23; Ví dụ 06.11; Nhận xét 06.24; Bài tập 06.6 | Họ MinHash thành hệ quả của Mệnh đề 06.15 |
-| N07 | `lec-06-topic-07` | 3.7 | Định nghĩa 06.25; Mệnh đề 06.26; Ví dụ 06.12; Nhận xét 06.27; Bài tập 06.7 | Bài tập 06.7 bỏ phần (a) trùng Bài tập 06.22, giữ AND 2 rồi OR 2 |
-| N08 | `lec-06-topic-08` | 4.1 | Ví dụ 06.13; Định nghĩa 06.28; Mệnh đề 06.29; Nhận xét 06.30; Bài tập 06.8 | Bài tập 06.8 dùng dữ kiện trang `lec06-s04-11` ($x=11001$, $y=10011$), không trỏ tới bài sách |
-| N09 | `lec-06-topic-09` | 4.2 | Ví dụ 06.14–06.15; Định nghĩa 06.31; Định lý 06.32; Thuật toán 06.33; Bài tập 06.9 | Ví dụ một pháp tuyến trước định nghĩa; ví dụ ba pháp tuyến trước thuật toán ước lượng góc; Bài tập 06.9 dùng dữ kiện trang `lec06-s04-11` |
-| N10 | `lec-06-topic-10` | 4.3 | Ví dụ 06.16; Định nghĩa 06.34; Bổ đề 06.35; Định lý 06.36; Nhận xét 06.37; Bài tập 06.10 | Bổ đề và định lý tách khối; Bài tập 06.10 gộp câu cũ và câu $a=2$ của trang `lec06-s04-11` |
-| thêm 02/10 | `lec-06-topic-17` | 4.4 | Mệnh đề 06.38; Bài tập 06.11 | Bảng đếm thành chứng minh của mệnh đề |
-| N11 | `lec-06-topic-11` | 5.1 | Định nghĩa 06.39; Nhận xét 06.40; Ví dụ 06.17; Bài tập 06.12 | Mô hình trường ngày chuyển sang Tình huống 06.1 |
-| N12 | `lec-06-topic-12` | 5.2 | Định nghĩa 06.41; Mệnh đề 06.42; Ví dụ 06.18; Bài tập 06.13 | Bài tập 06.13 dùng câu OR 512 của trang `lec06-s05-06`; truy vấn một–nhiều chuyển sang Tình huống 06.2 |
-| N13 | `lec-06-topic-13` | 5.3 | Định nghĩa 06.43; Ví dụ 06.19; Bài tập 06.14 | Hệ quả Jaccard $0{,}75$, $0{,}25$, $1/3$ chuyển sang Tình huống 06.3 |
-| — | `lec-06-topic-19` | Tình huống áp dụng và ứng dụng | Tình huống 06.1–06.4 | Thêm; Tình huống 06.1 (hàm khóa cố định) và 06.4 (pháp tuyến $\pm1$) là hai tình huống giả thiết không thỏa |
-| N14 | `lec-06-topic-14` | Tóm tắt chương | — | Sáu nhiệm vụ tự kiểm ứng với Bài tập 06.3, 06.4, 06.7, 06.11, Nhận xét 06.10 và Mệnh đề 06.38 (2026-11-11; Bài tập 06.15–06.19, 06.27 nay là bài MMDS); thu hồi kho một triệu tài liệu bằng $\binom{10^6}{2}$ và giả định luyện tập $10^6$ cặp |
-| N15 | `lec-06-topic-15` | Hướng dẫn đọc thêm và tài liệu tham khảo | — | Tách ba nơi: Bài 3.7.5(d) thành Bài tập 06.26; mô hình trường ngày thành Tình huống 06.1; các chỉ dẫn đọc tiếp ở mục tham khảo |
-| N16 | `lec-06-topic-16` | Bài tập củng cố | Bài tập 06.15–06.30 | R1 tách thành Bài tập 06.20 (Bài 3.4.1) và 06.21 (Bài 3.4.2); R2–R6 là Bài tập 06.22–06.25 và 06.28; 06.15–06.19, 06.26, 06.27, 06.29, 06.30 là bài MMDS tự học trong `exercises.md` |
-
-### N01 → `lec-06-topic-01`. Bài toán ứng viên (Mục 1)
-
-Nguồn B §3.4, tr.91–92. Nhận chữ ký từ Bài 05; sản phẩm là đặc tả tìm cặp đạt ngưỡng và phân biệt bộ nhớ với số cặp. Định nghĩa các tập hữu hạn không rỗng $S_1,\ldots,S_C$, Jaccard $s$, ma trận SIG và ngưỡng $t\in[0,1]$ trước khi tính Ví dụ 3.10. Tính đủ $10^9$ byte, số cặp, giây và ngày; nêu giả định một microgiây. Trực quan là hai nhánh chi phí số cặp và chi phí mỗi cặp. Không có định lý hay thuật toán mới; không tạo đề mục chứng minh rỗng. Tự kiểm yêu cầu xác định giới hạn còn lại khi chữ ký đã vừa bộ nhớ. Đầu ra tạo nhu cầu N02.
-
-### N02 → `lec-06-topic-02`. Phân dải, khử lặp và xác minh (Mục 2.1–2.2)
-
-Nguồn B §§3.4.1,3.4.3, tr.92–96; dữ kiện Ví dụ 3.8, tr.85–86. Trước ví dụ, đặc tả rõ SIG $n\times C$, $b,r\in\mathbb N_{>0}$, $n=br$, khóa $(j,\text{tuple})$, ngưỡng $t\in[0,1]$, tập cặp chuẩn hóa $c<d$ và đầu ra sau xác minh. Miền các tập nguồn hữu hạn không rỗng. Khóa bảng băm được so đầy đủ; hàm băm lưu trữ không thay phép bằng toán học.
-
-Ví dụ tự học gồm đủ các tập gốc, SIG, khởi tạo, hai bảng thùng, bốn lượt phát và hợp ba cặp, ba phép Jaccard. Dùng Hình 3.7 như ví dụ thứ hai chỉ cho điều kiện $r=3$; không điền dữ kiện chưa có. Trực quan giải thích AND trong dải và OR qua dải. Giả mã khởi tạo từ điển rỗng và tập cặp rỗng. Trong hai vòng dựng thùng, sao chép tuple thành $z$, đặt $k\leftarrow(j,z)$; nếu khóa chưa có thì tạo $B[k]\leftarrow[]$, rồi thực hiện `B[k].append(c)`. Sau đó phát cặp trong từng thùng, khử lặp, kiểm gốc và trả kết quả; không duyệt trước mọi cặp kho.
-
-Mệnh đề tính đúng: với SIG cố định, thuật toán trả đúng những cặp đạt $t$ trong tập có một dải trùng. Chứng minh đầy đủ theo bất biến: từ điển rỗng trước dải đầu; đầu dải j chưa có khóa mang j, các dải trước được giữ; nếu khóa mới thì tạo danh sách rỗng, nếu khóa đã có thì giữ các mã trước đó, rồi mỗi lượt chèn thêm đúng mã vào khóa của nó; khi dừng, cùng thùng tương đương cùng tuple trong cùng dải; phát và hợp tạo đúng tập ứng viên; phép kiểm giữ đúng điều kiện Jaccard. Các vòng hữu hạn; $C<2$ hay thùng dưới hai phần tử không phát cặp. Tập rỗng nằm ngoài miền, không bổ sung quy ước Jaccard rỗng. Tự kiểm: giải thích cặp 14 phát hai lần nhưng chỉ kiểm một lần. Chi phí được đặt thành N04 sau khi N03 giải thích xác suất; liên kết không bỏ bước mà tránh ngắt cơ chế xác suất của sách.
-
-### N03 → `lec-06-topic-03`. Xác suất ứng viên, ngưỡng và hai loại lỗi (Mục 2.3–2.4)
-
-Nguồn B §3.4.2–3, tr.93–96 và Bài 3.4.2. Định nghĩa mô hình: cặp tập không rỗng cố định, các MinHash thành phần đều độc lập, so khóa chính xác. Định nghĩa ứng viên giả ở tầng sinh cặp; bỏ sót là sự kiện một cặp có Jaccard $s\ge t$ không được chọn. Sau đó chạy Ví dụ 3.12 tại $s=.8$: $.8^5=.32768$, thất bại một dải $.67232$, thất bại 20 dải $.000356058$, được chọn $.999643942$. Trực quan nối sự kiện với phép AND/OR trước hình đường xác suất.
-
-Chứng minh đủ bốn bước $s^r$, $1-s^r$, $(1-s^r)^b$, lấy bù. Chỉ rõ nơi dùng độc lập trong dải và giữa dải; không cần độc lập giữa các cặp dữ liệu. Suy đại số $s_{1/2}=(1-2^{-1/b})^{1/r}$, so $t$ và $b^{-1/r}$; với 20 × 5 có .508695962 và .549280272. So cấu hình 20 × 5 với 10 × 10 cùng $n=100$ tại $s=.3,.8$. Giải thích sai số theo cặp, không gán diện tích đồ thị thành tỷ lệ kho. Bộ lọc theo $\widehat s$ là lựa chọn khác có thể thêm bỏ sót, không thuộc baseline. Tự kiểm yêu cầu chọn giữa hai cấu hình nếu ưu tiên giảm bỏ sót ở .8 hoặc giảm ứng viên ở .3; đầu ra nối N04 đếm công việc.
-
-### N04 → `lec-06-topic-04`. Mô hình chi phí (Mục 2.5)
-
-Chủ đề bổ sung đã duyệt, suy trực tiếp từ giả mã B §3.4. Định nghĩa $u_{j,z},Q,K,T_J$ và mô hình từ máy/bảng băm kỳ vọng/sao chép tuple trước phép đếm. Vết V02 cho 8 chèn,4 phát,3 kiểm; hình hoặc bảng nối từng dòng giả mã với từng số hạng. Suy $Q=\sum\binom{u_{j,z}}2$, $K\le Q$, thời gian kỳ vọng $O(nC+Q+\sum T_J)$ và bộ nhớ phụ $O(nC+K)$ ngoài SIG đầu vào. Chứng minh bằng đếm $bC$ tuple dài $r$, $Q$ lượt chèn cặp, $K$ lần kiểm; với tập đã sắp xếp, mô tả phép trộn và $T_J=O(|S_c|+|S_d|)$.
-
-Trường hợp xấu mọi cột cùng thùng mỗi dải cho $Q=b\binom C2$, $K=\binom C2$. Một đoạn tùy chọn suy $\mathbb E[K]=\sum P(s_{cd})$ và $\mathbb E[Q]=b\sum s_{cd}^r$ bằng biến chỉ báo; nhấn tuyến tính kỳ vọng không cần độc lập cặp. Tự kiểm yêu cầu giải thích vì sao chỉ thay $Q$ bằng $K$ trong chi phí phát cặp là sai. Kết nối ra: quy trình hiện dùng Jaccard; N05 xác định các miền khoảng cách khác.
-
-### N05 → `lec-06-topic-05`. Miền dữ liệu và các độ đo (Mục 3.1–3.5)
-
-Nguồn B §3.5, tr.96–103. Trước các ví dụ, định nghĩa metric với miền/hàm/tiên đề; chuẩn vector $L_q$ chỉ $q\ge1$, nêu $L_1,L_2,L_\infty$. Với mỗi loại, định nghĩa trước rồi chạy đúng ví dụ nguồn: V05 tính 7,5,4; Jaccard trên tập hữu hạn không rỗng dùng cặp 14; góc trên hướng hoặc vector đơn vị dùng V06; chỉnh sửa chỉ chèn/xóa dùng V07; Hamming trên $\Sigma^D$ dùng V08. Định nghĩa dãy con và dãy con chung dài nhất trước công thức LCS. Giữ $\theta$ radian, ghi phép đổi 60°=π/3.
-
-Chứng minh đầy đủ tam giác Jaccard bằng cùng MinHash: bao hàm sự kiện rồi chặn hợp; không cần độc lập. Chứng minh công thức chỉnh sửa bằng hai cận: dựng phép xóa/chèn theo LCS; mọi kịch bản sửa giữ một dãy con chung nên không thể giữ quá $L$. Từ phép nối kịch bản sửa suy tam giác; đảo kịch bản cho đối xứng. Hamming chứng minh theo tọa độ rồi cộng. Góc có phác thảo hình học đường trên mặt cầu đơn vị, ghi đúng mức phác thảo; không nhận nó là metric trên toàn vector khác 0. Tính metric của chuẩn được phát biểu theo nguồn, không thêm chứng minh Minkowski ngoài tiên quyết.
-
-Không có thuật toán mới cho từng định nghĩa, vì vậy không tạo giả mã DP. Có thể đếm $O(D)$ để tính chuẩn/Hamming/góc trên vector đặc, $O(|A|+|B|)$ với tập sắp xếp; không tự gán chi phí tính LCS khi chưa trình bày thuật toán. Tự kiểm phân biệt cosin với góc và chỉnh sửa chèn/xóa với Hamming. N05 cấp miền/đơn vị cho N06.
-
-### N06 → `lec-06-topic-06`. Họ nhạy cảm theo khoảng cách (Mục 3.6)
-
-Cập nhật 2026-10-14: thêm Nhận xét 06.24 (bộ tham số là cận, không là xác suất của từng cặp) sau Ví dụ 06.11; các số hiệu dùng chung từ 06.24 trở đi tăng một.
-
-Nguồn B §3.6.1–2, tr.103–105. Nêu nhu cầu diễn đạt một phép thử cho nhiều miền dữ liệu. Định nghĩa $\mathcal H$ kèm phân phối, cặp cố định, cùng $h$, miền tham số và hai cận trước Ví dụ 3.18. Với Jaccard, $0\le d_1<d_2\le1$ cho họ $(d_1,d_2,1-d_1,1-d_2)$; Ví dụ 3.18 cho (.3, .6, .7, .4). Đồ thị ba miền không áp một dạng đường cụ thể cho mọi họ.
-
-Lập luận ví dụ chỉ dùng $P=1-d_J$ và tính đơn điệu; không gọi đó là bằng chứng mọi họ có equality. Không có thuật toán mới; việc lấy mẫu một hàm được nêu là hợp đồng xác suất. Tự kiểm dùng d=.2, .5, .8 và giải thích vùng giữa không ràng buộc. Đầu ra là bộ cận để N07 biến đổi.
-
-### N07 → `lec-06-topic-07`. Phép ghép AND và OR (Mục 3.7)
-
-Nguồn B §3.6.3, tr.105–108. Định nghĩa cặp được nhận, các phép thử độc lập và phép ghép trước Ví dụ 3.19–20. AND lưu tuple và nhận khi tất cả trùng; OR nhận khi ít nhất một bảng trùng. Chạy trung gian $p^4$ hoặc $1-(1-p)^4$ rồi lớp ghép thứ hai cho $p=.8,.4$; giữ cận .878497449/.098534519 so .993615344/.573951942.
-
-Chứng minh hai công thức đầy đủ bằng giao độc lập và bù; chuyển cận theo tính đơn điệu. Phân biệt xác suất đúng bằng $p$ của một cặp với các cận gần/xa của họ. Diễn đạt OR như quan hệ cặp vì quan hệ này nói chung không bắc cầu; không biến OR thành equality của một hashvalue. Giả mã ngắn cho AND_r rồi OR_b thể hiện tính hàm, nhóm tuple, tra bảng và hợp cặp, dẫn lại N02 thay lặp toàn thuật toán. Với OR rồi AND, mỗi nhóm OR hợp cặp qua các bảng cơ sở, sau đó lấy giao các tập cặp của những nhóm OR. Quan hệ OR không được mã hóa bằng phép bằng nhau của tuple. Chi phí số hàm bằng tích các kích thước nhóm; chi phí phát cặp vẫn phụ thuộc $Q$. Tự kiểm dùng bốn chuỗi Bài 3.6.1 và giải thích hai thứ tự có cùng 16 hàm nhưng khác đánh đổi. N08–N10 thay họ cơ sở mà giữ phép ghép.
-
-### N08 → `lec-06-topic-08`. Họ Hamming (Mục 4.1)
-
-Nguồn B §3.7.1, tr.109. Định nghĩa vector cùng chiều $D>0$, $I$ đều và $h_I(x)=x_I$ trước V08. Ví dụ liệt kê vị trí 1,3 trùng và 2,4,5 khác; hình hai hàng bit cho xác suất 2/5. Mệnh đề $P=1-d_H/D$ được chứng minh bằng đếm số chỉ số thuận lợi. Nêu lựa chọn chỉ số có hoàn lại cho nhiều thử độc lập. Thuật toán lấy $I$, đọc một tọa độ, trả giá trị; dừng sau một lần đọc. Chi phí $O(1)$ mỗi thử với mảng, trữ một chỉ số; $m$ thử cần $m$ chỉ số và $m$ giá trị mỗi đối tượng. Tự kiểm Bài 3.7.1 có lời giải trong N16. Nối sang N09 khi tọa độ rời rạc được thay bởi hướng.
-
-### N09 → `lec-06-topic-09`. Siêu phẳng và chữ ký dấu (Mục 4.2)
-
-Nguồn B §§3.7.2–3, tr.109–111; hình đối chiếu S4 PDF 48–49. Định nghĩa siêu phẳng qua gốc, pháp tuyến, hàm dấu với sign (0)=+1 và góc $\theta\in[0,\pi]$ trước V10. Trước ví dụ, nêu xác suất khác dấu bằng theta/pi trong mô hình đẳng hướng và định nghĩa quy tắc ước lượng bằng pi nhân tỷ lệ bit khác; nêu căn cứ hai miền góc tách. Sau đó dùng 3 pháp tuyến dấu cố định để chạy đủ sáu tích, tạo chữ ký và góc 120°; tính góc thật 38.047579°. Trực quan phân biệt pháp tuyến với đường phân chia.
-
-Sau ví dụ, trở lại mô hình pháp tuyến đẳng hướng đã nêu để chứng minh mệnh đề $P=1-\theta/\pi$. Xử lý riêng $\theta=0$ cho xác suất trùng 1 và $\theta=\pi$ cho xác suất trùng 0. Khi $0<\theta<\pi$, hai vector không cùng phương; chứng minh chiếu về mặt phẳng sinh bởi chúng, đếm tổng góc tách $2\theta$ trên $2\pi$, rồi lấy bù. Họ góc chỉ dùng $0\le d_1<d_2\le\pi$. Thuật toán $m$ bit dùng cùng $m$ pháp tuyến cho mọi đối tượng; vector đặc cho $O(mD)$ phép tính và $m$ bit/đối tượng, pháp tuyến dùng $O(mD)$ từ. Phân phối dấu ±1 không đẳng hướng; toàn 16 vector dấu của Ex 3.22 cho 45° với quy tắc 0 đã chốt, tách nguồn sai số phân phối với mẫu. Tự kiểm tính dấu Bài 3.7.2 và nêu giả thiết của định lý. N10 giữ thao tác tích vô hướng nhưng dùng độ lớn hình chiếu.
-
-### N10 → `lec-06-topic-10`. Chiếu Euclid và chia khoảng (Mục 4.3)
-
-Nguồn B §§3.7.4–5, tr.111–113; Datar §3.2 PDF 3 chỉ cho cơ chế dịch. Định nghĩa trong mặt phẳng:$a>0$, $u$ đều hướng đơn vị,$\delta$ độc lập đều trên $[0,a)$,$h=\lfloor(u\cdot x+\delta)/a\rfloor$. Sau định nghĩa, tách ví dụ thực thi xác định của Bài 3.7.5: ba điểm/ba trục với $a=1,2$; có thể dẫn bài tập trước rồi cung cấp lời giải gập ở N16 để tài liệu tự học đọc độc lập. Không áp bảo đảm ngẫu nhiên cho ba trục cố định.
-
-Hình chiếu có biên $ka-\delta$, khoảng nửa mở và độ dài $\ell$. Chứng minh xác suất theo $\delta$ bằng độ dài khoảng biên tách; xét $\ell=0$, $0<\ell<a$, $\ell\ge a$. Chứng minh cận gần bằng $\ell\le\rho\le a/2$; cận xa bằng điều kiện cần $\rho|\cos\phi|<a$ và góc nhọn đều hai chiều. Phát biểu $(a/2,2a,1/2,1/3)$ chỉ hai chiều. Đây là suy luận bản soạn bổ sung giả thiết MMDS, không gán cận cho bài báo p-stable. Thuật toán tính tích vô hướng, cộng $\delta$, chia $a$, lấy sàn rồi dùng khung N02/N07; dừng hữu hạn, chi phí vector đặc $O(D)$ mỗi thử. Tự kiểm phân biệt gần về hình chiếu với chung thùng và điều kiện theo số chiều. N11 bắt đầu vận dụng chọn biểu diễn/quy tắc.
-
-### N11 → `lec-06-topic-11`. Đối sánh thực thể (Mục 5.1)
-
-Cập nhật 2026-10-14: thêm Ví dụ 06.17 (thang điểm 300 của §3.8.2, tr.115–116; khoảng cách chỉnh sửa Bill/William bằng 5) sau Nhận xét 06.40; Tình huống 06.1 thêm kết luận theo khung tr.117 (185 điểm: $f\approx1$; 115 điểm: $f>0$).
-
-Nguồn B §§3.8.1–3, tr.114–117. Định nghĩa hai nguồn hồ sơ, đối tượng thực thể và ứng viên trước ví dụ hai tập một triệu bản ghi. Các trường tên/địa chỉ/điện thoại giữ nguyên nguồn. Mô tả ba bảng khóa, hợp cặp, khử lặp, chấm điểm đầy đủ; không tự tạo bảng hồ sơ nhân khẩu. Trực quan là luồng ba khóa chảy vào hợp cặp. Chứng minh theo cơ chế chỉ bảo đảm mọi cặp khớp ít nhất một trường được đưa vào ứng viên; không suy đồng nhất thực thể. Không có phân phối đủ để phát biểu họ bốn tham số; không giả định các trường độc lập.
-
-Chi phí đối chiếu toàn bộ hai nguồn là $10^{12}$ cặp; phương án nhóm vẫn phụ thuộc tổng kích thước thùng và chi phí chấm điểm. Nêu trường phụ không dùng chấm điểm có thể kiểm chất lượng tập kết quả, còn công thức ngày được chuyển N15. Tự kiểm giải thích khớp điện thoại chưa đủ xác nhận cùng người. N12 cung cấp ví dụ có mô hình xác suất rõ.
-
-### N12 → `lec-06-topic-12`. Đối sánh vân tay (Mục 5.2)
-
-Nguồn B §§3.8.4–5/Ex 3.23, tr.117–120. Định nghĩa ảnh chuẩn hóa, tập ô có đặc trưng và phép thử chọn ba ô từ lưới trước khi xét ảnh. Thùng chung chỉ dành cho ảnh chứa cả ba ô; ảnh thiếu ô nhận thùng đơn riêng. Nêu khác nhau của truy vấn một ảnh với kho và tìm cặp trong kho; không thêm quy trình nhận dạng ảnh.
-
-Ví dụ mô hình 0.2/0.8 nêu rõ độc lập. Tính xác suất cả hai ảnh có đủ ba ô:$q_F=.2^6$,$q_T=(.2\cdot.8)^3$; không điều kiện hóa rằng ảnh truy vấn đã chứa ba ô. Trực quan tách tầng một ô, ba ô, nhiều thử. Suy OR 1024 và AND hai nhóm bằng công thức đã chứng minh; giữ số chưa làm tròn. Thuật toán cơ sở và khung ghép từ N07 được áp dụng; xác minh vân tay nằm sau ứng viên và có chi phí riêng, không gán $O(1)$. Tự kiểm Bài 3.8.2 so hai phương án cùng 2048 hàm. N13 đổi biểu diễn văn bản để kiểm ý nghĩa tương đồng.
-
-### N13 → `lec-06-topic-13`. Bản tin gần trùng (Mục 5.3)
-
-Nguồn B §3.8.6/Ex 3.24, tr.120–121. Định nghĩa bài toán nhóm trang xuất phát từ cùng văn bản với phần bao quanh khác; phân biệt cùng chủ đề. Định nghĩa từ dừng là từ rất thường gặp, nêu danh sách I, that, you, for, your. Đặc tả shingle là một token từ dừng và hai token tiếp theo; mật độ từ dừng cao trong văn xuôi giải thích lựa chọn đặc trưng. Câu ngắn “Buy Sudzo.” có 0 shingle; câu dài có bốn shingle xác định và một shingle phụ thuộc token kế tiếp $x$ chưa được cho. Câu dài cũng có thể là lời quảng cáo; quy tắc ưu tiên văn xuôi, không bảo đảm loại mọi quảng cáo. Không tạo token sau laundry.
-
-Hình đối chiếu văn bản chính và phần bao quanh chỉ là quan hệ khái niệm. Mệnh đề học thuật ở mức quy tắc biểu diễn, không là định lý về mọi trang web; không biến dự đoán 75%/25% thành thực nghiệm. Dùng lại thuật toán shingle/MinHash/LSH, kèm chi phí phụ thuộc số token và $Q,K$, không phân tích mô hình chưa có. Tự kiểm xác định đối tượng đầu ra và giải thích vì sao câu quảng cáo dài của nguồn vẫn tạo shingle. Thay nhiệm vụ bình luận thao tác dịch bằng nhiệm vụ ứng dụng s05-06 đã có; lý do giữ token thuộc review-log. N14 thu hồi toàn quy trình.
-
-### N14 → `lec-06-topic-14`. Tổng hợp và tự kiểm (Tóm tắt chương)
-
-Nguồn §§3.4–3.8. Mở bằng đầu ra đã có và sơ đồ lựa chọn biểu diễn→độ đo→họ→ghép→ứng viên→xác minh. Thu hồi triệu tài liệu, không tự ước lượng số cặp được giảm. Liên hệ $P,Q,K,T_J$, bảo đảm trong tập ứng viên và khả năng bỏ sót cặp có Jaccard $s\ge t$. Không có định nghĩa, thuật toán hoặc chứng minh mới; ghi rõ “không áp dụng” trong kế hoạch này vì đây là tổng hợp. Sáu nhiệm vụ s06-03/04 có lời giải gập, đo đủ MT1–MT6. Kết nối Bài 07 theo tiêu chí chất lượng/thời gian/bộ nhớ, không dạy HNSW/PQ.
-
-### N15 → `lec-06-topic-15`. Đọc thêm có giới hạn (tách ba nơi, xem bảng trên)
-
-Chọn hai mục triển khai ngắn; chúng không cấp tiên quyết cho recitation. Mục thứ nhất giải Bài 3.7.5(d), tr.114: cặp 12 luôn chung ở trục 2 nên ứng viên với mọi $a>0$; cặp 13 và 23 thành ứng viên khi $a\in(3/2,2]\cup(3,\infty)$. Lời giải xét điều kiện hàm sàn trên các cặp tọa độ và hợp các khoảng; kiểm riêng các biên 3/2,2,3. Mục thứ hai giải thích mô hình kiểm thực thể bằng ngày của §3.8.3, tr.116–117: độ trễ là ngày tạo hồ sơ B trừ ngày tạo hồ sơ A, lọc 0–90 ngày; giả thiết độ trễ ngẫu nhiên đều làm rõ trung bình 45 ngày. Nhóm đạt điểm tối đa 300 được giả định khớp đúng và có trung bình 10 ngày; nhóm cùng mức điểm được xét có trung bình $x$; mô hình hỗn hợp $x=10f+45(1-f)$ cho $f=(45-x)/35$. Nêu giả thiết đại diện của hai nhóm và không dùng để kết luận từng cặp.
-
-MapReduce Bài 3.4.4, tr.96; ghép 256 Ví dụ 3.21, tr.108; điểm bất động/đạo hàm Bài 3.6.2–4, tr.108; mở rộng Euclid §3.7.5, tr.113 chỉ nằm danh mục đọc tiếp kèm mục đích, không soạn thêm chương hoặc chứng minh. Không thêm nội dung §3.9, HNSW, PQ, RAG. Phạm vi chọn gọn tránh làm tài liệu tự học tăng độ dài mà không tạo đầu ra cần thiết.
-
-### N16 → `lec-06-topic-16`. Bài tập và lời giải (Bài tập củng cố)
-
-Cập nhật 2026-10-14 (lượt sửa ghi chú theo hai báo cáo rà): thêm Bài tập 06.29 (chọn $(b,r)$ cho $t=0{,}6$ trong bốn cấu hình $br=100$, kiểm mục tiêu 2) và Bài tập 06.30 (chứng minh biến thể $b$ bảng cho $\mathrm{CAND}=\mathcal C$ và phản ví dụ một bảng không có số dải, kiểm mục tiêu 1) ở cuối Mức vận dụng; hai bài chỉ có trong ghi chú, không thêm trang chiếu. Ngày 2026-11-11, hai số này được dùng cho MMDS Bài 3.7.3 và Bài 3.8.5 trong `exercises.md`.
-
-Sáu cụm nguồn, R1–R6, giữ toàn dữ kiện/yêu cầu và tổng 60 phút như phiếu s07-01–07. Mỗi bài có khối exercise, hint, solution không lồng nhau; hint/solution gập mặc định, dùng bàn phím và mở khi in. Dữ kiện đề xuất hiện đầy đủ để người đọc không phải mở slide. Các lời giải dưới đây chuyển vào tài liệu, không chỉ tham chiếu storyboard. Tiêu chí đánh giá nêu bước toán học và lỗi cụ thể, không chứa lời điều phối lớp. Việc chia bài 3.4.1–2 thành hai trang và chuyển 3.7.5(d) sang đọc thêm là hai điều chỉnh, được ghi trong log.
-
-### Thêm 02/10 → `lec-06-topic-17`. Chi phí tính chữ ký ba họ (Mục 4.4)
-
-Chủ đề bổ sung đã thêm trong lượt duyệt ngày 02/10, nay mang mã riêng. Mô hình đếm: vector đặc $D$ chiều, mỗi số một từ máy. Mệnh đề 06.38 đếm phép tính của một hàm cho ba họ ($O(1)$, $O(D)$, $O(D)$), suy ra $O(Cm)$ hoặc $O(CmD)$ cho chữ ký và $O(m)$ hoặc $O(mD)$ từ cho tham số; vector thưa thay $D$ bằng $\mathrm{nnz}(x)$. Kết nối vào: ba họ của Mục 4.1–4.3; kết nối ra: chi phí phân dải của Mệnh đề 06.11 cộng thêm. Bài tập 06.11 giữ dữ kiện $C=10^6$, $D=1000$, $m=200$.
-
-### Thêm 2026-10-14 → `lec-06-topic-18`. Kiến thức tiên quyết
-
-Chủ đề cầu nối. Ghi chú Bài 05 chưa đánh số hiệu, nên mọi kết quả được dẫn theo mục ("ghi chú Bài 05, Mục k") và phát biểu lại trong một đến hai câu: Jaccard (Mục 2), shingle (Mục 3), MinHash và định lý xác suất trùng (Mục 5–6), chữ ký và ước lượng (Mục 7), hàm băm thay hoán vị (Mục 9, 11); công cụ xác suất (bù, độc lập, chặn hợp, tuyến tính kỳ vọng) và tích vô hướng, Cauchy–Schwarz. Sản phẩm: mọi kết quả nhắc lại ở các mục sau có chỗ dẫn.
-
-### Thêm 2026-10-14 → `lec-06-topic-19`. Tình huống áp dụng và ứng dụng
-
-Chủ đề cốt lõi theo yêu cầu "Tình huống áp dụng" của `AGENTS.md`. Bốn khối `application`, mỗi khối có bài toán và dữ liệu, mô hình hóa, kiểm giả thiết, áp dụng, chi phí, diễn giải, giới hạn và dẫn ngược số hiệu: Tình huống 06.1 (đối sánh hồ sơ và kiểm bằng trường ngày, §3.8.2–3.8.3; giả thiết không thỏa vì hàm khóa cố định), 06.2 (truy vấn vân tay một–nhiều, §3.8.5), 06.3 (bản tin gần trùng, §3.8.6), 06.4 (pháp tuyến $\pm1$, §3.7.3 và Ví dụ 3.22; giả thiết đẳng hướng không thỏa, $120^\circ$, $45^\circ$ so với $38{,}05^\circ$). Không có số liệu mới ngoài số đã kiểm. Danh mục ứng dụng dẫn Bài 07, Bài 02 (MapReduce qua Bài 3.4.4) và Bài 05.
-
-## Lời giải recitation cần triển khai đầy đủ
-
-### R1. Bài 3.4.1–2, tr.96, 18 phút
-
-| $s$ | $r=3,b=10$ | $r=6,b=20$ | $r=5,b=50$ |
-|---:|---:|---:|---:|
-|0.1|0.009955120|0.000020000|0.000499878|
-|0.2|0.077180588|0.001279222|0.015875200|
-|0.3|0.239448893|0.014479467|0.114539882|
-|0.4|0.483870732|0.078809323|0.402283952|
-|0.5|0.736924424|0.270187144|0.795550630|
-|0.6|0.912267475|0.615414636|0.982533828|
-|0.7|0.985015105|0.918185997|0.999898996|
-|0.8|0.999234054|0.997712125|0.999999998|
-|0.9|0.999997864|0.999999740|xấp xỉ 1|
-
-Từ $1-(1-s^r)^b=1/2$ suy $(1-s^r)^b=1/2$, $s^r=1-2^{-1/b}$ và $s=(1-2^{-1/b})^{1/r}$. Theo ba cấu hình: nghiệm chính xác $.406088134,.569353387,.424394480$; xấp xỉ $.464158883,.606962231,.457305052$. Cả ba xấp xỉ đều lớn hơn nghiệm. Điểm cuối bảng làm tròn về 1, không phát biểu xác suất bằng 1 chính xác. Tiêu chí: đúng công thức, đủ 27 ô, đủ 3 cặp ngưỡng, phân biệt $r,b$; không biến $t$ do người dùng chọn thành nghiệm $P=1/2$.
-
-### R2. Bài 3.6.1(a–d), tr.108, 10 phút
-
-(a) $p\to p^2\to1-(1-p^2)^3$. (b) $p\to1-(1-p)^3\to[1-(1-p)^3]^2$. (c) $p\to p^2\to1-(1-p^2)^2\to[1-(1-p^2)^2]^2$. (d) $q_1=1-(1-p)^2$, $q_2=q_1^2$, $q_3=1-(1-q_2)^2$, kết quả $q_3^2$. Mỗi tầng lấy các bản thử độc lập. Các số hàm 6,6,8,16 chỉ là phép kiểm phụ của người soạn, không bổ sung yêu cầu ngoài đề nguồn.
-
-### R3. Bài 3.7.1, tr.113, 6 phút
-
-| Cặp | Chỉ số hàm tạo ứng viên | Số tọa độ khác để đối chiếu |
-|---|---|---:|
-|A, B|3,4|4|
-|A, C|1,3,5|3|
-|A, D|1,5,6|3|
-|B, C|2,3,6|3|
-|B, D|2|5|
-|C, D|1,2,4,5|2|
-
-Sản phẩm phải liệt kê hàm, chứ chỉ báo khoảng cách chưa trả lời đủ đề. Nhãn A–D chỉ thay cách gọi bốn vector, không đổi bit.
-
-### R4. Bài 3.7.2, tr.113–114, 10 phút
-
-| Vector | Tích với $(v_1,v_2,v_3,v_4)$ | Chữ ký dấu |
+| 1 | `s01-07` | giữ cặp theo (A) $\widehat s\ge t$ hay (B) $s\ge t$ | trắc nghiệm; (A) "chữ ký đủ để quyết định" | fragment "Lời giải:": (B); cột "theo $\widehat s$" cho thấy (A) giữ thêm $(1,3)$, $(3,4)$ dù $s<t$ |
+| 2 | `s02-06` ▶ | tính $Q$, $K$, $\widehat R$ với $(2,2)$ ($Q$, $K$ định nghĩa trên mặt trang `s02-05`) | một kết quả cụ thể, là bước của ví dụ | fragment 3–5: $Q=1$, $K=1$, $\widehat R=\{(1,4)\}$ |
+| 3 | `s03-05` ▶ | dòng 5 dùng xấp xỉ $(1/b)^{1/r}$ thì trả (A) $(4,3)$, (B) $(6,2)$ hay (C) $(3,4)$ | trắc nghiệm; (A) "xấp xỉ cho cùng cấu hình", (C) "đảo vai $b$ và $r$" | cột "lệch xấp xỉ" và "Lời giải:" (B), $s_{1/2}$ thật $0{,}33$; thuật toán trả $(4,3)$ |
+| 4 | `s04-07` ▶ | tính $Q$, $K$, $\widehat R$ của bốn véc-tơ bit | một kết quả cụ thể | fragment 2–5: $Q=3$ sau nhóm 1, $Q=4$, $K=4$, *xác minh* $d_H\le1$, $\widehat R=\{(1,3),(1,4)\}$ |
+| 5 | `s05-07` ▶ | so $\widehat\theta$ với $38{,}05^\circ$ | một kết quả cụ thể | fragment 4–5: $\kappa=2$, $120^\circ$; ba dấu chỉ cho bốn giá trị |
+| 5 | `s05-05` | vì sao mỗi cung khác dấu dài $\theta$ | một bước chứng minh (mục tiêu 5) | "Lời giải:" ngay dưới câu hỏi, đọc được trên H14 |
+| 6 | `s06-06` | Bài tập 06.12: $d_J$, xác suất cùng MinHash, xác suất sau ghép, đối chứng $S_1$, $S_3$ | bài tổng hợp từ `exercises.md` | fragment 1–3; tỉ số hai cặp $2{,}4\to4{,}9$ |
+| 6 | `s06-01` | tìm cặp giống nhau trong $10^6$ tài liệu, không so mọi cặp | câu hỏi trung tâm | fragment 3 "**Kết luận:**" trên H21 |
+| 6 | `s06-07` | ba câu tự kiểm tra (sót của $(10,10)$ tại $s=0{,}9$; họ cho góc $\le\pi/6$ và $\ge\pi/2$; bộ sau ghép của họ $(\pi/6,\pi/2,5/6,1/2)$) | tự kiểm tra | ghi chú diễn giả (NT15, AGENTS.md:167) |
+
+Mỗi mạch nội dung có một ví dụ tính tay (NT23): mạch 1 `s01-07` (bốn tập, sáu Jaccard), mạch 2 `s02-06`, mạch 3 `s03-05`, mạch 4 `s04-07`, mạch 5 `s05-07`. Ngoại lệ: mạch 1 có thêm bảng tính của Ví dụ 06.2 ở `s01-10`, vì mạch 1 mở hai bài toán và NT-DSFA-14 bước 2 cần một ví dụ cho bài toán 2; bảng chỉ ghi kết quả từng đại lượng, các bước ở ghi chú diễn giả. Các ví dụ khác chỉ để lại một dòng kết quả trên mặt trang (năm cột, bốn tập với $(4,1)$, hai thứ tự ghép, $10101$ và $11110$, ba điểm trên trục), số chi tiết ở ghi chú diễn giả. Dòng thay số của công thức trung tâm dùng ví dụ của mạch (bốn tập ở mạch 2, bốn véc-tơ bit ở mạch 4, hai véc-tơ bốn chiều ở mạch 5); $(20,5)$ với $s=0{,}8$ còn ở ghi chú diễn giả và ở trang kho một triệu tài liệu.
+
+## 9. Số đã tính lại
+
+Gói mã: `materials/lec-06/code/check_practice.py` chạy bằng venv chung, kết quả "Mọi phép kiểm của Bài 06 đều đạt." (mọi số của ghi chú, tệp bài tập và ba tình huống). Số bổ sung của storyboard tính lại bằng `scratchpad/lec06/sb-so.py`:
+
+| Số | Trang | Giá trị tính lại |
 |---|---|---|
-|$x=(2,3,4,5)$|$(4,6,8,10)$|$(+,+,+,+)$|
-|$y=(-2,3,-4,5)$|$(-8,10,-4,6)$|$(-,+,-,+)$|
-|$z=(2,-3,4,-5)$|$(8,-10,4,-6)$|$(+,-,+,-)$|
+| $P$ của ba cấu hình tại $s=0{,}1..0{,}9$ | `s07-02` | $(10,3)$: $0{,}0100$ … $0{,}9992$; $(20,6)$: $0{,}0000$ ($2{,}0\cdot10^{-5}$) … $0{,}9977$; $(50,5)$: $0{,}0005$ … $1{,}0000$ |
+| $s_{1/2}$ và xấp xỉ | `s07-04` | $0{,}4061/0{,}4642$; $0{,}5694/0{,}6070$; $0{,}4244/0{,}4573$ |
+| $P_{20,5}(0{,}6)$, $P_{10,10}(0{,}6)$ | `s03-01` | $0{,}80190$, $0{,}05885$ |
+| sót $s=0{,}8$, $(20,5)$ | `s02-09`, `s06-01` | $0{,}000356$ |
+| $P_{20,5}(0{,}1)$; $\binom{10^6}{2}P$ | `s03-08` | $1{,}9998\cdot10^{-4}$; $9{,}999\cdot10^{7}$ |
+| giờ, ngày xác minh | `s03-08` | $10^{13}$ ns $=2{,}78$ giờ; $5\cdot10^{16}$ ns $=578{,}7$ ngày |
+| $(20,5)$: $s_{1/2}$, xấp xỉ, $P$ tại xấp xỉ | `s03-02` | $0{,}50870$, $0{,}54928$, $0{,}64151$ |
+| $P_{4,3}(0{,}3)$, $P_{4,3}(0{,}8)$ | `s03-05` (ghi chú diễn giả) | $0{,}10370$, $0{,}94329$ |
+| bốn chuỗi ghép tại $0{,}8$ / $0{,}4$ | `s07-06` | $0{,}9533/0{,}4073$; $0{,}9841/0{,}6147$; $0{,}7576/0{,}0867$; $0{,}9877/0{,}4244$ |
+| vân tay (Bài tập 06.28) | `s07-12` | $p_F=6{,}4\cdot10^{-5}$, $p_T=0{,}004096$; $1-(1-p_F)^{1024}=0{,}063437$, $(1-p_T)^{1024}=0{,}014952$; $0{,}004024$, $1-(1-0{,}014952)^2=0{,}029680\approx0{,}0297$ (với $0{,}015$ làm tròn trước: $0{,}029775\approx0{,}0298$); $0{,}122849$, $0{,}000224$ |
+| Bài tập 06.12 | `s06-06` | $d_J=2/5$; $3/5$; $9/25$; $1-(16/25)^2=369/625=0{,}5904$; đối chứng $S_1$, $S_3$: $d_J=3/4$, $1/4$, $1/16$, $1-(15/16)^2=31/256\approx0{,}121$; tỉ số $(3/5)/(1/4)=2{,}4$, $0{,}5904/0{,}1211=4{,}9$ |
+| bốn tập, $(2,2)$, cặp $(1,4)$ | `s02-01`, `s02-09`, `s02-10` | $(2/3)^2=4/9$; $(5/9)^2=25/81$; $56/81\approx0{,}691$; $(1/4)^2=1/16$; tỉ số $8/3\to64/9$ |
+| góc của hai véc-tơ bốn chiều | `s05-04` | $\arccos(40/\sqrt{2580})=0{,}66406$ rad $=38{,}05^\circ$; $\theta/\pi=0{,}21136$; $1-\theta/\pi=0{,}78864$ |
+| góc thật của $x$, $y$ (Bài tập 06.19) | `s07-08` | $\arccos(14/54)=74{,}974^\circ$ |
+| tích vô hướng ba pháp tuyến | `s05-07` | $x$: $10$, $2$, $-4$; $y$: $4$, $-2$, $4$ (tính tay, khớp Ví dụ 06.15) |
+| bốn véc-tơ bit | `s04-07` | khóa, $Q=4$, $K=4$, $d_H$ $3,1,2,1$ (tính tay, khớp Ví dụ 06.12) |
+| bốn tập, $(4,1)$ | `s02-12` | thùng, $Q=8$, $K=4$ (tính tay, khớp Bài tập 06.1) |
+| $\widehat s$ của sáu cặp | `s01-07` | $0$, $1/2$, $1$, $0$, $0$, $1/2$ (tính tay từ $\mathrm{SIG}$) |
+| $s^r$, $r=1..5$ | `s02-01` (H26) | $0{,}8$: $0{,}8$; $0{,}64$; $0{,}512$; $0{,}4096$; $0{,}32768$; $0{,}3$: $0{,}3$; $0{,}09$; $0{,}027$; $0{,}0081$; $0{,}00243$; tỉ số tại $r=5$: $134{,}8$ |
+| $(20,5)$ ba bước | `s02-10` (H5) | $s=0{,}8$: $0{,}32768$, $0{,}000356$, $0{,}999644$; $s=0{,}3$: $0{,}00243$, $0{,}95247$, $0{,}04753$ |
+| CHỌN-SỐ-DẢI$(100;0{,}8)$ | `s03-05`, `s03-09` | $(10,10)$, sai lệch $0{,}0369$ |
+| $P$ tại xấp xỉ | `s07-04` | $0{,}6513$; $0{,}6415$; $0{,}6358$, đều $>1-1/e\approx0{,}632$ |
+| bốn véc-tơ bit, $(2,2)$ | `s04-10` | $0{,}8\to0{,}64\to0{,}8704$; $0{,}4\to0{,}16\to0{,}2944$ |
+| khoảng cách hai thứ tự | `s04-12` | $0{,}8785-0{,}0985=0{,}78$; $0{,}9936-0{,}5740=0{,}42$ |
+| họ góc | `s05-04` | $(\pi/6,\pi/2)$: $1-1/6=5/6$, $1-1/2=1/2$ |
+| cặp $(\pm0{,}25,0)$, $a=1$ | `s05-08`, `s05-09` | cách $0{,}5=a/2$; biên tại 0: xác suất 0; $\delta=0{,}5$: thùng $0$, $0$; $\delta=0{,}1$: thùng $-1$, $0$; tách $\ell/a=0{,}5$ |
+| $\varphi$ đều trên $[0,\pi/2]$ | `s05-11` | $(\pi/2-\pi/3)/(\pi/2)=1/3$ |
+| bốn pháp tuyến (Bài tập 06.19) | `s07-08` | $\kappa=2,2,4$; $\widehat\theta=90^\circ$, $90^\circ$, $180^\circ$; góc thật $74{,}974^\circ$, $105{,}026^\circ$, $180^\circ$ |
+| ba trục (Bài tập 06.20) | `s07-10` | khoảng cách $\sqrt2$, $\sqrt{11}$, $\sqrt{21}$ |
+| vòng 2: NGƯỠNG-MỘT-NỬA $(10,3)$ | `s07-04` | $1-2^{-1/10}=0{,}066967$; căn bậc 3: $0{,}40609$ |
+| vòng 2: chênh, sót gần của bốn chuỗi | `s07-06` | $0{,}546$, $0{,}047$; $0{,}369$, $0{,}016$; $0{,}671$, $0{,}242$; $0{,}563$, $0{,}012$ |
+| vòng 2: $(4,1)$ so với $(2,2)$ | `s02-12` | $\mathcal C$ từ $\{(1,4)\}$ thành bốn cặp: thêm $(1,3)$, $(2,4)$, $(3,4)$ |
+| vòng 2: $(20,5)$ tại $0{,}8$ và $0{,}3$ | `s02-10` | $0{,}99964$, $0{,}04753$ |
+| vòng 2: chọn số dải, ba ứng viên | `s03-05` | $(4,3)$: $s_{1/2}=0{,}5419$, xấp xỉ $0{,}6300$; $(6,2)$: $0{,}3303$, $0{,}4082$; $(3,4)$: $0{,}6739$, $0{,}7598$ |
+| vòng 2: khoảng cách sau ghép | `s04-10`, `s04-13` | $0{,}8704-0{,}2944=0{,}576\approx0{,}58$; $0{,}7399-0{,}2944=0{,}4455$ |
+| vòng 2: cặp $(\pm0{,}25,0)$, Bổ đề | `s05-10` | $\delta<0{,}25$: thùng $-1$, $0$; $0{,}25\le\delta<0{,}75$: $0$, $0$; $\delta\ge0{,}75$: $0$, $1$; chung thùng $0{,}5$ |
+| vòng 2: quạt 12 đường (H13) | `s05-03` | $30^\circ/180^\circ=2/12$, $135^\circ/180^\circ=9/12$ |
+| vòng 2: góc thật $(x,y)$ | `s07-08` (H-R5) | $\cos=14/54=7/27$, $74{,}974^\circ$ |
 
-Bình phương chuẩn đều 54; tích $xy=14,xz=-14,yz=-54$. Góc thật là $\arccos(7/27)\approx74.973886^\circ$, $\arccos(-7/27)\approx105.026114^\circ$ và $\pi=180^\circ$. Góc ước lượng là $\pi(2/4)=\pi/2=90^\circ$ cho hai cặp đầu và $\pi(4/4)=\pi$ cho cặp cuối. Đây là vết tính bốn pháp tuyến cố định, không bảo đảm ước lượng chính xác cho mọi vector.
+## 10. Ngân sách và mật độ
 
-### R5. Bài 3.7.5(a–c), tr.114, 8 phút
+Số đo của bộ đếm `scratchpad/lec06/chk-sb-dem-06.py` (mô phỏng quy tắc NT17 của `deck_lint.py` trên chữ trong ngoặc kép và bảng của trường "Mặt trang"; không đếm tiêu đề, công thức hiển thị, `<pre>`; "H": trang có hình, trần 30). Bìa và trang tiêu đề mạch không đếm. Nhãn hình kiểm riêng bằng `scratchpad/lec06/chk-nhan-06.py`: 343 nhãn (mục 5 và mục 6), không nhãn nào dài hơn 5 âm tiết. Các dòng của mặt trang kiểm thêm bằng `scratchpad/lec06/chk-sb-dong-06.py` (LINE20, PARA2, INLINEREL, TITLE16, CELL6): không cảnh báo. Độ dài dòng listing đo bằng ký tự: cột của listing hai cột ≤ 40, listing một cột ≤ 63.
 
-| $a$ | Mã $p_1$ theo ba trục | Mã $p_2$ | Mã $p_3$ | Cặp ứng viên |
-|---:|---|---|---|---|
-|1|$(1,2,3)$|$(0,2,4)$|$(4,3,2)$|$(1,2)$|
-|2|$(0,1,1)$|$(0,1,2)$|$(2,1,1)$|$(1,2),(1,3),(2,3)$|
+| Mạch | Trang: số đo / trần của công cụ |
+|---|---|
+| 1 | `s01-02` 38/40; `s01-03` 54/60; `s01-04` 51/60; `s01-05` 29/30 H; `s01-06` 26/30 H; `s01-07` 40/40; `s01-08` 40/40; `s01-09` 27/30 H; `s01-10` 28/30 H; `s01-11` 40/40 |
+| 2 | `s02-01` 30/30 H; `s02-02` 30/30 H; `s02-03` 25/30 H; `s02-04` 37/40; `s02-05` 23/40; `s02-06` 29/30 H; `s02-07` 40/40; `s02-08` 50/50; `s02-09` 38/40; `s02-10` 29/30 H; `s02-11` 40/40; `s02-12` 30/40 |
+| 3 | `s03-01` 29/30 H; `s03-02` 40/40; `s03-03` 47/50; `s03-04` 27/40; `s03-05` 37/40; `s03-06` 38/40; `s03-07` 30/40; `s03-08` 30/30 H; `s03-09` 30/40 |
+| 4 | `s04-01` 55/60; `s04-02` 30/40; `s04-03` 29/30 H; `s04-04` 39/40; `s04-05` 30/30 H; `s04-06` 27/40; `s04-07` 30/30 H; `s04-08` 30/40; `s04-09` 50/50; `s04-10` 40/40; `s04-11` 39/40; `s04-12` 27/30 H; `s04-13` 39/40 |
+| 5 | `s05-01` 30/30 H; `s05-02` 38/40; `s05-03` 27/30 H; `s05-04` 39/40; `s05-05` 30/30 H; `s05-06` 30/40; `s05-07` 29/40; `s05-08` 29/30 H; `s05-09` 30/30 H; `s05-10` 30/40; `s05-11` 29/30 H; `s05-12` 60/60; `s05-13` 25/40 |
+| 6 | `s06-01` 28/30 H; `s06-02` 59/60; `s06-03` 60/60 H; `s06-04` 60/60; `s06-05` 56/60; `s06-06` 29/40; `s06-07` 40/40; `s06-08` 14/60; `s06-09` 60/60 |
+| 7 | `s07-01` 43/60; `s07-02` 28/40; `s07-03` 56/60 H; `s07-04` 30/30 H; `s07-05` 43/60 H; `s07-06` 39/40; `s07-07` 43/60; `s07-08` 29/30 H; `s07-09` 59/60; `s07-10` 30/30 H; `s07-11` 60/60 H; `s07-12` 38/40 |
 
-Mỗi mã là $\lfloor x_i/a\rfloor$. Chỉ so cùng trục; mã 2 ở trục 2 không phải cùng khóa với mã 2 ở trục 3. Giá trị $a$ thuộc $[a,2a)$, không thuộc $[0,a)$. Phần (d) chuyển N15; phần giảng chỉ minh họa trục 1 với $a=1$ nên không giải sẵn cả bài.
+Kết quả đo (sau vòng 3, bản chốt):
 
-### R6. Bài 3.8.2(a, b), tr.121, 8 phút
+- phần giảng 72 trang (66 trang đếm), trung vị **30**; 36 trang ≤ 30; lớn nhất 60 (trang có trần 60);
+- recitation 13 trang (12 trang đếm), trung vị 41; cả deck trung vị **30** (40 trên 78 trang ≤ 30, tối thiểu cần có); 29 trang có hình, trung vị 29;
+- **0 trang vượt trần** của công cụ; hai trang tính đúng (`s02-08`, `s04-09`) vượt 40 của `deck_lint.py` (mục 11);
+- trung vị đúng bằng 30, không còn dư: người viết deck đo lại bằng `deck_lint.py`; trang nào làm trung vị vượt 30 hay vượt trần thì chuyển một dòng sang ghi chú diễn giả hay vào hình, không thêm chữ vào trang ≤ 30;
+- 47 trang còn cách trần ≤ 2 (danh sách in bởi bộ đếm);
+- thời lượng: phần giảng 120 phút, recitation 60 phút (mục 1).
 
-$q_F=(.2^2)^3=.000064$ và $q_T=(.2\cdot.8)^3=.004096$. Với OR 2048:
+## 11. Ngoại lệ lint dự kiến
 
-$$
-P_F=1-(1-q_F)^{2048}\approx.122849062,\qquad
-P_{\rm miss}=(1-q_T)^{2048}\approx.000223559.
-$$
-
-Với hai nhóm OR 1024 độc lập ghép AND:
-
-$$
-P_F=[1-(1-q_F)^{1024}]^2\approx.004024207,\qquad
-P_{\rm miss}=1-[1-(1-q_T)^{1024}]^2\approx.029680224.
-$$
-
-OR 2048 giảm bỏ sót nhưng nhận nhiều cặp khác ngón hơn; cấu trúc AND giảm ứng viên giả và tăng bỏ sót. Các xác suất thuộc mô hình nguồn với ba ô được chọn từ lưới trước khi xét ảnh. Hai phương án cùng 2048 phép thử. Không tính từ .063 hoặc .985 đã làm tròn.
-
-## Đặc tả tài sản và kiểm định pha sau
-
-Hình dự kiến thuộc `2627-1/img/lec-06/`: luồng biểu diễn–ứng viên; dải/thùng; dải 3 hàng; đồ thị xác suất; miền gần–giữa–xa; cấu trúc AND/OR; chuẩn vector; siêu phẳng; chiếu Euclid; khóa thực thể; lưới vân tay khái niệm. Được gộp hình theo chức năng nếu vẫn truy được quan hệ. Các bảng giá trị dùng HTML/Markdown, không vẽ chữ nhỏ trong SVG. Mỗi SVG có role=img, title/description và alt cụ thể; tọa độ/trọng số/nhãn khớp nguồn. Nếu dùng script sinh SVG, lưu mã tái tạo cùng tài sản.
-
-Pha 1 chỉ kiểm được đặc tả và dữ kiện. Gate đã đối chiếu từng phiếu, trình tự, thời lượng, giả thiết, mặt trang dự kiến và note-topic; bốn sửa nhẹ sau PASS đã được điều phối viên xác nhận. Pha 2 cần kiểm Reveal thực, KaTeX, SVG, notes, đường dẫn, offline, khung rộng/hẹp, bàn phím, in, viewer và hồi quy CSS 02/03 nếu thay CSS chung. Năm reviewer độc lập và editor riêng là bước sau bản nháp. Không đánh dấu render hoặc phát hành đạt tại pha 1.
-
-## Đồng bộ sau năm báo cáo độc lập
-
-Lượt editor giữ 60 trang và thứ tự cũ, bảy phần, 120 phút giảng + 60 phút recitation. Chỉ s01-02 đổi tiêu đề thành “Nội dung và mục tiêu”; ba năng lực gộp MT1–MT6. Mục tiêu mở đầu thay đổi nên cần tái rà mạch toàn tuyến. Các phần thêm là định nghĩa/cầu nối và nhiệm vụ đã duyệt, không mở chủ đề hoặc bài tập nguồn mới.
-
-| Chủ đề | Tự kiểm được thực hiện trong ghi chú | Vị trí đáp án |
+| Mã | Trang | Lý do |
 |---|---|---|
-| N01 | Giới hạn số cặp và tập trung gian trước Jaccard | Khối solution cuối mục bài toán |
-| N02 | Cặp (1,4) phát hai lần nhưng kiểm một lần | Khối solution cuối mục phân dải |
-| N03 | Chọn cấu hình tại s=.8 và s=.3 | Giữ khối exercise/solution đã có |
-| N04 | Phân biệt Q=4 với K=3 khi đếm chi phí phát | Khối solution cuối mục chi phí |
-| N05 | Cosin/góc; căn chỉnh Hamming/chỉnh sửa | Khối solution cuối mục độ đo |
-| N06 | Đọc cận họ tại d=.2,.5,.8 | Khối solution ngay trước phép ghép |
-| N07 | Bốn chuỗi Bài 3.6.1; so hai thứ tự cùng 16 phép thử | Liên kết đến bài nguồn và lời giải gập; giải thích cục bộ |
-| N08 | Tập chỉ số của Bài 3.7.1 | Liên kết rõ đến đề/lời giải gập cuối tài liệu |
-| N09 | Bài 3.7.2 và giả thiết xác suất góc | Liên kết bài nguồn; solution cục bộ về giả thiết |
-| N10 | ell<a chưa bảo đảm chung thùng; nguồn ngẫu nhiên/số chiều | Khối solution cuối mục Euclid |
-| N11 | Khớp điện thoại chưa xác nhận cùng người | Khối solution cuối mục thực thể |
-| N12 | Hai cấu trúc cùng 2048 phép thử, Bài 3.8.2 | Liên kết rõ đến đề/lời giải gập cuối tài liệu |
-| N13 | Cùng văn bản/cùng chủ đề; quảng cáo dài có từ dừng | Khối solution cuối mục bản tin |
-| N14 | Sáu nhiệm vụ tổng hợp | Giữ khối solution hiện có |
-| N15 | Hai nhánh đọc thêm đã có lời giải/giới hạn | Không thêm bài bắt buộc; không tính vào 60 phút recitation |
-| N16 | Sáu cụm bài nguồn | Giữ nguyên dữ kiện, nhiệm vụ, lời giải và phút |
+| `SYLL40` | `s02-08`, `s04-09` (≤ 50) | trang "Tính đúng:" không hình, trần 50 theo NT-DSFA-16 c; `deck_lint.py` chỉ biết trần 40 (điều phối viên duyệt 2026-12-23) |
+| `STRUCT` | `s02-06`, `s04-07`, `s06-01` | hình chồng lớp với lớp `-run-k.svg` `aria-hidden` và `alt=""`, nếu công cụ đọc ảnh lớp là ảnh thiếu `alt` |
+| `STRANDFIG` | không dự kiến | mọi mạch nội dung có ≥ 2 hình; Tổng kết có H21, H22; recitation có năm hình |
+| `NOTECOPY` | `s01-03` | năm mục tiêu chép nguyên văn ghi chú (NT34 yêu cầu trùng); mục tiêu 5 rút gọn |
+| `NOTECOPY` | tiêu đề mạch 2–5, `s04-03`, `s07-02` | tên mạch trùng tên mục của ghi chú (NT2, NT10); định nghĩa họ nhạy cảm giữ nguyên văn; dòng ba bước của `s07-02` gồm nhãn bước và số, trùng lời giải mẫu (GC29) |
+| `INLINEREL` | không dự kiến | các chuỗi quan hệ đã tách (`$Q=1$, $K=1$`; `$(b,r)=(2,2)$`; `$1-(5/9)^2=56/81$` không kèm `\approx`) |
 
-N02 và ghi chú s02-08 mô tả đúng biến thể: bỏ bước 6 kiểm chữ ký của sách, kiểm gốc bắt buộc cho mọi ứng viên; sách chỉ gắn “tùy chọn” cho bước 7 kiểm gốc. N09 định nghĩa quy tắc ước lượng trước áp dụng, nhưng vẫn dùng vết dấu trước chứng minh hình học; không đổi thứ tự trang. N10 thêm SVG tam giác và chuỗi ell=rho|cos phi| → điều kiện cần phi>pi/3; không ấn định tỷ lệ với a. N11 thu hồi khoảng cách chỉnh sửa trong điểm phạt theo trường. N12 định nghĩa đặc trưng đường vân và truy hồi hợp–hợp–giao–xác minh; không đổi điều kiện hóa của q_T,q_F. N15 giữ công thức hỗn hợp và tách rõ giả thiết đều khỏi riêng ràng buộc 0–90.
+## 12. Chỗ lệch kế hoạch
 
-## Ánh xạ `data-slide-id` ↔ `note-topic-id` (cập nhật 2026-11-13)
+So với `outline.md`:
 
-Bảng thay bảng căn chỉnh 2026-10-14 cho deck hiện hành (89 trang, theo thứ tự deck). Trang bỏ: `lec06-s04-14`; trang gộp: `lec06-s06-04` (vào `lec06-s06-03`).
+1. **Số trang:** 11, 13, 10, 14, 14, 10 (72) thay vì 9, 15, 10, 13, 15, 6 (68); recitation 13 như dàn ý. Mạch 1 thêm hai trang ứng dụng (một cho mỗi bài toán, bước 3 của NT-DSFA-14). Mạch 2 bớt hai trang: tính chất và năm cột gộp thành hai trang, hệ quả 06.9 nằm trên trang định lý. Mạch 4 thêm trang cài đặt (NT-DSFA-16 e). Mạch 5 bớt một trang: $x$ và $2x$ gộp vào trang dẫn của họ chiếu. Tổng kết thêm bốn trang theo bài học Bài 05 và cổng storyboard (bất biến và chi phí; giả thiết không được bỏ; bài tổng hợp 06.12; bài tập về nhà dạng bảng, chuyển từ recitation). Recitation tách 06.15 và 06.16 thành bốn trang đề, lời giải.
+2. **Chữ ký 256 thành phần** theo ghi chú (dàn ý ghi 250); câu hỏi trắc nghiệm của mạch 1 trong dàn ý ("chữ ký 250 thành phần giải quyết điều gì") đổi thành câu hỏi về quyết định cuối trên bốn tập đặc trưng, vì mạch 1 có ví dụ tính tay là bốn tập.
+3. **Ví dụ chạy tay của mạch 4** là Ví dụ 06.12 (bốn véc-tơ bit) theo ghi chú công bố; dàn ý ghi ví dụ 16 hàm, nay là Ví dụ 06.13 (`s04-12`, chỉ dòng kết quả). Câu hỏi trắc nghiệm AND4-OR4 của dàn ý thành dòng kết quả của `s04-12` và lời giải $(0{,}8785;0{,}0985)$.
+4. **Câu hỏi mạch 5:** góc ước lượng $120^\circ$ so với $38{,}05^\circ$, như dàn ý; đặt trên trang ▶.
+5. **Ký hiệu** $T_J$ (thời gian một lần tính Jaccard) theo ghi chú, dàn ý viết $T$.
+6. **Tên mạch 1** trên trang "Nội dung" là "Hai bài toán tìm cặp gần" (tên mục 1 của ghi chú); mạch 1 không có trang tiêu đề (bìa là điểm vào).
+7. **Tên mạch 4, 5** theo tên mục 4, 5 của ghi chú công bố ("Tìm cặp gần theo khoảng cách: họ nhạy cảm và phép ghép"; "Họ hàm băm cho khoảng cách Hamming, góc và Euclid").
+8. **Hình:** 28 hình mới `*-slide.svg` (mục 5) thay cho việc dùng lại 13 tệp H1–H11 của dàn ý; các tệp cũ giữ cho ghi chú. Bỏ hình `chuan-vector.svg`, `ho-bam-theo-do-do.svg`, `quy-trinh-cap.svg`: nội dung thành bảng (`s04-01`) và cây chọn họ H22 (`s06-03`); H1 chỉ vẽ bài toán.
+9. **Cascade 256 hàm** (Nhận xét 06.25) và Ví dụ 06.9 chi tiết chuyển vào ghi chú diễn giả, như dàn ý cho phép khi vượt 72 trang; Ví dụ 06.9 còn một dòng kết quả trên `s03-07`.
+10. **Bảng bốn độ đo** theo dàn ý (`Độ đo | Công thức | Ví dụ | Miền`, tiêu đề "So sánh …", trần 60).
+11. **Bài tổng hợp của Tổng kết** là Bài tập 06.12 (dàn ý và bản trước: Tình huống 06.2, truy vấn vân tay); vân tay chỉ còn ở ứng dụng `s01-11` và recitation 06.28.
+12. **Thứ tự trang mạch 4:** bộ tham số sau ghép (`s04-10`), chi phí (`s04-11`), hai thứ tự ghép (`s04-12`), bài tập (`s04-13`): vòng đánh giá liền nhau, rồi so sánh cải tiến, theo NT-DSFA-14.
+13. **Thứ tự cấu hình** viết $(b,r)$ khắp deck, kể cả bảng recitation ($(10,3)$, $(20,6)$, $(50,5)$); đề 06.15 ghi rõ "$r=3$, $b=10$" như sách.
 
-| `data-slide-id` | Tiêu đề trang | `note-topic-id` | Số hiệu trong ghi chú | Phút |
-|---|---|---|---|---:|
-| `lec06-s01-01` | Tìm cặp tương đồng bằng LSH | `lec-06-topic-01` | mở chương | 0,5 |
-| `lec06-s01-06` | Tiên quyết và quy ước | `lec-06-topic-18` | Kiến thức tiên quyết; Nhận xét 06.2 | 1,5 |
-| `lec06-s01-02` | Mục tiêu học tập | `lec-06-topic-01` | Mục tiêu học tập | 1 |
-| `lec06-s01-07` | Nội dung | `lec-06-topic-01` | — | 0,5 |
-| `lec06-s01-08` | Vấn đề trung tâm | `lec-06-topic-01` | Hệ quả 06.8 (dòng 2) | 1,5 |
-| `lec06-s01-03` | Ví dụ: kho một triệu tài liệu | `lec-06-topic-01` | Ví dụ 06.1 | 1,5 |
-| `lec06-s01-04` | Bài toán tìm cặp tương đồng | `lec-06-topic-01` | Định nghĩa 06.1 | 2 |
-| `lec06-s01-05` | Câu hỏi về bài toán tìm cặp | `lec-06-topic-01` | Bài tập 06.1(b, c); Nhận xét 06.2 | 1,5 |
-| `lec06-s02-00` | 2. Phân dải chữ ký MinHash | `lec-06-topic-02` | — | 0,5 |
-| `lec06-s02-01` | Dải, khóa dải và cặp ứng viên | `lec-06-topic-02` | Định nghĩa 06.3 | 1 |
-| `lec06-s02-06` | Ví dụ: năm cột, dải ba hàng | `lec-06-topic-02` | Ví dụ 06.2 | 1,5 |
-| `lec06-s02-02` | Ví dụ: bốn tập đặc trưng | `lec-06-topic-02` | Ví dụ 06.3 | 1,5 |
-| `lec06-s02-03` | Ví dụ: bốn tập đặc trưng, thùng của dải 1 | `lec-06-topic-02` | Ví dụ 06.3 | 1,5 |
-| `lec06-s02-04` | Ví dụ: bốn tập đặc trưng, hợp qua hai dải | `lec-06-topic-02` | Ví dụ 06.3 | 1,5 |
-| `lec06-s02-05` | Ví dụ: bốn tập đặc trưng, xác minh | `lec-06-topic-02` | Ví dụ 06.3 | 2 |
-| `lec06-s02-07` | Thuật toán: phân dải và xác minh | `lec-06-topic-02` | Định nghĩa 06.3; Thuật toán 06.4 | 1,5 |
-| `lec06-s02-08` | Thuật toán: phân dải và xác minh | `lec-06-topic-02` | Thuật toán 06.4 | 3 |
-| `lec06-s02-09` | Tính đúng: phân dải và xác minh | `lec-06-topic-02` | Mệnh đề 06.5 | 1,5 |
-| `lec06-s02-15` | Tính đúng: phân dải và xác minh | `lec-06-topic-02` | Mệnh đề 06.5; Nhận xét 06.6 | 1 |
-| `lec06-s02-10` | Xác suất trùng một dải | `lec-06-topic-03` | Ví dụ 06.4 | 2 |
-| `lec06-s02-11` | Xác suất thành ứng viên | `lec-06-topic-03` | Định lý 06.7; Hệ quả 06.8 | 2 |
-| `lec06-s02-12` | Đường cong S và chọn số dải | `lec-06-topic-03` | Ví dụ 06.5; Mệnh đề 06.9; Nhận xét 06.10 | 2 |
-| `lec06-s02-13` | Chi phí: phân dải và xác minh | `lec-06-topic-04` | Mệnh đề 06.11 | 2,5 |
-| `lec06-s02-16` | Chi phí: bộ nhớ và trường hợp xấu nhất | `lec-06-topic-04` | Ví dụ 06.6; Nhận xét 06.12; Mệnh đề 06.13 | 1,5 |
-| `lec06-s02-14` | Câu hỏi về phân dải | `lec-06-topic-02, lec-06-topic-03` | Bài tập 06.2(b), 06.3(b, c) | 2,5 |
-| `lec06-s03-00` | 3. Khoảng cách và họ nhạy cảm | `lec-06-topic-05` | — | 0,5 |
-| `lec06-s03-01` | Độ đo khoảng cách | `lec-06-topic-05` | Ví dụ 06.7 | 1,5 |
-| `lec06-s03-02` | Độ đo khoảng cách và chuẩn véc-tơ | `lec-06-topic-05` | Định nghĩa 06.14 | 2 |
-| `lec06-s03-03` | Khoảng cách Jaccard | `lec-06-topic-05` | Mệnh đề 06.15 | 2 |
-| `lec06-s03-04` | Khoảng cách góc | `lec-06-topic-05` | Định nghĩa 06.16; Ví dụ 06.8; Nhận xét 06.17 | 2 |
-| `lec06-s03-05` | Khoảng cách chỉnh sửa | `lec-06-topic-05` | Ví dụ 06.9; Định nghĩa 06.18; Mệnh đề 06.19 | 2 |
-| `lec06-s03-06` | Khoảng cách Hamming | `lec-06-topic-05` | Ví dụ 06.10; Định nghĩa 06.20; Nhận xét 06.21 | 1,5 |
-| `lec06-s03-07` | Họ băm nhạy cảm theo tính cục bộ | `lec-06-topic-06` | Định nghĩa 06.22 | 2,5 |
-| `lec06-s03-08` | Ví dụ: họ MinHash theo Jaccard | `lec-06-topic-06` | Hệ quả 06.23; Ví dụ 06.11 | 1,5 |
-| `lec06-s03-09` | Phép ghép đồng thời | `lec-06-topic-07` | Định nghĩa 06.25; Mệnh đề 06.26 | 2,5 |
-| `lec06-s03-10` | Phép ghép ít nhất một | `lec-06-topic-07` | Định nghĩa 06.25; Mệnh đề 06.26 | 2,5 |
-| `lec06-s03-11` | Ví dụ: hai thứ tự ghép trên 16 phép thử | `lec-06-topic-07` | Ví dụ 06.12 | 2,5 |
-| `lec06-s03-12` | Phân dải như phép ghép AND rồi OR | `lec-06-topic-07` | Nhận xét 06.27 | 1,5 |
-| `lec06-s03-13` | Câu hỏi về độ đo và phép ghép | `lec-06-topic-05, lec-06-topic-07` | Bài tập 06.5(c, d), 06.7 | 2,5 |
-| `lec06-s04-00` | 4. Các họ băm theo độ đo | `lec-06-topic-08` | — | 0,5 |
-| `lec06-s04-15` | Véc-tơ bit, hướng và điểm | `lec-06-topic-08` | Mục 4 (đoạn mở); Ví dụ 06.7, 06.8, 06.10; Nhận xét 06.27; Mệnh đề 06.26 | 1,5 |
-| `lec06-s04-01` | Họ băm chọn tọa độ | `lec-06-topic-08` | Ví dụ 06.13; Định nghĩa 06.28 | 1,5 |
-| `lec06-s04-02` | Tính nhạy cảm của họ chọn tọa độ | `lec-06-topic-08` | Mệnh đề 06.29; Nhận xét 06.30 | 2 |
-| `lec06-s04-03` | Hàm băm dấu theo siêu phẳng | `lec-06-topic-09` | Ví dụ 06.14; Định nghĩa 06.31 | 2 |
-| `lec06-s04-05` | Tính nhạy cảm của họ siêu phẳng | `lec-06-topic-09` | Định lý 06.32 | 2 |
-| `lec06-s04-04` | Ví dụ: chữ ký dấu của hai véc-tơ, ba pháp tuyến | `lec-06-topic-09` | Ví dụ 06.15 | 1,5 |
-| `lec06-s04-16` | Thuật toán: chữ ký dấu và ước lượng góc | `lec-06-topic-09` | Thuật toán 06.33 | 2 |
-| `lec06-s04-12` | Ước lượng góc từ chữ ký dấu | `lec-06-topic-09` | Định lý 06.32; Thuật toán 06.33; Tình huống 06.4 | 1 |
-| `lec06-s04-06` | Ví dụ: ba điểm trên trục thứ nhất | `lec-06-topic-10` | Ví dụ 06.16 | 1,5 |
-| `lec06-s04-07` | Họ chiếu có dịch ngẫu nhiên | `lec-06-topic-10` | Định nghĩa 06.34 | 1,5 |
-| `lec06-s04-08` | Xác suất chung thùng khi cố định hướng | `lec-06-topic-10` | Bổ đề 06.35 | 1 |
-| `lec06-s04-13` | Chứng minh: xác suất chung thùng khi cố định hướng | `lec-06-topic-10` | Bổ đề 06.35 | 2 |
-| `lec06-s04-09` | Tính nhạy cảm của họ chiếu hai chiều | `lec-06-topic-10` | Định lý 06.36; Nhận xét 06.37 | 2 |
-| `lec06-s04-10` | Chi phí: chữ ký theo ba họ | `lec-06-topic-17` | Mệnh đề 06.38 | 1,5 |
-| `lec06-s04-11` | Câu hỏi về các họ theo độ đo | `lec-06-topic-08, lec-06-topic-09, lec-06-topic-10` | Bài tập 06.8, 06.9(a), 06.10(a, c) | 2,5 |
-| `lec06-s05-00` | 5. Ứng dụng tìm cặp tương đồng | `lec-06-topic-11` | — | 0,5 |
-| `lec06-s05-01` | Đối sánh thực thể | `lec-06-topic-11` | Định nghĩa 06.39; Nhận xét 06.40 | 2 |
-| `lec06-s05-09` | Ví dụ: chấm điểm tên Bill và William | `lec-06-topic-11` | Ví dụ 06.17; Mệnh đề 06.19 | 1,5 |
-| `lec06-s05-10` | Kiểm kết quả đối sánh bằng trường ngày | `lec-06-topic-19` | Tình huống 06.1; Nhận xét 06.40 | 2 |
-| `lec06-s05-02` | Hàm ba ô cho vân tay | `lec-06-topic-12` | Định nghĩa 06.41 | 1,5 |
-| `lec06-s05-03` | Ví dụ: xác suất va chạm của hàm ba ô | `lec-06-topic-12` | Mệnh đề 06.42 | 2 |
-| `lec06-s05-04` | Phép ghép trong đối sánh vân tay | `lec-06-topic-12` | Ví dụ 06.18; Tình huống 06.2 | 2 |
-| `lec06-s05-05` | Bản tin gần trùng | `lec-06-topic-13` | Định nghĩa 06.43 | 1,5 |
-| `lec06-s05-07` | Ví dụ: shingle theo từ dừng | `lec-06-topic-13` | Ví dụ 06.19 | 1 |
-| `lec06-s05-11` | Ví dụ: bản tin gần trùng, 20 dải 5 hàng | `lec-06-topic-19` | Tình huống 06.3 | 1,5 |
-| `lec06-s05-06` | Câu hỏi về đối sánh thực thể và vân tay | `lec-06-topic-11, lec-06-topic-12` | Bài tập 06.12, 06.13 | 1,5 |
-| `lec06-s05-08` | Câu hỏi về shingle theo từ dừng | `lec-06-topic-13` | Bài tập 06.14 | 1 |
-| `lec06-s06-00` | 6. Tổng kết và tự kiểm tra | `lec-06-topic-14` | — | 0,5 |
-| `lec06-s06-09` | Khung tìm cặp bốn khối | `lec-06-topic-14` | Ví dụ 06.1; sơ đồ Mục 1 | 1 |
-| `lec06-s06-05` | Kết quả và giả thiết không được bỏ | `lec-06-topic-14` | Mệnh đề 06.5; Định lý 06.7; Định nghĩa 06.22; Mệnh đề 06.26, 06.29; Định lý 06.32, 06.36; Mệnh đề 06.42; Nhận xét 06.40 | 2 |
-| `lec06-s06-02` | Thuật toán, bảo đảm và chi phí | `lec-06-topic-14` | Thuật toán 06.4, 06.33; Mệnh đề 06.11, 06.38 | 1,5 |
-| `lec06-s06-01` | Câu trả lời cho vấn đề trung tâm | `lec-06-topic-14` | Tóm tắt chương; Ví dụ 06.4, 06.12, 06.18; Mệnh đề 06.13 | 2 |
-| `lec06-s06-03` | Câu hỏi tự kiểm tra | `lec-06-topic-16` | Bài tập 06.3(a), 06.4, 06.6, 06.11 | 2,5 |
-| `lec06-s06-08` | Nguồn và tài liệu đọc | `lec-06-topic-15` | Hướng dẫn đọc thêm và tài liệu tham khảo | 0,5 |
-| `lec06-s07-00` | 7. Bài tập vận dụng | `lec-06-topic-16` | — | 0,5 |
-| `lec06-s07-01` | Bài tập: bảng giá trị đường cong S | `lec-06-topic-16` | Bài tập 06.20 | 6 |
-| `lec06-s07-11` | Bài tập: bảng giá trị đường cong S | `lec-06-topic-16` | Bài tập 06.20, lời giải | 5,5 |
-| `lec06-s07-02` | Bài tập: nghiệm một nửa của đường cong S | `lec-06-topic-16` | Bài tập 06.21 | 3 |
-| `lec06-s07-12` | Bài tập: nghiệm một nửa của đường cong S | `lec-06-topic-16` | Bài tập 06.21, lời giải | 3 |
-| `lec06-s07-03` | Bài tập: xác suất qua nhiều tầng ghép | `lec-06-topic-16` | Bài tập 06.22 | 5 |
-| `lec06-s07-13` | Bài tập: xác suất qua nhiều tầng ghép | `lec-06-topic-16` | Bài tập 06.22, lời giải | 5 |
-| `lec06-s07-04` | Bài tập: hàm chọn tọa độ trên bốn véc-tơ | `lec-06-topic-16` | Bài tập 06.23 | 3 |
-| `lec06-s07-14` | Bài tập: hàm chọn tọa độ trên bốn véc-tơ | `lec-06-topic-16` | Bài tập 06.23, lời giải | 3 |
-| `lec06-s07-05` | Bài tập: chữ ký dấu của ba véc-tơ | `lec-06-topic-16` | Bài tập 06.24 | 5 |
-| `lec06-s07-15` | Bài tập: chữ ký dấu của ba véc-tơ | `lec-06-topic-16` | Bài tập 06.24, lời giải | 5 |
-| `lec06-s07-06` | Bài tập: thùng chiếu trên ba trục | `lec-06-topic-16` | Bài tập 06.25 | 4 |
-| `lec06-s07-16` | Bài tập: thùng chiếu trên ba trục | `lec-06-topic-16` | Bài tập 06.25, lời giải | 4 |
-| `lec06-s07-07` | Bài tập: hai cấu trúc ghép cho vân tay | `lec-06-topic-16` | Bài tập 06.28 | 4 |
-| `lec06-s07-17` | Bài tập: hai cấu trúc ghép cho vân tay | `lec-06-topic-16` | Bài tập 06.28, lời giải | 4 |
+## 13. Đề xuất sửa ghi chú
 
-Tổng phút theo mạch: mạch 1: 10; mạch 2: 29; mạch 3: 27; mạch 4: 26; mạch 5: 18; mạch 6: 10; mạch 7: 60. Phần giảng 120 phút, bài tập 60 phút.
+Không thấy lỗi lập luận trong ghi chú (gói kiểm đạt, các số của storyboard tính lại khớp). Đề xuất cho tác giả, không chặn deck:
 
-## Ánh xạ `data-slide-id` ↔ `note-topic-id` (căn chỉnh 2026-10-14, lịch sử)
+1. Mục tiêu 5 của ghi chú "Chứng minh xác suất cùng dấu theo góc giữa hai véc-tơ" dài 13 âm tiết, vượt 12 của NT34 (điều phối viên, 2026-12-23: không phải ngoại lệ). Deck dùng "Chứng minh xác suất cùng dấu theo góc" (9 âm tiết); đề xuất sửa ghi chú cho khớp.
+2. Thuật ngữ "băm nhạy cảm cục bộ" (Bài 06) và "băm theo tính cục bộ" (Bài 01) chưa thống nhất (câu hỏi Q1 của dàn ý); deck dùng tên của ghi chú Bài 06.
+3. Tình huống 06.2 (ghi chú dòng 1544): "$1-(1-0{,}0150)^2\approx0{,}0297$" cho $0{,}029775\approx0{,}0298$ khi tính đúng biểu thức đã viết; giá trị đúng $0{,}029680\approx0{,}0297$ cần viết $1-(1-0{,}01495)^2$. Deck (`s07-12`) viết $1-(1-0{,}01495)^2\approx0{,}0297$.
+4. Thuật toán 06.13 (ghi chú dòng 633): "nếu $r$ không chia hết $n$" đọc được theo hai chiều; đề xuất "nếu $r$ không là ước của $n$" như listing `s03-04`.
+5. Mục tiêu 5 không có bài tập nào kiểm động từ "chứng minh" (`exercises.md`, bảng mục tiêu); đề xuất thêm một câu tự kiểm tra có lời giải đòi một bước chứng minh Định lý 06.30 (vì sao hai cung khác dấu cho $\theta/\pi$). Deck đặt câu hỏi đó ở `s05-05`.
+6. **Ví dụ 06.16 (ghi chú §5.3):** ba điểm $w_1$, $w_2$, $w_3$ minh họa "biên cố định tách cặp gần" bằng cặp cách $\sqrt2$ với đoạn dài 1, nhưng $\sqrt2>a/2=0{,}5$, nên đó không phải cặp gần của Định lý 06.34 (nhận xét mạch 5 vòng 1, mức nghiêm trọng). Deck `s05-08` dùng cặp $(\pm\varepsilon,0)$ của chính ghi chú (đoạn sau Định lý 06.34) với $\varepsilon=0{,}25$, $a=1$. Đề xuất sửa ví dụ của ghi chú theo cặp này.
+7. **Mã giả RÚT-HÀM-CHIẾU:** nhận xét mạch 5 đề xuất listing cho họ chiếu có dịch; ghi chú chưa có khối thuật toán này, nên deck chưa thêm (NT3). Đề xuất tác giả quyết định có thêm khối vào §5.3 không.
+8. **LẬP-THÙNG, XÁC-MINH dùng chung cho hai bài toán** (nhận xét toàn bài vòng 3): đề xuất LẬP-THÙNG nhận hàm khóa và XÁC-MINH nhận điều kiện giữ, để Thuật toán 06.23 gọi lại đúng hai thủ tục của Thuật toán 06.6; hiện listing `s04-06` viết lại vòng lập thùng.
+9. **Câu "sót đắt" ở §3.2 (dòng 652):** thêm vế "$s_{1/2}\le t$ chỉ bảo đảm $P(t)\ge1/2$"; với $n=100$, $t=0{,}8$ biến thể vẫn trả $(10,10)$, sót $0{,}32$ (deck `s03-06`, `s03-09` nói đúng điều này).
+10. **Bước xác minh của Spark `BucketedRandomProjectionLSH` (§1.2):** một câu về cách thư viện tính khoảng cách và lọc ngưỡng, để ô "—" ở `s01-11` có nội dung.
+11. **Ví dụ "một hàng: 3 lần Jaccard thay 6" (cuối §1):** deck `s01-07` suy số này từ hai hàng chữ ký của Ví dụ 06.1; đề xuất thêm một câu vào ghi chú (P1).
 
-| `data-slide-id` | Tiêu đề trang | `note-topic-id` | Số hiệu trong ghi chú | Phút |
-|---|---|---|---|---:|
-| `lec06-s01-01` | Tìm cặp tương đồng bằng LSH | `lec-06-topic-01` | mở chương | 0,5 |
-| `lec06-s01-06` | Tiên quyết và quy ước | `lec-06-topic-18` | Kiến thức tiên quyết; Nhận xét 06.2 | 1,5 |
-| `lec06-s01-02` | Mục tiêu học tập | `lec-06-topic-01` | Mục tiêu học tập | 1 |
-| `lec06-s01-07` | Nội dung | `lec-06-topic-01` | — | 0,5 |
-| `lec06-s01-08` | Vấn đề trung tâm | `lec-06-topic-01` | Hệ quả 06.8 (dòng 2) | 1,5 |
-| `lec06-s01-03` | Ví dụ: kho một triệu tài liệu | `lec-06-topic-01` | Ví dụ 06.1 | 1,5 |
-| `lec06-s01-04` | Bài toán tìm cặp tương đồng | `lec-06-topic-01` | Định nghĩa 06.1 | 2 |
-| `lec06-s01-05` | Câu hỏi về bài toán tìm cặp | `lec-06-topic-01` | Bài tập 06.1; Nhận xét 06.2 | 1,5 |
-| `lec06-s02-00` | 2. Phân dải chữ ký MinHash | `lec-06-topic-02` | — | 0,5 |
-| `lec06-s02-01` | Dải, khóa dải và cặp ứng viên | `lec-06-topic-02` | Định nghĩa 06.3 | 1 |
-| `lec06-s02-06` | Ví dụ: năm cột, dải ba hàng | `lec-06-topic-02` | Ví dụ 06.2 | 1,5 |
-| `lec06-s02-02` | Ví dụ: bốn tập đặc trưng | `lec-06-topic-02` | Ví dụ 06.3 | 1,5 |
-| `lec06-s02-03` | Ví dụ: bốn tập đặc trưng, thùng của dải 1 | `lec-06-topic-02` | Ví dụ 06.3 | 1,5 |
-| `lec06-s02-04` | Ví dụ: bốn tập đặc trưng, hợp qua hai dải | `lec-06-topic-02` | Ví dụ 06.3 | 1,5 |
-| `lec06-s02-05` | Ví dụ: bốn tập đặc trưng, xác minh | `lec-06-topic-02` | Ví dụ 06.3 | 2 |
-| `lec06-s02-07` | Thuật toán: phân dải và xác minh | `lec-06-topic-02` | Định nghĩa 06.3; Thuật toán 06.4 | 1,5 |
-| `lec06-s02-08` | Thuật toán: phân dải và xác minh | `lec-06-topic-02` | Thuật toán 06.4 | 3 |
-| `lec06-s02-09` | Tính đúng: phân dải và xác minh | `lec-06-topic-02` | Mệnh đề 06.5 | 1,5 |
-| `lec06-s02-15` | Tính đúng: phân dải và xác minh | `lec-06-topic-02` | Mệnh đề 06.5; Nhận xét 06.6 | 1 |
-| `lec06-s02-10` | Xác suất trùng một dải | `lec-06-topic-03` | Ví dụ 06.4 | 2 |
-| `lec06-s02-11` | Xác suất thành ứng viên | `lec-06-topic-03` | Định lý 06.7; Hệ quả 06.8 | 2 |
-| `lec06-s02-12` | Đường cong S và chọn số dải | `lec-06-topic-03` | Ví dụ 06.5; Mệnh đề 06.9; Nhận xét 06.10 | 2,5 |
-| `lec06-s02-13` | Chi phí: phân dải và xác minh | `lec-06-topic-04` | Mệnh đề 06.11 | 2,5 |
-| `lec06-s02-16` | Chi phí: bộ nhớ và trường hợp xấu nhất | `lec-06-topic-04` | Ví dụ 06.6; Nhận xét 06.12; Mệnh đề 06.13 | 1,5 |
-| `lec06-s02-14` | Câu hỏi về phân dải | `lec-06-topic-02, lec-06-topic-03` | Bài tập 06.2, 06.3 | 3 |
-| `lec06-s03-00` | 3. Khoảng cách và họ nhạy cảm | `lec-06-topic-05` | — | 0,5 |
-| `lec06-s03-01` | Độ đo khoảng cách | `lec-06-topic-05` | Ví dụ 06.7 | 1,5 |
-| `lec06-s03-02` | Độ đo khoảng cách và chuẩn vector | `lec-06-topic-05` | Định nghĩa 06.14 | 2 |
-| `lec06-s03-03` | Khoảng cách Jaccard | `lec-06-topic-05` | Mệnh đề 06.15 | 2 |
-| `lec06-s03-04` | Khoảng cách góc | `lec-06-topic-05` | Định nghĩa 06.16; Ví dụ 06.8; Nhận xét 06.17 | 2 |
-| `lec06-s03-05` | Khoảng cách chỉnh sửa | `lec-06-topic-05` | Ví dụ 06.9; Định nghĩa 06.18; Mệnh đề 06.19 | 2 |
-| `lec06-s03-06` | Khoảng cách Hamming | `lec-06-topic-05` | Ví dụ 06.10; Định nghĩa 06.20; Nhận xét 06.21 | 1,5 |
-| `lec06-s03-07` | Họ băm nhạy cảm theo tính cục bộ | `lec-06-topic-06` | Định nghĩa 06.22 | 3 |
-| `lec06-s03-08` | Ví dụ: họ MinHash theo Jaccard | `lec-06-topic-06` | Hệ quả 06.23; Ví dụ 06.11 | 1,5 |
-| `lec06-s03-09` | Phép ghép đồng thời | `lec-06-topic-07` | Định nghĩa 06.25; Mệnh đề 06.26 | 2,5 |
-| `lec06-s03-10` | Phép ghép ít nhất một | `lec-06-topic-07` | Định nghĩa 06.25; Mệnh đề 06.26 | 2,5 |
-| `lec06-s03-11` | Ví dụ: hai thứ tự ghép trên 16 phép thử | `lec-06-topic-07` | Ví dụ 06.12 | 2,5 |
-| `lec06-s03-12` | Phân dải như phép ghép AND rồi OR | `lec-06-topic-07` | Nhận xét 06.27 | 1,5 |
-| `lec06-s03-13` | Câu hỏi về độ đo và phép ghép | `lec-06-topic-05, lec-06-topic-07` | Bài tập 06.5, 06.7 | 3 |
-| `lec06-s04-00` | 4. Các họ băm theo độ đo | `lec-06-topic-08` | — | 0,5 |
-| `lec06-s04-14` | Thuật toán: tìm cặp với họ nhạy cảm | `lec-06-topic-07` | Thuật toán 06.4; Mệnh đề 06.26 | 1,5 |
-| `lec06-s04-01` | Họ băm chọn tọa độ | `lec-06-topic-08` | Ví dụ 06.13; Định nghĩa 06.28 | 1,5 |
-| `lec06-s04-02` | Tính nhạy cảm của họ chọn tọa độ | `lec-06-topic-08` | Mệnh đề 06.29; Nhận xét 06.30 | 2 |
-| `lec06-s04-03` | Hàm băm dấu theo siêu phẳng | `lec-06-topic-09` | Ví dụ 06.14; Định nghĩa 06.31 | 2 |
-| `lec06-s04-05` | Tính nhạy cảm của họ siêu phẳng | `lec-06-topic-09` | Định lý 06.32 | 2,5 |
-| `lec06-s04-04` | Ví dụ: chữ ký dấu của hai vector, ba pháp tuyến | `lec-06-topic-09` | Ví dụ 06.15 | 1,5 |
-| `lec06-s04-12` | Ước lượng góc từ chữ ký dấu | `lec-06-topic-09` | Thuật toán 06.33 | 1 |
-| `lec06-s04-06` | Ví dụ: ba điểm trên trục thứ nhất | `lec-06-topic-10` | Ví dụ 06.16 | 1,5 |
-| `lec06-s04-07` | Họ chiếu có dịch ngẫu nhiên | `lec-06-topic-10` | Định nghĩa 06.34 | 2 |
-| `lec06-s04-08` | Xác suất chung thùng khi cố định hướng | `lec-06-topic-10` | Bổ đề 06.35 | 1 |
-| `lec06-s04-13` | Chứng minh: xác suất chung thùng khi cố định hướng | `lec-06-topic-10` | Bổ đề 06.35 | 2 |
-| `lec06-s04-09` | Tính nhạy cảm của họ chiếu hai chiều | `lec-06-topic-10` | Định lý 06.36; Nhận xét 06.37 | 2,5 |
-| `lec06-s04-10` | Chi phí: chữ ký theo ba họ | `lec-06-topic-17` | Mệnh đề 06.38 | 1,5 |
-| `lec06-s04-11` | Câu hỏi về các họ theo độ đo | `lec-06-topic-08, lec-06-topic-09, lec-06-topic-10` | Bài tập 06.8–06.10 | 2,5 |
-| `lec06-s05-00` | 5. Ứng dụng tìm cặp tương đồng | `lec-06-topic-11` | — | 0,5 |
-| `lec06-s05-01` | Đối sánh thực thể | `lec-06-topic-11` | Định nghĩa 06.39; Nhận xét 06.40; Tình huống 06.1 | 2,5 |
-| `lec06-s05-02` | Họ băm ba ô cho vân tay | `lec-06-topic-12` | Định nghĩa 06.41 | 2 |
-| `lec06-s05-03` | Ví dụ: xác suất va chạm của hàm ba ô | `lec-06-topic-12` | Mệnh đề 06.42 | 2,5 |
-| `lec06-s05-04` | Phép ghép trong đối sánh vân tay | `lec-06-topic-12` | Ví dụ 06.18; Tình huống 06.2 | 2,5 |
-| `lec06-s05-05` | Bản tin gần trùng | `lec-06-topic-13` | Định nghĩa 06.43; Tình huống 06.3 | 1,5 |
-| `lec06-s05-07` | Ví dụ: shingle theo từ dừng | `lec-06-topic-13` | Ví dụ 06.19 | 1,5 |
-| `lec06-s05-06` | Câu hỏi về đối sánh thực thể và vân tay | `lec-06-topic-11, lec-06-topic-12` | Bài tập 06.12, 06.13 | 1,5 |
-| `lec06-s05-08` | Câu hỏi về shingle theo từ dừng | `lec-06-topic-13` | Bài tập 06.14 | 1 |
-| `lec06-s06-00` | 6. Tổng kết và tự kiểm tra | `lec-06-topic-14` | — | 0,5 |
-| `lec06-s06-05` | Kết quả và giả thiết không được bỏ | `lec-06-topic-14` | Mệnh đề 06.5; Định lý 06.7; Định nghĩa 06.22; Mệnh đề 06.26, 06.29; Định lý 06.32, 06.36; Mệnh đề 06.42; Nhận xét 06.40 | 2 |
-| `lec06-s06-02` | Thuật toán, bảo đảm và chi phí | `lec-06-topic-14` | Thuật toán 06.4, 06.33; Mệnh đề 06.11, 06.38 | 1,5 |
-| `lec06-s06-01` | Câu trả lời cho vấn đề trung tâm | `lec-06-topic-14` | Tóm tắt chương; Mệnh đề 06.13 | 2 |
-| `lec06-s06-03` | Câu hỏi tự kiểm tra | `lec-06-topic-16` | Bài tập 06.3, 06.4; Nhận xét 06.10 | 2,5 |
-| `lec06-s06-04` | Câu hỏi tự kiểm tra | `lec-06-topic-16` | Bài tập 06.7, 06.11; Mệnh đề 06.38 | 2 |
-| `lec06-s06-08` | Nguồn và tài liệu đọc | `lec-06-topic-15` | Hướng dẫn đọc thêm và tài liệu tham khảo | 0,5 |
-| `lec06-s07-00` | 7. Bài tập vận dụng | `lec-06-topic-16` | — | 0,5 |
-| `lec06-s07-01` | Bài tập: bảng giá trị đường cong S | `lec-06-topic-16` | Bài tập 06.20 | 11,5 |
-| `lec06-s07-02` | Bài tập: nghiệm một nửa của đường cong S | `lec-06-topic-16` | Bài tập 06.21 | 6 |
-| `lec06-s07-03` | Bài tập: xác suất qua nhiều tầng ghép | `lec-06-topic-16` | Bài tập 06.22 | 10 |
-| `lec06-s07-04` | Bài tập: hàm chọn tọa độ trên bốn vector | `lec-06-topic-16` | Bài tập 06.23 | 6 |
-| `lec06-s07-05` | Bài tập: chữ ký dấu của ba vector | `lec-06-topic-16` | Bài tập 06.24 | 10 |
-| `lec06-s07-06` | Bài tập: thùng chiếu trên ba trục | `lec-06-topic-16` | Bài tập 06.25 | 8 |
-| `lec06-s07-07` | Bài tập: hai cấu trúc ghép cho vân tay | `lec-06-topic-16` | Bài tập 06.28 | 8 |
+## 14. Điểm chờ điều phối viên
+
+1. Ngoại lệ `SYLL40` (trang "Tính đúng:" 47/50, 46/50) đã duyệt (2026-12-23); mục tiêu 5 rút về 9 âm tiết, không còn `OBJ12`.
+2. Lớp gốc `course-deck lecture-lsh` như deck cũ (quyết định 2026-12-23). Lớp CSS cho hình chồng lớp của `s02-06`, `s04-07` (kể cả việc mở rộng `handrun-stack`, hiện chỉ định nghĩa dưới lớp gốc của bài khác) do người viết deck đề xuất; storyboard chỉ ghi nhu cầu (mục 2).
+3. Trung vị phần giảng và cả deck 30 theo bộ đếm, không còn dư (cả deck đúng 40 trên 78 trang ≤ 30); 47 trang còn cách trần ≤ 2 (mục 10).
+4. Hai đề xuất sửa ghi chú mới (mục 13, mục 6–7): Ví dụ 06.16 và RÚT-HÀM-CHIẾU, chờ tác giả.
+
+## 15. Nhật ký
+
+- 2026-12-23: viết lại toàn bộ storyboard theo NT-DSFA-14, NT-DSFA-16, NT1–NT34 từ ghi chú 1342335 và tệp bài tập 48632b9; tác tử viết storyboard (Opus 5.5, `high`), `no-ai-slop` Edit. Bộ đếm mật độ: 0 trang vượt trần, trung vị phần giảng 30; nhãn hình 94, không nhãn dài hơn 5 âm tiết; bộ kiểm dòng không cảnh báo. Chưa vẽ hình, chưa qua cổng NT và vòng rà Codex.
+- 2026-12-23 (sau góp ý điều phối viên): `SYLL40` của `s02-08`, `s04-09` được duyệt; mục tiêu 5 rút thành "Chứng minh xác suất cùng dấu theo góc" (9 âm tiết) ở `s01-03`, mục 7, 11, 13, 14.
+- 2026-12-23 (sau cổng storyboard `cong-storyboard.md`, 0/3/16/24): sửa mọi mục, ghi ở "Phản hồi cổng". Phần giảng 72, recitation 13; bộ đếm 0 trang vượt trần, trung vị phần giảng 29; 83 nhãn, không nhãn dài hơn 5 âm tiết; bộ kiểm dòng không cảnh báo.
+- 2026-12-23 (sau vòng rà độc lập 1, tám báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong1.md` và phân loại `phan-loai-sb-v1.md`): sửa mạch 6, 7, 1 trước, rồi các chỗ "không rút ra được" ở mạch 2–5; ghi ở "Phản hồi vòng 1" và "Đề xuất vòng 1 chưa làm". Vẫn 72 + 13 trang; 28 hình (11 hình mới); bộ đếm 0 trang vượt trần, trung vị phần giảng và cả deck 30; 343 nhãn, không nhãn dài hơn 5 âm tiết; bộ kiểm dòng không cảnh báo. Lỗi số liệu ở `s05-08` sửa theo cặp $(\pm0{,}25,0)$ của ghi chú.
+- 2026-12-23 (sau vòng rà độc lập 2, tám báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong2.md` và phân loại `phan-loai-sb-v2.md`): sửa mạch 6, 1, 3, 4, 7, rồi mạch 2, 5; thêm H-R1b; đồng bộ mục 0–10; ghi ở "Phản hồi vòng 2" và "Đề xuất vòng 2 chưa làm". Phần giảng 72, recitation 13; bộ đếm 0 trang vượt trần, trung vị phần giảng và cả deck 30; 502 nhãn, không nhãn dài hơn 5 âm tiết; listing hai cột ≤ 38 ký tự.
+- 2026-12-23 (sau vòng rà độc lập 3, vòng cuối, tám báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong3.md`): lượt sửa gọn theo thứ tự mạch 6, 1, 5, rồi 2, 3, 4, 7; sửa lỗi "khác thùng với mọi hướng" và mâu thuẫn "sót đắt" giữa `s03-06`, `s03-09`; hai listing hai cột ≤ 34 ký tự; ghi ở "Phản hồi vòng 3" và "Đề xuất cho tác giả". Phần giảng 72, recitation 13; 0 trang vượt trần, trung vị phần giảng và cả deck 30. **Chốt sau 3 vòng.**
+
+## Phản hồi cổng
+
+Cổng storyboard 2026-12-23 (`scratchpad/lec06/cong-storyboard.md`): 0 chặn bàn giao, 3 nghiêm trọng, 16 trung bình, 24 nhẹ. Mọi mục đã sửa; cột "Xử lý" ghi chỗ sửa.
+
+| Mức độ | Trang | Vấn đề | Xử lý |
+|---|---|---|---|
+| nghiêm trọng | `s06-06` | trang có hình 54, bài tổng hợp từ Tình huống 06.2, trùng 06.28(b) | thay bằng "Bài tập: khoảng cách Jaccard và phép ghép" (Bài tập 06.12, cặp thứ nhất trên mặt trang, cặp thứ hai ở ghi chú diễn giả), không hình, 33/40; bỏ H19 |
+| nghiêm trọng | `s06-04` | "Xấu nhất không hơn so mọi cặp" ngược ghi chú dòng 490 | "Xấu nhất tốn hơn cả so mọi cặp; lợi ích nằm ở kỳ vọng của $Q$, $K$."; ghi chú diễn giả dẫn trường hợp (b) |
+| nghiêm trọng | `s02-06`, `s01-06`, `s01-09` | $Q$, $K$, $\mathcal C$ dùng trước định nghĩa | `s01-06` Đầu ra "$\mathcal C$ (tập ứng viên)"; `s02-05` Đầu ra "$Q$: số lượt *phát cặp*, $K=\lvert\mathcal C\rvert$"; mục 3 thêm $Q$, $T_J$, $T_h$, $T_d$ |
+| trung bình | `s07-13` | bài tập về nhà ngoài Tổng kết | thành `s06-08` (bảng hai cột "Mục", "Bài tập"; đánh dấu "đã chữa", "trên lớp"), trước "Tài liệu tham khảo"; recitation 13 trang |
+| trung bình | `s06-06`, `s07-11`, `s07-12` | bài tổng hợp phải lấy từ `exercises.md`, không trùng recitation | Bài tập 06.12 (mục 0.9, 12.11) |
+| trung bình | `s04-10` … `s04-12` | trình tự đánh giá, cải tiến | chi phí thành `s04-11`, hai thứ tự ghép `s04-12` (mục 12.12) |
+| trung bình | `s02-11`, `s04-11` | bảng chi phí thiếu cột "Đóng góp", hàng duyệt danh sách | hai bảng bốn cột "Bước", "Số lần", "Mỗi lần", "Đóng góp", thêm hàng "duyệt danh sách" $O(bC)$ |
+| trung bình | `s01-07`, `s03-05` | trắc nghiệm hai phương án | thêm (C) "số lớn hơn" và (C) $(3,4)$, quan niệm sai ở ghi chú diễn giả và mục 8 |
+| trung bình | `s02-01`, `s03-02`, `s03-07`, `s04-10`, `s05-04` | màu không có biểu diễn thứ hai | dòng thay số tô cùng macro (`\tA`, `\tB`, `\tD`); mục 0.13 |
+| trung bình | `s02-01`, `s04-10`, `s05-04`, `s05-10` | nhãn chú giải dài | mỗi nhãn ≤ 6 âm tiết (mục 4.2) |
+| trung bình | `s02-01`, `s04-01`, `s05-01` | câu hỏi, câu nối của mạch không trên mặt trang | dòng mở: "Cặp $s=0{,}8$ hay vào, cặp $s=0{,}3$ hiếm vào."; "Phân dải chỉ phục vụ Jaccard; mỗi độ đo khác cần một họ hàm thay vai MinHash."; "Hamming, góc, Euclid: mỗi độ đo một họ nhạy cảm." |
+| trung bình | `s02-00` … `s05-00` | công thức trên trang tiêu đề; lead dạng danh sách việc | lead nêu ý cốt lõi bằng lời, khóa không công thức |
+| trung bình | `s01-03`, mục 7 | mục tiêu 5, 6 không có trang sinh viên làm | `s05-05` thêm "Câu hỏi:" về $2\theta/2\pi$ có lời giải; `s06-07` câu 2 theo câu ôn của ghi chú (véc-tơ nhúng: chọn họ, bộ tham số); mục 7 thêm cột "Trang sinh viên làm"; đề xuất 13.5 |
+| trung bình | `s02-01`, `s02-09`, `s02-10` | thay số không dùng ví dụ của mạch | cặp $(1,4)$, $s=2/3$, $(2,2)$: $4/9$, $25/81$, $56/81$; H5 vẽ lại; $(20,5)$ sang ghi chú diễn giả |
+| trung bình | `s02-05`, `s04-06` | cột listing quá rộng | chú thích `▷` sát lệnh, chỉ số `x[c]`, cột ≤ 40 ký tự (mục 4.1) |
+| trung bình | mục 2, 14.3 | lớp CSS | lớp gốc `lecture-lsh`; lớp chồng lớp do người viết deck đề xuất (mục 2, 14.2) |
+| trung bình | `s06-02`, `s06-03`, `s06-05` | bảng tổng kết thiếu kết quả, tên cột | hàng $s_{1/2}$, $\mathbb E[K]$ ở `s06-02`, họ chọn tọa độ ở `s06-03`; cột "Công thức hoặc thuật toán", "Vì sao đúng" |
+| trung bình | toàn deck | trang sát trần, trung vị 30 | 0 vượt trần, trung vị phần giảng 29; các trang được nêu hạ 2–12 đơn vị (mục 10) |
+| trung bình | `s04-10`, `s04-13`, `s07-01` … `s07-04` | thứ tự $(r,b)$, $(b,r)$ lẫn | $(b,r)$ khắp deck; đề 06.15 ghi "$r=3$, $b=10$" (mục 12.13) |
+| nhẹ | `s05-02` | "$(1,3,0{,}8;0{,}4)$" | "$(1;\,3;\,0{,}8;\,0{,}4)$" |
+| nhẹ | `s05-05` | "hai cung dài $\theta$" | "hai cung, mỗi cung $\theta$" |
+| nhẹ | `s06-06`, `s07-12` | làm tròn $0{,}0297$ | `s07-12` viết $1-(1-0{,}01495)^2\approx0{,}0297$ (biểu thức và giá trị khớp; viết $1-0{,}985^2$ thì phải là $0{,}0298$); mục 9; đề xuất 13.3 |
+| nhẹ | `s03-04` | "không chia hết" | "nếu r không là ước của n"; đề xuất 13.4 |
+| nhẹ | `s03-08`, H7 | cận viết như giá trị | "xác minh tới khoảng 2,8 giờ, so với tới 579 ngày"; nhãn «tới 2,8 giờ», «tới 579 ngày» |
+| nhẹ | `s06-01` | thiếu cấu trúc và giả thiết | dòng "Phân dải $(20,5)$, hoán vị đều, độc lập: một lượt đọc chữ ký thay $5\cdot10^{11}$ lần so."; số ứng viên giả, sót sang ghi chú diễn giả |
+| nhẹ | `s01-05`, H1 | hình vẽ sẵn lời giải | H1 chỉ vẽ bài toán (`bai-toan-kho-slide.svg`) |
+| nhẹ | `s01-02` | thiếu "Nhắc lại" cho chỉ mục băm, $\widehat s$ | dòng "$\widehat s$: tỉ lệ hàng trùng; chỉ mục băm gom khóa trùng vào một thùng (bucket)." |
+| nhẹ | `s02-01` | $z_c$ trước định nghĩa | mệnh đề nêu bằng lời, công thức không dùng $z$ |
+| nhẹ | `s04-01` | $L_q$ chưa định nghĩa | dòng $L_1$, $L_\infty$, $L_q$ sang ghi chú diễn giả |
+| nhẹ | `s07-01` | câu tổ chức lớp trong ghi chú diễn giả | chuyển sang trường "Việc của sinh viên" |
+| nhẹ | `s07-11`, `s07-09` | đề recitation đổi dữ kiện, thiếu "(a–c)" | dữ kiện của sách (0,2; 0,8; ba ô); "MMDS Bài 3.7.5(a–c)" |
+| nhẹ | `s06-08` cũ (nay `s06-09`) | thiếu liên kết "Bài tập", dòng Bài 07; 60/60 | hai liên kết "Ghi chú bài giảng · Bài tập" có `&deck=`, dòng "Bài 07: chỉ mục hàng xóm gần đúng."; 57/60 |
+| nhẹ | `s05-06` | thiếu dòng ý tưởng | "Góc ước lượng bằng $\pi$ nhân tỉ lệ vị trí khác dấu."; so sánh với MinHash ở ghi chú diễn giả |
+| nhẹ | mục 4.3; `s02-01`, `s04-10` | không phân kết quả chính, phụ; thiếu "Chứng minh." | cột "Loại" ở mục 4.3; dòng "**Chứng minh.**" trên hai trang |
+| nhẹ | `s02-07` | "sinh ứng viên giả" | "Bỏ $j$ khỏi khóa: phát cặp ngoài tập ứng viên, $P_{b,r}(s)$ không còn đúng." |
+| nhẹ | `s04-06` | chỉ số `x_c` | listing dùng `x[c]`, `x[c′]` theo quy ước mục 2 |
+| nhẹ | `s01-08`, `s06-04` | ô mơ hồ; ô "—" | "ứng dụng tự tính", "thư viện tự tính", "Jaccard và tương đồng chỉnh sửa" (6 từ, CELL6); tiêu đề "… trong hệ thống thật"; bất biến CHỮ-KÝ-DẤU "sau lượt $i$, $\sigma_1,\ldots,\sigma_i$ đúng dấu" |
+| nhẹ | mục 8, `s01-10` | hai phép tính ở mạch 1 | ghi ngoại lệ ở mục 8 |
+| nhẹ | `s05-04` | thay số $\theta=\pi/3$ | hai véc-tơ bốn chiều, $\theta\approx0{,}664$: $1-0{,}211=0{,}789$; $\pi/3$ sang ghi chú diễn giả |
+| nhẹ | mục 3 | thiếu trang nhắc lại, $Q$, $T_h$, $T_d$ | cột "Nhắc lại ở", thêm các ký hiệu |
+| nhẹ | mục 10, 4.1 | số ghi lệch | bảng mục 10 sinh lại từ bộ đếm; listing 12 và 11 dòng (mục 4.1) |
+| nhẹ | `s07-13` | tên tệp mã trên mặt trang | hàng "thực hành": 06.30, 06.31 (gói mã Bài 06) ở `s06-08`, không tên tệp |
+| nhẹ | `s07-12` | "một nhóm sót ít hơn" | "Ít nhất một $2\,048$ hàm sót ít hơn khoảng 130 lần." |
+
+
+## Phản hồi vòng 1
+
+Vòng rà độc lập 1 (Claude CLI, tám báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong1.md`), phân loại của điều phối viên `phan-loai-sb-v1.md`. Thứ tự sửa theo ưu tiên: mạch 6, mạch 7, mạch 1, rồi mọi chỗ "không rút ra được" ở mạch 2–5. Số trang giữ 72 + 13; câu khẳng định của mỗi hình nằm trên mặt trang và được đếm (NT30); mọi nhãn ≤ 5 âm tiết.
+
+| Báo cáo | Chỗ "không rút ra được" hay đề xuất | Đã làm | Trang |
+|---|---|---|---|
+| mạch 6 | câu hỏi trung tâm không đứng trước bảng | `s06-01` mở bằng hộp câu hỏi, phễu H21 ba lớp, "**Kết luận:**" có điều kiện | `s06-01` |
+| mạch 6 | bảng không kể lại được thuật toán, bảo đảm, vì sao đúng | cột "Thuật toán, Ý tưởng, Ví dụ trong bài, Bảo đảm, Vì sao đúng", dải công thức có nhãn $P$, $s_{1/2}$, $\mathbb E[K]$ | `s06-02` |
+| mạch 6 | khung họ nhạy cảm không có hình | cây chọn họ H22, ba dòng khung, bảo đảm, lý do | `s06-03` |
+| mạch 6 | A1–A8 | bất biến và chi phí bốn cột; cột "Khi bỏ"; bài tổng hợp có bảng bốn đại lượng; câu tự kiểm tra ngắn, câu 3 nêu họ; bảng bài tập về nhà có cột "Đã chữa"; dòng mở và Bài 07 | `s06-04` … `s06-09` |
+| mạch 7 | lời giải không có hình hay bảng có nhãn | H-R2 (ba đường, $s_{1/2}$, xấp xỉ), H-R3 (bốn chuỗi), bảng năm cột của bốn chuỗi, H-R5 (năm giá trị $\widehat\theta$), H-R6 (ba trục), H-R7 (lưới vân tay), bảng $p_F$, $p_T$ | `s07-04` … `s07-12` |
+| mạch 7 | "Nhắc lại:" và tên thủ tục | dòng nhắc lại có công thức nhãn; tên thủ tục trong lời giải | `s07-01`, `s07-03`, `s07-07`, `s07-10` |
+| mạch 1 | bài toán, ví dụ, ứng dụng không kể lại được | luận đề ngắn; $\mathrm{SIM}$ trong công thức; H1 hai kho; H23 ba vùng cặp; bảng $s$, $\widehat s$ và trắc nghiệm (A)/(B)/(C); bảng ứng dụng "Hệ thống, Tạo ứng viên, Xác minh"; H24 trục ba vùng; H25 ba điểm | `s01-01` … `s01-11` |
+| mạch 2 | vì sao cần một dải | H26 lũy thừa dải, câu "135 lần; còn $1/3$" | `s02-01` |
+| mạch 2 | ý tưởng đứng sau định nghĩa | đổi thứ tự: ý tưởng (H3), năm cột (H2), định nghĩa có dòng thay số | `s02-02` … `s02-04` |
+| mạch 2 | listing, chạy tay, cài đặt, tính đúng | nhãn bước khớp chạy tay; mỗi điểm cài đặt một số; "$\mathcal C$ là tập"; Kết luận của tính đúng; dòng "Trực quan." có số | `s02-05` … `s02-09` |
+| mạch 2 | ý tưởng chứng minh, chi phí | H5 vẽ lại cho $(20,5)$; cột "Bốn tập", tốt nhất, bộ nhớ $O(rC+K)$ | `s02-10`, `s02-11` |
+| mạch 3 | hai cấu hình, ngưỡng một nửa | H6 vẽ lại (bậc thang lý tưởng, hai miền, chấm «sót 32%»); ba nhãn công thức; dòng trực quan có số | `s03-01`, `s03-02` |
+| mạch 3 | chạy tay không trả lời câu hỏi về thuật toán | cột $(b,r)$ và "tốt nhất"; lời giải nêu lý do | `s03-04` … `s03-06` |
+| mạch 3 | kỳ vọng, kho một triệu, bài tập | tiêu đề "Kỳ vọng của phân dải"; bảng sáu cặp có hàng tổng; chuỗi "$P$ tăng"; H7 nhãn «$10^5$ phép/cặp»; dòng "Xác minh đắt / sót đắt" | `s03-07` … `s03-09` |
+| mạch 4 | mở mạch không nêu vấn đề | lead nêu vấn đề; hai véc-tơ của mạch 1 trên `s04-01` | `s04-00`, `s04-01` |
+| mạch 4 | họ nhạy cảm, MinHash | "Trực quan." nêu cơ chế $\mathrm c$ đứng đầu; H8 thành đồ thị với chấm «cận, không phải giá trị» | `s04-02`, `s04-03` |
+| mạch 4 | một hàm quá hẹp; listing; chạy tay | H9 thêm dải «một hàm»; dòng nối lý thuyết–mã; XÁC-MINH một lời gọi; H10 nhãn «hàm $i$: tọa độ $i$», khóa mẫu, cặp giả | `s04-05` … `s04-07` |
+| mạch 4 | cài đặt, tính đúng, bộ tham số, chi phí | mỗi điểm cài đặt kèm hậu quả; "đúng bằng" và dòng kiểm; thay số $(2,2)$ trên hai cặp bit; cột "Bốn véc-tơ", tốt nhất | `s04-08` … `s04-11` |
+| mạch 4 | hai thứ tự ghép, bài tập | khoảng cách $0{,}78$, $0{,}42$; H11 ghi hai công thức; dòng kiểm $0{,}8704\ge0{,}7399$ | `s04-12`, `s04-13` |
+| mạch 5 | ví dụ dẫn sai số liệu (nghiêm trọng) | cặp $(\pm0{,}25,0)$, $a=1$ của ghi chú; H15 vẽ lại; đề xuất sửa Ví dụ 06.16 (mục 13) | `s05-08` |
+| mạch 5 | mở mạch, đẳng hướng, bộ tham số | lead và dòng đầu nối với TẠO-ỨNG-VIÊN-THEO-HỌ; "mọi hướng như nhau"; bộ $(\pi/6,\pi/2,5/6,1/2)$; H13 thêm hai cặp | `s05-00` … `s05-04` |
+| mạch 5 | vì sao mỗi cung $\theta$ | câu hỏi và lời giải mới; H14 thêm hai đường vuông góc | `s05-05` |
+| mạch 5 | chữ ký dấu không nối với khung | dòng $\mathbb E[\widehat\theta]=\theta$ và vai trong RÚT-HÀM; cột dấu, hai dãy dấu trên mặt trang | `s05-06`, `s05-07` |
+| mạch 5 | họ chiếu không có chú giải; con số $1/3$ | nhãn (1) hình chiếu, (2) dời biên; thay số trên cặp mới; Bổ đề sang `s05-10`; "$\varphi$ đều" trên bước *Cặp xa*; H16, H17 thêm nhãn | `s05-09` … `s05-11` |
+| mạch 5 | bảng ba họ | cột "Rút", "Xác suất trùng"; dòng chuỗi chưa có họ | `s05-12` |
+| toàn bài | liên kết giữa các mạch không thấy trên mặt trang | lead `s02-00`, `s03-00`, `s04-00`, `s05-00` nêu giới hạn kế thừa | trang tiêu đề mạch |
+| toàn bài | sửa câu chữ mục C | "xác suất sót tính từ $s$"; "$\mathcal C$ là tập"; tiêu đề `s03-07`; cột "Khi bỏ" của `s06-05` dùng ví dụ ba pháp tuyến đã học | `s01-06`, `s02-07`, `s03-07`, `s06-05` |
+
+Đo sau vòng 1: 0 trang vượt trần; trung vị phần giảng và cả deck 30; 28 trang có hình, trung vị 29; 343 nhãn, không nhãn dài hơn 5 âm tiết; bộ kiểm dòng không cảnh báo (mục 10).
+
+## Đề xuất vòng 1 chưa làm
+
+| Báo cáo | Đề xuất | Lý do chưa làm |
+|---|---|---|
+| mạch 1, toàn bài | H1 vẽ thêm khung tạo ứng viên, xác minh (hộp "?") | cổng đã quyết H1 chỉ vẽ bài toán; `s06-01` có H21 là khung đã điền |
+| toàn bài | câu hỏi trung tâm phủ cả hai bài toán ("chỉ so những cặp nào") | NT11 lấy câu hỏi trung tâm của ghi chú; đổi câu phải sửa ghi chú, chờ tác giả |
+| toàn bài | thêm câu cho bài toán 2 trên `s06-01` | trang 28/30 có hình; bài toán 2 đã có ở H22 của `s06-03` |
+| mạch 2, toàn bài | H27: đường $P_{2,2}$ với sáu chấm ở `s02-09` | trang thành trang có hình, trần 30, vượt trần |
+| mạch 2, toàn bài | trang mới `s02-11b` (chi phí ba trường hợp, bộ nhớ) | vượt 72 trang; tốt nhất, bộ nhớ đã thêm vào `s02-11` |
+| mạch 3, toàn bài | trang mới `s03-03b` (sáu đường của 12 hàng); gộp `s03-06`; bỏ `s06-04` | thay đổi cấu trúc và số trang, chờ điều phối viên |
+| toàn bài | thanh thứ ba «1,48 ngày» trên H7 | H7 so mọi cặp với ứng viên giả theo cùng chi phí xác minh; mốc chữ ký nằm ở H1, H21 |
+| toàn bài | `s01-08` đổi "dải" thành "khúc" | thêm một từ đồng nghĩa trái thuật ngữ thống nhất (VP); "dải" là tên tham số của hệ thống, định nghĩa ở `s02-04` |
+| toàn bài | ô "Xác minh" của Spark BRP trên `s01-11` | ghi chú không nêu; ô để "—" |
+| mạch 2 | "$j$ giữ các dải tách nhau" và dòng bốn tập trên `s02-08` | trang 49/50; hai ý ở ghi chú diễn giả |
+| mạch 4 | gộp `s04-03` với `s04-04` và thêm trang "một hàm quá hẹp" | thay đổi cấu trúc; ý "một hàm quá hẹp" đặt vào H9 và ghi chú diễn giả `s04-05` |
+| mạch 4 | đưa `s04-12` lên trước `s04-11` | cổng đã quyết thứ tự đánh giá rồi cải tiến (mục 12, ý 12) |
+| mạch 4, toàn bài | lưới 4×4 của Ví dụ 06.13 thay H11 | mạch 4 đã có ví dụ tính tay (bốn véc-tơ bit, NT23); H11 nay ghi cả hai công thức |
+| toàn bài | số sau ghép trên H9 («gần 0,41», «xa 0,026») | số của bộ $(4,4)$ thuộc `s04-10`, `s04-12`; H9 giữ cấu trúc phép ghép |
+| mạch 5, toàn bài | listing RÚT-HÀM-CHIẾU | ghi chú chưa có khối thuật toán (NT3); đề xuất cho tác giả ở mục 13 |
+| mạch 5 | lưu ý Spark `BucketedRandomProjectionLSH` không có $\delta$ trên `s05-08` | trang có hình 25/30; lưu ý ở ghi chú diễn giả `s05-09`, ứng dụng ở `s01-11` |
+| mạch 6 | lời giải ngắn của câu tự kiểm tra hiện bằng fragment | AGENTS.md:167 đặt lời giải ở ghi chú diễn giả |
+| mạch 7 | H-R1 riêng cho bảng 27 giá trị | gộp vào H-R2 |
+| mạch 7 | H-R4, H-R8 | trang thành trang có hình, trần 30, vượt trần |
+| mạch 7 | thêm trang recitation thứ 14 | điều phối viên giữ 13 |
+
+## Phản hồi vòng 2
+
+Vòng rà độc lập 2 (tám báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong2.md`, phân loại `scratchpad/lec06/phan-loai-sb-v2.md`). Thứ tự sửa: mạch 6, mạch 1, mạch 3, 4, 7, rồi mọi chỗ "không rút ra được" của mạch 2, 5. Số trang giữ 72 + 13; 0 trang vượt trần; trung vị phần giảng và cả deck 30; nhãn hình ≤ 5 âm tiết; listing hai cột ≤ 38 ký tự mỗi dòng.
+
+| Báo cáo | Chỗ cần sửa | Đã làm | Trang |
+|---|---|---|---|
+| mạch 6 | bảng tổng kết không đủ để kể lại từng thuật toán, bảo đảm và lý do đúng | bảng năm cột "Thuật toán, Vai trò, Các bước, Ví dụ trong bài, Bảo đảm", ba công thức có nhãn, dòng thay số bốn tập | `s06-02` |
+| mạch 6 | phễu trả lời thiếu chi phí từng nhánh | H21 thêm thẻ chi phí và hộp cuối «giữ $s\ge0{,}8$» | `s06-01` |
+| mạch 6 | khung chung cho mọi họ chưa đọc được | dòng định nghĩa họ, dòng bảo đảm sau ghép, dòng véc-tơ; H22 thêm biểu tượng lá và bốn ô của TẠO-ỨNG-VIÊN-THEO-HỌ | `s06-03` |
+| mạch 6 | bảng chi phí thiếu xấu nhất, bộ nhớ, bất biến | bảng năm cột có bất biến, kỳ vọng, xấu nhất, bộ nhớ; dòng thay số kho $10^6$ | `s06-04` |
+| mạch 6, toàn bài | hàng "cùng dấu" gán sai nguyên nhân cho $120^\circ$ | ô "Khi bỏ" ghi 16 hướng $\pm1$: $45^\circ$, thật $38^\circ$ | `s06-05` |
+| mạch 6 | bài tổng hợp chỉ một cặp, không thấy tác dụng ghép | thêm cột đối chứng $S_1$, $S_3$; lời giải nêu tỉ số $2{,}4\to4{,}9$ | `s06-06` |
+| mạch 1 | ý tưởng trực quan của LSH chưa có trên mặt trang | dòng một hàng đưa cặp trùng giá trị vào $\mathcal C$ với xác suất $s$ và công thức thùng của hai hàng chữ ký | `s01-07` |
+| mạch 1 | câu hỏi chưa đặt lựa chọn giữa $\widehat s$ và $s$ | câu hỏi (A) $\widehat s\ge t$ hay (B) $s\ge t$; cột "theo $\widehat s$" | `s01-07` |
+| mạch 1 | chữ ký không giảm số cặp; khung tạo ứng viên, xác minh | dòng $1{,}48$ ngày; H1 nhánh «Jaccard tập gốc»; H23 thêm khung mọi cặp và hai mũi tên | `s01-05`, `s01-06` |
+| mạch 1, toàn bài | chữ "dải" dùng trước định nghĩa | tiêu đề cột "Tạo ứng viên (dải: nhóm hàng)" | `s01-08` |
+| mạch 1 | bài toán 2 thiếu lý do và số | dòng MinHash chỉ đo Jaccard; công thức góc và Euclid; H24, H25 thêm nhãn | `s01-09`, `s01-10` |
+| mạch 3 | giới hạn của cấu hình cố định chưa có số | dòng $t=0{,}8$, cặp $s=0{,}6$: $0{,}80$ và $0{,}06$; H6 thêm nhãn | `s03-01` |
+| mạch 3, toàn bài | xấp xỉ $(1/b)^{1/r}$ đo gì | chú giải "(2) trung bình một dải trùng"; dòng trực quan có số | `s03-02` |
+| mạch 3 | chứng minh khó đọc | (a), (b) viết theo trực giác, bản hình thức ở ghi chú diễn giả | `s03-03` |
+| mạch 3, toàn bài | bảng không đỡ câu hỏi về xấp xỉ | câu hỏi theo dòng 5 của thuật toán; hai cột "lệch thật", "lệch xấp xỉ" | `s03-05` |
+| mạch 3 | chi phí, kỳ vọng thiếu nối | nhận xét chọn $s_{1/2}\le t$; nhãn (3) và chi phí trong công thức; dòng trực quan có số; H7 thêm nhãn; dòng cuối bài tập nói lựa chọn | `s03-06` … `s03-09` |
+| mạch 4 | vì sao cần ghép chưa đứng trước listing | `s04-04` đổi vai "một hàm chưa đủ"; H9 thành chuỗi ba bước có số | `s04-04`, `s04-05` |
+| mạch 4, toàn bài | nguồn của $0{,}8$, $0{,}4$ và mạch số | thay số có $d_H$; dòng trực quan "cách $0{,}4$ nở thành $0{,}58$"; `s04-12` gọi hai mức theo cặp bit, ghi $p_1-p_2$; `s04-13` nối với cặp bit $(1,3)$ và khoảng cách $0{,}45$ | `s04-10`, `s04-12`, `s04-13` |
+| mạch 4, toàn bài | điểm cài đặt 3 nhắc thứ tự chưa học | câu tự đứng được về khóa "trùng một trong các hàm"; lý do bắc cầu ở ghi chú diễn giả | `s04-08` |
+| mạch 4 | bài toán 2 và vai trò của $d_2$ | H8 dùng lại ba vùng của H24, trục «xác suất theo $h$» | `s04-03` |
+| mạch 4 | listing, chạy tay, tính đúng, chi phí | listing ≤ 38 ký tự, PHÁT-CẶP khử lặp; H10 thêm nhãn khóa, «không cặp lặp», «không sót»; dòng **Kết luận:**; dòng bộ nhớ | `s04-06`, `s04-07`, `s04-09`, `s04-11` |
+| mạch 4 | dòng cuối bảng bốn độ đo dễ hiểu sai | "tập chỉ số như nhau nên $d_J=0$"; cột công thức ghi $d_H$ | `s04-01` |
+| mạch 5, toàn bài | lời giải "kỳ vọng đúng góc" sai với pháp tuyến $\pm1$ | "ba dấu chỉ cho bốn giá trị"; ghi chú diễn giả tách hai nguồn sai | `s05-07` |
+| mạch 5 | mã giả của hai họ đi vòng rút gọn | dòng RÚT-HÀM ở `s05-02`, `s05-06`; cột "RÚT-HÀM rút" ở `s05-12`; H16 thêm «một hàm: $(u,\delta)$», «khóa: $r$ số thùng» | `s05-02`, `s05-06`, `s05-09`, `s05-12` |
+| mạch 5 | lý do $\mathbb E[\widehat\theta]=\theta$ | dòng "mỗi vị trí khác dấu với xác suất $\theta/\pi$" | `s05-06` |
+| mạch 5 | công thức $\theta/\pi$ chưa đếm được trên hình | H13 thêm quạt 12 đường, «2/12 tách», «9/12 tách»; H14 thêm pháp tuyến mẫu | `s05-03`, `s05-05` |
+| mạch 5 | Bổ đề chưa có số | dòng thay số $(\pm0{,}25,0)$ lên mặt trang; dòng $a=2$ và ba khoảng $\delta$ ở ghi chú diễn giả | `s05-10` |
+| mạch 5 | ký hiệu, thuật ngữ lệch | $d_1$, $d_2$ thay $\theta_1$, $\theta_2$; "đẳng hướng"; góc ghi cả độ; H15 thêm nhãn | `s05-04`, `s05-08`, `s05-09` |
+| mạch 2 | điểm cài đặt sai tiền đề, thiếu hậu quả | ba điểm có "ngoài $\mathcal C$"; điểm 2 nói bảng dùng chung | `s02-07` |
+| mạch 2 | mốc một hàng và lý do cần $b$ dải | lead nêu hai cặp; tiêu đề `s02-01`, `s02-02` mang câu khẳng định; chú giải "độc lập"; H26 mốc một hàng; H3 vẽ lại | `s02-00` … `s02-02` |
+| mạch 2 | câu trả lời câu hỏi mạch, tốt nhất và xấu nhất, cách giữ bất biến | dòng $(20,5)$ ở `s02-10`; hai dòng tốt nhất, xấu nhất ở `s02-11`; *Duy trì* ở `s02-08` | `s02-08`, `s02-10`, `s02-11` |
+| mạch 2 | bài tập cuối mạch không nối về $(2,2)$ | cột hàng chữ ký; dòng "ba ứng viên giả so với $(2,2)$"; H4 thêm nhãn | `s02-06`, `s02-12` |
+| mạch 7 | ba đường xuất hiện sau câu hỏi về ngưỡng | H-R1b ở trang đề `s07-03`, không chấm lời giải (khác H-R1 của vòng 1: hình đề, không thay bảng 27 giá trị) | `s07-03` |
+| mạch 7 | hình học của H-R2 sai; lời giải thiếu bước và lựa chọn | vạch đứng và đoạn trên trục $s$; tên NGƯỠNG-MỘT-NỬA, bước trung gian, $1-1/e$, dòng lựa chọn | `s07-04` |
+| mạch 7 | dòng cuối các lời giải chưa nói lựa chọn | `s07-02` so hai cấu hình và giá bằng hàng; `s07-06` cột chênh, sót gần; `s07-08` bậc $45^\circ$; `s07-10` dòng chọn $a$; lead `s07-00` | `s07-00`, `s07-02`, `s07-06`, `s07-08`, `s07-10` |
+| mạch 7 | số và cài đặt của bài vân tay | công thức $p_F$, $p_T$; $0{,}01495$ thống nhất; hàng "đồng thời hai nhóm, giao"; "cùng $2\,048$ hàm" | `s07-12` |
+| toàn bài | phần chung lệch mặt trang | mục 0, 1, 3, 4.1, 4.2, 5, 8, 9, 10 sửa theo mặt trang | mục 0–10 |
+
+## Đề xuất vòng 2 chưa làm
+
+| Báo cáo | Đề xuất | Lý do chưa làm |
+|---|---|---|
+| toàn bài | D1: hình sáu chấm trên đường $P_{2,2}$ ở `s03-07` | trang có công thức ba vế và bảng bảy hàng; thêm hình thì khung 16:9 không đủ chỗ, còn bỏ bảng thì mất cột $Q$; trang đúng 30, mọi chữ thêm làm vượt trần 30 |
+| mạch 3 | trang mới `s03-03b`, gộp `s03-06` | thay đổi cấu trúc; đã ghi ở vòng 1 |
+| mạch 4 | lưới $4\times4$ của Ví dụ 06.13 trong H11 | đã ghi chưa làm ở vòng 1; H11 nhận giá trị trung gian của cặp xa thay cho lưới |
+| mạch 4 | đưa `s04-12` lên ngay sau `s04-10` | đã ghi chưa làm ở vòng 1 (thứ tự đánh giá rồi cải tiến của cổng) |
+| mạch 4 | "Băm nhạy cảm cục bộ … để cặp $d\le d_1$ hay vào $\mathcal C$" trên `s04-03` | trang có hình 29/30; ý đặt vào H8 bằng ba vùng của H24 |
+| mạch 4 | tô viền ba dòng khác phân dải trên listing `s04-06`, chú thích "như LẬP-THÙNG" | chú thích làm cột vượt 38 ký tự; ba dòng khác phân dải nêu ở ghi chú diễn giả |
+| mạch 4 | *Duy trì*, *Kết thúc* đầy đủ ở `s04-09` | trang 50/50; giữ bản gọn và thêm **Kết luận:** |
+| mạch 4 | "Thứ tự 1 là thứ tự của thuật toán." trên `s04-12` | trang có hình; nhãn «thứ tự thuật toán» đặt trên H11 |
+| mạch 5 | "**Lưu ý:** với số thực, 3 và 4 khác nhau như 3 và 300" ở `s05-02`; câu dẫn ở `s05-03` | `s05-02` 40/40; chỉ giữ vế "chỉ dùng cho véc-tơ bit" trong dòng RÚT-HÀM; `s05-03` có hình 27/30, câu dẫn làm vượt trần |
+| mạch 5 | ba dòng chứng minh viết lại ở `s05-05` | trang có hình 30/30; lý do đặt vào H14 (pháp tuyến mẫu, nhãn «dấu đổi») |
+| mạch 5 | dòng trực quan của Bổ đề, câu "hằng số $1/3$ dùng hướng đều trên đường tròn" ở `s05-10` | trang 30/40 giữ trung vị; hai ý ở ghi chú diễn giả |
+| mạch 5 | sửa trường Nguồn, Mạch/bước của `s05-08` … `s05-10`, đổi nhãn bước ở `s05-03` … `s05-07` | siêu dữ liệu, không đổi mặt trang; người viết deck đọc theo ghi chú diễn giả |
+| mạch 5 | ô "có" của bảng `s05-07` viền đậm | thuộc quy ước fragment của deck; người viết deck áp khi dựng |
+| mạch 5, toàn bài | listing RÚT-HÀM-CHIẾU | đã ghi ở vòng 1; ghi chú chưa có khối thuật toán (mục 13) |
+| mạch 2 | dòng $56/81$ "tỉ lệ lần rút" ở `s02-09` | trang 38/40; chỉ thêm nhãn «một lần rút» ở H4 (báo cáo cho phép) |
+| mạch 2 | "Tổng $O(nC+Q+KT_J)$" và bất đẳng thức $b\binom C2>\binom C2$ ở `s02-11` | trang chạm trần 40; bất đẳng thức hai quan hệ trong một công thức inline (`INLINEREL`) |
+| mạch 2 | nới quy ước chú giải ≤ 6 âm tiết | quy ước của mục 4.2; chú giải `s02-01` ghi ngoại lệ ở mục 4.2 |
+| mạch 7 | khung phóng to riêng và so le nhãn ở H-R2 | đã làm khung phóng to; so le nhãn để người vẽ chọn |
+| mạch 7 | "Góc thật: $\cos=14/54$ …" thành dòng chữ ở `s07-08` | trang có hình 29/30; đặt vào nhãn H-R5 |
+| mạch 7 | tô $(b,r)$ ở `s07-02` hoặc bỏ tô ở `s07-01` | quy tắc màu NT32 của mục 0.13; người viết deck chọn khi dựng |
+| mạch 7 | nhãn «$q$: vào hộp» ở H-R3 | nhãn phụ; người vẽ thêm nếu còn chỗ |
+| toàn bài | câu hỏi trung tâm phủ cả hai bài toán | đã ghi ở vòng 1; câu hỏi lấy từ ghi chú, chờ tác giả |
+| toàn bài | bỏ hàng Spark ở `s01-11` | đã ghi ở vòng 1 (ô "—"); ghi chú không nêu cách xác minh |
+
+## Phản hồi vòng 3
+
+Vòng rà độc lập 3, vòng cuối (tám báo cáo `nhan-xet-claude-storyboard-*-2026-12-23-vong3.md`). Lượt sửa gọn: chỉ chỗ "không rút ra được", nhãn, câu khẳng định của hình, giả thiết thiếu, số; thứ tự mạch 6, mạch 1, mạch 5, rồi mạch 2, 3, 4, 7. Đề xuất cấu trúc ghi ở "Đề xuất cho tác giả". Kết quả: 72 + 13 trang; 0 trang vượt trần; trung vị phần giảng và cả deck 30 (40 trên 78 trang ≤ 30); nhãn hình ≤ 5 âm tiết; listing hai cột ≤ 34 ký tự và ≤ 14 dòng mỗi cột.
+
+| Báo cáo | Chỗ cần sửa | Đã làm | Trang |
+|---|---|---|---|
+| mạch 6 | bảng tổng kết chưa nói bài toán 1, ý tưởng, công thức NGƯỠNG-MỘT-NỬA, số sót | tiêu đề "Tổng kết: tìm cặp có Jaccard cao"; ô vai trò nêu ý tưởng và chữ "chỉ"; công thức $s_{1/2}$; ô bảo đảm có số $(20,5)$; $\mathbb E[K]$ chuyển vào ô ví dụ | `s06-02` |
+| mạch 6 | bài toán 2 chưa được nhắc; hộp thuật toán không gọi tên thủ tục; nhãn "Véc-tơ:" | dòng bài toán 2; câu "Dữ liệu khác tập"; hộp bốn ô RÚT-HÀM → KHÓA-HỌ → PHÁT-CẶP → XÁC-MINH, «gọi lại», thẻ ví dụ; lá siêu phẳng và chiếu có dịch có cơ chế; «hằng số: $D=2$»; bỏ lưới $b\times r$ | `s06-03` |
+| mạch 6, toàn bài | ô bất biến của ba họ ghi tính không chệch; ký hiệu thiếu; bộ nhớ thiếu $F$ | ô "—", $\mathbb E[\widehat\theta]=\theta$ sang cột kỳ vọng; ký hiệu đủ $T_J$, $T_d$, $T_h$; $O(br+rC+K)$ ở `s04-11` và `s06-04` | `s04-11`, `s06-04` |
+| mạch 6, toàn bài | ô "Khi bỏ" nhắc lại ứng dụng hồ sơ; giả thiết sau ghép | "rút $F$ riêng từng điểm: $p^r$ sai"; "hàm rút độc lập, dùng chung" | `s06-05` |
+| mạch 6 | câu hỏi bài tổng hợp không đứng được trước lượt bấm | cột Đại lượng và Công thức hiện từ đầu; câu nối với phân dải $(2,2)$ ở ghi chú diễn giả | `s06-06` |
+| mạch 6 | phễu chưa cho tự ra $10^8$ | «20 dải × 5 hàng», «$\times20\cdot0{,}1^5$», «$s$: Jaccard» | `s06-01` |
+| mạch 1 | dòng nối "một hàng" thiếu cơ chế gom thùng và giá phía cặp xa | dòng "cặp chung thùng thành ứng viên, không so từng đôi"; công thức thùng của hai hàng, $\lvert\mathcal C\rvert=3<6$; ghi chú diễn giả nêu hai cặp xa vẫn vào | `s01-07` |
+| mạch 1 | ứng dụng và ví dụ bài toán 2 | Spark "trùng ít nhất một hàng"; tiêu đề `s01-10`, `s01-11`; H25 có $d_1=\pi/6$, $d_2=\pi/2$ và khoảng hở | `s01-08`, `s01-10`, `s01-11` |
+| mạch 1 | giới hạn tài nguyên, hình bài toán | Đầu vào nêu "độc lập"; H23 «một lượt đọc», «$\lvert\mathcal C\rvert\ll\binom C2$»; H1 hai nhánh từ cùng ô số cặp, nhãn khớp H21 | `s01-05`, `s01-06`, `s06-01` |
+| mạch 5, toàn bài | "khác thùng với mọi hướng" sai khi $u=(0,\pm1)$ | "khác thùng khi $u_1\ne0$" trên `s05-08`, nhãn H15, mục 5, ô `s06-05`; dòng ý tưởng chiếu; H15 thêm hình nhỏ phép chiếu | `s05-08`, `s06-05` |
+| mạch 5, toàn bài | vì sao $120^\circ$ | "ba dấu cho bước $60^\circ$; $\kappa=2$ nên $\widehat\theta=120^\circ$" | `s05-07` |
+| mạch 5 | quạt 12 đường chưa nối với $\theta/\pi$; nhãn H14 | dòng trực quan `s05-04` đọc quạt; H13 số đo, tia lệch đường quạt, một đường là $v\cdot x=0$; H14 «$v\cdot x$ đổi dấu», «$v\cdot y$ đổi dấu» | `s05-03` … `s05-05` |
+| mạch 5 | các chỗ nhỏ | dòng trực quan `s05-02` "thêm $1/D$"; `s05-01` nêu $x_1$, $x_2$; `s05-06` nhãn *đếm vị trí khác*; `s05-11` thêm $\cos\varphi<1/2$; `s05-12` câu về chuỗi có động từ | `s05-01`, `s05-02`, `s05-06`, `s05-11`, `s05-12` |
+| mạch 3, toàn bài | `s03-06` và `s03-09` mâu thuẫn về "sót đắt" | `s03-06`: "chỉ xét $s_{1/2}\le t$, để $P(t)\ge1/2$", ví dụ $(6,2)$ xuống ghi chú diễn giả; `s03-09`: "Chỉ xét $s_{1/2}\le t$ vẫn trả $(10,10)$; sót nhỏ cần $(20,5)$" | `s03-06`, `s03-09` |
+| mạch 3, toàn bài | ngoặc (2) không chỉ đúng $1/b$; cột lệch mơ hồ | ngoặc (2) dưới $1/b$; tiêu đề hai cột bằng công thức; "xấp xỉ luôn lớn hơn" | `s03-02`, `s03-05` |
+| mạch 4 | nguồn của $0{,}8$, $0{,}4$; chữ "cách" dùng cho hai nghĩa | thay số bằng $4/5$, $2/5$ cạnh $d_H$; «hiệu» cho $p_1-p_2$ ở H9, `s04-10`, `s04-13`, ghi chú `s04-12` | `s04-05`, `s04-10`, `s04-12`, `s04-13` |
+| mạch 4 | lượt bấm chạy tay chưa theo listing | f2 nhóm 1 $Q=3$; f3 nhóm 2 $Q=4$, $K=4$; f4 *xác minh* $d_H\le1$; H10 nhãn «phát cặp» ở lớp 2, 3 | `s04-07` |
+| mạch 4 | H8 trộn cận một hàm với đích bài toán; bài toán 2 chưa nhắc | H8 hai tầng, «còn xa»; dòng nhắc lại bài toán 2 ở `s04-01`; «giao tập ứng viên» ở H11 | `s04-01`, `s04-03`, `s04-12` |
+| mạch 2 | lead "một dải" lệch `s02-01`; lý do độc lập; chữ "sót" | lead "ít nhất một dải"; bước *Mọi dải* "hàng rời nhau nên độc lập"; H5 «khác mọi dải» | `s02-00`, `s02-10` |
+| mạch 2 | hình chưa mang khóa và thang | H4 khóa trên từng thùng, «một bộ hoán vị»; H26 «xác suất (log)»; H3 «cặp gần», «$s=0{,}8$, $r=5$»; `s02-11` ba trường hợp | `s02-01`, `s02-02`, `s02-06`, `s02-11` |
+| mạch 7 | lời giải và hình còn thiếu bước | `s07-04` bước trung gian và $1-x<e^{-x}$ trong công thức, dòng lựa chọn, H-R2 mỗi cấu hình một ray; `s07-03` nghĩa của xấp xỉ; `s07-06` "(a) phân dải"; H-R5 «$\cos=14/54$», «lệch $15^\circ$»; ghi chú diễn giả `s07-08` có 16 pháp tuyến ($67{,}5^\circ$); H-R7 ảnh A′; `s07-12` lời giải nói $p_F$, $p_T$; lead `s07-00` | `s07-00` … `s07-12` |
+| deck Bài 08 | listing hai cột bị cắt chữ ở 38 ký tự | hai listing viết lại ≤ 34 ký tự, ≤ 14 dòng mỗi cột; nhãn bước đặt ở dòng tiêu đề thủ tục khi cần | `s02-05`, `s04-06` |
+| toàn bài | phần chung lệch mặt trang | mục 0.13 (trang tô màu), bảng mạch (đầu ra mạch 4), 4.1, 4.2, 8, 10, 13 | mục 0–13 |
+
+## Đề xuất cho tác giả
+
+Các đề xuất dưới đây đổi cấu trúc, thêm trang, hoặc làm một trang vượt trần hay đẩy trung vị lên trên 30 (trung vị đúng 30, cả deck đúng 40 trên 78 trang ≤ 30, nên mọi chữ thêm vào một trang ≤ 30 phải được bù ở trang khác). Storyboard đã chốt; tác giả quyết định khi dựng deck hay ở lần sửa sau. Đề xuất sửa ghi chú ở mục 13, mục 8–11.
+
+| Báo cáo | Đề xuất | Lý do chưa làm |
+|---|---|---|
+| mạch 3, toàn bài | trang mới `s03-03b` "Mười hai hàng, sáu đường xác suất" | thêm trang, vượt 72 |
+| mạch 3 | hai hàng xám "bỏ qua" ở bảng vết `s03-05` (fragment 7 → 9) | trang 37/40; hai hàng thêm chữ làm vượt trần 40 |
+| mạch 3 | viết lại `s03-06` thành danh sách *Khởi tạo*, *Duy trì*, *Kết thúc* | khoảng 41/40 theo chính báo cáo |
+| mạch 3 | hai cột $(4,1)$, dòng "phát hai lần", nhãn (4) cho chi phí ở `s03-07`; câu "Mệnh đề." đầy đủ | trang 30: chữ thêm đẩy trung vị lên trên 30 |
+| mạch 3 | "$\le P_{20,5}(0{,}1)\approx20\cdot0{,}1^5$" ở `s03-08` | hai quan hệ trong một công thức inline (`INLINEREL`); số này đã ở H7 |
+| mạch 4 | đưa `s04-12` lên ngay sau `s04-10` | đổi thứ tự; cổng đã quyết thứ tự đánh giá rồi cải tiến, đã ghi ở vòng 1 và 2 |
+| mạch 4 | dòng chứng minh tam giác ở `s04-02`; điểm cài đặt viết dài ở `s04-08` | hai trang đúng 30, giữ trung vị |
+| mạch 4 | Hệ quả "xác suất trùng đúng bằng $1-d_J$" ở `s04-04`; vế ghép (3) và dòng trực quan dài ở `s04-10`; dòng trung bình $\mathbb E[Q]=4{,}4$ ở `s04-11` | ba trang 39–40/40 |
+| mạch 4 | lead `s04-00` viết lại (22 âm tiết) | lead dài hơn các lead khác của bài; tác giả chọn câu |
+| mạch 4 | viền «khác phân dải» trên ba dòng listing `s04-06` | thuộc cách dựng listing của deck; người viết deck áp khi dựng |
+| mạch 5 | dòng RÚT-HÀM của họ chiếu trên mặt trang | `s05-09` 30/30 có hình, `s05-10` đúng 30; listing RÚT-HÀM-CHIẾU chờ ghi chú (mục 13, ý 7) |
+| mạch 5 | câu dẫn "Véc-tơ số: so hướng" ở `s05-03`; "**Lưu ý:** 3 và 300" ở `s05-02` | `s05-03` 27/30 có hình thành 31; `s05-02` 38/40 |
+| mạch 5 | ba dòng chứng minh viết lại ở `s05-05`; dòng ba trường hợp ở `s05-12` | `s05-05` 30/30; `s05-12` 60/60 |
+| mạch 6 | tách hàng ba họ và CHỮ-KÝ-DẤU ở `s06-04`, dòng "cách giữ" bất biến, dòng tốt nhất và xấu nhất | trang 60/60 |
+| mạch 6 | hàng "tính đúng" ở `s06-05`, bỏ cột "Công thức" | trang 60/60; cột "Công thức hoặc thuật toán" bắt buộc theo AGENTS.md:167 |
+| mạch 6 | câu hỏi `s06-06` viết đủ đại lượng | trang 29: chữ thêm đẩy trung vị; câu hỏi đứng được nhờ cột Đại lượng hiện từ đầu |
+| mạch 6 | trường "Số đếm" riêng cho từng trang | số đếm của mọi trang ở mục 10 |
+| mạch 1 | tên bốn tiên đề bằng `\underbrace` ở `s01-09` | nhãn tiếng Việt trong công thức trái quy ước; chú giải tốn chữ trên trang có hình 27/30 |
+| mạch 1 | ô Lee chi tiết và "nhóm hàng liên tiếp" ở `s01-08` | trang 40/40 |
+| mạch 1 | dòng "**Mô hình:**" ở `s01-06` | quyết định vòng 2: H23 thay dòng này; tác giả xác nhận |
+| mạch 2 | tiêu đề "Cài đặt: ba lỗi làm $\mathcal C$ lệch định nghĩa"; gạch 3 viết lại ở `s02-07` | tiêu đề "Cài đặt: điểm cần lưu ý" theo khung NT-DSFA-14; trang 40/40 |
+| mạch 2 | dòng "$56/81$ số bộ hoán vị" ở `s02-09`; dòng kết dài ở `s02-12` | `s02-09` 38/40; `s02-12` đúng 30 |
+| mạch 7 | dòng vai trò của $(20,6)$ ở `s07-02`; dòng thứ tự ghép ở `s07-06`; "đẳng hướng" ở `s07-08`; "không lọc được" ở `s07-10` | `s07-02` 28 và `s07-08` 29 giữ trung vị; `s07-06` 39/40; `s07-10` đúng 30 |
+| mạch 7 | hình "bản đồ đánh đổi" ở `s07-06`; vạch «dời biên» ở H-R6 | hình hạ trần trang xuống 30; vạch phụ để người vẽ chọn |
+| mạch 7 | tên thủ tục ở ô nhãn hàng và hai tỉ số 30 lần, 130 lần ở `s07-12` | trang 38/40 |
+| toàn bài | câu hỏi trung tâm phủ cả hai bài toán | đã ghi ở vòng 1; câu hỏi lấy từ ghi chú |
+
+**Trạng thái: chốt sau 3 vòng** (2026-12-23). Chưa phần nào đạt điều kiện dừng (vòng 3: toàn bài 8,5–9; mạch 1–5 và 7: 7,5–8,5; mạch 6: 7–8,5). Các mục còn lại chuyển cho tác giả theo bảng trên; storyboard là đầu vào của bước dựng deck.
