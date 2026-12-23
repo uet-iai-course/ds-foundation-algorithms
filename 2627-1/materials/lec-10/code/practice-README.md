@@ -47,6 +47,20 @@ Hai mươi sáu hàm, một lớp và hai hằng của chín khối mã trong gh
 - Các phép kiểm ngẫu nhiên dùng hạt giống cố định.
 - Kết quả in ra dùng dấu chấm thập phân.
 
+## Nhiệm vụ thực hành
+
+Năm bài thực hành của tệp bài tập chạy gói này từ thư mục `code`. Lời giải mỗi bài có một khối mã và các dòng nó in; `check_practice.py` chạy lại từng khối và so từng dòng.
+
+| Bài tập | Tệp, hàm | Việc | Kết quả mong đợi |
+|---|---|---|---|
+| 10.15 | `huffman.la_ma_tien_to`, `huffman.tong_kraft`, `huffman.moi_cach_doc`, `du_lieu.MA_ABCD` | điều kiện tiền tố và tổng Kraft của mã một-ngôi `1`, `10`, `100`, `1000`; số cách đọc lớn nhất trên mọi thông điệp dài 1 tới 6 dưới mã đó và dưới mã a, b, c, d của Mục 1.1; mọi cách đọc `110100` | `False 15/16`; `5460 1`; `5460 233`; `[['a', 'b', 'c']]` |
+| 10.16 | `huffman.dung_ma`, `huffman.la_ma_tien_to`, `huffman.tong_kraft` | mọi bộ $2^\gamma$ độ dài trong $\{1,\ldots,\gamma+4\}$ có tổng Kraft không quá 1 và một độ dài dưới $\gamma$, với $\gamma=2,3$; đếm từ mã dài hơn $\gamma$ | `2 {2: 10, 3: 20}`; `3 {2: 10, 3: 36, 4: 114, 5: 241, 6: 323, 7: 240}` |
+| 10.17 | `huffman_thich_nghi.dung_cay_huffman`, `huffman.chi_phi`, `huffman.dung_ma`, `du_lieu.SO_DEM_AE`, `du_lieu.THU_TU_AE` | từ mã theo quy tắc "con lấy ra trước nhận bit 0"; lật lựa chọn ở mọi tập con bốn nút trong; mã của DỰNG-MÃ cho bộ độ dài $(1,3,3,3,3)$ | `{'A': '0', 'B': '111', 'C': '110', 'D': '101', 'E': '100'}`; `16 16 {87} True`; `True` |
+| 10.18 | `huffman_thich_nghi.cap_nhat_cay_co_dem`, `huffman_thich_nghi.do_dai_ma`, `huffman_thich_nghi.kiem_anh_em`, `du_lieu.cay_vi_du_10_11` | tăng A từ 1 tới khi A có từ mã 1 bit; mỗi lần in trọng số, số lượt, số phép đổi, độ dài từ mã và tính chất anh em; so chi phí với Huffman tĩnh | mười dòng từ `2 3 0 33331 True` tới `11 1 1 14342 True`; chi phí `53 53` |
+| 10.19 | `ma_so_hoc.giai_ma_n`, `ma_so_hoc.khoang_chuoi`, `ma_so_hoc.luong_tin`, `ma_so_hoc.ma_hoa_so_hoc`, `ma_so_hoc.chuoi_ngan_nhat`, `ma_so_nguyen.ma_hoa_nguyen`, `ma_so_nguyen.giai_ma_nguyen`, `ma_so_nguyen.can_menh_de_10_41`, `du_lieu.mo_hinh_so_thuc` | giải mã `01001110110` với độ dài 4; khoảng chuỗi và lượng tin của caba; mã số học với số thực và chuỗi ngắn nhất; mã số học nguyên với $R=16$ và cận của Mệnh đề 10.41(b) | `caba [0.30762, 0.01088, 0.10882, 0.04408]`; `0.307 0.0014 9.48`; `01001110110 01001110101`; `01001110101 caba 11.48` |
+
+Ngoài năm khối mã, `kiem_tep_bai_tap` của `check_practice.py` kiểm các số trong lời giải của Bài tập 10.8–10.14: mã theo lượt lấy ra và 16 cách gán bit; mã một-ngôi với $k=3,\ldots,8$ và bảng ký hiệu đã chắc chắn sau từng bit của `110100`; tổng Kraft tính theo phép tách bit đầu; hai bảng lượt của CẬP-NHẬT-CÂY và trọng số 11 của A; bốn giá trị $\zeta$, bốn khoảng chuỗi và $9{,}48$ bit của caba; phân phối dừng và năm giá trị entropy của Bài tập 10.14.
+
 ## Lệnh chạy
 
 Từ thư mục `2627-1/materials/lec-10/code`:
@@ -78,3 +92,4 @@ python3 ma_so_nguyen.py                            # Ví dụ 10.19, 10.20
 - Mục 5: Ví dụ 10.19 (mười hàng; $0{,}25721677520$); tràn dưới ($43\,449$, $38\,100$); Ví dụ 10.20 (bảy hàng; `011001`; hai ký hiệu đầu của bộ giải mã); Bổ đề 10.38 ($0{,}38398$; $0{,}41198$); Bổ đề 10.39 và điểm của KẾT-THÚC-DÒNG trên mọi trạng thái dừng với $R=6$; Mệnh đề 10.40 trên mọi thông điệp dài tới 5 với $R=6$; Mệnh đề 10.40 và cận của Mệnh đề 10.41 trên 1 500 thông điệp ngẫu nhiên với $R=16$; ví dụ $1\,000$ chữ a ($12\,415$; $0{,}585$; $13\,002$; $12\,501$); câu hỏi tự kiểm tra; Bài tập 10.7; $15{,}5$ bit.
 - Đọc thêm: số Fibonacci; sáu lá $1,1,1,2,3,5$; Nhận xét 10.43 trên mọi cây Huffman nhỏ; từ mã dài tới 21 bit.
 - Tình huống 10.1 ($22{,}81$ bit; $\lambda=24$; bộ mã nguyên với $R=16$), 10.3 (chữ A thứ ba bị đọc thành D); câu hỏi ôn cuối chương ($1{,}5$; 20 bit so với $1{,}48$ bit).
+- Tệp bài tập: năm khối mã của mục Thực hành in đúng các dòng ghi trong lời giải; các số của Bài tập 10.8–10.14 (xem Nhiệm vụ thực hành).

@@ -924,8 +924,149 @@ def kiem_tom_tat():
     bao("Câu hỏi ôn cuối chương: H = 1.5, mã 0, 10, 11; 20 bit so với 1.48 bit")
 
 
+def chay_khoi_thuc_hanh(duong_dan):
+    """Chạy từng khối ```python của mục Thực hành trong tệp bài tập, so với khối ```text liền sau."""
+    van_ban = duong_dan.read_text(encoding="utf-8")
+    thuc_hanh = van_ban[van_ban.index("\n## Thực hành\n"):]
+    cap = re.findall(r"^```python\n(.*?)^```\n\nChương trình in:\n\n```text\n(.*?)^```", thuc_hanh,
+                     re.S | re.M)
+    for ma, mong_doi in cap:
+        dau_ra = io.StringIO()
+        with contextlib.redirect_stdout(dau_ra):
+            exec(compile(ma, str(duong_dan), "exec"), {"__name__": "bai_tap"})
+        assert dau_ra.getvalue() == mong_doi, (dau_ra.getvalue(), mong_doi)
+    return len(cap)
+
+
+def ma_tu_cay_lay_ra(cay, lat=()):
+    """Bài tập 10.8: ở mỗi nút trong, con lấy ra trước (cay.con[u][0]) nhận bit 0, trừ nút trong lat."""
+    ma = {}
+    for s in "ABCDE":
+        bit, v = "", cay.la[s]
+        while cay.cha[v] is not None:
+            u = cay.cha[v]
+            bit = str(int((v != cay.con[u][0]) != (u in lat))) + bit
+            v = u
+        ma[s] = bit
+    return ma
+
+
+def ky_hieu_chac_chan(ma, da_doc, do_dai_toi_da):
+    """Bài tập 10.9(b): tiền tố chung của mọi thông điệp (dài tới do_dai_toi_da) có dòng bit bắt
+    đầu bằng da_doc."""
+    ung_vien = [x for n in range(1, do_dai_toi_da + 1) for x in itertools.product(ma, repeat=n)
+                if "".join(ma[s] for s in x).startswith(da_doc)]
+    chung = []
+    for cot in zip(*ung_vien):
+        if len(set(cot)) > 1:
+            break
+        chung.append(cot[0])
+    return "".join(chung)
+
+
+def kraft_quy_nap(C):
+    """Bài tập 10.10: tổng Kraft tính bằng cách tách C theo bit đầu, như phép quy nạp."""
+    if C == {""}:
+        return Fr(1)
+    return sum(Fr(1, 2) * kraft_quy_nap({u[1:] for u in C if u[0] == b}) for b in "01"
+               if any(u[0] == b for u in C))
+
+
 def kiem_tep_bai_tap():
-    """Chỗ đặt các phép kiểm lời giải của tệp bài tập ../exercises.md."""
+    """Các số trong lời giải của tệp bài tập ../exercises.md và năm khối mã của mục Thực hành."""
+    duong_dan = THU_MUC.parent / "exercises.md"
+    if not duong_dan.exists():
+        bao(f"Tệp bài tập: không có {duong_dan}, bỏ qua")
+        return
+    so_khoi = chay_khoi_thuc_hanh(duong_dan)
+    assert so_khoi == 5, so_khoi
+    # 10.8, 10.17
+    cay = dung_cay_huffman([SO_DEM_AE[s] for s in THU_TU_AE], THU_TU_AE)
+    ma = ma_tu_cay_lay_ra(cay)
+    assert ma == {"A": "0", "B": "111", "C": "110", "D": "101", "E": "100"} and chi_phi(ma, SO_DEM_AE) == 87
+    trong = [i for i, c in enumerate(cay.con) if c]
+    moi_ma = [ma_tu_cay_lay_ra(cay, lat) for r in range(5) for lat in itertools.combinations(trong, r)]
+    assert len(trong) == 4 and len({tuple(m.values()) for m in moi_ma}) == 16
+    assert all(map(la_ma_tien_to, moi_ma)) and {chi_phi(m, SO_DEM_AE) for m in moi_ma} == {87}
+    ma_ng = {"A": "0", "B": "100", "C": "101", "D": "110", "E": "111"}
+    assert dung_ma({"A": 1, "B": 3, "C": 3, "D": 3, "E": 3}) == ma_ng and ma_ng in moi_ma
+    goc = next(u for u in trong if cay.cha[u] is None)
+    lat_ng = next(lat for r in range(5) for lat in itertools.combinations(trong, r)
+                  if ma_tu_cay_lay_ra(cay, lat) == ma_ng)
+    assert len(lat_ng) == 3 and goc not in lat_ng
+    assert {s: (ma[s], ma_ng[s]) for s in "BCDE"} == {"E": ("100", "111"), "D": ("101", "110"),
+                                                       "C": ("110", "101"), "B": ("111", "100")}
+    assert tong_kraft([1, 3, 3, 3, 3]) == 1
+    # 10.9, 10.15
+    for k in range(3, 9):
+        mot_ngoi = {i: "1" + "0" * (i - 1) for i in range(1, k + 1)}
+        assert not la_ma_tien_to(mot_ngoi) and tong_kraft([len(u) for u in mot_ngoi.values()]) == 1 - Fr(1, 2 ** k)
+    mot_ngoi = {"a": "1", "b": "10", "c": "100"}
+    assert all(len(moi_cach_doc(mot_ngoi, "".join(mot_ngoi[s] for s in x))) == 1
+               for n in range(1, 7) for x in itertools.product(mot_ngoi, repeat=n))
+    dong = "110100"
+    assert [ky_hieu_chac_chan(mot_ngoi, dong[:i], 6) for i in range(1, 7)] == ["", "a", "a", "ab", "ab", "abc"]
+    assert dung_ma({1: 1, 2: 2, 3: 3}) == {1: "0", 2: "10", 3: "110"}
+    # 10.10, 10.11, 10.16
+    C = {"0", "10", "110", "111"}
+    assert kraft_quy_nap(C) == 1 == tong_kraft([1, 2, 3, 3])
+    assert kraft_quy_nap({"0"}) == Fr(1, 2) and kraft_quy_nap({u[1:] for u in C if u[0] == "1"}) == 1
+    rng = random.Random(1010)
+    for _ in range(300):
+        bo = sorted(rng.choice(range(1, 7)) for _ in range(rng.randint(1, 8)))
+        if tong_kraft(bo) <= 1:
+            ma_r = dung_ma(dict(enumerate(bo)))
+            assert kraft_quy_nap(set(ma_r.values())) == tong_kraft(bo) <= 1
+    assert sum(len(u) > 2 for u in C) == 2 and len(C) == 2 ** 2
+    # 10.12, 10.18
+    cay = cay_vi_du_10_11()
+    for _ in range(4):
+        cap_nhat_cay(cay, "A")
+    assert [w for _, w in danh_sach(cay)] == [2, 2, 2, 4, 5, 6, 10, 11, 21]
+    assert vet_cap_nhat(cay, "A") == [(5, 5, 5, False, 6, 8), (8, 11, 8, False, 12, 9)]
+    assert [w for _, w in danh_sach(cay)] == [2, 2, 2, 4, 6, 6, 10, 12, 22]
+    truoc = {s: ma_tu(cay, s) for s in "ABCD"}
+    assert truoc == {"A": "01", "B": "0000", "C": "001", "D": "0001"}
+    assert vet_cap_nhat(cay, "A") == [(5, 6, 6, True, 7, 8), (8, 12, 8, False, 13, 9)]
+    assert [ten for ten, _ in danh_sach(cay)][4:8] == ["(C, #4)", "A", "E", "(#5, A)"]
+    sau = {s: ma_tu(cay, s) for s in "ABCDE"}
+    assert sau == {"A": "00", "B": "0100", "C": "011", "D": "0101", "E": "1"}
+    assert all(len(truoc[s]) == len(sau[s]) and truoc[s][1] != sau[s][1] for s in "ABCD")
+    so_doi = []
+    while do_dai_ma(cay)["A"] > 1:
+        so_doi.append(sum(h[3] for h in vet_cap_nhat(cay, "A")))
+    assert cay.w[cay.la["A"]] == 11 and so_doi == [0, 0, 0, 1]
+    assert danh_sach(cay) == [("D", 2), ("B", 2), ("C", 2), ("(D, B)", 4), ("(C, #4)", 6), ("E", 10),
+                              ("A", 11), ("(#5, E)", 16), ("(A, #8)", 27)]
+    w = {s: cay.w[cay.la[s]] for s in "ABCDE"}
+    assert chi_phi(do_dai_ma(cay), w) == 53 == chi_phi(huffman(w, list("ABCDE")), w)
+    # 10.13, 10.19
+    p, F = mo_hinh_so_thuc({"a": Fr(1, 10), "b": Fr(2, 10), "c": Fr(7, 10)})
+    x, cac_zeta = giai_ma_n(Fr(630, 2048), p, F, 4)
+    assert "".join(x) == "caba" and [round(float(z), 5) for z in cac_zeta[:4]] == [0.30762, 0.01088, 0.10882, 0.04408]
+    assert [khoang_chuoi("caba"[:i], p, F) for i in range(1, 5)] == [
+        (Fr(3, 10), Fr(7, 10)), (Fr(3, 10), Fr(7, 100)), (Fr(307, 1000), Fr(14, 1000)), (Fr(307, 1000), Fr(14, 10000))]
+    assert tron(luong_tin("caba", p)) == 9.48 and math.ceil(luong_tin("caba", p)) + 1 == 11
+    H = entropy([0.1, 0.2, 0.7])
+    assert tron(H, 3) == 1.157 and tron(4 * H + 2) == 6.63
+    assert ma_hoa_so_hoc("caba", p, F) == "01001110110" and chuoi_ngan_nhat(Fr(307, 1000), Fr(14, 10000)) == "01001110101"
+    assert math.floor((Fr(307, 1000) + Fr(7, 10000)) * 2 ** 11) == 630
+    assert math.ceil(Fr(307, 1000) * 1024) == 315 and Fr(316, 1024) > Fr(3084, 10000) and Fr(630, 2048) <= Fr(3084, 10000)
+    bit = ma_hoa_nguyen("caba", G_CBB, F_CBB, N_CBB)
+    assert bit == "01001110101" and giai_ma_nguyen(bit, G_CBB, F_CBB, N_CBB, 4) == "caba"
+    assert tron(can_menh_de_10_41("caba", F_CBB, N_CBB)[2]) == 11.48
+    # 10.14
+    pi_w, pi_b = Fr(2, 3), Fr(1, 3)
+    assert pi_w == Fr(9, 10) * pi_w + Fr(2, 10) * pi_b and pi_b == Fr(1, 10) * pi_w + Fr(8, 10) * pi_b
+    H_w, H_b = entropy([0.9, 0.1]), entropy([0.2, 0.8])
+    H_dk = 2 / 3 * H_w + 1 / 3 * H_b
+    H0 = entropy([2 / 3, 1 / 3])
+    assert (tron(H_w, 3), tron(H_b, 3), tron(H_dk, 3), tron(H0, 3), tron(H0 / H_dk)) == (0.469, 0.722, 0.553, 0.918, 1.66)
+    bao("Tệp bài tập: năm khối mã của mục Thực hành in khớp; 10.8, 10.17 (mã 0, 100, 101, 110, 111 theo lượt lấy ra; "
+        "16 mã khác nhau, cùng 87 bit; bảng mã NG = DỰNG-MÃ, lật ba nút), 10.9, 10.15 (mã một-ngôi không tiền tố, "
+        "Kraft 1 - 2^-k; 110100 đọc một cách; bảng ký hiệu chắc chắn), 10.10, 10.11 (tách theo bit đầu; 0, 10, 110, 111), "
+        "10.12, 10.18 (hai bảng lượt; từ mã trước và sau; A11 sau phép đổi với E; 53 bit), 10.13, 10.19 (caba; "
+        "bốn zeta; 9.48 bit; 11 bit; 6.63; 01001110101; 11.48), 10.14 (2/3, 1/3; 0.469, 0.722, 0.553, 0.918, 1.66)")
 
 
 if __name__ == "__main__":

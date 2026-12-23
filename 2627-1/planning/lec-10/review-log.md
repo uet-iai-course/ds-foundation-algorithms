@@ -621,3 +621,4 @@ Quyết định: **chấp nhận**; mọi phát hiện của bảng 2026-11-13 �
 | Ngày | Việc | Loại tác tử | Mô hình | Mức | Đầu ra | Quyết định |
 |---|---|---|---|---|---|---|
 | 2026-12-23 | Sửa nhỏ — kết quả | general-purpose (SendMessage) | opus | high | `exercises.md` dòng 56, ghi chú dòng 1712 | gợi ý 10.9 khớp vai bit; câu dẫn ghi chú nêu "Bài tập 10.8–10.19"; trình xem 0 lỗi; check_practice đạt — chấp nhận; commit |
+| 2026-12-23 | Gói mã: kiểm tệp bài tập — kết quả | general-purpose (SendMessage) | opus | high | `check_practice.py`, `practice-README.md`, `code.zip` | `kiem_tep_bai_tap` chạy lại năm khối thực hành và số lời giải; README bảng "Nhiệm vụ thực hành"; 0 lệch số; điều phối viên chạy check_practice đạt — chấp nhận; commit |

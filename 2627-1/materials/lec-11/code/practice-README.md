@@ -52,6 +52,20 @@ Hai mươi bảy hàm và ba hằng của mười sáu khối mã trong ghi chú
 - Các phép kiểm ngẫu nhiên dùng hạt giống cố định.
 - Kết quả in ra dùng dấu chấm thập phân.
 
+## Nhiệm vụ thực hành
+
+Năm bài thực hành của tệp bài tập chạy gói này từ thư mục `code`. Lời giải mỗi bài có một khối mã và các dòng nó in; `check_practice.py` chạy lại từng khối và so từng dòng.
+
+| Bài tập | Tệp, hàm | Việc | Kết quả mong đợi |
+|---|---|---|---|
+| 11.13 | `lz77.vet_tim_khop`, `lz77.dem_phep_so`, `lz77.giai_ma_lz77`, `lz77.chep_tuan_tu`, `lz77.chep_khoi`, `du_lieu.CHUOI_LZ77` | độ khớp của mọi khoảng lùi tại $p=8$ và $p=12$; hai bộ ba cuối, phép so của hai lượt cuối và tổng; chép $(2,9,\mathrm e)$ sau `abcd` theo hai cách | `8 [(1, 0), (2, 0), (3, 3), (4, 0), (5, 0), (6, 2)]`; `12 [(1, 2), (2, 0), (3, 1), (4, 0), (5, 0), (6, 1)]`; `[(3, 3, 'a'), (1, 2, 'c')] [(8, 11, 3), (12, 9, 2)] 29`; `True`; `abcdcdcdcdcdce abcdcd 2` |
+| 11.14 | hàm `ma_hoa_lzss`, `giai_ma_lzss` viết trong bài; `du_lieu.CHUOI_LZ77` | LZSS với $W=6$, $L=4$, ngưỡng 3; số mục mỗi dạng và số bit; giải mã lại | mười mục từ `(1, 'a')` tới `(1, 'c')`; `2 8 86`; `True` |
+| 11.15 | `lz78.vet_lz78`, `lz78.tu_dien_sau`, `lz78.cac_muc`, `lz78.doc_cum`, `du_lieu.CHUOI_TU_DIEN` | các lượt mã hóa từ $x_7$; các mục của từ điển; đường từ nút 6 lên gốc | bảy hàng từ `a 0 1 None None 1` tới `b 5 None (5, 'b') (6, 'abcb') 0`; `{1: 'a', 2: 'ab', 3: 'aa', 4: 'c', 5: 'abc', 6: 'abcb'}`; `[6, 5, 2, 1] abcb` |
+| 11.16 | `lzw.vet_ma_hoa_lzw`, `lzw.vet_giai_ma_lzw`, `lzw.ma_hoa_lzw`, `du_lieu.CHUOI_LZ77` | dãy mã và vị trí các cụm phát; số lần đi nhánh mã chưa có; đếm mọi chuỗi trên $\{\mathrm a,\mathrm b\}$ dài 1 tới 8 theo hai tính chất (có đoạn $\chi S\chi S\chi$, có mã chưa có) | `[97, 97, 99, 256, 258, 98, 260, 256, 257]`; chín vị trí từ `(1, 'a')` tới `(14, 'ac')`; `True 0`; `True [((False, False), 110), ((True, False), 104), ((True, True), 296)]` |
+| 11.17 | `bien_doi_ma_tran.so_phep_nhan`, `bien_doi_ma_tran.dct_ma_tran`, `nen_khoi.dct_khoi`, `nen_khoi.dich_muc`, `nen_khoi.luong_tu`, `nen_khoi.beta`, `du_lieu.KHOI_CHEETAH` | phép nhân của hai dạng DCT trên khối CHEETAH.GS; số hệ số khác 0 trên mỗi đường chéo với $q=2$; bốn số phép nhân và hai tỷ lệ của Bài tập 11.12(c) | `8192 1024`; `[1, 2, 3, 4, 2, 4, 6, 3, 2, 1, 1, 1, 0, 0, 0] 30 9.1`; `8192000000 33280000 8192000 1024000`; `1000 32.5 64000 2560` |
+
+Ngoài năm khối mã, `kiem_tep_bai_tap` của `check_practice.py` kiểm các số trong lời giải của Bài tập 11.7–11.12: chín phép gán của $(2,9,\mathrm e)$; lịch sử, vùng nhìn trước, cận $g$, hai bảng $\ell(d)$ và số phép so từng khoảng lùi; bảng các con trỏ của LZSS và 86 bit; vết LZ78 từ $x_7$, cây từ điển và hai bước giải mã; hai bảng LZW với $\texttt{next\_code}=254+t$; các số phép nhân của Bài tập 11.12(c), kể cả số phép nhân $m(m_{\mathrm h}+m_{\mathrm w})$ đếm trên một ảnh nhỏ.
+
 ## Lệnh chạy
 
 Từ thư mục `2627-1/materials/lec-11/code`:
@@ -80,6 +94,7 @@ python3 chon_q.py                                  # Ví dụ 11.11; chọn q tr
 - Mục 4: $T$ trực chuẩn, $T'$ không có $\gamma$; hệ số trong $[-1\,024;1\,023]$; Ví dụ 11.8 (9 680; 1 488; 186; ma trận $F$ làm tròn; $43\,372$; $79{,}8\,\%$; $84{,}9\,\%$; $4{,}6\,\%$); ví dụ $q=2$ của Định nghĩa 11.25 và khoảng $(-22{,}5;-17{,}5]$; ba ví dụ mã của Định nghĩa 11.26; Ví dụ 11.9 ($\hat F$; 30 số khác 0; dãy zigzag; vị trí 55; bảng mã 10, 7, 41, 6, 135, 6 bit; 139 + 66 = 205 bit; $3{,}20$ bpp; 199 bit và 10 loạt theo hàng; hàng 0 của $\tilde F$ và $\tilde P$; $4{,}18$; $4{,}21$; lệch 11); Mệnh đề 11.28 (nửa bước; mọi $\lvert h\rvert\le512$; dãy nhiều khối, kể cả khối toàn 0, với bộ đếm loạt mang sang khối sau); Định lý 11.29 ($4{,}78$; $9{,}10$; $13{,}41$; cận trên các khối của ảnh mẫu); Mệnh đề 11.30 ($8\,192$ phép nhân đếm được); Nhận xét 11.31; Bài tập 11.4; câu hỏi tự kiểm tra ($7/14$).
 - Mục 5: Ví dụ 11.10 (tổng tám hàng; cột 0 của $B$; 186; lệch dưới $10^{-13}$); Mệnh đề 11.33 ($1\,024$ phép nhân đếm được); Ví dụ 11.11 ($q=4$ sau 5 lần thử, $q=5$ sau 4 lần; $20\,367$, $21\,405$, $1\,038$, $4{,}8\,\%$); Bài tập 11.5 (7 và 5 lần thử; $28\,041$; $32\,610$; $4\,569$; $16{,}3\,\%$; $5{,}28$ và $9{,}60$); CHỌN-HỆ-SỐ trên ảnh mẫu với $\varepsilon=8$, và $q_\beta$ đạt ngưỡng; câu hỏi tự kiểm tra (sai số không đơn điệu; $131\,072$ và $8\,192$); $16\,384\,000$ so với $131\,072\,000$.
 - Mục 6: Ví dụ 11.12 (70, 72, 90 bit; $2{,}6$; $2{,}17$; $1{,}3$; Huffman 20 bit; mọi khoảng lùi $\le5$).
+- Tệp bài tập: năm khối mã của mục Thực hành in đúng các dòng ghi trong lời giải; các số của Bài tập 11.7–11.12 (xem Nhiệm vụ thực hành).
 - Tình huống 11.1 ($11{,}7$ MB; $1{,}6\cdot10^{10}$), 11.2 ($96\,000$ byte; $72\,000$ byte, $12{,}5\,\%$; $2{,}6\cdot10^8$ phép so); câu hỏi ôn cuối chương (`abcabcabcd`; $1{,}5$; $Q_{00}=2$, $Q_{77}=16$, $5\,856$, $4{,}78$, $5{,}28$).
 
 Trên ảnh mẫu, DCT-KHỐI và DCT-MA-TRẬN cho cùng $\hat F$ trừ một ô có $F_{uv}/Q_{uv}$ đúng bằng $k+\tfrac12$: sai số dấu phẩy động của hai cách tính đẩy thương về hai phía của điểm làm tròn.

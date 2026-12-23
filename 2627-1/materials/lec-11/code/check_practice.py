@@ -28,6 +28,7 @@ import lz78
 import lzw
 import nen_khoi
 from bien_doi_ma_tran import T, T_CHUYEN_VI, dct_ma_tran, idct_ma_tran, nhan_ma_tran, so_phep_nhan
+from bo_dem import BoDem
 from chon_q import chon_he_so, chon_tren_anh, chon_theo_bang, q_beta
 from du_lieu import (BANG_NG, CHUOI_LZ77, CHUOI_TU_DIEN, CHUOI_WED, HANG_TAI_TAO, KHOI_CHEETAH,
                      anh_mau)
@@ -695,8 +696,153 @@ def kiem_tom_tat():
         "hòa vốn LZW 12 bit 1.5; Q00 = 2, Q77 = 16, tổng Q^2 = 5856, beta(1) = 4.78, cận 5.28")
 
 
+def chay_khoi_thuc_hanh(duong_dan):
+    """Chạy từng khối ```python của mục Thực hành trong tệp bài tập, so với khối ```text liền sau."""
+    van_ban = duong_dan.read_text(encoding="utf-8")
+    thuc_hanh = van_ban[van_ban.index("\n## Thực hành\n"):]
+    cap = re.findall(r"^```python\n(.*?)^```\n\nChương trình in:\n\n```text\n(.*?)^```", thuc_hanh,
+                     re.S | re.M)
+    for ma, mong_doi in cap:
+        dau_ra = io.StringIO()
+        with contextlib.redirect_stdout(dau_ra):
+            exec(compile(ma, str(duong_dan), "exec"), {"__name__": "bai_tap"})
+        assert dau_ra.getvalue() == mong_doi, (dau_ra.getvalue(), mong_doi)
+    return len(cap)
+
+
+def khop_lzss(x, p, W, L):
+    """Bài tập 11.9: độ khớp l(d) của mọi khoảng lùi tại p với cận min(L, n - p)."""
+    g = min(L, len(x) - p)
+    hang = {}
+    for d in range(1, min(W, p) + 1):
+        l = 0
+        while l < g and x[p + l] == x[p + l - d]:
+            l += 1
+        hang[d] = l
+    return hang
+
+
+def tich_dem(X, Y, bo_dem):
+    """Tích hai ma trận cỡ bất kỳ, đếm phép nhân."""
+    bo_dem["phép nhân"] += len(X) * len(Y) * len(Y[0])
+    return [[sum(X[i][k] * Y[k][j] for k in range(len(Y))) for j in range(len(Y[0]))] for i in range(len(X))]
+
+
 def kiem_tep_bai_tap():
-    """Chỗ đặt các phép kiểm lời giải của tệp bài tập ../exercises.md."""
+    """Các số trong lời giải của tệp bài tập ../exercises.md và năm khối mã của mục Thực hành."""
+    duong_dan = THU_MUC.parent / "exercises.md"
+    if not duong_dan.exists():
+        bao(f"Tệp bài tập: không có {duong_dan}, bỏ qua")
+        return
+    so_khoi = chay_khoi_thuc_hanh(duong_dan)
+    assert so_khoi == 5, so_khoi
+    # 11.7, 11.13
+    y = list("abcd")
+    chep_tuan_tu(y, 2, 9)
+    assert "".join(y[4:]) == "cdcdcdcdc" and len(y) + 1 == 14 == 4 + 9 + 1
+    nguon = [4 + j - 2 for j in range(1, 10)]                  # vị trí nguồn 1-gốc của bước j
+    assert nguon == [2 + j for j in range(1, 10)] and [j for j in range(1, 10) if nguon[j - 1] > 4] == list(range(3, 10))
+    z = list("abcd")
+    chep_khoi(z, 2, 9)
+    assert "".join(z) == "abcdcd" and 9 - (len(z) - 4) == 7
+    # 11.8, 11.13
+    x = CHUOI_LZ77
+    assert x[2:8] == "caacab" and x[8:12] == "caba" and min(4, 15 - 8 - 1) == 4
+    assert x[6:12] == "abcaba" and x[12:15] == "aac" and min(4, 15 - 12 - 1) == 2
+    v8, v12 = vet_tim_khop(x, 8, 6, 4), vet_tim_khop(x, 12, 6, 4)
+    assert [l for _, l, _ in v8] == [0, 0, 3, 0, 0, 2] and [l for _, l, _ in v12] == [2, 0, 1, 0, 0, 1]
+    assert [c for _, _, c in v8] == [1, 1, 4, 1, 1, 3] and [c for _, _, c in v12] == [2, 1, 2, 1, 1, 2]
+    bo_ba, tong, luot = dem_phep_so(x, 6, 4)
+    assert [c for _, c, _ in luot] == [0, 2, 7, 11, 9] and tong == 29
+    assert 11 <= min(6, 8) * (3 + 1) == 24 and 9 <= min(6, 12) * (2 + 1) == 18
+    assert giai_ma_lz77(bo_ba[:4]) == "aacaacabcaba" and giai_ma_lz77(bo_ba) == x
+    assert sum(l + 1 for _, l, _ in bo_ba) == 15
+    # 11.9, 11.14
+    muc, p, cac_hang = [], 0, []
+    while p < len(x):
+        hang = khop_lzss(x, p, 6, 4)
+        l = max(hang.values(), default=0)
+        d = min((dd for dd, ll in hang.items() if ll == l), default=0)
+        cac_hang.append((p, l, sorted(dd for dd, ll in hang.items() if ll == l and l > 0)))
+        if l >= 3:
+            muc.append((0, d, l))
+            p += l
+        else:
+            muc.append((1, x[p]))
+            p += 1
+    assert muc == [(1, "a"), (1, "a"), (1, "c"), (0, 3, 4), (1, "b"), (0, 3, 3), (1, "a"), (1, "a"), (1, "a"), (1, "c")]
+    assert khop_lzss(x, 3, 6, 4) == {1: 0, 2: 1, 3: 4} and khop_lzss(x, 8, 6, 4)[6] == 2
+    assert cac_hang[4:] == [(7, 0, []), (8, 3, [3]), (11, 1, [2, 5]), (12, 2, [1]), (13, 1, [1, 2, 4]), (14, 1, [6])]
+    so_cap = sum(m[0] == 0 for m in muc)
+    assert (so_cap, len(muc) - so_cap) == (2, 8) and 2 * (1 + 3 + 3) + 8 * (1 + 8) == 86 < 120 and 86 > 70
+    assert 4 + 3 + 8 == 15
+    # 11.10, 11.15
+    x = CHUOI_TU_DIEN
+    vet = vet_lz78(x)[6:]
+    assert [(h[1], h[2]) for h in vet] == [(0, 1), (1, 2), (2, None), (0, 1), (1, 2), (2, 5), (5, None)]
+    assert [h[3] for h in vet if h[3]] == [(2, "c"), (5, "b")] and vet[-1][5] == 0 and len(vet) == 7
+    td = tu_dien_sau(ma_hoa_lz78(x))
+    assert td["con"] == {(0, "a"): 1, (1, "b"): 2, (1, "a"): 3, (0, "c"): 4, (2, "c"): 5, (5, "b"): 6}
+    la = [j for j in range(1, 7) if all(cha != j for cha, _ in td["nut"][1:])]
+    assert la == [3, 4, 6]
+    j, duong, ky_tu = 6, [], []
+    while j:
+        duong.append(j)
+        j, c = td["nut"][j]
+        ky_tu.append(c)
+    assert duong == [6, 5, 2, 1] and ky_tu == ["b", "c", "b", "a"] and doc_cum(td, 6) == "abcb"
+    cap = ma_hoa_lz78(x)
+    assert giai_ma_lz78(cap[:4]) == "aabaac" and giai_ma_lz78(cap[:5]) == x[:9] and giai_ma_lz78(cap) == x
+    assert [doc_cum(td, i) for i, _ in cap[4:]] == ["ab", "abc"]
+    assert len(tu_dien_sau(cap[:5])["nut"]) == 6 and len(td["nut"]) == 7
+    _, dem = dem_lz78(x)
+    assert dem["tra_con"] == 6 + 7 == 13 and sum(len(doc_cum(td, j)) for j in range(1, 7)) == 13
+    # 11.11, 11.16
+    x = CHUOI_LZ77
+    ma, hang, _ = vet_ma_hoa_lzw(x)
+    assert ma == [97, 97, 99, 256, 258, 98, 260, 256, 257]
+    assert [h[3] for h in hang[:-1]] == [(256, "aa"), (257, "ac"), (258, "ca"), (259, "aac"), (260, "cab"),
+                                         (261, "bc"), (262, "caba"), (263, "aaa")]
+    cum = [h[0] for h in hang]
+    vi_tri = [1 + sum(len(w) for w in cum[:t]) for t in range(len(cum))]
+    assert vi_tri == [1, 2, 3, 4, 6, 8, 9, 12, 14] and "".join(cum) == x
+    y, hang_g = vet_giai_ma_lzw(ma)
+    nc = [254 + t if t >= 2 else 256 for t in range(1, len(ma) + 1)]
+    assert y == x and all(k < n for k, n in zip(ma, nc)) and all(h[3] == "đã có" for h in hang_g)
+    assert [t for t in range(1, len(ma) + 1) if ma[t - 1] == nc[t - 1] - 1] == [5, 7]
+    assert [h[2] for h in hang_g[1:]] == [h[3] for h in hang[:-1]]
+    assert x[0:7] == "aac" + "aac" + "a" and x[11:14] == "a" + "a" + "a"
+    assert not any(cum[t] == cum[t - 1] + cum[t - 1][0] for t in range(1, len(cum)))
+    # 11.12, 11.17
+    A = dich_muc(KHOI_CHEETAH)
+    m_h, m_w = 200, 320
+    m = m_h * m_w
+    assert (2 * m * m, m * (m_h + m_w), 128 * m, 16 * m) == (8_192_000_000, 33_280_000, 8_192_000, 1_024_000)
+    assert m_h * m_w * m_w == 20_480_000 and m_h * m_w * m_h == 12_800_000 and 20_480_000 + 12_800_000 == 33_280_000
+    assert m // 64 == 1000 == 25 * 40 and (m_h + m_w) / 16 == 32.5 and 8 * m_w == 2560
+    bo_dem = BoDem()
+    nho_h, nho_w = 16, 24                                     # đếm hai tích trên một ảnh nhỏ
+    anh = [[(i * 7 + j * 3) % 256 - 128 for j in range(nho_w)] for i in range(nho_h)]
+    T_h = [[1.0] * nho_h for _ in range(nho_h)]
+    T_w = [[1.0] * nho_w for _ in range(nho_w)]
+    tich_dem(T_h, tich_dem(anh, T_w, bo_dem), bo_dem)
+    assert bo_dem["phép nhân"] == nho_h * nho_w * (nho_h + nho_w)
+    F = dct_khoi(A)
+    E = sum(a * a for h in A for a in h)
+    assert tron(34596 / E, 3) == 0.798 and tron(100 * sum(F[u][v] ** 2 for u in range(8) for v in range(8) if u + v >= 8) / E, 1) == 4.6
+    F_mu = luong_tu(F, 2)
+    assert F_mu[7] == [0] * 8 and sum(h != 0 for hang in F_mu for h in hang) == 30
+    khac_0 = [sum(1 for u in range(8) for v in range(8) if u + v == s and F_mu[u][v]) for s in range(15)]
+    assert sum(khac_0[:7]) == 22 and sum(khac_0[7:]) == 8 and khac_0[12:] == [0, 0, 0]
+    assert [min(s + 1, 15 - s) for s in range(15)] == [sum(1 for u in range(8) for v in range(8) if u + v == s) for s in range(15)]
+    assert sum(min(s + 1, 15 - s) for s in range(7)) == 28 and 64 - 28 == 36
+    assert so_phep_nhan(dct_khoi, A) == 8192 and so_phep_nhan(dct_ma_tran, A) == 1024 and tron(beta(2)) == 9.10
+    bao("Tệp bài tập: năm khối mã của mục Thực hành in khớp; 11.7, 11.13 (cdcdcdcdc + e, bước 3-9 đọc ô vừa ghi; "
+        "chép khối thiếu 7 ký tự), 11.8, 11.13 (hai bảng l(d); 11 và 9 phép so, 0 + 2 + 7 + 11 + 9 = 29), "
+        "11.9, 11.14 (mười mục LZSS, bảng các p, 86 bit), 11.10, 11.15 (vết từ x7, cây, ĐỌC-CỤM(6) qua 6, 5, 2, 1; "
+        "13 phép tra con), 11.11, 11.16 (chín mã, tám mục, vị trí cụm, next_code = 254 + t, t = 5, 7 sát next_code; "
+        "không cặp cụm nào dạng w w[0]), 11.12, 11.17 (8 192 000 000, 33 280 000, 8 192 000, 1 024 000; 1000 và 32.5; "
+        "đếm m(m_h + m_w) trên ảnh nhỏ; 22 trong 28 và 8 trong 36 hệ số khác 0)")
 
 
 if __name__ == "__main__":

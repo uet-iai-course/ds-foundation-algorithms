@@ -710,3 +710,4 @@ Xóa 12 SVG của deck cũ (`lz77-overlap`, `lz77-roundtrip`, `lz77-window`, `lz
 
 | Ngày | Việc | Loại tác tử | Mô hình | Mức | Đầu ra | Quyết định |
 |---|---|---|---|---|---|---|
+| 2026-12-23 | Gói mã: kiểm tệp bài tập — kết quả | general-purpose (SendMessage) | opus | high | `check_practice.py`, `practice-README.md`, `code.zip` | `kiem_tep_bai_tap` chạy lại năm khối thực hành và số lời giải; README bảng "Nhiệm vụ thực hành"; 0 lệch số; điều phối viên chạy check_practice đạt — chấp nhận; commit |
