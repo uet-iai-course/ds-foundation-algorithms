@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 290" role="img" aria-labelledby="t d"><title id="t">Trùng mã đổi Jaccard</title><desc id="d">Trái, g trùng mã: ab (S, T), bc (chỉ S), cd (chỉ S) vào mã 0, 0, 1; hai mũi tên đỏ đậm vào mã 0, nhãn trùng, hợp mất một; Jaccard trước: 1/3, sau: 1/2, đổi 1/6. Phải, g đơn ánh: ab, bc, cd vào 0, 1, 2; trước: 1/3, sau: 1/3, giữ nguyên.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="290" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="230.0" y="26.0" font-size="22" fill="#9b2226" text-anchor="middle" font-weight="bold">g trùng mã</text>
+<text x="80.0" y="76.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">S, T</text>
+<rect x="90.0" y="50.0" width="60.0" height="38.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="120.0" y="76.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">ab</text>
+<text x="80.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">chỉ S</text>
+<rect x="90.0" y="104.0" width="60.0" height="38.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="120.0" y="130.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">bc</text>
+<text x="80.0" y="184.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">chỉ S</text>
+<rect x="90.0" y="158.0" width="60.0" height="38.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="120.0" y="184.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">cd</text>
+<rect x="330.0" y="50.0" width="50.0" height="38.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="355.0" y="76.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<rect x="330.0" y="104.0" width="50.0" height="38.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="355.0" y="130.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">1</text>
+<line x1="152.0" y1="69.0" x2="326.0" y2="69.0" stroke="#9b2226" stroke-width="4" marker-end="url(#m-red)"/>
+<line x1="152.0" y1="123.0" x2="326.0" y2="69.0" stroke="#9b2226" stroke-width="4" marker-end="url(#m-red)"/>
+<line x1="152.0" y1="177.0" x2="326.0" y2="123.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<text x="400.0" y="74.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="bold">trùng</text>
+<text x="400.0" y="140.0" font-size="20" fill="#9b2226" text-anchor="start" font-weight="normal">hợp mất một</text>
+<text x="130.0" y="238.0" font-size="20" fill="#233247" text-anchor="end" font-weight="normal">trước: 1/3</text>
+<rect x="140.0" y="220.0" width="80.0" height="24.0" rx="2" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="130.0" y="276.0" font-size="20" fill="#233247" text-anchor="end" font-weight="bold">sau: 1/2</text>
+<rect x="140.0" y="258.0" width="120.0" height="24.0" rx="2" fill="#fdecec" stroke="#9b2226" stroke-width="2.5"/>
+<text x="400.0" y="276.0" font-size="21" fill="#9b2226" text-anchor="start" font-weight="bold">đổi 1/6</text>
+<text x="830.0" y="26.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">g đơn ánh</text>
+<text x="680.0" y="76.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">S, T</text>
+<rect x="690.0" y="50.0" width="60.0" height="38.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="720.0" y="76.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">ab</text>
+<text x="680.0" y="130.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">chỉ S</text>
+<rect x="690.0" y="104.0" width="60.0" height="38.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="720.0" y="130.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">bc</text>
+<text x="680.0" y="184.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal">chỉ S</text>
+<rect x="690.0" y="158.0" width="60.0" height="38.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="720.0" y="184.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">cd</text>
+<rect x="930.0" y="50.0" width="50.0" height="38.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="955.0" y="76.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<rect x="930.0" y="104.0" width="50.0" height="38.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="955.0" y="130.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">1</text>
+<rect x="930.0" y="158.0" width="50.0" height="38.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="955.0" y="184.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">2</text>
+<line x1="752.0" y1="69.0" x2="926.0" y2="69.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="752.0" y1="123.0" x2="926.0" y2="123.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="752.0" y1="177.0" x2="926.0" y2="177.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<text x="730.0" y="238.0" font-size="20" fill="#233247" text-anchor="end" font-weight="normal">trước: 1/3</text>
+<rect x="740.0" y="220.0" width="80.0" height="24.0" rx="2" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="730.0" y="276.0" font-size="20" fill="#233247" text-anchor="end" font-weight="bold">sau: 1/3</text>
+<rect x="740.0" y="258.0" width="80.0" height="24.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="1000.0" y="276.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">giữ nguyên</text>
+<line x1="580.0" y1="10.0" x2="580.0" y2="285.0" stroke="#aab3c2" stroke-width="2"/></g></svg>

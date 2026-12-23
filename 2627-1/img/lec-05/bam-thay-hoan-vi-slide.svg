@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 360" role="img" aria-labelledby="t d"><title id="t">Hàm băm hàng cảm sinh một hoán vị</title><desc id="d">Bảng hàng a … e, r = 0 … 4, f₁(r) = (r + 1) mod 5: 1, 2, 3, 4, 0 và f₂(r) = (3r + 1) mod 5: 1, 4, 2, 0, 3. Ô f₁ của a, d (tập S₁) tô, min = 1. Sắp hàng theo f₁ tăng dần cho e, a, b, c, d, a đứng trước d; dải nhạt dưới là π₁ đã dùng ở chạy tay, đúng π₁. Sắp theo f₂ cho d, a, c, e, b, đúng π₂ đã dùng. Hai ô: một hoán vị R = 2³² mã chiếm 1,7·10¹⁰ byte; hàm fᵢ chỉ lưu hai số α, β chọn ngẫu nhiên.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="360" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="70.0" y="36.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">hàng</text>
+<text x="150.0" y="36.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">r</text>
+<text x="230.0" y="36.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">f₁(r)</text>
+<text x="310.0" y="36.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">f₂(r)</text>
+<rect x="30.0" y="50.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="70.0" y="81.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="110.0" y="50.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="150.0" y="81.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<rect x="190.0" y="50.0" width="80.0" height="46.0" rx="0" fill="#fff2b8" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="230.0" y="81.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">1</text>
+<rect x="270.0" y="50.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="310.0" y="81.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">1</text>
+<rect x="30.0" y="96.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="70.0" y="127.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="110.0" y="96.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="150.0" y="127.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">1</text>
+<rect x="190.0" y="96.0" width="80.0" height="46.0" rx="0" fill="#edf4ff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="230.0" y="127.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">2</text>
+<rect x="270.0" y="96.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="310.0" y="127.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">4</text>
+<rect x="30.0" y="142.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="70.0" y="173.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="110.0" y="142.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="150.0" y="173.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">2</text>
+<rect x="190.0" y="142.0" width="80.0" height="46.0" rx="0" fill="#edf4ff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="230.0" y="173.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">3</text>
+<rect x="270.0" y="142.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="310.0" y="173.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">2</text>
+<rect x="30.0" y="188.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="70.0" y="219.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="110.0" y="188.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="150.0" y="219.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">3</text>
+<rect x="190.0" y="188.0" width="80.0" height="46.0" rx="0" fill="#fff2b8" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="230.0" y="219.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">4</text>
+<rect x="270.0" y="188.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="310.0" y="219.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<rect x="30.0" y="234.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="70.0" y="265.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">e</text>
+<rect x="110.0" y="234.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="150.0" y="265.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">4</text>
+<rect x="190.0" y="234.0" width="80.0" height="46.0" rx="0" fill="#edf4ff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="230.0" y="265.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
+<rect x="270.0" y="234.0" width="80.0" height="46.0" rx="0" fill="#ffffff" stroke="#aab3c2" stroke-width="1.2"/>
+<text x="310.0" y="265.0" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal">3</text>
+<rect x="190.0" y="50.0" width="80.0" height="230.0" rx="0" fill="none" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="230.0" y="310.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">min = 1</text>
+<text x="30.0" y="310.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">S₁ = {a, d}</text>
+<text x="454.0" y="84.0" font-size="22" fill="#2f3e7a" text-anchor="end" font-weight="bold" font-style="italic">f₁</text>
+<text x="502.0" y="48.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">0</text>
+<rect x="470.0" y="56.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="502.0" y="84.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">e</text>
+<text x="566.0" y="48.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<rect x="534.0" y="56.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="4"/>
+<text x="566.0" y="84.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<text x="630.0" y="48.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<rect x="598.0" y="56.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="630.0" y="84.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<text x="694.0" y="48.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<rect x="662.0" y="56.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="694.0" y="84.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<text x="758.0" y="48.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<rect x="726.0" y="56.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="758.0" y="84.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<text x="810.0" y="84.0" font-size="20" fill="#2f3e7a" text-anchor="start" font-weight="bold">a trước d</text>
+<rect x="470.0" y="104.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="502.0" y="129.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">e</text>
+<rect x="534.0" y="104.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="566.0" y="129.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="598.0" y="104.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="630.0" y="129.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="662.0" y="104.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="694.0" y="129.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="726.0" y="104.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="758.0" y="129.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<text x="810.0" y="130.0" font-size="20" fill="#00796B" text-anchor="start" font-weight="normal">π₁ đã dùng: đúng π₁</text>
+<text x="454.0" y="224.0" font-size="22" fill="#2f3e7a" text-anchor="end" font-weight="bold" font-style="italic">f₂</text>
+<rect x="470.0" y="196.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="502.0" y="224.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="534.0" y="196.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="566.0" y="224.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="598.0" y="196.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="630.0" y="224.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="662.0" y="196.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="694.0" y="224.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">e</text>
+<rect x="726.0" y="196.0" width="64.0" height="42.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="758.0" y="224.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<text x="810.0" y="224.0" font-size="20" fill="#2f3e7a" text-anchor="start" font-weight="normal">sắp theo f₂</text>
+<rect x="470.0" y="244.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="502.0" y="269.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="534.0" y="244.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="566.0" y="269.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="598.0" y="244.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="630.0" y="269.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="662.0" y="244.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="694.0" y="269.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">e</text>
+<rect x="726.0" y="244.0" width="64.0" height="36.0" rx="6" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="758.0" y="269.2" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<text x="810.0" y="270.0" font-size="20" fill="#00796B" text-anchor="start" font-weight="normal">π₂ đã dùng: đúng π₂</text>
+<rect x="470.0" y="304.0" width="280.0" height="46.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="610.0" y="334.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">hoán vị: 1,7·10¹⁰ byte</text>
+<rect x="780.0" y="304.0" width="280.0" height="46.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="920.0" y="334.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">fᵢ: α, β ngẫu nhiên</text></g></svg>

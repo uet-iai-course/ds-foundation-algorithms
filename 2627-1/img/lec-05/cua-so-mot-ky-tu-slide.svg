@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 335" role="img" aria-labelledby="t d"><title id="t">Một ký tự đổi chỉ chạm k cửa sổ</title><desc id="d">Hai chuỗi abcdabd và abcxabd với thước chỉ số 0 … 6, ô vị trí p = 3 tô đậm. Khối k = 2: sáu cửa sổ dưới hai chuỗi; hai cửa sổ cd/cx và da/xa chứa vị trí 3 viền đậm, nhãn bị đổi, bốn cửa sổ còn lại giữ nguyên; nhãn hai cửa sổ đổi. Khối k = 3: năm cửa sổ; bcd/bcx, cda/cxa, dab/xab viền đậm; nhãn ba cửa sổ đổi.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="335" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="20.0" y="24.0" font-size="22" fill="#7B5EA7" text-anchor="start" font-weight="bold">k = 2</text>
+<text x="47.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">0</text>
+<text x="102.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<text x="157.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<text x="212.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<text x="267.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<text x="322.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<text x="377.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">6</text>
+<text x="212.5" y="24.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">vị trí p</text>
+<rect x="20.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="47.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="75.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="102.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="130.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="157.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="185.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="212.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="240.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="267.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="295.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="322.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="350.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="377.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="20.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="47.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="75.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="102.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="130.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="157.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="185.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="212.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">x</text>
+<rect x="240.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="267.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="295.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="322.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="350.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="377.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="24.0" y="166.0" width="102.0" height="34.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="75.0" y="191.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">ab</text>
+<rect x="79.0" y="210.0" width="102.0" height="34.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="130.0" y="235.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">bc</text>
+<rect x="134.0" y="166.0" width="102.0" height="34.0" rx="4" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="185.0" y="191.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">cd/cx</text>
+<rect x="189.0" y="210.0" width="102.0" height="34.0" rx="4" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="240.0" y="235.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">da/xa</text>
+<rect x="244.0" y="166.0" width="102.0" height="34.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="295.0" y="191.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">ab</text>
+<rect x="299.0" y="210.0" width="102.0" height="34.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="350.0" y="235.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">bd</text>
+<text x="212.5" y="276.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">bị đổi</text>
+<text x="75.0" y="276.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">giữ nguyên</text>
+<text x="420.0" y="220.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">hai cửa sổ đổi</text>
+<text x="610.0" y="24.0" font-size="22" fill="#7B5EA7" text-anchor="start" font-weight="bold">k = 3</text>
+<text x="637.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">0</text>
+<text x="692.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<text x="747.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<text x="802.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<text x="857.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<text x="912.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<text x="967.5" y="52.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">6</text>
+<text x="802.5" y="24.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">vị trí p</text>
+<rect x="610.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="637.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="665.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="692.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="720.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="747.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="775.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="802.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="830.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="857.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="885.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="912.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="940.0" y="60.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="967.5" y="87.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="610.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="637.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="665.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="692.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="720.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="747.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="775.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="802.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">x</text>
+<rect x="830.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="857.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="885.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="912.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="940.0" y="106.0" width="55.0" height="40.0" rx="3" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="967.5" y="133.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="614.0" y="166.0" width="157.0" height="34.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="692.5" y="191.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">abc</text>
+<rect x="669.0" y="210.0" width="157.0" height="34.0" rx="4" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="747.5" y="235.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">bcd/bcx</text>
+<rect x="724.0" y="254.0" width="157.0" height="34.0" rx="4" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="802.5" y="279.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">cda/cxa</text>
+<rect x="779.0" y="166.0" width="157.0" height="34.0" rx="4" fill="#fff2b8" stroke="#2f3e7a" stroke-width="4"/>
+<text x="857.5" y="191.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">dab/xab</text>
+<rect x="834.0" y="210.0" width="157.0" height="34.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="912.5" y="235.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">abd</text>
+<text x="802.5" y="320.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">bị đổi</text>
+<text x="1010.0" y="220.0" font-size="21" fill="#2f3e7a" text-anchor="start" font-weight="bold">ba cửa sổ đổi</text>
+<line x1="575.0" y1="10.0" x2="575.0" y2="320.0" stroke="#aab3c2" stroke-width="2"/></g></svg>

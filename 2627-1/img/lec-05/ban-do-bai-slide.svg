@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 560" role="img" aria-labelledby="t d"><title id="t">Bản đồ bài: từ tài liệu tới chữ ký</title><desc id="d">Bài toán 1: hàng trên tài liệu (ℓ ký tự) qua TẠO-TẬP-SHINGLE (trượt cửa sổ) tới tập shingle viền đứt (w cửa sổ, dài k ký tự); hàng dưới tài liệu qua TẠO-TẬP-MÃ (chuẩn hóa, cắt, băm; chuẩn hóa trước; gọi CHUẨN-HÓA-KHOẢNG-TRẮNG) tới tập mã (≤ w mã 4 byte), cạnh đó lưới hàng: một mã, cột: tài liệu, ô 1: mã thuộc. Bài toán 2: từ tập mã ba nhánh CHỮ-KÝ-HOÁN-VỊ (phần tử đầu, gọi MINHASH), TÍNH-CHỮ-KÝ (quét hàng, gọi CẬP-NHẬT-HÀNG), TÍNH-CHỮ-KÝ-THEO-NHÓM (một hàm băm, n nhóm hàng, dùng kèm ƯỚC-LƯỢNG-BỎ-VÔ-CỰC) tới chữ ký n số. Chú giải: mũi tên đen là dữ liệu, mũi tên đỏ là giới hạn, chữ xanh là bảo đảm. Lớp 1: bốn mũi tên đỏ với giới hạn: tập shingle gấp chín, tách theo ngắt dòng (xuống tập mã); tập mã tới 10⁵ phép so mỗi cặp (sang chữ ký); hoán vị 1,7·10¹⁰ byte = 2³² × 4 byte (xuống quét hàng); quét hàng 1,1·10¹² phép băm = 256 × 2³² (xuống theo nhóm). Lớp 2: bảo đảm ≤ k cửa sổ đổi; giữ nếu đơn ánh; không chệch, ≤ 1/(2√n); như hoán vị đều; theo mã: có thể lệch, theo f(r): không chệch; ŝ: tỷ lệ ô trùng. Lớp 3: abcdabd, abcxabd: 3/7; |A|=5, k=2: đúng bằng cận; ab␣ab, ab␣␣↵ab: 1/3 thành 1; S₁,S₄: 80/120 hoán vị trùng; f₁,f₂ cho đúng π₁,π₂; S₁,S₃: 1/6 so với 1/5.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="560" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="300.0" y="24.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">bài toán 1</text>
+<line x1="10.0" y1="34.0" x2="600.0" y2="34.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<text x="890.0" y="24.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">bài toán 2</text>
+<line x1="630.0" y1="34.0" x2="1150.0" y2="34.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<rect x="10.0" y="48.0" width="100.0" height="62.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="60.0" y="85.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="normal">tài liệu</text>
+<line x1="110.0" y1="79.0" x2="138.0" y2="79.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="10.0" y="250.0" width="100.0" height="62.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
+<text x="60.0" y="287.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="normal">tài liệu</text>
+<line x1="110.0" y1="281.0" x2="138.0" y2="281.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<text x="60.0" y="136.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">ℓ ký tự</text>
+<rect x="140.0" y="48.0" width="190.0" height="62.0" rx="6" fill="#ffffff" stroke="#5b6778" stroke-width="2"/>
+<text x="235.0" y="85.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">TẠO-TẬP-SHINGLE</text>
+<line x1="330.0" y1="79.0" x2="358.0" y2="79.0" stroke="#5b6778" stroke-width="2.5" marker-end="url(#m-gray)"/>
+<rect x="360.0" y="48.0" width="120.0" height="62.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="8 5"/>
+<text x="420.0" y="85.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="normal">tập shingle</text>
+<text x="490.0" y="72.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">w cửa sổ</text>
+<text x="490.0" y="101.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">dài k ký tự</text>
+<text x="235.0" y="136.0" font-size="19" fill="#233247" text-anchor="middle" font-weight="normal">trượt cửa sổ</text>
+<rect x="140.0" y="250.0" width="190.0" height="62.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="235.0" y="287.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">TẠO-TẬP-MÃ</text>
+<line x1="330.0" y1="281.0" x2="358.0" y2="281.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="360.0" y="250.0" width="120.0" height="62.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="3"/>
+<text x="420.0" y="287.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">tập mã</text>
+<text x="235.0" y="338.0" font-size="19" fill="#233247" text-anchor="middle" font-weight="normal">chuẩn hóa, cắt, băm</text>
+<text x="235.0" y="367.0" font-size="19" fill="#9b2226" text-anchor="middle" font-weight="bold">chuẩn hóa trước</text>
+<text x="222.0" y="396.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">gọi CHUẨN-HÓA-KHOẢNG-TRẮNG</text>
+<text x="420.0" y="338.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">≤ w mã 4 byte</text>
+<rect x="402.0" y="352.0" width="40.0" height="28.0" rx="0" fill="#ffffff" stroke="#5b6778" stroke-width="1.2"/>
+<rect x="442.0" y="352.0" width="40.0" height="28.0" rx="0" fill="#ffffff" stroke="#5b6778" stroke-width="1.2"/>
+<rect x="402.0" y="380.0" width="40.0" height="28.0" rx="0" fill="#2f3e7a" stroke="#5b6778" stroke-width="1.2"/>
+<rect x="442.0" y="380.0" width="40.0" height="28.0" rx="0" fill="#ffffff" stroke="#5b6778" stroke-width="1.2"/>
+<rect x="402.0" y="408.0" width="40.0" height="28.0" rx="0" fill="#ffffff" stroke="#5b6778" stroke-width="1.2"/>
+<rect x="442.0" y="408.0" width="40.0" height="28.0" rx="0" fill="#ffffff" stroke="#5b6778" stroke-width="1.2"/>
+<text x="492.0" y="372.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">hàng: một mã</text>
+<text x="492.0" y="401.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">cột: tài liệu</text>
+<text x="492.0" y="430.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">ô 1: mã thuộc</text>
+<line x1="480.0" y1="281.0" x2="612.0" y2="281.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="612.0" y1="79.0" x2="612.0" y2="403.0" stroke="#2f3e7a" stroke-width="2.5"/>
+<line x1="612.0" y1="79.0" x2="623.0" y2="79.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="625.0" y="48.0" width="292.0" height="62.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5"/>
+<text x="771.0" y="74.0" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">CHỮ-KÝ-HOÁN-VỊ</text>
+<text x="771.0" y="100.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">gọi MINHASH</text>
+<line x1="917.0" y1="79.0" x2="1048.0" y2="79.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="612.0" y1="241.0" x2="623.0" y2="241.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="625.0" y="210.0" width="292.0" height="62.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="771.0" y="236.0" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">TÍNH-CHỮ-KÝ</text>
+<text x="771.0" y="262.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">gọi CẬP-NHẬT-HÀNG</text>
+<line x1="917.0" y1="241.0" x2="1048.0" y2="241.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<line x1="612.0" y1="403.0" x2="623.0" y2="403.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="625.0" y="372.0" width="292.0" height="62.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="771.0" y="398.0" font-size="19" fill="#233247" text-anchor="middle" font-weight="bold">TÍNH-CHỮ-KÝ-THEO-NHÓM</text>
+<text x="771.0" y="424.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">kèm ƯỚC-LƯỢNG-BỎ-VÔ-CỰC</text>
+<line x1="917.0" y1="403.0" x2="1048.0" y2="403.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<text x="645.0" y="136.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">phần tử đầu</text>
+<text x="645.0" y="298.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">quét hàng</text>
+<text x="645.0" y="460.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">một hàm băm</text>
+<text x="910.0" y="460.0" font-size="19" fill="#233247" text-anchor="end" font-weight="normal">n nhóm hàng</text>
+<rect x="1050.0" y="48.0" width="100.0" height="386.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="1100.0" y="236.0" font-size="21" fill="#2f3e7a" text-anchor="middle" font-weight="bold">chữ ký</text>
+<text x="1100.0" y="266.0" font-size="19" fill="#233247" text-anchor="middle" font-weight="normal">n số</text>
+<line x1="20.0" y1="540.0" x2="70.0" y2="540.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<text x="80.0" y="547.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">dữ liệu</text>
+<line x1="180.0" y1="540.0" x2="230.0" y2="540.0" stroke="#9b2226" stroke-width="4.5" marker-end="url(#m-red)"/>
+<text x="240.0" y="547.0" font-size="19" fill="#9b2226" text-anchor="start" font-weight="bold">giới hạn</text>
+<text x="350.0" y="547.0" font-size="19" fill="#00796B" text-anchor="start" font-weight="bold">chữ xanh: bảo đảm</text></g></svg>

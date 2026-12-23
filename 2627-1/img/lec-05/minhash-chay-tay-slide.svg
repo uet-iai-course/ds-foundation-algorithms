@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 345" role="img" aria-labelledby="t d"><title id="t">Chạy MINHASH tám lần trên bốn tập đặc trưng</title><desc id="d">Hai dải π₁ = (e, a, b, c, d) và π₂ = (d, a, c, e, b), hạng 1 … 5; bốn hàng S₁ … S₄ chấm ở phần tử thuộc tập. Mỗi tập tô các ô đã kiểm tra tới chấm đầu tiên: S₁ 2 + 1 (a, d), S₂ 4 + 3 (c, c; tập nhỏ: quét dài), S₃ 1 + 1 (e, d), S₄ 2 + 1 (a, d). Ma trận chữ ký n × C: hàng π₁ a, c, e, a; hàng π₂ d, c, d, d; 15 phép kiểm tra.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1160" height="345" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="265.0" y="20.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">π₁</text>
+<text x="141.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<text x="141.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">e</text>
+<text x="203.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<text x="203.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<text x="265.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<text x="265.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<text x="327.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<text x="327.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<text x="389.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<text x="389.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<text x="625.0" y="20.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">π₂</text>
+<text x="501.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<text x="501.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<text x="563.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<text x="563.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<text x="625.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<text x="625.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<text x="687.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<text x="687.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">e</text>
+<text x="749.0" y="46.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<text x="749.0" y="72.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<text x="70.0" y="118.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">S₁</text>
+<rect x="110.0" y="84.0" width="310.0" height="56.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+<circle cx="203.0" cy="112.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="389.0" cy="112.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="470.0" y="84.0" width="310.0" height="56.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+<circle cx="501.0" cy="112.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="563.0" cy="112.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<text x="70.0" y="174.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">S₂</text>
+<rect x="110.0" y="140.0" width="310.0" height="56.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+<circle cx="327.0" cy="168.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="470.0" y="140.0" width="310.0" height="56.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+<circle cx="625.0" cy="168.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<text x="70.0" y="230.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">S₃</text>
+<rect x="110.0" y="196.0" width="310.0" height="56.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+<circle cx="141.0" cy="224.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="265.0" cy="224.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="389.0" cy="224.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="470.0" y="196.0" width="310.0" height="56.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+<circle cx="501.0" cy="224.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="687.0" cy="224.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="749.0" cy="224.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<text x="70.0" y="286.0" font-size="22" fill="#233247" text-anchor="end" font-weight="bold">S₄</text>
+<rect x="110.0" y="252.0" width="310.0" height="56.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+<circle cx="203.0" cy="280.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="327.0" cy="280.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="389.0" cy="280.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<rect x="470.0" y="252.0" width="310.0" height="56.0" rx="0" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+<circle cx="501.0" cy="280.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="563.0" cy="280.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<circle cx="625.0" cy="280.0" r="9.0" fill="#2f3e7a" stroke="#2f3e7a" stroke-width="1"/>
+<text x="40.0" y="26.0" font-size="18" fill="#5b6778" text-anchor="start" font-weight="normal">hạng</text></g></svg>
