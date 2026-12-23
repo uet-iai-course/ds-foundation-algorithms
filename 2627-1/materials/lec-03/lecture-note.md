@@ -1474,7 +1474,7 @@ Người lướt vào thành phần ra không quay lại được; thành phần
 - Lưu trữ: ma trận đặc $8\cdot10^{18}$ byte; danh sách liên kết ra $4{,}4\cdot10^{10}$ byte (Mệnh đề 03.19).
 - Bộ nhớ: Thuật toán 03.21 có Combine cần $1{,}6\cdot10^{10}>B_{\max}$; hàng khối với $k=5$ cần $3{,}3\cdot10^9$ byte mỗi tác vụ.
 - Mỗi vòng: $I\le1{,}2\cdot10^{11}$ byte; $H=1{,}2\cdot10^{10}$ byte, so với tới $6\cdot10^{10}$ với $k^2$ khối và $1{,}32\cdot10^{11}$ khi không có Combine.
-- Số vòng: Định lý 03.15(c) bảo đảm sai số $\varepsilon$ sau 118 vòng trên mọi đồ thị; ngưỡng $\tau=(1-\beta)\varepsilon/\beta\approx1{,}76\cdot10^{-9}$ của Hệ quả 03.16 cho phép dừng sớm hơn. Con số 50 đến 75 vòng của Nhận xét 03.17 là của phép lặp với ma trận liên kết.
+- Số vòng: Định lý 03.15(c) bảo đảm sai số $\varepsilon$ sau 118 vòng trên mọi đồ thị; ngưỡng $\tau=(1-\beta)\varepsilon/\beta\approx1{,}76\cdot10^{-9}$ của Hệ quả 03.16 bảo đảm sai số lúc dừng không quá $\varepsilon$, và cận theo $\Delta$ cho thấy phép lặp dừng sau không quá 129 vòng. Con số 50 đến 75 vòng của Nhận xét 03.17 là của phép lặp với ma trận liên kết.
 
 **Giới hạn.** Thời gian mỗi vòng phụ thuộc hàng khối nặng nhất (Mệnh đề 03.29) và băng thông mạng, mà mô hình không cho.
 :::
