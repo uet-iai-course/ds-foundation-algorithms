@@ -28,9 +28,9 @@ Các mục có ghi CTDL nhắc lại kiến thức của học phần Cấu trú
 
 - **Thuật toán dòng một lượt** (Định nghĩa 08.1, Thuật toán 08.2). Mỗi phần tử được đọc đúng một lần; CẬP-NHẬT nhận trạng thái sau $r-1$ phần tử cùng $x_r$ và trả trạng thái sau $r$ phần tử; TRẢ-LỜI chỉ đọc trạng thái.
 - **Chi phí của thuật toán dòng** (Định nghĩa 08.3; Bài 08, Mục 1.3). Chi phí gồm bộ nhớ, số phép toán mỗi phần tử, số lượt đọc và sai số. Một bộ đếm nhận các giá trị $0,1,\ldots,r$ cần $\lceil\log_2(r+1)\rceil$ bit.
-- **Hàm băm** (Định nghĩa 01.8; giả thiết $h$ cố định của Mệnh đề 08.10). Một hàm băm đã chọn cho cùng giá trị trên cùng khóa ở mọi lần gọi.
+- **Hàm băm** (Định nghĩa 01.20; giả thiết $h$ cố định của Mệnh đề 08.10). Một hàm băm đã chọn cho cùng giá trị trên cùng khóa ở mọi lần gọi.
 - **Lấy mẫu hồ chứa** (Thuật toán 08.16, Định lý 08.17). Hồ có $s$ ô. Phần tử thứ $r\le s$ vào ô $r$; với $r>s$, RÚT-VỊ-TRÍ($r$) trả $j$ đều trên $\{1,\ldots,r\}$, độc lập với các lần rút trước, và phần tử thứ $r$ thay ô $j$ khi $j\le s$. Sau $r\ge s$ phần tử, mỗi phần tử đã đọc có mặt trong hồ với xác suất $s/r$.
-- **Bất đẳng thức Markov** (Bổ đề 01.21). Với biến ngẫu nhiên $Z\ge0$ và $\alpha>0$, $\Pr[Z\ge\alpha]\le\mathbb E[Z]/\alpha$.
+- **Bất đẳng thức Markov** (Bổ đề 01.24). Với biến ngẫu nhiên $Z\ge0$ và $\alpha>0$, $\Pr[Z\ge\alpha]\le\mathbb E[Z]/\alpha$.
 - **Công cụ xác suất** (học phần Xác suất thống kê). Kỳ vọng của tổng bằng tổng các kỳ vọng, không cần độc lập; biến chỉ báo (indicator variable) $\mathbf 1[E]$ của biến cố $E$ có $\mathbb E[\mathbf 1[E]]=\Pr[E]$. Cận hợp (union bound): $\Pr[E_1\cup\cdots\cup E_n]\le\Pr[E_1]+\cdots+\Pr[E_n]$. Với các biến cố độc lập, xác suất của giao bằng tích các xác suất. Trung bình của $n$ biến độc lập cùng phân phối có phương sai bằng phương sai của một biến chia cho $n$ (chứng minh Mệnh đề 05.18).
 - **Hai bất đẳng thức và một tổng** (Giải tích). $1-z\le e^{-z}$ với mọi số thực $z$; $\binom{q}{j}\le2^q$; với $z\ne1$, $1+z+\cdots+z^{n-1}=(1-z^n)/(1-z)$.
 - **Nguyên lý chuồng bồ câu** (pigeonhole principle). Đặt $n+1$ vật vào $n$ ngăn thì có một ngăn chứa ít nhất hai vật.

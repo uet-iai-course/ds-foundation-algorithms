@@ -25,10 +25,10 @@ Sau chương này, người học có thể:
 
 Số hiệu `01.k`, `05.k` chỉ ghi chú Bài 01, Bài 05. MMDS là giáo trình *Mining of Massive Datasets*, ấn bản 3.
 
-- **Jaccard và bài toán cặp gần trùng** (Định nghĩa 01.9, 01.10). Với $S\cup T\ne\varnothing$, $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert$; bài toán trả mọi cặp có Jaccard không nhỏ hơn một ngưỡng, ở đây viết là $t$ như Bài 05.
-- **Xác minh ứng viên** (Mệnh đề 01.16 và đoạn sau Ví dụ 01.9). Tính Jaccard thật trên một tập cặp $A$ và giữ các cặp đạt ngưỡng: kết quả gồm mọi cặp đúng nằm trong $A$ và không có cặp sai. Cặp của $A$ không đạt ngưỡng là *ứng viên giả* (dương giả); cặp đạt ngưỡng ngoài $A$ là *cặp bỏ sót* (âm giả).
-- **Hàm băm và chỉ mục băm** (Định nghĩa 01.8, Ví dụ 01.5). Chỉ mục băm đặt mỗi bản ghi vào thùng của khóa của nó, nên các bản ghi cùng khóa nằm chung một thùng mà không cần so từng đôi.
-- **Mô hình chi phí và thủ tục trộn** (Định nghĩa 01.13, Bổ đề 01.14). Hai tập lưu thành danh sách tăng ngặt cho giao và hợp sau không quá $\lvert S\rvert+\lvert T\rvert$ phép so.
+- **Jaccard và bài toán cặp gần trùng** (Định nghĩa 01.8, 01.9). Với $S\cup T\ne\varnothing$, $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert$; bài toán trả mọi cặp có Jaccard không nhỏ hơn một ngưỡng, ở đây viết là $t$ như Bài 05.
+- **Xác minh ứng viên** (Mệnh đề 01.17 và đoạn sau Ví dụ 01.7). Tính Jaccard thật trên một tập cặp $A$ và giữ các cặp đạt ngưỡng: kết quả gồm mọi cặp đúng nằm trong $A$ và không có cặp sai. Cặp của $A$ không đạt ngưỡng là *ứng viên giả* (dương giả); cặp đạt ngưỡng ngoài $A$ là *cặp bỏ sót* (âm giả).
+- **Hàm băm và chỉ mục băm** (Định nghĩa 01.20, Ví dụ 01.10). Chỉ mục băm đặt mỗi bản ghi vào thùng của khóa của nó, nên các bản ghi cùng khóa nằm chung một thùng mà không cần so từng đôi.
+- **Mô hình chi phí và thủ tục trộn** (Định nghĩa 01.7, Bổ đề 01.13). Hai tập lưu thành danh sách tăng ngặt cho giao và hợp sau không quá $\lvert S\rvert+\lvert T\rvert$ phép so.
 - **Tập shingle** (Định nghĩa 05.3). Một tài liệu được biểu diễn bằng tập các chuỗi con liên tiếp dài $k$ ký tự lấy từ tài liệu đó.
 - **MinHash và chữ ký** (Định nghĩa 05.12, 05.13, 05.22). Ma trận chữ ký $\mathrm{SIG}$ cỡ $n\times C$ ghi ở ô $(i,c)$ giá trị nhỏ nhất của hàm băm hàng thứ $i$ trên các hàng của $S_c$; khi các hàm băm hàng là song ánh, hai cột trùng ở hàng $i$ đúng khi hai MinHash thứ $i$ trùng. $\widehat s$ là tỷ lệ hàng mà hai cột trùng nhau.
 - **Xác suất trùng MinHash** (Định lý 05.16). Với hoán vị chọn đều, $\Pr[h_\pi(S)=h_\pi(T)]=\mathrm{SIM}(S,T)$.
@@ -101,7 +101,7 @@ sao cho xác suất một cặp của $R_t$ vắng mặt trong $\widehat R$, l�
 **Giới hạn tài nguyên.** Số lần tính Jaccard trên tập gốc nhỏ hơn nhiều so với $\binom C2$; bộ nhớ $O(nC)$ cho chữ ký cộng các bảng băm; một lượt đọc $\mathrm{SIG}$.
 :::
 
-Phương pháp giải gồm hai phần. Một **bộ tạo ứng viên** đọc $\mathrm{SIG}$ và trả tập cặp ứng viên $\mathcal C$; bước **xác minh** tính Jaccard trên tập gốc cho mọi cặp của $\mathcal C$ và giữ các cặp đạt ngưỡng. Theo Mệnh đề 01.16, kết quả là $\widehat R=\mathcal C\cap R_t$: ứng viên giả bị loại, còn cặp bỏ sót không bước nào tìm lại được.
+Phương pháp giải gồm hai phần. Một **bộ tạo ứng viên** đọc $\mathrm{SIG}$ và trả tập cặp ứng viên $\mathcal C$; bước **xác minh** tính Jaccard trên tập gốc cho mọi cặp của $\mathcal C$ và giữ các cặp đạt ngưỡng. Theo Mệnh đề 01.17, kết quả là $\widehat R=\mathcal C\cap R_t$: ứng viên giả bị loại, còn cặp bỏ sót không bước nào tìm lại được.
 
 ::: example Ví dụ 06.1 (Bốn tập đặc trưng với ngưỡng một nửa)
 **Dữ kiện.** Bốn tập của Ví dụ 05.8: $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$; ngưỡng $t=1/2$; hai hàng chữ ký $(1,3,0,1)$, $(0,2,0,0)$ của Ví dụ 05.15, lập bằng hai hàm băm hàng $f_1$, $f_2$ của Ví dụ 05.14.
@@ -242,14 +242,14 @@ Tham số $r$ quyết định xác suất trùng cả một dải, $s^r$; tham s
 <!-- note-topic-id: lec-06-topic-04 -->
 ### 2.2 Thuật toán phân dải và xác minh
 
-Chỉ mục băm theo số điện thoại (Định nghĩa 01.8, Ví dụ 01.5) đặt mọi bản ghi cùng số vào một thùng, nên tìm các bản ghi trùng số không cần so từng đôi. Phân dải dựng $b$ chỉ mục như vậy, mỗi dải một chỉ mục, với khóa là bộ của cột ở dải đó. Khác chỉ mục theo số điện thoại ở hai điểm: khóa là một khúc của chữ ký, và một cặp chỉ cần chung thùng ở một trong $b$ chỉ mục. Thao tác quyết định là chèn mỗi cột vào thùng của khóa dải; thuật toán chỉ sinh các cặp nằm chung một thùng.
+Chỉ mục băm theo số điện thoại (Định nghĩa 01.20, Ví dụ 01.10) đặt mọi bản ghi cùng số vào một thùng, nên tìm các bản ghi trùng số không cần so từng đôi. Phân dải dựng $b$ chỉ mục như vậy, mỗi dải một chỉ mục, với khóa là bộ của cột ở dải đó. Khác chỉ mục theo số điện thoại ở hai điểm: khóa là một khúc của chữ ký, và một cặp chỉ cần chung thùng ở một trong $b$ chỉ mục. Thao tác quyết định là chèn mỗi cột vào thùng của khóa dải; thuật toán chỉ sinh các cặp nằm chung một thùng.
 
 ::: algorithm Thuật toán 06.6 (Phân dải và xác minh: PHÂN-DẢI-VÀ-XÁC-MINH)
 **Đầu vào.** Ma trận chữ ký $\mathrm{SIG}$ cỡ $n\times C$; các tập hữu hạn, khác rỗng $S_1,\ldots,S_C$; hai số nguyên dương $b$, $r$ với $n=br$; ngưỡng $t\in(0,1]$.
 
 **Đầu ra.** Tập ứng viên $\mathcal C$ của Định nghĩa 06.5 và $\widehat R=\{(c,c')\in\mathcal C:\mathrm{SIM}(S_c,S_{c'})\ge t\}$.
 
-**Giả thiết.** Bảng băm phân biệt mọi khóa $(j,z)$ khác nhau; sau khi đọc khóa, tra và chèn tốn thời gian kỳ vọng $O(1)$; đọc một bộ $r$ giá trị tốn $O(r)$. Jaccard tính bằng thủ tục trộn (Bổ đề 01.14).
+**Giả thiết.** Bảng băm phân biệt mọi khóa $(j,z)$ khác nhau; sau khi đọc khóa, tra và chèn tốn thời gian kỳ vọng $O(1)$; đọc một bộ $r$ giá trị tốn $O(r)$. Jaccard tính bằng thủ tục trộn (Bổ đề 01.13).
 
 **Các bước.**
 
@@ -417,7 +417,7 @@ $$
 
 **Duy trì.** Ở lượt $j$, bước *lập khóa* tính đúng $(j,z_{j,c})$ từ các hàng của dải $j$. Bước *chèn thùng* nối $c$ vào danh sách của khóa này và không chạm danh sách nào khác, vì bảng so khóa đầy đủ; khi LẬP-THÙNG xong, danh sách của khóa $(j,z)$ là đúng $\{c:z_{j,c}=z\}$. Bước *phát cặp* đưa vào $\mathcal C$ đúng các cặp $c<c'$ chung một danh sách, tức các cặp có $z_{j,c}=z_{j,c'}$, và bước *khử lặp* giữ $\mathcal C$ là một tập. Sau lượt $j$, $\mathcal C$ là hợp của tập trước đó với tập cặp trùng ở dải $j$, nên bất biến đúng với $j$.
 
-**Kết thúc.** Sau lượt $j=b$, bất biến cho đúng tập của Định nghĩa 06.5. Bước *xác minh* tính $\mathrm{SIM}$, xác định vì các tập khác rỗng, và giữ đúng các cặp đạt ngưỡng, nên $\widehat R=\mathcal C\cap R_t$. Mệnh đề 01.16(c) với $A=\mathcal C$ cho $\widehat R=R_t$ khi và chỉ khi $R_t\subseteq\mathcal C$. Thuật toán dừng theo mục Dừng của Thuật toán 06.6. $\square$
+**Kết thúc.** Sau lượt $j=b$, bất biến cho đúng tập của Định nghĩa 06.5. Bước *xác minh* tính $\mathrm{SIM}$, xác định vì các tập khác rỗng, và giữ đúng các cặp đạt ngưỡng, nên $\widehat R=\mathcal C\cap R_t$. Mệnh đề 01.17(c) với $A=\mathcal C$ cho $\widehat R=R_t$ khi và chỉ khi $R_t\subseteq\mathcal C$. Thuật toán dừng theo mục Dừng của Thuật toán 06.6. $\square$
 :::
 
 Trên $\mathcal C$, kết quả chính xác, và mọi sai sót đến từ các cặp của $R_t$ nằm ngoài $\mathcal C$.
@@ -467,7 +467,7 @@ Khoảng một trong $2\,800$ cặp có $s=0{,}8$ bị bỏ sót, vì $1/0{,}000
 ### 2.4 Chi phí
 
 ::: proposition Mệnh đề 06.10 (Chi phí của PHÂN-DẢI-VÀ-XÁC-MINH)
-**Giả thiết.** Như Thuật toán 06.6. Mô hình chi phí (Định nghĩa 01.13): đọc một giá trị chữ ký, một thao tác bảng băm trên khóa đã đọc, một lần chèn vào tập là một thao tác; một lần tính Jaccard tốn $T_J$. Kỳ vọng của thời gian lấy theo hàm băm của bảng, với $\mathrm{SIG}$ cố định.
+**Giả thiết.** Như Thuật toán 06.6. Mô hình chi phí (Định nghĩa 01.7): đọc một giá trị chữ ký, một thao tác bảng băm trên khóa đã đọc, một lần chèn vào tập là một thao tác; một lần tính Jaccard tốn $T_J$. Kỳ vọng của thời gian lấy theo hàm băm của bảng, với $\mathrm{SIG}$ cố định.
 
 **Kết luận.**
 

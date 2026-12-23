@@ -25,7 +25,7 @@ Sau chương này, người học có thể:
 Số hiệu `01.k` chỉ ghi chú Bài 01; tương tự với `05.k`, `08.k`, `10.k`. Ba mục ghi CTDL nhắc lại kiến thức của học phần Cấu trúc dữ liệu và giải thuật (CTDL).
 
 - **Khối và lần truyền khối** (Định nghĩa 01.4, Nhận xét 01.6). Đĩa trao đổi dữ liệu với bộ nhớ chính theo từng khối; thời gian đọc ghi bằng số lần truyền khối nhân $t_T$ cộng số lần dịch chuyển đầu đọc nhân $t_S$; với đĩa từ và khối 4 KB, $t_T=0{,}1$ ms, $t_S=4$ ms.
-- **Hàm băm và chỉ mục băm** (Định nghĩa 01.8). Hàm băm $h$ đưa mỗi giá trị khóa vào một thùng trong $\{0,\ldots,n_B-1\}$; chỉ mục băm đặt bản ghi khóa $v$ vào thùng $h(v)$.
+- **Hàm băm và chỉ mục băm** (Định nghĩa 01.20). Hàm băm $h$ đưa mỗi giá trị khóa vào một thùng trong $\{0,\ldots,n_B-1\}$; chỉ mục băm đặt bản ghi khóa $v$ vào thùng $h(v)$.
 - **Bảng băm dùng chuỗi** (CTDL). Băm đều (uniform hashing) $N_k$ khóa vào $n_B$ thùng thì số khóa kỳ vọng trong một thùng là $N_k/n_B$.
 - **Tìm nhị phân** (binary search; CTDL). Trên đoạn $s$ phần tử, số lần so không quá $\lfloor\log_2s\rfloor+1=\lceil\log_2(s+1)\rceil$, số chữ số nhị phân của $s$.
 - **Hàng đợi ưu tiên** (priority queue; CTDL; Thuật toán 10.14). Trên cấu trúc heap nhị phân (binary heap) $q$ phần tử, phép VUN-HEAP dựng heap từ $q$ phần tử tốn $O(q)$; phép LẤY-ĐỈNH lấy ra phần tử nhỏ nhất và phép ĐẨY-VÀO chèn một phần tử, mỗi phép tốn $O(\log(q+1))$.

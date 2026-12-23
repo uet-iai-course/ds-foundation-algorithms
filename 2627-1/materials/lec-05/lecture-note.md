@@ -32,12 +32,12 @@ Số hiệu `01.k`, `02.k` chỉ ghi chú Bài 01, Bài 02. MMDS là giáo trìn
 | chữ $L$ | cỡ tập lớn nhất | số ô 1 của ma trận đặc trưng |
 | chữ $R$ | tập các cặp đạt ngưỡng | số phần tử của vũ trụ |
 
-- **Độ tương đồng Jaccard** (Định nghĩa 01.9, Ví dụ 01.6). Với $S\cup T\ne\varnothing$, $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert\in[0,1]$; bằng 1 khi và chỉ khi $S=T$, bằng 0 khi và chỉ khi $S\cap T=\varnothing$.
-- **Bài toán tìm cặp gần trùng** (Định nghĩa 01.10). Cho các tập của $C$ tài liệu và một ngưỡng $t$, trả mọi cặp có Jaccard không nhỏ hơn $t$, mỗi cặp một lần.
-- **Xét mọi cặp** (Thuật toán 01.11, Bổ đề 01.14, Mệnh đề 01.15). Thuật toán xét đủ $\binom C2$ cặp; với hai tập lưu thành danh sách tăng ngặt, thủ tục trộn tính giao và hợp bằng không quá $\lvert S\rvert+\lvert T\rvert$ phép so.
-- **Hàm băm** (Định nghĩa 01.8). Hàm băm trả cho mỗi khóa một số trong $\{0,\ldots,B-1\}$, cùng số cho cùng khóa.
+- **Độ tương đồng Jaccard** (Định nghĩa 01.8, Ví dụ 01.4). Với $S\cup T\ne\varnothing$, $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert\in[0,1]$; bằng 1 khi và chỉ khi $S=T$, bằng 0 khi và chỉ khi $S\cap T=\varnothing$.
+- **Bài toán tìm cặp gần trùng** (Định nghĩa 01.9). Cho các tập của $C$ tài liệu và một ngưỡng $t$, trả mọi cặp có Jaccard không nhỏ hơn $t$, mỗi cặp một lần.
+- **Xét mọi cặp** (Thuật toán 01.11, Bổ đề 01.13, Mệnh đề 01.14). Thuật toán xét đủ $\binom C2$ cặp; với hai tập lưu thành danh sách tăng ngặt, thủ tục trộn tính giao và hợp bằng không quá $\lvert S\rvert+\lvert T\rvert$ phép so.
+- **Hàm băm** (Định nghĩa 01.20). Hàm băm trả cho mỗi khóa một số trong $\{0,\ldots,B-1\}$, cùng số cho cùng khóa.
 - **Bảng băm** (học phần Cấu trúc dữ liệu và giải thuật). Khi hàm băm rải đều các khóa, chèn và tra một khóa dài $k$ tốn thời gian kỳ vọng $O(k)$.
-- **Mô hình chi phí và lượt quét** (Định nghĩa 01.13, 01.4). Thời gian, bộ nhớ và số lần đọc đếm riêng; một lượt quét đọc mỗi phần dữ liệu đúng một lần.
+- **Mô hình chi phí và lượt quét** (Định nghĩa 01.7, 01.4). Thời gian, bộ nhớ và số lần đọc đếm riêng; một lượt quét đọc mỗi phần dữ liệu đúng một lần.
 - **Bất biến vòng lặp** (chứng minh Mệnh đề 01.12). Khẳng định đúng trước lượt đầu, được giữ qua mỗi lượt, và cho kết luận khi vòng lặp dừng.
 - **Nhóm theo khóa** (Định nghĩa 02.10). Từ dãy cặp khóa–giá trị, tạo mỗi khóa phân biệt đúng một nhóm.
 - **Phép gộp và Combine** (Định nghĩa 02.6, 02.19; Bổ đề 02.7(c); Mệnh đề 02.21). Với $\oplus$ kết hợp, giao hoán, gộp từng phần của một phân hoạch rồi gộp các kết quả cho cùng giá trị như gộp cả dãy. Vì vậy, khi REDUCE phát $\phi(\bigoplus L)$ và mỗi lần gọi COMBINE phát $\bigoplus L$, gộp trước ở tác vụ Map không đổi đầu ra.
@@ -80,7 +80,7 @@ MMDS viết độ dài tài liệu là $n$ và hàm băm hàng là $h_i$; ở đ
 <!-- note-topic-id: lec-05-topic-01 -->
 ## 1. Hai bài toán về tài liệu gần trùng
 
-Thuật toán 01.11 xét đủ $\binom C2$ cặp; kho một triệu tài liệu có $499\,999\,500\,000$ cặp (Ví dụ 01.8). Nếu mỗi vị trí của một tài liệu $50\,000$ ký tự cho một phần tử, thủ tục trộn của Bổ đề 01.14 tốn tới $10^5$ phép so cho một cặp, và cả kho tốn khoảng $5\cdot10^{16}$ phép so. Trước khi so, mỗi tài liệu còn phải được biến thành một tập. Chương xét hai bài toán:
+Thuật toán 01.11 xét đủ $\binom C2$ cặp; kho một triệu tài liệu có $499\,999\,500\,000$ cặp (Ví dụ 01.6). Nếu mỗi vị trí của một tài liệu $50\,000$ ký tự cho một phần tử, thủ tục trộn của Bổ đề 01.13 tốn tới $10^5$ phép so cho một cặp, và cả kho tốn khoảng $5\cdot10^{16}$ phép so. Trước khi so, mỗi tài liệu còn phải được biến thành một tập. Chương xét hai bài toán:
 
 - biến mỗi tài liệu thành một tập sao cho Jaccard của hai tập phản ánh phần văn bản chung;
 - thay mỗi tập bằng một dãy ngắn $n$ số sao cho so hai dãy ước lượng được Jaccard của hai tập.
@@ -98,7 +98,7 @@ Tài liệu gần trùng xuất hiện ở ba dạng quen thuộc:
 - trang web phản chiếu chỉ khác trang gốc ở phần thông tin về máy chủ;
 - bản tin của một hãng thông tấn đăng lại trên nhiều báo, mỗi báo lược một đoạn hay chèn một câu.
 
-Phép so hai chuỗi từng ký tự chỉ nhận ra hai bản giống hệt. Jaccard (Định nghĩa 01.9) đo được phần chung của hai tập, nên trước hết chúng ta cần một quy tắc biến mỗi tài liệu thành một tập.
+Phép so hai chuỗi từng ký tự chỉ nhận ra hai bản giống hệt. Jaccard (Định nghĩa 01.8) đo được phần chung của hai tập, nên trước hết chúng ta cần một quy tắc biến mỗi tài liệu thành một tập.
 
 ![Bản tin gốc hai câu và bản đăng lại chèn thêm một câu ở giữa; hai chuỗi khác nhau từ đầu câu thứ hai.](img/lec-05/ban-tin-dang-lai.svg)
 
@@ -126,7 +126,7 @@ Tính từ riêng $D$ cho phép lập tập mỗi tài liệu một lần rồi 
 
 Tập ký tự vi phạm chiều thứ hai của đầu ra: văn bản tiếng Anh dài chứa gần đủ bảng chữ cái, nên hầu như mọi cặp có Jaccard gần 1. Tập một phần tử vi phạm chiều thứ nhất: đổi một ký tự làm mất mọi phần chung. Đoạn có độ dài cố định nằm giữa hai cực đó.
 
-Ngưỡng $t$ của Định nghĩa 01.10 chỉ có nghĩa cùng với quy tắc và loại dữ liệu: Jaccard của hai trang phản chiếu thường trên $0{,}9$, còn trên tập mặt hàng đã mua, Jaccard $0{,}2$ có thể đã đủ bất thường để coi hai khách hàng có cùng sở thích (MMDS, §3.1.3).
+Ngưỡng $t$ của Định nghĩa 01.9 chỉ có nghĩa cùng với quy tắc và loại dữ liệu: Jaccard của hai trang phản chiếu thường trên $0{,}9$, còn trên tập mặt hàng đã mua, Jaccard $0{,}2$ có thể đã đủ bất thường để coi hai khách hàng có cùng sở thích (MMDS, §3.1.3).
 
 **Ứng dụng.** Các hệ thống sau biểu diễn tài liệu bằng tập mọi đoạn liên tiếp gồm $k$ đơn vị; đơn vị là ký tự ở MOSS, là từ ở Elasticsearch và ở Lee và cộng sự; Broder cho phép ký tự, từ hay dòng.
 
@@ -155,7 +155,7 @@ Kỳ vọng và phương sai lấy theo cách phương pháp chọn ngẫu nhiê
 
 **Số cặp.** $\binom{10^6}2=499\,999\,500\,000\approx5\cdot10^{11}$.
 
-**So trên tập.** Theo Bổ đề 01.14, một cặp tốn không quá $50\,000+50\,000=10^5$ phép so, nên cả kho tốn không quá $499\,999\,500\,000\cdot10^5\approx5\cdot10^{16}$ phép so, tức $5\cdot10^7$ giây, khoảng 579 ngày.
+**So trên tập.** Theo Bổ đề 01.13, một cặp tốn không quá $50\,000+50\,000=10^5$ phép so, nên cả kho tốn không quá $499\,999\,500\,000\cdot10^5\approx5\cdot10^{16}$ phép so, tức $5\cdot10^7$ giây, khoảng 579 ngày.
 
 **So trên chữ ký.** Một cặp tốn 256 phép so, cả kho $499\,999\,500\,000\cdot256\approx1{,}28\cdot10^{14}$ phép so, tức $1{,}28\cdot10^5$ giây, khoảng $1{,}48$ ngày.
 
@@ -201,7 +201,7 @@ S_k(D)=\{D[j:j+k]:0\le j\le\ell-k\}.
 $$
 :::
 
-Số vị trí bắt đầu hợp lệ là $w=\max(0,\ell-k+1)$: bằng $\ell-k+1$ khi $\ell\ge k$, và bằng 0 khi $\ell<k$, lúc đó $S_k(D)=\varnothing$. Với `abcdabd` và $k=2$, $w=6$ và $S_2(\texttt{abcdabd})=\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da},\texttt{bd}\}$ có 5 phần tử, vì cửa sổ ở vị trí 0 và vị trí 4 cùng là `ab`. Với $k=1$, tập shingle là tập ký tự của Ví dụ 05.1; với $k=\ell$, nó là tập một phần tử gồm cả chuỗi. Tập không lưu số lần lặp và thứ tự của các cửa sổ. Tập đoạn ký tự trong Định nghĩa 01.10 là tập $k$-shingle với một $k$ chung cho cả kho. Thay "ký tự" bằng "từ" được tập các cụm $k$ từ liên tiếp.
+Số vị trí bắt đầu hợp lệ là $w=\max(0,\ell-k+1)$: bằng $\ell-k+1$ khi $\ell\ge k$, và bằng 0 khi $\ell<k$, lúc đó $S_k(D)=\varnothing$. Với `abcdabd` và $k=2$, $w=6$ và $S_2(\texttt{abcdabd})=\{\texttt{ab},\texttt{bc},\texttt{cd},\texttt{da},\texttt{bd}\}$ có 5 phần tử, vì cửa sổ ở vị trí 0 và vị trí 4 cùng là `ab`. Với $k=1$, tập shingle là tập ký tự của Ví dụ 05.1; với $k=\ell$, nó là tập một phần tử gồm cả chuỗi. Tập không lưu số lần lặp và thứ tự của các cửa sổ. Tập shingle trong Định nghĩa 01.9 là tập $k$-shingle với một $k$ chung cho cả kho. Thay "ký tự" bằng "từ" được tập các cụm $k$ từ liên tiếp.
 
 Thay ký tự ở vị trí $p$ chỉ đổi những cửa sổ chứa $p$, tức các cửa sổ bắt đầu từ $\max(0,p-k+1)$ đến $\min(p,\ell-k)$, nhiều nhất $k$ cửa sổ. Các cửa sổ khác giữ nguyên chuỗi của mình.
 
@@ -271,7 +271,7 @@ Lập $S_k(D)$ là trượt một cửa sổ độ dài $k$ dọc tài liệu v�
 
 **Trường hợp biên.** Khi $\ell<k$, vòng lặp không chạy lần nào và thuật toán trả $\varnothing$.
 
-**Chi phí.** Mô hình: đọc hay so một ký tự, một phép băm trên một ký tự là một thao tác (Định nghĩa 01.13).
+**Chi phí.** Mô hình: đọc hay so một ký tự, một phép băm trên một ký tự là một thao tác (Định nghĩa 01.7).
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
@@ -1485,4 +1485,4 @@ Các bài tập củng cố của chương, Bài tập 05.7 đến 05.22, nằm 
   - Apache Spark, "Extracting, transforming and selecting features", mục "MinHash for Jaccard Distance", [spark.apache.org, ml-features](https://spark.apache.org/docs/latest/ml-features.html#minhash-for-jaccard-distance): Mục 1.2, Mục 5.3, Nhận xét 05.32, Tình huống 05.2.
   - Elasticsearch, "MinHash token filter", [elastic.co, MinHash token filter](https://www.elastic.co/guide/en/elasticsearch/reference/current/analysis-minhash-tokenfilter.html): Mục 1.1, 1.2, Nhận xét 05.32.
 - Gói thực hành `materials/lec-05/code/` (hướng dẫn trong `practice-README.md`): các hàm Python của Mục 2–5 cùng các phép kiểm trên ví dụ có số.
-- Ghi chú Bài 01: Định nghĩa 01.4, 01.8, 01.9, 01.10, 01.13; Thuật toán 01.11; Bổ đề 01.14; Mệnh đề 01.12, 01.15; Ví dụ 01.6, 01.8. Ghi chú Bài 02: Định nghĩa 02.6, 02.10, 02.19; Bổ đề 02.7; Mệnh đề 02.21.
+- Ghi chú Bài 01: Định nghĩa 01.4, 01.7, 01.8, 01.9, 01.20; Thuật toán 01.11; Bổ đề 01.13; Mệnh đề 01.12, 01.14; Ví dụ 01.4, 01.6. Ghi chú Bài 02: Định nghĩa 02.6, 02.10, 02.19; Bổ đề 02.7; Mệnh đề 02.21.

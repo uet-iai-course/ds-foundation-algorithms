@@ -29,7 +29,7 @@ Liệt kê giao và hợp của từng cặp; mỗi phần tử của hợp đư
 :::
 
 ::: solution
-Theo Định nghĩa 01.9, $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert$:
+Theo Định nghĩa 01.8, $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert$:
 
 | Cặp | Giao | Hợp | $\mathrm{SIM}$ |
 |---|---|---|---|
@@ -327,7 +327,7 @@ Giả sử hai MinHash ở một tọa độ $i$ bằng nhau và xét giá trị
 :::
 
 ::: solution
-$\mathrm{SIM}(S,T)=0$ với $S\cup T\ne\varnothing$ khi và chỉ khi $S\cap T=\varnothing$ (Định nghĩa 01.9). Xét một tọa độ $i$ bất kỳ.
+$\mathrm{SIM}(S,T)=0$ với $S\cup T\ne\varnothing$ khi và chỉ khi $S\cap T=\varnothing$ (Định nghĩa 01.8). Xét một tọa độ $i$ bất kỳ.
 
 - Nếu $S$, $T$ đều khác rỗng, $h_{\pi_i}(S)\in S$ và $h_{\pi_i}(T)\in T$ theo Định nghĩa 05.12. Nếu hai phần tử này bằng nhau, phần tử chung ấy thuộc $S\cap T$, mâu thuẫn.
 - Nếu một tập rỗng, chẳng hạn $S=\varnothing$, thì $T\ne\varnothing$, $h_{\pi_i}(S)=+\infty$ còn $h_{\pi_i}(T)$ là một phần tử của $T$, nên hai giá trị khác nhau.

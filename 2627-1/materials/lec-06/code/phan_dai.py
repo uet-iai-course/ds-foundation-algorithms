@@ -143,7 +143,7 @@ def phan_dai_va_xac_minh_co_dem(SIG, S, b, r, t):
 
 
 def so_phep_so_tron(A, B):
-    """Số phép so của thủ tục trộn (Bổ đề 01.14) trên hai danh sách tăng ngặt."""
+    """Số phép so của thủ tục trộn (Bổ đề 01.13) trên hai danh sách tăng ngặt."""
     i = e = so = 0
     while i < len(A) and e < len(B):
         so += 1

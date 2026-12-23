@@ -26,17 +26,17 @@ Sau chương này, người học có thể:
 
 Số hiệu `01.k` chỉ ghi chú Bài 01; tương tự với `06.k`.
 
-- **Mẫu theo từng bản ghi** (Ví dụ 01.4). Một người dùng có $\mu_1$ truy vấn xuất hiện một lần và $\mu_2$ truy vấn xuất hiện hai lần. Giữ mỗi bản ghi với xác suất $1/10$ cho tỷ số $\mu_2/(10\mu_1+19\mu_2)$ trên mẫu, thay cho tỷ lệ lặp thật $\mu_2/(\mu_1+\mu_2)$.
-- **Hàm băm** (Định nghĩa 01.8). Hàm băm nhận một khóa và trả một số thùng; hai lần gọi trên cùng một khóa cho cùng một số thùng. Bài 01 ký hiệu số thùng là $B$; chương này ký hiệu số thùng là $b$ và dành $B$ cho mảng bit.
-- **Mô hình chi phí** (Định nghĩa 01.13). Mỗi mô hình chọn một đại lượng, như khối lượng tính toán hay bộ nhớ làm việc, cùng đơn vị đếm nó.
+- **Mẫu theo từng bản ghi** (Ví dụ 01.8). Một người dùng có $\mu_1$ truy vấn xuất hiện một lần và $\mu_2$ truy vấn xuất hiện hai lần. Giữ mỗi bản ghi với xác suất $1/10$ cho tỷ số $\mu_2/(10\mu_1+19\mu_2)$ trên mẫu, thay cho tỷ lệ lặp thật $\mu_2/(\mu_1+\mu_2)$.
+- **Hàm băm** (Định nghĩa 01.20). Hàm băm nhận một khóa và trả một số thùng; hai lần gọi trên cùng một khóa cho cùng một số thùng. Bài 01 ký hiệu số thùng là $B$; chương này ký hiệu số thùng là $b$ và dành $B$ cho mảng bit.
+- **Mô hình chi phí** (Định nghĩa 01.7). Mỗi mô hình chọn một đại lượng, như khối lượng tính toán hay bộ nhớ làm việc, cùng đơn vị đếm nó.
 - **Bất biến vòng lặp** (cách chứng minh Mệnh đề 01.12). Một khẳng định đúng khi bắt đầu, được giữ qua mỗi vòng, và cho kết quả cần chứng minh khi kết thúc.
-- **Kỳ vọng và tích xác suất** (Mệnh đề 01.20, Định lý 06.8). Kỳ vọng của một tổng bằng tổng các kỳ vọng, không cần độc lập; biến cố trên các phép thử độc lập có xác suất bằng tích các xác suất.
+- **Kỳ vọng và tích xác suất** (Mệnh đề 01.23, Định lý 06.8). Kỳ vọng của một tổng bằng tổng các kỳ vọng, không cần độc lập; biến cố trên các phép thử độc lập có xác suất bằng tích các xác suất.
 - **Cây tìm kiếm cân bằng** (học phần Cấu trúc dữ liệu và giải thuật). Chèn, xóa và tìm phần tử lớn nhất trên $G$ phần tử, mỗi phép $O(\log G)$.
 - **Xác suất và giải tích** (học phần Xác suất thống kê, Giải tích). Biến chỉ báo, xác suất có điều kiện, phân phối nhị thức; phương sai $\operatorname{Var}Z=\mathbb E[Z^2]-(\mathbb E[Z])^2\ge0$; bất đẳng thức Jensen $\mathbb E[g(Z)]\ge g(\mathbb E[Z])$ cho hàm lồi $g$; $1-x\le e^{-x}$ với mọi số thực $x$.
 
 **Câu hỏi ôn nhanh.**
 
-1. Với $\mu_1=\mu_2=10$, tính tỷ lệ lặp thật và tỷ số trên mẫu của Ví dụ 01.4.
+1. Với $\mu_1=\mu_2=10$, tính tỷ lệ lặp thật và tỷ số trên mẫu của Ví dụ 01.8.
 2. Một hàm băm cho $h(\text{An})=0$ ở lần gọi đầu. Lần gọi thứ hai trên khóa An cho số thùng nào?
 
 ::: solution Lời giải câu hỏi ôn nhanh
@@ -71,7 +71,7 @@ Mỗi ký hiệu trong bảng giữ một nghĩa trong cả chương; $i$ làm c
 <!-- note-topic-id: lec-08-topic-02 -->
 ## 1. Dòng dữ liệu một lượt và hai bài toán
 
-Ví dụ 01.4 chỉ ra rằng giữ ngẫu nhiên $1/10$ số bản ghi của nhật ký truy vấn cho tỷ số $\mu_2/(10\mu_1+19\mu_2)$, tức $1/29$ khi $\mu_1=\mu_2=10$, trong khi tỷ lệ lặp thật là $1/2$. Bài 01 còn đặt bài toán lọc thư theo một danh sách địa chỉ không vừa bộ nhớ chính. Các Bài 02–07 xử lý dữ liệu đã lưu, đọc lại bao nhiêu lần cũng được. Hai bài toán trên không có giả thiết đó: bản ghi đến liên tục, bản ghi không được xử lý hay lưu ngay khi đến thì mất, và trạng thái giữ lại phải vừa bộ nhớ. Chúng ta xây một mô hình chung cho thuật toán trên dòng, rồi giải mỗi bài toán bằng một thuật toán chính và hai cải tiến.
+Ví dụ 01.8 chỉ ra rằng giữ ngẫu nhiên $1/10$ số bản ghi của nhật ký truy vấn cho tỷ số $\mu_2/(10\mu_1+19\mu_2)$, tức $1/29$ khi $\mu_1=\mu_2=10$, trong khi tỷ lệ lặp thật là $1/2$. Chương này còn xét bài toán lọc thư theo một danh sách địa chỉ không vừa bộ nhớ chính. Các Bài 02–07 xử lý dữ liệu đã lưu, đọc lại bao nhiêu lần cũng được. Hai bài toán trên không có giả thiết đó: bản ghi đến liên tục, bản ghi không được xử lý hay lưu ngay khi đến thì mất, và trạng thái giữ lại phải vừa bộ nhớ. Chúng ta xây một mô hình chung cho thuật toán trên dòng, rồi giải mỗi bài toán bằng một thuật toán chính và hai cải tiến.
 
 ![Sơ đồ cấu trúc của Bài 08: Mục 1 ở trên; cột trái, bài toán 1, gồm Mục 2 lấy mẫu theo khóa rồi Mục 3 với hai cải tiến; cột phải, bài toán 2, gồm Mục 4 bộ lọc Bloom rồi Mục 5 với hai cải tiến.](img/lec-08/note-cau-truc-chuong-08.svg)
 
@@ -196,7 +196,7 @@ def gia_tri_lon_nhat(dong):
 <!-- note-topic-id: lec-08-topic-05 -->
 ### 1.3 Chi phí theo từng phần tử
 
-Như mô hình chi phí của Định nghĩa 01.13, chúng ta chọn đại lượng và đơn vị đếm. Dòng không có điểm cuối, nên các đại lượng được đo trên mỗi phần tử đến; sau $r$ phần tử, tổng công việc bằng $r$ nhân chi phí mỗi phần tử.
+Như mô hình chi phí của Định nghĩa 01.7, chúng ta chọn đại lượng và đơn vị đếm. Dòng không có điểm cuối, nên các đại lượng được đo trên mỗi phần tử đến; sau $r$ phần tử, tổng công việc bằng $r$ nhân chi phí mỗi phần tử.
 
 ::: definition Định nghĩa 08.3 (Chi phí của thuật toán dòng)
 **Mô hình.** Bộ nhớ đếm bằng từ máy; một từ chứa một số đo, một khóa, một chỉ số hoặc một bộ đếm. Thời gian đếm bằng số phép toán trên từ máy.
@@ -224,7 +224,7 @@ Trong mô hình từ máy, bộ đếm $r$ được tính là 1 từ, dù nó c�
 <!-- note-topic-id: lec-08-topic-06 -->
 ### 1.4 Hai bài toán: lấy mẫu theo đơn vị thống kê và lọc thành viên
 
-Ba câu hỏi của Mục 1.1 có trạng thái cỡ hằng trả lời chính xác. Hai bài toán của Bài 01 thì không: câu hỏi về tỷ lệ lặp không biết trước truy vấn nào sẽ được hỏi lại, nên trạng thái phải là một mẫu các bộ; câu hỏi về danh sách địa chỉ cần một trạng thái thay cho cả danh sách.
+Ba câu hỏi của Mục 1.1 có trạng thái cỡ hằng trả lời chính xác. Hai bài toán của chương thì không: câu hỏi về tỷ lệ lặp không biết trước truy vấn nào sẽ được hỏi lại, nên trạng thái phải là một mẫu các bộ; câu hỏi về danh sách địa chỉ cần một trạng thái thay cho cả danh sách.
 
 Một máy tìm kiếm nhận các bộ (người dùng, truy vấn, thời điểm) và chỉ được lưu khoảng $1/10$ số bộ (MMDS §4.2.1). Câu hỏi đặt cho mẫu: một người dùng điển hình lặp lại bao nhiêu phần trong các truy vấn của mình. **Tỷ lệ lặp** của một người dùng là số truy vấn phân biệt người đó gõ từ hai lần trở lên chia cho số truy vấn phân biệt người đó gõ.
 
@@ -330,7 +330,7 @@ Dòng đầu khai triển bình phương, dòng thứ hai thay $\sum_i x_i=r\bar
 3. Theo Định nghĩa 08.1, bộ ở $r=1$ được đọc đúng một lần, khi nó đến; nếu không được ghi vào mẫu lúc đó, nó không đọc lại được khi bộ ở $r=4$ đến.
 :::
 
-Cách giữ mỗi bộ độc lập với xác suất $1/10$ của Ví dụ 01.4, gọi là **lấy mẫu từng bộ**, là một thuật toán dòng một lượt, nhưng nó cho An tỷ số $1/29$ thay cho tỷ lệ lặp $1/2$.
+Cách giữ mỗi bộ độc lập với xác suất $1/10$ của Ví dụ 01.8, gọi là **lấy mẫu từng bộ**, là một thuật toán dòng một lượt, nhưng nó cho An tỷ số $1/29$ thay cho tỷ lệ lặp $1/2$.
 
 <!-- note-topic-id: lec-08-topic-07 -->
 ## 2. Lấy mẫu theo đơn vị thống kê: mẫu theo khóa
@@ -372,7 +372,7 @@ $$
 đúng vì $\eta<1$ và $\mu_2>0$. $\square$
 :::
 
-Với $\eta=1/10$, vế phải là $\mu_2/(10\mu_1+19\mu_2)$ của Ví dụ 01.4; khi $\eta\to1$, tỷ số tiến về $\mu_2/(\mu_1+\mu_2)$.
+Với $\eta=1/10$, vế phải là $\mu_2/(10\mu_1+19\mu_2)$ của Ví dụ 01.8; khi $\eta\to1$, tỷ số tiến về $\mu_2/(\mu_1+\mu_2)$.
 
 ::: remark Nhận xét 08.7 (Mẫu trọn khóa giữ đúng thống kê theo khóa)
 - Nếu mẫu trọn khóa, mọi thống kê chỉ phụ thuộc các bộ của một khóa, như tỷ lệ lặp hay số truy vấn của một người dùng, tính trên mẫu bằng đúng giá trị thật với mỗi khóa có mặt: các bộ của khóa đó trong mẫu chính là mọi bộ của nó.
@@ -408,7 +408,7 @@ Theo Nhận xét 08.7, chỉ cần một quyết định cho mỗi người dùn
 **Diễn giải.** Mẫu có đủ ba bộ của An. Bảng có một hàng cho mỗi người dùng đã gặp; với $10^8$ người dùng và 16 byte mỗi hàng, bảng chiếm $10^8\cdot16=1{,}6\cdot10^9$ byte, và phải được tra ở mỗi bộ đến.
 :::
 
-Bảng nhãn đúng về xác suất nhưng vi phạm giới hạn bộ nhớ của Định nghĩa 08.4: số hàng tăng theo số người dùng, và đưa bảng ra đĩa thì không kịp tra cho mỗi bộ đến. Một hàm băm làm việc của bảng mà không lưu bảng: hàm cho cùng số thùng mỗi khi gặp lại cùng khóa (Định nghĩa 01.8), nên quyết định được tính lại ở mỗi bộ thay vì tra lại.
+Bảng nhãn đúng về xác suất nhưng vi phạm giới hạn bộ nhớ của Định nghĩa 08.4: số hàng tăng theo số người dùng, và đưa bảng ra đĩa thì không kịp tra cho mỗi bộ đến. Một hàm băm làm việc của bảng mà không lưu bảng: hàm cho cùng số thùng mỗi khi gặp lại cùng khóa (Định nghĩa 01.20), nên quyết định được tính lại ở mỗi bộ thay vì tra lại.
 
 Với $h(\text{An})=0$, $h(\text{Bình})=7$, $h(\text{Chi})=4$, trùng số rút của Ví dụ 08.5, hàm băm cho cùng mẫu mà không lưu hàng nào. Xác suất $1/10$ nằm ở lần chọn hàm $h$, thực hiện một lần trước khi dòng bắt đầu. Để thấy điều này trên số, cho mỗi người dùng một mã số, An 7, Bình 4, Chi 1, và xét họ mười hàm
 
@@ -575,7 +575,7 @@ Mẫu lớn dần, vì mỗi bộ được giữ thêm vào $W$; cỡ kỳ vọn
 :::
 
 ::: proof
-Với bộ thứ $i$, biến chỉ báo $\mathbf 1[h(\kappa(x_i))<a]$ có kỳ vọng $a/b$ theo Mệnh đề 08.10(b). Cỡ mẫu là tổng $r$ biến chỉ báo; cộng các kỳ vọng, không cần độc lập (Mệnh đề 01.20), được $ra/b$. $\square$
+Với bộ thứ $i$, biến chỉ báo $\mathbf 1[h(\kappa(x_i))<a]$ có kỳ vọng $a/b$ theo Mệnh đề 08.10(b). Cỡ mẫu là tổng $r$ biến chỉ báo; cộng các kỳ vọng, không cần độc lập (Mệnh đề 01.23), được $ra/b$. $\square$
 :::
 
 Cỡ mẫu của một lần chạy có thể xa kỳ vọng $ar/b$:
@@ -1045,7 +1045,7 @@ Bộ lọc đứng trước phép tra trên đĩa. Chỉ thư được cho qua m
 
 Một hàm băm thay được bảng lưu khóa, như ở Mục 2.2. Với một hàm băm $h$ từ địa chỉ vào $\{0,\ldots,n-1\}$, mỗi địa chỉ của $S$ đặt bit $h(v)$ thành 1 trước khi dòng thư bắt đầu. Khi thư đến, nếu bit của địa chỉ gửi bằng 0 thì địa chỉ chắc chắn không thuộc $S$, vì mọi địa chỉ của $S$ đã đặt bit của mình; nếu bit bằng 1, địa chỉ có thể thuộc $S$, vì nhiều địa chỉ có thể băm vào cùng một bit. Có $10^9$ địa chỉ đặt bit trên $8\cdot10^9$ bit, nên không quá $1/8$ số bit bằng 1, và một địa chỉ ngoài $S$ có bit rơi đều lọt qua với xác suất không quá $1/8$.
 
-Dùng $k$ hàm băm: mỗi khóa của $S$ đặt $k$ bit, và một khóa ngoài $S$ chỉ lọt qua khi cả $k$ bit của nó đều bằng 1. Ý tưởng tương tự chỉ mục băm (Định nghĩa 01.8), nhưng khác ở chỗ mỗi thùng chỉ là một bit và không lưu khóa, nên bộ lọc không so được khóa và chấp nhận một số khóa ngoài $S$.
+Dùng $k$ hàm băm: mỗi khóa của $S$ đặt $k$ bit, và một khóa ngoài $S$ chỉ lọt qua khi cả $k$ bit của nó đều bằng 1. Ý tưởng tương tự chỉ mục băm (Định nghĩa 01.20), nhưng khác ở chỗ mỗi thùng chỉ là một bit và không lưu khóa, nên bộ lọc không so được khóa và chấp nhận một số khóa ngoài $S$.
 
 ::: definition Định nghĩa 08.22 (Bộ lọc Bloom, dương giả, âm giả)
 Cho tập $S$ gồm $m$ khóa, số bit $n\ge1$ và $k\ge1$ hàm băm $h_1,\ldots,h_k$ vào $\{0,\ldots,n-1\}$. **Bộ lọc Bloom** của $S$ là mảng bit $B[0..n-1]$ trong đó $B[c]=1$ khi và chỉ khi $c=h_i(v)$ với một khóa $v\in S$ và một chỉ số $i$. Với khóa truy vấn $y$, bộ lọc trả "loại" nếu $B[h_i(y)]=0$ với một $i$ nào đó, và trả "cho qua" nếu ngược lại.

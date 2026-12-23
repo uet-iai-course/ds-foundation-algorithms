@@ -33,7 +33,7 @@ Số hiệu `01.k`, `03.k` chỉ ghi chú Bài 01, Bài 03.
 - **Định lý co** (Bổ đề 03.14, Định lý 03.15, Hệ quả 03.16). Ma trận không âm có mọi cột tổng không quá 1 không làm tăng chuẩn $\ell_1$; $F$ co với hệ số $\beta$, có đúng một điểm cố định $r^*$, và $\lVert r^{t+1}-r^*\rVert_1\le\beta\Delta_t/(1-\beta)$.
 - **Thao túng số liên kết vào** (đoạn sau Ví dụ 03.2). Người bán áo dựng một *cụm thao túng* một triệu trang, mỗi trang trỏ vào trang bán áo, và cách đếm liên kết vào bị đánh bại.
 - **Một vòng bằng MapReduce** (Thuật toán 03.21). Một vòng PageRank trên đồ thị lớn là một công việc MapReduce.
-- **Mô hình chi phí và bất biến vòng lặp** (Định nghĩa 01.13, Mệnh đề 01.12). Khối lượng tính và bộ nhớ đếm riêng; một tính chất đúng trước vòng lặp, được mỗi lần lặp giữ, cho kết luận khi vòng lặp dừng.
+- **Mô hình chi phí và bất biến vòng lặp** (Định nghĩa 01.7, Mệnh đề 01.12). Khối lượng tính và bộ nhớ đếm riêng; một tính chất đúng trước vòng lặp, được mỗi lần lặp giữ, cho kết luận khi vòng lặp dừng.
 - **Ma trận đối xứng** (Đại số tuyến tính). Ma trận thực đối xứng có các trị riêng thực và một cơ sở trực chuẩn gồm các véc-tơ riêng; mọi véc-tơ khai triển được theo cơ sở đó.
 
 **Câu hỏi ôn nhanh.**
@@ -1578,4 +1578,4 @@ Các bài tập củng cố của chương nằm trong [tệp bài tập Bài 04
   - NetworkX, `networkx.pagerank` (`personalization`, `dangling`) và `networkx.hits`: Mục 1.1, 1.3, Nhận xét 04.11, 04.25.
   - Neo4j Graph Data Science, "HITS": Nhận xét 04.25.
   - Google Search Central, "Spam policies for Google web search" (mục "Link spam") và "Qualify your outbound links to Google" (`ugc`): Mục 1.2.
-- Ghi chú Bài 01: Định nghĩa 01.13; Mệnh đề 01.12. Ghi chú Bài 03: Định nghĩa 03.1, 03.3, 03.5, 03.10, 03.11; Mệnh đề 03.4, 03.9, 03.13; Thuật toán 03.6, 03.12, 03.21; Bổ đề 03.14; Định lý 03.15; Hệ quả 03.16; Ví dụ 03.1, 03.2, 03.9, 03.11.
+- Ghi chú Bài 01: Định nghĩa 01.7; Mệnh đề 01.12. Ghi chú Bài 03: Định nghĩa 03.1, 03.3, 03.5, 03.10, 03.11; Mệnh đề 03.4, 03.9, 03.13; Thuật toán 03.6, 03.12, 03.21; Bổ đề 03.14; Định lý 03.15; Hệ quả 03.16; Ví dụ 03.1, 03.2, 03.9, 03.11.

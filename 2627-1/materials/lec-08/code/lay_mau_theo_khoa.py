@@ -53,7 +53,7 @@ def h_omega(omega):
 # ---------------------------------------------------------------------------
 
 def lay_mau_tung_bo(dong, eta, rng):
-    """LẤY-MẪU-TỪNG-BỘ: giữ mỗi bộ độc lập với xác suất eta (Ví dụ 01.4)."""
+    """LẤY-MẪU-TỪNG-BỘ: giữ mỗi bộ độc lập với xác suất eta (Ví dụ 01.8)."""
     return [x for x in dong if rng.random() < eta]
 
 

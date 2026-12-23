@@ -25,7 +25,7 @@ Sau chương này, người học có thể:
 
 Số hiệu `01.k`, `02.k` chỉ ghi chú Bài 01, Bài 02. Bài 02 dùng $n$ cho số bản ghi, $N$ cho cấp ma trận, $m$ và $r$ cho số tác vụ Map và Reduce, $z$ cho chỉ số tác vụ Reduce, $k$ cho chỉ số cột, $\beta$ và $\delta$ cho số dải và chỉ số dải, $q$ cho kích thước reducer và $\tau$ cho thời gian một phép cộng; chương này dùng các chữ đó với nghĩa của Bảng ký hiệu.
 
-- **Mô hình chi phí** (Định nghĩa 01.13). Khối lượng tính, bộ nhớ và dữ liệu truyền là các đại lượng riêng, mỗi đại lượng đếm theo một đơn vị.
+- **Mô hình chi phí** (Định nghĩa 01.7). Khối lượng tính, bộ nhớ và dữ liệu truyền là các đại lượng riêng, mỗi đại lượng đếm theo một đơn vị.
 - **Chứng minh bằng bất biến vòng lặp** (Mệnh đề 01.12). Một tính chất đúng trước vòng lặp, được mỗi lần lặp giữ, và khi vòng lặp kết thúc thì cho kết luận.
 - **Một công việc MapReduce** (Định nghĩa 02.10, Thuật toán 02.11, Mệnh đề 02.13). Map phát các cặp khóa–giá trị; hàm phân phối gửi mọi cặp cùng khóa tới cùng một tác vụ Reduce; Reduce được gọi đúng một lần cho mỗi khóa, với danh sách mọi giá trị của khóa đó.
 - **Hàm Combine** (Định nghĩa 02.19, Thuật toán 02.20, Mệnh đề 02.21, 02.22). Combine gộp các cặp cùng khóa ngay trong một tác vụ Map. Nếu Reduce trả $\phi(\bigoplus L)$ với phép $\oplus$ kết hợp và giao hoán, và Combine phát cặp gồm khóa và $\bigoplus L$, thì kết quả của công việc không đổi, còn số cặp tới Reduce giảm.
@@ -319,7 +319,7 @@ không vượt một ngưỡng $\tau$.
 
 **Dừng.** Vòng lặp theo $t$ chạy không quá $K$ lần.
 
-**Chi phí.** Mô hình đếm phép toán trên số thực trong một vòng (Định nghĩa 01.13):
+**Chi phí.** Mô hình đếm phép toán trên số thực trong một vòng (Định nghĩa 01.7):
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
@@ -1532,4 +1532,4 @@ Các bài tập củng cố của chương nằm trong [tệp bài tập Bài 03
   - NetworkX, `networkx.pagerank` (`alpha`, `max_iter`, `tol`): Mục 1.1, Nhận xét 03.7, 03.17.
   - Neo4j Graph Data Science, "PageRank" (`dampingFactor`, `maxIterations`, `tolerance`): Mục 1.1, Nhận xét 03.17.
   - Apache Spark, "GraphX Programming Guide": mục "Property Graph" và "PageRank" (`tol`): Mục 1.2, Nhận xét 03.22; mục "Summary List of Operators" (`resetProb`): Nhận xét 03.17.
-- Ghi chú Bài 01: Định nghĩa 01.13; Mệnh đề 01.12. Ghi chú Bài 02: Định nghĩa 02.2, 02.4, 02.10, 02.16, 02.19; Thuật toán 02.11, 02.20, 02.27, 02.31; Mệnh đề 02.13, 02.21, 02.22, 02.29, 02.32; Nhận xét 02.28.
+- Ghi chú Bài 01: Định nghĩa 01.7; Mệnh đề 01.12. Ghi chú Bài 02: Định nghĩa 02.2, 02.4, 02.10, 02.16, 02.19; Thuật toán 02.11, 02.20, 02.27, 02.31; Mệnh đề 02.13, 02.21, 02.22, 02.29, 02.32; Nhận xét 02.28.

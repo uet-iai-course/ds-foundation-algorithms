@@ -57,7 +57,7 @@ def tao_tap_ma(D, k, g):
 # ---------------------------------------------------------------------------
 
 def jaccard(S, T):
-    """SIM(S, T) = |S giao T| / |S hợp T| dạng phân số (Định nghĩa 01.9); cần S hợp T khác rỗng."""
+    """SIM(S, T) = |S giao T| / |S hợp T| dạng phân số (Định nghĩa 01.8); cần S hợp T khác rỗng."""
     hop = S | T
     if not hop:
         raise ValueError("Jaccard không xác định khi S và T đều rỗng")

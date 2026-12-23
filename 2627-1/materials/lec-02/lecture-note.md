@@ -27,8 +27,8 @@ Số hiệu `01.k` chỉ ghi chú Bài 01.
 
 - **Bài toán dữ liệu** (Định nghĩa 01.1). Một bài toán dữ liệu gồm miền đầu vào, quan hệ đầu vào–đầu ra và giới hạn tài nguyên.
 - **Khối và lượt quét** (Định nghĩa 01.4, Mệnh đề 01.5). Đĩa trao đổi dữ liệu theo khối; một lượt quét tệp $F$ khối đọc mỗi khối đúng một lần và tốn $F$ lần truyền khối.
-- **Hàm băm** (Định nghĩa 01.8). Hàm băm đưa mỗi khóa về một thùng, các thùng đánh số từ 0; mọi bản ghi cùng khóa nằm trong cùng một thùng.
-- **Mô hình chi phí** (Định nghĩa 01.13). Tính toán, bộ nhớ, đọc ghi và dữ liệu mạng là các đại lượng chi phí riêng.
+- **Hàm băm** (Định nghĩa 01.20). Hàm băm đưa mỗi khóa về một thùng, các thùng đánh số từ 0; mọi bản ghi cùng khóa nằm trong cùng một thùng.
+- **Mô hình chi phí** (Định nghĩa 01.7). Tính toán, bộ nhớ, đọc ghi và dữ liệu mạng là các đại lượng chi phí riêng.
 - **Máy hỏng** (Nhận xét 01.3). Trung bình một máy chủ hỏng sau khoảng 1000 ngày, nên một cụm một triệu máy có khoảng 1000 máy hỏng mỗi ngày.
 - **Bất biến vòng lặp** (chứng minh của Mệnh đề 01.12). Một mệnh đề đúng trước vòng đầu, được giữ qua mỗi vòng, và cho điều cần chứng minh khi vòng lặp dừng.
 - **Đại số tuyến tính.** Tích ma trận–véc-tơ $y_i=\sum_ja_{ij}v_j$; tích hai ma trận $(AB)_{ik}=\sum_ja_{ij}b_{jk}$; bất đẳng thức giữa trung bình cộng và trung bình nhân $x+y\ge2\sqrt{xy}$ với $x,y>0$, dấu bằng khi và chỉ khi $x=y$.
@@ -70,7 +70,7 @@ Khi không nói khác, $I$ đếm bằng số bản ghi và $H$ bằng số cặ
 <!-- note-topic-id: lec-02-topic-01 -->
 ## 1. Ba bài toán trên dữ liệu nằm ở nhiều máy
 
-Bài 01 đã nêu bài toán đếm từ trên một kho tài liệu chia trên nhiều máy, cùng hai yêu cầu: máy hỏng hằng ngày (Nhận xét 01.3), và dữ liệu mạng là một đại lượng chi phí riêng (Định nghĩa 01.13). Ba bài toán của chương có chung một dạng: mỗi thành phần của đầu ra là một tổng mà các số hạng nằm ở nhiều máy.
+Bài 01 đã nêu bài toán đếm từ trên một kho tài liệu chia trên nhiều máy, cùng hai yêu cầu: máy hỏng hằng ngày (Nhận xét 01.3), và dữ liệu mạng là một đại lượng chi phí riêng (Định nghĩa 01.7). Ba bài toán của chương có chung một dạng: mỗi thành phần của đầu ra là một tổng mà các số hạng nằm ở nhiều máy.
 
 ![Cấu trúc chương: Mục 1 chung; ba cột đếm từ (Mục 2, 3), nhân ma trận–véc-tơ (Mục 4, 5), nhân hai ma trận (Mục 6, 7).](img/lec-02/note-cau-truc-bai-02.svg)
 
@@ -112,7 +112,7 @@ Một **tác vụ** (task) là một đơn vị công việc được giao cho m
 
 Đầu vào của một tác vụ được tính cả khi tác vụ đọc khối nằm ngay trên máy của nó, vì khối vẫn phải chuyển từ đĩa vào bộ nhớ. Đầu ra không được tính: đầu ra của một tác vụ là đầu vào của tác vụ sau nên đã được đếm ở đó, và đầu ra cuối thường nhỏ so với đầu vào và dữ liệu trung gian. Chi phí truyền thông thường chi phối chi phí của thuật toán trên cụm máy: thuật toán của mỗi tác vụ thường tuyến tính theo đầu vào, còn mạng, thường một gigabit mỗi giây cho nhiều máy dùng chung, và đĩa chậm hơn nhiều so với bộ xử lý.
 
-Quy ước CS246 mà Bài 01 dẫn (sau Mệnh đề 01.15) đếm thêm đầu ra và đếm dữ liệu trung gian hai lần. Định nghĩa 02.2 không đếm đầu ra và đếm $H$ một lần. Ngoài chi phí truyền thông, ba bài toán còn bị giới hạn bởi bộ nhớ của mỗi tác vụ và bởi **thời gian thực** (wall-clock time), thời gian từ lúc bắt đầu tới lúc có đủ đầu ra.
+Quy ước CS246 mà Bài 01 dẫn (Nhận xét 01.15) đếm thêm đầu ra và đếm dữ liệu trung gian hai lần. Định nghĩa 02.2 không đếm đầu ra và đếm $H$ một lần. Ngoài chi phí truyền thông, ba bài toán còn bị giới hạn bởi bộ nhớ của mỗi tác vụ và bởi **thời gian thực** (wall-clock time), thời gian từ lúc bắt đầu tới lúc có đủ đầu ra.
 
 ### 1.2 Đếm từ
 
@@ -336,7 +336,7 @@ Cho $Z$ là dãy mọi cặp trung gian do mọi lần gọi Map phát, theo m�
 - **Nhóm theo khóa** là việc tạo các cặp $(\kappa,L_\kappa)$, mỗi khóa phân biệt của $Z$ đúng một cặp, và giao $(\kappa,L_\kappa)$ cho tác vụ $h(\kappa)$. Việc chuyển các cặp trung gian tới tác vụ Reduce còn gọi là **chuyển dữ liệu trung gian** (shuffle).
 :::
 
-Hàm phân phối là một hàm băm theo Định nghĩa 01.8 với $r$ thùng, mỗi thùng là một tác vụ Reduce; lựa chọn mặc định là $h(\kappa)=\mathrm{hash}(\kappa)\bmod r$. Hai khóa khác nhau có thể cùng một tác vụ; chúng vẫn là hai nhóm và hai reducer.
+Hàm phân phối là một hàm băm theo Định nghĩa 01.20 với $r$ thùng, mỗi thùng là một tác vụ Reduce; lựa chọn mặc định là $h(\kappa)=\mathrm{hash}(\kappa)\bmod r$. Hai khóa khác nhau có thể cùng một tác vụ; chúng vẫn là hai nhóm và hai reducer.
 
 ![Luồng một công việc: chia đầu vào, chạy Map, phân phối và nhóm theo h, chạy Reduce; cặp (chó, 1) của d₂ tới nhóm (chó, [1, 1]).](img/lec-02/note-luong-mapreduce.svg)
 

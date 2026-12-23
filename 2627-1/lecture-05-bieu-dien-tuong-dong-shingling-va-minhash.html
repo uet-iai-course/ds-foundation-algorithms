@@ -33,7 +33,7 @@
 <p><strong>Nhắc lại:</strong> Jaccard $\mathrm{SIM}(S,T)=\lvert S\cap T\rvert/\lvert S\cup T\rvert$; trộn tập đã sắp: tới $\lvert S\rvert+\lvert T\rvert$ phép so.</p>
 <p>Chỉ báo xác suất $q$: $\operatorname{Var}=q(1-q)$, cộng khi độc lập.</p>
 <p><strong>Ký hiệu:</strong> $\ell$ ký tự; $C$ tài liệu.</p>
-<aside class="notes"><p>Jaccard là Định nghĩa 01.9, thủ tục trộn là Bổ đề 01.14, xét mọi cặp là Thuật toán 01.11. MMDS viết $n$ cho độ dài tài liệu và $h_i$ cho hàm băm hàng; bài này viết $\ell$ và $f_i$, vì $n$ là độ dài chữ ký và $h_\pi$ là MinHash. Với $C$ tài liệu có $\binom C2$ cặp. Chữ $R$ (số phần tử của vũ trụ) và $L$ (số ô 1 của ma trận đặc trưng) khác nghĩa ở Bài 01 và được định nghĩa lại ở trang đầu tiên dùng chúng. Bài 01 viết $N$ cho số tài liệu; bài này viết $C$. Biến chỉ báo xác suất $q$ có kỳ vọng $q$; tổng các biến độc lập có phương sai bằng tổng phương sai. Dòng này dùng cho sai số của chữ ký.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Kiến thức tiên quyết, Ký hiệu; Bài 01, Định nghĩa 01.9, Bổ đề 01.14.</p></aside>
+<aside class="notes"><p>Jaccard là Định nghĩa 01.8, thủ tục trộn là Bổ đề 01.13, xét mọi cặp là Thuật toán 01.11. MMDS viết $n$ cho độ dài tài liệu và $h_i$ cho hàm băm hàng; bài này viết $\ell$ và $f_i$, vì $n$ là độ dài chữ ký và $h_\pi$ là MinHash. Với $C$ tài liệu có $\binom C2$ cặp. Chữ $R$ (số phần tử của vũ trụ) và $L$ (số ô 1 của ma trận đặc trưng) khác nghĩa ở Bài 01 và được định nghĩa lại ở trang đầu tiên dùng chúng. Bài 01 viết $N$ cho số tài liệu; bài này viết $C$. Biến chỉ báo xác suất $q$ có kỳ vọng $q$; tổng các biến độc lập có phương sai bằng tổng phương sai. Dòng này dùng cho sai số của chữ ký.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Kiến thức tiên quyết, Ký hiệu; Bài 01, Định nghĩa 01.8, Bổ đề 01.13.</p></aside>
 </section>
 
 <section data-slide-id="lec05-s01-03" class="example-slide">
@@ -294,7 +294,7 @@ TẠO-TẬP-SHINGLE(D, k)
 </table>
 <p>Kỳ vọng: $\Theta(1+wk)$; xấu nhất, một thùng: so mọi chuỗi, $O(w^2k)$.</p>
 <p>Bộ nhớ tới $wk=449\,928$ byte ($\approx9\ell$).</p>
-<aside class="notes"><p>Đọc, so hay băm một ký tự là một thao tác (Định nghĩa 01.13). Kỳ vọng lấy theo hàm băm của bảng, cộng $w$ phép tra và chèn theo tính tuyến tính của kỳ vọng. Mọi đầu vào đều cắt đủ $w$ cửa sổ, mỗi lần đọc $k$ ký tự, nên tốt nhất bằng kỳ vọng. Xấu nhất khi mọi khóa rơi vào một thùng: lượt $j$ so với tới $j$ chuỗi, mỗi lần tới $k$ thao tác, tổng $\sum_{j&lt;w}jk$. Bộ nhớ: tới $w=49\,992$ chuỗi chín ký tự, $449\,928$ byte. Tập còn coi dấu cách, tab, xuống dòng như mọi ký tự khác.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Mệnh đề 05.6, §2.4.</p></aside>
+<aside class="notes"><p>Đọc, so hay băm một ký tự là một thao tác (Định nghĩa 01.7). Kỳ vọng lấy theo hàm băm của bảng, cộng $w$ phép tra và chèn theo tính tuyến tính của kỳ vọng. Mọi đầu vào đều cắt đủ $w$ cửa sổ, mỗi lần đọc $k$ ký tự, nên tốt nhất bằng kỳ vọng. Xấu nhất khi mọi khóa rơi vào một thùng: lượt $j$ so với tới $j$ chuỗi, mỗi lần tới $k$ thao tác, tổng $\sum_{j&lt;w}jk$. Bộ nhớ: tới $w=49\,992$ chuỗi chín ký tự, $449\,928$ byte. Tập còn coi dấu cách, tab, xuống dòng như mọi ký tự khác.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Mệnh đề 05.6, §2.4.</p></aside>
 </section>
 
 <section data-slide-id="lec05-s02-10" class="example-slide">
@@ -1015,7 +1015,7 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <p><strong>Nhắc lại:</strong> phần tử (hàng) loại X thuộc cả hai tập, loại Y thuộc đúng một tập; $\mathrm{SIM}=x/(x+y)$.</p>
 <p><strong>Câu hỏi (Bài tập 05.7; MMDS Bài 3.1.1, tr.78):</strong> cho $S_A=\{1,2,3,4\}$, $S_B=\{2,3,5,7\}$, $S_C=\{2,4,6\}$.</p>
 <p>Tính Jaccard của từng cặp; trình bày giao, hợp và tỷ số trong một bảng.</p>
-<aside class="notes"><p>Dùng Định nghĩa 01.9; mỗi phần tử của hợp được đếm một lần. Dòng nhắc lại đặt sẵn cách đọc theo ba loại hàng đã dùng khi chứng minh xác suất trùng MinHash; bài 05.12 dùng lại cách đọc này.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 05, Bài tập 05.7.</p></aside>
+<aside class="notes"><p>Dùng Định nghĩa 01.8; mỗi phần tử của hợp được đếm một lần. Dòng nhắc lại đặt sẵn cách đọc theo ba loại hàng đã dùng khi chứng minh xác suất trùng MinHash; bài 05.12 dùng lại cách đọc này.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 05, Bài tập 05.7.</p></aside>
 </section>
 
 <section data-slide-id="lec05-s07-02" class="example-slide">

@@ -26,8 +26,8 @@ Sau chương này, người học có thể:
 Số hiệu `01.k`, `06.k` chỉ ghi chú Bài 01, Bài 06.
 
 - **$k$ hàng xóm gần nhất chính xác** (Định nghĩa 01.2): $k$ chỉ số đứng đầu khi sắp theo cặp (khoảng cách tới truy vấn, chỉ số) tăng dần. Bài 01 viết $n$, $k$, $\mathbf x_i$, $\mathbf y$; chương này viết $N$, $K$, $y_i$, $q$.
-- **Xác minh ứng viên** (Mệnh đề 01.16). Với bài toán cặp theo ngưỡng, xác minh chính xác trên tập cặp ứng viên $A$ trả đúng $A\cap R$, với $R$ là tập cặp đạt ngưỡng; kết quả bằng $R$ khi và chỉ khi $R\subseteq A$.
-- **Độ thu hồi tại $K$** (Định nghĩa 01.17). Với tập $\widehat{\mathcal N}_K(q)$ do một phương pháp trả, $\operatorname{recall@}K(q)=|\widehat{\mathcal N}_K(q)\cap\mathcal N_K(q)|/K$.
+- **Xác minh ứng viên** (Mệnh đề 01.17). Với bài toán cặp theo ngưỡng, xác minh chính xác trên tập cặp ứng viên $A$ trả đúng $A\cap R$, với $R$ là tập cặp đạt ngưỡng; kết quả bằng $R$ khi và chỉ khi $R\subseteq A$.
+- **Độ thu hồi tại $K$** (Định nghĩa 01.18). Với tập $\widehat{\mathcal N}_K(q)$ do một phương pháp trả, $\operatorname{recall@}K(q)=|\widehat{\mathcal N}_K(q)\cap\mathcal N_K(q)|/K$.
 - **Độ đo khoảng cách và khoảng cách Euclid** (Định nghĩa 06.2, 06.16). Độ đo khoảng cách không âm, đối xứng, bằng 0 đúng khi hai điểm trùng nhau, và thỏa bất đẳng thức tam giác $d(x,z)\le d(x,y)+d(y,z)$; khoảng cách Euclid $\lVert x-y\rVert_2$ là một độ đo như vậy.
 - **Băm nhạy cảm cục bộ** (locality-sensitive hashing, LSH; Thuật toán 06.23, Mệnh đề 06.24). Với $b$ nhóm, mỗi nhóm ghép đồng thời $r$ hàm của một họ $(d_1,d_2,p_1,p_2)$-nhạy cảm, một cặp là ứng viên khi hai điểm chung thùng ở ít nhất một nhóm. Áp cho cặp (truy vấn, điểm của kho) như Tình huống 06.2, một điểm cách truy vấn không quá $d_1$ thành ứng viên với xác suất ít nhất $1-(1-p_1^r)^b$ (Mệnh đề 06.24 (a) rồi (b)).
 - **Cấu trúc heap** (học phần Cấu trúc dữ liệu và giải thuật; Cormen và cộng sự 2022, §6.5). Trên heap cực đại $K$ phần tử, đọc gốc (phần tử lớn nhất) tốn $O(1)$, chèn và thay gốc tốn $O(\log K)$.
@@ -76,7 +76,7 @@ Tên đỉnh của đồ thị ví dụ viết chữ đứng ($\mathrm e,\mathrm
 <!-- note-topic-id: lec-07-topic-01 -->
 ## 1. Hai bài toán hàng xóm gần đúng
 
-Định nghĩa 01.2 xác định tập $K$ hàng xóm gần nhất $\mathcal N_K(q)$. Ở bài toán cặp theo ngưỡng, Mệnh đề 01.16 cho thấy xác minh chính xác trả đủ tập đúng khi và chỉ khi tập ứng viên chứa cả tập đúng; với $K$ hàng xóm cũng vậy. Không biết trước hàng xóm nằm ở đâu, cách chắc chắn duy nhất là đo mọi véc-tơ.
+Định nghĩa 01.2 xác định tập $K$ hàng xóm gần nhất $\mathcal N_K(q)$. Ở bài toán cặp theo ngưỡng, Mệnh đề 01.17 cho thấy xác minh chính xác trả đủ tập đúng khi và chỉ khi tập ứng viên chứa cả tập đúng; với $K$ hàng xóm cũng vậy. Không biết trước hàng xóm nằm ở đâu, cách chắc chắn duy nhất là đo mọi véc-tơ.
 
 Kho của Ví dụ 01.2 là một kho truy hồi ngữ nghĩa (semantic retrieval) gồm $N=10^{10}$ đoạn văn bản. Mỗi đoạn được một mô hình nhúng (embedding model) biến thành một véc-tơ $D=3072$ chiều. Giả sử máy có tốc độ $10^{12}$ phép tính/s và 6 TB bộ nhớ trong, và mỗi truy vấn có 10 ms. Một phép tính là một phép nhân cộng trên một tọa độ, hoặc một lần đọc một số rồi cộng.
 
@@ -107,7 +107,7 @@ Với $N=10^{10}$, chúng ta muốn trả một tập gần với $\mathcal N_K(
 Cho kho $Y=\{y_1,\ldots,y_N\}\subset\mathbb R^D$, truy vấn $q\in\mathbb R^D$, khoảng cách Euclid $d$ và số nguyên $1\le K\le N$.
 
 - Bài toán **tìm đúng $K$ hàng xóm** (exact $K$-nearest-neighbor search) trả $\mathcal N_K(q)$ của Định nghĩa 01.2.
-- Bài toán **tìm gần đúng $K$ hàng xóm** (approximate nearest neighbor search, ANN) trả một tập $\widehat{\mathcal N}_K(q)$ gồm tối đa $K$ chỉ số phân biệt. Chất lượng của nó trên một truy vấn là độ thu hồi tại $K$ của Định nghĩa 01.17, với mẫu số $K$ cả khi tập trả có ít hơn $K$ chỉ số; trên một tập truy vấn hữu hạn $Q$, chất lượng là **độ thu hồi trung bình**
+- Bài toán **tìm gần đúng $K$ hàng xóm** (approximate nearest neighbor search, ANN) trả một tập $\widehat{\mathcal N}_K(q)$ gồm tối đa $K$ chỉ số phân biệt. Chất lượng của nó trên một truy vấn là độ thu hồi tại $K$ của Định nghĩa 01.18, với mẫu số $K$ cả khi tập trả có ít hơn $K$ chỉ số; trên một tập truy vấn hữu hạn $Q$, chất lượng là **độ thu hồi trung bình**
 $$
 \overline{\operatorname{recall@}K}=\frac1{|Q|}\sum_{q\in Q}\operatorname{recall@}K(q).
 $$
@@ -302,7 +302,7 @@ Một khoảng cách đúng tốn $D$ phép nhân cộng; trong 10 ms máy làm 
 
 ::: solution Lời giải câu hỏi tự kiểm tra
 1. Cặp mới mang chỉ số $i$ chưa có trong $H$, nên khác mọi cặp của $H$. Với "$\le$", $K=1$ và $\delta_1=\delta_2$, điểm $y_2$ thay $y_1$ và thuật toán trả $\{2\}$, trong khi quy tắc phá hòa của Định nghĩa 01.2 cho $\mathcal N_1(q)=\{1\}$.
-2. Định nghĩa 01.17 chỉ đếm phần giao của hai tập, không xét vị trí, nên độ thu hồi bằng $3/3=1$.
+2. Định nghĩa 01.18 chỉ đếm phần giao của hai tập, không xét vị trí, nên độ thu hồi bằng $3/3=1$.
 :::
 
 Quét đầy đủ trả đúng $\mathcal N_K(q)$, nhưng trên kho mười tỷ véc-tơ nó cần $30{,}72$ s và $122{,}88$ TB, trong khi 10 ms chỉ đủ đo $3{,}26\cdot10^6$ véc-tơ và 6 TB chỉ cho 600 byte mỗi véc-tơ.
@@ -1627,4 +1627,4 @@ Bài tập củng cố, kèm gợi ý và lời giải, nằm trong [tệp bài 
 - Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Chương 3, qua băm nhạy cảm cục bộ của Bài 06 (Mục 6); sách và trang chiếu tại [http://www.mmds.org](http://www.mmds.org).
 - Tài liệu hệ thống, truy cập 2026-12-23: [Faiss wiki](https://github.com/facebookresearch/faiss/wiki), các trang "Faiss indexes", "Faster search", "Lower memory footprint", "Pre- and post-processing"; [hnswlib README](https://github.com/nmslib/hnswlib), [`ALGO_PARAMS.md`](https://github.com/nmslib/hnswlib/blob/master/ALGO_PARAMS.md), [`hnswalg.h`](https://github.com/nmslib/hnswlib/blob/master/hnswlib/hnswalg.h); [pgvector README](https://github.com/pgvector/pgvector); [Milvus, "IVF_PQ"](https://milvus.io/docs/ivf-pq.md).
 - Gói thực hành `materials/lec-07/code/` (hướng dẫn trong `practice-README.md`): các hàm Python của Mục 1–5 cùng các phép kiểm trên ví dụ có số.
-- Ghi chú Bài 01: Định nghĩa 01.2, 01.17; Ví dụ 01.2; Mệnh đề 01.16. Ghi chú Bài 06: Định nghĩa 06.2, 06.16; Thuật toán 06.23; Mệnh đề 06.24; Tình huống 06.2; Nhận xét 06.39.
+- Ghi chú Bài 01: Định nghĩa 01.2, 01.18; Ví dụ 01.2; Mệnh đề 01.17. Ghi chú Bài 06: Định nghĩa 06.2, 06.16; Thuật toán 06.23; Mệnh đề 06.24; Tình huống 06.2; Nhận xét 06.39.
