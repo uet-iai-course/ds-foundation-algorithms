@@ -463,7 +463,12 @@ def kiem_muc_3_3():
         assert EZ == F(15 - f[u], 3) and p_vuot <= NUA
     # Định lý 09.27 với kappa = 1, eps = 2/3, delta = 1/4: m = 3, t = 2, ngưỡng eps r / kappa = 10
     m, t = dinh_co(1, F(2, 3), F(1, 4))
-    assert (m, t) == (3, 2)
+    assert (m, t) == (3, 2) == dinh_co(1, 2 / 3, 1 / 4) == dinh_co(1.0, 2 / 3, 0.25)
+    # đối số số thực cho cùng kết quả như Fraction trên một lưới tham số
+    for kappa in (1, 2, 3, 7, 10, 100, 1000):
+        for a, b in ((1, 10), (1, 3), (2, 3), (1, 2), (3, 7), (1, 1), (5, 6)):
+            for delta in (F(1, 4), F(1, 100), F(1, 3), F(1, 1000), F(1, 2)):
+                assert dinh_co(kappa, a / b, float(delta)) == dinh_co(kappa, F(a, b), delta)
     for u in "abcd":
         p = xs_vuot(f, u, m, t, 10)
         assert p <= F(1, 2 ** t) and p == xs_vuot_liet_ke(f, u, m, t, 10)
@@ -767,8 +772,176 @@ def kiem_tom_tat():
     bao("Tóm tắt, câu hỏi ôn cuối chương: 0.0625; 0.00034; ít nhất 0.937")
 
 
+def chay_khoi_thuc_hanh(duong_dan):
+    """Chạy từng khối ```python của mục Thực hành trong tệp bài tập, so với khối ```text liền sau."""
+    van_ban = duong_dan.read_text(encoding="utf-8")
+    thuc_hanh = van_ban[van_ban.index("\n## Thực hành\n"):]
+    cap = re.findall(r"^```python\n(.*?)^```\n\nChương trình in:\n\n```text\n(.*?)^```", thuc_hanh,
+                     re.S | re.M)
+    for ma, mong_doi in cap:
+        dau_ra = io.StringIO()
+        with contextlib.redirect_stdout(dau_ra):
+            exec(compile(ma, str(duong_dan), "exec"), {"__name__": "bai_tap"})
+        assert dau_ra.getvalue() == mong_doi, (dau_ra.getvalue(), mong_doi)
+    return len(cap)
+
+
+def so_cach_chia(bit):
+    """Bài tập 09.13: số cách chia dòng bit (vị trí 1..n) thành thùng thỏa sáu quy tắc; trả (số cách, các biểu diễn)."""
+    mot = [i for i, b in enumerate(bit, start=1) if b == 1]
+    cach, bieu_dien = 0, set()
+    for so_moc in range(1, len(mot) + 1):
+        for moc in itertools.combinations(mot, so_moc):
+            if moc[-1] != mot[-1]:
+                continue                                        # bit 1 cuối phải là mốc phải
+            co, truoc, so_dau = [], 0, 1
+            for t in moc:
+                trong = [i for i in mot if truoc < i <= t]
+                co.append(len(trong))
+                so_dau *= trong[0] - truoc                     # vị trí đầu: từ truoc + 1 tới bit 1 đầu
+                truoc = t
+            if not all(c & (c - 1) == 0 for c in co):
+                continue
+            if not all(a >= b for a, b in zip(co, co[1:])):
+                continue
+            if not all(co.count(2 ** i) in (1, 2) for i in range(co[0].bit_length())):
+                continue
+            cach += so_dau
+            bieu_dien.add(tuple(zip(co, moc)))
+    return cach, bieu_dien
+
+
+def phan_hoach(r, d):
+    """Mọi bộ d số nguyên dương không tăng có tổng r."""
+    if d == 1:
+        yield (r,)
+        return
+    for dau in range(r - d + 1, 0, -1):
+        for duoi in phan_hoach(r - dau, d - 1):
+            if duoi[0] <= dau:
+                yield (dau,) + duoi
+
+
 def kiem_tep_bai_tap():
-    """Phép kiểm các bài có số của tệp bài tập."""
+    """Các số trong lời giải của tệp bài tập ../exercises.md và năm khối mã của mục Thực hành."""
+    duong_dan = THU_MUC.parent / "exercises.md"
+    if not duong_dan.exists():
+        bao(f"Tệp bài tập: không có {duong_dan}, bỏ qua")
+        return
+    so_khoi = chay_khoi_thuc_hanh(duong_dan)
+    assert so_khoi == 5, so_khoi
+    dong9 = [3, 1, 4, 1, 3, 4, 2, 1, 2]
+    # 09.7
+    f = tan_suat(dong9)
+    assert [f[u] for u in (1, 2, 3, 4)] == [3, 2, 2, 2] and (momen(dong9, 2), momen(dong9, 3)) == (21, 51)
+    assert sum(1 for i in range(9) for j in range(9) if dong9[i] == dong9[j]) == 9 + 6 + 3 * 2 == 21
+    assert sum(1 for i, j, k in itertools.product(range(9), repeat=3)
+               if dong9[i] == dong9[j] == dong9[k]) == 9 + 6 * 6 + 6 * 1 == 51
+    # 09.8
+    dong8 = [3, 1, 4, 1, 5, 9, 2, 6, 5]
+    bang = {(2, 1): ["00011", "00101", "00111", "01001", "01011", "01101", "10011"],
+            (3, 7): ["01010", "01101", "10000", "10011", "10110", "11001", "00010"],
+            (4, 0): ["00100", "01000", "01100", "10000", "10100", "11000", "00100"]}
+    duoi8 = {(2, 1): [0] * 7, (3, 7): [1, 0, 4, 0, 1, 0, 1], (4, 0): [2, 3, 2, 4, 2, 3, 2]}
+    for (al, be), cot in bang.items():
+        h = lambda x: (al * x + be) % 32
+        assert [format(h(x), "05b") for x in (1, 2, 3, 4, 5, 6, 9)] == cot
+        assert [do_dai_duoi(h(x), 5) for x in (1, 2, 3, 4, 5, 6, 9)] == duoi8[(al, be)]
+    assert [chay_fm(dong8, lambda x, a=a, b=b: (a * x + b) % 32, 5) for a, b in bang] == [1, 16, 16]
+    assert 3 * 11 % 32 == 1 and (3 * 19 + 7) % 32 == 0 and all(x % 8 for x in dong8)
+    # 09.9, 09.10
+    v = hau_to(dong9)
+    assert v == [2, 3, 2, 2, 1, 1, 2, 1, 1] and sum(v) == 15 == sum(f[u] * (f[u] + 1) // 2 for u in f)
+    X2 = [9 * (2 * x - 1) for x in v]
+    X3 = [9 * (x ** 3 - (x - 1) ** 3) for x in v]
+    assert X2 == [27, 45, 27, 27, 9, 9, 27, 9, 9] and sum(X2) == 189 and F(189, 9) == 21
+    assert X3 == [63, 171, 63, 63, 9, 9, 63, 9, 9] and sum(X3) == 459 and F(459, 9) == 51
+    assert 171 + 63 + 9 == 243 == 9 * 27 and 63 + 9 == 72 == 9 * 8 and 243 + 3 * 72 == 459
+    # 09.11
+    d = tu_trang_thai(10 ** 9, 25, trang_thai_dgim(THUNG_VI_DU_09_10, 25))
+    bit = bit_cua(BIT_25)
+    assert BIT_25[-5:] == "10110" and BIT_25[-15:] == "101110110010110"
+    assert (d.truy_van(5), dem_that(bit, 5), d.truy_van(15), dem_that(bit, 15)) == (3, 3, 10, 9)
+    # 09.12 (a): ba bit 1 từ trạng thái sau Ví dụ 09.11, r = 26; (b): thêm một thùng cỡ 8 cũ hơn
+    dem = BoDem()
+    e = DGIMDem(10 ** 9, dem)
+    e.r, e.thung = 26, [[8, 3], [4, 11], [4, 17], [2, 21], [2, 24], [1, 26]]
+    for _ in range(3):
+        e.cap_nhat(1)
+    assert e.thung == [[8, 26 - 23], [8, 26 - 9], [4, 26 - 2], [2, 27], [1, 28], [1, 29]]
+    assert dem["lượt gộp"] == 3 == dem["lượt gộp một bit"] and sum(c for c, _ in e.thung) == 24 == 21 + 3
+    e = DGIM(10 ** 9)
+    e.r, e.thung = 126, [[8, 90], [8, 103], [4, 111], [4, 117], [2, 121], [2, 124], [1, 126]]
+    for _ in range(3):
+        e.cap_nhat(1)
+    assert e.thung == [[16, 103], [8, 117], [4, 124], [2, 127], [1, 128], [1, 129]]
+    # 09.13
+    b13 = bit_cua("1001011011101")
+    assert [i for i, b in enumerate(b13, start=1) if b] == [1, 4, 6, 7, 9, 10, 11, 13]
+    d13 = DGIM(13)
+    for i, x in enumerate(b13, start=1):
+        d13.cap_nhat(x)
+        if i == 10:
+            assert d13.thung == [[2, 4], [2, 7], [1, 9], [1, 10]]
+    assert d13.thung == [[4, 7], [2, 10], [1, 11], [1, 13]] and kiem_sau_quy_tac(d13, b13)
+    cach, bd = so_cach_chia(b13)
+    assert cach == 4 and bd == {((4, 7), (2, 10), (1, 11), (1, 13))}
+    # 09.14
+    assert [(3 * x + 7) % 32 for x in (1, 2, 3, 4, 5, 6, 9)] == [10, 13, 16, 19, 22, 25, 2]
+    assert 4 * 1 % 32 == 4 * 9 % 32 == 4
+    assert all(len({(a * x + b) % 32 for x in range(32)}) == 32 for a in range(1, 32, 2) for b in range(32))
+    boi_4 = [4 * i for i in range(8)]
+    assert all(chay_fm(boi_4, lambda x, a=a, b=b: (a * x + b) % 32, 5) <= 2
+               for a in range(1, 32, 2) for b in range(32) if b % 4)
+    assert all({(a * x + b) % 4 for x in (1, 2, 3, 4)} == {0, 1, 2, 3} for a in (1, 3) for b in range(4))
+    # 09.15: công thức cực đại, cực tiểu với mọi 1 <= d <= r <= 12
+    for r in range(1, 13):
+        for dd in range(1, r + 1):
+            F2 = [sum(x * x for x in ph) for ph in phan_hoach(r, dd)]
+            Q, Qp = divmod(r, dd)
+            assert max(F2) == (r - dd + 1) ** 2 + dd - 1 and min(F2) == Qp * (Q + 1) ** 2 + (dd - Qp) * Q ** 2
+    cong = lambda r, d: (divmod(r, d)[1] * (r // d + 1) ** 2 + (d - r % d) * (r // d) ** 2,
+                         (r - d + 1) ** 2 + d - 1)
+    assert cong(100, 11) == (910, 8_110) and cong(15, 4) == (57, 147) and 57 < 59 < 147
+    # 09.16, 09.18: đuôi nhị thức đúng với eta = 2/5
+    eta = F(2, 5)
+    duoi_nt = lambda q: sum(math.comb(q, i) * eta ** i * (1 - eta) ** (q - i) for i in range((q + 1) // 2, q + 1))
+    assert [round(float(duoi_nt(q)), 4) for q in range(1, 18, 2)] == [
+        0.4, 0.352, 0.3174, 0.2898, 0.2666, 0.2465, 0.2288, 0.2131, 0.1989]
+    assert duoi_nt(3) == F(352, 1000) and all(duoi_nt(q) > F(1, 5) for q in range(1, 16, 2))
+    assert duoi_nt(17) <= F(1, 5)
+    so_hang = [math.comb(17, i) * eta ** i * (1 - eta) ** (17 - i) for i in range(18)]
+    assert [round(float(so_hang[i]), 4) for i in (9, 10, 11, 12)] == [0.107, 0.0571, 0.0242, 0.0081]
+    assert round(float(sum(so_hang[13:])), 4) == 0.0025
+    assert round(1 - float(duoi_nt(17)), 4) == 0.8011 and round(1 - float(duoi_nt(15)), 3) == 0.787
+    assert all(math.isclose(xs_trung_vi_ngoai(0.4, q), float(duoi_nt(q))) for q in range(1, 20, 2))
+    # 09.17
+    for chan_le, mong in ((0, {1: 256, 2: 64, 4: 16, 8: 36, 16: 49, 32: 91}),
+                          (1, {4: 128, 8: 160, 16: 112, 32: 112})):
+        dem_uoc = {}
+        for a in range(chan_le, 32, 2):
+            for b in range(32):
+                u = chay_fm(dong8, lambda x, a=a, b=b: (a * x + b) % 32, 5)
+                dem_uoc[u] = dem_uoc.get(u, 0) + 1
+        assert dem_uoc == mong and sum(mong.values()) == 512
+    assert 16 * 16 == 256 and 16 + 36 == 52 and round(52 / 512, 2) == 0.10 and round(288 / 512, 2) == 0.56
+    # 09.19
+    assert phuong_sai_ams(dong9) == 144 == F(4 * 27 ** 2 + 45 ** 2 + 4 * 81, 9) - 21 ** 2
+    assert 4 * 27 ** 2 + 45 ** 2 + 4 * 81 == 5_265 and round(12 / 21, 2) == 0.57
+    # 09.20
+    m, t = dinh_co(1, F(2, 3), F(1, 4))
+    assert (m, t) == (3, 2) == dinh_co(1, 2 / 3, 0.25) and F(2, 3) * 15 == 10
+    assert xs_vuot(tan_suat(DONG_15), "a", 3, 2, 10) == F(1, 729) == F(1, 27) ** 2
+    # 09.21
+    ti_so = {k: F(d.truy_van(k)) / dem_that(bit, k) for k in range(2, 26)}
+    assert min(ti_so.values()) == NUA == ti_so[2] and max(ti_so.values()) == F(16, 13)
+    assert sorted(k for k, x in ti_so.items() if x == F(16, 13)) == [23, 24]
+    assert d.truy_van(23) == 16 and dem_that(bit, 23) == 13 and d.truy_van(1) == 0
+    bao("Tệp bài tập: năm khối mã của mục Thực hành in khớp; 09.7 (21, 51; đếm cặp, bộ ba), 09.8 (ba bảng; "
+        "1, 16, 16), 09.9, 09.10 (189, 459), 09.11 (3/3, 10/9), 09.12 (ba lượt gộp; thùng cỡ 16), 09.13 "
+        "(4 cách, một biểu diễn), 09.14, 09.15 (công thức với mọi d <= r <= 12; 910, 8 110, 57, 147), 09.16, "
+        "09.18 (đuôi nhị thức; q = 17), 09.17 (hai bảng đếm), 09.19 (144), 09.20 (3 2 10; 1/729), "
+        "09.21 (1/2 và 16/13 ở k = 23, 24)")
 
 
 if __name__ == "__main__":

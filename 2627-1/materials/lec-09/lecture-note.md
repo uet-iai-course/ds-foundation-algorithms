@@ -1538,7 +1538,7 @@ lớn hơn $F_2=59$ khoảng $58\%$. Cách giữ vị trí bằng hồ chứa c�
 <!-- note-topic-id: lec-09-topic-10 -->
 ## Bài tập củng cố
 
-Bài tập 09.7–… nằm trong [tệp bài tập Bài 09](material-viewer.html?doc=materials/lec-09/exercises.md&deck=lecture-09-dong-du-lieu-dem-momen-va-cua-so.html), cùng gợi ý và lời giải.
+Bài tập 09.7–09.21 nằm trong [tệp bài tập Bài 09](material-viewer.html?doc=materials/lec-09/exercises.md&deck=lecture-09-dong-du-lieu-dem-momen-va-cua-so.html), cùng gợi ý và lời giải.
 
 <!-- note-topic-id: lec-09-topic-11 -->
 ## Hướng dẫn đọc thêm và tài liệu tham khảo

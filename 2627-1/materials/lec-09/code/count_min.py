@@ -48,9 +48,14 @@ class CountMin:
 def dinh_co(kappa, eps, delta):
     """Tham số của Định lý 09.27: m = ceil(2 kappa / eps), t = ceil(log2(1/delta)).
 
-    Số thập phân được đổi qua Fraction(str(.)) để 0.1, 0.01 là giá trị đúng.
+    Đối số số thực được đổi thành phân số gần nhất có mẫu không quá 10^6
+    (Fraction.limit_denominator): 0.1, 0.01, 2/3 viết bằng số thực cho đúng 1/10, 1/100, 2/3.
+    Nếu không đổi, số thực 2/3 là 0.6666666666666666, nhỏ hơn 2/3 một chút, nên
+    2/eps lớn hơn 3 một chút và phép lấy trần cho 4 thay cho 3. Đối số int và
+    Fraction giữ nguyên giá trị.
     """
-    kappa, eps, delta = (Fraction(str(x)) for x in (kappa, eps, delta))
+    kappa, eps, delta = (Fraction(x).limit_denominator(10 ** 6) if isinstance(x, float) else Fraction(x)
+                         for x in (kappa, eps, delta))
     m = math.ceil(2 * kappa / eps)
     t = 0
     while 2 ** t < 1 / delta:              # t nhỏ nhất với 2^t >= 1/delta

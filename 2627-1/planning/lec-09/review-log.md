@@ -661,3 +661,45 @@ Người dùng duyệt các đề nghị sửa ghi chú ngày 2026-11-13.
 | 2026-12-23 | Sửa theo hai báo cáo kiểm lại | general-purpose (SendMessage) | opus | high | `lecture-note.md` | giao |
 | 2026-12-23 | Sửa theo kiểm lại — kết quả | general-purpose (SendMessage) | opus | high | `lecture-note.md` | 18 phát hiện sửa (dòng 76 tất định hoặc xác suất; ν → ι; δ định nghĩa; câu mở lặp); trang bài HyperLogLog 137–156 đúng theo PDF DMTCS; bỏ một câu tự kiểm tra Mục 5; note_checks GC27 5/5 — chấp nhận. Độ dài: phần chữ 16 499 (> mốc 16 000 của GC30, dưới trần 20 000 của NT-DSFA-16 b) — chấp nhận: năm thuật toán (FM, AMS, Count-Min, DGIM, suy giảm) đều giữ chứng minh gắn mục tiêu; cắt thêm sẽ phải bỏ chứng minh |
 | 2026-12-23 | Gói mã thực hành | general-purpose | opus | high | `code/`, `code.zip` | giao |
+| 2026-12-23 | Điều phối viên: commit e399cc5 (ghi chú, gói mã 10 tệp, code.zip, 4 hình ghi chú, dàn ý, thẻ mục lục có Thực hành); trình xem 0 lỗi, check_practice đạt | — | opus | high | — | đã push |
+| 2026-12-23 | Viết bài tập (từ 09.7) | general-purpose (SendMessage; người viết bài tập Bài 08) | opus | high | `exercises.md` | giao |
+| 2026-12-23 | Viết bài tập — kết quả | general-purpose (SendMessage) | opus | high | `exercises.md` | 09.7–09.24: nhận biết 09.7–09.10, tính/chứng minh 09.11–09.16, vận dụng 09.17–09.19, Thực hành 09.20–09.24 (5 khối mã in khớp); recitation 09.7, 09.9, 09.11, 09.12, 09.14, 09.15 (13 trang); MMDS dẫn § + số bài; M6 không có bài sách (MMDS §4.7 không có bài tập) → bài tập ghi chú — chấp nhận để rà |
+| 2026-12-23 | Rà bài tập: chính xác; sư phạm + mạch (no-ai-slop Detect) | general-purpose (SendMessage) ×2 | opus | high | scratchpad `lec09/ra-bt-*.md` | giao |
+| 2026-12-23 | Rà bài tập sư phạm + mạch — kết quả | general-purpose (SendMessage) | opus | high | scratchpad `lec09/ra-bt-su-pham-mach.md` | 0/0/4/10; 09.8 trùng Hệ quả 09.20 (p=4); ghi chú dòng 776, 782 đã giải 09.9(a),(b) (bài trên lớp); 09.10(c) là nhiệm vụ mới, đáp án là Nhận xét 09.21; câu dẫn dòng 1541 — chấp nhận, chờ rà chính xác rồi gộp |
+| 2026-12-23 | Rà bài tập chính xác — kết quả | general-purpose (SendMessage) | opus | high | scratchpad `lec09/ra-bt-chinh-xac.md` | 0/0/3/4; mọi số đúng, 5 khối Thực hành in khớp; 09.10(a)–(b) trùng 08.10(a), (c) tự thêm; `dinh_co` với số thực trả m=4 thay 3 (lỗi gói mã); câu dẫn ghi chú dòng 1541 — chấp nhận |
+| 2026-12-23 | Sửa bài tập theo hai báo cáo (bỏ 09.10; 09.8 thành bài tính hoặc bỏ; 09.9 ra khỏi recitation; đánh số lại) | general-purpose (SendMessage) | opus | high | `exercises.md` | giao |
+| 2026-12-23 | Sửa `dinh_co` cho đối số số thực + phép kiểm | general-purpose (SendMessage; người viết gói) | opus | high | `code/count_min.py`, `check_practice.py`, `code.zip` | giao |
+| 2026-12-23 | Sửa bài tập — kết quả | general-purpose (SendMessage) | opus | high | `exercises.md` | 09.7–09.21; bỏ BHK 6.1 câu 1 (trùng 08.10), MMDS 4.5.6 (sách không có dữ liệu để thành bài tính, trùng Hệ quả 09.20), BHK 6.7 (ghi chú đã giải); recitation 09.7, 09.8, 09.9, 09.11, 09.12, 09.15; M4 không còn bài sách → Bài tập 09.4 ghi chú và Thực hành 09.20 (BT-DSFA-7, lý do: bài sách duy nhất đã được ghi chú giải) — chấp nhận; câu dẫn dòng 1541 ghi chú điền "09.7–09.21" (điều phối viên) |
+| 2026-12-23 | README "Nhiệm vụ thực hành" và `kiem_tep_bai_tap` | general-purpose (SendMessage; người viết gói) | opus | high | `code/` | giao |
+
+### Bảng chỉnh nguồn bài tập 09.7–09.21 (BT-DSFA-6)
+
+
+MMDS dẫn bằng § và số bài, không số trang (quyết định điều phối viên 2026-12-23). BHK tr. 204 (chân trang "203" ngay trước "6.6 Exercises", chân trang "204" sau Exercise 6.7).
+
+| Bài | Nguồn | Chỉnh | Lý do |
+|---|---|---|---|
+| 09.7 | MMDS §4.5.6, 4.5.1 | tách (a) $F_2$, (b) $F_3$ | nhiệm vụ không đổi |
+| 09.8 | MMDS §4.4.5, 4.4.1 | $a,b\to\alpha,\beta$; bảng một hàng cho mỗi phần tử phân biệt, ô "giá trị · độ dài đuôi" | tránh trùng tên phần tử $\mathrm a,\mathrm b$; bảng vừa 390 px |
+| 09.9 | MMDS §4.5.6, 4.5.3 | `X_i.value` → bộ đếm của biến mở ở vị trí $i$; thêm (b) ước lượng $9(2v-1)$ và trung bình | (b) nối với Định lý 09.19 |
+| 09.10 | MMDS §4.5.6, 4.5.4 | tách ba câu theo ba câu hỏi của MMDS | nhiệm vụ không đổi |
+| 09.11 | MMDS §4.6.8, 4.6.1 | viết ra dữ liệu Hình 4.2 (sáu thùng, 25 bit) theo Ví dụ 09.10; tiêu đề, đề dẫn Ví dụ 09.10 thay cho số hình | đề tự đủ (BT6); số hình MMDS: Hình 4.2 |
+| 09.12 | MMDS §4.6.8, 4.6.3 | viết ra trạng thái Hình 4.3 (trạng thái cuối của Ví dụ 09.11); thay câu về hình bằng giả thiết "Ngoài $(8,r-23)$, cửa sổ có thể còn thùng cỡ 8 cũ hơn"; tách (a) thùng cỡ 8 duy nhất, (b) có thùng cỡ 8 cũ hơn | hình MMDS ghi "ít nhất một thùng cỡ 8"; số hình MMDS: Hình 4.3 |
+| 09.13 | MMDS §4.6.8, 4.6.2 | đánh số vị trí 1–13; 13 bit là toàn bộ dòng đã đọc, nằm trọn trong cửa sổ; tiêu chí là sáu quy tắc của Định nghĩa 09.30 | cần để thùng cũ nhất bắt đầu ở vị trí 1 |
+| 09.14 | MMDS §4.4.5, 4.4.2 | $a,b,k\to\alpha,\beta,L$; tách (a) $\alpha$ chẵn/lẻ, (b) lời khuyên khi dùng trong Thuật toán 09.9; lời giải thêm trường hợp $\alpha\equiv0\pmod{2^L}$ | nhiệm vụ không đổi |
+| 09.15 | MMDS §4.5.6, 4.5.2 | $n,m\to r,d$; thêm (c) áp công thức cho $r=100,d=11$ và $r=15,d=4$ | số của MMDS Ví dụ 4.6, 4.7 (Ví dụ 09.1, 09.2 của ghi chú); kiểm công thức trên số của ghi chú |
+| 09.16 | BHK §6.6, 6.6 | $x\ge0$; gợi ý của BHK chuyển vào khối `hint` (diễn đạt lại, vẫn gần chỉ thẳng tới trung vị như gợi ý gốc); tách (a) xây ước lượng, (b) số lần chạy lẻ nhỏ nhất mà phép phân tích bảo đảm; xác suất ở "Kiểm tra lại." ghi là cận dưới | BHK chỉ hỏi "cải thiện thế nào" |
+| 09.17–09.21 | như cột Nguồn của §1 | nhiệm vụ máy trên dữ liệu bài sách và ví dụ ghi chú. 09.18: "trong trường hợp xấu nhất, mỗi lần chạy rơi ra ngoài với xác suất 0,4". 09.20: **dữ kiện mô phỏng** $\kappa=1$, $\varepsilon=2/3$, $\delta=1/4$ (không có trong sách, ghi chú), chọn để Định lý 09.27 cho $m=3$, $t=2$ như bảng của Ví dụ 09.9; đề nêu cách gọi `dinh_co(1, Fraction(2, 3), Fraction(1, 4))`; họ hàm hằng của BHK 6.7 định nghĩa ngay trong đề | BT-DSFA-9 |
+
+**Bài bỏ khỏi tệp (vòng 2, quyết định điều phối viên):**
+
+- MMDS 4.5.6 (mômen bậc bốn, số cũ 09.8): đáp án là Hệ quả 09.20 với $p=4$; đề sách không có dữ liệu để chuyển thành bài tính. Thực hành 09.19 bỏ dòng $p=4$.
+- BHK 6.7 (họ đều nhưng không 2-universal, số cũ 09.9): ghi chú dòng 776 (gán cùng một ô ngẫu nhiên cho mọi phần tử) và 782 (họ hàm hằng không phổ dụng; họ mọi hàm phổ dụng vì hai giá trị độc lập trùng nhau với xác suất $1/m$) đã giải (a) và ý chính của (b); không còn phần nào ghi chú chưa có. Họ hàm hằng vẫn dùng ở thực hành 09.20.
+- BHK 6.1 câu 1 (số cũ 09.10): (a)–(b) trùng Bài tập 08.10(a) đã công bố; (c) là bài tự thêm lặp Nhận xét 09.21.
+
+
+### Nhật ký (tiếp)
+
+| ngày | vai trò | loại tác tử | mô hình | effort | tệp | kết quả |
+|---|---|---|---|---|---|---|
+| 2026-12-23 | README thực hành, `kiem_tep_bai_tap` (mọi số 09.7–09.21), `dinh_co` số thực; sửa chữ 09.12(b) — kết quả | general-purpose (SendMessage) ×2 | opus | high | `code/`, `exercises.md` | check_practice đạt; trình xem 0 lỗi — chấp nhận |
