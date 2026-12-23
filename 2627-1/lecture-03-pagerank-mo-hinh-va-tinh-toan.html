@@ -197,10 +197,9 @@
 <section id="mach-2" data-slide-id="lec03-s02-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">2.</span>Xếp hạng trang: phép lặp lũy thừa</h2>
-<p class="strand-lead">Tìm véc-tơ điểm mà một vòng chia điểm giữ nguyên bằng cách lặp, và chỉ ra đồ thị làm phép lặp hỏng.</p>
-<p class="strand-keys">ma trận liên kết · nút cụt · bẫy liên kết · điểm cố định · độ thay đổi</p>
+<p class="strand-keys">ma&nbsp;trận&nbsp;liên&nbsp;kết · nút&nbsp;cụt · bẫy&nbsp;liên&nbsp;kết · điểm&nbsp;cố&nbsp;định · độ&nbsp;thay&nbsp;đổi</p>
 </div>
-<aside class="notes"><p>Phần mở đầu để lại một vòng chia điểm trên bốn trang, cho $(3/8,5/24,5/24,5/24)\ne u$. Ở đây vòng đó thành phép nhân với một ma trận; phép nhân được lặp, chi phí được đếm, và ba đồ thị làm phép lặp hỏng được chỉ ra. Ba chỗ hỏng đó là đầu vào của phần bù nút cụt và bước dịch chuyển.</p>
+<aside class="notes"><p>Phần mở đầu để lại một vòng chia điểm trên bốn trang, cho $(3/8,5/24,5/24,5/24)\ne u$. Ở đây vòng đó thành phép nhân với một ma trận; phép nhân được lặp, chi phí được đếm, và ba đồ thị làm phép lặp hỏng được chỉ ra. Véc-tơ điểm cần tìm là điểm cố định $r=M_0r$, và phép lặp lũy thừa không cho một phân phối giới hạn khi đồ thị có nút cụt, bẫy liên kết hay chu kỳ. Ba chỗ hỏng đó là đầu vào của phần bù nút cụt và bước dịch chuyển.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mục 2.</p></aside>
 </section>
 
@@ -404,10 +403,9 @@ MỘT-VÒNG(G, r)
 <section id="mach-3" data-slide-id="lec03-s03-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">3.</span>Bù nút cụt và bước dịch chuyển</h2>
-<p class="strand-lead">Sửa rò, bẫy và chu kỳ: mọi đồ thị có đúng một điểm cố định, tìm sau số vòng biết trước.</p>
-<p class="strand-keys">phần bù · bước dịch chuyển · hệ số đi theo liên kết · ánh xạ co · ngưỡng dừng</p>
+<p class="strand-keys">phần&nbsp;bù · bước&nbsp;dịch&nbsp;chuyển · hệ&nbsp;số&nbsp;đi&nbsp;theo&nbsp;liên&nbsp;kết · ánh&nbsp;xạ&nbsp;co · ngưỡng&nbsp;dừng</p>
 </div>
-<aside class="notes"><p>Phép lặp lũy thừa để lại ba con số: tổng điểm $1\to3/4\to13/24\to19/48$ trên biến thể C cụt, C giữ $205/288$ trên biến thể bẫy C, $\Delta_t=2/3$ mãi trên đồ thị đường. Ở đây người lướt được sửa hai lần; lần sửa thứ hai cho định lý co và số vòng 86, 118, dùng để đếm chi phí công việc MapReduce.</p>
+<aside class="notes"><p>Phép lặp lũy thừa để lại ba con số: tổng điểm $1\to3/4\to13/24\to19/48$ trên biến thể C cụt, C giữ $205/288$ trên biến thể bẫy C, $\Delta_t=2/3$ mãi trên đồ thị đường. Ở đây người lướt được sửa hai lần; lần sửa thứ hai cho định lý co và số vòng 86, 118, dùng để đếm chi phí công việc MapReduce. Sau hai lần sửa, ánh xạ một vòng $F$ là ánh xạ co, nên có đúng một điểm cố định $r^*$, và số vòng cho một sai số cho trước tính được trước khi chạy.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mục 3.</p></aside>
 </section>
 
@@ -656,8 +654,7 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 <section id="mach-4" data-slide-id="lec03-s04-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">4.</span>Tính trên đồ thị lớn: một vòng MapReduce</h2>
-<p class="strand-lead">Một tỷ trang, mười tỷ cạnh: mỗi vòng PageRank chạy bằng một công việc MapReduce.</p>
-<p class="strand-keys">danh sách liên kết ra · cặp khởi tạo · hàm hoàn tất · Combine · byte vào Reduce</p>
+<p class="strand-keys">danh&nbsp;sách&nbsp;liên&nbsp;kết&nbsp;ra · cặp&nbsp;khởi&nbsp;tạo · hàm&nbsp;hoàn&nbsp;tất · Combine · đầu&nbsp;vào&nbsp;Reduce</p>
 </div>
 <aside class="notes"><p>Chạy 118 vòng $F$ cho sai số $10^{-8}$, mỗi vòng $4n+m$ phép toán và hai véc-tơ $1{,}6\cdot10^{10}$ byte nếu chạy trên một máy. Ở đây một vòng $F$ được đặt lên cụm máy bằng phép nhân ma trận–véc-tơ của Bài 02; ta đếm $I$, $H$ và tìm giới hạn bộ nhớ của một tác vụ.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mục 4.</p></aside>
@@ -854,8 +851,7 @@ REDUCE-HOÀN-TẤT(i, Lᵢ)
 <section id="mach-5" data-slide-id="lec03-s05-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">5.</span>Chia khối và gộp theo hàng khối</h2>
-<p class="strand-lead">Một tác vụ cần mười sáu tỷ byte, giả sử máy có bốn tỷ: chia trang thành đoạn để mỗi tác vụ giữ một phần.</p>
-<p class="strand-keys">đoạn · khối · hàng khối · bộ nhớ một tác vụ · byte vào Reduce</p>
+<p class="strand-keys">đoạn · khối · hàng&nbsp;khối · bộ&nbsp;nhớ&nbsp;một&nbsp;tác&nbsp;vụ · đầu&nbsp;vào&nbsp;Reduce</p>
 </div>
 <aside class="notes"><p>Với $n=10^9$, một tác vụ cần $1{,}6\cdot10^{10}$ byte khi có Combine, vượt $B_{\max}=4\cdot10^9$ (giả sử); dải dọc gây đọc ghi lặp. Ở đây ta chia cả trang nguồn lẫn trang đích, chọn $k$ cho một tỷ trang, rồi giảm $H$ từ tới $12kn$ về $12n$.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mục 5.</p></aside>
@@ -1087,8 +1083,7 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <section id="mach-6" data-slide-id="lec03-s06-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">6.</span>Tổng kết</h2>
-<p class="strand-lead">PageRank một tỷ trang là điểm cố định duy nhất, tính theo hàng khối với năm tác vụ.</p>
-<p class="strand-keys">điểm cố định · số vòng · hàng khối · byte vào Reduce</p>
+<p class="strand-keys">điểm&nbsp;cố&nbsp;định · số&nbsp;vòng · hàng&nbsp;khối · đầu&nbsp;vào&nbsp;Reduce</p>
 </div>
 <aside class="notes"><p>Phép lặp, phần bù và bước dịch chuyển trả lời câu hỏi chấm điểm; MapReduce, khối và hàng khối trả lời câu hỏi tính toán. Với $\beta=0{,}85$, chạy cố định 118 vòng bảo đảm sai số $10^{-8}$ trên mọi đồ thị; dừng theo ngưỡng $\tau$ bảo đảm sai số lúc dừng, còn số vòng tùy đồ thị, không quá 129. Ở đây hai phần được đặt cạnh nhau, với số của một tỷ trang.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Tóm tắt chương.</p></aside>
@@ -1215,10 +1210,9 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <section id="mach-7" data-slide-id="lec03-s07-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">7.</span>Bài tập trên lớp</h2>
-<p class="strand-lead">Chạy tay phép lặp và PageRank, rồi tính byte, bit và byte theo khối trên đồ thị nhỏ.</p>
-<p class="strand-keys">phép lặp lũy thừa · PageRank · danh sách liên kết ra · ngưỡng lưu thưa · byte theo số đoạn</p>
+<p class="strand-keys">phép&nbsp;lặp&nbsp;lũy&nbsp;thừa · PageRank · danh&nbsp;sách&nbsp;liên&nbsp;kết&nbsp;ra · ngưỡng&nbsp;lưu&nbsp;ma&nbsp;trận&nbsp;thưa · dung&nbsp;lượng&nbsp;các&nbsp;khối</p>
 </div>
-<aside class="notes"><p>Thứ tự theo các phần của bài: 03.7 (phép lặp lũy thừa), 03.9 câu 1–3 (PageRank), 03.6 và 03.8 (lưu đồ thị), 03.12(b) (chia khối). Câu 1, 2, 3 trên trang là (a), (b), (c) của tệp bài tập. Hai đồ thị lấy từ Leskovec và cộng sự: Hình 5.7 (ba trang, hai khuyên) và Hình 5.4 (năm trang, một nút cụt).</p>
+<aside class="notes"><p>Các bài đi theo thứ tự các phần của bài giảng: 03.7 (phép lặp lũy thừa), 03.9 câu 1–3 (PageRank), 03.6 và 03.8 (lưu đồ thị), 03.12(b) (chia khối). Câu 1, 2, 3 trên trang là (a), (b), (c) của tệp bài tập. Hai đồ thị lấy từ Leskovec và cộng sự: Hình 5.7 (ba trang, hai khuyên) và Hình 5.4 (năm trang, một nút cụt).</p>
 <p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 03, Bài tập 03.6–03.9, 03.12(b).</p></aside>
 </section>
 

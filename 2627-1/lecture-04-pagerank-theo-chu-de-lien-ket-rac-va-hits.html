@@ -185,8 +185,7 @@
 <section id="mach-2" data-slide-id="lec04-s02-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">2.</span>Xếp hạng theo chủ đề: PageRank theo chủ đề</h2>
-<p class="strand-lead">Mỗi truy vấn chạy lại PageRank, chỉ dịch chuyển về các trang người dùng quan tâm.</p>
-<p class="strand-keys">phân&nbsp;phối&nbsp;dịch&nbsp;chuyển · giữ&nbsp;phân&nbsp;phối · chạy&nbsp;tay · hội&nbsp;tụ · chi&nbsp;phí&nbsp;một&nbsp;vòng</p>
+<p class="strand-keys">phân&nbsp;phối&nbsp;dịch&nbsp;chuyển · tập&nbsp;dịch&nbsp;chuyển · giữ&nbsp;phân&nbsp;phối · hội&nbsp;tụ · chi&nbsp;phí&nbsp;một&nbsp;vòng</p>
 </div>
 <aside class="notes"><p>PageRank chung xếp A đầu, còn B, C, D đồng hạng 0,226. Lưu sẵn một véc-tơ cho mỗi người dùng tốn $8\cdot10^{18}$ byte. Phần tiếp giữ phép lặp của Bài 03 và chỉ đổi nơi người lướt dịch chuyển tới, chứng minh phép lặp đúng và hội tụ với mọi phân phối, rồi đếm $1{,}3\cdot10^{12}$ phép toán cho mỗi phân phối mới.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §1.1 (Ví dụ 04.1), §2; Leskovec, Rajaraman và Ullman 2020, §5.3.</p></aside>
 </section>
@@ -377,8 +376,7 @@ MỘT-VÒNG-THEO-CHỦ-ĐỀ(G, r, β, v)
 <section id="mach-3" data-slide-id="lec04-s03-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">3.</span>Ghép các véc-tơ chủ đề tính trước</h2>
-<p class="strand-lead">Trả lời truy vấn trộn nhiều chủ đề bằng tổng có trọng số của các véc-tơ tính trước.</p>
-<p class="strand-keys">tính&nbsp;trước · điều&nbsp;kiện&nbsp;ghép · phản&nbsp;ví&nbsp;dụ · ghép · chi&nbsp;phí&nbsp;truy&nbsp;vấn</p>
+<p class="strand-keys">véc-tơ&nbsp;chủ&nbsp;đề&nbsp;tính&nbsp;trước · tính&nbsp;tuyến&nbsp;tính&nbsp;theo&nbsp;phân&nbsp;phối&nbsp;dịch&nbsp;chuyển · trả&nbsp;lời&nbsp;truy&nbsp;vấn · chi&nbsp;phí&nbsp;truy&nbsp;vấn</p>
 </div>
 <aside class="notes"><p>PageRank theo chủ đề tốn $1{,}3\cdot10^{12}$ phép toán cho mỗi phân phối mới, quá chậm khi người dùng đang chờ; lưu sẵn cho mỗi người dùng tốn $8\cdot10^{18}$ byte. Phần tiếp tính trước $k$ véc-tơ, một véc-tơ cho mỗi chủ đề, chứng minh phép ghép cho đúng PageRank theo chủ đề của phân phối trộn, rồi đếm chi phí mỗi truy vấn.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.4 (đoạn cuối), §3; Leskovec, Rajaraman và Ullman 2020, §5.3.3.</p></aside>
 </section>
@@ -521,10 +519,9 @@ TRẢ-LỜI-TRUY-VẤN(R, w, C)
 <section id="mach-4" data-slide-id="lec04-s04-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">4.</span>Phát hiện liên kết rác: TrustRank</h2>
-<p class="strand-lead">Cụm ba trang đưa Y lên đầu PageRank: cần điểm mà cụm không nâng được.</p>
-<p class="strand-keys">cụm&nbsp;thao&nbsp;túng · hệ&nbsp;số&nbsp;khuếch&nbsp;đại · tập&nbsp;tin&nbsp;cậy · lan&nbsp;tin&nbsp;cậy · ngưỡng</p>
+<p class="strand-keys">cụm&nbsp;thao&nbsp;túng · hệ&nbsp;số&nbsp;khuếch&nbsp;đại · tập&nbsp;tin&nbsp;cậy · lan&nbsp;tin&nbsp;cậy · ngưỡng&nbsp;TrustRank</p>
 </div>
-<aside class="notes"><p>Trên đồ thị bảy trang, Y đứng đầu PageRank với $0{,}310$, gấp 3 lần A, chỉ nhờ một bình luận trên C. Hệ số khuếch đại của cụm giải thích con số đó. TrustRank dùng lại PAGERANK-THEO-CHỦ-ĐỀ với phân phối dịch chuyển đều trên các trang người kiểm đã xác nhận là tốt.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §4 (đoạn mở); Leskovec, Rajaraman và Ullman 2020, §5.4.</p></aside>
+<aside class="notes"><p>Trên đồ thị bảy trang, Y đứng đầu PageRank với $0{,}310$, gấp 3 lần A, chỉ nhờ một bình luận trên C. Hệ số khuếch đại của cụm giải thích con số đó. TrustRank dùng lại PAGERANK-THEO-CHỦ-ĐỀ với phân phối dịch chuyển đều trên các trang người kiểm đã xác nhận là tốt. Khi các trang tới được từ tập tin cậy không có nút cụt, TrustRank của trang đích không tăng theo số trang hỗ trợ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §4 (đoạn mở); Leskovec, Rajaraman và Ullman 2020, §5.4.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s04-01" class="example-slide">
@@ -690,8 +687,7 @@ TRUSTRANK(G, T, β, τ, K)
 <section id="mach-5" data-slide-id="lec04-s05-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">5.</span>Khối lượng rác</h2>
-<p class="strand-lead">TrustRank thấp vì trang ở xa T hay vì trang là rác; so với PageRank của chính trang để tách hai lý do.</p>
-<p class="strand-keys">hai&nbsp;lý&nbsp;do&nbsp;TrustRank&nbsp;thấp · khối&nbsp;lượng&nbsp;rác · s&nbsp;gần&nbsp;1 · cùng&nbsp;hệ&nbsp;số&nbsp;β · cách&nbsp;ly&nbsp;gần&nbsp;đúng</p>
+<p class="strand-keys">yếu&nbsp;tố&nbsp;khoảng&nbsp;cách · khối&nbsp;lượng&nbsp;rác · ngưỡng&nbsp;khối&nbsp;lượng&nbsp;rác · cùng&nbsp;hệ&nbsp;số&nbsp;đi&nbsp;theo&nbsp;liên&nbsp;kết · cách&nbsp;ly&nbsp;gần&nbsp;đúng</p>
 </div>
 <aside class="notes"><p>Ngưỡng TrustRank $0{,}16$ bắt cụm Y, P₁, P₂ và cả A, C. Trang tốt nằm xa $T$ có TrustRank thấp, nhưng PageRank của nó cũng thấp; trang của cụm có TrustRank thấp mà PageRank cao. So hai điểm của cùng một trang tách được hai trường hợp.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §4.4 (câu cuối), §5 (đoạn mở); Leskovec, Rajaraman và Ullman 2020, §5.4.5.</p></aside>
 </section>
@@ -791,10 +787,9 @@ KHỐI-LƯỢNG-RÁC(G, T, β, τ, K)
 <section id="mach-6" data-slide-id="lec04-s06-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">6.</span>Xếp hạng theo hai vai trò: HITS</h2>
-<p class="strand-lead">Trang danh mục dẫn đường tốt nhưng ít nội dung, nên mỗi trang cần hai điểm.</p>
-<p class="strand-keys">ma&nbsp;trận&nbsp;kề · chuẩn&nbsp;hóa · hai&nbsp;lượt&nbsp;cộng · lặp&nbsp;lũy&nbsp;thừa · chi&nbsp;phí&nbsp;một&nbsp;vòng</p>
+<p class="strand-keys">ma&nbsp;trận&nbsp;kề · điểm&nbsp;uy&nbsp;tín&nbsp;và&nbsp;điểm&nbsp;trung&nbsp;tâm · chuẩn&nbsp;hóa · lặp&nbsp;lũy&nbsp;thừa · chi&nbsp;phí&nbsp;một&nbsp;vòng</p>
 </div>
-<aside class="notes"><p>PageRank, PageRank theo chủ đề, TrustRank và khối lượng rác cho mỗi trang một điểm, gộp hai vai trò vào một số. Trang danh mục học phần ít nội dung nhưng trỏ tới các trang tốt: điểm trung tâm tốt khi trỏ tới nhiều trang uy tín, điểm uy tín tốt khi được nhiều trang trung tâm trỏ tới. HITS giữ khung lặp của Bài 03 (một lượt, đo thay đổi, dừng), thay một véc-tơ bằng hai và thay phép chia cho bậc ra bằng phép chia cho phần tử lớn nhất. Đầu ra là cặp $(a,h)$ và chi phí một vòng $8n+2\ell$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6; Kleinberg 1999.</p></aside>
+<aside class="notes"><p>PageRank, PageRank theo chủ đề, TrustRank và khối lượng rác cho mỗi trang một điểm, gộp hai vai trò vào một số. Điểm trung tâm tốt khi trang trỏ tới nhiều trang uy tín, điểm uy tín tốt khi trang được nhiều trang trung tâm trỏ tới. HITS giữ khung lặp của Bài 03 (một lượt, đo thay đổi, dừng), thay một véc-tơ bằng hai và thay phép chia cho bậc ra bằng phép chia cho phần tử lớn nhất. Đầu ra là cặp $(a,h)$ và chi phí một vòng $8n+2\ell$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6; Kleinberg 1999.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s06-01" class="example-slide">
@@ -1042,8 +1037,7 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <section id="mach-7" data-slide-id="lec04-s07-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">7.</span>Tổng kết</h2>
-<p class="strand-lead">Chọn phương pháp xếp hạng theo đầu ra cần có và nêu giả thiết không được bỏ.</p>
-<p class="strand-keys">ba&nbsp;câu&nbsp;trả&nbsp;lời · bảng&nbsp;tổng&nbsp;kết · tính&nbsp;đúng&nbsp;và&nbsp;chi&nbsp;phí · chọn&nbsp;phương&nbsp;pháp · tự&nbsp;kiểm&nbsp;tra</p>
+<p class="strand-keys">PageRank&nbsp;theo&nbsp;chủ&nbsp;đề · TrustRank&nbsp;và&nbsp;khối&nbsp;lượng&nbsp;rác · HITS · giả&nbsp;thiết&nbsp;của&nbsp;từng&nbsp;bảo&nbsp;đảm · chọn&nbsp;phương&nbsp;pháp&nbsp;theo&nbsp;đầu&nbsp;ra</p>
 </div>
 <aside class="notes"><p>Năm thuật toán cho ba loại đầu ra: điểm theo chủ đề, điểm nghi rác, hai điểm trung tâm và uy tín. Phần tổng kết trả lời câu hỏi trung tâm bằng một bản đồ, rồi đặt các kết quả, giả thiết và chi phí cạnh nhau.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Tóm tắt chương.</p></aside>
 </section>
@@ -1153,8 +1147,7 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <section id="mach-8" data-slide-id="lec04-s08-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">8.</span>Bài tập trên lớp</h2>
-<p class="strand-lead">Cách trang hỗ trợ trỏ ra quyết định phần điểm quay về trang đích.</p>
-<p class="strand-keys">chỉ&nbsp;khuyên · khuyên&nbsp;và&nbsp;về&nbsp;đích · không&nbsp;liên&nbsp;kết&nbsp;ra · chuỗi&nbsp;có&nbsp;khuyên</p>
+<p class="strand-keys">trang&nbsp;hỗ&nbsp;trợ · điểm&nbsp;trang&nbsp;đích · hệ&nbsp;số&nbsp;khuếch&nbsp;đại · điều&nbsp;kiện&nbsp;hội&nbsp;tụ&nbsp;của&nbsp;HITS</p>
 </div>
 <aside class="notes"><p>Ba bài đầu đổi cách trang hỗ trợ trỏ đi và so hệ số của $x$ với $1/(1-\beta^2)$ của Hệ quả 04.13; bài cuối kiểm Định lý 04.28 trên chuỗi có khuyên, một đồ thị có $LL^{\mathsf T}$ chéo. Mỗi bài có một trang đề, rồi một hay hai trang lời giải; lời giải khớp tệp bài tập.</p><p class="note-source"><strong>Nguồn:</strong> Leskovec, Rajaraman và Ullman 2020, Bài 5.4.1, 5.5.2; tệp bài tập Bài 04.</p></aside>
 </section>

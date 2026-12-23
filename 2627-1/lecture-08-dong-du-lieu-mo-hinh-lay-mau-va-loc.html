@@ -222,8 +222,7 @@ TRẢ-LỜI(M): trả M
 <section id="mach-2" data-slide-id="lec08-s02-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">2.</span>Lấy mẫu theo đơn vị thống kê: mẫu theo khóa</h2>
-<p class="strand-lead">Một hàm băm chọn trước dòng quyết định giữ hay bỏ cả người dùng, nên mẫu trọn khóa.</p>
-<p class="strand-keys">$1/29$&nbsp;thay&nbsp;$1/2$ · khóa · hàm&nbsp;băm · ngưỡng · cỡ&nbsp;mẫu&nbsp;kỳ&nbsp;vọng</p>
+<p class="strand-keys">độ&nbsp;lệch&nbsp;của&nbsp;lấy&nbsp;mẫu&nbsp;từng&nbsp;bộ · mẫu&nbsp;theo&nbsp;khóa · hàm&nbsp;băm · trọn&nbsp;khóa · cỡ&nbsp;mẫu&nbsp;kỳ&nbsp;vọng</p>
 </div>
 <aside class="notes"><p>Bài toán lấy mẫu đã có đầu vào, đầu ra và giới hạn; Ví dụ 01.4 cho tỷ số $1/29$ thay cho $1/2$. Lấy mẫu từng bộ làm lệch tỷ lệ lặp; một hàm băm thay cho bảng nhãn mà không tốn bộ nhớ theo khóa; mẫu theo khóa trọn khóa, mỗi khóa có mặt với xác suất $a/b$. Cỡ mẫu kỳ vọng $ar/b$ tăng theo $r$; giới hạn này dẫn tới mẫu cỡ cố định.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 08, §2.</p></aside>
 </section>
@@ -405,7 +404,6 @@ SO-NGƯỠNG(κ, h, a): trả h(κ) &lt; a
 <section id="mach-3" data-slide-id="lec08-s03-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">3.</span>Mẫu cỡ cố định: ngưỡng giảm dần và lấy mẫu hồ chứa</h2>
-<p class="strand-lead">Ngưỡng hạ dần giữ mẫu trọn khóa dưới ngân sách; hồ chứa giữ $s$ bộ, mỗi bộ cùng xác suất.</p>
 <p class="strand-keys">ngưỡng&nbsp;giảm&nbsp;dần · chi&nbsp;phí&nbsp;khấu&nbsp;hao · hồ&nbsp;chứa · xác&nbsp;suất&nbsp;có&nbsp;mặt</p>
 </div>
 <aside class="notes"><p>Mẫu theo khóa trọn khóa với xác suất $a/b$, nhưng cỡ kỳ vọng $ar/b$ tăng theo $r$. Khi mẫu vượt ngân sách $G$, ngưỡng được hạ; với câu hỏi theo từng bộ, hồ chứa giữ đúng $s$ phần tử. Kết quả là hai cấu trúc cho bài toán lấy mẫu, mỗi cấu trúc giữ được một trong hai yêu cầu: trọn khóa hoặc cùng xác suất.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 08, §3.</p></aside>
@@ -606,10 +604,9 @@ RÚT-VỊ-TRÍ(r): trả số nguyên đều trên {1, …, r}
 <section id="mach-4" data-slide-id="lec08-s04-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">4.</span>Lọc thành viên: bộ lọc Bloom</h2>
-<p class="strand-lead">Quay lại lọc thư, 8 bit mỗi địa chỉ: loại nhầm thì mất thư, cho qua nhầm chỉ tốn một lần tra đĩa.</p>
-<p class="strand-keys">sai&nbsp;một&nbsp;phía · nhiều&nbsp;hàm&nbsp;băm · không&nbsp;loại&nbsp;nhầm · mô&nbsp;hình&nbsp;phi&nbsp;tiêu</p>
+<p class="strand-keys">âm&nbsp;giả&nbsp;và&nbsp;dương&nbsp;giả · nhiều&nbsp;hàm&nbsp;băm · không&nbsp;âm&nbsp;giả · xác&nbsp;suất&nbsp;dương&nbsp;giả · mô&nbsp;hình&nbsp;phi&nbsp;tiêu</p>
 </div>
-<aside class="notes"><p>Bài toán lọc thành viên đã có ví dụ $S=\{25,159,585\}$ với ba truy vấn; mẫu theo khóa đã dùng hàm băm thay cho bảng lưu khóa. Ở đây: 8 bit mỗi địa chỉ buộc phải sai, sai được chọn về phía cho qua; bộ lọc được xây, kiểm tra, rồi tính xác suất dương giả. Ở 8 bit mỗi địa chỉ, $p_{FP}$ đổi theo $k$, nên còn phải chọn $k$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 08, §4.</p></aside>
+<aside class="notes"><p>Bài toán lọc thành viên đã có ví dụ $S=\{25,159,585\}$ với ba truy vấn; mẫu theo khóa đã dùng hàm băm thay cho bảng lưu khóa. Với 8 bit mỗi địa chỉ, bộ lọc buộc phải có lúc trả lời sai, và phía sai được chọn là cho qua; bộ lọc được xây, kiểm tra, rồi tính xác suất dương giả. Ở 8 bit mỗi địa chỉ, $p_{FP}$ đổi theo $k$, nên còn phải chọn $k$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 08, §4.</p></aside>
 </section>
 
 <section data-slide-id="lec08-s04-01" class="example-slide">
@@ -775,10 +772,9 @@ KIỂM-TRA-BLOOM(y; B, h₁, …, hₖ)
 <section id="mach-5" data-slide-id="lec08-s05-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">5.</span>Chọn số hàm băm và cỡ mảng bit</h2>
-<p class="strand-lead">Xấp xỉ chuẩn $p(k)$ nhỏ nhất khi khoảng nửa mảng là bit 1; tỷ lệ mục tiêu quyết định số bit mỗi khóa.</p>
-<p class="strand-keys">số&nbsp;hàm&nbsp;băm&nbsp;tối&nbsp;ưu · chọn&nbsp;số&nbsp;hàm&nbsp;băm · bài&nbsp;toán&nbsp;ngược · tỷ&nbsp;lệ&nbsp;mục&nbsp;tiêu · định&nbsp;cỡ&nbsp;bộ&nbsp;lọc</p>
+<p class="strand-keys">số&nbsp;hàm&nbsp;băm&nbsp;tối&nbsp;ưu · chọn&nbsp;số&nbsp;hàm&nbsp;băm · tỷ&nbsp;lệ&nbsp;mục&nbsp;tiêu · số&nbsp;bit&nbsp;mỗi&nbsp;khóa · định&nbsp;cỡ&nbsp;bộ&nbsp;lọc</p>
 </div>
-<aside class="notes"><p>$p(k)$ là xấp xỉ chuẩn và là cận dưới của $p_{FP}$; ở 8 bit mỗi địa chỉ, $p(1)\approx0{,}1175$ và $p(2)\approx0{,}0489$. Câu hỏi kế tiếp: $k$ nào cho $p(k)$ nhỏ nhất, rồi với tỷ lệ mục tiêu $p_0$ cho trước, số bit mỗi khóa nhỏ nhất là bao nhiêu. Mảng đã xây không đổi cỡ tại chỗ, nên định cỡ làm trước khi xây.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 08, §5.</p></aside>
+<aside class="notes"><p>$p(k)$ là xấp xỉ chuẩn và là cận dưới của $p_{FP}$; ở 8 bit mỗi địa chỉ, $p(1)\approx0{,}1175$ và $p(2)\approx0{,}0489$. Cần tìm $k$ cho $p(k)$ nhỏ nhất, rồi số bit mỗi khóa nhỏ nhất ứng với tỷ lệ mục tiêu $p_0$ cho trước. Số hàm băm tối ưu là $k^*=\beta\ln2$; tỷ lệ mục tiêu $p_0$ cần ít nhất $\ln(1/p_0)/(\ln2)^2$ bit mỗi khóa. Mảng đã xây không đổi cỡ tại chỗ, nên định cỡ làm trước khi xây.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 08, §5.</p></aside>
 </section>
 
 <section data-slide-id="lec08-s05-01" class="example-slide">
@@ -909,8 +905,7 @@ p(k) = (1 − e^(−k/β))ᵏ
 <section id="mach-6" data-slide-id="lec08-s06-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">6.</span>Tổng kết</h2>
-<p class="strand-lead">Câu hỏi quyết định giữ gì: trọn khóa, từng bộ hay chỉ bit.</p>
-<p class="strand-keys">vấn&nbsp;đề&nbsp;trung&nbsp;tâm · bảo&nbsp;đảm&nbsp;và&nbsp;vì&nbsp;sao · tính&nbsp;đúng&nbsp;và&nbsp;chi&nbsp;phí · câu&nbsp;hỏi&nbsp;tự&nbsp;kiểm&nbsp;tra</p>
+<p class="strand-keys">chọn&nbsp;cấu&nbsp;trúc&nbsp;theo&nbsp;câu&nbsp;hỏi · trọn&nbsp;khóa · cùng&nbsp;xác&nbsp;suất&nbsp;có&nbsp;mặt · không&nbsp;âm&nbsp;giả · chi&nbsp;phí&nbsp;mỗi&nbsp;phần&nbsp;tử</p>
 </div>
 <aside class="notes"><p>Bốn cấu trúc đã xây, mỗi cấu trúc một bảo đảm có điều kiện. Vấn đề trung tâm được trả lời lại bằng số trước, rồi hai bảng đặt các thuật toán theo hai bài toán, kèm lý do của từng bảo đảm, rồi bảng bất biến và chi phí. Mỗi cấu trúc vẫn theo khuôn khởi tạo, cập nhật, trả lời của GIÁ-TRỊ-LỚN-NHẤT. Bài 09 tiếp tục với đếm phần tử phân biệt, mômen và cửa sổ trên dòng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 08, Tóm tắt chương.</p></aside>
 </section>
@@ -995,8 +990,7 @@ p(k) = (1 − e^(−k/β))ᵏ
 <section id="mach-7" data-slide-id="lec08-s07-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">7.</span>Bài tập trên lớp</h2>
-<p class="strand-lead">Năm bài luyện ba quyết định về trạng thái: giữ bộ nào, nhận với xác suất nào, lọt bao nhiêu.</p>
-<p class="strand-keys">giữ&nbsp;bộ&nbsp;nào:&nbsp;khóa&nbsp;nhiều&nbsp;thành&nbsp;phần · nhận&nbsp;với&nbsp;xác&nbsp;suất&nbsp;nào:&nbsp;hồ&nbsp;một&nbsp;ô,&nbsp;theo&nbsp;trọng&nbsp;số · lọt&nbsp;bao&nbsp;nhiêu:&nbsp;ba&nbsp;hay&nbsp;bốn&nbsp;hàm&nbsp;băm,&nbsp;chia&nbsp;mảng</p>
+<p class="strand-keys">chọn&nbsp;khóa&nbsp;lấy&nbsp;mẫu · hồ&nbsp;chứa&nbsp;theo&nbsp;trọng&nbsp;số · xác&nbsp;suất&nbsp;dương&nbsp;giả&nbsp;theo&nbsp;số&nbsp;hàm&nbsp;băm · chia&nbsp;mảng&nbsp;bit</p>
 </div>
 <aside class="notes"><p>Năm bài lấy từ MMDS và BHK, theo thứ tự mẫu theo khóa, hồ chứa, bộ lọc Bloom: chọn khóa trên lược đồ <code>Grades</code> (giữ bộ nào), chọn một từ theo số lần xuất hiện rồi chọn theo bình phương giá trị (nhận với xác suất nào), dương giả với ba và bốn hàm băm, bộ lọc chia mảng (lọt bao nhiêu). Bài tập 08.8, 08.11, 08.13, 08.16–08.18 làm ở nhà.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 08.</p></aside>
 </section>

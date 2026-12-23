@@ -186,10 +186,9 @@
 <section id="mach-2" data-slide-id="lec02-s02-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">2.</span>Đếm từ bằng MapReduce</h2>
-<p class="strand-lead">Không máy nào tự có số đếm 2 của chó; mỗi từ là một tổng riêng, gom số hạng về một chỗ rồi cộng.</p>
 <p class="strand-keys">tổng&nbsp;bộ&nbsp;phận · nhóm&nbsp;theo&nbsp;khóa · hàm&nbsp;phân&nbsp;phối · thời&nbsp;gian&nbsp;pha</p>
 </div>
-<aside class="notes"><p>Phần mở đầu để lại bài toán đếm từ, ví dụ hai văn bản và thước đo $C=I+H$. Ở đây dựng một khuôn thuật toán cho mọi tổng theo khóa, chứng minh nó đúng và đếm chi phí. Kết quả trao đi: $H=\sum_i\ell_i$, một cặp cho mỗi lần một từ xuất hiện.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §2.</p></aside>
+<aside class="notes"><p>Phần mở đầu để lại bài toán đếm từ, ví dụ hai văn bản và thước đo $C=I+H$. Ở đây dựng một khuôn thuật toán cho mọi tổng theo khóa, chứng minh nó đúng và đếm chi phí. Mỗi đầu ra là một tổng theo khóa: hàm Map gắn khóa cho từng số hạng, nhóm theo khóa đưa các số hạng cùng khóa về một tác vụ Reduce, hàm Reduce cộng chúng. Lượng truyền thu được là $H=\sum_i\ell_i$, một cặp cho mỗi lần một từ xuất hiện.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §2.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s02-01" class="example-slide">
@@ -394,10 +393,9 @@ REDUCE-CỘNG(κ, L)
 <section id="mach-3" data-slide-id="lec02-s03-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">3.</span>Hàm Combine và trạng thái gộp</h2>
-<p class="strand-lead">Gộp trước tại tác vụ Map bớt cặp gửi khi phép gộp kết hợp và giao hoán.</p>
-<p class="strand-keys">hàm&nbsp;Combine · bất&nbsp;biến · lượng&nbsp;trung&nbsp;gian · trạng&nbsp;thái&nbsp;tổng–số&nbsp;lượng</p>
+<p class="strand-keys">hàm&nbsp;Combine · bất&nbsp;biến · lượng&nbsp;truyền · trạng&nbsp;thái&nbsp;tổng–số&nbsp;lượng</p>
 </div>
-<aside class="notes"><p>Từ đếm từ nhận lại $H=\sum_i\ell_i$, và theo Dean, Ghemawat mỗi tác vụ Map có thể phát hàng trăm cặp (the, 1). Việc ở đây: gộp trước khi gửi mà vẫn giữ đúng kết quả. Kết quả trao đi: $H$ còn một cặp mỗi khóa mỗi tác vụ, cùng cách thiết kế trạng thái gộp dùng lại cho nhân ma trận và các bài tập trên lớp.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §3; Dean, Ghemawat 2004, §4.3.</p></aside>
+<aside class="notes"><p>Từ đếm từ nhận lại $H=\sum_i\ell_i$, và theo Dean, Ghemawat mỗi tác vụ Map có thể phát hàng trăm cặp (the, 1). Hàm Combine gộp trước khi gửi mà vẫn giữ đúng kết quả. Combine giữ nguyên đầu ra khi phép gộp kết hợp và giao hoán. Sau Combine, $H$ còn một cặp mỗi khóa mỗi tác vụ; cách thiết kế trạng thái gộp được dùng lại cho nhân ma trận và các bài tập trên lớp.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §3; Dean, Ghemawat 2004, §4.3.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s03-01" class="example-slide">
@@ -563,10 +561,9 @@ REDUCE-TRUNG-BÌNH(κ₀, L)
 <section id="mach-4" data-slide-id="lec02-s04-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">4.</span>Nhân ma trận–véc-tơ theo hàng</h2>
-<p class="strand-lead">Bản ghi của một hàng nằm rải ở nhiều máy, như các lần gặp một từ; chọn khóa để gom đủ mỗi $y_i$.</p>
-<p class="strand-keys">chọn&nbsp;khóa · tích&nbsp;từng&nbsp;phần&nbsp;tử · Combine&nbsp;theo&nbsp;hàng · lượng&nbsp;đọc</p>
+<p class="strand-keys">chọn&nbsp;khóa · hàm&nbsp;Combine · lượng&nbsp;đọc · lượng&nbsp;truyền</p>
 </div>
-<aside class="notes"><p>Từ đếm từ và Combine nhận lại khuôn công việc và tính đúng của Combine; từ phần mở đầu nhận ma trận $4\times4$. Việc ở đây: chọn khóa cho tổng $y_i$. Kết quả trao đi: lượng đọc $I=n+mN$ và giới hạn bộ nhớ $N$ mỗi tác vụ, điểm xuất phát của việc chia dải.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §4.</p></aside>
+<aside class="notes"><p>Từ đếm từ và Combine nhận lại khuôn công việc và tính đúng của Combine; từ phần mở đầu nhận ma trận $4\times4$. Khóa cho tổng $y_i$ là chỉ số hàng $i$, giá trị là tích $a_{ij}v_j$, nên $y_i$ là một tổng theo khóa như số đếm của một từ. Thuật toán có lượng đọc $I=n+mN$ và cần bộ nhớ $N$ mỗi tác vụ; giới hạn bộ nhớ này là điểm xuất phát của việc chia dải.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §4.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s04-01" class="example-slide">
@@ -710,10 +707,9 @@ MAP-TÍCH((i, j), (i, j, aᵢⱼ))
 <section id="mach-5" data-slide-id="lec02-s05-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">5.</span>Chia dải véc-tơ</h2>
-<p class="strand-lead">Theo hàng, mỗi tác vụ giữ cả $v$ 8 TB; chia dải để mỗi tác vụ giữ một đoạn.</p>
-<p class="strand-keys">dải&nbsp;dọc · đoạn&nbsp;véc-tơ · lượng&nbsp;đọc · bộ&nbsp;nhớ&nbsp;mỗi&nbsp;tác&nbsp;vụ</p>
+<p class="strand-keys">dải&nbsp;dọc · đoạn&nbsp;của&nbsp;véc-tơ · lượng&nbsp;đọc · bộ&nbsp;nhớ&nbsp;mỗi&nbsp;tác&nbsp;vụ</p>
 </div>
-<aside class="notes"><p>Nhân theo hàng để lại $I=n+mN$ và giả thiết $v$ vừa bộ nhớ một tác vụ. Việc ở đây: bỏ giả thiết đó. Kết quả trao đi: $I=n+mN/\beta$, còn $H$ không giảm; rồi chuyển sang bài toán mà một phần tử góp vào nhiều ô.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §5.</p></aside>
+<aside class="notes"><p>Nhân theo hàng để lại $I=n+mN$ và giả thiết $v$ vừa bộ nhớ một tác vụ. Chia dải bỏ được giả thiết đó: các cột của $A$ được chia thành $\beta$ dải; tác vụ của mỗi dải chỉ giữ đoạn của $v$ ứng với dải đó. Lượng đọc còn $I=n+mN/\beta$, còn $H$ không giảm. Bài toán tiếp theo là bài toán mà một phần tử góp vào nhiều ô.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §5.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s05-01" class="example-slide">
@@ -809,10 +805,9 @@ NHÂN-THEO-DẢI(X, v, β, m₁,…,m_β, r, h)
 <section id="mach-6" data-slide-id="lec02-s06-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">6.</span>Nhân hai ma trận theo ô</h2>
-<p class="strand-lead">Mỗi phần tử góp vào $N$ ô; khi mỗi ô có reducer riêng, nó được gửi $N$ lần.</p>
 <p class="strand-keys">khóa&nbsp;là&nbsp;ô · kích&nbsp;thước&nbsp;reducer · tỷ&nbsp;lệ&nbsp;nhân&nbsp;bản · lượng&nbsp;truyền</p>
 </div>
-<aside class="notes"><p>Từ các phần trước nhận lại khuôn công việc và cách đo $I$, $H$. Nhân ma trận–véc-tơ phát một cặp mỗi bản ghi; ở tích hai ma trận mỗi phần tử góp vào $N$ ô. Kết quả trao đi: $\rho=N$, $q=2N$, $H=2N^3$, và giới hạn đó mở ra hai cải tiến.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §6.</p></aside>
+<aside class="notes"><p>Từ các phần trước nhận lại khuôn công việc và cách đo $I$, $H$. Nhân ma trận–véc-tơ phát một cặp mỗi bản ghi; ở tích hai ma trận mỗi phần tử góp vào $N$ ô. Thuật toán có $\rho=N$, $q=2N$, $H=2N^3$, và giới hạn đó mở ra hai cải tiến.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §6.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s06-01" class="example-slide">
@@ -925,10 +920,9 @@ REDUCE-TÍCH-VÔ-HƯỚNG((i, k), L)
 <section id="mach-7" data-slide-id="lec02-s07-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">7.</span>Nhóm hàng–cột và khối vuông</h2>
-<p class="strand-lead">Nhân theo ô gửi 2 tỷ cặp ở cấp 1 000; reducer nhận nhiều hơn, mỗi phần tử ít bản sao hơn.</p>
 <p class="strand-keys">nhóm&nbsp;hàng · nhóm&nbsp;cột · cận&nbsp;dưới · khối&nbsp;vuông · tổng&nbsp;bộ&nbsp;phận</p>
 </div>
-<aside class="notes"><p>Nhân theo ô để lại $\rho=N$, $q=2N$, và $H=2\cdot10^9$ ở $N=1000$. Việc ở đây: đổi $q$ lấy $\rho$, rồi vượt cận dưới của mọi thuật toán một công việc bằng hai công việc. Kết quả trao cho phần tổng kết: $H=4N^4/q$ và $H=3\sqrt2N^3/\sqrt q$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §7.</p></aside>
+<aside class="notes"><p>Nhân theo ô để lại $\rho=N$, $q=2N$, và $H=2\cdot10^9$ ở $N=1000$. Nhóm hàng–nhóm cột đổi $q$ lấy $\rho$; khối vuông với hai công việc vượt cận dưới của mọi thuật toán một công việc. Phần tổng kết dùng hai lượng truyền $H=4N^4/q$ và $H=3\sqrt2N^3/\sqrt q$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, §7.</p></aside>
 </section>
 
 <section data-slide-id="lec02-s07-01" class="example-slide">
@@ -1132,8 +1126,7 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <section id="mach-8" data-slide-id="lec02-s08-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">8.</span>Tổng kết</h2>
-<p class="strand-lead">Mỗi bài toán chọn khóa gom đủ số hạng, gửi ít dữ liệu qua mạng nhất.</p>
-<p class="strand-keys">vấn&nbsp;đề&nbsp;trung&nbsp;tâm · bảng&nbsp;tổng&nbsp;kết · tính&nbsp;đúng&nbsp;và&nbsp;chi&nbsp;phí · bài&nbsp;tập&nbsp;tổng&nbsp;hợp</p>
+<p class="strand-keys">chọn&nbsp;khóa · tính&nbsp;đúng&nbsp;của&nbsp;công&nbsp;việc · hàm&nbsp;Combine · chi&nbsp;phí&nbsp;truyền&nbsp;thông · tỷ&nbsp;lệ&nbsp;nhân&nbsp;bản&nbsp;và&nbsp;kích&nbsp;thước&nbsp;reducer</p>
 </div>
 <aside class="notes"><p>Kho web 400 TB trên 1 000 máy: mỗi đầu ra là một tổng có số hạng rải khắp cụm. Từ, hàng, ô là ba khóa đã dùng; $\oplus$ kết hợp, giao hoán là giả thiết của Combine. Ở $N=1000$, $q=2\cdot10^4$, $H$ giảm từ $2\cdot10^8$, cận của mọi thuật toán một công việc, xuống $3\cdot10^7$ của hai công việc. Câu hỏi trung tâm được trả lời trước, rồi bảng tổng kết, tính đúng và chi phí, bài tập.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 02, Tóm tắt chương, Ví dụ 02.17.</p></aside>
 </section>
@@ -1247,8 +1240,7 @@ MAP-ĐỒNG-NHẤT(khóa, x)
 <section id="mach-9" data-slide-id="lec02-s09-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">9.</span>Bài tập trên lớp</h2>
-<p class="strand-lead">Ba thống kê thử giả thiết của Combine; bài cuối chứng minh bước đầu của cận dưới.</p>
-<p class="strand-keys">số&nbsp;lớn&nbsp;nhất · loại&nbsp;bản&nbsp;trùng · giá&nbsp;trị&nbsp;phân&nbsp;biệt · reducer&nbsp;phủ&nbsp;ô</p>
+<p class="strand-keys">số&nbsp;nguyên&nbsp;lớn&nbsp;nhất · phép&nbsp;loại&nbsp;bản&nbsp;trùng · số&nbsp;giá&nbsp;trị&nbsp;phân&nbsp;biệt · cận&nbsp;dưới&nbsp;của&nbsp;tỷ&nbsp;lệ&nbsp;nhân&nbsp;bản</p>
 </div>
 <aside class="notes"><p>Ba bài đầu đi từ dễ tới khó theo cùng một câu hỏi: phép gộp nào dùng được ngay làm Combine. Số lớn nhất gộp ngay; loại bản trùng cần chứng minh phép hợp kết hợp, giao hoán; đếm giá trị phân biệt không gộp được bằng phép cộng nên cần thêm một công việc. Bài 02.8 là bước đầu của cận dưới cho nhân hai ma trận bằng một công việc. Các bài dùng Mệnh đề 02.13, 02.21, 02.22.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 02, Bài tập 02.6–02.9.</p></aside>
 </section>

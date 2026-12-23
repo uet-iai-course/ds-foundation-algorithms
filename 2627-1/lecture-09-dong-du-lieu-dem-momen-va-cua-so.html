@@ -204,10 +204,9 @@
 <section id="mach-2" data-slide-id="lec09-s02-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">2.</span>Đếm phần tử phân biệt: thuật toán Flajolet–Martin</h2>
-<p class="strand-lead">Một số chiếm 7 bit cho đúng bậc độ lớn của số phần tử phân biệt, với xác suất có cận.</p>
 <p class="strand-keys">độ&nbsp;dài&nbsp;đuôi · mô&nbsp;hình&nbsp;băm&nbsp;lý&nbsp;tưởng · ngưỡng&nbsp;hai&nbsp;phía</p>
 </div>
-<aside class="notes"><p>Kết quả kế thừa: bài toán đếm trên toàn dòng và giá của lời giải chính xác, $d$ phần tử trong bảng băm hay $2^{32}$ bit cho địa chỉ IPv4. Việc tiếp theo là chứng minh không thuật toán tất định đếm đúng nào làm tốt hơn, rồi dựng Flajolet–Martin, chạy tay và chặn sai số. Kết quả trao đi: một hàm băm cho $2^R$ trong $(d/4,4d)$ với xác suất ít nhất $0{,}615$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, §2.</p></aside>
+<aside class="notes"><p>Phần mở đầu để lại bài toán đếm trên toàn dòng và giá của lời giải chính xác, $d$ phần tử trong bảng băm hay $2^{32}$ bit cho địa chỉ IPv4. Việc tiếp theo là chứng minh không thuật toán tất định đếm đúng nào làm tốt hơn, rồi dựng Flajolet–Martin, chạy tay và chặn sai số. Với một hàm băm, $2^R$ nằm trong $(d/4,4d)$ với xác suất ít nhất $0{,}615$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, §2.</p></aside>
 </section>
 
 <section data-slide-id="lec09-s02-01" class="example-slide">
@@ -383,10 +382,9 @@ CẬP-NHẬT-FM(R, x):
 <section id="mach-3" data-slide-id="lec09-s03-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">3.</span>Gộp ước lượng, biến AMS và phác thảo Count-Min</h2>
-<p class="strand-lead">Nhiều bản ngẫu nhiên độc lập, gộp bằng trung vị, trung bình hay cực tiểu.</p>
 <p class="strand-keys">trung&nbsp;bình&nbsp;nhóm · mẹo&nbsp;trung&nbsp;vị · biến&nbsp;AMS · phác&nbsp;thảo&nbsp;Count-Min</p>
 </div>
-<aside class="notes"><p>Kết quả kế thừa: một hàm băm cho $2^R$ là lũy thừa của 2, nằm trong $(d/4,4d)$ với xác suất ít nhất $0{,}615$; $F_0$ không thấy mức lặp và không cho tần suất từng phần tử. Việc tiếp theo: gộp $q$ hàm băm; ước lượng $F_2$ bằng biến AMS; ước lượng $f_u$ bằng Count-Min. Kết quả trao đi: đủ ba đại lượng của bài toán đếm trên toàn dòng, mỗi đại lượng một bảo đảm.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, §3.</p></aside>
+<aside class="notes"><p>Với một hàm băm, Flajolet–Martin cho $2^R$ là lũy thừa của 2, nằm trong $(d/4,4d)$ với xác suất ít nhất $0{,}615$; $F_0$ không thấy mức lặp và không cho tần suất từng phần tử. Việc tiếp theo là gộp $q$ hàm băm, ước lượng $F_2$ bằng biến AMS và ước lượng $f_u$ bằng Count-Min. Khi đó cả ba đại lượng của bài toán đếm trên toàn dòng đều có một ước lượng kèm bảo đảm.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, §3.</p></aside>
 </section>
 
 <section data-slide-id="lec09-s03-01" class="example-slide">
@@ -662,10 +660,9 @@ TRUY-VẤN-CM(u):
 <section id="mach-4" data-slide-id="lec09-s04-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">4.</span>Đếm bit 1 trong cửa sổ trượt: thuật toán DGIM</h2>
-<p class="strand-lead">Không quá 2 130 bit thay cho 125 MB của cửa sổ, sai không quá một nửa đáp số.</p>
 <p class="strand-keys">thùng · sáu&nbsp;quy&nbsp;tắc · gộp&nbsp;dây&nbsp;chuyền · thùng&nbsp;biên</p>
 </div>
-<aside class="notes"><p>Kết quả kế thừa: bài toán đếm bit 1 trong cửa sổ trượt; bộ đệm vòng giữ $N$ bit, 125 MB cho mỗi IP với $N=10^9$; ba cấu trúc vừa học đếm trên toàn dòng, nên $f_{\mathrm a}=5$ trong khi $\mathrm a$ chỉ có 3 lần trong 8 vị trí cuối. Việc tiếp theo: chứng minh cần $N$ bit để đếm đúng, dựng DGIM, chạy tay, chứng minh tính đúng, chặn bộ nhớ và sai số. Kết quả trao đi: nhiều nhất 60 thùng, không quá $2\,130$ bit cho $N=10^9$, sai số tương đối không quá 50%.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, §4.</p></aside>
+<aside class="notes"><p>Các phần trước để lại bài toán đếm bit 1 trong cửa sổ trượt; bộ đệm vòng giữ $N$ bit, 125 MB cho mỗi IP với $N=10^9$; ba cấu trúc vừa học đếm trên toàn dòng, nên $f_{\mathrm a}=5$ trong khi $\mathrm a$ chỉ có 3 lần trong 8 vị trí cuối. Việc tiếp theo là chứng minh cần $N$ bit để đếm đúng, dựng DGIM, chạy tay, chứng minh tính đúng, chặn bộ nhớ và sai số. DGIM giữ nhiều nhất 60 thùng, không quá $2\,130$ bit cho $N=10^9$, với sai số tương đối không quá 50%.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, §4.</p></aside>
 </section>
 
 <section data-slide-id="lec09-s04-01" class="example-slide">
@@ -863,10 +860,9 @@ TRUY-VẤN-DGIM(k):
 <section id="mach-5" data-slide-id="lec09-s05-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">5.</span>Cửa sổ suy giảm mũ và phần tử phổ biến</h2>
-<p class="strand-lead">Lượt mua cũ nhẹ dần; chỉ giữ ít điểm, bất kể số sản phẩm.</p>
-<p class="strand-keys">trọng&nbsp;số&nbsp;theo&nbsp;tuổi · truy&nbsp;hồi&nbsp;một&nbsp;bước · ngưỡng&nbsp;điểm</p>
+<p class="strand-keys">trọng&nbsp;số&nbsp;theo&nbsp;tuổi · truy&nbsp;hồi&nbsp;và&nbsp;tổng&nbsp;trọng&nbsp;số · xóa&nbsp;dưới&nbsp;ngưỡng · số&nbsp;điểm&nbsp;được&nbsp;giữ</p>
 </div>
-<aside class="notes"><p>Kết quả kế thừa: DGIM đếm bit 1 của một phần tử trong không quá $2\,130$ bit, khoảng 266 byte; cửa sổ có biên cứng. Việc tiếp theo: thay biên cứng bằng trọng số giảm theo tuổi, giữ điểm của các phần tử đang phổ biến. Kết quả trao đi: ít hơn $1/(c\theta)$ điểm, mỗi điểm không vượt điểm thật.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, §5.</p></aside>
+<aside class="notes"><p>DGIM đếm bit 1 của một phần tử trong không quá $2\,130$ bit, khoảng 266 byte, nhưng cửa sổ của nó có biên cứng. Việc tiếp theo là thay biên cứng bằng trọng số giảm theo tuổi và giữ điểm của các phần tử đang phổ biến. Thuật toán giữ ít hơn $1/(c\theta)$ điểm, mỗi điểm không vượt điểm thật.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, §5.</p></aside>
 </section>
 
 <section data-slide-id="lec09-s05-01" class="example-slide">
@@ -1004,10 +1000,9 @@ XÓA-DƯỚI-NGƯỠNG(θ):
 <section id="mach-6" data-slide-id="lec09-s06-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">6.</span>Tổng kết</h2>
-<p class="strand-lead">Mỗi đại lượng một cấu trúc, mỗi bảo đảm một giả thiết không được bỏ.</p>
-<p class="strand-keys">trả&nbsp;lời&nbsp;vấn&nbsp;đề · chạy và vì&nbsp;sao · chi&nbsp;phí · giả&nbsp;thiết</p>
+<p class="strand-keys">đếm&nbsp;trên&nbsp;toàn&nbsp;dòng · đếm&nbsp;trong&nbsp;cửa&nbsp;sổ&nbsp;trượt · chọn&nbsp;thuật&nbsp;toán&nbsp;theo&nbsp;đại&nbsp;lượng&nbsp;cần&nbsp;đếm · giả&nbsp;thiết&nbsp;của&nbsp;từng&nbsp;bảo&nbsp;đảm</p>
 </div>
-<aside class="notes"><p>Kết quả kế thừa: năm cấu trúc Flajolet–Martin, biến AMS, Count-Min, DGIM và phần tử phổ biến, cùng bảo đảm và chi phí. Việc tiếp theo: trả lời câu hỏi trung tâm bằng số cho ba yêu cầu, đặt năm cấu trúc cạnh nhau theo đại lượng cần đếm, gom bất biến và chi phí, nêu giả thiết của từng bảo đảm. Kết quả trao đi: cách chọn cấu trúc cho một yêu cầu mới.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, Tóm tắt chương.</p></aside>
+<aside class="notes"><p>Các phần trước cho năm cấu trúc Flajolet–Martin, biến AMS, Count-Min, DGIM và phần tử phổ biến, cùng bảo đảm và chi phí. Phần tổng kết trả lời câu hỏi trung tâm bằng số cho ba yêu cầu, đặt năm cấu trúc cạnh nhau theo đại lượng cần đếm, gom bất biến và chi phí, nêu giả thiết của từng bảo đảm. Từ đó có cách chọn cấu trúc cho một yêu cầu mới.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 09, Tóm tắt chương.</p></aside>
 </section>
 
 <section data-slide-id="lec09-s06-01" class="example-slide" data-handrun="true">
@@ -1099,10 +1094,9 @@ XÓA-DƯỚI-NGƯỠNG(θ):
 <section id="mach-7" data-slide-id="lec09-s07-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">7.</span>Bài tập trên lớp</h2>
-<p class="strand-lead">Chạy tay bốn thuật toán, so đáp số với bảo đảm đã chứng minh.</p>
-<p class="strand-keys">hai cực của mômen · băm lý tưởng · AMS không chệch · cận 50% của DGIM</p>
+<p class="strand-keys">số&nbsp;bất&nbsp;ngờ&nbsp;nhỏ&nbsp;nhất&nbsp;và&nbsp;lớn&nbsp;nhất · độ&nbsp;dài&nbsp;đuôi · biến&nbsp;AMS · truy&nbsp;vấn&nbsp;và&nbsp;cập&nbsp;nhật&nbsp;DGIM</p>
 </div>
-<aside class="notes"><p>Sáu bài theo thứ tự bài giảng: mômen; cận của $F_2$ theo $d$ và $r$; độ dài đuôi dưới ba hàm băm; biến AMS; truy vấn và cập nhật DGIM. Mỗi bài: đề, sinh viên làm, rồi lời giải. Bài 09.7, 09.15 dùng định nghĩa mômen; 09.8 dùng ĐỘ-DÀI-ĐUÔI, CẬP-NHẬT-FM; 09.9 dùng AMS-BIẾT-ĐỘ-DÀI; 09.11 dùng TRUY-VẤN-DGIM; 09.12 dùng CẬP-NHẬT-DGIM.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 09; MMDS §4.4.5, §4.5.6, §4.6.8.</p></aside>
+<aside class="notes"><p>Sáu bài đi theo thứ tự bài giảng: mômen; cận của $F_2$ theo $d$ và $r$; độ dài đuôi dưới ba hàm băm; biến AMS; truy vấn và cập nhật DGIM. Mỗi bài gồm trang đề, rồi trang lời giải sau khi sinh viên làm. Bài 09.7, 09.15 dùng định nghĩa mômen; 09.8 dùng ĐỘ-DÀI-ĐUÔI, CẬP-NHẬT-FM; 09.9 dùng AMS-BIẾT-ĐỘ-DÀI; 09.11 dùng TRUY-VẤN-DGIM; 09.12 dùng CẬP-NHẬT-DGIM.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 09; MMDS §4.4.5, §4.5.6, §4.6.8.</p></aside>
 </section>
 
 <section data-slide-id="lec09-s07-01" class="example-slide">
