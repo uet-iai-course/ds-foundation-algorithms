@@ -1,6 +1,11 @@
 # Bài 11 — Nén bằng từ điển và nén mất dữ liệu
 
-Chúng ta xây hai họ bộ nén cho hai đặc tả khác nhau. Họ thứ nhất là nén bằng từ điển (dictionary-based compression) với ba thuật toán LZ77, LZ78 và LZW, dành cho dữ liệu phải khôi phục đúng từng byte và có các cụm ký tự lặp lại. Họ thứ hai là nén mất dữ liệu (lossy compression, còn gọi là nén mất thông tin) theo đường ống biến đổi cosine rời rạc (discrete cosine transform, DCT) của chuẩn JPEG (Joint Photographic Experts Group), dành cho ảnh chụp chỉ cần khôi phục gần đúng. Với mỗi bộ nén, chúng ta chứng minh bộ giải nén trả lại đúng hoặc gần đúng dữ liệu gốc và đếm chi phí theo cỡ cửa sổ, cỡ từ điển hay độ thô của phép lượng tử hóa.
+Một văn bản phải được giải nén đúng từng byte, còn một ảnh chụp chỉ cần giải nén gần đúng. Câu hỏi trung tâm của chương là nén mỗi loại dữ liệu đó bằng cách nào để còn ít bit nhất. Chúng ta trả lời bằng bốn đối tượng:
+
+- nén cửa sổ trượt LZ77 (sliding-window compression), thay một cụm vừa lặp lại bằng một tham chiếu lùi về lần xuất hiện trước của nó;
+- hai cải tiến dùng từ điển cụm (phrase dictionary): LZ78 nhớ các cụm đã gặp ở bất kỳ khoảng cách nào, LZW chỉ phát mã của cụm;
+- nén ảnh theo khối bằng biến đổi cosine rời rạc (discrete cosine transform, DCT) và lượng tử hóa (quantization), với cận sai số theo bước lượng tử;
+- hai cải tiến của nén ảnh: tính biến đổi bằng nhân ma trận, và chọn hệ số chất lượng theo ngưỡng sai số.
 
 [Bộ trang chiếu Bài 11](lecture-11-nen-bang-tu-dien-va-nen-mat-du-lieu.html) trình bày cùng chủ đề; [tệp bài tập Bài 11](material-viewer.html?doc=materials/lec-11/exercises.md&deck=lecture-11-nen-bang-tu-dien-va-nen-mat-du-lieu.html) chứa các bài tập củng cố.
 
@@ -8,322 +13,313 @@ Chúng ta xây hai họ bộ nén cho hai đặc tả khác nhau. Họ thứ nh�
 
 Sau chương này, người học có thể:
 
-1. Phân biệt đặc tả khôi phục đúng với đặc tả khôi phục gần đúng, tính tốc độ bit (bit rate) và sai số căn bình phương trung bình (root mean squared error, RMS), và chứng minh rằng một bộ nén rút ngắn mọi đầu vào phải làm mất dữ liệu (Mục 1).
-2. Mã hóa và giải mã LZ77 bằng bộ ba khoảng lùi–độ dài–ký tự, kể cả khi vùng nguồn chồng lên vùng đích, chứng minh bộ giải mã khôi phục đúng và đếm chi phí theo cỡ cửa sổ và cỡ vùng nhìn trước (Mục 2).
-3. Mã hóa và giải mã LZ78, dựng cây từ điển và chứng minh bằng quy nạp rằng hai phía giữ cùng từ điển (Mục 3).
-4. Mã hóa và giải mã LZW, xử lý mã chưa có trong từ điển của bộ giải mã và chứng minh mã đó chỉ có thể bằng mã kế tiếp (Mục 4).
-5. Tính DCT, lượng tử hóa, thứ tự zigzag và mã độ dài loạt trên một khối $8\times8$, chỉ ra bước làm mất dữ liệu và chặn sai số tái tạo theo bước lượng tử (Mục 5).
-6. Chọn phương pháp nén cho một kho dữ liệu theo đặc tả khôi phục, dạng dư thừa của dữ liệu và chi phí bộ nhớ (Mục 6).
+1. Tính tốc độ bit và sai số RMS của một bộ nén (Mục 1).
+2. Mã hóa, giải mã LZ77 và chứng minh bộ giải mã khôi phục đúng chuỗi (Mục 2).
+3. Mã hóa, giải mã LZ78 và LZW, kể cả khi mã đọc vào chưa có trong từ điển (Mục 3).
+4. Nén một khối $8\times8$ điểm ảnh và chặn sai số tái tạo theo bước lượng tử (Mục 4).
+5. Đếm phép nhân của biến đổi cosine và chọn hệ số chất lượng theo ngưỡng sai số (Mục 5).
+6. Chọn phương pháp nén theo đặc tả khôi phục, dạng dư thừa của dữ liệu và bộ nhớ (Mục 6).
 
 <!-- note-topic-id: lec-11-topic-01 -->
 ## Kiến thức tiên quyết
 
-Số hiệu `10.k` chỉ ghi chú Bài 10, `08.k` chỉ ghi chú Bài 08, `05.k` chỉ ghi chú Bài 05.
+Số hiệu `10.k` chỉ ghi chú Bài 10; Bài 08 được dẫn theo mục. Các mục có ghi CTDL nhắc lại kiến thức của học phần Cấu trúc dữ liệu và giải thuật.
 
-Trong các kết quả nhắc lại dưới đây, các chữ $u$, $r$, $j$, $I$, $P$, $H$, $X$, $Y$, $\theta$, $\omega$ là biến tạm theo ký hiệu của bài được dẫn, không mang nghĩa của bảng ký hiệu Bài 11.
+- **Mã giải mã duy nhất** (Định nghĩa 10.1). Một mã ký hiệu gán cho mỗi ký hiệu một chuỗi bit; mã giải mã duy nhất khi phép nối các từ mã là đơn ánh.
+- **Không mã nào rút ngắn mọi thông điệp** (Mệnh đề 10.2). Mọi đơn ánh $\varphi$ từ tập chuỗi $n$ bit vào tập chuỗi bit có một $u$ với $\lvert\varphi(u)\rvert\ge n$.
+- **Mô hình, bộ mã và cách dừng** (Định nghĩa 10.3, Nhận xét 10.4). Hai phía khôi phục đúng chỉ khi dùng chung bảng chữ cái, mô hình, quy tắc mã và cách dừng (ký hiệu kết thúc dòng `EOS` hoặc độ dài truyền kèm).
+- **Mã Huffman** (Thuật toán 10.14, Hệ quả 10.19). Mã Huffman là mã tiền tố tối ưu cho số đếm của từng ký hiệu, với độ dài trung bình $H\le\bar\ell<H+1$, với $H$ là entropy của mô hình (Định nghĩa 10.7).
+- **Số bit của một bộ đếm** (Bài 08, Mục 1.3). Một đại lượng nhận các giá trị $0,1,\ldots,r$ cần $\lceil\log_2(r+1)\rceil$ bit.
+- **Bất biến vòng lặp** (CTDL). Bất biến đúng trước lượt đầu, được giữ qua mỗi lượt và cho điều cần chứng minh khi dừng.
+- **Bảng băm** (CTDL). Dưới giả thiết băm đều (uniform hashing) và hệ số tải (load factor) hằng, một phép tra hay chèn trên bảng băm tốn thời gian kỳ vọng $O(1)$.
+- **Ma trận trực chuẩn, vết, tích ma trận** (Đại số tuyến tính). Ma trận vuông thực $X$ là trực chuẩn (orthonormal) khi $XX^{\top}=I$; khi đó $X^{\top}X=I$. Vết thỏa $\operatorname{tr}(XY)=\operatorname{tr}(YX)$, và $\operatorname{tr}(XX^{\top})=\sum_{i,j}X_{ij}^2$. Phần tử $(i,j)$ của tích $XY$ là $\sum_kX_{ik}Y_{kj}$.
+- **Biến tích thành tổng** (toán phổ thông). $2\cos\theta\cos\omega=\cos(\theta-\omega)+\cos(\theta+\omega)$ và $2\sin\theta\cos\omega=\sin(\omega+\theta)-\sin(\omega-\theta)$.
 
-- **Mã giải mã duy nhất** (Định nghĩa 10.1). Một mã ký hiệu gán cho mỗi ký hiệu một chuỗi bit gọi là từ mã; mã giải mã duy nhất khi phép nối các từ mã là đơn ánh, tức hai thông điệp khác nhau luôn cho hai dòng bit khác nhau.
-- **Không mã nào rút ngắn mọi thông điệp** (Mệnh đề 10.2). Nếu $\varphi$ là đơn ánh từ tập chuỗi $n$ bit vào tập chuỗi bit thì có ít nhất một chuỗi $u$ với $\lvert\varphi(u)\rvert\ge n$, vì chỉ có $2^n-1$ chuỗi bit ngắn hơn $n$ bit.
-- **Mô hình, bộ mã và cách dừng** (Định nghĩa 10.3, Nhận xét 10.4). Bộ nén là một cặp mô hình–bộ mã. Mô hình có bậc $j$ khi xác suất của ký hiệu tiếp theo chỉ phụ thuộc $j$ ký hiệu ngay trước nó; mô hình bậc 0 không nhìn ký hiệu nào. Hai phía phải dùng chung bảng chữ cái, quy tắc cập nhật mô hình, quy tắc mã và cách dừng, bằng ký hiệu kết thúc dòng `EOS` hoặc bằng độ dài truyền kèm.
-- **Mã tiền tố** (Định nghĩa 10.5). Không từ mã nào là tiền tố của từ mã khác; mã tiền tố giải mã được từng ký hiệu khi đọc từ trái sang phải.
-- **Entropy và mã Huffman** (Định nghĩa 10.11, Thuật toán 10.14, Định lý 10.18, Hệ quả 10.19). Với phân phối $P$, mã Huffman là mã tiền tố tối ưu và có độ dài trung bình $\bar\ell$ thỏa $H(P)\le\bar\ell<H(P)+1$ bit mỗi ký hiệu.
-- **Mã số học** (Định lý 10.34). Mã số học lý tưởng dùng ít hơn $I(x)+2$ bit cho thông điệp $x$, với $I(x)$ là tự thông tin của $x$ theo mô hình.
-- **Số bit của một bộ đếm** (Bài 08, Mục 1.4, sau Định nghĩa 08.3). Một đại lượng nhận các giá trị $0,1,\ldots,r$ cần $\lceil\log_2(r+1)\rceil$ bit.
-- **Quy nạp và bất biến vòng lặp** (chứng minh Mệnh đề 05.19; CLRS, Chương 2). Bất biến vòng lặp (loop invariant) đúng trước lượt đầu, được giữ qua mỗi lượt và cho điều cần chứng minh khi vòng lặp dừng.
-- **Bảng băm và cây** (CLRS, Chương 11; học phần Cấu trúc dữ liệu và giải thuật). Với giả thiết băm đều (uniform hashing) và hệ số tải (load factor) $\alpha$ là hằng, bảng băm (hash table) tra cứu và chèn trong thời gian kỳ vọng $O(1)$. Với địa chỉ mở (open addressing) và $\alpha<1$, một lần tìm không thành công cần kỳ vọng không quá $1/(1-\alpha)$ lần dò. Cây có gốc là cây mà mỗi nút trừ gốc có đúng một cha.
-- **Ma trận trực chuẩn** (học phần Đại số tuyến tính). Ma trận vuông thực $X$ là trực chuẩn (orthonormal) khi $XX^{\top}=I$, tức các hàng có độ dài 1 và đôi một vuông góc; khi đó $X^{\top}X=I$ và $X^{-1}=X^{\top}$. Vết của ma trận thỏa $\operatorname{tr}(XY)=\operatorname{tr}(YX)$, và $\operatorname{tr}(XX^{\top})$ bằng tổng bình phương các phần tử của $X$.
-- **Biến tích thành tổng** (toán phổ thông). $2\sin\theta\cos\omega=\sin(\omega+\theta)-\sin(\omega-\theta)$ và $2\cos\theta\cos\omega=\cos(\theta-\omega)+\cos(\theta+\omega)$.
+**Câu hỏi ôn nhanh.**
+
+1. Độ dài khớp $\ell$ nhận các giá trị $0$, $1$, $2$, $3$, $4$. Cần bao nhiêu bit để ghi $\ell$?
+2. Có bao nhiêu chuỗi bit có độ dài nhỏ hơn 8, kể cả chuỗi rỗng?
+3. Tích hai ma trận $8\times8$ tính theo định nghĩa tốn bao nhiêu phép nhân?
+
+::: solution Lời giải câu hỏi ôn nhanh
+1. $r=4$, nên cần $\lceil\log_25\rceil=3$ bit.
+2. $\sum_{j=0}^{7}2^j=2^8-1=255$.
+3. Mỗi phần tử của tích là tổng 8 tích, và tích có 64 phần tử: $64\cdot8=8^3=512$ phép nhân.
+:::
 
 ## Bảng ký hiệu
 
-Các ký hiệu dưới đây dùng xuyên suốt chương. Mỗi chữ trong bảng giữ nghĩa ghi trong bảng ở cả chương; ngoài ra $i$, $j$, $t$ còn làm chỉ số chạy trong tổng, trong đoạn $x[i..j]$ và trong các bước thuật toán. Chữ chỉ dùng trong một khối được giới thiệu tại chỗ và không trùng chữ trong bảng. Ma trận DCT viết $T$; Nelson và Gailly gọi ma trận này là $C$.
+Mỗi ký hiệu giữ một nghĩa trong cả chương; $i$, $j$, $t$ còn làm chỉ số chạy, và ký hiệu chỉ dùng trong một mục được gọi tên ở nơi dùng.
 
 | Ký hiệu | Ý nghĩa | Miền hoặc kiểu |
 |---|---|---|
-| $\Sigma$; $\lvert\Sigma\rvert$ | bảng chữ cái; số ký hiệu | tập hữu hạn; 256 với byte |
-| $x=x_1\cdots x_n$; $n$ | chuỗi đầu vào; độ dài | $x_i\in\Sigma$ |
-| $x[i..j]$ | đoạn $x_i\cdots x_j$; rỗng khi $i>j$ | chuỗi con |
-| $\{0,1\}^*$; $\lvert\cdot\rvert$ | tập các chuỗi bit hữu hạn; độ dài của một chuỗi | |
-| $m$; $m_{\mathrm h}$, $m_{\mathrm w}$ | số mẫu của dữ liệu; số hàng, số cột của ảnh, $m=m_{\mathrm h}m_{\mathrm w}$ | số nguyên dương |
-| $\varphi$; $\psi$ | bộ nén; bộ giải nén | ánh xạ |
-| $y$ | đầu ra của bộ giải nén | chuỗi hoặc ảnh |
-| $p$ | số ký tự đã mã hóa (vị trí con trỏ) | $0\le p\le n$ |
-| $W$; $L$ | cỡ cửa sổ (lịch sử); độ dài khớp tối đa (cỡ vùng nhìn trước) | số nguyên dương |
+| $\Sigma$ | bảng chữ cái | 256 giá trị byte |
+| $x=x_1\cdots x_n$; $x[i..j]$ | chuỗi đầu vào; đoạn $x_i\cdots x_j$, rỗng khi $i>j$ | $x_i\in\Sigma$ |
+| $\varphi$; $\psi$; $y$ | bộ nén; bộ giải nén; dữ liệu tái tạo | ánh xạ; chuỗi hoặc ảnh |
+| $m$; $m_{\mathrm h}$, $m_{\mathrm w}$ | số mẫu của dữ liệu; số hàng, số cột của ảnh | $m=m_{\mathrm h}m_{\mathrm w}$ với ảnh |
+| $R$; $E_{\mathrm{RMS}}$; $\varepsilon$ | tốc độ bit; sai số căn bình phương trung bình; ngưỡng sai số | bit mỗi mẫu; mức xám; $\varepsilon\ge0$ |
+| $p$; $W$; $L$ | con trỏ (số ký tự đã mã hóa); cỡ cửa sổ; độ dài khớp tối đa | $0\le p\le n$; $W,L\ge1$ |
 | $(d,\ell,c)$ | bộ ba LZ77: khoảng lùi, độ dài khớp, ký tự kế | $0\le d\le W$, $0\le\ell\le L$, $c\in\Sigma$ |
-| $\tau$ | số đơn vị mã (bộ ba, cặp hoặc mã) mà bộ mã hóa phát | số nguyên không âm |
-| $D$; $D[i]$ | từ điển; cụm mang mã $i$ | ánh xạ từ mã sang chuỗi |
-| $(i,c)$ | cặp LZ78: mã cụm, ký tự mới | $i$ là mã có trong $D$ |
-| $w$ | cụm hiện tại (mã hóa) hoặc cụm vừa xuất (giải mã) | chuỗi khác rỗng |
-| $k$; $\texttt{next\_code}$ | mã LZW đọc vào; mã chưa cấp nhỏ nhất | số nguyên không âm |
-| $\operatorname{first}(w)$ | ký tự đầu của $w$ | $\Sigma$ |
-| $M$; $b$ | số mục tối đa của từ điển; số bit mỗi mã | $M=2^b$ khi mã rộng $b$ bit |
-| $\alpha$ | hệ số tải của bảng băm | $0\le\alpha<1$ với địa chỉ mở |
+| $\tau$ | số đơn vị mã (bộ ba, cặp hoặc mã) bộ mã hóa phát | số nguyên không âm |
+| $D$, $D[i]$ | từ điển, cụm mang mã $i$ | ánh xạ từ mã sang chuỗi |
+| $M$; $b$ | số mục tối đa của từ điển; số bit mỗi mã | $M=2^b$ |
 | `EOS` | ký hiệu kết thúc dòng | ngoài $\Sigma$ |
-| $P=(P_{\xi\eta})$; $A=(A_{\xi\eta})$ | khối điểm ảnh $8\times8$; khối sau dịch mức, $A_{\xi\eta}=P_{\xi\eta}-128$ | $P_{\xi\eta}\in\{0,\ldots,255\}$; hàng $\xi$, cột $\eta\in\{0,\ldots,7\}$ |
-| $T=(T_{u\xi})$ | ma trận DCT | thực, $8\times8$, trực chuẩn |
-| $F=(F_{uv})$ | hệ số DCT, $F=TAT^{\top}$; $F_{00}$ là hệ số DC | thực; $u,v\in\{0,\ldots,7\}$ |
-| $Q=(Q_{uv})$; $q$ | ma trận lượng tử; hệ số chất lượng | số nguyên dương; $Q_{uv}=1+(1+u+v)q$ |
-| $\hat F_{uv}$; $\tilde F_{uv}$ | số nguyên lượng tử; hệ số giải lượng tử $Q_{uv}\hat F_{uv}$ | $\mathbb Z$; $\mathbb Z$ |
-| $\tilde A$; $\tilde P$ | khối tái tạo trước và sau khi cộng 128, làm tròn, cắt | thực; $\{0,\ldots,255\}$ |
-| $\beta(q)$ | cận sai số RMS của một khối, $\tfrac12\sqrt{\tfrac1{64}\sum_{u,v}Q_{uv}^2}$ | mức xám |
-| $K$; $\kappa$; $\delta_\kappa$ | số khối của ảnh; số thứ tự khối; sai phân DC của khối $\kappa$ | $K=m/64$; $1\le\kappa\le K$; $\mathbb Z$ |
-| $(r,s,a)$ | bộ ba mã độ dài loạt: số các số 0 đứng trước, số bit, biên độ | $r,s\ge0$; $a\in\mathbb Z$ |
-| $E_{\mathrm{RMS}}$; $R$ | sai số căn bình phương trung bình; tốc độ bit | mức xám; bit mỗi mẫu |
+| $P$; $A$ | khối điểm ảnh $8\times8$; khối sau dịch mức, $A_{\xi\eta}=P_{\xi\eta}-128$ | hàng $\xi$, cột $\eta\in\{0,\ldots,7\}$ |
+| $T$; $F$ | ma trận DCT; hệ số DCT $F=TAT^{\top}$ | trực chuẩn; $u,v\in\{0,\ldots,7\}$ |
+| $Q$; $q$ | ma trận lượng tử; hệ số chất lượng | $Q_{uv}=1+(1+u+v)q$; số nguyên $q\ge1$ |
+| $\hat F$; $\tilde F$ | số nguyên lượng tử; hệ số giải lượng tử $\tilde F_{uv}=Q_{uv}\hat F_{uv}$ | số nguyên |
+| $\tilde A$; $\tilde P$ | khối tái tạo trước; sau khi cộng 128, làm tròn và cắt | thực; $\{0,\ldots,255\}$ |
+| $\beta(q)$ | cận sai số RMS của một khối | mức xám |
 
-Các quy ước đọc sau dùng trong cả chương.
+Số thập phân viết dấu phẩy, trừ trong khối mã. Chuỗi ký tự viết trong khối mã (`aabaacabcabcb`), một ký tự đứng riêng viết chữ đứng ($\mathrm a$, $\mathrm b$), dấu cách viết `␣`; mã của một byte là giá trị byte, $\mathrm a\mapsto97$, $\mathrm b\mapsto98$, $\mathrm c\mapsto99$. Ma trận và khối đánh chỉ số từ 0, hàng trước cột.
 
-- Số thập phân dùng dấu phẩy, ví dụ $6{,}9$; số nguyên lớn nhóm ba chữ số bằng khoảng trắng hẹp, ví dụ $64\,000$.
-- Chuỗi ký tự viết trong khối mã, ví dụ `aabaacabcabcb`; một ký tự đứng riêng viết chữ đứng, như $\mathrm a,\mathrm b,\mathrm c$, để không lẫn với ký tự $c$ của bộ ba; dấu cách viết `␣`.
-- Ma trận và khối đánh chỉ số từ 0, hàng trước cột; ô $(u,v)$ là hàng $u$, cột $v$.
-- Mã của một byte là chính giá trị byte đó: $\mathrm a\mapsto97$, $\mathrm b\mapsto98$, $\mathrm c\mapsto99$, dấu cách $\mapsto32$.
-- Bộ nén $\varphi$ và bộ giải nén $\psi$ chỉ hai phía của một phương pháp nén nói chung. Với một thuật toán cụ thể như LZ77, LZ78, LZW, hai phía đó gọi là bộ mã hóa (encoder) và bộ giải mã (decoder).
-- Viết tắt nguồn: NG là sách *The Data Compression Book*, ấn bản 2, của Nelson và Gailly. CMU là bài giảng *Algorithms in the Real World: Data Compression* của Blelloch cho học phần CMU 15-499; CMU-I, CMU-LZ, CMU-L là phần nhập môn, phần LZ và phần nén mất dữ liệu. CLRS là *Introduction to Algorithms*, ấn bản 4, của Cormen, Leiserson, Rivest và Stein.
+## 1. Nén chuỗi có cụm lặp và nén ảnh có ngưỡng sai số
 
-## 1. Khôi phục đúng và khôi phục gần đúng
+Bài 10 mã từng ký hiệu theo một mô hình đếm, với trung bình dưới $H+1$ bit mỗi ký hiệu (Hệ quả 10.19). Hai kho dữ liệu sau cần cách làm khác:
 
-Bài 10 xây ba bộ nén khôi phục đúng từng bit. Mã Huffman dùng trung bình không quá một bit mỗi ký hiệu trên entropy của mô hình (Hệ quả 10.19), mã số học dùng ít hơn tự thông tin của thông điệp cộng 2 bit (Định lý 10.34), và không bộ nén nào rút ngắn được mọi thông điệp (Mệnh đề 10.2). Cả ba bộ nén vẫn mã từng ký hiệu theo một mô hình đếm.
+- một kho văn bản đọc một lượt, có cả cụm ký tự lặp lại: trên `aacaacabcabaaac`, mã Huffman trả cho lần lặp thứ hai của `aac` đúng số bit như lần đầu;
+- một danh mục $1\,000$ ảnh xám chụp, rộng 320, cao 200 điểm, mỗi điểm 1 byte, tổng 64 MB (Nelson và Gailly 1996, Chương 11); biểu đồ tần suất (histogram) điểm ảnh gần phẳng nên mã thống kê ít lợi, nhưng mắt người không nhận ra vài điểm lệch một hai mức xám.
 
-Hai kho dữ liệu sau không vừa với cách làm đó. Kho thứ nhất là kho văn bản hay nhật ký, đọc một lượt, trong đó cả cụm ký tự lặp lại: cụm "Jacob Ziv" xuất hiện bốn, năm lần rải rác trong cuốn sách của NG, và trong một danh bạ điện thoại họ "Jones" lặp lại liên tiếp nhiều dòng (NG, tr.208). Một mã từng ký hiệu trả cho mỗi lần lặp của cụm số bit tỷ lệ với độ dài cụm.
+Kho văn bản phải giải nén ra đúng từng byte; kho ảnh được phép giải nén ra gần đúng. Chương dựng một thuật toán chính cho mỗi kho và cải tiến nó theo giới hạn có số.
 
-Kho thứ hai là danh mục bán hàng trực tuyến gồm $1\,000$ ảnh màn hình VGA, mỗi ảnh $320\times200$ điểm, mỗi điểm 1 byte, tức $64\,000$ byte mỗi ảnh và 64 MB cả kho (NG, tr.246). Giả sử các ảnh là ảnh xám 8 bit, như các tệp `.GS` của NG (tr.265). Trên ảnh chụp, biểu đồ tần suất (histogram) điểm ảnh gần phẳng nên mã thống kê ít lợi, nhưng mắt người không nhận ra thay đổi nhỏ của một vài điểm ảnh (NG, tr.247).
+![Sơ đồ cấu trúc chương: cột chuỗi đi từ LZ77 (Mục 2) qua mũi tên "cụm ngoài cửa sổ" tới LZ78, LZW (Mục 3); cột ảnh đi từ DCT và lượng tử hóa (Mục 4) qua mũi tên "8 192 phép nhân mỗi khối" tới Mục 5; hai cột gặp nhau ở Mục 6.](img/lec-11/note-cau-truc-chuong-11.svg)
 
-Chúng ta cần biết thuật toán nào đạt từng đặc tả trong một lượt đọc với bộ nhớ hữu hạn, và đổi lại được bao nhiêu byte: kho văn bản phải khôi phục đúng từng byte, kho ảnh chỉ cần khôi phục gần đúng. Chúng ta xây ba bộ nén bằng từ điển cho kho thứ nhất và đường ống nén ảnh dựa trên biến đổi cosine rời rạc cho kho thứ hai, như sơ đồ sau.
-
-![Sơ đồ cấu trúc chương: Mục 1, hai đặc tả khôi phục, tách hai nhánh. Nhánh khôi phục đúng y = x gồm Mục 2 (LZ77, cửa sổ W ký tự, bộ ba d, ℓ, c), Mục 3 (LZ78, từ điển cụm, cặp i, c) và Mục 4 (LZW, từ điển nạp sẵn, chỉ phát mã), khai thác cụm lặp đúng từng ký tự. Nhánh khôi phục gần đúng sai số RMS ≤ ε gồm Mục 5 (JPEG dựa trên DCT: dịch mức, DCT, lượng tử hóa, zigzag, mã độ dài loạt), khai thác giới hạn của mắt. Hai nhánh gặp nhau ở Mục 6, chọn phương pháp nén theo đặc tả, dạng dư thừa, bộ nhớ.](img/lec-11/note-cau-truc-chuong-11.svg)
-
-Trên sơ đồ, nhánh trái là ba thuật toán nối tiếp nhau, mỗi thuật toán sửa một giới hạn của thuật toán trước nhưng cùng giữ yêu cầu $y=x$. Nhánh phải đổi chính yêu cầu đó thành "sai số RMS không quá $\varepsilon$", nên dùng một loại dư thừa khác của dữ liệu. Khối dưới cùng đặt các kết quả của hai nhánh cạnh nhau để chọn bộ nén cho một kho cụ thể.
+Mỗi cột của hình là một bài toán; nhãn trên mũi tên là giới hạn của thuật toán phía trên.
 
 <!-- note-topic-id: lec-11-topic-02 -->
-### 1.1 Hai đặc tả khôi phục
+### 1.1 Bộ nén và hai đặc tả khôi phục
 
-Ảnh CHEETAH.GS của NG có $320\times200$ điểm ảnh xám 8 bit. Một bộ nén không mất thông tin cho ảnh, như các định dạng PCX, GIF hay BMP, tiết kiệm từ 10 tới 90 phần trăm dung lượng tùy ảnh (NG, tr.246). Với ảnh chụp, phần tiết kiệm nằm ở đầu thấp của khoảng đó vì hai lý do. Biểu đồ tần suất của các điểm ảnh gần phẳng, nên mỗi giá trị xám có xác suất xấp xỉ nhau, entropy gần 8 bit, và theo Hệ quả 10.19 mã Huffman gần như không rút ngắn được gì. Ngoài ra, trong mỗi chuỗi hai mươi điểm của một đường nét, một hai điểm lệch một mức xám so với hàng trước và hàng sau (NG, tr.247), nên các chuỗi điểm ảnh hiếm khi lặp lại đúng từng byte.
-
-Về mặt ý tưởng, nếu thay yêu cầu "bản giải nén trùng bản gốc" bằng yêu cầu "bản giải nén gần bản gốc", bộ nén được phép ánh xạ nhiều ảnh khác nhau về cùng một dòng bit, miễn là mọi ảnh trong nhóm đó đều gần ảnh mà bộ giải nén trả lại. Để làm rõ đánh đổi giữa số byte và độ gần, xem số đo sau trên chính ảnh CHEETAH.GS.
-
-::: example Ví dụ 11.1 (Ảnh CHEETAH.GS ở ba hệ số chất lượng)
-**Dữ kiện.** Ảnh CHEETAH.GS gồm $m=320\cdot200=64\,000$ điểm ảnh, mỗi điểm 1 byte, tổng $64\,000$ byte. Chương trình nén DCT của NG có một tham số gọi là hệ số chất lượng (quality factor) $q$; hệ số càng lớn thì nén càng mạnh. Ba số đo của chương trình (NG, Hình 11.14, tr.287):
-
-- $q=1$: còn $27\,809$ byte, sai số căn bình phương trung bình $4{,}3$ mức xám;
-- $q=2$: còn $18\,367$ byte, sai số $6{,}9$ mức xám;
-- $q=25$: còn $5\,094$ byte, sai số $17{,}4$ mức xám.
-
-**Số bit mỗi điểm ảnh.** Mỗi byte là 8 bit, nên số bit mỗi điểm ảnh bằng 8 nhân số byte rồi chia cho $64\,000$:
-
-- $q=1$: $8\cdot27\,809/64\,000\approx3{,}48$;
-- $q=2$: $8\cdot18\,367/64\,000\approx2{,}30$;
-- $q=25$: $8\cdot5\,094/64\,000\approx0{,}64$.
-
-**Diễn giải.** Ảnh gốc dùng 8 bit mỗi điểm. Từ $q=1$ tới $q=25$, số byte giảm khoảng $27\,809/5\,094\approx5{,}5$ lần, còn sai số tăng khoảng $17{,}4/4{,}3\approx4$ lần. Không mức nào trả lại đúng ảnh gốc.
-
-**Kiểm tra lại.** $3{,}48\cdot64\,000/8=27\,840\approx27\,809$ và $0{,}64\cdot64\,000/8=5\,120\approx5\,094$; sai lệch do làm tròn số bit mỗi điểm tới hai chữ số thập phân.
-:::
-
-Ví dụ 11.1 dùng hai đại lượng: số bit mỗi điểm ảnh đo độ nén, còn sai số căn bình phương trung bình đo độ lệch giữa ảnh tái tạo và ảnh gốc. Hai đại lượng đó và hai đặc tả được định nghĩa như sau.
+Để cho phép bộ nén trả lại ảnh gần đúng, ta cần một thước đo độ nén, một thước đo độ lệch và hai đặc tả cho bộ giải nén.
 
 ::: definition Định nghĩa 11.1 (Bộ nén, hai đặc tả khôi phục, tốc độ bit, sai số RMS)
-- Dữ liệu là một bộ $m$ mẫu $x=(x_1,\ldots,x_m)$ thuộc một tập hữu hạn $\mathcal X$, ví dụ $m$ điểm ảnh với $x_i\in\{0,\ldots,255\}$, hay một chuỗi ký tự trên $\Sigma$, khi đó $m=n$. Một **bộ nén** là ánh xạ $\varphi:\mathcal X\to\{0,1\}^*$; một **bộ giải nén** là ánh xạ $\psi:\{0,1\}^*\to\mathcal X$; $y=\psi(\varphi(x))$ là dữ liệu tái tạo.
-- **Tốc độ bit** (bit rate) của $\varphi$ trên $x$ là $R(x)=\lvert\varphi(x)\rvert/m$ bit mỗi mẫu; với ảnh, đơn vị là bit mỗi điểm ảnh (bits per pixel, bpp).
+- Dữ liệu là một bộ $m$ mẫu $x=(x_1,\ldots,x_m)$ thuộc một tập hữu hạn $\mathcal X$: $m$ điểm ảnh với $x_i\in\{0,\ldots,255\}$, hay một chuỗi $n=m$ ký tự trên $\Sigma$. Một **bộ nén** là ánh xạ $\varphi:\mathcal X\to\{0,1\}^*$ vào tập các chuỗi bit hữu hạn; một **bộ giải nén** là ánh xạ $\psi:\{0,1\}^*\to\mathcal X$; $y=\psi(\varphi(x))$ là dữ liệu tái tạo.
+- **Tốc độ bit** (bit rate) của $\varphi$ trên $x$ là $R(x)=\lvert\varphi(x)\rvert/m$ bit mỗi mẫu, với $\lvert\varphi(x)\rvert$ là số bit của dòng nén; với ảnh, đơn vị là bit mỗi điểm ảnh (bits per pixel, bpp).
 - **Sai số căn bình phương trung bình** (root mean squared error, RMS) giữa $x$ và $y$ là
 $$
 E_{\mathrm{RMS}}(x,y)=\sqrt{\frac1m\sum_{i=1}^{m}(x_i-y_i)^2}.
 $$
-- Cặp $(\varphi,\psi)$ thỏa **đặc tả khôi phục đúng** khi $\psi(\varphi(x))=x$ với mọi $x\in\mathcal X$. Nén theo đặc tả này gọi là nén không mất thông tin (lossless compression).
-- Với ngưỡng $\varepsilon\ge0$, cặp $(\varphi,\psi)$ thỏa **đặc tả khôi phục gần đúng** (approximate reconstruction) khi $E_{\mathrm{RMS}}(x,\psi(\varphi(x)))\le\varepsilon$ với mọi $x\in\mathcal X$. Nén theo đặc tả này, với $\varepsilon>0$, gọi là nén mất dữ liệu.
+- Cặp $(\varphi,\psi)$ thỏa **đặc tả khôi phục đúng** (exact reconstruction) khi $\psi(\varphi(x))=x$ với mọi $x\in\mathcal X$; nén theo đặc tả này là nén không mất dữ liệu (lossless compression).
+- Với ngưỡng $\varepsilon\ge0$, cặp $(\varphi,\psi)$ thỏa **đặc tả khôi phục gần đúng** (approximate reconstruction) khi $E_{\mathrm{RMS}}(x,\psi(\varphi(x)))\le\varepsilon$ với mọi $x\in\mathcal X$; nén theo đặc tả này với $\varepsilon>0$ là nén mất dữ liệu (lossy compression).
 :::
 
-Ba thành phần của định nghĩa có vai trò riêng:
+Ví dụ: một hàng 8 điểm ảnh $140$, $144$, $147$, $140$, $140$, $155$, $179$, $175$ được tái tạo thành $142$, $143$, $155$, $141$, $133$, $154$, $179$, $179$. Hiệu từng điểm là $-2$, $1$, $-8$, $-1$, $7$, $1$, $0$, $-4$, tổng bình phương $136$, nên $E_{\mathrm{RMS}}=\sqrt{17}\approx4{,}12$ mức xám. Cặp này không khôi phục đúng, nhưng đạt ngưỡng $\varepsilon$ trên hàng đó với mọi $\varepsilon\ge\sqrt{17}$.
 
-- tốc độ bit đo cái được: ở Ví dụ 11.1, $R$ giảm từ 8 xuống $3{,}48$, $2{,}30$ rồi $0{,}64$ bit mỗi điểm;
-- sai số RMS đo cái mất, tính bằng mức xám như chính điểm ảnh;
-- đặc tả cho biết bộ giải nén phải trả lại cái gì.
+Sai số $E_{\mathrm{RMS}}(x,y)$ bằng 0 khi và chỉ khi $x_i=y_i$ với mọi $i$, nên đặc tả khôi phục đúng là trường hợp $\varepsilon=0$ của đặc tả khôi phục gần đúng.
 
-Vì $E_{\mathrm{RMS}}(x,y)=0$ khi và chỉ khi $x_i=y_i$ với mọi $i$, đặc tả khôi phục đúng là trường hợp $\varepsilon=0$ của đặc tả khôi phục gần đúng. Đặc tả của Bài 10 là trường hợp riêng của đặc tả khôi phục đúng: khi $\varphi$ là phép nối từ mã của một mã giải mã duy nhất (Định nghĩa 10.1), $\psi$ là ánh xạ ngược của $\varphi$ trên ảnh của nó; với mã tiền tố, đó là phép giải mã từng ký hiệu.
+![Hai đặc tả: văn bản x qua φ, ψ thành y = x; khối ảnh P qua φ, ψ thành P̃ với sai số RMS không quá ε.](img/lec-11/note-hai-dac-ta.svg)
 
-![Hai hàng. Hàng trên, khôi phục đúng: văn bản x qua bộ nén φ thành dòng bit, R bit mỗi mẫu, qua bộ giải nén ψ thành y, với điều kiện y = x với mọi x; chú thích: nhiều x khác nhau không bao giờ chung một dòng bit. Hàng dưới, khôi phục gần đúng: khối ảnh P qua φ và ψ thành P̃, với điều kiện sai số RMS giữa P và P̃ không quá ε; chú thích: nhiều khối được phép chung một dòng bit.](img/lec-11/note-hai-dac-ta.svg)
+Ở hàng trên của hình $\varphi$ phải là đơn ánh, ở hàng dưới $\varphi$ được gộp nhiều khối vào một dòng bit.
 
-Hai hàng của hình có cùng hai mũi tên $\varphi$ và $\psi$, chỉ khác điều kiện ở khung bên phải. Ở hàng trên, $\varphi$ phải là đơn ánh; ở hàng dưới, $\varphi$ được gộp nhiều khối vào một dòng bit, và đó là chỗ tốc độ bit giảm được.
+<!-- note-topic-id: lec-11-topic-03 -->
+### 1.2 Nén chuỗi có cụm lặp
 
-Một nhầm lẫn thường gặp là coi hai ảnh tái tạo có cùng sai số RMS là giống nhau về mắt. Giả sử một khối $8\times8$ được tái tạo theo hai cách. Cách thứ nhất làm mọi điểm lệch 2 mức xám, nên $E_{\mathrm{RMS}}=\sqrt{64\cdot4/64}=2$. Cách thứ hai giữ đúng 60 điểm và làm 4 điểm lệch 8 mức, nên $E_{\mathrm{RMS}}=\sqrt{4\cdot64/64}=2$. Hai cách cùng sai số, nhưng cách thứ hai tạo một đốm nhìn thấy được. NG dùng RMS để so sánh các mức nén, nhưng coi đánh giá bằng mắt là một thước đo riêng mà RMS không thay được (NG, tr.259, 266).
+Bài toán thứ nhất giữ đặc tả khôi phục đúng và đặt giới hạn bộ nhớ, vì kho văn bản dài hơn nhiều so với bộ nhớ.
 
-Ở cả ba mức của Ví dụ 11.1, bộ nén của NG đều làm sai lệch ảnh. Mọi bộ nén rút ngắn mọi ảnh đều làm sai lệch một số ảnh.
-
-::: proposition Mệnh đề 11.2 (Bộ nén rút ngắn mọi đầu vào phải làm mất dữ liệu)
-**Giả thiết.** $m\ge1$; $\mathcal X=\{0,\ldots,255\}^m$ là tập mọi ảnh $m$ điểm 8 bit; $\varphi:\mathcal X\to\{0,1\}^*$ thỏa $\lvert\varphi(x)\rvert<8m$ với mọi $x\in\mathcal X$.
-
-**Kết luận.** Với mọi bộ giải nén $\psi$, có ảnh $x\in\mathcal X$ với $\psi(\varphi(x))\ne x$.
-
-**Điều kiện áp dụng.** Giả thiết đòi $\lvert\varphi(x)\rvert<8m$ với mọi ảnh $x$; không cần giả thiết gì về cách tính $\varphi$ hay $\psi$.
-
-**Phạm vi.** Mệnh đề nói về khôi phục đúng; nó không cho biết sai số nhỏ nhất đạt được ở một tốc độ bit cho trước.
+::: definition Định nghĩa 11.2 (Bài toán nén chuỗi có cụm lặp)
+- **Đầu vào.** Chuỗi $x=x_1\cdots x_n$ trên $\Sigma$, đọc từ trái sang phải một lượt.
+- **Đầu ra.** Dòng bit $\varphi(x)$ và bộ giải nén $\psi$ với $\psi(\varphi(x))=x$; mục tiêu là $\lvert\varphi(x)\rvert$ nhỏ khi $x$ có nhiều cụm lặp lại.
+- **Giới hạn tài nguyên.** Mỗi phía giữ một lượng dữ liệu không tăng theo $n$: tối đa $W$ ký tự đã đọc gần nhất, hoặc một từ điển tối đa $M$ mục; thời gian xử lý mỗi ký tự không phụ thuộc $n$.
 :::
 
-::: proof
-**Bước 1 (có $2^{8m}$ ảnh nhưng chỉ $2^{8m}-1$ chuỗi ngắn hơn).** Mỗi ảnh là một chuỗi $8m$ bit, nên $\lvert\mathcal X\rvert=2^{8m}$. Số chuỗi bit có độ dài nhỏ hơn $8m$, kể cả chuỗi rỗng, là $\sum_{j=0}^{8m-1}2^j=2^{8m}-1$.
+::: example Ví dụ 11.1 (Cụm lặp trong chuỗi aacaacabcabaaac)
+**Dữ kiện.** Chuỗi $x=$ `aacaacabcabaaac`, $n=15$, 8 bit mỗi ký tự, tức $120$ bit thô. Số lần xuất hiện: $\mathrm a$ 9 lần, $\mathrm c$ 4 lần, $\mathrm b$ 2 lần.
 
-**Bước 2 ($\varphi$ không đơn ánh).** Theo giả thiết, $\varphi$ ánh xạ tập $2^{8m}$ phần tử vào tập $2^{8m}-1$ phần tử, nên $\varphi$ không là đơn ánh: có hai ảnh $x\ne x'$ với $\varphi(x)=\varphi(x')$. Đây chính là Mệnh đề 10.2 với $n=8m$.
+**Mã Huffman bậc 0.** Thuật toán 10.14 cho từ mã $\mathrm a=$ `0`, $\mathrm b=$ `10`, $\mathrm c=$ `11`.
 
-**Bước 3 (một trong hai ảnh bị tái tạo sai).** $\psi(\varphi(x))=\psi(\varphi(x'))$ là một ảnh duy nhất, nên nó khác ít nhất một trong hai ảnh $x$, $x'$. $\square$
+**Hai lần xuất hiện của `aac`.** Ở vị trí 1–3, cụm tốn $1+1+2=4$ bit. Ở vị trí 4–6, cụm lại tốn $1+1+2=4$ bit, vì mô hình bậc 0 gán cho $x_4$ cùng xác suất như cho $x_1$.
+
+**Kết luận.** Mỗi lần lặp của một cụm tốn tổng độ dài từ mã của các ký tự trong cụm, tức số bit tỷ lệ với độ dài cụm.
 :::
 
-Mệnh đề nói rằng muốn mọi ảnh đều ngắn đi thì phải chấp nhận sai lệch trên một số ảnh. Giả thiết "mọi ảnh" là cần: một bộ nén khôi phục đúng vẫn rút ngắn được những ảnh mà mô hình của nó coi là dễ xảy ra, chẳng hạn Huffman trên ảnh có biểu đồ tần suất lệch, nhưng theo Mệnh đề 10.2 nó không rút ngắn được mọi ảnh. Trong chứng minh, giả thiết đó được dùng duy nhất ở Bước 2. Đặc tả khôi phục gần đúng chấp nhận chính hệ quả của Bước 3: nhiều ảnh dùng chung một dòng bit và nhận cùng một ảnh tái tạo.
+Trên dữ liệu thật, cụm lặp dài hơn và xa nhau hơn: tên "Jacob Ziv" lặp lại rải rác trong một cuốn sách, họ "Jones" ở nhiều dòng liên tiếp của một danh bạ (Nelson và Gailly 1996, Chương 9).
 
-::: remark Nhận xét 11.3 (Trong thực hành)
-- Chương trình nén ảnh của NG ghi hệ số chất lượng $q$ vào đầu tệp nén, để bộ giải nén dùng đúng các số chia mà bộ nén đã dùng; giải nén với các số chia khác cho ảnh sai hoàn toàn (NG, tr.266). Đây là thành phần "quy tắc mã" của giao thức trong Nhận xét 10.4.
-- Ảnh trong máy tính thường được quét từ ảnh in, nên đã là một bản xấp xỉ của ảnh thật; NG suy ra rằng một bộ nén chỉ làm lệch vài mức xám ở rải rác vài điểm vẫn giữ được nội dung mà người xem nhận ra (NG, tr.247).
-- Văn bản, mã nguồn và tệp thực thi phải khôi phục đúng từng byte: một byte sai trong tệp thực thi có thể làm chương trình chạy sai. Với các dữ liệu này, đặc tả khôi phục gần đúng không áp dụng.
+Nén chuỗi có cụm lặp là phần chính của các định dạng nén không mất dữ liệu thông dụng:
+
+- DEFLATE nén bằng LZ77 rồi mã Huffman; một tham chiếu lùi chép lại cụm dài 3 tới 258 byte, cách vị trí hiện tại tối đa $32\,768$ byte (RFC 1951, §2, §3.2.5);
+- zlib, gzip và ảnh PNG đều chứa dữ liệu DEFLATE; PNG nén dữ liệu điểm ảnh đã lọc (RFC 1950, §2.2; RFC 1952, §2.3.1; đặc tả PNG 1.2, Chương 5);
+- PDF có hai bộ lọc giải nén `FlateDecode` cho DEFLATE và `LZWDecode` cho LZW (ISO 32000-1, Bảng 6, §7.4.4);
+- ảnh GIF dùng LZW (Library of Congress, fdd000133), cũng như chương trình `compress` của UNIX và chuẩn modem V.42bis (Nelson và Gailly 1996, Chương 7, Chương 9).
+
+<!-- note-topic-id: lec-11-topic-04 -->
+### 1.3 Nén ảnh có ngưỡng sai số
+
+Bài toán thứ hai đổi đặc tả thành khôi phục gần đúng; ảnh được đọc từ trên xuống, từng dải 8 hàng điểm ảnh.
+
+::: definition Định nghĩa 11.3 (Bài toán nén ảnh có ngưỡng sai số)
+- **Đầu vào.** Ảnh xám $m_{\mathrm h}\times m_{\mathrm w}$ điểm, mỗi điểm một byte, $m=m_{\mathrm h}m_{\mathrm w}$; ngưỡng $\varepsilon\ge0$ mức xám.
+- **Đầu ra.** Dòng bit $\varphi(x)$ và bộ giải nén $\psi$ với $E_{\mathrm{RMS}}(x,\psi(\varphi(x)))\le\varepsilon$; mục tiêu là tốc độ bit $R(x)$ nhỏ.
+- **Giới hạn tài nguyên.** Mỗi phía giữ một dải 8 hàng, tức $8m_{\mathrm w}$ điểm ảnh; thời gian tỷ lệ với $m$.
 :::
 
-::: exercise Bài tập 11.1 (Đọc bảng kết quả nén và tính sai số)
-Hai ảnh xám CHEETAH.GS và CLOWN.GS, mỗi ảnh $64\,000$ byte, được nén bằng chương trình DCT của NG ở năm hệ số chất lượng (NG, Hình 11.14, tr.287):
+Với ảnh $320\times200$ điểm, một dải 8 hàng có $2\,560$ điểm, bằng $4\,\%$ ảnh.
+
+::: example Ví dụ 11.2 (Hai ảnh xám ở tám hệ số chất lượng)
+**Dữ kiện.** Hai ảnh xám CHEETAH.GS và CLOWN.GS, mỗi ảnh $64\,000$ điểm 1 byte, được nén bằng chương trình DCT.C với tham số nguyên $q$, gọi là hệ số chất lượng (quality factor); $q$ càng lớn thì nén càng mạnh (Nelson và Gailly 1996, Hình 11.14):
 
 | $q$ | CHEETAH.GS: byte | CHEETAH.GS: RMS | CLOWN.GS: byte | CLOWN.GS: RMS |
 |---:|---:|---:|---:|---:|
 | 1 | $27\,809$ | $4{,}3$ | $20\,835$ | $3{,}7$ |
 | 2 | $18\,367$ | $6{,}9$ | $14\,243$ | $5{,}6$ |
+| 3 | $14\,084$ | $8{,}6$ | $11\,323$ | $6{,}9$ |
+| 4 | $11\,731$ | $9{,}9$ | $9\,674$ | $7{,}9$ |
 | 5 | $10\,232$ | $10{,}9$ | $8\,636$ | $8{,}6$ |
 | 10 | $7\,167$ | $13{,}6$ | $6\,355$ | $10{,}9$ |
+| 15 | $6\,074$ | $15{,}2$ | $5\,513$ | $12{,}3$ |
 | 25 | $5\,094$ | $17{,}4$ | $4\,811$ | $14{,}1$ |
 
-(a) Tính tốc độ bit, theo bit mỗi điểm ảnh, của hai ảnh ở mỗi hệ số. (b) Với yêu cầu $E_{\mathrm{RMS}}\le10$, chọn trong năm hệ số trên hệ số lớn nhất cho mỗi ảnh và so số byte của hai ảnh. (c) Xác định hệ số chung lớn nhất trong năm hệ số trên để cả hai ảnh cùng đạt $E_{\mathrm{RMS}}\le10$, và tính số byte phải trả thêm so với chọn hệ số riêng cho từng ảnh như câu (b). (d) Hàng đầu của một khối ảnh xám là 140, 144, 147, 140, 140, 155, 179, 175; hàng tương ứng của khối tái tạo là 142, 143, 155, 141, 133, 154, 179, 179. Tính $E_{\mathrm{RMS}}$ trên tám điểm này. (e) Với $m=1$, đếm số ảnh một điểm 8 bit và số chuỗi bit ngắn hơn 8 bit, rồi giải thích theo Mệnh đề 11.2 vì sao một bộ nén rút ngắn mọi ảnh một điểm phải gán cùng dòng bit cho hai ảnh khác nhau.
+**Tốc độ bit.** $R=8\cdot(\text{số byte})/64\,000$; CHEETAH.GS ở $q=1$, $2$, $25$ có $3{,}48$; $2{,}30$; $0{,}64$ bpp, so với 8 bpp của ảnh gốc.
+
+**Kết luận.** Từ $q=1$ tới $q=25$, số byte của CHEETAH.GS giảm $27\,809/5\,094\approx5{,}5$ lần, còn sai số tăng $17{,}4/4{,}3\approx4{,}0$ lần; không mức nào trả lại đúng ảnh gốc.
+:::
+
+Nén ảnh có ngưỡng sai số là phần lõi của các định dạng ảnh chụp:
+
+- JPEG, chuẩn ISO/IEC 10918-1 của Nhóm chuyên gia ảnh chụp chung (Joint Photographic Experts Group), là định dạng ảnh mất dữ liệu dựa trên DCT (`jpeg.org`);
+- bộ lọc `DCTDecode` của PDF giải nén JPEG, trong đó phép lượng tử hóa 64 hệ số của mỗi khối $8\times8$ làm mất dữ liệu (ISO 32000-1, §7.4.8);
+- trong thư viện libjpeg-turbo, hàm `jpeg_set_quality` dựng bảng bước lượng tử từ thang chất lượng 0–100 (`libjpeg.txt`).
+
+::: exercise Bài tập 11.1 (Đọc bảng kết quả nén)
+Dùng bảng của Ví dụ 11.2. (a) Tính tốc độ bit của hai ảnh ở $q=3$, $4$, $5$. (b) Ở mỗi hệ số đó, ảnh nào có tốc độ bit nhỏ hơn, và ảnh nào có sai số RMS nhỏ hơn?
 :::
 
 ::: hint
-Tốc độ bit bằng 8 nhân số byte rồi chia cho $64\,000$. Ở câu (b) và (c), đọc cột RMS từ trên xuống và dừng ở dòng cuối cùng còn không quá 10.
+Tốc độ bit bằng 8 nhân số byte rồi chia cho $64\,000$.
 :::
 
 ::: solution
-**Câu (a).** Với CHEETAH.GS: $3{,}48$; $2{,}30$; $1{,}28$; $0{,}90$; $0{,}64$ bit mỗi điểm. Với CLOWN.GS: $8\cdot20\,835/64\,000\approx2{,}60$; $1{,}78$; $1{,}08$; $0{,}79$; $0{,}60$ bit mỗi điểm.
+**Câu (a).** CHEETAH.GS: $1{,}76$; $1{,}47$; $1{,}28$ bpp. CLOWN.GS: $1{,}42$; $1{,}21$; $1{,}08$ bpp.
 
-**Câu (b).** CHEETAH.GS có RMS $6{,}9\le10$ ở $q=2$ và $10{,}9>10$ ở $q=5$, nên chọn $q=2$ với $18\,367$ byte. CLOWN.GS có RMS $8{,}6\le10$ ở $q=5$ và $10{,}9>10$ ở $q=10$, nên chọn $q=5$ với $8\,636$ byte. Cùng ngưỡng sai số, CLOWN.GS chỉ cần khoảng $8\,636/18\,367\approx47\%$ số byte của CHEETAH.GS.
-
-**Câu (c).** Hệ số chung phải đạt ngưỡng trên cả hai ảnh, nên không lớn hơn hệ số riêng của ảnh khó hơn: $q=2$. Khi đó hai ảnh tốn $18\,367+14\,243=32\,610$ byte, so với $18\,367+8\,636=27\,003$ byte khi chọn riêng, tức trả thêm $5\,607$ byte, khoảng $21\%$, tất cả ở ảnh CLOWN.GS.
-
-**Câu (d).** Hiệu từng điểm là −2, 1, −8, −1, 7, 1, 0, −4, tổng bình phương $4+1+64+1+49+1+0+16=136$, nên $E_{\mathrm{RMS}}=\sqrt{136/8}=\sqrt{17}\approx4{,}12$ mức xám.
-
-**Câu (e).** Có $2^8=256$ ảnh một điểm nhưng chỉ $2^8-1=255$ chuỗi bit ngắn hơn 8 bit. Theo Bước 2 của chứng minh Mệnh đề 11.2, hai ảnh khác nhau nhận cùng một dòng bit, và bộ giải nén trả cùng một ảnh cho cả hai.
-
-**Kiểm tra lại.** Ở mỗi ảnh, số byte giảm và RMS tăng khi $q$ tăng, nên "hệ số lớn nhất còn đạt ngưỡng" là dòng cuối cùng thỏa $E_{\mathrm{RMS}}\le10$; $5\,607/27\,003\approx0{,}208$.
+**Câu (b).** Ở cả ba hệ số, CLOWN.GS có tốc độ bit nhỏ hơn và sai số RMS nhỏ hơn: cùng một $q$, hai ảnh cho hai cặp $(R,E_{\mathrm{RMS}})$ khác nhau.
 :::
 
-<!-- note-topic-id: lec-11-topic-03 -->
-### 1.2 Giới hạn của nén khôi phục đúng
+**Câu hỏi tự kiểm tra.**
 
-Với văn bản, đặc tả khôi phục gần đúng không dùng được. Theo Mệnh đề 10.2, một bộ nén khôi phục đúng không rút ngắn được mọi đầu vào; nó chỉ có lợi trên những đầu vào có dư thừa mà mô hình của nó nhận ra. Các mô hình của Bài 10 nhận ra dư thừa ở tần suất ký hiệu, có thể theo vài ký hiệu đứng trước. Văn bản còn một dạng dư thừa khác: cả cụm ký tự lặp lại. Trong chuỗi mười lăm ký tự `aacaacabcabaaac`, cụm `aac` ở vị trí 1–3 lặp lại ngay ở vị trí 4–6. Một mô hình bậc 0 gán cho chữ $\mathrm a$ ở vị trí 4 cùng xác suất như ở vị trí 1, nên mã Huffman trả cho lần lặp thứ hai của `aac` cùng số bit như lần đầu.
+1. Một khối $8\times8$ được tái tạo theo hai cách: cách thứ nhất làm mọi điểm lệch 2 mức xám; cách thứ hai giữ đúng 60 điểm và làm 4 điểm lệch 8 mức. Tính $E_{\mathrm{RMS}}$ của hai cách. Với những ngưỡng $\varepsilon$ nào, ngưỡng nhận cả hai cách?
+2. Một bộ nén chuỗi ghi lại mỗi ký tự bằng đúng 8 bit. Tính tốc độ bit của nó, và cho biết nó thỏa đặc tả nào của Định nghĩa 11.1.
 
-Như vậy, chúng ta đã có hai đặc tả khôi phục cùng hai thước đo tốc độ bit và sai số RMS (Định nghĩa 11.1), và biết rằng muốn rút ngắn mọi đầu vào thì phải chấp nhận sai lệch (Mệnh đề 11.2). Với dữ liệu phải khôi phục đúng, phần còn khai thác được là các cụm lặp, mà một mã từng ký hiệu trả số bit tỷ lệ với độ dài cụm ở mỗi lần lặp. Để mã một lần lặp bằng một số bit gần như không phụ thuộc độ dài cụm, bộ nén cần trỏ ngược tới lần xuất hiện trước của cụm đó.
-
-## 2. Nén bằng cửa sổ trượt LZ77
-
-Bộ mã hóa đọc chuỗi `aacaacabcabaaac`, $n=15$ ký tự trên bảng chữ cái $\{\mathrm a,\mathrm b,\mathrm c\}$, một lượt và chỉ giữ được trong bộ nhớ một đoạn hữu hạn của phần đã đọc. Trong cài đặt của NG, đoạn đó dài vài nghìn ký tự, còn phần đã đọc nhưng chưa mã hóa dài từ mười tới một trăm ký tự (NG, tr.174). Bài toán là mã mỗi lần lặp của một cụm bằng một số bit cố định, chỉ dùng đoạn được giữ, sao cho bộ giải mã dựng lại đúng chuỗi mà không cần thêm thông tin nào khác.
-
-<!-- note-topic-id: lec-11-topic-04 -->
-### 2.1 Cửa sổ, vùng nhìn trước và bộ ba
-
-Thuật toán LZ77, do Ziv và Lempel công bố năm 1977, dùng chính phần văn bản vừa đọc làm từ điển: nó thay một cụm (phrase) có độ dài thay đổi bằng một con trỏ có cỡ cố định (NG, tr.174). Về mặt ý tưởng, mỗi bộ ba là một lệnh cho bộ giải mã: lùi lại $d$ ký tự, chép $\ell$ ký tự, rồi viết thêm ký tự $c$. Để làm rõ cách chọn $d$, $\ell$ và $c$, xem ba bước đầu trên chuỗi `aacaacabcabaaac`.
-
-::: example Ví dụ 11.2 (Ba bộ ba đầu của chuỗi aacaacabcabaaac)
-**Dữ kiện.** Chuỗi $x=$ `aacaacabcabaaac`, $n=15$. Bộ mã hóa giữ tối đa $W=6$ ký tự đã mã hóa gần nhất và so khớp tối đa $L=4$ ký tự (CMU-LZ, trang chiếu 5). Con trỏ (cursor) $p$ là số ký tự đã mã hóa, ban đầu $p=0$.
-
-**Bước 1, $p=0$.** Chưa có ký tự nào đã mã hóa, nên không có cụm để chép. Bộ mã hóa phát $(0,0,\mathrm a)$: lùi 0, chép 0 ký tự, viết $x_1=\mathrm a$. Con trỏ lên $p=1$.
-
-**Bước 2, $p=1$.** Phần đã mã hóa là $x[1..1]=$ `a`, phần chờ mã hóa bắt đầu bằng $x[2..5]=$ `acaa`. Chỉ có khoảng lùi $d=1$. So $x_2=\mathrm a$ với $x_1=\mathrm a$: khớp. So $x_3=\mathrm c$ với $x_2=\mathrm a$: không khớp. Vậy $\ell=1$, ký tự kế là $x_3=\mathrm c$, và bộ mã hóa phát $(1,1,\mathrm c)$. Con trỏ lên $p=1+1+1=3$.
-
-**Bước 3, $p=3$.** Phần đã mã hóa là $x[1..3]=$ `aac`, bốn ký tự chờ là $x[4..7]=$ `aaca`. Thử ba khoảng lùi:
-
-- $d=1$: $x_4=\mathrm a$ so với $x_3=\mathrm c$, không khớp, $\ell=0$;
-- $d=2$: $x_4=\mathrm a$ khớp $x_2=\mathrm a$, rồi $x_5=\mathrm a$ so với $x_3=\mathrm c$, không khớp, $\ell=1$;
-- $d=3$: $x_4,x_5,x_6,x_7=\mathrm a,\mathrm a,\mathrm c,\mathrm a$ lần lượt khớp $x_1,x_2,x_3,x_4=\mathrm a,\mathrm a,\mathrm c,\mathrm a$, $\ell=4=L$.
-
-Khoảng lùi $d=3$ cho độ khớp dài nhất. Ký tự kế là $x_8=\mathrm b$, và bộ mã hóa phát $(3,4,\mathrm b)$. Con trỏ lên $p=3+4+1=8$.
-
-**Kết quả.** Ba bộ ba $(0,0,\mathrm a)$, $(1,1,\mathrm c)$, $(3,4,\mathrm b)$ mô tả tám ký tự đầu `aacaacab`.
-
-**Kiểm tra lại.** Ba bộ ba phủ $1+2+5=8$ ký tự, đúng bằng $p=8$. Ở bước 3, lần so cuối cùng đặt $x_7$ cạnh $x_4$: ký tự nguồn $x_4$ nằm ngay trong đoạn đang được mã hóa.
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Cách thứ nhất: $\sqrt{64\cdot2^2/64}=2$. Cách thứ hai: $\sqrt{4\cdot8^2/64}=2$. Mọi ngưỡng $\varepsilon\ge2$ nhận cả hai, dù cách thứ hai tạo một đốm lệch 8 mức nhìn thấy được.
+2. $R=8$ bit mỗi ký tự. Bộ giải nén đọc lại từng nhóm 8 bit nên trả đúng $x$: cặp này khôi phục đúng.
 :::
 
-![Chuỗi aacaacabcabaaac, mười lăm ô đánh số 1 đến 15, con trỏ p = 3 đứng sau ô 3. Ô 1–3 (aac) là lịch sử, W = 6 nhưng mới có 3 ký tự; ô 4–7 (aaca) là vùng nhìn trước L = 4, viền nét đứt; ô 8 (b) là ký tự kế. Mũi tên cong từ ô 4 lùi về ô 1 ghi lùi d = 3. Khung: bộ ba (d, ℓ, c) = (3, 4, b), vì x[4..7] = x[1..4] = aaca và x[8] = b.](img/lec-11/note-lz77-cua-so.svg)
+Với mã Huffman, mỗi lần lặp của một cụm $\ell$ ký tự tốn số bit tỷ lệ với $\ell$; để lần lặp tốn một số bit không phụ thuộc $\ell$, bộ nén cần trỏ ngược về lần xuất hiện trước của cụm.
 
-Trên hình là trạng thái ở bước 3. Đoạn viền liền bên trái con trỏ là phần đã mã hóa mà bộ mã hóa còn giữ; đoạn viền nét đứt bên phải là các ký tự được phép so khớp. Mũi tên cong chỉ khoảng lùi $d=3$: ô 4 được so với ô 1, ô 5 với ô 2, và tiếp tục như vậy, nên ô 7 được so với ô 4, một ô nằm bên phải con trỏ. Ký tự kế $\mathrm b$ nằm ngoài bốn ô so khớp; $L$ giới hạn độ dài khớp chứ không giới hạn vị trí của ký tự kế.
+## 2. Nén chuỗi có cụm lặp: nén cửa sổ trượt LZ77
 
-::: definition Định nghĩa 11.4 (Cửa sổ, vùng nhìn trước và bộ ba LZ77)
-Cho chuỗi $x=x_1\cdots x_n$ trên $\Sigma$, cỡ cửa sổ $W\ge1$, độ dài khớp tối đa $L\ge1$ và con trỏ $p$ với $0\le p<n$.
+Cần nén chuỗi `aacaacabcabaaac` theo Định nghĩa 11.2 khi bộ mã hóa chỉ giữ $W=6$ ký tự đã mã hóa gần nhất và so khớp tối đa $L=4$ ký tự một lần; bộ giải mã chỉ nhận dòng nén và phải dựng lại đúng 15 ký tự.
 
-- **Cửa sổ trượt** (sliding window) tại $p$ gồm **lịch sử** (search buffer) $x[\max(1,p-W+1)..p]$, tức tối đa $W$ ký tự đã mã hóa gần nhất, và **vùng nhìn trước** (look-ahead buffer) $x[p+1..\min(p+L,n)]$.
-- Một **bộ ba** (token) tại $p$ là $(d,\ell,c)$ với **khoảng lùi** (distance) $d$, **độ dài khớp** (match length) $\ell$ và **ký tự kế** $c$, thỏa:
+<!-- note-topic-id: lec-11-topic-05 -->
+### 2.1 Tính chất của bài toán: tham chiếu lùi và chép tuần tự
+
+Ba tính chất của bài toán quyết định cách giải.
+
+- Theo Mệnh đề 10.2, bộ nén khôi phục đúng chỉ rút ngắn những chuỗi có dư thừa mà nó nhận ra; dư thừa của Định nghĩa 11.2 là các cụm lặp lại.
+- Một lệnh "lùi $d$ ký tự, chép $\ell$ ký tự" với $1\le d\le W$ và $0\le\ell\le L$ ghi được bằng $\lceil\log_2W\rceil+\lceil\log_2(L+1)\rceil$ bit (Bài 08, Mục 1.3), không phụ thuộc $\ell$. Với $W=6$ và $L=4$, lệnh tốn $3+3=6$ bit, trong khi 4 ký tự thô tốn 32 bit.
+- Bên giải mã chép trên chính phần chuỗi nó đã dựng, và lệnh vẫn đúng khi đoạn nguồn chồng lên đoạn đích, miễn là chép từng ký tự từ trái sang phải.
+
+Tính chất thứ ba cần chứng minh, vì khi $\ell>d$ một phần đoạn nguồn chưa có lúc bắt đầu chép.
+
+::: lemma Bổ đề 11.4 (Chép tuần tự)
+**Giả thiết.** Chuỗi $x=x_1\cdots x_n$; số nguyên $p$, $d$, $\ell$ với $1\le d\le p$, $\ell\ge1$, $p+\ell\le n$ và $x_{p+j}=x_{p+j-d}$ với $j=1,\ldots,\ell$; chuỗi $y$ với $y[1..p]=x[1..p]$. Phép chép gán $y_{p+j}\leftarrow y_{p+j-d}$ lần lượt với $j=1,2,\ldots,\ell$.
+
+**Kết luận.** Sau phép chép, $y[1..p+\ell]=x[1..p+\ell]$, kể cả khi $\ell>d$.
+:::
+
+::: proof
+Quy nạp theo $j$, với khẳng định "sau $j$ phép gán, $y[1..p+j]=x[1..p+j]$".
+
+**Cơ sở.** Với $j=0$, đó là giả thiết $y[1..p]=x[1..p]$.
+
+**Nguồn đã được ghi.** Giả sử khẳng định đúng với $j-1$, $1\le j\le\ell$. Vì $d\ge1$, vị trí nguồn thỏa $p+j-d\le p+j-1$; vì $d\le p$, nó thỏa $p+j-d\ge j\ge1$. Vậy $y_{p+j-d}$ đã được ghi, và theo giả thiết quy nạp $y_{p+j-d}=x_{p+j-d}$.
+
+**Ký tự chép đúng.** Phép gán thứ $j$ cho $y_{p+j}=x_{p+j-d}$, và $x_{p+j-d}=x_{p+j}$ theo giả thiết. Vậy $y[1..p+j]=x[1..p+j]$; với $j=\ell$ ta được kết luận. $\square$
+:::
+
+Ví dụ: $x=$ `aacaacab`, $p=3$, $d=3$, $\ell=4$. Bốn phép gán là $y_4\leftarrow y_1$, $y_5\leftarrow y_2$, $y_6\leftarrow y_3$, $y_7\leftarrow y_4$; phép cuối đọc $y_4$, ô vừa được ghi ở phép đầu, và cho $y[1..7]=$ `aacaaca`.
+
+Một nhầm lẫn thường gặp là cho rằng lệnh chép chỉ hợp lệ khi $\ell\le d$. Bổ đề 11.4 không cần điều kiện đó, nhưng cần chép lần lượt theo $j$ tăng: một lệnh chép khối đọc ô nguồn $y_4$ của ví dụ trên trước khi ô này được ghi.
+
+<!-- note-topic-id: lec-11-topic-06 -->
+### 2.2 Cửa sổ trượt, bộ ba và hai thuật toán mã hóa, giải mã
+
+Mỗi đơn vị mã của LZ77 là một lệnh "lùi $d$, chép $\ell$, viết thêm $c$" trỏ vào chính phần văn bản vừa mã hóa. Từ điển của LZ77 là $W$ ký tự đã mã hóa gần nhất; ký tự $c$ đi kèm mỗi lệnh để bộ mã hóa luôn tiến được, kể cả khi ký tự kế chưa từng xuất hiện.
+
+::: definition Định nghĩa 11.5 (Cửa sổ, vùng nhìn trước và bộ ba LZ77)
+Cho chuỗi $x=x_1\cdots x_n$ trên $\Sigma$, hai số nguyên $W,L\ge1$ và con trỏ (cursor) $p$ với $0\le p<n$.
+
+- **Cửa sổ trượt** (sliding window) tại $p$ gồm **lịch sử** (search buffer) $x[\max(1,p-W+1)..p]$ và **vùng nhìn trước** (look-ahead buffer) $x[p+1..\min(p+L,n)]$.
+- Một **bộ ba** (token) tại $p$ là $(d,\ell,c)$ gồm **khoảng lùi** (distance, offset) $d$, **độ dài khớp** (match length) $\ell$ và **ký tự kế** $c$, thỏa ba điều kiện:
   - $0\le\ell\le L$ và $p+\ell+1\le n$;
   - nếu $\ell=0$ thì $d=0$; nếu $\ell\ge1$ thì $1\le d\le\min(W,p)$ và $x_{p+j}=x_{p+j-d}$ với $j=1,\ldots,\ell$;
   - $c=x_{p+\ell+1}$.
 - Bộ ba mô tả đoạn $x[p+1..p+\ell+1]$; sau bộ ba, con trỏ lên $p+\ell+1$.
 :::
 
-Khoảng lùi $d$ đếm từ con trỏ về bên trái; CMU gọi nó là vị trí của cụm khớp dài nhất tính tương đối với con trỏ (position relative to the cursor) (CMU-LZ, trang chiếu 4). NG ghi thay cho $d$ chỉ số của cụm trong bộ đệm cửa sổ và gọi chỉ số đó là offset (NG, tr.175); hai cách ghi chứa cùng thông tin khi hai phía biết vị trí con trỏ trong bộ đệm. Theo Định nghĩa 11.4, vùng nhìn trước không chứa ký tự kế, nên một bộ đệm nhìn trước $L+1$ ký tự như của NG ứng với độ dài khớp tối đa $L$.
+Ví dụ: trên `aacaacabcabaaac`, bộ ba $(3,4,\mathrm b)$ hợp lệ tại $p=3$: $3+4+1=8\le15$; $1\le3\le\min(6,3)$ và $x[4..7]=x[1..4]=$ `aaca`; $x_8=\mathrm b$. Phi ví dụ: bộ ba $(3,4,\mathrm a)$ tại $p=2$ thỏa điều kiện thứ nhất và thứ ba ($x_7=\mathrm a$) nhưng vi phạm $d\le p$, vì vị trí nguồn đầu tiên là $x_0$.
 
-Điều kiện $d\le p$ bảo đảm vị trí nguồn đầu tiên $p+1-d$ không nhỏ hơn 1. Ví dụ, bộ ba $(3,4,\mathrm b)$ hợp lệ tại $p=3$ nhưng không hợp lệ tại $p=2$, vì khi đó vị trí nguồn đầu tiên là $x_0$, không tồn tại. Định nghĩa không đòi $\ell\le d$: ở Ví dụ 11.2, bộ ba $(3,4,\mathrm b)$ có $\ell=4>d=3$, nên đoạn nguồn $x[1..4]$ chồng lên đoạn đích $x[4..7]$ ở ô 4. Điều kiện $p+\ell+1\le n$ bảo đảm bộ ba cuối cùng vẫn có một ký tự kế thật, nên dòng bộ ba không cần ký hiệu `EOS`.
+Điều kiện $p+\ell+1\le n$ giữ cho bộ ba cuối có một ký tự kế thật, nên dòng bộ ba không cần `EOS`.
 
-Ba bước của Ví dụ 11.2 lặp lại cùng một phép: thử mọi khoảng lùi, giữ khoảng lùi cho độ khớp dài nhất, phát bộ ba và tiến con trỏ. Khi hai khoảng lùi cho cùng độ khớp dài nhất, hai phía không cần thống nhất cách chọn, vì bộ giải mã chỉ đọc $d$ đã phát; thuật toán dưới đây chọn $d$ nhỏ nhất.
+![Chuỗi aacaacabcabaaac với con trỏ p = 3, vùng nhìn trước ô 4–7, mũi tên lùi d = 3 và bộ ba (3, 4, b).](img/lec-11/note-lz77-cua-so.svg)
 
-::: algorithm Thuật toán 11.5 (Mã hóa LZ77 tham lam)
-**Đầu vào.** Chuỗi $x=x_1\cdots x_n$ trên $\Sigma$; cỡ cửa sổ $W\ge1$; cỡ vùng nhìn trước $L\ge1$.
+Trên hình, mũi tên cong là khoảng lùi $d=3$: ô 4 được so với ô 1, …, ô 7 với ô 4, và ô 4 đã nằm trong chính đoạn đang mã hóa.
 
-**Đầu ra.** Dãy bộ ba $(d_1,\ell_1,c_1),\ldots,(d_\tau,\ell_\tau,c_\tau)$ theo Định nghĩa 11.4.
+Bộ mã hóa tham lam (greedy) thử mọi khoảng lùi tại mỗi con trỏ, giữ khoảng lùi cho đoạn khớp dài nhất, $d$ nhỏ nhất khi hòa, rồi phát bộ ba; bộ giải mã chỉ đọc $d$ đã phát nên không cần biết quy tắc chọn.
+
+::: algorithm Thuật toán 11.6 (Mã hóa LZ77: MÃ-HÓA-LZ77, TÌM-KHỚP-DÀI-NHẤT)
+**Đầu vào.** Chuỗi $x=x_1\cdots x_n$ trên $\Sigma$; cỡ cửa sổ $W\ge1$; độ dài khớp tối đa $L\ge1$.
+
+**Đầu ra.** Dãy bộ ba $(d_1,\ell_1,c_1),\ldots,(d_\tau,\ell_\tau,c_\tau)$ theo Định nghĩa 11.5.
 
 **Giả thiết.** Hai phía dùng chung $W$; dòng bộ ba được đóng khung, tức bộ giải mã biết khi nào hết bộ ba (Nhận xét 10.4).
 
 **Các bước.**
 
-1. Đặt $p\leftarrow0$.
-2. Trong khi $p<n$, lặp:
-   1. Với mỗi $d=1,\ldots,\min(W,p)$, tính $\ell(d)$ là số $j$ lớn nhất trong $\{0,\ldots,\min(L,n-p-1)\}$ sao cho $x_{p+i}=x_{p+i-d}$ với mọi $i=1,\ldots,j$, bằng cách so lần lượt $i=1,2,\ldots$ tới lần đầu không khớp.
-   2. Đặt $\ell\leftarrow\max_d\ell(d)$, hoặc $\ell\leftarrow0$ khi $p=0$. Nếu $\ell\ge1$, đặt $d$ là khoảng lùi nhỏ nhất có $\ell(d)=\ell$; nếu $\ell=0$, đặt $d\leftarrow0$.
-   3. Phát bộ ba $(d,\ell,x_{p+\ell+1})$.
-   4. Đặt $p\leftarrow p+\ell+1$.
+- MÃ-HÓA-LZ77($x$, $W$, $L$):
+  1. Đặt $p\leftarrow0$.
+  2. Trong khi $p<n$:
+     - *tìm khớp:* $(d,\ell)\leftarrow$ TÌM-KHỚP-DÀI-NHẤT($x$, $p$, $W$, $L$);
+     - *phát bộ ba:* phát $(d,\ell,x_{p+\ell+1})$;
+     - *tiến con trỏ:* $p\leftarrow p+\ell+1$.
+- TÌM-KHỚP-DÀI-NHẤT($x$, $p$, $W$, $L$):
+  1. Đặt $g\leftarrow\min(L,n-p-1)$, $d^*\leftarrow0$, $\ell^*\leftarrow0$.
+  2. Với $d=1,\ldots,\min(W,p)$: đặt $\ell\leftarrow0$; trong khi $\ell<g$ và $x_{p+\ell+1}=x_{p+\ell+1-d}$, tăng $\ell$; nếu $\ell>\ell^*$, đặt $(d^*,\ell^*)\leftarrow(d,\ell)$.
+  3. Trả $(d^*,\ell^*)$.
 
 **Dừng.** Mỗi lượt tăng $p$ ít nhất 1 và giữ $p\le n$ vì $\ell\le n-p-1$; vòng lặp dừng khi $p=n$, sau không quá $n$ lượt.
 
-**Trường hợp biên.** Với $n=0$, dòng bộ ba rỗng. Với $p=0$, không có khoảng lùi nào và bộ ba là $(0,0,x_1)$. Gần cuối chuỗi, cận $\min(L,n-p-1)$ chừa lại ký tự kế. Độ khớp được phép vượt $d$ (sao chép chồng lấn).
+**Trường hợp biên.** Với $p=0$, TÌM-KHỚP-DÀI-NHẤT không thử khoảng lùi nào và trả $(0,0)$, nên bộ ba đầu là $(0,0,x_1)$. Gần cuối chuỗi, $g=n-p-1$ chừa lại ký tự kế.
 
-**Chi phí.** Mô hình: đếm phép so sánh hai ký tự, trường hợp xấu nhất; $\tau\le n$ là số bộ ba.
+**Chi phí.** Mô hình: số phép so hai ký tự ở bước 2 của TÌM-KHỚP-DÀI-NHẤT, trường hợp xấu nhất.
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| 2.1, so khớp mọi khoảng lùi | $\tau$ lượt | tối đa $\min(W,p)\cdot(L+1)$ phép so | $O(\tau WL)$ |
-| 2.2, chọn $\ell$ và $d$ | $\tau$ | $O(W)$ | $O(\tau W)$ |
-| 2.3–2.4, phát bộ ba, tiến con trỏ | $\tau$ | $O(1)$ | $O(\tau)$ |
+| tìm khớp | $\tau$ | tối đa $\min(W,p)(\ell+1)$ phép so | tối đa $W\sum_t(\ell_t+1)=nW$ |
+| phát bộ ba, tiến con trỏ | $\tau$ | $O(1)$ | $O(\tau)$ |
 :::
 
-Thuật toán đúng theo bất biến sau: trước mỗi lượt, các bộ ba đã phát mô tả nối tiếp nhau đúng đoạn $x[1..p]$.
+::: example Ví dụ 11.3 (Ba bộ ba đầu của chuỗi aacaacabcabaaac)
+**Dữ kiện.** $x=$ `aacaacabcabaaac`, $n=15$, $W=6$, $L=4$.
 
-- Khởi tạo: với $p=0$, dãy rỗng mô tả đoạn rỗng.
-- Duy trì: một lượt chọn $\ell(d)$ thỏa điều kiện khớp của Định nghĩa 11.4, $d\le\min(W,p)$ và $c=x_{p+\ell+1}$, nên bộ ba mới hợp lệ và mô tả đúng $x[p+1..p+\ell+1]$; sau bước 2.4, bất biến đúng với $p$ mới.
-- Kết thúc: khi vòng lặp dừng, $p=n$ và dãy bộ ba mô tả cả $x$.
+**Lượt 1, $p=0$.** Không có khoảng lùi để thử, nên bộ ba là $(0,0,\mathrm a)$ và $p=1$.
 
-Bước 2.1 là phép quyết định của thuật toán và cũng là phần tốn kém: bộ mã hóa so vùng nhìn trước với mọi vị trí của cửa sổ (NG, tr.178). Thuật toán là tham lam (greedy): mỗi lượt lấy cụm khớp dài nhất mà không xét các lượt sau.
+**Lượt 2, $p=1$.** *Tìm khớp:* $g=4$; với $d=1$, $x_2=x_1=\mathrm a$ rồi $x_3=\mathrm c\ne x_2$, nên $\ell=1$. *Phát bộ ba* $(1,1,x_3)=(1,1,\mathrm c)$. *Tiến con trỏ:* $p=3$.
 
-<!-- note-topic-id: lec-11-topic-05 -->
-### 2.2 Giải mã và sao chép chồng lấn
+**Lượt 3, $p=3$.** *Tìm khớp* với $g=4$ và ba khoảng lùi:
 
-Bộ giải mã không so khớp gì: nó đọc một bộ ba, chép cụm được chỉ, viết ký tự kế, rồi đọc bộ ba tiếp theo (NG, tr.176). Việc chép cần cẩn thận khi $\ell>d$, vì một phần cụm nguồn chưa có trong bản giải mã lúc bắt đầu chép; trường hợp này gọi là sao chép chồng lấn (overlapping copy).
+| $d$ | Các phép so | $\ell$ |
+|---|---|---|
+| 1 | $x_4=\mathrm a$ khác $x_3=\mathrm c$ | 0 |
+| 2 | $x_4=x_2=\mathrm a$; $x_5=\mathrm a$ khác $x_3=\mathrm c$ | 1 |
+| 3 | $x_4=x_1$, $x_5=x_2$, $x_6=x_3$, $x_7=x_4$; dừng vì $\ell=g$ | 4 |
 
-::: example Ví dụ 11.3 (Giải mã bộ ba $(3,4,\mathrm b)$ sau aac)
-**Dữ kiện.** Bản giải mã hiện có $y=y_1y_2y_3=$ `aac`, tức $p=3$. Bộ ba kế tiếp là $(d,\ell,c)=(3,4,\mathrm b)$ (Ví dụ 11.2).
+Khoảng lùi $d=3$ cho đoạn khớp dài nhất. *Phát bộ ba* $(3,4,x_8)=(3,4,\mathrm b)$. *Tiến con trỏ:* $p=8$.
 
-**Chép từng ký tự.** Với $j=1,\ldots,4$, gán $y_{3+j}\leftarrow y_{3+j-3}=y_j$:
-
-- $j=1$: $y_4\leftarrow y_1=\mathrm a$, được `aaca`;
-- $j=2$: $y_5\leftarrow y_2=\mathrm a$, được `aacaa`;
-- $j=3$: $y_6\leftarrow y_3=\mathrm c$, được `aacaac`;
-- $j=4$: $y_7\leftarrow y_4=\mathrm a$, được `aacaaca`; ô nguồn $y_4$ vừa được ghi ở $j=1$.
-
-**Ghi ký tự kế.** $y_8\leftarrow\mathrm b$, được `aacaacab`.
-
-**Kiểm tra lại.** `aacaacab` $=x[1..8]$ của Ví dụ 11.2, và bản giải mã dài $3+4+1=8$ ký tự.
+**Kết luận.** Ba bộ ba mô tả $1+2+5=8$ ký tự đầu `aacaacab`; bộ ba thứ ba tốn cùng số bit như bộ ba đầu nhưng mô tả năm ký tự.
 :::
 
-![Sáu hàng mô tả giải mã (3, 4, b) khi bản giải mã là aac: j = 1, y4 ← y1 được aaca; j = 2, y5 ← y2 được aacaa; j = 3, y6 ← y3 được aacaac; j = 4, y7 ← y4 được aacaaca, ô nguồn y4 viền nét đứt với chú thích nguồn y4 vừa được ghi ở j = 1; cuối cùng ghi y8 ← b được aacaacab. Mỗi hàng có ô nguồn viền xanh, ô đích viền cam và mũi tên từ nguồn tới đích.](img/lec-11/note-lz77-chep-chong-lan.svg)
+Bộ giải mã không so khớp: nó đọc bộ ba, chép theo Bổ đề 11.4, rồi viết ký tự kế.
 
-Trên hình, mỗi hàng chép đúng một ký tự, và mũi tên luôn đi từ một ô đã có sang ô ngay sau phần đã có. Ở hàng $j=4$, ô nguồn $y_4$ không tồn tại lúc bộ giải mã đọc bộ ba nhưng đã được ghi ở hàng $j=1$. NG gặp cùng hiện tượng với một trăm chữ A liên tiếp: chữ A đầu tiên được mã bằng $(0,0,\mathrm A)$, rồi một bộ ba duy nhất mã mười ký tự tiếp theo, trong khi "từ điển" mới chứa một ký tự (NG, tr.176–177).
-
-::: algorithm Thuật toán 11.6 (Giải mã LZ77)
+::: algorithm Thuật toán 11.7 (Giải mã LZ77: GIẢI-MÃ-LZ77, CHÉP-TUẦN-TỰ)
 **Đầu vào.** Dãy bộ ba $(d_1,\ell_1,c_1),\ldots,(d_\tau,\ell_\tau,c_\tau)$.
 
 **Đầu ra.** Chuỗi $y$.
@@ -332,748 +328,666 @@ Trên hình, mỗi hàng chép đúng một ký tự, và mũi tên luôn đi t�
 
 **Các bước.**
 
-1. Đặt $y$ là chuỗi rỗng và $p\leftarrow0$.
-2. Với mỗi $t=1,\ldots,\tau$:
-   1. Nếu $\ell_t\ge1$ và $d_t>p$, báo dòng hỏng và dừng. Ngược lại, với $j=1,\ldots,\ell_t$, theo thứ tự tăng của $j$, gán $y_{p+j}\leftarrow y_{p+j-d_t}$.
-   2. Gán $y_{p+\ell_t+1}\leftarrow c_t$.
-   3. Đặt $p\leftarrow p+\ell_t+1$.
-3. Trả về $y=y_1\cdots y_p$.
+- GIẢI-MÃ-LZ77($(d_t,\ell_t,c_t)_{t=1}^{\tau}$):
+  1. Đặt $y$ là chuỗi rỗng.
+  2. Với $t=1,\ldots,\tau$:
+     - *chép:* CHÉP-TUẦN-TỰ($y$, $d_t$, $\ell_t$);
+     - *ghi ký tự kế:* nối $c_t$ vào cuối $y$.
+  3. Trả $y$.
+- CHÉP-TUẦN-TỰ($y$, $d$, $\ell$), với $p=\lvert y\rvert$:
+  1. Nếu $\ell\ge1$ và ($d<1$ hoặc $d>p$), báo dòng hỏng và dừng.
+  2. Với $j=1,\ldots,\ell$ theo thứ tự tăng, gán $y_{p+j}\leftarrow y_{p+j-d}$.
 
-**Dừng.** Sau đúng $\tau$ lượt của bước 2, hoặc khi gặp bộ ba hỏng.
+**Dừng.** Sau đúng $\tau$ lượt, hoặc khi gặp bộ ba hỏng.
 
-**Trường hợp biên.** Dòng rỗng cho $y$ rỗng. Bộ ba có $\ell_t=0$ chỉ ghi $c_t$ và bỏ qua $d_t$. Khi $\ell_t>d_t$, các vị trí nguồn $p+j-d_t$ với $j>d_t$ là các ô vừa ghi ở cùng lượt. Bộ ba có $\ell_t\ge1$ mà $d_t>p$ trỏ ra trước đầu chuỗi, và bước 2.1 dừng.
+**Trường hợp biên.** Bộ ba có $\ell_t=0$ chỉ ghi $c_t$. Khi $\ell_t>d_t$, các vị trí nguồn $p+j-d_t$ với $j>d_t$ là các ô vừa ghi trong cùng lần gọi CHÉP-TUẦN-TỰ.
 
-**Chi phí.** Mô hình: đếm phép ghi một ký tự.
+**Chi phí.** Mô hình: số ký tự được ghi.
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| 2.1, chép | $\ell_t$ ở lượt $t$ | $O(1)$ | $O(\sum_t\ell_t)$ |
-| 2.2–2.3, ghi $c_t$, tiến con trỏ | $\tau$ | $O(1)$ | $O(\tau)$ |
+| chép | $\tau$ | $\ell_t$ phép ghi | $\sum_t\ell_t$ |
+| ghi ký tự kế | $\tau$ | 1 phép ghi | $\tau$ |
 :::
 
-Thuật toán chỉ chép, không tìm kiếm: theo bảng chi phí, nó tốn $\sum_t(\ell_t+1)$ phép ghi, còn bộ mã hóa tốn tới $\tau W(L+1)$ phép so (Thuật toán 11.5). Thời gian giải mã hầu như không đổi khi cửa sổ hay vùng nhìn trước lớn lên (NG, tr.178). Điều kiện duy nhất cần giữ là thứ tự chép tăng dần của $j$ ở bước 2.1, và thứ tự đó đủ để chép đúng cả khi đoạn nguồn chồng lên đoạn đích.
+::: example Ví dụ 11.4 (Giải mã bộ ba $(3,4,\mathrm b)$ sau aac)
+**Dữ kiện.** Sau hai bộ ba đầu của Ví dụ 11.3, bản giải mã là $y=$ `aac`, $p=3$. Bộ ba kế là $(3,4,\mathrm b)$.
 
-::: lemma Bổ đề 11.7 (Sao chép tuần tự)
-**Giả thiết.** $0\le p<n$; $y[1..p]=x[1..p]$; $(d,\ell,c)$ là một bộ ba hợp lệ tại $p$ theo Định nghĩa 11.4 với $\ell\ge1$; bước 2.1 của Thuật toán 11.6 chép với $j=1,\ldots,\ell$ theo thứ tự tăng.
+**Chép.** CHÉP-TUẦN-TỰ($y$, 3, 4) có $1\le d=3\le p=3$ và gán lần lượt $y_4\leftarrow y_1$, $y_5\leftarrow y_2$, $y_6\leftarrow y_3$, $y_7\leftarrow y_4$, được `aacaaca`.
 
-**Kết luận.** Sau bước 2.1, $y[1..p+\ell]=x[1..p+\ell]$, kể cả khi $\ell>d$.
-
-**Điều kiện áp dụng.** Mỗi ký tự được chép trước khi ký tự kế tiếp được đọc làm nguồn.
-
-**Phạm vi.** Bổ đề không đòi $\ell\le d$; nó không áp dụng cho phép chép cả khối một lần.
+**Ghi ký tự kế.** Nối $\mathrm b$: $y=$ `aacaacab` $=x[1..8]$.
 :::
 
-::: proof
-Quy nạp theo $j$, với khẳng định "sau khi chép $j$ ký tự, $y[1..p+j]=x[1..p+j]$".
+![Giải mã (3, 4, b) sau aac: bốn phép gán y4 ← y1 tới y7 ← y4, ô nguồn y4 vừa được ghi, rồi ghi b.](img/lec-11/note-lz77-chep-chong-lan.svg)
 
-**Bước 1 (cơ sở $j=0$).** Đó là giả thiết $y[1..p]=x[1..p]$.
-
-**Bước 2 (vị trí nguồn đã được ghi).** Giả sử khẳng định đúng với $j-1$, $1\le j\le\ell$. Vị trí nguồn là $p+j-d$. Vì $d\ge1$, $p+j-d\le p+j-1$; vì $d\le p$, $p+j-d\ge j\ge1$. Vậy vị trí nguồn nằm trong đoạn $[1,p+j-1]$ đã được ghi, và theo giả thiết quy nạp $y_{p+j-d}=x_{p+j-d}$.
-
-**Bước 3 (ký tự chép đúng).** Phép gán cho $y_{p+j}=y_{p+j-d}=x_{p+j-d}$, và theo điều kiện khớp của Định nghĩa 11.4, $x_{p+j-d}=x_{p+j}$. Vậy $y[1..p+j]=x[1..p+j]$. Với $j=\ell$ ta được kết luận. $\square$
-:::
-
-Chứng minh dùng $d\ge1$ ở Bước 2 để nguồn nằm trước đích, và dùng thứ tự tăng của $j$ để nguồn đã được ghi khi được đọc. Một nhầm lẫn thường gặp là chép cả đoạn $y[p+1-d..p+\ell-d]$ một lần bằng một lệnh chép khối. Với $(3,4,\mathrm b)$ sau `aac`, đoạn nguồn là $y[1..4]$, nhưng lúc lệnh bắt đầu chỉ có $y[1..3]$; ô $y_4$ chưa được ghi và lệnh chép khối đọc phải một giá trị không xác định. Đây là phản ví dụ cho giả thiết chép tuần tự của Bổ đề 11.7.
-
-::: theorem Định lý 11.8 (LZ77 khôi phục đúng)
-**Giả thiết.** $x\in\Sigma^n$ với $n\ge0$; $W,L\ge1$; dãy bộ ba $(d_t,\ell_t,c_t)_{t=1}^{\tau}$ do Thuật toán 11.5 sinh ra từ $x$; Thuật toán 11.6 giải dãy đó.
-
-**Kết luận.** Thuật toán 11.6 trả về $y=x$.
-
-**Điều kiện áp dụng.** Bộ giải mã chép tuần tự (Bổ đề 11.7) và giữ ít nhất $W$ ký tự cuối của $y$; dòng bộ ba được đóng khung và không bị hỏng.
-
-**Phạm vi.** Định lý chỉ nói về tính đúng; nó không nói dòng bộ ba ngắn hơn $x$. Kết luận vẫn đúng với mọi dãy bộ ba hợp lệ theo Định nghĩa 11.4 nối tiếp nhau từ $p=0$ tới $p=n$, kể cả dãy không tham lam.
-:::
-
-::: proof
-Đặt $p_1=0$ và $p_{t+1}=p_t+\ell_t+1$; $p_t$ là giá trị của biến $p$ ở cả hai thuật toán trước lượt $t$. Ta chứng minh bất biến: trước lượt $t$ của Thuật toán 11.6, $y=x[1..p_t]$.
-
-**Bước 1 (khởi tạo).** Trước lượt 1, $y$ rỗng và $p_1=0$.
-
-**Bước 2 (duy trì).** Giả sử $y=x[1..p_t]$. Theo bất biến của Thuật toán 11.5, bộ ba $(d_t,\ell_t,c_t)$ hợp lệ tại $p_t$. Nếu $\ell_t\ge1$, Bổ đề 11.7 cho $y[1..p_t+\ell_t]=x[1..p_t+\ell_t]$ sau bước 2.1; nếu $\ell_t=0$, bước 2.1 không làm gì. Bước 2.2 ghi $c_t=x_{p_t+\ell_t+1}$, nên $y=x[1..p_{t+1}]$ trước lượt $t+1$.
-
-**Bước 3 (kết thúc).** Thuật toán 11.5 dừng khi $p=n$, nên $p_{\tau+1}=n$. Sau lượt $\tau$, $y=x[1..n]=x$. $\square$
-:::
-
-Bất biến của Định lý 11.8 đặt trên chính văn bản đã giải mã: bộ giải mã không giữ cấu trúc nào khác ngoài $W$ ký tự cuối của $y$, vì mọi khoảng lùi đều không quá $W$. Thuật toán 11.6 giữ cả $y$ nên thỏa điều kiện này. Hai điều kiện áp dụng đều được dùng ở Bước 2 của chứng minh:
-
-- bỏ chép tuần tự: phản ví dụ chép khối sau Bổ đề 11.7, và Bổ đề 11.7 không còn áp dụng;
-- bỏ "giữ ít nhất $W$ ký tự cuối": một bộ giải mã chỉ giữ $W'<W$ ký tự cuối không đọc được vị trí nguồn của bộ ba có $d>W'$.
-
-<!-- note-topic-id: lec-11-topic-06 -->
-### 2.3 Chi phí và giá của một bộ ba
-
-Mỗi bộ ba có cỡ cố định, nên số bit của dòng nén bằng số bộ ba nhân với cỡ một bộ ba. Bộ ba $(0,0,\mathrm a)$ mã một ký tự, còn $(3,4,\mathrm b)$ mã năm ký tự với cùng số bit. Thời gian, bộ nhớ và số bit của LZ77 phụ thuộc $n$, $W$, $L$ như sau.
-
-::: proposition Mệnh đề 11.9 (Chi phí của LZ77)
-**Giả thiết.** Mô hình chi phí: đếm phép so sánh ký tự khi mã hóa và phép ghi ký tự khi giải mã, trường hợp xấu nhất. $x\in\Sigma^n$, $\lvert\Sigma\rvert=256$; Thuật toán 11.5 phát $\tau$ bộ ba; các trường của bộ ba được ghi với độ rộng cố định.
-
-**Kết luận.**
-
-- (a) $\tau\le n$, và Thuật toán 11.5 dùng không quá $\tau W(L+1)\le nW(L+1)$ phép so sánh, tức $O(nWL)$.
-- (b) Thuật toán 11.6 dùng đúng $n$ phép ghi ký tự, tức $O(n)$.
-- (c) Bộ mã hóa giữ $W+L+1$ ký tự: lịch sử, vùng nhìn trước và ký tự kế; bộ giải mã giữ $W$ ký tự.
-- (d) Mỗi bộ ba tốn $\lceil\log_2W\rceil+\lceil\log_2(L+1)\rceil+8$ bit.
-
-**Điều kiện áp dụng.** Tìm cụm khớp bằng cách so trực tiếp với mọi vị trí của cửa sổ, như bước 2.1 của Thuật toán 11.5.
-
-**Phạm vi.** (a) là cận trên; với cấu trúc tìm kiếm khác, chi phí mã hóa thay đổi còn (b), (c), (d) giữ nguyên. Mệnh đề không cho số bộ ba $\tau$ trên một đầu vào cụ thể.
-:::
-
-::: proof
-**Bước 1 (số bộ ba và phép so).** Mỗi lượt tăng $p$ ít nhất 1 và $p$ đi từ 0 tới $n$, nên $\tau\le n$. Ở một lượt, mỗi khoảng lùi $d\le W$ cần tối đa $L$ phép so khớp cộng một phép so không khớp, tức tối đa $L+1$ phép. Nhân với $\tau$ lượt cho (a).
-
-**Bước 2 (phép ghi).** Lượt $t$ của Thuật toán 11.6 ghi $\ell_t+1$ ký tự, và $\sum_t(\ell_t+1)=p_{\tau+1}=n$ theo chứng minh Định lý 11.8. Đó là (b).
-
-**Bước 3 (bộ nhớ).** Bộ mã hóa chỉ đọc lịch sử, tối đa $W$ ký tự, vùng nhìn trước, tối đa $L$ ký tự, và ký tự kế. Bộ giải mã chỉ đọc lại tối đa $W$ ký tự cuối của $y$. Đó là (c).
-
-**Bước 4 (số bit).** Độ dài $\ell$ nhận $L+1$ giá trị $0,\ldots,L$, cần $\lceil\log_2(L+1)\rceil$ bit (Bài 08, Mục 1.4). Khi $\ell\ge1$, khoảng lùi $d\in\{1,\ldots,W\}$ được ghi dưới dạng $d-1\in\{0,\ldots,W-1\}$, cần $\lceil\log_2W\rceil$ bit; khi $\ell=0$, bộ giải mã bỏ qua trường này nên ghi 0. Ký tự là một byte, 8 bit. Cộng lại được (d). $\square$
-:::
-
-Với tham số của Ví dụ 11.2, $W=6$ và $L=4$, mỗi bộ ba tốn $\lceil\log_26\rceil+\lceil\log_25\rceil+8=3+3+8=14$ bit. Bộ ba $(3,4,\mathrm b)$ mã năm ký tự, 40 bit nếu ghi thô, bằng 14 bit; bộ ba $(0,0,\mathrm a)$ mã một ký tự 8 bit bằng 14 bit. LZ77 chỉ có lợi khi các bộ ba trung bình mô tả nhiều hơn $14/8=1{,}75$ ký tự.
-
-::: remark Nhận xét 11.10 (Trong thực hành)
-- **Giá của ký tự không khớp.** Với $W=4\,096$ và $L=15$, tức bộ đệm nhìn trước 16 byte của NG kể cả ký tự kế, bộ ba $(0,0,c)$ tốn $12+4+8=24$ bit cho một ký tự 8 bit (NG, tr.179).
-- **LZSS.** Biến thể LZSS (Lempel–Ziv–Storer–Szymanski) phát xen kẽ hai loại mục, phân biệt bằng một bit cờ (flag bit): một cặp vị trí–độ dài $1+12+4=17$ bit, hoặc một ký tự rời $1+8=9$ bit. Cụm chỉ được mã bằng cặp khi cặp ngắn hơn các ký tự rời (NG, tr.179–180, 184).
-- **Tham lam và tối ưu.** Cách tham lam không bảo đảm ít bit nhất. Trong ví dụ của NG với cụm "Go To Statement Considered Harmful", một ký tự rời tốn 9 bit và một cặp tốn 25 bit; cách tham lam mã ba cụm bằng ba cặp, hết $3\cdot25=75$ bit, còn cách tốt nhất dùng hai cặp và hai ký tự rời, hết $2\cdot25+2\cdot9=68$ bit (NG, tr.183). NG ghi nhận chênh lệch hiếm khi quá vài phần trăm, trong khi bộ mã tối ưu chậm hơn nhiều, nên phần lớn chương trình nén dùng cách tham lam (NG, tr.183–184). Chương trình gzip thì không hoàn toàn tham lam: nó có thể chọn một cụm ngắn hơn để cụm kế tiếp dài hơn (CMU-LZ, trang chiếu 8).
-- **Tìm cụm nhanh hơn.** LZSS xếp các cụm của cửa sổ vào một cây tìm kiếm nhị phân (binary search tree), nên thời gian tìm tỷ lệ với $\log_2W$ nhân độ dài cụm thay cho $W$ nhân độ dài cụm của bước 2.1 (NG, tr.179). Chương trình gzip dùng một bảng băm theo mọi chuỗi con độ dài 3 trong cửa sổ, giới hạn số vị trí được thử trong mỗi ngăn (bucket), và mã vị trí, độ dài, ký tự bằng mã Huffman (CMU-LZ, trang chiếu 8–9). Vì số vị trí thử trong một ngăn bị giới hạn, mỗi byte tốn không quá một số hằng phép so; cái giá là bộ mã hóa có thể bỏ sót cụm khớp dài nhất khi một ngăn dài ra.
-- **Tối ưu tiệm cận.** LZ77 với cửa sổ đủ dài đạt tỷ lệ nén tiệm cận tối ưu cho một lớp nguồn ngẫu nhiên (Wyner và Ziv, 1994; CMU-LZ, trang chiếu 10), nhưng độ dài cửa sổ cần cho kết quả này rất lớn so với cửa sổ của các chương trình thật. Chứng minh nằm ngoài phạm vi học phần.
-:::
-
-::: exercise Bài tập 11.2 (Số bit của một cặp và điểm hòa vốn)
-Một bộ mã hóa LZSS mã mỗi ký tự rời bằng 9 bit và mỗi cặp vị trí–độ dài bằng 1 bit cờ cộng trường vị trí cộng trường độ dài. (a) Tính số bit của một cặp khi cửa sổ $4\,096$ byte với trường độ dài 4 bit, và khi cửa sổ $65\,536$ byte với trường độ dài 10 bit (NG, tr.208). (b) Với mỗi cấu hình, tìm độ dài $\lambda$ nhỏ nhất của một cụm sao cho mã cụm bằng một cặp tốn ít bit hơn mã $\lambda$ ký tự rời. (c) Với phép tìm vét cạn như bước 2.1 của Thuật toán 11.5, tính số lần thời gian tìm tăng lên khi cửa sổ tăng từ $4\,096$ lên $65\,536$ byte, và khi bộ đệm nhìn trước của NG, kể cả ký tự kế, tăng từ 16 lên $1\,024$ ký tự, tức $L$ tăng từ 15 lên $1\,023$.
-:::
-
-::: hint
-Một cặp có lợi khi số bit của nó nhỏ hơn $9\lambda$. Ở câu (c), dùng Mệnh đề 11.9(a): số phép so tỷ lệ với $W$ và với $L+1$.
-:::
-
-::: solution
-**Câu (a).** Cửa sổ $4\,096=2^{12}$ cần 12 bit vị trí, nên một cặp tốn $1+12+4=17$ bit. Cửa sổ $65\,536=2^{16}$ cần 16 bit, nên một cặp tốn $1+16+10=27$ bit, tăng khoảng 59%.
-
-**Câu (b).** Với cặp 17 bit, cần $9\lambda>17$, tức $\lambda>17/9\approx1{,}89$, nên $\lambda=2$. Với cặp 27 bit, cần $9\lambda>27$, tức $\lambda>3$, nên $\lambda=4$; cụm 3 ký tự tốn 27 bit theo cả hai cách. Như vậy cấu hình lớn hơn mã các cụm 2 và 3 ký tự bằng ký tự rời (NG, tr.209).
-
-**Câu (c).** Theo Mệnh đề 11.9(a), số phép so tỷ lệ với $W$ nên tăng $65\,536/4\,096=16$ lần, và tỷ lệ với $L+1$ nên tăng $1\,024/16=64$ lần (NG, tr.209).
-
-**Kiểm tra lại.** $2\cdot9=18>17$ và $1\cdot9=9<17$; $4\cdot9=36>27$ và $3\cdot9=27$.
-:::
-
-::: exercise Bài tập 11.3 (Một trăm chữ A)
-Một tệp gồm 100 chữ A liên tiếp. NG mã chữ A đầu tiên bằng $(0,0,\mathrm A)$, rồi mã chín chữ A tiếp theo cùng một chữ A kế bằng một bộ ba, ghi theo vị trí trong một bộ đệm cửa sổ là $(38,9,\mathrm A)$ (NG, tr.176). (a) Viết bộ ba thứ hai theo khoảng lùi của Định nghĩa 11.4. (b) Giải mã hai bộ ba bằng Thuật toán 11.6, ghi bản giải mã sau mỗi bước chép. (c) Với $W=4\,096$ và $L=15$, chạy Thuật toán 11.5 trên cả tệp, cho dãy bộ ba, số bộ ba và số bit theo Mệnh đề 11.9(d). (d) Dùng Bổ đề 11.7, giải thích vì sao phép chép ở câu (b) cho đúng chín chữ A dù khi bắt đầu chép bản giải mã chỉ có một chữ A.
-:::
-
-::: hint
-Sau bộ ba đầu, chữ A duy nhất đã có nằm ngay trước con trỏ.
-:::
-
-::: solution
-**Câu (a).** Sau $(0,0,\mathrm A)$, $p=1$ và cụm khớp bắt đầu ở $x_1$, cách con trỏ 1 ký tự, nên bộ ba là $(1,9,\mathrm A)$. Nó hợp lệ: $d=1\le p=1$ và $x_{1+j}=x_j=\mathrm A$ với $j=1,\ldots,9$.
-
-**Câu (b).** Sau bộ ba đầu, $y=$ `A`. Bộ ba $(1,9,\mathrm A)$ chép $y_{1+j}\leftarrow y_j$ với $j=1,\ldots,9$: sau bước $j$, bản giải mã gồm $j+1$ chữ A, và với $j\ge2$, nguồn $y_j$ là ký tự vừa ghi ở bước $j-1$. Cuối cùng ghi $y_{11}\leftarrow\mathrm A$. Một bộ ba mã mười ký tự khi bản giải mã chỉ có một ký tự.
-
-**Câu (c).** Bộ ba đầu là $(0,0,\mathrm A)$, $p=1$. Ở mỗi lượt sau, $d=1$ cho độ khớp $\min(L,n-p-1)$, lớn nhất có thể. Sáu lượt kế đều có $\ell=15$ và tiến 16 ký tự, tới $p=1+6\cdot16=97$. Lượt cuối có $\min(15,100-97-1)=2$, phát $(1,2,\mathrm A)$ và tới $p=100$. Dãy là $(0,0,\mathrm A)$, sáu lần $(1,15,\mathrm A)$, $(1,2,\mathrm A)$, tổng 8 bộ ba. Mỗi bộ ba tốn $12+\lceil\log_216\rceil+8=12+4+8=24$ bit, tổng $192$ bit so với $800$ bit của tệp gốc.
-
-**Câu (d).** Trước bộ ba thứ hai, $y[1..1]=x[1..1]$, và theo câu (a) bộ ba $(1,9,\mathrm A)$ hợp lệ tại $p=1$. Bổ đề 11.7 cho $y[1..10]=x[1..10]$ sau phép chép: ở bước $j$, vị trí nguồn $1+j-1=j$ đã được ghi ở bước trước, hoặc là $y_1$ khi $j=1$.
-
-**Kiểm tra lại.** $1+6\cdot16+3=100$ ký tự.
-:::
-
-Như vậy, chúng ta đã có bộ ba LZ77 (Định nghĩa 11.4), bộ mã hóa tham lam (Thuật toán 11.5), bộ giải mã chép tuần tự khôi phục đúng chuỗi (Định lý 11.8), và chi phí $O(nWL)$ khi mã hóa, $O(n)$ khi giải mã (Mệnh đề 11.9). Bảo đảm đó có giá: một cụm chỉ được dùng lại khi lần xuất hiện trước còn nằm trong $W$ ký tự cuối, và độ dài khớp bị chặn bởi $L$. Tăng $W$ và $L$ làm mỗi cặp dài thêm và làm phép tìm chậm đi nhiều lần (Bài tập 11.2), nên cần một cách nhớ cụm không gắn với khoảng cách trong văn bản.
-
-## 3. Nén bằng từ điển cụm LZ78
-
-Giả sử một tên riêng 9 ký tự xuất hiện ở các vị trí $1\,000$–$1\,008$ của một văn bản và lặp lại ở các vị trí $11\,000$–$11\,008$, như tên "Jacob Ziv" lặp rải rác qua nhiều chương sách của NG (tr.208). Với $W=4\,096$, khi bộ mã hóa LZ77 tới lần xuất hiện thứ hai, $p=10\,999$ và lịch sử chỉ gồm $x[6\,904..10\,999]$, nên lần xuất hiện đầu nằm ngoài cửa sổ và cả 9 ký tự phải mã lại. Bài toán là giữ một danh sách hữu hạn các cụm đã gặp, mỗi cụm mang một mã, và mã mỗi đoạn đầu vào bằng mã của một cụm trong danh sách, bất kể lần xuất hiện trước của cụm đó cách bao xa. Để chạy tay, ta dùng chuỗi `aabaacabcabcb`, $n=13$ ký tự.
-
-**Câu hỏi.** Giữ những cụm nào, và bộ giải mã biết các cụm đó bằng cách nào khi không có cửa sổ văn bản để trỏ vào? Thuật toán LZ78, do Ziv và Lempel công bố năm 1978, trả lời cả hai ý bằng một quy tắc: mỗi lần mã một đoạn, cả hai phía thêm đúng đoạn đó vào danh sách. Bộ giải mã dựng lại danh sách từ chính dòng mã đã nhận, nên không cần truyền danh sách (NG, tr.209–210).
+Hàng $j=4$ của hình là bước "nguồn đã được ghi" của Bổ đề 11.4.
 
 <!-- note-topic-id: lec-11-topic-07 -->
-### 3.1 Từ điển cụm và cây từ điển
+### 2.3 Cài đặt LZ77
 
-Một cách trực quan, bộ mã hóa đọc từng ký tự và kéo dài cụm hiện tại chừng nào cụm đó còn có trong danh sách. Ký tự đầu tiên làm cụm ra khỏi danh sách được gọi là ký tự phá khớp; bộ mã hóa phát mã của cụm khớp trước đó cùng ký tự phá khớp, rồi thêm "cụm khớp cộng ký tự phá khớp" làm cụm mới (NG, tr.210). Để làm rõ quy tắc này, xem bốn bước đầu trên chuỗi `aabaacabcabcb`.
+Bốn hàm cài Thuật toán 11.6 và 11.7; chuỗi Python đánh chỉ số từ 0, nên $x_{p+1}$ là `x[p]`. Hàm `chep_tuan_tu` chép từng ký tự bằng `y.append(y[-d])`, theo thứ tự mà Bổ đề 11.4 yêu cầu.
 
-::: example Ví dụ 11.4 (Bốn cặp đầu của chuỗi aabaacabcabcb)
-**Dữ kiện.** Chuỗi $x=$ `aabaacabcabcb`. Danh sách ban đầu chỉ có mã 0, ứng với chuỗi rỗng (NG, tr.210; CMU-LZ, trang chiếu 11–13). Sau mỗi cặp, cụm hiện tại trở về chuỗi rỗng.
+```python fold
+def tim_khop_dai_nhat(x, p, W, L):
+    """TÌM-KHỚP-DÀI-NHẤT: trả (d, l) cho đoạn bắt đầu sau con trỏ p.
 
-**Sáu ký tự đầu.**
+    x là chuỗi, chỉ số Python từ 0: ký tự x_{p+1} của ghi chú là x[p].
+    Thử d = 1, ..., min(W, p); so tới lần đầu không khớp hoặc tới giới hạn.
+    Hòa thì giữ d nhỏ nhất; không khớp thì trả (0, 0).
+    """
+    gioi_han = min(L, len(x) - p - 1)      # chừa ký tự kế
+    d_tot, l_tot = 0, 0
+    for d in range(1, min(W, p) + 1):
+        l = 0
+        while l < gioi_han and x[p + l] == x[p + l - d]:
+            l += 1                           # nguồn x[p+l-d] có thể nằm sau con trỏ
+        if l > l_tot:
+            d_tot, l_tot = d, l
+    return d_tot, l_tot
+```
 
-| Ký tự đọc | Cụm hiện tại cộng ký tự | Có trong danh sách | Cặp phát | Mục thêm |
-|---|---|---|---|---|
-| $x_1=\mathrm a$ | `a` | không | $(0,\mathrm a)$ | 1 = `a` |
-| $x_2=\mathrm a$ | `a` | có, mã 1 | — | — |
-| $x_3=\mathrm b$ | `ab` | không | $(1,\mathrm b)$ | 2 = `ab` |
-| $x_4=\mathrm a$ | `a` | có, mã 1 | — | — |
-| $x_5=\mathrm a$ | `aa` | không | $(1,\mathrm a)$ | 3 = `aa` |
-| $x_6=\mathrm c$ | `c` | không | $(0,\mathrm c)$ | 4 = `c` |
+```python fold
+def ma_hoa_lz77(x, W, L):
+    """MÃ-HÓA-LZ77: trả danh sách bộ ba (d, l, c)."""
+    bo_ba, p = [], 0
+    while p < len(x):
+        d, l = tim_khop_dai_nhat(x, p, W, L)   # tìm khớp
+        bo_ba.append((d, l, x[p + l]))         # phát bộ ba
+        p += l + 1                             # tiến con trỏ
+    return bo_ba
+```
 
-Ở cặp đầu, mã 0 của chuỗi rỗng đi cùng ký tự phá khớp $\mathrm a$.
+```python fold
+def chep_tuan_tu(y, d, l):
+    """CHÉP-TUẦN-TỰ: nối vào y (danh sách ký tự) l ký tự, mỗi ký tự lùi d.
 
-**Kết quả.** Bốn cặp $(0,\mathrm a)$, $(1,\mathrm b)$, $(1,\mathrm a)$, $(0,\mathrm c)$ mô tả sáu ký tự đầu `a`·`ab`·`aa`·`c`; danh sách gồm mã 1 = `a`, 2 = `ab`, 3 = `aa`, 4 = `c`. Phần còn lại `abcabcb` được mã tiếp theo cùng quy tắc.
+    Chép từng ký tự theo thứ tự tăng, nên đúng cả khi l > d (Bổ đề 11.4).
+    """
+    if l > 0 and not 1 <= d <= len(y):
+        raise ValueError("khoảng lùi không hợp lệ")
+    for _ in range(l):
+        y.append(y[-d])                      # y[-d] có thể vừa được ghi ở vòng trước
+```
 
-**Kiểm tra lại.** $1+2+2+1=6$ ký tự, và `a`·`ab`·`aa`·`c` $=$ `aabaac` $=x[1..6]$.
-:::
+```python fold
+def giai_ma_lz77(bo_ba):
+    """GIẢI-MÃ-LZ77: trả chuỗi tái tạo từ danh sách bộ ba."""
+    y = []
+    for d, l, c in bo_ba:
+        chep_tuan_tu(y, d, l)                # chép
+        y.append(c)                          # ghi ký tự kế
+    return "".join(y)
+```
 
-Mỗi cụm mới là một cụm cũ cộng một ký tự, nên các cụm xếp được thành một cây: cụm `ab` là con của `a` qua cạnh $\mathrm b$, cụm `aa` là con của `a` qua cạnh $\mathrm a$. Danh sách, cặp và cây được đặt tên như sau.
-
-::: definition Định nghĩa 11.11 (Từ điển cụm, cặp LZ78 và cây từ điển)
-- Một **từ điển cụm** (phrase dictionary) là ánh xạ $D$ từ tập mã $\{0,1,\ldots,\lvert D\rvert-1\}$ vào $\Sigma^*$, với $D[0]$ là chuỗi rỗng; $\lvert D\rvert$ là số mục.
-- Một **cặp** LZ78 là $(i,c)$ với $0\le i<\lvert D\rvert$ và $c\in\Sigma$; cặp mô tả chuỗi $D[i]\,c$. Sau cặp, cả hai phía **thêm mục** $D[\lvert D\rvert]\leftarrow D[i]\,c$, tức mã mới là số mục hiện có. Cặp cuối của dòng có thể là $(i,\texttt{EOS})$ với `EOS` ngoài $\Sigma$; cặp đó mô tả $D[i]$ và không thêm mục.
-- **Cây từ điển** (dictionary tree, còn gọi là trie hay cây nhiều nhánh, multiway tree) của $D$ có các nút là các mã; gốc là mã 0; với mỗi mục $j\ge1$ được thêm từ cặp $(i,c)$, nút $j$ là con của nút $i$ qua cạnh mang nhãn $c$.
-:::
-
-Định nghĩa khác Định nghĩa 11.4 ở chỗ chỉ số trong cặp trỏ vào từ điển, không trỏ vào văn bản. Cặp không cần trường độ dài, vì bộ giải mã biết độ dài của $D[i]$ (NG, tr.209). Cụm của nút $j$ đọc được trên cây bằng cách nối các nhãn cạnh trên đường từ gốc tới $j$: ở Ví dụ 11.4, đường gốc $\xrightarrow{\mathrm a}1\xrightarrow{\mathrm b}2$ cho `ab`. Vì một mã chỉ có nghĩa qua cây, bộ giải mã phải giữ đúng cùng cây với bộ mã hóa: một khác biệt nhỏ cũng làm mọi cặp sau giải sai (NG, tr.213). Bộ ba của LZ77, cặp của LZ78 và mã của LZW gọi chung là đơn vị mã (token); mỗi đơn vị mã mô tả một đoạn đầu vào.
-
-::: lemma Bổ đề 11.12 (Từ điển đóng với tiền tố)
-**Giả thiết.** $D$ được dựng từ từ điển chỉ gồm mục $D[0]$, chuỗi rỗng, bằng một dãy phép thêm mục của Định nghĩa 11.11.
-
-**Kết luận.** Mọi tiền tố của một cụm trong $D$ cũng là một cụm trong $D$. Với mỗi mã $j\ge1$, cụm $D[j]$ bỏ ký tự cuối là cụm của nút cha của $j$, nên quan hệ cha–con của Định nghĩa 11.11 là một cây có gốc 0.
-
-**Điều kiện áp dụng.** Mỗi mục mới có dạng $D[i]\,c$ với $i$ là mã đã có.
-
-**Phạm vi.** Bổ đề không nói các cụm đôi một khác nhau; điều đó cần thêm quy tắc chỉ thêm cụm chưa có trong $D$.
-:::
-
-::: proof
-Quy nạp theo số mục thêm vào.
-
-**Bước 1 (cơ sở).** Từ điển ban đầu chỉ có chuỗi rỗng, và tiền tố duy nhất của nó là chính nó.
-
-**Bước 2 (bước quy nạp).** Giả sử $D$ đóng với tiền tố và mục mới là $D[i]\,c$. Mỗi tiền tố của $D[i]\,c$ hoặc là chính $D[i]\,c$, hoặc là một tiền tố của $D[i]$, và theo giả thiết quy nạp tiền tố đó có trong $D$.
-
-**Bước 3 (cây).** Nút $j\ge1$ có đúng một cha là mã $i$ của cặp đã thêm nó, và $i<j$ vì $i$ đã là mã của $D$ khi mã $j=\lvert D\rvert$ được cấp. Đi theo cha từ $j$, mã giảm ngặt, nên sau hữu hạn bước tới gốc 0. Vậy quan hệ cha–con là một cây có gốc 0. $\square$
-:::
-
-Giả thiết "mỗi mục mới có dạng $D[i]\,c$ với $i$ đã có" được dùng ở Bước 2: một từ điển nhận cụm `ab` khi chưa có `a` không đóng với tiền tố, và nút `ab` không có cha trên cây. Bổ đề cho phép bộ mã hóa tìm cụm khớp dài nhất bằng cách đi xuống cây: mỗi ký tự đọc vào là một bước xuống một cạnh, và khi nút hiện tại không có con mang ký tự vừa đọc thì cụm hiện tại đã khớp dài nhất.
-
-::: algorithm Thuật toán 11.13 (Mã hóa LZ78)
-**Đầu vào.** Chuỗi $x=x_1\cdots x_n$ trên $\Sigma$.
-
-**Đầu ra.** Dãy cặp $(i_1,c_1),\ldots,(i_\tau,c_\tau)$; chỉ cặp cuối có thể có $c_\tau=\texttt{EOS}$.
-
-**Giả thiết.** Từ điển không giới hạn số mục; dòng cặp được đóng khung.
-
-**Các bước.**
-
-1. Đặt $D$ là từ điển chỉ gồm mục $D[0]$, chuỗi rỗng, và nút hiện tại $i\leftarrow0$.
-2. Với mỗi ký tự $c=x_1,x_2,\ldots,x_n$ theo thứ tự:
-   1. Nếu nút $i$ có con $j$ qua cạnh nhãn $c$, đặt $i\leftarrow j$.
-   2. Nếu không, phát cặp $(i,c)$, thêm nút mới mã $\lvert D\rvert$ làm con của $i$ qua cạnh $c$, tức $D[\lvert D\rvert]\leftarrow D[i]\,c$, rồi đặt $i\leftarrow0$.
-3. Nếu sau ký tự cuối $i\ne0$, phát cặp $(i,\texttt{EOS})$.
-
-**Dừng.** Sau đúng $n$ lượt của bước 2.
-
-**Trường hợp biên.** Với $n=0$, dòng rỗng. Nếu chuỗi kết thúc ngay sau một cặp thường thì $i=0$ và không phát cặp `EOS`. Ký tự chưa từng gặp luôn cho cặp $(0,c)$.
-
-**Chi phí.** Mô hình: đếm phép tra con của một nút và phép thêm nút.
-
-| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
-|---|---|---|---|
-| 2.1, tra con | $n$ | một phép tra con | $n$ phép tra |
-| 2.2, phát cặp, thêm nút | $\tau\le n$ | một phép thêm | $\tau$ phép thêm |
-| 3, cặp `EOS` | tối đa 1 | $O(1)$ | $O(1)$ |
-:::
-
-Ở bước 2.2, cụm $D[i]\,c$ chưa có trong $D$, vì nút $i$ không có con qua $c$.
-
-Thuật toán đúng theo bất biến sau: các cặp đã phát mô tả nối tiếp nhau một đoạn đầu $x[1..p]$ của chuỗi, và cụm $D[i]$ của nút hiện tại bằng các ký tự đã đọc sau vị trí $p$.
-
-- Khởi tạo: $p=0$, $i=0$ và chưa đọc ký tự nào.
-- Duy trì: bước 2.1 giữ bất biến vì $D[j]=D[i]\,c$; bước 2.2 phát cặp mô tả $D[i]\,c$, đúng bằng phần đã đọc sau $p$, rồi đưa $i$ về gốc.
-- Kết thúc: khi hết chuỗi, bước 3 mô tả phần còn lại $D[i]$, nên dãy cặp mô tả cả $x$.
+Gọi `ma_hoa_lz77("aacaacabcabaaac", 6, 4)` cho năm bộ ba `(0, 0, 'a'), (1, 1, 'c'), (3, 4, 'b'), (3, 3, 'a'), (1, 2, 'c')`, và `giai_ma_lz77` trả lại đúng chuỗi.
 
 <!-- note-topic-id: lec-11-topic-08 -->
-### 3.2 Đồng bộ hai từ điển
+### 2.4 Tính đúng và chi phí
 
-Bộ giải mã nhận dãy cặp và phải dựng lại cùng từ điển, cùng thứ tự mã như bộ mã hóa. Ta chạy bộ giải mã trên bốn cặp của Ví dụ 11.4.
+Tính đúng của LZ77 gồm hai khẳng định: bộ mã hóa chỉ phát bộ ba hợp lệ, và bộ giải mã dựng lại đúng đoạn mà mỗi bộ ba hợp lệ mô tả.
 
-::: example Ví dụ 11.5 (Giải mã bốn cặp đầu và dựng cây)
-**Dữ kiện.** Dãy cặp $(0,\mathrm a)$, $(1,\mathrm b)$, $(1,\mathrm a)$, $(0,\mathrm c)$ (Ví dụ 11.4). Từ điển của bộ giải mã ban đầu chỉ có mã 0, chuỗi rỗng.
+::: theorem Định lý 11.8 (LZ77 khôi phục đúng)
+**Giả thiết.** $x\in\Sigma^n$, $n\ge0$; $W,L\ge1$; $(d_t,\ell_t,c_t)_{t=1}^{\tau}$ là dãy bộ ba mà bộ ba thứ $t$ hợp lệ tại $p_t$ theo Định nghĩa 11.5, với $p_1=0$, $p_{t+1}=p_t+\ell_t+1$ và $p_{\tau+1}=n$; Thuật toán 11.7 giải dãy đó.
 
-**Từng cặp.**
-
-| Cặp | $D[i]$ | Xuất $D[i]\,c$ | Mục thêm | Bản giải mã |
-|---|---|---|---|---|
-| $(0,\mathrm a)$ | rỗng | `a` | 1 = `a` | `a` |
-| $(1,\mathrm b)$ | `a` | `ab` | 2 = `ab` | `aab` |
-| $(1,\mathrm a)$ | `a` | `aa` | 3 = `aa` | `aabaa` |
-| $(0,\mathrm c)$ | rỗng | `c` | 4 = `c` | `aabaac` |
-
-**Kiểm tra lại.** Bản giải mã `aabaac` $=x[1..6]$, và bốn mục thêm trùng bốn mục của bộ mã hóa ở Ví dụ 11.4.
-:::
-
-![Cây từ điển LZ78 sau bốn cặp đầu của aabaacabcabcb. Gốc 0 là chuỗi rỗng; cạnh a tới nút 1 (cụm a), cạnh c tới nút 4 (cụm c); từ nút 1, cạnh a tới nút 3 (cụm aa) và cạnh b tới nút 2 (cụm ab). Bên phải: cặp (0, a) thêm 1 = a; cặp (1, b) thêm 2 = ab; cặp (1, a) thêm 3 = aa; cặp (0, c) thêm 4 = c.](img/lec-11/note-lz78-cay.svg)
-
-Trên hình là cây chung của hai phía sau bốn cặp. Mỗi cặp $(i,c)$ thêm một lá dưới nút $i$ qua cạnh $c$; mã của lá là số thứ tự của cặp. Bộ mã hóa dùng cây để đi xuống khi đọc ký tự, còn bộ giải mã dùng cây để đọc ra cụm $D[i]$ khi nhận mã $i$.
-
-::: algorithm Thuật toán 11.14 (Giải mã LZ78)
-**Đầu vào.** Dãy cặp $(i_1,c_1),\ldots,(i_\tau,c_\tau)$.
-
-**Đầu ra.** Chuỗi $y$.
-
-**Giả thiết.** Dòng cặp được đóng khung và không bị hỏng; hai phía dùng cùng quy tắc thêm mục của Định nghĩa 11.11.
-
-**Các bước.**
-
-1. Đặt $D$ là từ điển chỉ gồm mục $D[0]$, chuỗi rỗng, và $y$ là chuỗi rỗng.
-2. Với mỗi cặp $(i_t,c_t)$, $t=1,\ldots,\tau$:
-   1. Nếu $i_t\ge\lvert D\rvert$, báo dòng hỏng và dừng.
-   2. Nếu $c_t=\texttt{EOS}$, nối $D[i_t]$ vào $y$ và dừng.
-   3. Nếu không, nối $D[i_t]\,c_t$ vào $y$ và thêm $D[\lvert D\rvert]\leftarrow D[i_t]\,c_t$.
-3. Trả về $y$.
-
-**Dừng.** Sau $\tau$ cặp, hoặc ở cặp `EOS`, hoặc khi gặp mã không tồn tại.
-
-**Trường hợp biên.** Dòng rỗng cho $y$ rỗng; cặp $(0,c)$ xuất một ký tự; cặp $(0,\texttt{EOS})$ không xuất gì.
-
-**Chi phí.** Mô hình: đếm phép ghi một ký tự ra $y$, khi mỗi nút lưu cặp (mã cha, ký tự) và cụm $D[i_t]$ được đọc bằng cách đi từ nút $i_t$ lên gốc rồi đảo thứ tự.
-
-| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
-|---|---|---|---|
-| 2.2–2.3, đọc và xuất $D[i_t]\,c_t$ | $\tau$ | $\lvert D[i_t]\rvert+1$ phép ghi, hoặc $\lvert D[i_t]\rvert$ ở cặp `EOS` | $n$ phép ghi |
-| 2.3, thêm mục | $\tau$ | $O(1)$ | $O(\tau)$ |
-:::
-
-Bộ giải mã không cần biết bộ mã hóa đã đi xuống cây ra sao; nó chỉ cần, trước mỗi cặp, có cùng từ điển, và điều đó được chứng minh bằng quy nạp theo số cặp.
-
-::: theorem Định lý 11.15 (Đồng bộ từ điển và khôi phục đúng của LZ78)
-**Giả thiết.** $x\in\Sigma^n$; dãy cặp $(i_t,c_t)_{t=1}^{\tau}$ do Thuật toán 11.13 sinh ra từ $x$; Thuật toán 11.14 giải dãy đó. Gọi $p_t$ là số ký tự của $x$ mà $t$ cặp đầu mô tả, $p_0=0$.
-
-**Kết luận.** Với mọi $t=0,1,\ldots,\tau$, sau cặp thứ $t$: (a) từ điển $D'$ của bộ giải mã và từ điển $D$ của bộ mã hóa có cùng số mục, và $D'[j]=D[j]$ với mọi mã $j$; (b) bản giải mã là $y=x[1..p_t]$. Nói riêng, khi dừng $y=x$.
-
-**Điều kiện áp dụng.** Hai phía bắt đầu từ cùng từ điển, thêm mục theo cùng quy tắc của Định nghĩa 11.11 và đánh mã theo cùng thứ tự; dòng cặp không bị hỏng.
-
-**Phạm vi.** Định lý giả thiết từ điển không giới hạn; khi từ điển đầy, hai phía phải còn dùng chung cả quy tắc xử lý từ điển đầy.
+**Kết luận.** (a) Thuật toán 11.6 phát một dãy như vậy. (b) Thuật toán 11.7 trả về $y=x$.
 :::
 
 ::: proof
-Quy nạp theo $t$.
+**Bộ mã hóa phát bộ ba hợp lệ.** Bất biến của MÃ-HÓA-LZ77: trước mỗi lượt, các bộ ba đã phát lần lượt hợp lệ tại $p_1,\ldots$ và mô tả nối tiếp đúng $x[1..p]$.
 
-**Bước 1 (cơ sở $t=0$).** Hai từ điển chỉ có mã 0 ứng với chuỗi rỗng, và $y$ rỗng $=x[1..0]$.
+- *Khởi tạo:* với $p=0$, dãy rỗng mô tả đoạn rỗng.
+- *Duy trì:* TÌM-KHỚP-DÀI-NHẤT chỉ thử $d\le\min(W,p)$, chỉ tăng $\ell$ khi $x_{p+\ell+1}=x_{p+\ell+1-d}$, và giữ $\ell\le g=\min(L,n-p-1)$; nếu không $d$ nào khớp, nó trả $(0,0)$. Vậy bộ ba $(d,\ell,x_{p+\ell+1})$ thỏa ba điều kiện của Định nghĩa 11.5 tại $p$, và sau bước *tiến con trỏ* bất biến đúng với $p+\ell+1$.
+- *Kết thúc:* vòng lặp dừng khi $p=n$, nên dãy đã phát có $p_{\tau+1}=n$. Đó là (a).
 
-**Bước 2 (cặp thường).** Giả sử (a), (b) đúng sau cặp $t-1$, và cặp $t$ là $(i_t,c_t)$ với $c_t\in\Sigma$. Bộ mã hóa phát cặp này ở bước 2.2 khi nút hiện tại là $i_t$; theo bất biến của Thuật toán 11.13, $x[p_{t-1}+1..p_t]=D[i_t]\,c_t$. Vì $i_t$ là mã có trong từ điển của bộ mã hóa trước cặp $t$, theo (a) nó cũng có trong từ điển của bộ giải mã và $D'[i_t]=D[i_t]$. Do đó bước 2.3 nối đúng $x[p_{t-1}+1..p_t]$ vào $y$, cho (b). Hai phía cùng thêm chuỗi $D[i_t]\,c_t$ ở cùng mã, là số mục hiện có, nên (a) được giữ.
+**Bộ giải mã dựng đúng.** Bất biến của GIẢI-MÃ-LZ77: trước lượt $t$, $y=x[1..p_t]$.
 
-**Bước 3 (cặp `EOS`).** Nếu $c_t=\texttt{EOS}$ thì $t=\tau$ và theo bước 3 của Thuật toán 11.13, $x[p_{t-1}+1..n]=D[i_t]$. Bộ giải mã nối $D'[i_t]=D[i_t]$ và dừng, nên $y=x$.
-
-**Bước 4 (kết thúc).** Cặp cuối mô tả tới ký tự $x_n$, nên $p_\tau=n$ và $y=x$. $\square$
+- *Khởi tạo:* $y$ rỗng và $p_1=0$.
+- *Duy trì:* giả sử $y=x[1..p_t]$. Nếu $\ell_t\ge1$, bộ ba hợp lệ cho $1\le d_t\le p_t$ và $x_{p_t+j}=x_{p_t+j-d_t}$ với $j\le\ell_t$, nên CHÉP-TUẦN-TỰ không báo hỏng, và Bổ đề 11.4 cho $y=x[1..p_t+\ell_t]$; nếu $\ell_t=0$, bước *chép* không làm gì. Bước *ghi ký tự kế* nối $c_t=x_{p_t+\ell_t+1}$, nên $y=x[1..p_{t+1}]$.
+- *Kết thúc:* sau lượt $\tau$, $y=x[1..p_{\tau+1}]=x$. Đó là (b). $\square$
 :::
 
-Giả thiết "cùng quy tắc thêm mục" được dùng ở Bước 2 của chứng minh. Giả sử bộ giải mã chỉ thêm mục khi $i_t\ge1$. Sau cặp $(0,\mathrm a)$ của Ví dụ 11.5, từ điển của nó chỉ có mã 0, nên ở cặp $(1,\mathrm b)$ nó gặp mã 1 không tồn tại, trong khi bộ mã hóa đã gán mã 1 cho `a`. Một quy tắc lệch nhẹ hơn, như đánh mã mục mới từ 2, không làm bộ giải mã báo lỗi nhưng làm mọi mã sau trỏ sai cụm.
+Phần (b) chỉ dùng tính hợp lệ của từng bộ ba, nên mọi bộ mã hóa phát bộ ba hợp lệ, kể cả bộ mã hóa không tham lam, dùng được cùng bộ giải mã.
 
-Định lý 11.15 và Định lý 11.8 cùng chứng minh bằng một bất biến, nhưng trên hai đối tượng khác nhau. LZ77 giữ bất biến trên văn bản đã giải mã, vì mỗi bộ ba trỏ vào văn bản đó. LZ78 giữ bất biến trên từ điển, vì mỗi cặp trỏ vào từ điển; văn bản đã giải mã đúng là hệ quả của từ điển đúng.
+::: proposition Mệnh đề 11.9 (Chi phí của LZ77)
+**Giả thiết.** $x\in\Sigma^n$ với $n\ge1$, $\lvert\Sigma\rvert=256$; Thuật toán 11.6 phát $\tau$ bộ ba; mỗi trường của bộ ba được ghi với độ rộng cố định. Mô hình: đếm phép so hai ký tự khi mã hóa, phép ghi một ký tự khi giải mã.
+
+**Kết luận.**
+
+- (a) $1+\lceil(n-1)/(L+1)\rceil\le\tau\le n$.
+- (b) Lượt $t$ của Thuật toán 11.6 dùng không quá $\min(W,p_t)(\ell_t+1)\le W(L+1)$ phép so, và cả thuật toán dùng không quá $nW$ phép so.
+- (c) Thuật toán 11.7 dùng đúng $n$ phép ghi.
+- (d) Bộ mã hóa giữ $W+L+1$ ký tự (lịch sử, vùng nhìn trước, ký tự kế); bộ giải mã giữ $W$ ký tự.
+- (e) Mỗi bộ ba tốn $\lceil\log_2W\rceil+\lceil\log_2(L+1)\rceil+8$ bit.
+:::
+
+::: proof
+**Số bộ ba.** Bộ ba đầu có $p=0$ nên mô tả đúng một ký tự; mỗi bộ ba sau mô tả từ 1 tới $L+1$ ký tự. Tổng các đoạn là $n$, nên $1+(\tau-1)(L+1)\ge n$ và $\tau\le n$. Đó là (a).
+
+**Phép so.** Ở lượt $t$, TÌM-KHỚP-DÀI-NHẤT thử tối đa $\min(W,p_t)$ khoảng lùi. Với mỗi khoảng lùi, mỗi phép so khớp tăng $\ell$, và $\ell$ không vượt độ dài $\ell_t$ được chọn, nên có tối đa $\ell_t$ phép so khớp và một phép so hỏng. Cộng theo $t$, với tổng các đoạn $\sum_t(\ell_t+1)=n$ như ở (a), được tổng không quá $nW$. Đó là (b).
+
+**Phép ghi.** Lượt $t$ của Thuật toán 11.7 ghi $\ell_t+1$ ký tự, và $\sum_t(\ell_t+1)=p_{\tau+1}=n$. Đó là (c).
+
+**Bộ nhớ.** Bộ mã hóa chỉ đọc lịch sử, vùng nhìn trước và ký tự kế; bộ giải mã chỉ đọc lại $W$ ký tự cuối. Đó là (d).
+
+**Số bit.** Khi $\ell\ge1$, khoảng lùi $d\in\{1,\ldots,W\}$ được ghi dưới dạng $d-1$, cần $\lceil\log_2W\rceil$ bit; khi $\ell=0$, trường này ghi 0. Độ dài $\ell\in\{0,\ldots,L\}$ cần $\lceil\log_2(L+1)\rceil$ bit (Bài 08, Mục 1.3), ký tự cần 8 bit. Đó là (e). $\square$
+:::
+
+Cận dưới của (a) đạt khi $x$ là một ký tự lặp lại: từ $p=1$, khoảng lùi $d=1$ luôn khớp tới giới hạn; 100 chữ A với $L=15$ cho $1+\lceil99/16\rceil=8$ bộ ba. Khi mỗi byte khác $W$ byte đứng trước nó, $\tau=n$, dòng nén dài hơn chuỗi gốc, và mọi khoảng lùi hỏng ở phép so đầu, nên số phép so là $\sum_{p=0}^{n-2}\min(W,p)$, gần $nW$ khi $n\gg W$.
+
+Trên chuỗi của Ví dụ 11.3, năm bộ ba của Thuật toán 11.6 tốn 29 phép so, dưới cận $nW=15\cdot6=90$, và $5\cdot14=70$ bit theo (e), so với $120$ bit thô. LZ77 chỉ có lợi khi các bộ ba trung bình mô tả hơn $14/8=1{,}75$ ký tự; ở đây chúng mô tả $15/5=3$ ký tự.
+
+::: remark Nhận xét 11.10 (Trong thực hành: tìm khớp bằng bảng băm trong DEFLATE)
+Bộ nén DEFLATE thay bước *tìm khớp* bằng một bảng băm chuỗi (chained hash table) với khóa là mỗi dãy 3 byte, và cắt các danh sách quá dài (RFC 1951, §4); phép cắt có thể bỏ sót đoạn khớp dài nhất, nhưng Định lý 11.8(b) vẫn áp dụng vì mỗi tham chiếu vẫn hợp lệ. Biến thể LZSS ghi mỗi đơn vị bằng 1 bit cờ rồi một ký tự rời 8 bit hoặc một cặp gồm khoảng lùi 12 bit và độ dài 4 bit (Nelson và Gailly 1996, Chương 8). DEFLATE cũng phát xen kẽ ký tự rời và cặp (độ dài, khoảng lùi), nhưng mã chúng bằng mã Huffman (RFC 1951, §3.2.5).
+:::
+
+::: exercise Bài tập 11.2 (Số bit của một bộ ba và điểm hòa vốn)
+Một cấu hình dùng cửa sổ $W=4\,096$ byte và độ dài khớp tối đa $L=15$; một cấu hình lớn hơn dùng $W=65\,536$ và $L=1\,023$ (Nelson và Gailly 1996, Chương 8, Chương 9). (a) Tính số bit một bộ ba theo Mệnh đề 11.9(e) cho hai cấu hình. (b) Với mỗi cấu hình, các bộ ba phải mô tả trung bình hơn bao nhiêu ký tự thì dòng nén ngắn hơn chuỗi gốc? (c) Theo Mệnh đề 11.9(b), cận $W(L+1)$ phép so mỗi lượt và cận $nW$ phép so cả chuỗi tăng bao nhiêu lần khi chuyển từ cấu hình nhỏ sang cấu hình lớn?
+:::
+
+::: hint
+Dòng nén ngắn hơn khi số bit mỗi bộ ba nhỏ hơn 8 nhân số ký tự trung bình mà một bộ ba mô tả.
+:::
+
+::: solution
+**Câu (a).** Cấu hình nhỏ: $12+\lceil\log_216\rceil+8=12+4+8=24$ bit. Cấu hình lớn: $16+\lceil\log_21\,024\rceil+8=16+10+8=34$ bit.
+
+**Câu (b).** Gọi $\lambda$ là số ký tự trung bình một bộ ba mô tả. Cần $24<8\lambda$, tức $\lambda>3$ ký tự mỗi bộ ba, với cấu hình nhỏ; cần $34<8\lambda$, tức $\lambda>4{,}25$, với cấu hình lớn.
+
+**Câu (c).** Cận mỗi lượt tăng $\dfrac{65\,536\cdot1\,024}{4\,096\cdot16}=16\cdot64=1\,024$ lần. Cận $nW$ chỉ phụ thuộc cửa sổ nên tăng $16$ lần.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Bước "nguồn đã được ghi" trong chứng minh Bổ đề 11.4 dùng $d\ge1$. Với $d=0$, phép gán $y_{p+1}\leftarrow y_{p+1-d}$ đọc ô nào, và vì sao kết luận hỏng?
+2. Với $W=6$ và $L=4$, chạy Thuật toán 11.6 trên `abababab`. Vì sao bộ ba cuối có $\ell=0$ dù ký tự cuối lặp lại một ký tự trong cửa sổ?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Với $d=0$, phép gán đọc chính ô $y_{p+1}$, ô chưa được ghi, nên giá trị chép không xác định; bất đẳng thức $p+j-d\le p+j-1$ cần $d\ge1$.
+2. Dãy bộ ba là $(0,0,\mathrm a)$, $(0,0,\mathrm b)$, $(2,4,\mathrm a)$, $(0,0,\mathrm b)$. Ở $p=1$, $d=1$ so $x_2=\mathrm b$ với $x_1=\mathrm a$, không khớp. Ở $p=2$, $d=2$ khớp đủ $g=4$ ký tự $x[3..6]$, ký tự kế là $x_7=\mathrm a$. Ở $p=7$, $g=\min(4,8-7-1)=0$: ký tự cuối phải đi làm ký tự kế, nên bộ ba là $(0,0,x_8)$.
+:::
+
+LZ77 khôi phục đúng chuỗi (Định lý 11.8) với bộ nhớ $W+L+1$ ký tự, nhưng chỉ dùng lại được cụm còn nằm trong $W$ ký tự cuối, như tên "Jacob Ziv" lặp cách nhau nhiều chương sách. Tăng cửa sổ từ $4\,096$ lên $65\,536$ thêm 4 bit cho trường khoảng lùi của mọi bộ ba và tăng cận $nW$ 16 lần.
+
+## 3. Từ điển cụm LZ78 và từ điển nạp sẵn LZW
+
+Cần nén chuỗi `aabaacabcabcb` ($n=13$, $104$ bit thô) khi mỗi phía chỉ giữ một từ điển tối đa $M$ mục, và một cụm đã vào từ điển được dùng lại ở mọi khoảng cách. Trên chuỗi này, các lần lặp của `ab`, `abc` cách lần trước 3 hoặc 5 ký tự. Với $L=4$, LZ77 cho:
+
+| Cửa sổ | Số bộ ba | Bộ ba có $\ell=0$ | Bit mỗi bộ ba | Tổng |
+|---:|---:|---:|---:|---:|
+| $W=2$ | 10 | 7 | $1+3+8=12$ | 120 bit |
+| $W=6$ | 5 | 1 | $3+3+8=14$ | 70 bit |
+
+Với $W=2$, dòng nén dài hơn chuỗi gốc.
 
 <!-- note-topic-id: lec-11-topic-09 -->
-### 3.3 Chi phí và từ điển đầy
+### 3.1 Từ điển cụm LZ78
 
-Thuật toán 11.13 đọc mỗi ký tự một lần, nhưng mỗi lần đọc là một phép tra con của một nút, và chi phí của phép đó phụ thuộc cách lưu các con. Từ điển còn lớn dần theo số cặp, nên độ rộng của mã trong cặp và bộ nhớ đều phụ thuộc số mục tối đa $M$.
+LZ78 bỏ cửa sổ và giữ một danh sách các cụm đã gặp, mỗi cụm mang một mã. Bộ mã hóa kéo dài cụm hiện tại chừng nào cụm còn trong danh sách; ký tự làm cụm ra khỏi danh sách được phát cùng mã của cụm, và cụm nối ký tự ấy thành mục mới. Bộ giải mã thêm đúng mục đó sau mỗi cặp, nên dựng lại cùng danh sách mà không cần truyền nó.
 
-::: proposition Mệnh đề 11.16 (Chi phí của LZ78)
-**Giả thiết.** Mô hình chi phí: một phép tra con, một phép thêm nút, một phép ghi ký tự đều tính theo cài đặt nêu trong từng ý. $x\in\Sigma^n$; Thuật toán 11.13 phát $\tau$ cặp; mã được ghi với độ rộng cố định, đủ cho $M$ mã, và $M$ đủ chứa mọi mục.
-
-**Kết luận.**
-
-- (a) $\tau\le n$ và từ điển có không quá $\tau+1$ mục.
-- (b) Nếu mỗi nút lưu danh sách các con, Thuật toán 11.13 tốn $O(n\lvert\Sigma\rvert)$ phép so trong trường hợp xấu nhất. Nếu các con được tìm qua một bảng băm với khóa (mã cha, ký tự), dưới giả thiết băm đều và hệ số tải hằng, thời gian kỳ vọng là $O(n)$.
-- (c) Nếu mỗi nút lưu (mã cha, ký tự), Thuật toán 11.14 tốn đúng $n$ phép ghi ký tự cộng $O(\tau)$ phép thêm mục, tức $O(n)$.
-- (d) Mỗi cặp tốn $\lceil\log_2M\rceil+\lceil\log_2(\lvert\Sigma\rvert+1)\rceil$ bit, trong đó trường ký tự chứa thêm `EOS`; với byte, đó là $\lceil\log_2M\rceil+9$ bit.
-
-**Điều kiện áp dụng.** (b) phần kỳ vọng cần giả thiết băm đều của CLRS, Chương 11; trên khóa thật, hàm băm cụ thể có thể không thỏa giả thiết đó.
-
-**Phạm vi.** Mệnh đề đếm thời gian, bộ nhớ và số bit mỗi cặp; nó không cho số cặp $\tau$ trên một đầu vào cụ thể.
+::: definition Định nghĩa 11.11 (Từ điển cụm, cặp LZ78 và cây từ điển)
+- Một **từ điển cụm** là ánh xạ $D$ từ tập mã $\{0,1,\ldots,\lvert D\rvert-1\}$ vào các chuỗi trên $\Sigma$, với $D[0]$ là chuỗi rỗng.
+- Một **cặp** LZ78 là $(i,c)$ với $0\le i<\lvert D\rvert$ và $c\in\Sigma$; cặp mô tả chuỗi $D[i]\,c$, và sau cặp cả hai phía **thêm mục** $D[\lvert D\rvert]\leftarrow D[i]\,c$. Cặp cuối của dòng có thể là $(i,\texttt{EOS})$; cặp đó mô tả $D[i]$ và không thêm mục.
+- **Cây từ điển** (dictionary tree, còn gọi là trie) có các nút là các mã, gốc là mã 0; mục $j$ thêm từ cặp $(i,c)$ là con của nút $i$ qua cạnh nhãn $c$.
 :::
 
-::: proof
-**Bước 1 (số cặp, số mục).** Mỗi cặp thường mô tả ít nhất một ký tự. Cặp `EOS` chỉ được phát khi $i\ne0$, nên cũng mô tả cụm khác rỗng $D[i]$. Các cụm được mô tả nối lại thành $x$, nên $\tau\le n$. Mỗi cặp thêm tối đa một mục vào từ điển ban đầu một mục. Đó là (a).
+Mỗi mục mới là một mục đã có nối thêm một ký tự, nên cụm của nút $j$ là dãy nhãn cạnh trên đường từ gốc tới $j$. Cặp không cần trường độ dài, vì độ dài của $D[i]$ xác định bởi mã $i$.
 
-**Bước 2 (mã hóa).** Bước 2.1 chạy đúng $n$ lần. Với danh sách con, một phép tra con so ký tự với tối đa $\lvert\Sigma\rvert$ con, tổng $O(n\lvert\Sigma\rvert)$. Với bảng băm, mỗi phép tra hoặc thêm tốn thời gian kỳ vọng $O(1)$ (CLRS, Chương 11), nên tổng kỳ vọng là $O(n+\tau)=O(n)$. Đó là (b).
+::: algorithm Thuật toán 11.12 (LZ78: MÃ-HÓA-LZ78, GIẢI-MÃ-LZ78, TRA-CON, THÊM-NÚT, ĐỌC-CỤM)
+**Đầu vào.** Mã hóa: chuỗi $x=x_1\cdots x_n$. Giải mã: dãy cặp $(i_1,c_1),\ldots,(i_\tau,c_\tau)$.
 
-**Bước 3 (giải mã).** Đọc $D[i_t]$ bằng cách đi từ nút $i_t$ lên gốc tốn $\lvert D[i_t]\rvert$ bước, mỗi bước cho một ký tự theo thứ tự ngược; đảo lại và ghi $c_t$ tốn $\lvert D[i_t]\rvert+1$ phép ghi. Tổng theo $t$ bằng số ký tự của $y$, tức $n$. Đó là (c).
+**Đầu ra.** Mã hóa: dãy cặp; chỉ cặp cuối có thể chứa `EOS`. Giải mã: chuỗi $y$.
 
-**Bước 4 (số bit).** Mã cụm nhận tối đa $M$ giá trị $0,\ldots,M-1$, cần $\lceil\log_2M\rceil$ bit; trường ký tự nhận $\lvert\Sigma\rvert+1$ giá trị kể cả `EOS`, cần $\lceil\log_2(\lvert\Sigma\rvert+1)\rceil$ bit (Bài 08, Mục 1.4). Với $\lvert\Sigma\rvert=256$, $\lceil\log_2257\rceil=9$. Đó là (d). $\square$
-:::
-
-Mỗi cặp mang nguyên một ký tự ở dạng thô. Với từ điển $M=2^{16}$ mục và byte, mỗi cặp tốn $16+9=25$ bit, nên một cặp chỉ có lợi khi trung bình mô tả hơn $25/8=3{,}125$ ký tự. So với LZ77 (Mệnh đề 11.9), LZ78 thay phép so vét cạn $O(nWL)$ bằng $n$ phép tra con, kỳ vọng $O(n)$, và thay cửa sổ $W+L+1$ ký tự bằng từ điển tối đa $M$ mục; đổi lại, đơn vị mã dài hơn: 25 bit so với 24 bit của bộ ba với $W=4\,096$, $L=15$.
-
-::: remark Nhận xét 11.17 (Trong thực hành)
-- **Lưu các con.** Một mảng 256 con ở mỗi nút cho phép tra con trong $O(1)$ nhưng lãng phí vì đa số nút có rất ít con; danh sách con tiết kiệm bộ nhớ nhưng mỗi phép tra con tốn tới $O(\lvert\Sigma\rvert)$ phép so (Mệnh đề 11.16(b); NG, tr.212–213). Bảng băm với khóa (mã cha, ký tự) là lựa chọn ở giữa.
-- **Từ điển đầy.** Với mã 16 bit, từ điển chứa $65\,536$ cụm kể cả chuỗi rỗng và đầy sau $65\,535$ cụm (NG, tr.212–213). NG coi việc ngừng thêm cụm là lựa chọn mặc định an toàn nhất. Chương trình `compress` của UNIX theo dõi tỷ lệ nén và xóa từ điển, bắt đầu lại từ đầu khi tỷ lệ xấu đi (NG, tr.213). Định dạng GIF bỏ từ điển khi đạt kích thước tối đa; chuẩn BTLZ của British Telecom bỏ mục ít được dùng gần đây nhất (CMU-LZ, trang chiếu 18). Mọi lựa chọn đều phải là một phần của giao thức chung, như giả thiết "cùng quy tắc" của Định lý 11.15.
-- **Dữ liệu đổi bản chất.** Khi nén một tệp thực thi, phần mã lệnh và phần dữ liệu có thống kê khác hẳn nhau; từ điển dựng trên phần mã lệnh trở nên lỗi thời ở phần dữ liệu (NG, tr.213).
-- **Từ điển lớn và tệp nhỏ.** LZ78 nén tốt dần khi từ điển lớn lên chỉ khi đầu vào đủ dài; với tệp nhỏ, mã rộng hơn làm mỗi cặp tốn thêm bit mà từ điển chưa kịp có cụm dài (NG, tr.212).
-:::
-
-::: exercise Bài tập 11.4 (LZ78 cho chuỗi DAD␣DADA␣DADDY␣DADO)
-Chuỗi gồm 19 ký tự `DAD␣DADA␣DADDY␣DADO`, với `␣` là dấu cách (NG, tr.210–212). (a) Chạy Thuật toán 11.13, lập bảng các cặp và các mục từ điển. (b) Vẽ cây từ điển sau 19 ký tự. (c) Giải mã dãy cặp bằng Thuật toán 11.14 để kiểm tra. (d) Chứng minh bằng quy nạp theo số cặp rằng các cụm trong từ điển của Thuật toán 11.13 luôn đôi một khác nhau. (e) Kiểm rằng sau mỗi cặp ở câu (c), mục bộ giải mã thêm trùng mục bộ mã hóa thêm ở câu (a), và chỉ ra bước của chứng minh Định lý 11.15 bảo đảm điều đó.
-:::
-
-::: hint
-Cặp thứ ba bắt đầu bằng `D` đã có mã 1 và dừng ở dấu cách. Ở câu (d), xét điều kiện để bước 2.2 thêm một mục.
-:::
-
-::: solution
-**Câu (a).** Chín cặp và chín mục:
-
-| Cặp | Cụm mô tả | Mục thêm |
-|---|---|---|
-| $(0,\mathrm D)$ | `D` | 1 = `D` |
-| $(0,\mathrm A)$ | `A` | 2 = `A` |
-| `(1, ␣)` | `D␣` | 3 = `D␣` |
-| $(1,\mathrm A)$ | `DA` | 4 = `DA` |
-| `(4, ␣)` | `DA␣` | 5 = `DA␣` |
-| $(4,\mathrm D)$ | `DAD` | 6 = `DAD` |
-| $(1,\mathrm Y)$ | `DY` | 7 = `DY` |
-| `(0, ␣)` | `␣` | 8 = `␣` |
-| $(6,\mathrm O)$ | `DADO` | 9 = `DADO` |
-
-**Câu (b).** Gốc 0 có ba con: 1 (`D`) qua $\mathrm D$, 2 (`A`) qua $\mathrm A$, 8 (`␣`) qua dấu cách. Nút 1 có ba con: 3 qua dấu cách, 4 qua $\mathrm A$, 7 qua $\mathrm Y$. Nút 4 có hai con: 5 qua dấu cách, 6 qua $\mathrm D$. Nút 6 có một con: 9 qua $\mathrm O$.
-
-**Câu (c).** Bộ giải mã xuất lần lượt `D`, `A`, `D␣`, `DA`, `DA␣`, `DAD`, `DY`, `␣`, `DADO` và thêm đúng chín mục ở câu (a); nối lại được chuỗi ban đầu.
-
-**Câu (d).** Trước cặp đầu, từ điển chỉ có chuỗi rỗng. Giả sử trước một cặp, các cụm đôi một khác nhau. Bước 2.2 chỉ thêm $D[i]\,c$ khi nút $i$ không có con qua cạnh $c$. Nếu một mục $j\ge1$ đã có $D[j]=D[i]\,c$, mục đó được thêm từ một cặp $(i',c')$ với $D[i']\,c'=D[i]\,c$, nên $c'=c$ và $D[i']=D[i]$; theo giả thiết quy nạp $i'=i$, tức $j$ là con của $i$ qua $c$, trái điều kiện của bước 2.2. Vậy $D[i]\,c$ khác mọi cụm đã có. Sau cặp, các cụm vẫn đôi một khác nhau.
-
-**Câu (e).** Ở cặp thứ $t$, bộ giải mã thêm $D'[t]=D'[i_t]\,c_t$; chẳng hạn cặp `(4, ␣)` cho $D'[5]$ là $D'[4]=$ `DA` nối dấu cách, tức `DA␣`, đúng mục 5 của câu (a), và cả chín mục đều trùng. Bước 2 của chứng minh Định lý 11.15 bảo đảm điều đó: hai phía cùng thêm chuỗi $D[i_t]\,c_t$ ở cùng mã, là số mục hiện có.
-
-**Kiểm tra lại.** Độ dài các cụm $1+1+2+2+3+3+2+1+4=19$. Chuỗi kết thúc ngay sau cặp $(6,\mathrm O)$ nên không có cặp `EOS`.
-:::
-
-Như vậy, chúng ta đã có từ điển cụm và cây của nó (Định nghĩa 11.11, Bổ đề 11.12), bộ mã hóa và bộ giải mã LZ78 (Thuật toán 11.13, 11.14) luôn giữ cùng từ điển (Định lý 11.15), với chi phí kỳ vọng $O(n)$ khi tra con bằng bảng băm (Mệnh đề 11.16). Một cụm được nhớ bao lâu tùy từ điển, không tùy khoảng cách trong văn bản. Tuy nhiên, mỗi cặp vẫn mang một ký tự ở dạng thô, 9 bit kể cả khả năng `EOS`: trên `aabaacabcabcb`, LZ78 phát 6 cặp, tức 6 trong 13 ký tự đi qua dòng nén ở dạng thô cộng thêm mã cụm. Ký tự phá khớp của một cặp lại chính là ký tự đầu của đoạn kế tiếp, nên trường ký tự này lặp lại thông tin mà đoạn kế tiếp đã mang.
-
-## 4. Thuật toán LZW
-
-Bài toán là mã chuỗi `aabaacabcabcb` bằng một dãy chỉ gồm mã cụm, không kèm ký tự thô nào, sao cho bộ giải mã vẫn dựng lại được từ điển và chuỗi. Với byte và từ điển $2^{16}$ mục, bỏ được trường ký tự thì mỗi đơn vị mã còn 16 bit thay vì 25 bit. Thuật toán LZW, do Welch công bố năm 1984 trên nền LZ78, làm việc đó bằng một từ điển nạp sẵn (preloaded dictionary) mọi cụm một ký tự (NG, tr.214; CMU-LZ, trang chiếu 15).
-
-Chúng ta dùng quy ước mã sau (NG, tr.214–215; CMU-LZ, trang chiếu 15): mã $0,\ldots,255$ là chính giá trị byte, mã đầu tiên của một cụm mới là 256, và dòng mã được đóng khung bằng số mã truyền kèm (Nhận xét 10.4), không dành mã nào cho `EOS`.
-
-<!-- note-topic-id: lec-11-topic-10 -->
-### 4.1 Từ điển nạp sẵn và mã hóa
-
-Về mặt ý tưởng, LZW vẫn kéo dài cụm hiện tại chừng nào cụm còn trong từ điển, và vẫn thêm "cụm khớp cộng ký tự phá khớp" làm cụm mới. Khác LZ78, ký tự phá khớp không được phát kèm mã; nó trở thành ký tự đầu của cụm kế tiếp. Để làm rõ, xem toàn bộ quá trình mã hóa chuỗi `aabaacabcabcb`.
-
-::: example Ví dụ 11.6 (Mã hóa LZW chuỗi aabaacabcabcb)
-**Dữ kiện.** Chuỗi $x=$ `aabaacabcabcb`, $n=13$. Từ điển nạp sẵn 256 cụm một byte, trong đó $\mathrm a\mapsto97$, $\mathrm b\mapsto98$, $\mathrm c\mapsto99$; mã chưa cấp nhỏ nhất là 256. Cụm hiện tại $w$ ban đầu là ký tự đầu, `a`.
-
-**Từng ký tự đọc vào.**
-
-| Ký tự đọc | $w$ trước | $w$ + ký tự trong từ điển | Mã phát | Mục thêm | $w$ sau |
-|---|---|---|---|---|---|
-| $x_2=\mathrm a$ | `a` | `aa`: không | 97 | 256 = `aa` | `a` |
-| $x_3=\mathrm b$ | `a` | `ab`: không | 97 | 257 = `ab` | `b` |
-| $x_4=\mathrm a$ | `b` | `ba`: không | 98 | 258 = `ba` | `a` |
-| $x_5=\mathrm a$ | `a` | `aa`: có (256) | — | — | `aa` |
-| $x_6=\mathrm c$ | `aa` | `aac`: không | 256 | 259 = `aac` | `c` |
-| $x_7=\mathrm a$ | `c` | `ca`: không | 99 | 260 = `ca` | `a` |
-| $x_8=\mathrm b$ | `a` | `ab`: có (257) | — | — | `ab` |
-| $x_9=\mathrm c$ | `ab` | `abc`: không | 257 | 261 = `abc` | `c` |
-| $x_{10}=\mathrm a$ | `c` | `ca`: có (260) | — | — | `ca` |
-| $x_{11}=\mathrm b$ | `ca` | `cab`: không | 260 | 262 = `cab` | `b` |
-| $x_{12}=\mathrm c$ | `b` | `bc`: không | 98 | 263 = `bc` | `c` |
-| $x_{13}=\mathrm b$ | `c` | `cb`: không | 99 | 264 = `cb` | `b` |
-| hết chuỗi | `b` | — | 98 | — | — |
-
-**Kết quả.** Dòng mã 97, 97, 98, 256, 99, 257, 260, 98, 99, 98 gồm 10 mã; các mục mới 256–264 là `aa`, `ab`, `ba`, `aac`, `ca`, `abc`, `cab`, `bc`, `cb`.
-
-**Kiểm tra lại.** Mười mã ứng với các cụm `a`, `a`, `b`, `aa`, `c`, `ab`, `ca`, `b`, `c`, `b`; nối lại được `aabaacabcabcb`, và $1+1+1+2+1+2+2+1+1+1=13=n$. Có 9 mục mới cho 10 mã, vì mã cuối không thêm mục.
-:::
-
-Trong bảng, mã 256 được phát ở dòng thứ năm, sau khi được thêm ở dòng thứ nhất; cụm `ca` được thêm ở dòng thứ sáu và dùng lại ở dòng thứ chín. Mỗi mục thêm là cụm vừa phát nối với ký tự vừa đọc, và ký tự đó mở cụm kế tiếp.
-
-::: definition Định nghĩa 11.18 (Từ điển LZW và mã kế tiếp)
-- **Từ điển nạp sẵn** của LZW là $D[v]=$ byte có giá trị $v$, với $v=0,\ldots,255$.
-- **Mã kế tiếp** $\texttt{next\_code}$ là mã chưa cấp nhỏ nhất; ban đầu $\texttt{next\_code}=256$.
-- Một **dòng mã** LZW của chuỗi $x$ là dãy $k_1,\ldots,k_\tau$ với các cụm $w_t=D[k_t]$ thỏa $w_1w_2\cdots w_\tau =x$. Khi phát $k_t$ với $t<\tau$, bộ mã hóa thêm mục $D[\texttt{next\_code}]\leftarrow w_t\operatorname{first}(w_{t+1})$ rồi tăng $\texttt{next\_code}$ thêm 1; mã cuối $k_\tau$ không thêm mục.
-:::
-
-So với Định nghĩa 11.11, thành phần thay đổi là nội dung của một đơn vị mã: cặp $(i,c)$ của LZ78 thành mã $k$ của LZW. Mục được thêm vẫn là "cụm cộng một ký tự", nhưng ký tự đó, $\operatorname{first}(w_{t+1})$, lại thuộc cụm kế tiếp. Với LZ78, bộ giải mã biết mục mới ngay khi nhận cặp; với LZW, nó chỉ biết sau khi giải mã cụm kế tiếp. Hệ quả của thay đổi này nằm ở chi phí và ở bộ giải mã: trên cùng chuỗi `aabaacabcabcb`, LZW phát 10 mã, mỗi mã không mang ký tự thô.
-
-::: algorithm Thuật toán 11.19 (Mã hóa LZW)
-**Đầu vào.** Chuỗi $x=x_1\cdots x_n$ trên bảng chữ cái byte, $n\ge0$.
-
-**Đầu ra.** Dòng mã $k_1,\ldots,k_\tau$.
-
-**Giả thiết.** Từ điển không giới hạn số mục; dòng mã được đóng khung bằng số mã $\tau$.
+**Giả thiết.** Từ điển không bị giới hạn số mục; mỗi nút $j\ge1$ lưu (mã cha, ký tự); dòng cặp được đóng khung.
 
 **Các bước.**
 
-1. Nạp sẵn $D[v]$ cho $v=0,\ldots,255$; đặt $\texttt{next\_code}\leftarrow256$ và $w\leftarrow x_1$.
-2. Với mỗi ký tự $c=x_2,\ldots,x_n$ theo thứ tự:
-   1. Nếu $w\,c$ có trong $D$, đặt $w\leftarrow w\,c$.
-   2. Nếu không, phát mã của $w$; gán $D[\texttt{next\_code}]\leftarrow w\,c$ và tăng $\texttt{next\_code}$ thêm 1; đặt $w\leftarrow c$.
-3. Phát mã của $w$.
+- MÃ-HÓA-LZ78($x$):
+  1. Đặt $D$ chỉ gồm $D[0]$ rỗng; nút hiện tại $i\leftarrow0$.
+  2. Với mỗi ký tự $c=x_1,\ldots,x_n$:
+     - *tra con:* $j\leftarrow$ TRA-CON($i$, $c$); nếu có $j$, đặt $i\leftarrow j$;
+     - nếu không có: *phát cặp* $(i,c)$, *thêm nút* THÊM-NÚT($i$, $c$), rồi đặt $i\leftarrow0$.
+  3. Nếu $i\ne0$, phát $(i,\texttt{EOS})$.
+- GIẢI-MÃ-LZ78($(i_t,c_t)_{t=1}^{\tau}$):
+  1. Đặt $D$ chỉ gồm $D[0]$ rỗng, $y$ rỗng.
+  2. Với $t=1,\ldots,\tau$: nếu $i_t\ge\lvert D\rvert$, báo dòng hỏng; *đọc cụm:* $w\leftarrow$ ĐỌC-CỤM($i_t$); nếu $c_t=\texttt{EOS}$, nối $w$ vào $y$ và dừng; nếu không, nối $w\,c_t$ vào $y$ và *thêm nút* THÊM-NÚT($i_t$, $c_t$).
+  3. Trả $y$.
+- TRA-CON($i$, $c$): trả mã của con của nút $i$ qua cạnh $c$, hoặc "không có"; tra trong một bảng băm với khóa $(i,c)$.
+- THÊM-NÚT($i$, $c$): cấp mã $\lvert D\rvert$ cho nút mới, lưu (cha $i$, ký tự $c$), ghi khóa $(i,c)$ vào bảng băm.
+- ĐỌC-CỤM($i$): đi từ nút $i$ lên gốc theo mã cha, ghi các ký tự gặp trên đường, rồi đảo thứ tự.
 
-**Dừng.** Sau $n-1$ lượt của bước 2 và một lần phát ở bước 3.
+**Dừng.** Mã hóa sau $n$ lượt; giải mã sau $\tau$ cặp, ở cặp `EOS` hoặc khi gặp mã không tồn tại.
 
-**Trường hợp biên.** Với $n=0$, dòng mã rỗng và không chạy bước 1. Với $n=1$, dòng mã gồm một mã là chính byte $x_1$. Một byte chưa từng gặp vẫn có mã vì từ điển được nạp sẵn.
+**Trường hợp biên.** Ký tự chưa từng gặp luôn cho cặp $(0,c)$. Khi chuỗi kết thúc ngay sau một cặp thường, $i=0$ và không có cặp `EOS`.
 
-**Chi phí.** Mô hình: một phép tra $D$ với khóa (mã của $w$, $c$), một phép thêm mục và một phép phát mã đều tính một đơn vị.
+**Chi phí.** Mô hình: số lần tra con, thêm nút và ghi ký tự.
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| 2.1, tra $w\,c$ | $n-1$ | một phép tra | $n-1$ phép tra |
-| 2.2, phát mã, thêm mục | $\tau -1$ | một phép phát, một phép thêm | $\tau -1$ mỗi loại |
-| 3, phát mã cuối | 1 | một phép phát | 1 |
+| tra con | $n$ | 1 phép tra | $n$ phép tra |
+| phát cặp, thêm nút | $\tau$ | 1 phép thêm | $\tau$ phép thêm |
+| đọc cụm và nối vào $y$ | $\tau$ | $\lvert D[i_t]\rvert+1$ phép ghi | $n$ phép ghi |
 :::
 
-Bước 2.1 tra khóa (mã của $w$, $c$) chứ không tra cả chuỗi $w\,c$: cụm $w\,c$ có trong $D$ khi và chỉ khi nút của $w$ trong cây từ điển có con qua cạnh $c$, giống bước 2.1 của Thuật toán 11.13. Thuật toán đúng theo bất biến: trước mỗi lượt, $w$ là một cụm có trong $D$, và các cụm của những mã đã phát nối với $w$ cho đúng đoạn đầu đã đọc của $x$. Bất biến đúng sau bước 1 vì $w=x_1$ có mã nạp sẵn. Bước 2.1 giữ nó vì $w\,c\in D$. Bước 2.2 phát mã của $w\in D$ rồi đặt $w=c$, một cụm nạp sẵn. Sau bước 3, các cụm của mọi mã nối lại thành $x$.
+::: example Ví dụ 11.5 (LZ78 trên sáu ký tự đầu của aabaacabcabcb)
+**Dữ kiện.** $x=$ `aabaacabcabcb`; từ điển ban đầu chỉ có mã 0, chuỗi rỗng.
 
-<!-- note-topic-id: lec-11-topic-11 -->
-### 4.2 Giải mã với độ trễ một mục
+**Mã hóa.** Mỗi hàng là một lượt của MÃ-HÓA-LZ78:
 
-Bộ giải mã nhận dòng mã 97, 97, 98, … và phải dựng lại cùng từ điển. Khi đọc mã đầu tiên, nó biết cụm `a`, nhưng chưa biết mục 256, vì mục đó cần ký tự đầu của cụm thứ hai.
+| $c$ | TRA-CON($i$, $c$) | Cặp phát | Mục thêm | $i$ sau lượt |
+|---|---|---|---|---|
+| $x_1=\mathrm a$ | (0, a): không có | $(0,\mathrm a)$ | 1 = `a` | 0 |
+| $x_2=\mathrm a$ | (0, a): mã 1 | | | 1 |
+| $x_3=\mathrm b$ | (1, b): không có | $(1,\mathrm b)$ | 2 = `ab` | 0 |
+| $x_4=\mathrm a$ | (0, a): mã 1 | | | 1 |
+| $x_5=\mathrm a$ | (1, a): không có | $(1,\mathrm a)$ | 3 = `aa` | 0 |
+| $x_6=\mathrm c$ | (0, c): không có | $(0,\mathrm c)$ | 4 = `c` | 0 |
 
-::: example Ví dụ 11.7 (Giải mã LZW dòng mã của Ví dụ 11.6)
-**Dữ kiện.** Dòng mã 97, 97, 98, 256, 99, 257, 260, 98, 99, 98 của Ví dụ 11.6; từ điển nạp sẵn 256 cụm một byte, $\texttt{next\_code}=256$.
+**Giải mã.** Với mỗi cặp, ĐỌC-CỤM rồi THÊM-NÚT: $(0,\mathrm a)$ xuất `a`, thêm 1 = `a`; $(1,\mathrm b)$ đọc $D[1]=$ `a`, xuất `ab`, thêm 2 = `ab`; $(1,\mathrm a)$ xuất `aa`; $(0,\mathrm c)$ xuất `c`.
 
-**Ba mã đầu.**
+**Kết luận.** Bản giải mã là `aabaac` $=x[1..6]$, và bốn mục bộ giải mã thêm trùng bốn mục bộ mã hóa thêm.
+:::
 
-- Đọc 97: xuất `a`, đặt $w=$ `a`; chưa thêm mục.
-- Đọc 97: mã có sẵn, xuất `a`. Thêm $D[256]=w\operatorname{first}(\texttt{a})=$ `aa`, $\texttt{next\_code}=257$, đặt $w=$ `a`.
-- Đọc 98: xuất `b`. Thêm $D[257]=$ `a`+`b` $=$ `ab`, $\texttt{next\_code}=258$, đặt $w=$ `b`.
+![Cây từ điển LZ78 sau bốn cặp đầu: gốc 0, nút 1 = a, 2 = ab, 3 = aa, 4 = c.](img/lec-11/note-lz78-cay.svg)
 
-Bộ mã hóa thêm mục 256 ngay khi phát mã thứ nhất; bộ giải mã thêm cùng mục đó sau khi đọc mã thứ hai. Bộ giải mã luôn chậm hơn bộ mã hóa một mục (CMU-LZ, trang chiếu 16).
+Bộ mã hóa đi xuống cây khi đọc ký tự; ĐỌC-CỤM(2) đi lên gốc, gặp $\mathrm b$, $\mathrm a$, đảo lại thành `ab`.
 
-**Bảy mã còn lại.**
+Thuật toán 11.12 được cài bằng bốn hàm; mỗi nút lưu (cha, ký tự), và bảng băm `con` cho TRA-CON với khóa $(i,c)$.
 
-| Mã đọc | $\texttt{next\_code}$ trước | Xuất | Mục thêm |
+```python fold
+def tao_tu_dien():
+    """Từ điển cụm rỗng: nút 0 là chuỗi rỗng; mỗi nút j lưu (cha, ký tự)."""
+    return {"nut": [(None, "")], "con": {}}
+
+
+def tra_con(td, i, c):
+    """TRA-CON: mã con của nút i qua cạnh c, hoặc None."""
+    return td["con"].get((i, c))
+
+
+def them_nut(td, i, c):
+    """THÊM-NÚT: cấp mã mới cho cụm D[i] c, làm con của i qua c."""
+    j = len(td["nut"])
+    td["nut"].append((i, c))
+    td["con"][(i, c)] = j
+    return j
+
+
+def doc_cum(td, i):
+    """ĐỌC-CỤM: đi từ nút i lên gốc, đảo thứ tự các ký tự."""
+    ky_tu = []
+    while i != 0:
+        i, c = td["nut"][i]
+        ky_tu.append(c)
+    return "".join(reversed(ky_tu))
+```
+
+```python fold
+def ma_hoa_lz78(x):
+    """MÃ-HÓA-LZ78: trả danh sách cặp (i, c); cặp cuối có thể là (i, "EOS")."""
+    td, i, cap = tao_tu_dien(), 0, []
+    for c in x:
+        j = tra_con(td, i, c)                # tra con
+        if j is not None:
+            i = j                            # đi xuống cây
+        else:
+            cap.append((i, c))               # phát cặp
+            them_nut(td, i, c)               # thêm nút
+            i = 0
+    if i != 0:
+        cap.append((i, "EOS"))
+    return cap
+```
+
+```python fold
+def giai_ma_lz78(cap):
+    """GIẢI-MÃ-LZ78: trả chuỗi tái tạo từ danh sách cặp."""
+    td, y = tao_tu_dien(), []
+    for i, c in cap:
+        if i >= len(td["nut"]):
+            raise ValueError("mã chưa có trong từ điển")
+        w = doc_cum(td, i)                   # đọc cụm
+        if c == "EOS":
+            y.append(w)
+            break
+        y.append(w + c)
+        them_nut(td, i, c)                   # thêm nút, như bộ mã hóa
+    return "".join(y)
+```
+
+Gọi `ma_hoa_lz78("aabaacabcabcb")` cho sáu cặp `(0, 'a'), (1, 'b'), (1, 'a'), (0, 'c'), (2, 'c'), (5, 'b')`.
+
+Tính đúng của LZ78 dựa trên một bất biến của từ điển: hai phía luôn có cùng từ điển trước mỗi cặp.
+
+::: theorem Định lý 11.13 (Đồng bộ từ điển và khôi phục đúng của LZ78)
+**Giả thiết.** $x\in\Sigma^n$; dãy cặp $(i_t,c_t)_{t=1}^{\tau}$ do MÃ-HÓA-LZ78 sinh từ $x$ được giải bằng GIẢI-MÃ-LZ78; $p_t$ là số ký tự mà $t$ cặp đầu mô tả, $p_0=0$.
+
+**Kết luận.** Với mọi $t=0,\ldots,\tau$, sau cặp thứ $t$, hai từ điển có cùng số mục và cùng cụm ở mỗi mã, và $y=x[1..p_t]$; nói riêng, khi dừng $y=x$.
+:::
+
+::: proof
+Quy nạp theo $t$; với $t=0$, hai từ điển chỉ có chuỗi rỗng và $y$ rỗng. Giả sử khẳng định đúng sau cặp $t-1$. Bất biến của MÃ-HÓA-LZ78 là $D[i]$ bằng đoạn đã đọc kể từ vị trí $p_{t-1}$, vì mỗi lần đi xuống cây nối đúng ký tự vừa đọc; nên $x[p_{t-1}+1..p_t]=D[i_t]\,c_t$ (với cặp `EOS`, đoạn đó là $D[i_t]$). Theo giả thiết quy nạp, mã $i_t$ có trong từ điển của bộ giải mã với cùng cụm, nên ĐỌC-CỤM($i_t$) trả $D[i_t]$ và bộ giải mã nối đúng đoạn đó vào $y$. Hai phía cùng gọi THÊM-NÚT($i_t$, $c_t$) với cùng mã mới $\lvert D\rvert$, nên hai từ điển vẫn trùng nhau. $\square$
+:::
+
+::: proposition Mệnh đề 11.14 (Chi phí của LZ78)
+**Giả thiết.** $x\in\Sigma^n$ với $\lvert\Sigma\rvert=256$; MÃ-HÓA-LZ78 phát $\tau$ cặp, với $\tau+1\le M$; TRA-CON và THÊM-NÚT dùng bảng băm với khóa (mã cha, ký tự), dưới giả thiết băm đều và hệ số tải hằng.
+
+**Kết luận.**
+
+- (a) $\tau\le n$.
+- (b) Mã hóa tốn $n$ phép tra con và không quá $\tau$ phép thêm, thời gian kỳ vọng $O(n)$; nếu mỗi nút giữ danh sách con thay cho bảng băm, xấu nhất là $O(n\lvert\Sigma\rvert)$ phép so.
+- (c) Giải mã tốn đúng $n$ phép ghi ký tự và $O(\tau)$ phép thêm, tức $O(n)$.
+- (d) Mỗi cặp tốn $\lceil\log_2M\rceil+9$ bit: trường ký tự nhận 257 giá trị, kể cả `EOS`.
+:::
+
+::: proof
+Các cụm khác rỗng của các cặp nối lại thành $x$, nên $\tau\le n$. Mỗi ký tự gây đúng một phép tra con, mỗi cặp thường một phép thêm, và mỗi phép tốn kỳ vọng $O(1)$ dưới giả thiết băm đều; với danh sách con, một phép tra so với tối đa $\lvert\Sigma\rvert$ con. ĐỌC-CỤM($i_t$) đi $\lvert D[i_t]\rvert$ bước, nên tổng phép ghi bằng tổng độ dài các đoạn, tức $n$. Từ điển có tối đa $\tau+1\le M$ mục, nên mã nhận tối đa $M$ giá trị; ký tự nhận $257$ giá trị, cần $\lceil\log_2M\rceil$ và $\lceil\log_2257\rceil=9$ bit (Bài 08, Mục 1.3). $\square$
+:::
+
+LZ78 dùng $n$ phép tra con, thời gian kỳ vọng $O(n)$, so với cận $nW$ phép so của LZ77. Trên `aabaacabcabcb`, LZ78 tốn 13 phép tra con và sáu cặp với $M=8$ tốn $6\cdot12=72$ bit mà không giữ văn bản nào, so với 120 bit của LZ77 với $W=2$. Mỗi cặp vẫn mang một ký tự thô: với $M=4\,096$, cặp $21$ bit có 9 bit là ký tự và chỉ có lợi khi mô tả hơn $21/8=2{,}625$ ký tự.
+
+<!-- note-topic-id: lec-11-topic-10 -->
+### 3.2 Từ điển nạp sẵn LZW
+
+LZW giữ cách dựng từ điển của LZ78 nhưng bỏ trường ký tự: từ điển được nạp sẵn 256 cụm một byte, mã $0,\ldots,255$ là chính giá trị byte, nên bộ mã hóa chỉ phát mã cụm. Ký tự phá khớp trở thành ký tự đầu của cụm kế, nên bộ giải mã chậm một mục: mục mới chỉ biết được khi đã đọc mã kế. Ký hiệu $\operatorname{first}(s)$ là ký tự đầu của chuỗi $s$.
+
+::: definition Định nghĩa 11.15 (Từ điển nạp sẵn và mã kế tiếp)
+- **Từ điển nạp sẵn** (preloaded dictionary) LZW ban đầu có $D[k]$ là ký tự mang giá trị byte $k$, với $k=0,\ldots,255$.
+- **Mã kế tiếp** $\texttt{next\_code}$ là mã chưa cấp nhỏ nhất, ban đầu 256. Mỗi lần **thêm mục** $s$, hai phía gán $D[\texttt{next\_code}]\leftarrow s$ rồi tăng $\texttt{next\_code}$; mục mới luôn có dạng $D[k]\,c$ với $k<\texttt{next\_code}$ và $c\in\Sigma$.
+:::
+
+Hai phía gọi là đồng bộ khi chúng giữ cùng các mục ở cùng mã. Phi ví dụ: một bộ giải mã thêm mục ngay khi đọc mã đầu 97 phải thêm $256=\mathrm a$ nối ký tự kế, ký tự nó chưa đọc tới, nên không giữ được mục 256 của bộ mã hóa.
+
+::: algorithm Thuật toán 11.16 (Mã hóa LZW: MÃ-HÓA-LZW, TRA-CỤM, THÊM-MỤC)
+**Đầu vào.** Chuỗi $x=x_1\cdots x_n$ trên $\Sigma$, $n\ge1$.
+
+**Đầu ra.** Dãy mã $k_1,\ldots,k_\tau$.
+
+**Giả thiết.** Từ điển không đầy; dòng mã được đóng khung bằng số mã $\tau$.
+
+**Các bước.**
+
+- MÃ-HÓA-LZW($x$):
+  1. Nạp sẵn $D$ theo Định nghĩa 11.15; cụm hiện tại $w\leftarrow x_1$.
+  2. Với mỗi ký tự $c=x_2,\ldots,x_n$:
+     - *tra cụm:* nếu TRA-CỤM($w$, $c$) có, đặt $w\leftarrow w\,c$;
+     - nếu không có: *phát mã* của $w$; *thêm mục* THÊM-MỤC($w$, $c$); đặt $w\leftarrow c$.
+  3. Phát mã của $w$.
+- TRA-CỤM($w$, $c$): trả mã của cụm $w\,c$ nếu có trong $D$; tra trong bảng băm với khóa (mã của $w$, $c$).
+- THÊM-MỤC($w$, $c$): $D[\texttt{next\_code}]\leftarrow w\,c$, ghi khóa (mã của $w$, $c$), tăng $\texttt{next\_code}$.
+
+**Dừng.** Sau $n-1$ lượt *tra cụm*.
+
+**Chi phí.** Mô hình: số lần tra cụm và thêm mục.
+
+| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| 256 | 258 | `aa` | 258 = `b`+`a` = `ba` |
-| 99 | 259 | `c` | 259 = `aa`+`c` = `aac` |
-| 257 | 260 | `ab` | 260 = `c`+`a` = `ca` |
-| 260 | 261 | `ca` | 261 = `ab`+`c` = `abc` |
-| 98 | 262 | `b` | 262 = `ca`+`b` = `cab` |
-| 99 | 263 | `c` | 263 = `b`+`c` = `bc` |
-| 98 | 264 | `b` | 264 = `c`+`b` = `cb` |
-
-**Kiểm tra lại.** Bản giải mã `a`·`a`·`b`·`aa`·`c`·`ab`·`ca`·`b`·`c`·`b` $=$ `aabaacabcabcb`, và các mục 256–264 trùng các mục của Ví dụ 11.6. Mọi mã đọc vào đều nhỏ hơn $\texttt{next\_code}$ lúc đó; chẳng hạn mã 260 được đọc khi $\texttt{next\_code}=261$.
+| tra cụm | $n-1$ | 1 phép tra | $n-1$ phép tra |
+| phát mã, thêm mục | $\tau-1$ | 1 phép thêm | $\tau-1$ phép thêm |
 :::
 
-Độ trễ một mục đặt ra một khả năng: bộ mã hóa phát đúng mã vừa thêm, trong khi bộ giải mã chưa có mục đó. Trong Ví dụ 11.7, không mã vừa thêm nào được phát ngay; trên những đầu vào có dạng "ký tự, chuỗi, ký tự, chuỗi, ký tự" thì có (NG, tr.217). Hai trường hợp như vậy là một trường hợp của NG và một vết đầy đủ.
-
-::: example Ví dụ 11.8 (Mã chưa có trong từ điển của bộ giải mã)
-**(a) Chuỗi IWOMBAT.** Giả sử từ điển đã có mục $300=$ `IWOMBAT`, đầu vào chứa đoạn `IWOMBATIWOMBATIX`, và lúc bộ mã hóa phát 300 thì $\texttt{next\_code}=400$ (NG, tr.217).
-
-- Bộ mã hóa khớp `IWOMBAT`, đọc `I`, thấy `IWOMBATI` chưa có. Nó phát 300, thêm mục 400 = `IWOMBATI`, và mở cụm mới từ `I`.
-- Cụm mới khớp tiếp `IWOMBAT` rồi `IWOMBATI` (mục 400 vừa thêm), đọc `X` và thấy `IWOMBATIX` chưa có. Nó phát 400.
-- Bộ giải mã, chậm một mục, có $\texttt{next\_code}=399$ trước khi đọc 300. Nó đọc 300, xuất `IWOMBAT` và thêm mục 399 là cụm giải mã ngay trước đó nối với `I`; lúc này $\texttt{next\_code}=400$. Mã kế tiếp là 400, chưa có trong từ điển của nó.
-- Cụm của mã 400 là cụm vừa xuất nối với ký tự đầu của chính nó: `IWOMBAT` + `I` $=$ `IWOMBATI`, đúng cụm bộ mã hóa đã thêm.
-
-**(b) Vết đầy đủ.** Giả sử đầu vào là `abababa`, với $\mathrm a\mapsto97$, $\mathrm b\mapsto98$.
-
-- Mã hóa: phát 97, thêm 256 = `ab`; phát 98, thêm 257 = `ba`; khớp `ab` rồi phát 256, thêm 258 = `aba`; khớp `ab`, `aba`, hết chuỗi, phát 258. Dòng mã là $97,98,256,258$.
-- Giải mã: đọc 97, xuất `a`; đọc 98, xuất `b`, thêm 256 = `ab`; đọc 256, xuất `ab`, thêm 257 = `b`+`a` = `ba`; $\texttt{next\_code}=258$.
-- Đọc 258 $=\texttt{next\_code}$: mã chưa có. Cụm vừa xuất là $w=$ `ab`, nên cụm mới là $w\operatorname{first}(w)=$ `ab`+`a` $=$ `aba`; xuất `aba` và thêm 258 = `ab`+`a` = `aba`.
-
-**Kiểm tra lại.** `a`·`b`·`ab`·`aba` $=$ `abababa`, và mục 258 của hai phía cùng là `aba`. Đoạn `ababa` từ vị trí 3 có dạng ký tự $\mathrm a$, chuỗi `b`, ký tự $\mathrm a$, chuỗi `b`, ký tự $\mathrm a$, với cụm `ab` đã có mã 256.
-:::
-
-![Hai hàng bốn cột cho đầu vào giả sử abababa với a = 97, b = 98. Bộ mã hóa: phát 97, thêm 256 = ab; phát 98, thêm 257 = ba; phát 256, thêm 258 = aba; phát 258. Bộ giải mã: đọc 97, xuất a; đọc 98, xuất b, thêm 256 = ab; đọc 256, xuất ab, thêm 257 = ba; ô cuối viền nét đứt: đọc 258 bằng next_code, xuất ab + a = aba, thêm 258 = aba. Mũi tên chéo nối mỗi mục bộ mã hóa thêm với cột kế tiếp của bộ giải mã.](img/lec-11/note-lzw-ma-chua-co.svg)
-
-Trên hình, mỗi mũi tên chéo nối một mục bộ mã hóa thêm với cột mà bộ giải mã thêm cùng mục đó, luôn lệch sang phải một cột. Ở cột cuối, bộ mã hóa phát mã 258 mà nó vừa thêm ở cột trước, nên bộ giải mã nhận mã 258 trước khi kịp thêm mục 258. Thuật toán giải mã dưới đây có một nhánh riêng cho trường hợp đó.
-
-::: algorithm Thuật toán 11.20 (Giải mã LZW)
-**Đầu vào.** Dòng mã $k_1,\ldots,k_\tau$.
+::: algorithm Thuật toán 11.17 (Giải mã LZW: GIẢI-MÃ-LZW)
+**Đầu vào.** Dãy mã $k_1,\ldots,k_\tau$, $\tau\ge1$.
 
 **Đầu ra.** Chuỗi $y$.
 
-**Giả thiết.** Dòng mã được đóng khung và không bị hỏng; hai phía dùng cùng từ điển nạp sẵn và cùng mã đầu 256.
+**Giả thiết.** Dòng mã do Thuật toán 11.16 sinh và không bị hỏng.
 
 **Các bước.**
 
-1. Nạp sẵn $D[v]$ cho $v=0,\ldots,255$; đặt $\texttt{next\_code}\leftarrow256$. Nếu $\tau =0$, trả về $y$ rỗng.
-2. Nếu $k_1\ge256$, báo dòng hỏng và dừng. Ngược lại, đặt $w\leftarrow D[k_1]$ và $y\leftarrow w$.
-3. Với mỗi $t=2,\ldots,\tau$, với $k=k_t$:
-   1. Nếu $k<\texttt{next\_code}$, đặt $e\leftarrow D[k]$.
-   2. Nếu $k=\texttt{next\_code}$, đặt $e\leftarrow w\operatorname{first}(w)$.
-   3. Nếu $k>\texttt{next\_code}$, báo dòng hỏng và dừng.
-   4. Nối $e$ vào $y$; gán $D[\texttt{next\_code}]\leftarrow w\operatorname{first}(e)$, tăng $\texttt{next\_code}$ thêm 1; đặt $w\leftarrow e$.
-4. Trả về $y$.
+1. Nạp sẵn $D$; $w\leftarrow D[k_1]$; $y\leftarrow w$.
+2. Với $t=2,\ldots,\tau$, đặt $k\leftarrow k_t$:
+   - *mã đã có:* nếu $k<\texttt{next\_code}$, đặt $e\leftarrow D[k]$;
+   - *mã chưa có:* nếu $k=\texttt{next\_code}$, đặt $e\leftarrow w\,\operatorname{first}(w)$;
+   - nếu $k>\texttt{next\_code}$, báo dòng hỏng và dừng;
+   - *xuất:* nối $e$ vào $y$;
+   - *thêm mục:* THÊM-MỤC($w$, $\operatorname{first}(e)$); đặt $w\leftarrow e$.
+3. Trả $y$.
 
-**Dừng.** Sau $\tau$ mã, hoặc khi gặp mã hỏng.
+**Dừng.** Sau $\tau-1$ lượt đọc mã, hoặc khi gặp mã hỏng.
 
-**Trường hợp biên.** $\tau =1$ chỉ xuất một byte. Ở nhánh 3.2, $\operatorname{first}(e)=\operatorname{first}(w)$, nên mục thêm ở bước 3.4 cũng là $w\operatorname{first}(w)=e$.
+**Trường hợp biên.** Mã đầu tiên luôn là một byte, vì cụm đầu của bộ mã hóa là $x_1$; mục đầu tiên được thêm ở lượt $t=2$.
 
-**Chi phí.** Mô hình: đếm phép ghi một ký tự, khi mỗi mục lưu (mã cha, ký tự) và cụm được đọc bằng cách đi lên gốc rồi đảo thứ tự.
+**Chi phí.** Mô hình: số ký tự được ghi; mỗi lượt ghi $\lvert e\rvert$ ký tự ra $y$ và $\lvert w\rvert+1$ ký tự cho mục mới, tổng $O(n)$ khi mục mới được lưu dạng (mã của $w$, ký tự).
+:::
 
-| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
+::: example Ví dụ 11.6 (LZW trên chuỗi aabaacabcabcb)
+**Dữ kiện.** $x=$ `aabaacabcabcb`, $n=13$; mã byte $\mathrm a=97$, $\mathrm b=98$, $\mathrm c=99$; $\texttt{next\_code}=256$.
+
+**Mã hóa.** Mỗi hàng là một lần *phát mã*; cột $c$ là ký tự làm TRA-CỤM thất bại:
+
+| $w$ | $c$ | Mã phát | Mục thêm |
 |---|---|---|---|
-| 3.1–3.2, dựng $e$ | $\tau -1$ | $\lvert e\rvert$ bước đi lên, hoặc chép $w$ | $O(n)$ |
-| 3.4, nối $e$, thêm mục | $\tau -1$ | $\lvert e\rvert$ phép ghi cộng $O(1)$ | $O(n)$ |
+| `a` | $\mathrm a$ | 97 | 256 = `aa` |
+| `a` | $\mathrm b$ | 97 | 257 = `ab` |
+| `b` | $\mathrm a$ | 98 | 258 = `ba` |
+| `aa` | $\mathrm c$ | 256 | 259 = `aac` |
+| `c` | $\mathrm a$ | 99 | 260 = `ca` |
+| `ab` | $\mathrm c$ | 257 | 261 = `abc` |
+| `ca` | $\mathrm b$ | 260 | 262 = `cab` |
+| `b` | $\mathrm c$ | 98 | 263 = `bc` |
+| `c` | $\mathrm b$ | 99 | 264 = `cb` |
+| `b` | (hết chuỗi) | 98 | |
+
+**Giải mã.** Mỗi hàng là một lượt của GIẢI-MÃ-LZW; mục thêm là $w\,\operatorname{first}(e)$:
+
+| $k$ | $e$ | Mục thêm |
+|---|---|---|
+| 97 | `a` | |
+| 97 | `a` | 256 = `aa` |
+| 98 | `b` | 257 = `ab` |
+| 256 | `aa` | 258 = `ba` |
+| 99 | `c` | 259 = `aac` |
+| 257 | `ab` | 260 = `ca` |
+| 260 | `ca` | 261 = `abc` |
+| 98 | `b` | 262 = `cab` |
+| 99 | `c` | 263 = `bc` |
+| 98 | `b` | 264 = `cb` |
+
+**Kết luận.** Nối cột $e$ được `aabaacabcabcb`. Mục 256 được bộ mã hóa thêm khi phát mã đầu, còn bộ giải mã thêm nó ở lượt đọc mã thứ hai; ở hàng mã 260, mục 260 vừa được thêm ở lượt trước, nên mã đã có.
 :::
 
-Nhánh 3.2 dựa vào khẳng định rằng khi mã chưa có, cụm của nó phải là $w\operatorname{first}(w)$. Nhánh 3.3 dựa vào khẳng định rằng mã lớn hơn $\texttt{next\_code}$ không bao giờ xuất hiện trong một dòng đúng. Hai khẳng định đó được chứng minh như sau.
+::: example Ví dụ 11.7 (Mã chưa có trong từ điển của bộ giải mã)
+**Dữ kiện.** $x=$ `abababa`. MÃ-HÓA-LZW phát $97$, $98$, $256$, $258$ và thêm $256=$ `ab`, $257=$ `ba`, $258=$ `aba`.
 
-::: lemma Bổ đề 11.21 (Độ trễ một mục)
-**Giả thiết.** $k_1,\ldots,k_\tau$ là dòng mã do Thuật toán 11.19 sinh ra từ $x$, với các cụm $w_t=D[k_t]$; từ điển không giới hạn.
+**Giải mã ba mã đầu.** $97$ cho $w=$ `a`. Mã $98$ đã có: $e=$ `b`, thêm $256=$ `ab`. Mã $256$ đã có: $e=$ `ab`, thêm $257=$ `ba`, $w=$ `ab`, $\texttt{next\_code}=258$.
 
-**Kết luận.**
+**Mã chưa có.** Mã thứ tư là $258=\texttt{next\_code}$: bộ giải mã chưa có mục 258. Nhánh *mã chưa có* đặt $e=w\,\operatorname{first}(w)=$ `ab`·`a` $=$ `aba`, xuất `aba` và thêm $258=$ `aba`.
 
-- (a) Với $1\le t<\tau$, bộ mã hóa thêm mục $255+t$ khi phát $k_t$, và $D[255+t]=w_t\operatorname{first}(w_{t+1})$.
-- (b) Với $1\le t<\tau$, $k_{t+1}\le255+t$.
-- (c) Khi Thuật toán 11.20 đọc $k_{t+1}$, nó đã thêm đúng $t-1$ mục, nên $\texttt{next\_code}=255+t$.
+**Kết luận.** $y=$ `a`·`b`·`ab`·`aba` $=$ `abababa`. Mã 258 đến khi bộ giải mã mới có tới mục 257 vì bộ mã hóa dùng mục 258 ngay ở lần phát mã sau khi thêm nó.
+:::
 
-**Điều kiện áp dụng.** Hai phía bắt đầu với $\texttt{next\_code}=256$ và mỗi mã trừ mã cuối thêm đúng một mục.
+![LZW trên abababa: bộ giải mã thêm mỗi mục chậm một cột so với bộ mã hóa; mã cuối 258 bằng next_code, giải thành aba.](img/lec-11/note-lzw-ma-chua-co.svg)
 
-**Phạm vi.** Bổ đề chỉ đếm mục; nó không nói nội dung các mục của bộ giải mã đúng.
+Mũi tên chéo trên hình cho thấy mỗi mục đến bộ giải mã chậm một cột; ở cột cuối, mã 258 đến cùng lúc với mục của chính nó.
+
+Thuật toán 11.16 và 11.17 ứng với hai hàm sau. Bộ mã hóa giữ `w` là mã của cụm hiện tại, và bảng băm `D` chứa các mục từ 256 với khóa (mã của `w`, ký tự) của TRA-CỤM.
+
+```python fold
+def ma_hoa_lzw(x):
+    """MÃ-HÓA-LZW: trả danh sách mã; mã 0..255 là các cụm một byte.
+
+    w giữ mã của cụm hiện tại; D chỉ chứa các mục từ 256, khóa (mã w, c),
+    nên mỗi lần TRA-CỤM là một phép tra bảng băm.
+    """
+    D, next_code, w, ma = {}, 256, None, []
+    for c in x:
+        if w is None:
+            w = ord(c)                       # cụm một ký tự, có sẵn
+            continue
+        j = D.get((w, c))                    # tra cụm
+        if j is not None:
+            w = j
+        else:
+            ma.append(w)                     # phát mã của w
+            D[(w, c)] = next_code            # thêm mục
+            next_code += 1
+            w = ord(c)
+    if w is not None:
+        ma.append(w)
+    return ma
+```
+
+```python fold
+def giai_ma_lzw(ma):
+    """GIẢI-MÃ-LZW: trả chuỗi tái tạo; xử lý mã chưa có (Ví dụ 11.7)."""
+    if not ma:
+        return ""
+    D = {k: chr(k) for k in range(256)}
+    next_code = 256
+    w = D[ma[0]]
+    y = [w]
+    for k in ma[1:]:
+        if k in D:
+            e = D[k]
+        elif k == next_code:                 # mã chưa có
+            e = w + w[0]
+        else:
+            raise ValueError("dòng mã hỏng")
+        y.append(e)
+        D[next_code] = w + e[0]              # thêm mục chậm một bước
+        next_code += 1
+        w = e
+    return "".join(y)
+```
+
+Gọi `ma_hoa_lzw("aabaacabcabcb")` cho `[97, 97, 98, 256, 99, 257, 260, 98, 99, 98]`; `giai_ma_lzw([97, 98, 256, 258])` dùng nhánh `elif` ở mã 258 và trả `"abababa"`.
+
+<!-- note-topic-id: lec-11-topic-11 -->
+### 3.3 Tính đúng và chi phí của LZW
+
+Tính đúng của LZW dựa vào việc mã chưa có của Ví dụ 11.7 chỉ xảy ra ở một dạng, khôi phục được.
+
+::: proposition Mệnh đề 11.18 (Mã chưa có trong từ điển của bộ giải mã)
+**Giả thiết.** $k_1,\ldots,k_\tau$ do Thuật toán 11.16 sinh từ $x$; $w_t=D[k_t]$ là cụm mà bộ mã hóa phát ở lần thứ $t$; trước lượt $t\ge2$, bộ giải mã có đúng các mục mà bộ mã hóa thêm ở $t-2$ lần phát mã đầu, và $w=w_{t-1}$.
+
+**Kết luận.** $k_t\le\texttt{next\_code}$ của bộ giải mã. Nếu $k_t=\texttt{next\_code}$ thì $w_t=w\,\operatorname{first}(w)$; khi đó, với $\chi=\operatorname{first}(w)$ và $w=\chi S$, chuỗi $x$ chứa đoạn liên tiếp $\chi S\chi S\chi$.
 :::
 
 ::: proof
-**Bước 1 (mục thứ $t$ của bộ mã hóa).** Bộ mã hóa thêm một mục mỗi lần phát mã ở bước 2.2, bắt đầu từ mã 256, nên khi phát $k_t$ nó thêm mục $256+(t-1)=255+t$. Mục đó là $w\,c$ với $w=w_t$ và $c$ là ký tự vừa đọc; sau đó $w\leftarrow c$, nên cụm kế tiếp $w_{t+1}$ bắt đầu bằng $c$, tức $c=\operatorname{first}(w_{t+1})$. Đó là (a).
+**Đếm mục.** Bộ mã hóa thêm một mục sau mỗi lần phát mã trừ lần cuối. Khi phát $k_t$, nó đã thêm $t-1$ mục, mã $256,\ldots,254+t$; bộ giải mã đã thêm $t-2$ mục, nên $\texttt{next\_code}=254+t$. Mọi mã bộ mã hóa dùng đều có trong từ điển của nó, nên $k_t\le254+t=\texttt{next\_code}$.
 
-**Bước 2 (mã lớn nhất có thể).** Khi bộ mã hóa phát $k_{t+1}$, nó đã thêm các mục $256,\ldots,255+t$ ở $t$ lần phát trước, và $w_{t+1}$ là một cụm có trong $D$ lúc đó. Vậy $k_{t+1}\le255+t$. Đó là (b).
+**Mục chưa có.** Nếu $k_t=254+t$, đó là mục bộ mã hóa thêm ngay sau lần phát $w_{t-1}$, có dạng $w_{t-1}\,c$ với $c$ là ký tự đứng ngay sau $w_{t-1}$ trong $x$, tức $c=\operatorname{first}(w_t)$. Vậy $w_t=w_{t-1}\,c$; vì $w_{t-1}$ khác rỗng, ký tự đầu của $w_t$ là ký tự đầu của $w_{t-1}$, nên $c=\operatorname{first}(w)$ và $w_t=w\,\operatorname{first}(w)$.
 
-**Bước 3 (bộ giải mã).** Thuật toán 11.20 không thêm mục khi đọc $k_1$ và thêm đúng một mục khi đọc mỗi $k_2,\ldots,k_t$. Trước khi đọc $k_{t+1}$, nó đã thêm $t-1$ mục, nên $\texttt{next\_code}=256+(t-1)=255+t$. Đó là (c). $\square$
+**Dạng chuỗi.** $w_{t-1}=\chi S$ và $w_t=\chi S\chi$ đứng liền nhau trong $x$, cho đoạn $\chi S\chi S\chi$. $\square$
 :::
 
-Điều kiện "mỗi mã trừ mã cuối thêm đúng một mục" được dùng ở Bước 1 và Bước 3. Khi từ điển đầy và hai phía ngừng thêm mục, công thức $255+t$ không còn đúng, và độ trễ một mục chỉ còn giữ tới lúc từ điển đầy.
+Ở Ví dụ 11.7, $w=$ `ab`, $\chi=\mathrm a$, $S=\mathrm b$, và đoạn $\chi S\chi S\chi=$ `ababa` nằm ở vị trí 3–7 của `abababa`. Một nhầm lẫn thường gặp là cho rằng bộ giải mã LZW luôn có sẵn mục của mã vừa đọc; theo mệnh đề, mục đó có thể chưa có, nhưng chỉ khi nó là mục kế tiếp, và nội dung của nó suy được từ $w$.
 
-::: proposition Mệnh đề 11.22 (Mã chưa có trong từ điển của bộ giải mã)
-**Giả thiết.** Như Bổ đề 11.21; $1\le t<\tau$.
+::: theorem Định lý 11.19 (LZW khôi phục đúng)
+**Giả thiết.** $x\in\Sigma^n$, $n\ge1$; $k_1,\ldots,k_\tau$ do Thuật toán 11.16 sinh từ $x$ được giải bằng Thuật toán 11.17.
 
-**Kết luận.** (a) Thuật toán 11.20 không bao giờ đọc mã $k_{t+1}>\texttt{next\_code}$. (b) Nếu $k_{t+1}=\texttt{next\_code}=255+t$ thì $w_{t+1}=w_t\operatorname{first}(w_t)$.
-
-**Điều kiện áp dụng.** Dòng mã do Thuật toán 11.19 sinh ra và không bị hỏng.
-
-**Phạm vi.** Mã $k_{t+1}=255+t$ chỉ xảy ra khi đầu vào có đoạn $\chi\,S\,\chi\,S\,\chi$, với $\chi$ là một ký tự, $S$ là một chuỗi và cụm $\chi\,S$ đã có trong từ điển; trên dòng hỏng, mọi mã đều có thể xuất hiện.
+**Kết luận.** Thuật toán 11.17 không báo hỏng và trả $y=x$.
 :::
 
 ::: proof
-**Bước 1 (không có mã lớn hơn).** Theo Bổ đề 11.21(b) và (c), $k_{t+1}\le255+t=\texttt{next\_code}$. Đó là (a).
-
-**Bước 2 (cụm bắt đầu bằng $w_t$).** Nếu $k_{t+1}=255+t$, theo Bổ đề 11.21(a),
-$$
-\begin{aligned}
-w_{t+1}&=D[255+t]\\
-&=w_t\operatorname{first}(w_{t+1}),
-\end{aligned}
-$$
-nên $w_{t+1}$ bắt đầu bằng $w_t$.
-
-**Bước 3 (ký tự cuối).** Vì $w_t$ khác rỗng và là tiền tố của $w_{t+1}$, $\operatorname{first}(w_{t+1})=\operatorname{first}(w_t)$. Thay vào đẳng thức của Bước 2 được $w_{t+1}=w_t\operatorname{first}(w_t)$. Đó là (b). $\square$
+Quy nạp theo $t$ như chứng minh Định lý 11.13, với từ điển của bộ giải mã chậm một mục: sau lượt xử lý $k_t$, $y=w_1\cdots w_t$, $w=w_t$, và bộ giải mã có đúng $t-1$ mục đầu của bộ mã hóa. Với $t=1$, $k_1$ là một byte. Nếu $k_t<\texttt{next\_code}$, giả thiết quy nạp cho $D[k_t]=w_t$; nếu không, Mệnh đề 11.18 cho $k_t=\texttt{next\_code}$ và $e=w\,\operatorname{first}(w)=w_t$. Bộ giải mã nối $w_t$ vào $y$ và thêm $w_{t-1}\operatorname{first}(w_t)$, đúng mục thứ $t-1$ của bộ mã hóa. Khi $t=\tau$, $y=w_1\cdots w_\tau=x$. $\square$
 :::
 
-Đặt $\chi=\operatorname{first}(w_t)$ và $w_t=\chi\,S$. Mệnh đề 11.22(b) cho $w_{t+1}=\chi\,S\,\chi$, nên đầu vào chứa liền nhau $w_tw_{t+1}=\chi\,S\,\chi\,S\,\chi$, đúng dạng "ký tự, chuỗi, ký tự, chuỗi, ký tự" của NG. Ở Ví dụ 11.8(b), $w_t=$ `ab`, $\chi=\mathrm a$, $S=$ `b`. Vì vậy nhánh 3.2 trả về cụm duy nhất phù hợp với dòng mã.
+::: proposition Mệnh đề 11.20 (Chi phí của LZW)
+**Giả thiết.** $x\in\Sigma^n$, $n\ge1$; Thuật toán 11.16 phát $\tau$ mã; từ điển có tối đa $M=2^b$ mục và mỗi mã ghi bằng $b$ bit; TRA-CỤM dùng bảng băm dưới giả thiết băm đều và hệ số tải hằng.
 
-::: theorem Định lý 11.23 (LZW khôi phục đúng)
-**Giả thiết.** $x$ là chuỗi byte độ dài $n\ge1$; $k_1,\ldots,k_\tau$ là dòng mã do Thuật toán 11.19 sinh ra từ $x$ với các cụm $w_t=D[k_t]$; Thuật toán 11.20 giải dòng mã đó.
-
-**Kết luận.** Với mọi $t=1,\ldots,\tau$, sau khi Thuật toán 11.20 xử lý $k_t$: (a) $y=w_1\cdots w_t$; (b) $w=w_t$; (c) các mục $256,\ldots,254+t$ của bộ giải mã trùng các mục cùng mã của bộ mã hóa. Nói riêng, Thuật toán 11.20 trả về $y=x$.
-
-**Điều kiện áp dụng.** Hai phía dùng cùng từ điển nạp sẵn, cùng mã đầu 256, cùng quy tắc thêm mục; dòng mã được đóng khung và không bị hỏng trên đường truyền.
-
-**Phạm vi.** Định lý giả thiết từ điển không giới hạn; với từ điển $M$ mục, hai phía còn phải dùng chung quy tắc xử lý từ điển đầy.
+**Kết luận.** (a) $\tau\le n$. (b) Mã hóa tốn $n-1$ phép tra cụm và $\tau-1$ phép thêm, thời gian kỳ vọng $O(n)$. (c) Giải mã tốn $O(n)$ phép ghi. (d) Dòng nén dài $b\tau$ bit, ngắn hơn $8n$ bit thô khi các mã mô tả trung bình hơn $b/8$ ký tự.
 :::
 
 ::: proof
-Quy nạp theo $t$.
-
-**Bước 1 (cơ sở $t=1$).** Khi bộ mã hóa phát $k_1$, từ điển chỉ có các cụm một byte, nên $w_1=x_1$ và $k_1<256$. Bước 2 của Thuật toán 11.20 đặt $w=y=D[k_1]=w_1$. Với $t=1$, dãy mục $256,\ldots,255$ rỗng nên (c) đúng.
-
-**Bước 2 (cụm $e$ đúng).** Giả sử (a), (b), (c) đúng sau $k_t$, $t<\tau$. Khi đọc $k_{t+1}$, theo Bổ đề 11.21(c), $\texttt{next\_code}=255+t$, và theo Mệnh đề 11.22(a), $k_{t+1}\le255+t$.
-
-- Nếu $k_{t+1}<255+t$, mục $k_{t+1}$ có trong từ điển của bộ giải mã và theo (c) trùng mục của bộ mã hóa, nên $e=D[k_{t+1}]=w_{t+1}$.
-- Nếu $k_{t+1}=255+t$, nhánh 3.2 cho $e=w\operatorname{first}(w)=w_t\operatorname{first}(w_t)$ theo (b), và theo Mệnh đề 11.22(b) đó là $w_{t+1}$.
-
-**Bước 3 (mục mới đúng).** Bước 3.4 nối $e=w_{t+1}$ vào $y$, cho (a) với $t+1$, và đặt $w=w_{t+1}$, cho (b). Mục thêm có mã $255+t$ và nội dung $w_t\operatorname{first}(w_{t+1})$, theo Bổ đề 11.21(a) trùng mục $255+t$ của bộ mã hóa, cho (c).
-
-**Bước 4 (kết thúc).** Sau $k_\tau$, $y=w_1\cdots w_\tau =x$ theo Định nghĩa 11.18. $\square$
+Như Mệnh đề 11.14, $\tau\le n$. Vòng *tra cụm* của Thuật toán 11.16 chạy $n-1$ lần, mỗi lần một phép tra kỳ vọng $O(1)$, và thêm mục ở $\tau-1$ lần phát mã đầu. Bộ giải mã ghi mỗi ký tự của $y$ một lần, tổng $n$, và mỗi mục mới lưu dạng (mã của $w$, ký tự) tốn $O(1)$. Dòng $\tau$ mã $b$ bit ngắn hơn $8n$ khi $b\tau<8n$, tức $n/\tau>b/8$. $\square$
 :::
 
-Các điều kiện của định lý được dùng ở Bước 2 và Bước 3 của chứng minh:
+Điểm hòa vốn là $9/8=1{,}125$ ký tự mỗi mã với $b=9$ và $1{,}5$ với $b=12$, so với $2{,}625$ ký tự mỗi cặp LZ78 với $M=4\,096$.
 
-- bỏ "cùng mã đầu 256": Bổ đề 11.21(c) không còn đúng và mọi mã cụm lệch nhau; một bộ giải mã dành mã 256 cho kết thúc dòng đọc mã 256 của Ví dụ 11.6 thành lệnh dừng;
-- bỏ "không bị hỏng": một mã lớn hơn $\texttt{next\_code}$ có thể xuất hiện, Mệnh đề 11.22(a) không áp dụng, và nhánh 3.3 dừng thay vì trả chuỗi sai;
-- bỏ nhánh 3.2 khỏi bộ giải mã: dòng $97,98,256,258$ của Ví dụ 11.8(b) không giải được, vì Bước 2 cần Mệnh đề 11.22(b) cho mã 258.
+::: remark Nhận xét 11.21 (Trong thực hành: từ điển đầy và độ rộng mã)
+Thuật toán 11.16 giả thiết từ điển không đầy. Bộ lọc `LZWDecode` của PDF dùng mã 9 tới 12 bit, mã 256 xóa bảng, 257 kết thúc, mục mới từ 258 tới 4095, và bộ mã hóa phát mã xóa bảng khi bảng đầy (ISO 32000-1, §7.4.4.2). Chương trình `compress` của UNIX xóa từ điển khi tỷ lệ nén xấu đi (Nelson và Gailly 1996, Chương 9).
+:::
 
-So với Định lý 11.15, bất biến (c) chậm một mục: sau mã thứ $t$, bộ giải mã LZW mới có các mục tới $254+t$. Giá phải trả cho việc bỏ ký tự thô là nhánh 3.2 cùng Mệnh đề 11.22.
+::: exercise Bài tập 11.3 (LZW cho chuỗi ␣WED␣WE␣WEE␣WEB␣WET)
+Chuỗi gồm 19 ký tự `␣WED␣WE␣WEE␣WEB␣WET`, mã byte của `␣` là 32, $\mathrm B=66$, $\mathrm D=68$, $\mathrm E=69$, $\mathrm T=84$, $\mathrm W=87$ (Nelson và Gailly 1996, Chương 9). (a) Chạy Thuật toán 11.16, cho dãy mã và các mục thêm. (b) Giải mã dãy mã bằng Thuật toán 11.17 và chỉ ra lượt nào, nếu có, gặp mã chưa có. (c) Tính số bit với mã 9 bit.
+:::
+
+::: hint
+Mục 256 là `␣W` và được dùng lại mỗi khi gặp `␣W`.
+:::
+
+::: solution
+**Câu (a).** Mười hai mã $32$, $87$, $69$, $68$, $256$, $69$, $260$, $261$, $257$, $66$, $260$, $84$ và mười một mục $256=$ `␣W`, $257=$ `WE`, $258=$ `ED`, $259=$ `D␣`, $260=$ `␣WE`, $261=$ `E␣`, $262=$ `␣WEE`, $263=$ `E␣W`, $264=$ `WEB`, $265=$ `B␣`, $266=$ `␣WET`.
+
+**Câu (b).** Các mã xuất lần lượt `␣`, `W`, `E`, `D`, `␣W`, `E`, `␣WE`, `E␣`, `WE`, `B`, `␣WE`, `T`. Không lượt nào gặp mã chưa có: chẳng hạn mã 260 ở lượt 7 đã được thêm ở lượt 6 (`␣W` nối `E`).
+
+**Câu (c).** $12\cdot9=108$ bit so với $152$ bit thô.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Trong chứng minh Mệnh đề 11.18, vì sao ký tự đầu của $w_t$ bằng ký tự đầu của $w_{t-1}$ khi $k_t=\texttt{next\_code}$?
+2. Một bộ giải mã LZW bỏ nhánh *mã chưa có* và báo hỏng mỗi khi $k\ge\texttt{next\_code}$. Bộ giải mã đó có giải được dòng mã của chuỗi `aaaa` không?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Khi $k_t=\texttt{next\_code}$, cụm $w_t$ chính là mục $w_{t-1}c$ vừa được bộ mã hóa thêm, nên $w_t$ bắt đầu bằng $w_{t-1}$, và $w_{t-1}$ khác rỗng.
+2. Không. MÃ-HÓA-LZW phát $97$, $256$, $97$ với $256=$ `aa`. Khi đọc $256$, bộ giải mã có $\texttt{next\_code}=256$ và chưa có mục 256, nên bộ giải mã thiếu nhánh này báo hỏng; nhánh *mã chưa có* cho $e=$ `a`·`a` $=$ `aa`.
+:::
+
+LZ78 và LZW nhớ cụm ở mọi khoảng cách với chi phí kỳ vọng $O(n)$ và tối đa $M$ mục, nhưng cả ba bộ nén của Mục 2 và Mục 3 chỉ dùng lại cụm khớp đúng từng byte. Trên ảnh chụp, trong khoảng 20 điểm ảnh liền nhau thường có một hai điểm lệch một mức xám so với lần xuất hiện trước, nên cụm khớp ngắn (Nelson và Gailly 1996, Chương 11).
+
+## 4. Nén ảnh có ngưỡng sai số: biến đổi cosine rời rạc và lượng tử hóa
+
+Cần nén ảnh xám CHEETAH.GS, $64\,000$ điểm ảnh 8 bit, xuống ít bit nhất sao cho sai số RMS của ảnh tái tạo không vượt ngưỡng $\varepsilon$, khi bộ nén chỉ giữ vài hàng điểm ảnh và thời gian tỷ lệ với số điểm ảnh.
 
 <!-- note-topic-id: lec-11-topic-12 -->
-### 4.3 Chi phí và độ rộng mã cố định
+### 4.1 Tính chất của bài toán: mất dữ liệu là bắt buộc, biến đổi giữ sai số
 
-Thuật toán 11.19 và 11.20 có cùng cấu trúc với LZ78, nên chi phí thời gian cũng tuyến tính kỳ vọng. Số bit thì khác: mỗi mã chỉ có một trường, rộng $b$ bit với từ điển $M=2^b$ mục.
+Tính chất thứ nhất cho biết vì sao bài toán chỉ đòi sai số nhỏ thay vì khôi phục đúng.
 
-::: proposition Mệnh đề 11.24 (Chi phí của LZW)
-**Giả thiết.** Như Định lý 11.23; dòng có $\tau$ mã, mỗi mã rộng $b$ bit với $M=2^b$ đủ chứa mọi mục; phép tra ở bước 2.1 của Thuật toán 11.19 dùng bảng băm với khóa (mã cha, ký tự), dưới giả thiết băm đều và hệ số tải không quá một hằng $\alpha<1$; mỗi mục lưu (mã, mã cha, ký tự).
+::: proposition Mệnh đề 11.22 (Rút ngắn mọi ảnh buộc phải tái tạo sai)
+**Giả thiết.** Bộ nén $\varphi$ biến mỗi ảnh $m$ điểm 8 bit thành một chuỗi bit ngắn hơn $8m$ bit; bộ giải nén $\psi$ là một hàm.
 
-**Kết luận.**
-
-- (a) Mã hóa tốn $n-1$ phép tra và $\tau -1$ phép thêm, thời gian kỳ vọng $O(n)$.
-- (b) Giải mã tốn $O(n)$ phép ghi ký tự trong trường hợp xấu nhất.
-- (c) Bộ nhớ của mỗi phía là $O(M)$ mục.
-- (d) Dòng mã dài $\tau b$ bit, với $\tau \le n$.
-
-**Điều kiện áp dụng.** Phần kỳ vọng của (a) cần giả thiết băm đều (CLRS, Chương 11).
-
-**Phạm vi.** Mệnh đề không cho $\tau$ trên một đầu vào cụ thể; $\tau$ nhỏ khi đầu vào có cụm lặp dài.
+**Kết luận.** Tồn tại ảnh $x$ với $\psi(\varphi(x))\ne x$.
 :::
 
 ::: proof
-**Bước 1 (mã hóa).** Theo bảng chi phí của Thuật toán 11.19, có $n-1$ phép tra và $\tau -1$ phép thêm, mỗi phép tốn thời gian kỳ vọng $O(1)$ với bảng băm có hệ số tải hằng (CLRS, Chương 11). Vì $\tau \le n$, tổng kỳ vọng là $O(n)$.
-
-**Bước 2 (giải mã).** Mỗi mã $k_t$ với $t\ge2$ cho cụm $e=w_t$; đọc $e$ bằng cách đi lên cây tốn $\lvert w_t\rvert$ bước, rồi ghi $\lvert w_t\rvert$ ký tự theo thứ tự đảo bằng một ngăn xếp (NG, tr.221). Ở nhánh 3.2, $e$ được chép từ $w$ cộng một ký tự, cũng $\lvert w_t\rvert$ phép ghi. Tổng $\sum_t\lvert w_t\rvert=n$.
-
-**Bước 3 (bộ nhớ và số bit).** Từ điển có tối đa $M$ mục, mỗi mục ba trường. Mỗi mã chiếm $b$ bit; mỗi cụm khác rỗng nên $\tau \le n$. $\square$
+Theo lập luận của Mệnh đề 10.2, có $2^{8m}$ ảnh nhưng chỉ $2^{8m}-1$ chuỗi bit ngắn hơn $8m$ bit, nên hai ảnh $x\ne x'$ có cùng $\varphi(x)=\varphi(x')$; $\psi$ trả cùng một ảnh cho cả hai, và ảnh đó khác ít nhất một trong hai. $\square$
 :::
 
-Trên `aabaacabcabcb`, nếu hai phía thống nhất mã 9 bit, dòng mã dài $10\cdot9=90$ bit, so với $13\cdot8=104$ bit của chuỗi gốc. Một cụm có lợi khi nó dài hơn $9/8$ ký tự, tức ít nhất hai ký tự; ở Ví dụ 11.6 chỉ ba trong mười mã ứng với cụm hai ký tự.
+Tính chất thứ hai đến từ dữ liệu: trên ảnh chụp, các điểm ảnh kề nhau thường gần bằng nhau, nên một khối $8\times8$ gần với độ sáng trung bình của nó cộng vài biến thiên chậm. DCT viết lại khối thành 64 hệ số, mỗi hệ số đo khối giống một mẫu cosine tới mức nào. Gọi **năng lượng** của khối $A$ là $\sum_{\xi,\eta}A_{\xi\eta}^2$; khi năng lượng dồn vào vài hệ số, các hệ số nhỏ ghi với bước lớn mà sai số ảnh vẫn nhỏ.
 
-::: remark Nhận xét 11.25 (Trong thực hành)
-- **LZW12.** Chương trình LZW12.C của NG dùng mã cố định $b=12$ bit, tức $4\,096$ mã. Nó dành mã 256 cho `END_OF_STREAM`, nên mã cụm đầu tiên là 257 và mọi mã cụm lệch thêm 1 so với mã cụm đầu tiên 256; khi $\texttt{next\_code}$ vượt $4\,095$, chương trình ngừng thêm mục (NG, tr.220–224).
-- **Bảng băm.** Mỗi nút của cây lưu (mã, mã cha, ký tự) trong một mảng băm cỡ $5\,021$, một số nguyên tố lớn hơn $2^{12}$ ít nhất 20%; xung đột được giải bằng địa chỉ mở (NG, tr.218–219). Mảng chứa tối đa $4\,095-257+1=3\,839$ cụm, nên hệ số tải $\alpha$ không quá $3\,839/5\,021\approx0{,}765$. Nếu hàm băm thỏa giả thiết băm đều, một lần tìm không thành công cần kỳ vọng không quá $1/(1-\alpha)\approx4{,}25$ lần dò (CLRS, Chương 11). Hàm băm của LZW12.C ghép mã cha với ký tự bằng phép dịch bit và phép XOR, nên không thỏa giả thiết đó; NG chỉ ghi nhận nó chạy khá tốt (NG, tr.219).
-- **Tệp ngắn.** Với mã 9 bit, chuỗi 19 ký tự `␣WED␣WE␣WEE␣WEB␣WET` còn 13,5 byte vì chuỗi này có nhiều cụm lặp; trên dữ liệu thật, LZW thường chỉ bắt đầu nén sau khi đã đọc khoảng một trăm byte (NG, tr.215). Mã rộng hơn cho phép từ điển lớn hơn nhưng làm tệp nhỏ thiệt (NG, tr.212).
-- **Ứng dụng.** Chương trình `compress` của UNIX dùng LZW (NG, tr.214); định dạng ảnh GIF dùng một biến thể LZW (NG, tr.170).
+::: definition Định nghĩa 11.23 (Dịch mức, ma trận DCT, DCT và IDCT)
+- **Dịch mức** (level shift) khối điểm ảnh $P=(P_{\xi\eta})$, $P_{\xi\eta}\in\{0,\ldots,255\}$, cho $A=P-128$, tức $A_{\xi\eta}=P_{\xi\eta}-128$.
+- **Ma trận DCT** $T=(T_{u\xi})$, $u,\xi\in\{0,\ldots,7\}$, có $T_{u\xi}=\gamma(u)\cos\frac{(2\xi+1)u\pi}{16}$ với $\gamma(0)=1/\sqrt8$ và $\gamma(u)=1/2$ khi $u\ge1$.
+- **Biến đổi cosine rời rạc** (discrete cosine transform, DCT) của $A$ là ma trận hệ số $F=TAT^{\top}$:
+$$
+F_{uv}=\sum_{\xi=0}^{7}\sum_{\eta=0}^{7}T_{u\xi}\,A_{\xi\eta}\,T_{v\eta}.
+$$
+- **Biến đổi ngược** (inverse DCT, IDCT) của ma trận $G$ là $T^{\top}GT$.
 :::
 
-::: exercise Bài tập 11.5 (LZW cho chuỗi ␣WED␣WE␣WEE␣WEB␣WET)
-Chuỗi gồm 19 ký tự `␣WED␣WE␣WEE␣WEB␣WET`, bắt đầu bằng một dấu cách và không có dấu cách ở cuối (NG, tr.214–215). Mã byte: dấu cách $=32$, $\mathrm B=66$, $\mathrm D=68$, $\mathrm E=69$, $\mathrm T=84$, $\mathrm W=87$. (a) Chạy Thuật toán 11.19, lập bảng mã phát và mục thêm. (b) Giải mã dòng mã bằng Thuật toán 11.20 và xác định các mã đi qua nhánh 3.2. (c) Tính số bit của dòng mã với mã 9 bit và so với chuỗi gốc.
+Ví dụ: hàng 0 của $T$ là tám số $1/\sqrt8$, nên $F_{00}=\tfrac18\sum_{\xi,\eta}A_{\xi\eta}$ là tám lần độ sáng trung bình của khối sau dịch mức. Phi ví dụ: bỏ hệ số $\gamma(u)$, tức lấy $T'_{u\xi}=\cos\frac{(2\xi+1)u\pi}{16}$, cho một ma trận có các hàng vẫn đôi một vuông góc nhưng hàng 0 dài $\sqrt8$ thay vì 1; biến đổi $T'AT'^{\top}$ không giữ tổng bình phương.
+
+![Tám ô, ô thứ u vẽ hàng u của ma trận DCT: hàng 0 hằng số, hàng u đổi dấu u lần.](img/lec-11/note-dct-ham-co-so.svg)
+
+Hàng $u$ của $T$ là một mẫu cosine lấy tại tám điểm: hàng 0 là hằng số, hàng $u$ đổi dấu $u$ lần. Hệ số $F_{uv}$ đo khối giống mẫu tần số $u$ theo chiều dọc và tần số $v$ theo chiều ngang tới mức nào; ô $(0,0)$ là tần số thấp nhất.
+
+::: proposition Mệnh đề 11.24 (DCT trực chuẩn và giữ tổng bình phương)
+**Giả thiết.** $T$ là ma trận DCT; $A$, $G$ là ma trận thực $8\times8$ và $F=TAT^{\top}$; tính toán trên số thực.
+
+**Kết luận.** (a) $TT^{\top}=T^{\top}T=I$. (b) $T^{\top}FT=A$. (c) $\sum_{u,v}F_{uv}^2=\sum_{\xi,\eta}A_{\xi\eta}^2$, và tổng bình phương các phần tử của $T^{\top}GT$ bằng của $G$.
 :::
 
-::: hint
-Mục 256 là `␣W`; ở từ thứ hai, cụm `␣W` đã có mã.
+::: proof
+**Tổng cosine.** Với $\mu\in\{1,\ldots,15\}$ và $\theta=\mu\pi/16$, ta có $\sin\theta\ne0$ và, theo công thức biến tích thành tổng, $2\sin\theta\cos((2\xi+1)\theta)=\sin((2\xi+2)\theta)-\sin(2\xi\theta)$. Cộng theo $\xi=0,\ldots,7$, các số hạng giữa triệt tiêu, còn $\sin16\theta-\sin0=\sin\mu\pi=0$. Vậy $\sum_{\xi=0}^{7}\cos\frac{(2\xi+1)\mu\pi}{16}=0$.
+
+**Tích hai hàng.** Phần tử $(u,v)$ của $TT^{\top}$ là $\sum_\xi T_{u\xi}T_{v\xi}$. Với $u=v=0$, tổng là $8\cdot\tfrac18=1$. Với $u=0<v$, tổng là $\tfrac1{2\sqrt8}\sum_\xi\cos\frac{(2\xi+1)v\pi}{16}=0$ theo tổng cosine. Với $u,v\ge1$, công thức $2\cos\alpha\cos\beta=\cos(\alpha-\beta)+\cos(\alpha+\beta)$ cho
+$$
+\sum_\xi T_{u\xi}T_{v\xi}=\frac18\sum_\xi\cos\frac{(2\xi+1)(u-v)\pi}{16}+\frac18\sum_\xi\cos\frac{(2\xi+1)(u+v)\pi}{16}.
+$$
+Vì $2\le u+v\le14$, tổng thứ hai bằng 0. Nếu $u\ne v$, tổng thứ nhất cũng bằng 0 vì $1\le\lvert u-v\rvert\le6$ và cosin là hàm chẵn; nếu $u=v$, nó bằng 8 và phần tử bằng 1. Vậy $TT^{\top}=I$; với ma trận vuông, điều đó kéo theo $T^{\top}T=I$, đó là (a).
+
+**Đảo ngược.** $T^{\top}FT=(T^{\top}T)A(T^{\top}T)=A$, đó là (b).
+
+**Tổng bình phương.** Dùng $\sum_{i,j}X_{ij}^2=\operatorname{tr}(XX^{\top})$, $\operatorname{tr}(XY)=\operatorname{tr}(YX)$ và $T^{\top}T=I$: $\operatorname{tr}(FF^{\top})=\operatorname{tr}(TAA^{\top}T^{\top})=\operatorname{tr}(AA^{\top}T^{\top}T)=\operatorname{tr}(AA^{\top})$. Thay $T$ bằng $T^{\top}$, cũng trực chuẩn, được khẳng định cho $T^{\top}GT$. $\square$
 :::
 
-::: solution
-**Câu (a).** Dòng mã gồm 12 mã: 32, 87, 69, 68, 256, 69, 260, 261, 257, 66, 260, 84. Các cụm tương ứng là `␣`, `W`, `E`, `D`, `␣W`, `E`, `␣WE`, `E␣`, `WE`, `B`, `␣WE`, `T`. Mười một mục mới là 256 = `␣W`, 257 = `WE`, 258 = `ED`, 259 = `D␣`, 260 = `␣WE`, 261 = `E␣`, 262 = `␣WEE`, 263 = `E␣W`, 264 = `WEB`, 265 = `B␣`, 266 = `␣WET`.
+DCT không mất thông tin và cũng không rút ngắn khối: với $A$ nguyên trong $[-128;127]$, các hệ số nằm trong $[-1\,024;1\,023]$ và cần tới 11 bit mỗi hệ số (Nelson và Gailly 1996, Chương 11).
 
-**Câu (b).** Bộ giải mã thêm lần lượt các mục 256–266 như câu (a), chậm hơn bộ mã hóa một mục. Khi đọc mã 260 lần đầu, nó đã có mục 260, vì mục này được thêm khi đọc mã 69 đứng trước; mọi mã đọc vào đều nhỏ hơn $\texttt{next\_code}$, nên không mã nào đi qua nhánh 3.2.
-
-**Câu (c).** $12\cdot9=108$ bit, tức 13,5 byte, so với 19 byte của chuỗi gốc. Năm mã là cụm nhiều ký tự và bảy mã là ký tự đơn (NG, tr.215).
-
-**Kiểm tra lại.** Độ dài các cụm $1+1+1+1+2+1+3+2+2+1+3+1=19$.
-:::
-
-::: exercise Bài tập 11.6 (Chuỗi toàn chữ a)
-Chuỗi $x$ gồm $n$ chữ $\mathrm a$, mã $\mathrm a\mapsto97$. (a) Với $n=6$, chạy Thuật toán 11.19 và cho dòng mã. (b) Giải mã dòng đó bằng Thuật toán 11.20, chỉ ra mã nào đi qua nhánh 3.2. (c) Chứng minh rằng với $n=\nu(\nu+1)/2$, dòng mã gồm $\nu$ mã và mọi mã từ mã thứ hai đi qua nhánh 3.2.
-:::
-
-::: hint
-Chứng minh bằng quy nạp rằng cụm thứ $t$ là $\mathrm a^t$, chuỗi gồm $t$ chữ $\mathrm a$.
-:::
-
-::: solution
-**Câu (a).** Phát 97, thêm 256 = `aa`; khớp `aa`, đọc $\mathrm a$, `aaa` chưa có: phát 256, thêm 257 = `aaa`; khớp `aaa`, hết chuỗi: phát 257. Dòng mã là $97,256,257$, với các cụm `a`, `aa`, `aaa` dài $1+2+3=6$.
-
-**Câu (b).** Đọc 97, xuất `a`. Đọc 256 khi $\texttt{next\_code}=256$: nhánh 3.2 cho `a`+`a` $=$ `aa`, thêm 256 = `aa`. Đọc 257 khi $\texttt{next\_code}=257$: nhánh 3.2 cho `aa`+`a` $=$ `aaa`, thêm 257 = `aaa`. Cả hai mã sau đi qua nhánh 3.2.
-
-**Câu (c).** Khẳng định: nếu còn đủ ký tự, cụm thứ $t$ là $w_t=\mathrm a^t$ và trước khi phát nó, từ điển chứa đúng các cụm toàn chữ $\mathrm a$ dài $1,\ldots,t$. Với $t=1$, từ điển chỉ có `a`. Nếu khẳng định đúng với $t$, cụm khớp dài nhất là $\mathrm a^t$, và mục thêm khi phát nó là $\mathrm a^t\mathrm a=\mathrm a^{t+1}$, nên cụm kế tiếp là $\mathrm a^{t+1}$. Với $n=1+2+\cdots+\nu=\nu(\nu+1)/2$, có đúng $\nu$ cụm. Theo Bổ đề 11.21(a), $\mathrm a^{t+1}$ là mục $255+t$, nên $k_{t+1}=255+t$, bằng $\texttt{next\_code}$ của bộ giải mã theo Bổ đề 11.21(c). Vậy mọi mã từ mã thứ hai đi qua nhánh 3.2.
-
-**Kiểm tra lại.** Với $\nu=3$, $n=6$ và dòng $97,256,257$ khớp câu (a); mã thứ $t+1$ là $255+t$: $256=255+1$, $257=255+2$.
-:::
-
-Như vậy, chúng ta đã có LZW với từ điển nạp sẵn (Định nghĩa 11.18, Thuật toán 11.19), bộ giải mã chậm hơn một mục (Bổ đề 11.21) xử lý được mã chưa có nhờ Mệnh đề 11.22, và chứng minh hai phía khôi phục đúng chuỗi (Định lý 11.23) với chi phí kỳ vọng $O(n)$ (Mệnh đề 11.24). Cả ba thuật toán LZ77, LZ78, LZW chỉ khai thác cụm khớp đúng từng ký tự. Trên ảnh chụp, cùng một đường nét ở hai hàng liên tiếp lệch nhau một mức xám ở một hai điểm trong mỗi hai mươi điểm (NG, tr.247), nên cụm khớp đúng rất ngắn và mã từ điển gần như không rút ngắn được ảnh. Với ảnh, phải đổi chính đặc tả: chấp nhận sai lệch nhỏ để bỏ những phần mà mắt không nhận ra.
-
-## 5. Nén ảnh JPEG dựa trên DCT
-
-Ảnh CHEETAH.GS gồm $64\,000$ điểm ảnh xám 8 bit. Bài toán là nén ảnh này, và mọi ảnh của danh mục $1\,000$ ảnh khi giả sử chúng là ảnh xám, xuống một tốc độ bit thấp sao cho sai số RMS của ảnh tái tạo không vượt một ngưỡng chọn trước, với bộ nhớ đủ cho vài hàng điểm ảnh và thời gian tỷ lệ với số điểm ảnh. Ở Ví dụ 11.1, chương trình của NG đưa ảnh xuống $18\,367$ byte với sai số $6{,}9$ mức xám. Chuẩn JPEG làm việc đó qua ba giai đoạn: DCT, lượng tử hóa các hệ số, và mã không mất thông tin các hệ số đã lượng tử (NG, tr.250–251). Chúng ta xét ảnh xám; JPEG nén ảnh màu như ba ảnh xám riêng, mỗi ảnh một thành phần màu như đỏ, lục, lam (NG, tr.264).
-
-![Hai hàng sáu khối. Hàng nén: khối P điểm ảnh 8 bit; dịch mức A = P − 128; DCT F = T A Tᵀ; lượng tử hóa F̂ = F/Q làm tròn, khối viền nét đứt đậm ghi bước duy nhất làm mất dữ liệu; sai phân DC, zigzag; mã hóa độ dài loạt, entropy; ra dòng bit có ghi q. Hàng giải nén chạy ngược: giải mã entropy, độ dài loạt; đảo zigzag, cộng dồn DC; giải lượng tử F̃ = Q F̂; IDCT Ã = Tᵀ F̃ T; cộng 128, làm tròn; khối P̃ cắt về [0, 255].](img/lec-11/note-jpeg-duong-ong.svg)
-
-Trên hình, hàng trên là bộ nén và hàng dưới là bộ giải nén, đi ngược chiều. Mỗi khối của hàng dưới đảo ngược khối đứng thẳng phía trên nó, trừ khối lượng tử hóa: từ $\hat F$ chỉ dựng lại được $\tilde F=Q\hat F$, không dựng lại được $F$. Khi DCT và IDCT tính bằng số thực chính xác, lượng tử hóa là bước duy nhất làm mất thông tin; phần còn lại chỉ là sai số làm tròn nhỏ ở DCT, IDCT và ở điểm ảnh.
-
-<!-- note-topic-id: lec-11-topic-13 -->
-### 5.1 Khối $8\times8$, dịch mức và DCT
-
-Theo định nghĩa trực tiếp, mỗi hệ số của phép biến đổi một khối là một tổng qua mọi điểm của khối: với khối $8\times8$, mỗi hệ số có 64 số hạng; với khối $256\times256$, mỗi hệ số có $65\,536$ số hạng và cả khối cần $256^4\approx4{,}3\cdot10^9$ số hạng. Biến đổi cả ảnh một lần vì vậy gần như không làm được, và ngay một khối $256\times256$ cũng đã quá tốn (NG, tr.255). Mặt khác, tương quan giữa các điểm ảnh giảm nhanh theo khoảng cách: các điểm cách nhau mười lăm, hai mươi vị trí hầu như không giúp đoán nhau, nên khối lớn ít lợi thêm. JPEG chọn khối $8\times8$ để cài đặt được bằng công nghệ thời đó; cách làm này gọi là mã hóa theo khối (block coding) (NG, tr.255).
-
-Về mặt ý tưởng, phép biến đổi viết lại khối $8\times8$ thành tổng của 64 mẫu cosine có tần số tăng dần theo hai chiều. Trên ảnh chụp, các điểm trong một khối gần nhau, nên phần lớn năng lượng của khối, tức tổng bình phương các giá trị, dồn vào vài hệ số tần số thấp, còn các hệ số tần số cao nhỏ (NG, tr.254; CMU-L, trang chiếu 9, 12). Để làm rõ, xem hệ số đầu tiên của một khối thật.
-
-::: example Ví dụ 11.9 (Khối $8\times8$ của CHEETAH.GS và hệ số DC)
-**Dữ kiện.** Khối Hình 11.9 của NG, một khối điểm ảnh $P=(P_{\xi\eta})$ của ảnh CHEETAH.GS, hàng $\xi$, cột $\eta$ (NG, Hình 11.9, tr.258):
+::: example Ví dụ 11.8 (Năng lượng của một khối CHEETAH.GS)
+**Dữ kiện.** Khối $P$ của ảnh CHEETAH.GS (Nelson và Gailly 1996, Hình 11.9):
 $$
 P=\begin{bmatrix}
 140&144&147&140&140&155&179&175\\
@@ -1087,131 +1001,9 @@ P=\begin{bmatrix}
 \end{bmatrix}.
 $$
 
-**Trung bình điểm ảnh.** Tổng tám hàng là $1\,220+1\,217+1\,259+1\,232+1\,199+1\,202+1\,175+1\,176=9\,680$, nên trung bình là $9\,680/64=151{,}25$.
+**Hệ số $F_{00}$.** Tổng các điểm ảnh là $9\,680$, nên tổng của $A=P-128$ là $9\,680-64\cdot128=1\,488$ và $F_{00}=1\,488/8=186$.
 
-**Dịch mức.** Trừ 128 ở mọi điểm, $A_{\xi\eta}=P_{\xi\eta}-128$; trung bình của khối mới là $151{,}25-128=23{,}25$ và tổng là $64\cdot23{,}25=1\,488$.
-
-**Hệ số DC.** Mẫu tần số 0 của mỗi chiều gồm tám giá trị bằng nhau $1/\sqrt8$, để mẫu có độ dài 1. Hệ số tần số 0 theo cả hai chiều vì vậy là tổng của khối nhân với $\tfrac1{\sqrt8}\cdot\tfrac1{\sqrt8}=\tfrac18$:
-$$
-\begin{aligned}
-F_{00}&=\frac18\sum_{\xi=0}^{7}\sum_{\eta=0}^{7}A_{\xi\eta}\\
-&=\frac{1\,488}{8}=186 .
-\end{aligned}
-$$
-
-**Kiểm tra lại.** Ma trận DCT của khối này trong NG (Hình 11.9) có $186$ ở ô $(0,0)$; $186=8\cdot23{,}25$.
-:::
-
-Hệ số $F_{00}$ bằng tám lần độ sáng trung bình của khối sau dịch mức. Các hệ số còn lại đo khối lệch khỏi trung bình theo các mẫu cosine, và cả 64 hệ số được định nghĩa như sau.
-
-::: definition Định nghĩa 11.26 (Dịch mức, DCT và IDCT của khối $8\times8$)
-- **Dịch mức** (level shift): với khối điểm ảnh $P=(P_{\xi\eta})$, $P_{\xi\eta}\in\{0,\ldots,255\}$, đặt $A_{\xi\eta}=P_{\xi\eta}-128$, tức $A=P-128$ với giá trị trong $\{-128,\ldots,127\}$ (NG, tr.268).
-- **Ma trận DCT** $T=(T_{u\xi})$, $u,\xi\in\{0,\ldots,7\}$:
-$$
-\begin{aligned}
-T_{0\xi}&=\frac1{\sqrt8},\\
-T_{u\xi}&=\frac12\cos\frac{(2\xi+1)u\pi}{16}\quad(u\ge1).
-\end{aligned}
-$$
-- **Biến đổi cosine rời rạc** (DCT) của $A$ là ma trận hệ số $F=TAT^{\top}$, tức
-$$
-\begin{aligned}
-F_{uv}&=\gamma(u)\gamma(v)\sum_{\xi=0}^{7}\sum_{\eta=0}^{7}A_{\xi\eta}\\
-&\qquad\cdot\cos\tfrac{(2\xi+1)u\pi}{16}\cos\tfrac{(2\eta+1)v\pi}{16},
-\end{aligned}
-$$
-với $\gamma(0)=1/\sqrt8$ và $\gamma(u)=1/2$ khi $u\ge1$. Hệ số $F_{00}$ gọi là **hệ số DC** (DC coefficient).
-- **Biến đổi ngược** (inverse DCT, IDCT) của một ma trận hệ số $G$ là $T^{\top}GT$.
-:::
-
-Định nghĩa dùng dạng ma trận, như NG ở Hình 11.8 (tr.255–256). Dạng tổng kép thu được khi khai triển $F_{uv}=\sum_\xi\sum_\eta T_{u\xi}A_{\xi\eta}T_{v\eta}$ và thay $T_{u\xi}=\gamma(u)\cos\frac{(2\xi+1)u\pi}{16}$.
-
-Hàng $u$ của $T$ là một mẫu cosine tần số $u$ lấy tại tám điểm $\xi=0,\ldots,7$: hàng 0 là hằng số, hàng 1 đổi dấu một lần, hàng 7 đổi dấu bảy lần. Hệ số $F_{uv}$ đo mức khối giống mẫu tần số $u$ theo chiều dọc và tần số $v$ theo chiều ngang; hàng 0 và cột 0 của $F$ ứng với tần số 0 theo một trong hai chiều (NG, tr.254).
-
-![Tám ô nhỏ xếp hai hàng; ô thứ u vẽ tám cột là các phần tử hàng u của ma trận DCT T tại ξ = 0 đến 7, cột lên là dương, xuống là âm. Ô u = 0: tám cột bằng nhau 0,35. Ô u = 1: giảm từ 0,49 xuống −0,49, đổi dấu một lần. Ô u có u lần đổi dấu. Cột cao nhất khoảng 0,49.](img/lec-11/note-dct-ham-co-so.svg)
-
-Trên hình là tám hàng của $T$. Đếm số lần đổi dấu trong một ô cho đúng chỉ số tần số $u$; ô $u=0$ có tám cột bằng nhau $1/\sqrt8\approx0{,}354$, nên $F_{00}$ là tổng của khối chia cho 8, như ở Ví dụ 11.9. Muốn IDCT đảo ngược DCT, các hàng này phải đôi một vuông góc và có độ dài 1, và việc kiểm điều đó dựa trên một tổng cosine.
-
-::: lemma Bổ đề 11.27 (Tổng cosine)
-**Giả thiết.** $\mu\in\{1,\ldots,15\}$ và $\theta=\mu\pi/16$.
-
-**Kết luận.** $\displaystyle\sum_{\xi=0}^{7}\cos\big((2\xi+1)\theta\big)=0$.
-
-**Điều kiện áp dụng.** $\mu$ nguyên, $0<\mu <16$, để $\sin\theta\ne0$ và $\sin16\theta=0$.
-
-**Phạm vi.** Với $\mu=0$ tổng bằng 8; với $\mu=16$ tổng bằng $-8$.
-:::
-
-::: proof
-**Bước 1 (tích với $2\sin\theta$ là hiệu hai sin).** Vì $0<\theta<\pi$, $\sin\theta\ne0$. Theo công thức biến tích thành tổng với góc $\theta$ và $\omega=(2\xi+1)\theta$,
-$$
-\begin{aligned}
-&2\sin\theta\cos\big((2\xi+1)\theta\big)\\
-&\quad=\sin\big((2\xi+2)\theta\big)-\sin(2\xi\theta).
-\end{aligned}
-$$
-
-**Bước 2 (tổng xếp lồng bằng $\sin\mu\pi=0$).** Cộng theo $\xi=0,\ldots,7$, các số hạng giữa triệt tiêu từng cặp:
-$$
-\begin{aligned}
-&2\sin\theta\sum_{\xi=0}^{7}\cos\big((2\xi+1)\theta\big)\\
-&\quad=\sum_{\xi=0}^{7}\Big(\sin\big((2\xi+2)\theta\big)-\sin(2\xi\theta)\Big)\\
-&\quad=\sin16\theta-\sin0=\sin\mu\pi=0 .
-\end{aligned}
-$$
-
-**Bước 3 (tổng cosine bằng 0).** Chia hai vế cho $2\sin\theta\ne0$ được kết luận. $\square$
-:::
-
-::: proposition Mệnh đề 11.28 (DCT trực chuẩn)
-**Giả thiết.** $T$ là ma trận DCT của Định nghĩa 11.26; $A$ là ma trận thực $8\times8$ và $F=TAT^{\top}$.
-
-**Kết luận.** (a) $TT^{\top}=I$. (b) IDCT đảo ngược DCT: $T^{\top}FT=A$. (c) Bảo toàn năng lượng (energy conservation): $\sum_{u,v}F_{uv}^2=\sum_{\xi,\eta}A_{\xi\eta}^2$.
-
-**Điều kiện áp dụng.** Tính toán trên số thực chính xác.
-
-**Phạm vi.** Mệnh đề nói DCT không làm mất thông tin; nó cũng không rút ngắn dữ liệu: với $A$ nguyên trong $[-128;127]$, các hệ số nằm trong khoảng từ $-1\,024$ tới $1\,023$ và cần 11 bit mỗi hệ số, nhiều hơn 8 bit mỗi điểm ảnh (NG, tr.258).
-:::
-
-::: proof
-**Bước 1 (tích hai hàng).** Phần tử $(u,v)$ của $TT^{\top}$ là $\sum_{\xi=0}^{7}T_{u\xi}T_{v\xi}$. Xét ba trường hợp.
-
-- $u=v=0$: $\sum_\xi\tfrac18=1$.
-- $u=0$, $v\ge1$: $\tfrac1{\sqrt8}\cdot\tfrac12\sum_\xi\cos\frac{(2\xi+1)v\pi}{16}=0$ theo Bổ đề 11.27 với $\mu=v\in\{1,\ldots,7\}$; trường hợp $u\ge1$, $v=0$ tương tự.
-- $u,v\ge1$: theo công thức $2\cos\theta\cos\omega=\cos(\theta-\omega)+\cos(\theta+\omega)$,
-$$
-\begin{aligned}
-&\sum_\xi T_{u\xi}T_{v\xi}\\
-&\quad=\frac18\sum_\xi\cos\frac{(2\xi+1)(u-v)\pi}{16}\\
-&\qquad+\frac18\sum_\xi\cos\frac{(2\xi+1)(u+v)\pi}{16}.
-\end{aligned}
-$$
-Vì $2\le u+v\le14$, tổng thứ hai bằng 0 theo Bổ đề 11.27. Nếu $u\ne v$, $\lvert u-v\rvert\in\{1,\ldots,6\}$ và cosin là hàm chẵn, nên tổng thứ nhất cũng bằng 0. Nếu $u=v$, tổng thứ nhất là $\sum_\xi\cos0=8$, và phần tử bằng $8/8=1$.
-
-Vậy $TT^{\top}=I$, đó là (a).
-
-**Bước 2 (đảo ngược).** Với ma trận vuông, $TT^{\top}=I$ kéo theo $T^{\top}T=I$. Do đó
-$$
-T^{\top}FT=T^{\top}T\,A\,T^{\top}T=A,
-$$
-đó là (b).
-
-**Bước 3 (năng lượng).** Tổng bình phương các phần tử của một ma trận $X$ bằng $\operatorname{tr}(XX^{\top})$. Dùng $\operatorname{tr}(XY)=\operatorname{tr}(YX)$ và $T^{\top}T=I$:
-$$
-\begin{aligned}
-\sum_{u,v}F_{uv}^2&=\operatorname{tr}\big(TAT^{\top}\,TA^{\top}T^{\top}\big)\\
-&=\operatorname{tr}\big(TAA^{\top}T^{\top}\big)\\
-&=\operatorname{tr}\big(AA^{\top}T^{\top}T\big)\\
-&=\operatorname{tr}(AA^{\top})=\sum_{\xi,\eta}A_{\xi\eta}^2,
-\end{aligned}
-$$
-đó là (c). $\square$
-:::
-
-Ma trận $T^{\top}$ cũng trực chuẩn, nên (c) áp dụng được cho IDCT: với mọi ma trận $G$, tổng bình phương các phần tử của $T^{\top}GT$ bằng tổng bình phương các phần tử của $G$. Giả thiết "số thực chính xác" có vai trò: chương trình của NG làm tròn mỗi hệ số DCT về số nguyên, và trên khối của Ví dụ 11.9, IDCT của ma trận đã làm tròn cộng 128 rồi làm tròn lệch khối gốc tối đa 1 mức xám. NG gọi bước DCT là không mất thông tin ngoài sai số làm tròn nhỏ (NG, tr.260).
-
-::: example Ví dụ 11.10 (Năng lượng của khối CHEETAH.GS)
-**Dữ kiện.** Khối $A=P-128$ của Ví dụ 11.9. Ma trận DCT của nó, làm tròn tới số nguyên:
+**Ma trận hệ số.** DCT của $A$, làm tròn tới số nguyên để in:
 $$
 F\approx\begin{bmatrix}
 186&-18&15&-9&23&-9&-14&-19\\
@@ -1225,63 +1017,76 @@ F\approx\begin{bmatrix}
 \end{bmatrix}.
 $$
 
-**Năng lượng của khối.** $\sum_{\xi,\eta}A_{\xi\eta}^2=43\,372$.
+**Năng lượng.** $\sum A_{\xi\eta}^2=43\,372$, bằng $\sum F_{uv}^2$ tính với $F$ chính xác (Mệnh đề 11.24(c)). Riêng $F_{00}^2=34\,596$, tức $79{,}8\,\%$; sáu hệ số có $u+v\le2$ giữ $84{,}9\,\%$; hai mươi tám hệ số có $u+v\ge8$ chỉ giữ $4{,}6\,\%$.
 
-**Năng lượng của hệ số.** Với hệ số chính xác, $\sum_{u,v}F_{uv}^2=43\,372$, đúng như Mệnh đề 11.28(c). Với các hệ số đã làm tròn ở trên, tổng là $43\,333$; chênh $39$, tức dưới $0{,}1\%$, do làm tròn.
-
-**Năng lượng dồn về tần số thấp.** Riêng hệ số DC có $186^2=34\,596$, khoảng $80\%$ của $43\,333$. Sáu hệ số có $u+v\le2$ chiếm $36\,842$, khoảng $85\%$; hai mươi tám hệ số có $u+v\ge8$ chỉ chiếm $1\,925$, khoảng $4{,}4\%$.
-
-**Kiểm tra lại.** $F_{00}=186$ trùng Ví dụ 11.9. Hàng 0 của $F$ tính chính xác là $186$; $-18{,}00$; $14{,}78$; $-8{,}98$; $23{,}25$; $-9{,}23$; $-13{,}97$; $-18{,}94$, làm tròn ra hàng 0 ở trên.
+**Kết luận.** 64 điểm ảnh gần ngang nhau thành một hệ số lớn và nhiều hệ số nhỏ.
 :::
 
-DCT không rút ngắn khối, nhưng chuyển 64 điểm ảnh gần như ngang nhau thành 64 hệ số rất không đều: một hệ số lớn và nhiều hệ số nhỏ. Giữ nguyên các hệ số chỉ tốn thêm bit theo phần Phạm vi của Mệnh đề 11.28; để nén, phải giảm độ chính xác của chúng.
+<!-- note-topic-id: lec-11-topic-13 -->
+### 4.2 Lượng tử hóa, mã hệ số và thuật toán nén theo khối
 
-<!-- note-topic-id: lec-11-topic-14 -->
-### 5.2 Lượng tử hóa và sai số tái tạo
+Để nén, mỗi hệ số được chia cho một bước rồi làm tròn, sai số không quá nửa bước. Hệ số tần số cao vốn nhỏ và ít ảnh hưởng tới mắt, nên được chia cho bước lớn hơn và phần lớn thành 0 (Nelson và Gailly 1996, Chương 11).
 
-Bài toán là chọn cho mỗi hệ số của ma trận $F$ ở Ví dụ 11.10 một số chia, chia rồi làm tròn để giảm số bit, và chặn sai số mà phép làm tròn gây ra trên điểm ảnh. Hệ số càng xa ô $(0,0)$ thì đóng góp vào ảnh càng ít, nên được chia cho số càng lớn (NG, tr.259).
-
-Một cách trực quan, lượng tử hóa giống đo một đoạn thẳng bằng thước có vạch thưa: mọi độ dài giữa hai vạch được ghi bằng vạch gần nhất, và sai số đo không quá nửa khoảng cách giữa hai vạch. Khoảng cách đó là bước lượng tử, và mỗi hệ số có thước riêng.
-
-Ví dụ, hệ số $F_{01}=-18$ chia cho 5 được $-3{,}6$, làm tròn thành $-4$, nhân lại với 5 được $-20$, lệch 2. Mọi hệ số trong $(-22{,}5;\,-17{,}5]$ cho cùng kết quả $-4$, nên từ $-4$ không dựng lại được $-18$. Hệ số $F_{77}=0$ chia cho 31 được 0 và tái tạo đúng.
-
-::: definition Định nghĩa 11.29 (Ma trận lượng tử, lượng tử hóa và giải lượng tử)
-- Một **ma trận lượng tử** (quantization matrix) là ma trận $Q=(Q_{uv})$ các số nguyên dương; $Q_{uv}$ gọi là **bước lượng tử** (step size, quantum) của hệ số $(u,v)$. Với **hệ số chất lượng** (quality factor) $q\ge0$ nguyên, ma trận của NG là
-$$
-Q_{uv}=1+(1+u+v)\,q .
-$$
-- **Lượng tử hóa** (quantization) hệ số $F_{uv}$ cho số nguyên $\hat F_{uv}=\operatorname{round}(F_{uv}/Q_{uv})$, trong đó $\operatorname{round}$ làm tròn tới số nguyên gần nhất, và làm tròn xa số 0 khi phần lẻ đúng bằng $\tfrac12$.
+::: definition Định nghĩa 11.25 (Ma trận lượng tử, lượng tử hóa, giải lượng tử)
+- Với **hệ số chất lượng** (quality factor) $q\ge1$ nguyên, **ma trận lượng tử** (quantization matrix) có **bước lượng tử** $Q_{uv}=1+(1+u+v)\,q$.
+- **Lượng tử hóa** (quantization) cho $\hat F_{uv}=\operatorname{round}(F_{uv}/Q_{uv})$, với $\operatorname{round}$ làm tròn tới số nguyên gần nhất, phần lẻ đúng $\tfrac12$ làm tròn xa số 0.
 - **Giải lượng tử** (dequantization) cho $\tilde F_{uv}=Q_{uv}\hat F_{uv}$.
 :::
 
-Bước lượng tử tăng dần theo đường chéo $u+v$: các ô cùng đường chéo có cùng bước, và mỗi đường chéo xa gốc hơn có bước lớn hơn đường trước đúng $q$ (NG, tr.260). Với $q=0$, mọi bước bằng 1 và lượng tử hóa chỉ làm tròn. Hệ số $q$ được ghi vào tệp nén (Nhận xét 11.3), nên bộ giải nén dựng lại đúng $Q$. ISO công bố một bộ bảng lượng tử chuẩn, dựng từ thử nghiệm của các thành viên ủy ban JPEG (NG, tr.259–260); bảng đó được chia đều cho một hệ số chất lượng (CMU-L, trang chiếu 15). Các ví dụ dùng ma trận của NG.
+Ví dụ với $q=2$: $Q_{01}=5$, $F_{01}=-18$; $-18/5=-3{,}6$ làm tròn thành $-4$, giải lượng tử được $-20$, lệch 2, không quá $Q_{01}/2=2{,}5$. Phi ví dụ: cắt cụt thương thay cho làm tròn, như phép chia nguyên, cho $-3$ và $\tilde F_{01}=-15$, lệch 3, vượt nửa bước. Mọi $F_{01}$ trong $(-22{,}5;-17{,}5]$, chẳng hạn $-18$ và $-21$, cho cùng $\hat F_{01}=-4$: lượng tử hóa là ánh xạ nhiều–một và là bước làm mất dữ liệu.
 
-::: example Ví dụ 11.11 (Lượng tử hóa khối CHEETAH.GS ở hệ số chất lượng 2)
-**Dữ kiện.** Ma trận $F$ của Ví dụ 11.10 và ma trận lượng tử với $q=2$, $Q_{uv}=3+2(u+v)$ (NG, Hình 11.10, tr.260):
-$$
-Q=\begin{bmatrix}
-3&5&7&9&11&13&15&17\\
-5&7&9&11&13&15&17&19\\
-7&9&11&13&15&17&19&21\\
-9&11&13&15&17&19&21&23\\
-11&13&15&17&19&21&23&25\\
-13&15&17&19&21&23&25&27\\
-15&17&19&21&23&25&27&29\\
-17&19&21&23&25&27&29&31
-\end{bmatrix}.
-$$
+::: definition Định nghĩa 11.26 (Thứ tự zigzag và mã loạt–biên độ)
+- **Thứ tự zigzag** (zigzag order) xếp 64 ô của khối theo đường chéo $s=u+v$ tăng dần, $s$ chẵn đi từ dưới trái lên trên phải, $s$ lẻ đi ngược lại: $(0,0)$, $(0,1)$, $(1,0)$, $(2,0)$, $(1,1)$, $(0,2)$, …, $(7,7)$, đánh vị trí $1,\ldots,64$. Hệ số $F_{00}$ gọi là **hệ số DC**, 63 hệ số còn lại là **hệ số AC**.
+- **Mã loạt–biên độ** đọc dãy zigzag và ghi:
+  - một **loạt** $r$ số 0 liên tiếp, $1\le r\le16$, bằng `00` nối 4 bit của $r-1$;
+  - một số $h\ne0$ có $\kappa$ bit ở dạng nhị phân của $\lvert h\rvert$ ($1\le\kappa\le10$) bằng tiền tố số bit, 3 bit của $\kappa+1$ nếu $\kappa<3$ và 4 bit của $\kappa+5$ nếu $\kappa\ge3$, rồi $\kappa$ bit biên độ của $h$ khi $h>0$ hoặc của $h+2^\kappa-1$ khi $h<0$.
+:::
 
-**Một số ô.**
+Ba ví dụ: $62$ có $\kappa=6$, ghi `1011` rồi `111110`, 10 bit; $-4$ có $\kappa=3$, ghi `1000` rồi 3 bit của $-4+7=3$, tức `1000011`; ba số 0 liên tiếp ghi `000010`. Mã loạt bắt đầu bằng `00`, mã số có $\kappa<3$ bằng `01`, mã số có $\kappa\ge3$ bằng `1`, nên bộ đọc biết ngay loại mã từ các bit đầu.
 
-- Ô $(0,0)$: $186/3=62$, nên $\hat F_{00}=62$.
-- Ô $(0,1)$: $-18/5=-3{,}6$, làm tròn được $-4$.
-- Ô $(0,2)$: $15/7\approx2{,}14$, được $2$.
-- Ô $(0,7)$: $-19/17\approx-1{,}12$, được $-1$.
-- Ô $(4,7)$: $15/25=0{,}6$, được $1$.
-- Ô $(1,1)$: $-34/7\approx-4{,}86$, được $-5$.
-- Ô $(2,2)$: $-2/11\approx-0{,}18$, được $0$.
+![Đường ống nén theo khối: DỊCH-MỨC, DCT-KHỐI, LƯỢNG-TỬ (bước làm mất dữ liệu), GHI-HỆ-SỐ; giải nén đi ngược bằng ĐỌC-HỆ-SỐ, GIẢI-LƯỢNG-TỬ, IDCT-KHỐI, CỘNG-128-LÀM-TRÒN-CẮT.](img/lec-11/note-jpeg-duong-ong.svg)
 
-**Cả khối.** Làm như vậy với cả 64 ô được ma trận số nguyên lượng tử
+Hàng trên của hình là bộ nén và hàng dưới là bộ giải nén. Mỗi hàm ở hàng dưới đảo ngược hàm đứng trên nó, trừ LƯỢNG-TỬ: từ $\hat F$ chỉ dựng lại được $\tilde F=Q\hat F$.
+
+::: algorithm Thuật toán 11.27 (Nén ảnh theo khối: NÉN-ẢNH, GIẢI-NÉN-ẢNH)
+**Đầu vào.** Nén: ảnh xám $x$ cỡ $m_{\mathrm h}\times m_{\mathrm w}$ điểm, hai cạnh là bội của 8; hệ số chất lượng $q\ge1$. Giải nén: dòng bit do NÉN-ẢNH sinh.
+
+**Đầu ra.** Nén: dòng bit gồm $q$, $m_{\mathrm h}$, $m_{\mathrm w}$ rồi mã các khối. Giải nén: ảnh $y$ cùng cỡ.
+
+**Giả thiết.** Các khối $8\times8$ được duyệt theo từng dải 8 hàng, trái sang phải; bộ đếm loạt mang từ khối này sang khối sau.
+
+**Các bước.**
+
+- NÉN-ẢNH($x$, $q$): ghi $q$, $m_{\mathrm h}$, $m_{\mathrm w}$; đặt bộ đếm loạt $r\leftarrow0$; với mỗi khối $P$ của ảnh:
+  1. *dịch mức:* $A\leftarrow$ DỊCH-MỨC($P$);
+  2. *biến đổi:* $F\leftarrow$ DCT-KHỐI($A$), tính $F_{uv}$ theo tổng kép của Định nghĩa 11.23;
+  3. *lượng tử:* $\hat F\leftarrow$ LƯỢNG-TỬ($F$, $q$);
+  4. *ghi hệ số:* $r\leftarrow$ GHI-HỆ-SỐ($\hat F$, $r$): duyệt 64 ô theo zigzag; số 0 tăng $r$, và khi $r=16$ ghi một mã loạt rồi đặt $r\leftarrow0$; số $h\ne0$ ghi mã loạt cho $r$ nếu $r>0$, đặt $r\leftarrow0$, rồi ghi mã của $h$.
+
+  Sau khối cuối, nếu $r>0$, ghi một mã loạt.
+- GIẢI-NÉN-ẢNH: đọc $q$, $m_{\mathrm h}$, $m_{\mathrm w}$; đặt số 0 còn nợ $r\leftarrow0$; với mỗi khối:
+  1. *đọc hệ số:* $(\hat F,r)\leftarrow$ ĐỌC-HỆ-SỐ($r$): lặp tới khi đủ 64 số theo zigzag: nếu $r>0$, thêm một số 0 và giảm $r$ đi 1; nếu không, đọc một mã: mã loạt đặt $r$ bằng độ dài loạt và chưa thêm số nào, mã số thêm một số khác 0;
+  2. *giải lượng tử:* $\tilde F\leftarrow$ GIẢI-LƯỢNG-TỬ($\hat F$, $q$);
+  3. *biến đổi ngược:* $\tilde A\leftarrow$ IDCT-KHỐI($\tilde F$);
+  4. *cộng 128:* khối ra $\leftarrow$ CỘNG-128-LÀM-TRÒN-CẮT($\tilde A$), làm tròn $\tilde A_{\xi\eta}+128$ rồi cắt về $[0;255]$.
+
+**Dừng.** Sau $m_{\mathrm h}m_{\mathrm w}/64$ khối.
+
+**Trường hợp biên.** Một khối toàn số 0 không ghi gì riêng; 64 số 0 của nó chỉ tăng bộ đếm loạt.
+
+**Chi phí.** Mô hình: số phép nhân số thực mỗi khối.
+
+| Hàm | Số lần mỗi khối | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| DCT-KHỐI | 64 hệ số | 64 số hạng, 2 phép nhân | $8\,192$ |
+| LƯỢNG-TỬ | 64 hệ số | 1 phép chia | 64 phép chia |
+| GHI-HỆ-SỐ | 64 ô | $O(1)$ | $O(64)$ |
+:::
+
+::: example Ví dụ 11.9 (Nén và giải nén khối CHEETAH.GS với q = 2)
+**Dữ kiện.** Khối $P$ và ma trận $F$ của Ví dụ 11.8; $q=2$, nên $Q_{uv}=3+2(u+v)$: $Q_{00}=3$, $Q_{01}=Q_{10}=5$, $Q_{11}=7$, …, $Q_{77}=31$.
+
+**Lượng tử.** Một số ô: $186/3=62$; $-18/5=-3{,}6\mapsto-4$; $-34{,}09/7\approx-4{,}87\mapsto-5$; $-18{,}94/17\approx-1{,}11\mapsto-1$. Cả khối cho
 $$
 \hat F=\begin{bmatrix}
 62&-4&2&-1&2&-1&-1&-1\\
@@ -1292,585 +1097,538 @@ $$
 0&0&-1&0&0&0&0&0\\
 1&0&0&0&0&0&0&0\\
 0&0&0&0&0&0&0&0
-\end{bmatrix}.
+\end{bmatrix},
 $$
+gồm 30 số khác 0 và 34 số 0.
 
-**Diễn giải.** Có 30 số khác 0 và 34 số 0; hàng cuối toàn số 0, và giá trị tuyệt đối lớn nhất ngoài ô DC là 5.
+**Ghi hệ số.** Dãy zigzag mở đầu bằng $62$, $-4$, $4$, $-1$, $-5$, $2$, $-1$, $3$, $-3$, $-1$, $0$, $0$, $0$, $-1$, $2$, …; số khác 0 cuối cùng ở vị trí 55, sau nó là 9 số 0. GHI-HỆ-SỐ phát:
 
-**Kiểm tra lại.** $30+34=64$. Ô $(7,7)$ có $F_{77}=0$ và $Q_{77}=31$; một hệ số ở ô này chỉ khác 0 sau lượng tử hóa khi $\lvert F_{77}\rvert\ge31/2$, tức ít nhất 16 với hệ số nguyên (NG, tr.260).
+| Đoạn của dãy | Mã | Số bit |
+|---|---|---|
+| $62$ | `1011` `111110` | 10 |
+| $-4$ | `1000` `011` | 7 |
+| $4$, $-1$, $-5$, $2$, $-1$, $3$, $-3$, $-1$ | tám mã số | 41 |
+| ba số 0 ở vị trí 11–13 | `00` `0010` | 6 |
+| phần còn lại tới vị trí 55 | 20 mã số, 9 mã loạt | 135 |
+| 9 số 0 cuối | `00` `1000`, ghi khi khối sau mở bằng số khác 0 | 6 |
+
+Tổng là 30 mã số dài $139$ bit và 11 mã loạt dài $66$ bit, tức $205$ bit so với $512$ bit thô, $3{,}20$ bit mỗi điểm. Trên khối này, ghi theo từng hàng tốn $199$ bit, ít hơn zigzag 6 bit: cùng 30 mã số, nhưng thứ tự hàng gom 34 số 0 thành 10 loạt, zigzag thành 11.
+
+**Giải nén.** ĐỌC-HỆ-SỐ trả đúng $\hat F$. Hàng 0 của $\tilde F=Q\hat F$ là $186$, $-20$, $14$, $-9$, $22$, $-13$, $-15$, $-17$. Sau IDCT, cộng 128, làm tròn và cắt, hàng 0 của $\tilde P$ là hàng tái tạo của ví dụ sau Định nghĩa 11.1.
+
+**Sai số.** Trước khi làm tròn điểm ảnh, $E_{\mathrm{RMS}}(A,\tilde A)=\sqrt{\tfrac1{64}\sum(F_{uv}-\tilde F_{uv})^2}=4{,}18$. Sau làm tròn và cắt, $E_{\mathrm{RMS}}(P,\tilde P)=4{,}21$; điểm lệch nhiều nhất lệch 11 mức xám.
 :::
 
-Phép chia và làm tròn ở Ví dụ 11.11 không đảo ngược được: biết $\hat F_{01}=-4$ và $Q_{01}=5$, ta chỉ biết $F_{01}\in(-22{,}5;\,-17{,}5]$.
+![Lưới 8 × 8 hệ số đã lượng tử của khối CHEETAH.GS với q = 2 và đường zigzag; ô khác 0 dồn về góc trên trái, ô khác 0 cuối cùng ở vị trí 55.](img/lec-11/note-zigzag-khoi-luong-tu.svg)
 
-::: proposition Mệnh đề 11.30 (Lượng tử hóa không khả nghịch và sai số mỗi hệ số)
-**Giả thiết.** $F_{uv}$ là số thực, $Q_{uv}\ge1$ nguyên; $\hat F_{uv}$, $\tilde F_{uv}$ như Định nghĩa 11.29.
+Các ô tô cam dồn về góc trên trái, đúng nơi DCT dồn năng lượng ở Ví dụ 11.8, và đường zigzag đi qua góc đó trước. Thứ tự zigzag được chọn để kéo dài các loạt số 0, vì dãy đi từ các hệ số thường lớn tới các hệ số thường nhỏ (Nelson và Gailly 1996, Chương 11); ở khối này, ô vị trí 55 khác 0 cắt ngắn loạt cuối.
 
-**Kết luận.**
+<!-- note-topic-id: lec-11-topic-14 -->
+### 4.3 Cài đặt nén ảnh theo khối
 
-- (a) Với mỗi số nguyên $h\ge1$, mọi $F_{uv}$ trong $[Q_{uv}(h-\tfrac12);\,Q_{uv}(h+\tfrac12))$ cho cùng $\hat F_{uv}=h$; khoảng tương ứng với $h\le-1$ đối xứng qua 0, và $\hat F_{uv}=0$ đúng khi $\lvert F_{uv}\rvert<Q_{uv}/2$. Lượng tử hóa là ánh xạ nhiều–một.
-- (b) $\lvert F_{uv}-\tilde F_{uv}\rvert\le Q_{uv}/2$.
-- (c) Nếu $\lvert F_{uv}\rvert<Q_{uv}/2$ thì $\hat F_{uv}=0$; khi tăng $Q_{uv}$, một hệ số đã về 0 vẫn bằng 0.
+Năm khối mã cài các hàm con của Thuật toán 11.27 cho một khối, là danh sách 8 hàng. Hàm `lam_tron` làm tròn phần lẻ $\tfrac12$ xa số 0 như Định nghĩa 11.25 (hàm `round` của Python làm tròn về số chẵn).
 
-**Điều kiện áp dụng.** Làm tròn tới số nguyên gần nhất như Định nghĩa 11.29.
+```python fold
+import math
 
-**Phạm vi.** Với phép cắt về 0 thay cho làm tròn, (b) thành $\lvert F_{uv}-\tilde F_{uv}\rvert<Q_{uv}$ và (c) thành "$\lvert F_{uv}\rvert<Q_{uv}$".
-:::
 
-::: proof
-**Bước 1 (mỗi giá trị $h$ ứng với một khoảng).** Với $h\ge1$, $\operatorname{round}(z)=h$ khi và chỉ khi $h-\tfrac12\le z<h+\tfrac12$, vì phần lẻ $\tfrac12$ được làm tròn xa 0, tức lên $h$. Với $z=F_{uv}/Q_{uv}$ và $Q_{uv}>0$, điều này tương đương $F_{uv}\in[Q_{uv}(h-\tfrac12);\,Q_{uv}(h+\tfrac12))$. Trường hợp $h\le-1$ đối xứng, và $\operatorname{round}(z)=0$ khi và chỉ khi $\lvert z\rvert<\tfrac12$. Mỗi khoảng chứa vô số số thực nhưng cho một giá trị $h$, đó là (a).
+def phan_tu_T(u, xi):
+    """Phần tử T[u][xi] của ma trận DCT 8x8."""
+    if u == 0:
+        return 1 / math.sqrt(8)
+    return 0.5 * math.cos((2 * xi + 1) * u * math.pi / 16)
 
-**Bước 2 (sai số không quá nửa bước).** Với mọi $z$, $\lvert z-\operatorname{round}(z)\rvert\le\tfrac12$. Nhân với $Q_{uv}$:
-$$
-\begin{aligned}
-\lvert F_{uv}-\tilde F_{uv}\rvert&=Q_{uv}\,\Big\lvert\frac{F_{uv}}{Q_{uv}}-\hat F_{uv}\Big\rvert\\
-&\le\frac{Q_{uv}}2,
-\end{aligned}
-$$
-đó là (b).
 
-**Bước 3 (hệ số nhỏ về 0).** Nếu $\lvert F_{uv}\rvert<Q_{uv}/2$ thì $\lvert F_{uv}/Q_{uv}\rvert<\tfrac12$ nên $\hat F_{uv}=0$. Với $Q'_{uv}\ge Q_{uv}$, $\lvert F_{uv}\rvert<Q_{uv}/2\le Q'_{uv}/2$, nên hệ số vẫn về 0. Đó là (c). $\square$
-:::
+def lam_tron(z):
+    """Làm tròn tới số nguyên gần nhất, phần lẻ 1/2 làm tròn xa số 0."""
+    return int(math.copysign(math.floor(abs(z) + 0.5), z))
 
-Mệnh đề không nói mọi hệ số đều bị sai lệch: một hệ số là bội của bước được tái tạo đúng. Khối $8\times8$ đầu tiên của CHEETAH.GS có hệ số $-84$ ở ô $(2,0)$, với bước 7; $-84/7=-12$ đúng là số nguyên, nên $\tilde F_{20}=-84$ (NG, Hình 11.11, tr.261). Ở cùng khối, ô $(0,2)$ có hệ số $-9$ và bước 7: $-9/7\approx-1{,}29$ làm tròn thành $-1$, tái tạo $-7$, lệch 2, không quá $7/2$.
 
-Một nhầm lẫn thường gặp là coi lượng tử hóa "chỉ làm tròn" nên không đáng kể: với bước 31 ở ô $(7,7)$, mọi hệ số từ $-15$ tới $15$ đều thành 0.
+def dich_muc(P):
+    """DỊCH-MỨC: A = P - 128."""
+    return [[p - 128 for p in hang] for hang in P]
+```
 
-Sai số trên từng hệ số bị chặn bởi nửa bước. Điểm ảnh tái tạo được tính từ cả 64 hệ số qua IDCT, nên cần biết sai số trên hệ số chuyển thành sai số trên điểm ảnh ra sao; Mệnh đề 11.28(c) cho câu trả lời.
+```python fold
+def dct_khoi(A):
+    """DCT-KHỐI theo định nghĩa: mỗi F[u][v] là tổng 64 số hạng."""
+    F = [[0.0] * 8 for _ in range(8)]
+    for u in range(8):
+        for v in range(8):
+            for xi in range(8):
+                for eta in range(8):
+                    F[u][v] += phan_tu_T(u, xi) * A[xi][eta] * phan_tu_T(v, eta)
+    return F
 
-::: theorem Định lý 11.31 (Sai số tái tạo của một khối bị chặn bởi bước lượng tử)
-**Giả thiết.** $A$ là khối $8\times8$ sau dịch mức; $F=TAT^{\top}$ tính chính xác; $\hat F$, $\tilde F$ theo Định nghĩa 11.29 với ma trận lượng tử $Q$; khối tái tạo là $\tilde A=T^{\top}\tilde FT$, chưa làm tròn và chưa cắt.
 
-**Kết luận.**
-$$
-\begin{aligned}
-E_{\mathrm{RMS}}(A,\tilde A)&=\sqrt{\frac1{64}\sum_{u,v}\big(F_{uv}-\tilde F_{uv}\big)^2}\\
-&\le\frac12\sqrt{\frac1{64}\sum_{u,v}Q_{uv}^2}.
-\end{aligned}
-$$
+def idct_khoi(G):
+    """IDCT-KHỐI theo định nghĩa: A = T^T G T."""
+    A = [[0.0] * 8 for _ in range(8)]
+    for xi in range(8):
+        for eta in range(8):
+            for u in range(8):
+                for v in range(8):
+                    A[xi][eta] += phan_tu_T(u, xi) * G[u][v] * phan_tu_T(v, eta)
+    return A
+```
 
-**Điều kiện áp dụng.** DCT và IDCT tính bằng số thực chính xác; lượng tử hóa làm tròn tới số nguyên gần nhất.
+```python fold
+def luong_tu(F, q):
+    """LƯỢNG-TỬ: chia cho Q[u][v] = 1 + (1 + u + v) q rồi làm tròn."""
+    return [[lam_tron(F[u][v] / (1 + (1 + u + v) * q)) for v in range(8)]
+            for u in range(8)]
 
-**Phạm vi.** Định lý chặn sai số, không cho số bit: số bit phụ thuộc các bước mã hóa sau lượng tử hóa và đo trên từng ảnh. Cận đạt được khi mọi hệ số lệch đúng nửa bước. Với phép cắt về 0, cận nhân đôi.
-:::
 
-::: proof
-**Bước 1 (sai số khối là IDCT của sai số hệ số).** Theo Mệnh đề 11.28(b), $A=T^{\top}FT$. Do đó
-$$
-\begin{aligned}
-A-\tilde A&=T^{\top}FT-T^{\top}\tilde FT\\
-&=T^{\top}(F-\tilde F)T .
-\end{aligned}
-$$
+def giai_luong_tu(F_mu, q):
+    """GIẢI-LƯỢNG-TỬ: nhân lại với Q[u][v]."""
+    return [[F_mu[u][v] * (1 + (1 + u + v) * q) for v in range(8)]
+            for u in range(8)]
 
-**Bước 2 (bảo toàn năng lượng).** Ma trận $T^{\top}$ trực chuẩn, nên áp dụng Mệnh đề 11.28(c) cho $T^{\top}$ và $G=F-\tilde F$:
-$$
-\begin{aligned}
-&\sum_{\xi,\eta}(A_{\xi\eta}-\tilde A_{\xi\eta})^2\\
-&\quad=\sum_{u,v}(F_{uv}-\tilde F_{uv})^2 .
-\end{aligned}
-$$
-Chia cho 64 và lấy căn được đẳng thức của kết luận.
 
-**Bước 3 (chặn từng hệ số).** Theo Mệnh đề 11.30(b), $(F_{uv}-\tilde F_{uv})^2\le Q_{uv}^2/4$ với mọi $(u,v)$. Cộng lại, chia cho 64 và lấy căn được bất đẳng thức. $\square$
-:::
+def cong_128_lam_tron_cat(A):
+    """CỘNG-128-LÀM-TRÒN-CẮT: điểm ảnh tái tạo trong [0, 255]."""
+    return [[min(255, max(0, lam_tron(a + 128))) for a in hang] for hang in A]
+```
 
-Định lý tách rõ hai việc. Đẳng thức nói rằng sai số trung bình trên điểm ảnh bằng đúng sai số trung bình trên hệ số, nhờ tính trực chuẩn của DCT. Bất đẳng thức nói rằng sai số trên hệ số bị chặn bởi bước lượng tử. Mỗi giả thiết có vai trò riêng, và mỗi giả thiết bị bỏ đều làm cận thay đổi:
+```python fold
+# Thứ tự zigzag: theo đường chéo s = u + v; s chẵn đi lên, s lẻ đi xuống.
+ZIGZAG = sorted(((u, v) for u in range(8) for v in range(8)),
+                key=lambda o: (o[0] + o[1], o[0] if (o[0] + o[1]) % 2 else -o[0]))
 
-- Bỏ "DCT trực chuẩn": Bước 2 không còn đúng. Ví dụ, với biến đổi $F'=\tfrac12TAT^{\top}$, có nghịch đảo $A=2T^{\top}F'T$, cùng một sai số lượng tử trên $F'$ thành sai số gấp đôi trên điểm ảnh.
-- Bỏ "làm tròn tới số nguyên gần nhất": với phép cắt về 0, Bước 3 chỉ cho $(F_{uv}-\tilde F_{uv})^2<Q_{uv}^2$, nên cận nhân đôi.
-- Bỏ "chưa làm tròn và chưa cắt": điểm ảnh tái tạo $\tilde P$ là $\tilde A+128$ làm tròn rồi cắt về $[0;255]$. Phép cắt không làm sai số của một điểm tăng lên, vì điểm gốc nằm trong $[0;255]$. Phép làm tròn đổi mỗi điểm không quá $\tfrac12$, nên theo bất đẳng thức tam giác cho chuẩn Euclid, $E_{\mathrm{RMS}}(P,\tilde P)$ lớn hơn $E_{\mathrm{RMS}}(A,\tilde A)$ không quá $\tfrac12$.
 
-Khi $Q$ dựng từ hệ số chất lượng $q$, cận của Định lý 11.31 viết là $\beta(q)$. Với $q=2$, $\sum_{u,v}Q_{uv}^2=21\,184$, nên $\beta(2)=\tfrac12\sqrt{21\,184/64}\approx9{,}10$ mức xám.
+def ghi_loat(bit, loat):
+    """Mã loạt: '00' rồi 4 bit của (loat - 1), với 1 <= loat <= 16."""
+    bit.append("00" + format(loat - 1, "04b"))
 
-::: example Ví dụ 11.12 (IDCT và sai số của khối CHEETAH.GS)
-**Dữ kiện.** Ma trận $\hat F$ và ma trận $Q$ với $q=2$ của Ví dụ 11.11; khối gốc $P$ của Ví dụ 11.9.
 
-**Giải lượng tử.** $\tilde F_{uv}=Q_{uv}\hat F_{uv}$; hàng 0 là 186, −20, 14, −9, 22, −13, −15, −17, so với hàng 0 của $F$ là 186, −18, 15, −9, 23, −9, −14, −19.
+def ghi_he_so(F_mu, bit, loat):
+    """GHI-HỆ-SỐ: nối mã của một khối vào bit; trả bộ đếm loạt mang sang khối sau."""
+    for u, v in ZIGZAG:
+        h = F_mu[u][v]
+        if h == 0:
+            loat += 1                                   # đếm số 0
+            if loat == 16:
+                ghi_loat(bit, 16)
+                loat = 0
+            continue
+        if loat > 0:                                    # đóng loạt số 0
+            ghi_loat(bit, loat)
+            loat = 0
+        b = abs(h).bit_length()                         # số bit của biên độ
+        tien_to = format(b + 1, "03b") if b < 3 else format(b + 5, "04b")
+        bien_do = h if h > 0 else h + (1 << b) - 1      # số âm cộng 2^b - 1
+        bit.append(tien_to + format(bien_do, "0%db" % b))
+    return loat
+```
 
-**Sai số trên hệ số.** Với $F$ nguyên của Ví dụ 11.10, $\sum_{u,v}(F_{uv}-\tilde F_{uv})^2=1\,086$, nên sai số RMS trên hệ số là $\sqrt{1\,086/64}\approx4{,}12$. Tỷ số $\lvert F_{uv}-\tilde F_{uv}\rvert/Q_{uv}$ lớn nhất là $8/17\approx0{,}47$, ở ô $(3,4)$: $F_{34}=-8$, $Q_{34}=17$, $\tilde F_{34}=0$; mọi ô thỏa Mệnh đề 11.30(b). Với $F$ tính chính xác, chưa làm tròn, sai số RMS trên hệ số là $4{,}18$.
+```python fold
+def doc_he_so(chuoi, vt, con_lai):
+    """ĐỌC-HỆ-SỐ: đọc một khối từ chuỗi bit tại vị trí vt.
 
-**IDCT, cộng 128, làm tròn, cắt.** Bốn phép này cho khối tái tạo
-$$
-\tilde P=\begin{bmatrix}
-142&143&155&141&133&154&179&179\\
-139&152&129&151&144&154&163&181\\
-150&156&139&166&162&163&154&172\\
-164&145&160&153&151&153&145&154\\
-168&150&156&145&140&140&141&159\\
-148&164&133&164&158&140&136&163\\
-130&159&123&164&165&140&135&146\\
-148&156&140&148&159&146&153&141
-\end{bmatrix}.
-$$
-Hàng 0 của khối gốc là 140, 144, 147, 140, 140, 155, 179, 175; hiệu $P_{0\eta}-\tilde P_{0\eta}$ là −2, 1, −8, −1, 7, 1, 0, −4.
+    con_lai là số số 0 của loạt đọc dở từ khối trước; trả (khối, vt, con_lai).
+    """
+    day = []
+    while len(day) < 64:
+        if con_lai > 0:
+            day.append(0)
+            con_lai -= 1
+        elif chuoi[vt:vt + 2] == "00":                  # mã loạt
+            con_lai = int(chuoi[vt + 2:vt + 6], 2) + 1
+            vt += 6
+        else:                                           # mã số khác 0
+            if chuoi[vt] == "0":
+                b, vt = int(chuoi[vt:vt + 3], 2) - 1, vt + 3
+            else:
+                b, vt = int(chuoi[vt:vt + 4], 2) - 5, vt + 4
+            a, vt = int(chuoi[vt:vt + b], 2), vt + b
+            day.append(a if a >= 1 << (b - 1) else a - (1 << b) + 1)
+    khoi = [[0] * 8 for _ in range(8)]
+    for (u, v), h in zip(ZIGZAG, day):
+        khoi[u][v] = h
+    return khoi, vt, con_lai
+```
 
-**Sai số trên điểm ảnh.** $E_{\mathrm{RMS}}(P,\tilde P)\approx4{,}21$ mức xám; điểm lệch nhiều nhất lệch 11 mức.
-
-**Diễn giải.** Sai số $4{,}21$ nhỏ hơn nhiều so với cận $9{,}10$ của Định lý 11.31: cận giả sử mọi hệ số lệch đúng nửa bước, còn ở đây nhiều hệ số lệch ít hơn. Trước khi làm tròn điểm ảnh, $E_{\mathrm{RMS}}(A,\tilde A)=4{,}18$, bằng đúng sai số RMS trên hệ số tính với $F$ chính xác, như đẳng thức của Định lý 11.31. Chênh lệch giữa $4{,}21$, $4{,}18$ và $4{,}12$ đến từ hai phép làm tròn nằm ngoài giả thiết của định lý: làm tròn các hệ số DCT và làm tròn điểm ảnh.
-
-**Kiểm tra lại.** $4{,}12<9{,}10$ trên hệ số và $4{,}21<9{,}10$ trên điểm ảnh. Tốc độ bit không đo được trên một khối mà chỉ trên cả ảnh: với $q=2$, NG đo được $2{,}30$ bit mỗi điểm và sai số $6{,}9$ trên cả CHEETAH.GS (Ví dụ 11.1).
-:::
+Với khối $P$ của Ví dụ 11.8, `luong_tu(dct_khoi(dich_muc(P)), 2)` trả $\hat F$ của Ví dụ 11.9; `ghi_he_so` phát 40 mã và trả bộ đếm loạt 9, thêm mã loạt cuối được 205 bit, và `doc_he_so` đọc lại đúng $\hat F$.
 
 <!-- note-topic-id: lec-11-topic-15 -->
-### 5.3 Sai phân DC, thứ tự zigzag và mã độ dài loạt
+### 4.4 Sai số tái tạo và chi phí
 
-Ma trận $\hat F$ của Ví dụ 11.11 có 30 số khác 0 rải trong 64 ô: các số khác 0 tập trung ở góc trên trái, hàng cuối toàn số 0. Trên cả ảnh, các khối kề nhau thường có độ sáng trung bình gần nhau, nên hệ số DC của chúng gần nhau (NG, tr.261). Bài toán là sắp các số nguyên đã lượng tử của mỗi khối thành một dãy sao cho các số 0 đứng liền nhau thành loạt dài, rồi mã dãy đó mà không làm mất thêm thông tin.
+Ở Ví dụ 11.9, sai số trên khối bằng đúng sai số trên hệ số; sai số chỉ sinh ra ở LƯỢNG-TỬ và bị chặn bởi bước lượng tử.
 
-Về mặt ý tưởng, nếu đọc các ô theo đường chéo từ góc trên trái xuống góc dưới phải, các hệ số lớn đứng đầu dãy và các số 0 dồn về cuối; thay mỗi loạt số 0 bằng độ dài của loạt sẽ rút ngắn dãy. Với hệ số DC, ghi hiệu so với khối trước cho một số nhỏ (NG, tr.261–262). Kết quả được mã tiếp bằng một mã không mất thông tin gọi là mã entropy (entropy coding), như mã Huffman hay mã số học.
+::: proposition Mệnh đề 11.28 (Sai số mỗi hệ số và mã hệ số khôi phục đúng)
+**Giả thiết.** $F_{uv}$ thực, $Q_{uv}\ge1$; $\hat F$, $\tilde F$ như Định nghĩa 11.25; $q\ge1$ và $\lvert F_{uv}\rvert\le1\,024$.
 
-Trên ma trận $\hat F$ của khối Hình 11.9 (Ví dụ 11.11), đọc theo đường chéo, mười bốn số đầu là 62, −4, 4, −1, −5, 2, −1, 3, −3, −1, 0, 0, 0, −1. Ba số 0 liền nhau đứng trước $-1$ được ghi gọn thành "ba số 0, rồi $-1$", tức bộ $(3,1,-1)$ với 1 là số bit của $\lvert-1\rvert$. Nếu khối liền trước có hệ số DC lượng tử bằng 60, khối này chỉ cần ghi hiệu $62-60=2$ thay cho 62.
-
-::: definition Định nghĩa 11.32 (Hệ số AC, sai phân DC, thứ tự zigzag và mã độ dài loạt)
-- **Hệ số AC** (AC coefficients) là 63 hệ số $\hat F_{uv}$ với $(u,v)\ne(0,0)$.
-- Các khối của ảnh được xử lý theo thứ tự đọc: từng dải 8 hàng từ trên xuống, trong mỗi dải từ trái sang phải. Với các khối $\kappa=1,2,\ldots,K$ theo thứ tự đó, **sai phân DC** (DC difference) là $\delta_1=\hat F_{00}^{(1)}$ và $\delta_\kappa=\hat F_{00}^{(\kappa)}-\hat F_{00}^{(\kappa-1)}$ với $\kappa\ge2$, trong đó chỉ số trên chỉ khối.
-- **Thứ tự zigzag** (zig-zag sequence) xếp 64 ô $(u,v)$ theo đường chéo, tức theo $u+v$ tăng dần từ 0 tới 14; trong một đường chéo, $u$ tăng dần khi $u+v$ lẻ và giảm dần khi $u+v$ chẵn. Vị trí của một ô trong thứ tự này, đếm từ 1, gọi là **vị trí zigzag** của ô.
-- **Dãy của khối** $\kappa$ gồm 64 số nguyên: $\delta_\kappa$ ở vị trí 1, rồi 63 hệ số AC theo vị trí zigzag 2 tới 64.
-- **Mã độ dài loạt** (run-length encoding, RLE) thay dãy của mỗi khối bằng một dãy bộ, đọc từ đầu tới khi đủ 64 số:
-  - mỗi số khác 0 $a$ cho một bộ ba $(r,s,a)$, với $r$ là số các số 0 đứng ngay trước $a$ kể từ số khác 0 trước đó trong khối, hoặc từ đầu khối, và $s=\lfloor\log_2\lvert a\rvert\rfloor+1$ là số bit để ghi $\lvert a\rvert$ (NG, tr.263–264);
-  - nếu khối kết thúc bằng một loạt $r$ số 0, khối được đóng bằng bộ $(r,0)$, trong đó số bit 0 báo một loạt số 0 không kèm biên độ; bộ đóng khối này là quy ước của chương.
-:::
-
-Thứ tự zigzag đi theo đúng các đường chéo mà trên đó bước lượng tử bằng nhau, nên nó đọc các hệ số theo bước tăng dần (NG, tr.262–263). Trong bộ ba, $r$ và $s$ là hai số nhỏ, $a$ được ghi bằng đúng $s$ bit: $s=1$ cho $\pm1$, $s=2$ cho $\pm2,\pm3$, $s=3$ cho $\pm4,\ldots,\pm7$, và tiếp tục như vậy tới $s=10$ cho các hệ số AC có giá trị tuyệt đối từ 512 tới $1\,023$ (NG, tr.264). Sai phân DC là hiệu của hai hệ số DC nên có thể cần tới $s=11$.
-
-::: proposition Mệnh đề 11.33 (Các bước sau lượng tử hóa khôi phục đúng)
-**Giả thiết.** Mỗi khối có đúng 64 số; bộ giải mã nhận, theo thứ tự khối, các bộ của mã độ dài loạt theo Định nghĩa 11.32.
-
-**Kết luận.** Bộ giải mã dựng lại đúng dãy 64 số của mỗi khối, rồi đúng ma trận $\hat F^{(\kappa)}$ của mọi khối $\kappa$. Do đó trong đường ống dịch mức, DCT, lượng tử hóa, sai phân DC, zigzag, mã độ dài loạt và mã entropy, lượng tử hóa là bước duy nhất làm mất dữ liệu.
-
-**Điều kiện áp dụng.** Các bộ được truyền đúng; khi chúng được mã tiếp bằng mã Huffman (Định nghĩa 10.1, 10.5) hoặc mã số học (Định lý 10.34), bộ giải mã cũng lấy lại đúng các bộ.
-
-**Phạm vi.** Mệnh đề không nói gì về số bit của dãy bộ; số đó phụ thuộc số loạt và cách mã $(r,s)$.
+**Kết luận.** (a) $\lvert F_{uv}-\tilde F_{uv}\rvert\le Q_{uv}/2$; mỗi giá trị $h$ của $\hat F_{uv}$ ứng với đúng một khoảng $[(h-\tfrac12)Q_{uv};(h+\tfrac12)Q_{uv}]$ của $F_{uv}$, nửa mở theo quy tắc làm tròn; $\hat F_{uv}=0$ khi $\lvert F_{uv}\rvert<Q_{uv}/2$. (b) Với dãy khối $\hat F^{(1)},\ldots,\hat F^{(K)}$ của một ảnh, các lần gọi ĐỌC-HỆ-SỐ lần lượt trên dòng bit do NÉN-ẢNH ghi, kể cả mã loạt cuối, trả đúng dãy khối đó.
 :::
 
 ::: proof
-**Bước 1 (dãy của khối được dựng lại).** Bộ giải mã đọc các bộ của khối theo thứ tự. Một bộ ba $(r,s,a)$ cho $r$ số 0 rồi số $a$; một bộ $(r,0)$ cho $r$ số 0. Bộ giải mã dừng khối khi đã có đủ 64 số, nên biết bộ kế tiếp thuộc khối sau. Mỗi số được ghi đúng vị trí vì $r$ đếm đúng các số 0 đứng trước.
+**Nửa bước.** Với mọi $z$, $\lvert z-\operatorname{round}(z)\rvert\le\tfrac12$; nhân với $Q_{uv}$ với $z=F_{uv}/Q_{uv}$ được $\lvert F_{uv}-\tilde F_{uv}\rvert\le Q_{uv}/2$. $\operatorname{round}(z)=h$ đúng khi $z$ thuộc khoảng dài 1 quanh $h$, tức $F_{uv}$ thuộc khoảng dài $Q_{uv}$ quanh $hQ_{uv}$; và $\lvert z\rvert<\tfrac12$ cho $\operatorname{round}(z)=0$.
 
-**Bước 2 (các hệ số AC về đúng ô).** Mỗi ô $(u,v)$ thuộc đúng một đường chéo và có đúng một vị trí trong đường chéo đó, nên thứ tự zigzag là một song ánh từ 64 ô lên các vị trí $1,\ldots,64$. Đặt số ở vị trí $i$ vào ô có vị trí zigzag $i$ cho lại các hệ số AC.
+**Mã đọc được.** Vì $Q_{uv}\ge2$, $\lvert\hat F_{uv}\rvert\le512$, nên $1\le\kappa\le10$ và tiền tố $\kappa+5\le15$ vừa 4 bit. Các bit đầu cho biết loại mã, và loại mã cùng tiền tố cho biết độ dài phần còn lại, nên ĐỌC-HỆ-SỐ tách đúng các mã. Với một $\kappa$ cố định, số dương $h\in[2^{\kappa-1};2^\kappa-1]$ được ghi bằng chính nó, có bit đầu 1, còn số âm $h\in[-(2^\kappa-1);-2^{\kappa-1}]$ được ghi bằng $h+2^\kappa-1\in[0;2^{\kappa-1}-1]$, có bit đầu 0; nhánh đọc biên độ đảo đúng phép gán này.
 
-**Bước 3 (hệ số DC được dựng lại).** $\hat F_{00}^{(\kappa)}=\delta_1+\delta_2+\cdots+\delta_\kappa$, vì tổng xếp lồng $\sum_{i\le\kappa}\delta_i$ triệt tiêu mọi số hạng trừ $\hat F_{00}^{(\kappa)}$. Bộ giải mã cộng dồn các $\delta_\kappa$ theo thứ tự khối. $\square$
+**Cả dòng.** Nối các dãy zigzag của $K$ khối thành một dãy $64K$ số. Bộ ghi biến mỗi số khác 0 thành một mã số, và mỗi đoạn số 0 liên tiếp, kể cả đoạn vắt qua ranh giới khối và đoạn sau khối cuối, thành các mã loạt dài 1 tới 16 có tổng bằng độ dài đoạn. ĐỌC-HỆ-SỐ khai triển mỗi mã số thành một số và mỗi mã loạt thành $r$ số 0, nên các lần gọi liên tiếp trả đúng dãy $64K$ số. Ranh giới khối chỉ là các vị trí $64k$: tại đó bộ đọc dừng và chuyển số 0 còn nợ sang lần gọi sau qua $r$. $\square$
 :::
 
-Bước DCT đứng trước lượng tử hóa chỉ mất phần làm tròn nhỏ và bước mã hóa đứng sau không mất gì, nên lượng tử hóa là chỗ duy nhất dữ liệu bị bỏ (NG, tr.260). Giả thiết "mỗi khối có đúng 64 số" được dùng ở Bước 1: nhờ nó, bộ giải mã biết khi nào một khối kết thúc, và bộ $(r,0)$ đủ để điền các số 0 cuối khối.
+::: theorem Định lý 11.29 (Sai số tái tạo bị chặn bởi bước lượng tử)
+**Giả thiết.** $A$ là khối sau dịch mức; $F=TAT^{\top}$ và $\tilde A=T^{\top}\tilde FT$ tính trên số thực; $\hat F$, $\tilde F$ theo Định nghĩa 11.25 với $Q_{uv}=1+(1+u+v)q$.
 
-::: example Ví dụ 11.13 (Dãy zigzag và loạt số 0 của khối đã lượng tử)
-**Dữ kiện.** Ma trận $\hat F$ của Ví dụ 11.11 cho khối Hình 11.9. Giả sử khối liền trước có $\hat F_{00}=60$, nên sai phân DC là $\delta=62-60=2$.
-
-**Thứ tự zigzag.** Mười lăm vị trí đầu là các ô $(0,0)$, $(0,1)$, $(1,0)$, $(2,0)$, $(1,1)$, $(0,2)$, $(0,3)$, $(1,2)$, $(2,1)$, $(3,0)$, $(4,0)$, $(3,1)$, $(2,2)$, $(1,3)$, $(0,4)$; ô $(0,2)$ ở vị trí 6 và ô $(0,4)$ ở vị trí 15.
-
-**Dãy 64 số.**
-
-- vị trí 1–8: 2, −4, 4, −1, −5, 2, −1, 3;
-- vị trí 9–16: −3, −1, 0, 0, 0, −1, 2, −1;
-- vị trí 17–24: −1, 0, 1, 1, 0, 1, 0, 1;
-- vị trí 25–32: −1, −1, 1, −1, −1, 1, 0, 0;
-- vị trí 33–40: 0, −1, 0, 0, 0, 0, 0, −1;
-- vị trí 41–48: 0, −1, 0, 0, 0, 1, 0, 0;
-- vị trí 49–56: 0, 0, 0, 0, 1, 0, 1, 0;
-- vị trí 57–64: 0, 0, 0, 0, 0, 0, 0, 0.
-
-**Bộ ba của mười lăm vị trí đầu.** Sai phân DC cho $(0,2,2)$ vì $2\le2<2^2$. Các vị trí 2–10 không có số 0 xen giữa: $(0,3,-4)$, $(0,3,4)$, $(0,1,-1)$, $(0,3,-5)$, $(0,2,2)$, $(0,1,-1)$, $(0,2,3)$, $(0,2,-3)$, $(0,1,-1)$. Vị trí 11–13 là ba số 0, nên vị trí 14 cho $(3,1,-1)$; vị trí 15 cho $(0,2,2)$.
-
-**Cả khối.** Số khác 0 cuối cùng ở vị trí 55, tức ô $(4,7)$; chín vị trí 56–64 là số 0 và cho bộ $(9,0)$. Khối cho 31 bộ: 30 bộ ba, gồm một bộ ba DC và 29 bộ ba AC, cùng bộ $(9,0)$. Phần biên độ tốn $2$ bit cho DC và $39$ bit cho 29 hệ số AC; phần $(r,s)$ của mỗi bộ được mã tiếp bằng mã entropy.
-
-**Kiểm tra lại.** Số bộ ba bằng số khác 0 của $\hat F$, 30 (Ví dụ 11.11), và vị trí cuối $55+9=64$. Ở vị trí 6, ô $(0,2)$ có $\hat F_{02}=2$, khớp số thứ sáu của dãy.
+**Kết luận.**
+$$
+E_{\mathrm{RMS}}(A,\tilde A)=\sqrt{\frac1{64}\sum_{u,v}\big(F_{uv}-\tilde F_{uv}\big)^2}\le\beta(q):=\frac12\sqrt{\frac1{64}\sum_{u,v}Q_{uv}^2}.
+$$
+Khối $\tilde P$ sau CỘNG-128-LÀM-TRÒN-CẮT thỏa $E_{\mathrm{RMS}}(P,\tilde P)\le\beta(q)+\tfrac12$.
 :::
 
-![Lưới 8 × 8 các hệ số đã lượng tử của khối Hình 11.9 với q = 2, hàng u từ trên xuống, cột v từ trái sang phải. Mỗi ô ghi vị trí zigzag ở góc trên trái và giá trị khác 0 ở góc dưới phải; ô khác 0 tô nền. Đường gấp khúc mảnh nối tâm các ô theo thứ tự zigzag. Ba ô viền đậm: vị trí 6 là ô (0, 2), vị trí 15 là ô (0, 4), vị trí 55 là ô (4, 7), số khác 0 cuối cùng.](img/lec-11/note-zigzag-khoi-luong-tu.svg)
+::: proof
+**Đẳng thức.** Theo Mệnh đề 11.24(b), $A-\tilde A=T^{\top}(F-\tilde F)T$, và theo Mệnh đề 11.24(c), tổng bình phương hai vế bằng $\sum_{u,v}(F_{uv}-\tilde F_{uv})^2$. Chia cho 64 và lấy căn.
 
-Trên hình, đường gấp khúc đi qua các ô theo từng đường chéo, đổi chiều sau mỗi đường chéo. Các ô khác 0 tập trung ở nửa trên trái, nơi đường gấp khúc đi qua trước; sau vị trí 30, chỉ còn sáu ô khác 0 rải rác, mỗi ô có giá trị $\pm1$. Các ô viền đậm ứng với ba vị trí nêu ở Ví dụ 11.13.
+**Bất đẳng thức.** Mệnh đề 11.28(a) cho $(F_{uv}-\tilde F_{uv})^2\le Q_{uv}^2/4$; cộng lại, chia cho 64, lấy căn.
+
+**Làm tròn và cắt.** Cắt về $[0;255]$ không làm một điểm xa $P_{\xi\eta}\in[0;255]$ hơn; làm tròn đổi mỗi điểm không quá $\tfrac12$, nên theo bất đẳng thức tam giác cho chuẩn Euclid của véc-tơ 64 sai số, RMS tăng không quá $\tfrac12$. $\square$
+:::
+
+Cận có $\beta(1)\approx4{,}78$, $\beta(2)\approx9{,}10$, $\beta(3)\approx13{,}41$. Khối của Ví dụ 11.9 có sai số $4{,}18\le9{,}10$; cận chỉ đạt khi mọi hệ số lệch đúng nửa bước.
+
+::: proposition Mệnh đề 11.30 (Chi phí của nén theo khối)
+**Giả thiết.** Ảnh $m=m_{\mathrm h}m_{\mathrm w}$ điểm, $q\ge1$; DCT-KHỐI và IDCT-KHỐI tính theo tổng kép.
+
+**Kết luận.** (a) Mỗi khối tốn $8\,192$ phép nhân cho DCT-KHỐI và bằng chừng ấy cho IDCT-KHỐI; cả ảnh tốn $128m$ phép nhân cho mỗi chiều biến đổi. (b) LƯỢNG-TỬ tốn 64 phép chia và GHI-HỆ-SỐ $O(64)$ bước mỗi khối. (c) Bộ nhớ là một dải $8m_{\mathrm w}$ điểm ảnh cùng vài khối 64 số. (d) Mỗi mã số dài tối đa $4+10=14$ bit.
+:::
+
+::: proof
+Mỗi hệ số là tổng $8\cdot8=64$ số hạng $T_{u\xi}A_{\xi\eta}T_{v\eta}$, mỗi số hạng hai phép nhân, nên 64 hệ số tốn $64\cdot64\cdot2=8\,192$ phép nhân; IDCT có cùng dạng. Ảnh có $m/64$ khối, nên $8\,192\cdot m/64=128m$. Các bước khác duyệt 64 ô mỗi khối. Bộ nén chỉ cần các hàng của dải đang xử lý. Mã số dài nhất có tiền tố 4 bit và biên độ $\kappa\le10$ bit. $\square$
+:::
+
+Ảnh CHEETAH.GS có $1\,000$ khối, nên DCT tốn $8\,192\,000$ phép nhân, bất kể nội dung ảnh.
+
+::: remark Nhận xét 11.31 (Trong thực hành: phép chia của DCT.C và mã hệ số của JPEG)
+DCT.C lượng tử bằng phép chia nguyên, tức cắt cụt thương (Nelson và Gailly 1996, chương trình DCT.C, hàm `WriteDCTData`); khi đó Mệnh đề 11.28(a) chỉ cho $\lvert F_{uv}-\tilde F_{uv}\rvert<Q_{uv}$ và cận của Định lý 11.29 nhân đôi. JPEG ghi hệ số DC bằng hiệu với hệ số DC của khối trước, rồi nén các mã bằng mã Huffman hoặc mã số học (Nelson và Gailly 1996, Chương 11).
+:::
+
+::: exercise Bài tập 11.4 (Một khối phẳng)
+Khối $A$ có mọi phần tử bằng 10. (a) Tính $F=TAT^{\top}$. (b) Với $q=2$, tính $\hat F$ và các mã GHI-HỆ-SỐ phát cho khối, với bộ đếm loạt ban đầu bằng 0; bộ đếm loạt cuối khối bằng bao nhiêu? (c) Tính $\tilde A$ và $E_{\mathrm{RMS}}(P,\tilde P)$ với $P=A+128$.
+:::
+
+::: hint
+Hàng $u\ge1$ của $T$ vuông góc với hàng 0, nên tổng các phần tử của nó bằng 0.
+:::
+
+::: solution
+**Câu (a).** $F_{uv}=10\big(\sum_\xi T_{u\xi}\big)\big(\sum_\eta T_{v\eta}\big)$. Tổng hàng 0 là $8/\sqrt8=\sqrt8$, tổng hàng $u\ge1$ là 0. Vậy $F_{00}=10\cdot8=80$ và mọi hệ số khác bằng 0.
+
+**Câu (b).** $\hat F_{00}=\operatorname{round}(80/3)=\operatorname{round}(26{,}67)=27$, còn lại 63 số 0. $27=11011_2$ có $\kappa=5$, mã `1010` `11011`, 9 bit. Ba loạt 16 số 0, mỗi loạt `001111`, 18 bit; 15 số 0 còn lại mang sang khối sau, nên bộ đếm loạt cuối khối là 15. Khối tốn 27 bit cộng 6 bit khi loạt được ghi.
+
+**Câu (c).** $\tilde F_{00}=81$, nên $\tilde A_{\xi\eta}=81/8=10{,}125$ ở mọi ô; cộng 128 và làm tròn được 138 $=P_{\xi\eta}$, nên $E_{\mathrm{RMS}}(P,\tilde P)=0$, dù $E_{\mathrm{RMS}}(A,\tilde A)=0{,}125$.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Trong chứng minh Định lý 11.29, bước nào cần $T$ trực chuẩn, và bước nào cần làm tròn thay cho cắt cụt?
+2. Một hệ số $F_{uv}=7$ với $Q_{uv}=14$. Tính $\hat F_{uv}$, $\tilde F_{uv}$ và so sai số với cận của Mệnh đề 11.28(a).
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Đẳng thức cần $T$ trực chuẩn (Mệnh đề 11.24(c) cho $T^{\top}$); bất đẳng thức cần làm tròn, vì nó dùng cận nửa bước của Mệnh đề 11.28(a).
+2. $7/14=0{,}5$ làm tròn xa số 0 thành 1, nên $\tilde F_{uv}=14$, lệch $7=Q_{uv}/2$: cận đạt dấu bằng.
+:::
+
+Nén theo khối đạt ngưỡng sai số với bộ nhớ một dải ảnh, nhưng DCT theo định nghĩa tốn $8\,192$ phép nhân mỗi khối, và một $q$ chung cho cả danh mục phải đạt ngưỡng trên ảnh khó nhất.
+
+## 5. Biến đổi cosine bằng nhân ma trận và chọn hệ số chất lượng
+
+Cần nén danh mục $1\,000$ ảnh xám cỡ CHEETAH.GS sao cho mỗi ảnh có sai số RMS không quá $\varepsilon=10$ mức xám và tổng số byte nhỏ nhất, với ít hơn $8\,192$ phép nhân cho mỗi lần nén một khối.
 
 <!-- note-topic-id: lec-11-topic-16 -->
-### 5.4 Đường ống mã hóa, giải mã và chi phí
+### 5.1 Biến đổi cosine bằng nhân ma trận
 
-Ví dụ 11.9 tới 11.13 đã chạy tay mọi bước trừ mã entropy trên một khối. Ảnh CHEETAH.GS có $320/8\cdot200/8=40\cdot25=1\,000$ khối, và chương trình của NG đọc ảnh từng dải 8 hàng, mỗi dải 320 điểm, để không phải giữ cả ảnh trong bộ nhớ (NG, tr.267). Ghép các bước lại được bộ nén và bộ giải nén cho cả ảnh.
+Trong tổng kép $F_{uv}=\sum_\xi\sum_\eta T_{u\xi}A_{\xi\eta}T_{v\eta}$, tổng trong theo $\eta$ không phụ thuộc $u$, nên tính một lần cho mỗi $(\xi,v)$. Tổng trong là phần tử $(\xi,v)$ của $B=AT^{\top}$, tổng ngoài là $F=TB$.
 
-::: algorithm Thuật toán 11.34 (Nén và giải nén một ảnh xám theo khối $8\times8$)
-**Đầu vào.** Khi nén: ảnh xám $m_{\mathrm h}$ hàng, $m_{\mathrm w}$ cột, điểm ảnh 8 bit; hệ số chất lượng $q$. Khi giải nén: dòng bit do bộ nén tạo ra.
+::: algorithm Thuật toán 11.32 (DCT bằng nhân ma trận: DCT-MA-TRẬN, IDCT-MA-TRẬN, NHÂN-MA-TRẬN)
+**Đầu vào.** Khối $A$ (hoặc $G$) $8\times8$; ma trận $T$ và $T^{\top}$ tính sẵn.
 
-**Đầu ra.** Khi nén: dòng bit có ghi $q$. Khi giải nén: ảnh $\tilde P$ cùng cỡ, điểm ảnh 8 bit.
+**Đầu ra.** $F=TAT^{\top}$ (hoặc $T^{\top}GT$).
 
-**Giả thiết.** $m_{\mathrm h}$ và $m_{\mathrm w}$ chia hết cho 8, và hai phía biết hai số này; hai phía dùng cùng $T$, cùng công thức $Q$ theo $q$, cùng thứ tự zigzag và cùng mã entropy.
+**Giả thiết.** Tính toán trên số thực.
 
-**Các bước nén.**
+**Các bước.**
 
-1. Ghi $q$ vào đầu dòng bit; dựng $Q$ và $T$.
-2. Với mỗi dải 8 hàng, từ trên xuống, và mỗi khối $8\times8$ trong dải, từ trái sang phải, với $\kappa$ là số thứ tự của khối:
-   1. Dịch mức: $A=P-128$.
-   2. DCT: $F=TAT^{\top}$.
-   3. Lượng tử hóa: $\hat F_{uv}=\operatorname{round}(F_{uv}/Q_{uv})$.
-   4. Sai phân DC: $\delta_\kappa=\hat F_{00}^{(\kappa)}-\hat F_{00}^{(\kappa-1)}$, với $\hat F_{00}^{(0)}=0$.
-   5. Lập dãy của khối gồm $\delta_\kappa$ và 63 hệ số AC theo thứ tự zigzag; phát các bộ ba $(r,s,a)$ và, nếu khối kết thúc bằng số 0, bộ $(r,0)$; mã các bộ bằng mã entropy.
+- DCT-MA-TRẬN($A$): *tích thứ nhất* $B\leftarrow$ NHÂN-MA-TRẬN($A$, $T^{\top}$); *tích thứ hai* $F\leftarrow$ NHÂN-MA-TRẬN($T$, $B$).
+- IDCT-MA-TRẬN($G$): $\tilde A\leftarrow$ NHÂN-MA-TRẬN($T^{\top}$, NHÂN-MA-TRẬN($G$, $T$)).
+- NHÂN-MA-TRẬN($X$, $Y$): phần tử $(i,j)$ là $\sum_{k=0}^{7}X_{ik}Y_{kj}$.
 
-**Các bước giải nén.**
+Hai hàm này thay DCT-KHỐI và IDCT-KHỐI trong Thuật toán 11.27.
 
-1. Đọc $q$; dựng $Q$ và $T$.
-2. Với mỗi khối $\kappa=1,\ldots,K$, $K=m/64$, theo thứ tự:
-   1. Giải mã entropy và mã độ dài loạt tới khi đủ 64 số của khối (Mệnh đề 11.33).
-   2. Cộng dồn $\hat F_{00}^{(\kappa)}=\hat F_{00}^{(\kappa-1)}+\delta_\kappa$ và đặt các hệ số AC về ô theo thứ tự zigzag.
-   3. Giải lượng tử: $\tilde F_{uv}=Q_{uv}\hat F_{uv}$.
-   4. IDCT: $\tilde A=T^{\top}\tilde FT$.
-   5. Đặt $\tilde P$ là $\tilde A+128$ làm tròn rồi cắt về $[0;255]$.
+**Dừng.** Sau hai tích.
 
-**Dừng.** Sau $K$ khối ở mỗi phía.
+**Trường hợp biên.** Không có: mọi khối thực $8\times8$ đều hợp lệ.
 
-**Trường hợp biên.** Ảnh có cạnh không chia hết cho 8 nằm ngoài giả thiết của thuật toán. Khối có mọi hệ số AC bằng 0 cho một bộ ba DC cùng bộ $(63,0)$, hoặc chỉ bộ $(64,0)$ khi $\delta_\kappa=0$. Với $q=0$, mọi bước lượng tử bằng 1 và sai số chỉ còn phần làm tròn.
+**Chi phí.** Đơn vị đếm là phép nhân, cho một khối.
 
-**Chi phí.** Mô hình: đếm phép nhân số thực ở DCT và IDCT, phép chia ở lượng tử hóa, và phép xử lý một hệ số ở các bước còn lại; $K=m/64$ khối.
+| Bước | Số phần tử | Phép nhân mỗi phần tử | Đóng góp |
+|---|---|---|---|
+| tích thứ nhất | 64 | 8 | 512 |
+| tích thứ hai | 64 | 8 | 512 |
+:::
+
+![Hai tích ma trận 8 × 8, A nhân Tᵀ cho B rồi T nhân B cho F: 1 024 phép nhân mỗi khối.](img/lec-11/note-dct-nhan-ma-tran.svg)
+
+Các ô tô cam trên hình là các hàng và cột dùng cho $F_{00}$: hàng $\xi$ của $A$ nhân cột 0 của $T^{\top}$ cho $B_{\xi0}$, rồi hàng 0 của $T$ nhân cột 0 của $B$ cho $F_{00}$.
+
+::: example Ví dụ 11.10 (Hệ số DC bằng hai tích ma trận)
+**Dữ kiện.** Khối $A=P-128$ của Ví dụ 11.8; tổng tám hàng của $A$ là $196$, $193$, $235$, $208$, $175$, $178$, $151$, $152$.
+
+**Tích thứ nhất.** Cột 0 của $T^{\top}$ gồm tám số $1/\sqrt8$, nên $B_{\xi0}$ là tổng hàng $\xi$ chia $\sqrt8$:
+$$
+(B_{00},\ldots,B_{70})=(69{,}30;\ 68{,}24;\ 83{,}09;\ 73{,}54;\ 61{,}87;\ 62{,}93;\ 53{,}39;\ 53{,}74).
+$$
+**Tích thứ hai.**
+$$
+F_{00}=\sum_{\xi=0}^{7}\frac{1}{\sqrt8}B_{\xi0}=\frac{1}{\sqrt8}\cdot\frac{1\,488}{\sqrt8}=186.
+$$
+
+**Kết luận.** Cùng giá trị với Ví dụ 11.8, và cả 64 hệ số của hai cách tính lệch nhau dưới $10^{-13}$; CHEETAH.GS tốn $1\,024\,000$ phép nhân thay cho $8\,192\,000$.
+:::
+
+Hàm `nhan_ma_tran` cài NHÂN-MA-TRẬN; `dct_ma_tran` và `idct_ma_tran` cài hai hàm còn lại của Thuật toán 11.32 với $T$ và $T^{\top}$ tính sẵn.
+
+```python fold
+def nhan_ma_tran(X, Y):
+    """NHÂN-MA-TRẬN: tích hai ma trận 8x8, 8 phép nhân mỗi phần tử."""
+    return [[sum(X[i][k] * Y[k][j] for k in range(8)) for j in range(8)]
+            for i in range(8)]
+
+
+T = [[phan_tu_T(u, xi) for xi in range(8)] for u in range(8)]
+T_CHUYEN_VI = [[T[xi][u] for xi in range(8)] for u in range(8)]
+
+
+def dct_ma_tran(A):
+    """DCT-MA-TRẬN: B = A T^T rồi F = T B, tổng 1 024 phép nhân."""
+    return nhan_ma_tran(T, nhan_ma_tran(A, T_CHUYEN_VI))
+
+
+def idct_ma_tran(G):
+    """IDCT-MA-TRẬN: T^T G T."""
+    return nhan_ma_tran(T_CHUYEN_VI, nhan_ma_tran(G, T))
+```
+
+::: proposition Mệnh đề 11.33 (Tính đúng và chi phí của DCT-MA-TRẬN)
+**Giả thiết.** $A$ là ma trận thực $8\times8$; ảnh có $m$ điểm.
+
+**Kết luận.** DCT-MA-TRẬN trả $F=TAT^{\top}$ với $2\cdot8^3=1\,024$ phép nhân mỗi khối, tức $16m$ phép nhân cho cả ảnh, so với $128m$ theo định nghĩa.
+:::
+
+::: proof
+Với $B=AT^{\top}$, $B_{\xi v}=\sum_\eta A_{\xi\eta}T_{v\eta}$, nên $(TB)_{uv}=\sum_\xi T_{u\xi}\sum_\eta A_{\xi\eta}T_{v\eta}$, đúng tổng kép của Định nghĩa 11.23. Mỗi tích có 64 phần tử, mỗi phần tử 8 phép nhân; hai tích tốn $1\,024$, và $m/64$ khối tốn $16m$. $\square$
+:::
+
+<!-- note-topic-id: lec-11-topic-17 -->
+### 5.2 Chọn hệ số chất lượng theo ngưỡng sai số
+
+Bảng của Ví dụ 11.2 cho số byte và sai số RMS của hai ảnh ở tám giá trị $q$. Với $\varepsilon=10$, ảnh dễ hơn đạt ngưỡng ở $q$ lớn hơn. Hệ số $q$ nằm ở đầu tệp nén, nên chọn riêng $q$ cho từng ảnh không đổi bộ giải nén. Có hai cách chọn, nhờ mắt người hoặc đo sai số (Nelson và Gailly 1996, Chương 11); Thuật toán 11.34 đo sai số.
+
+::: algorithm Thuật toán 11.34 (Chọn hệ số chất lượng: CHỌN-HỆ-SỐ)
+**Đầu vào.** Ảnh $x$; ngưỡng $\varepsilon$; tập ứng viên $\mathcal Q$.
+
+**Đầu ra.** $q\in\mathcal Q$ và dòng nén của $x$ với $q$ đó.
+
+**Giả thiết.** Ít nhất một $q\in\mathcal Q$ đạt ngưỡng.
+
+**Các bước.** Với $q\in\mathcal Q$ theo thứ tự giảm dần:
+
+1. *nén thử:* $C\leftarrow$ NÉN-ẢNH($x$, $q$);
+2. *đo sai số:* nếu ĐO-SAI-SỐ($x$, GIẢI-NÉN-ẢNH($C$)) $\le\varepsilon$, trả $(q,C)$.
+
+**Chi phí.** Đơn vị đếm là phép nhân của DCT và IDCT dạng ma trận.
 
 | Bước | Số lần | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| dịch mức | $K$ khối | 64 phép trừ | $m$ |
-| DCT, hai phép nhân ma trận $8\times8$ | $K$ | $2\cdot8\cdot8\cdot8=1\,024$ phép nhân | $16m$ |
-| lượng tử hóa | $K$ | 64 phép chia | $m$ |
-| sai phân DC, zigzag, loạt, mã entropy | $K$ | $O(64)$ | $O(m)$ |
-| giải nén: giải lượng tử, IDCT, làm tròn, cắt | $K$ | 64 phép nhân, $1\,024$ phép nhân, $O(64)$ | $O(m)$ |
+| nén thử, đo sai số | $\le\lvert\mathcal Q\rvert$ | $16m+16m$ phép nhân, $O(m)$ việc khác | $\le32m\lvert\mathcal Q\rvert$ |
 :::
 
-Thuật toán thỏa đặc tả khôi phục gần đúng theo nghĩa sau. Theo Mệnh đề 11.33, bộ giải nén nhận lại đúng $\hat F^{(\kappa)}$ của mọi khối. Theo Định lý 11.31, mỗi khối có $E_{\mathrm{RMS}}(A^{(\kappa)},\tilde A^{(\kappa)})\le\beta(q)$, cùng một cận cho mọi khối vì mọi khối dùng chung $Q$. Mọi khối có 64 điểm, nên bình phương sai số RMS của cả ảnh là trung bình bình phương sai số RMS của các khối:
-$$
-\begin{aligned}
-E_{\mathrm{RMS}}(A,\tilde A)^2&=\frac1K\sum_{\kappa=1}^{K}E_{\mathrm{RMS}}(A^{(\kappa)},\tilde A^{(\kappa)})^2\\
-&\le\beta(q)^2 .
-\end{aligned}
-$$
-Cộng phần làm tròn điểm ảnh, ảnh tái tạo thỏa Định nghĩa 11.1 với $\varepsilon=\beta(q)+\tfrac12$, khi DCT và IDCT được tính chính xác.
+Với bộ lượng tử làm tròn và $\varepsilon\ge\beta(1)+\tfrac12$, giá trị $q_\beta$ lớn nhất có $\beta(q)+\tfrac12\le\varepsilon$ luôn đạt ngưỡng, vì Định lý 11.29 chặn từng khối và bình phương RMS của ảnh là trung bình bình phương RMS của các khối (Định nghĩa 11.1); đưa $q_\beta$ vào $\mathcal Q$ bảo đảm giả thiết.
 
-Phép quyết định của thuật toán là bước lượng tử hóa: nó là bước duy nhất phụ thuộc $q$, và nó quyết định cả số bộ ba lẫn sai số. Các bước khác cố định.
+::: example Ví dụ 11.11 (Chọn q cho CHEETAH.GS và CLOWN.GS)
+**Dữ kiện.** $\varepsilon=10$, $\mathcal Q=\{1,2,3,4,5,10,15,25\}$; sai số đo theo bảng của Ví dụ 11.2. Các số đo do DCT.C cắt cụt thương sinh ra (Nhận xét 11.31), nên ví dụ không dùng $q_\beta$.
 
-Theo bảng, cả bộ nén lẫn bộ giải nén tốn thời gian $\Theta(m)$ với khối cố định $8\times8$; bộ nhớ là một dải $8\times m_{\mathrm w}$ điểm ảnh cộng $O(1)$ khối. Nếu DCT được tính trực tiếp theo tổng kép, mỗi hệ số cần 64 số hạng, mỗi số hạng hai phép nhân, nên một khối tốn $64\cdot64\cdot2=8\,192$ phép nhân, gấp 8 lần dạng ma trận (NG, tr.255–256). Trên CHEETAH.GS, DCT dạng ma trận tốn $1\,000\cdot1\,024=1\,024\,000$ phép nhân.
+**CHEETAH.GS.** Thử $q=25$: $17{,}4$; $q=15$: $15{,}2$; $q=10$: $13{,}6$; $q=5$: $10{,}9$; $q=4$: $9{,}9\le10$, trả $q=4$ sau 5 lần thử, $11\,731$ byte.
 
-Định lý 11.31 chặn sai số theo $q$ nhưng không cho số byte; số byte chỉ đo được trên từng ảnh. Hình sau vẽ tám số đo của NG trên CHEETAH.GS theo hệ số chất lượng.
+**CLOWN.GS.** Thử $q=25$: $14{,}1$; $q=15$: $12{,}3$; $q=10$: $10{,}9$; $q=5$: $8{,}6\le10$, trả $q=5$ sau 4 lần thử, $8\,636$ byte.
 
-![Hai biểu đồ đường cạnh nhau cho ảnh CHEETAH.GS 64 000 byte theo hệ số chất lượng q bằng 1, 2, 3, 4, 5, 10, 15, 25. Biểu đồ trái, số byte sau nén: 27 809; 18 367; 14 084; 11 731; 10 232; 7 167; 6 074; 5 094, giảm dần. Biểu đồ phải, sai số RMS: 4,3; 6,9; 8,6; 9,9; 10,9; 13,6; 15,2; 17,4, tăng dần.](img/lec-11/note-cheetah-byte-rms.svg)
-
-Hai biểu đồ vẽ đánh đổi tốc độ bit–sai số (rate–distortion trade-off): khi $q$ tăng, số byte giảm và sai số tăng. Phần lớn số byte giảm xảy ra ở các giá trị $q$ nhỏ: từ $q=1$ tới $q=5$, số byte giảm $17\,577$ còn sai số tăng $6{,}6$ mức xám; từ $q=5$ tới $q=25$, số byte chỉ giảm thêm $5\,138$ trong khi sai số tăng thêm $6{,}5$ mức xám.
-
-::: remark Nhận xét 11.35 (Trong thực hành)
-- **Hệ số chất lượng.** Trên phần lớn trong năm ảnh xám của NG, hệ số chất lượng tới 5 chỉ làm giảm nhẹ độ nét; trên 5, ảnh bắt đầu lộ hiện tượng khối (blocking artifacts), tức đường biên giữa các khối $8\times8$ nhìn thấy được (NG, tr.287). Với CHEETAH.GS, $q=5$ cho $10\,232$ byte và RMS $10{,}9$ (NG, Hình 11.14).
-- **Chương trình mẫu và chuẩn JPEG.** Chương trình DCT của NG không mã sai phân DC và không dùng mã Huffman; nó dùng một dạng mã độ dài loạt riêng với mã số nguyên độ dài thay đổi (NG, tr.265). Chương trình đó đếm loạt số 0 xuyên qua ranh giới khối, ghi mỗi loạt dài 1 tới 16 bằng số bit 0 kèm 4 bit độ dài, và xả loạt cuối ở cuối tệp (NG, tr.267, 270–271). Phép lượng tử trong chương trình chia hai số nguyên, tức cắt thương về 0 (NG, tr.261, 269); chương trình còn làm tròn hệ số DCT về số nguyên và làm tròn điểm ảnh. Mỗi hệ số vì vậy lệch không quá $Q_{uv}-\tfrac12$, và cận sai số của chương trình là $\sqrt{\tfrac1{64}\sum_{u,v}(Q_{uv}-\tfrac12)^2}+\tfrac12$, khoảng $9{,}60$; $18{,}23$; $44{,}12$ với $q=1,2,5$. Các số đo ở Hình 11.14 của NG là số đo của chương trình đó.
-- **Mã entropy.** JPEG mã các bộ ba bằng mã Huffman hoặc mã số học, các bộ mã của Bài 10 (NG, tr.261; CMU-L, trang chiếu 14).
-- **Tỷ lệ nén thường gặp.** JPEG thường nén khoảng 10 lần (CMU-L, trang chiếu 13); một ví dụ của CMU trên ảnh màu đạt $0{,}125$ bit mỗi điểm ảnh, khoảng 200 lần so với 24 bit mỗi điểm, vì $24/0{,}125=192$ (CMU-L, trang chiếu 17).
+**Kết luận.** Tổng $11\,731+8\,636=20\,367$ byte. Một $q=4$ chung cho cả hai ảnh tốn $11\,731+9\,674=21\,405$ byte; chọn riêng ít hơn $1\,038$ byte ($4{,}8\,\%$).
 :::
 
-::: exercise Bài tập 11.7 (Ngưỡng của ô $(7,7)$)
-Với ma trận lượng tử $Q_{uv}=1+(1+u+v)q$ và lượng tử hóa làm tròn của Định nghĩa 11.29: (a) tính $Q_{77}$ với $q=2$ và giá trị nguyên nhỏ nhất của $\lvert F_{77}\rvert$ để $\hat F_{77}\ne0$; (b) làm lại với $q=5$ và $q=25$; (c) viết công thức ngưỡng theo $q$.
+![Số byte theo sai số RMS của CHEETAH.GS và CLOWN.GS ở tám giá trị q, với đường ε = 10.](img/lec-11/note-cheetah-byte-rms.svg)
+
+Trên hình, chấm lớn của mỗi ảnh là điểm phải nhất còn nằm bên trái đường $\varepsilon=10$; đường của CLOWN.GS nằm dưới và bên trái, nên với cùng ngưỡng nó dùng được $q$ lớn hơn.
+
+Hàm `chon_he_so` cài Thuật toán 11.34, với ba hàm của đường ống nén làm tham số.
+
+```python fold
+def chon_he_so(x, epsilon, ung_vien, nen_anh, giai_nen_anh, do_sai_so):
+    """CHỌN-HỆ-SỐ: thử q giảm dần, trả (q, dòng nén) đầu tiên đạt ngưỡng.
+
+    nen_anh, giai_nen_anh, do_sai_so là ba hàm của đường ống nén theo khối.
+    """
+    for q in sorted(ung_vien, reverse=True):
+        dong = nen_anh(x, q)                          # nén thử
+        if do_sai_so(x, giai_nen_anh(dong)) <= epsilon:   # đo sai số
+            return q, dong
+    raise ValueError("không q nào trong tập ứng viên đạt ngưỡng")
+```
+
+::: proposition Mệnh đề 11.35 (Tính đúng và chi phí của CHỌN-HỆ-SỐ)
+**Giả thiết.** Như Thuật toán 11.34; ảnh có $m$ điểm.
+
+**Kết luận.** $q$ trả về đạt $\varepsilon$ và là $q$ lớn nhất của $\mathcal Q$ đạt $\varepsilon$; thuật toán chạy tối đa $\lvert\mathcal Q\rvert$ lượt nén và giải nén, tức tối đa $32m\lvert\mathcal Q\rvert$ phép nhân cho biến đổi.
 :::
 
-::: hint
-Theo Mệnh đề 11.30(a), $\hat F_{77}\ne0$ khi và chỉ khi $\lvert F_{77}\rvert\ge Q_{77}/2$.
+::: proof
+Thuật toán trả $q$ chỉ khi sai số đo được không quá $\varepsilon$. Các $q$ lớn hơn trong $\mathcal Q$ đã được thử trước và đều vượt ngưỡng, nên $q$ trả về lớn nhất; lập luận này không cần sai số tăng theo $q$. Giả thiết bảo đảm vòng lặp trả trước khi hết $\mathcal Q$. Mỗi lượt gồm một DCT-MA-TRẬN và một IDCT-MA-TRẬN trên $m/64$ khối, $16m+16m$ phép nhân (Mệnh đề 11.33). $\square$
 :::
 
-::: solution
-**Câu (a).** $Q_{77}=1+15\cdot2=31$. Cần $\lvert F_{77}\rvert\ge15{,}5$, tức ít nhất 16 với hệ số nguyên; $16/31\approx0{,}52$ làm tròn thành 1 (NG, tr.260).
-
-**Câu (b).** $q=5$: $Q_{77}=76$, ngưỡng $38$. $q=25$: $Q_{77}=376$, ngưỡng $188$.
-
-**Câu (c).** $Q_{77}=1+15q$, nên $\hat F_{77}\ne0$ khi và chỉ khi $\lvert F_{77}\rvert\ge(1+15q)/2$.
-
-**Kiểm tra lại.** Với $q=25$, ngưỡng $188$ vượt $186$, hệ số lớn nhất của khối ở Ví dụ 11.10, nên trên khối đó $\hat F_{77}=0$.
-:::
-
-::: exercise Bài tập 11.8 (Ba ô của khối hệ số đầu tiên)
-Khối $8\times8$ đầu tiên của CHEETAH.GS có ba hệ số DCT $F_{02}=-9$, $F_{04}=3$, $F_{20}=-84$ (NG, Hình 11.11, tr.261). Với $q=2$: (a) tính bước lượng tử, $\hat F$ và $\tilde F$ của ba ô; (b) kiểm tra Mệnh đề 11.30(b) và chỉ ra ô được tái tạo đúng; (c) cho vị trí zigzag của ba ô.
+::: exercise Bài tập 11.5 (Chọn q với ngưỡng 8)
+Dùng bảng của Ví dụ 11.2 và Thuật toán 11.34 với $\varepsilon=8$ và cùng $\mathcal Q$. (a) Tìm $q$ và số lần thử cho từng ảnh. (b) So tổng số byte với khi dùng một $q$ chung. (c) Cận của Định lý 11.29 bảo đảm những $q$ nào?
 :::
 
 ::: hint
-Với $q=2$, $Q_{uv}=3+2(u+v)$.
+Một $q$ chung phải đạt ngưỡng trên cả hai ảnh.
 :::
 
 ::: solution
-**Câu (a).**
+**Câu (a).** CHEETAH.GS vượt ngưỡng ở $q=25$ tới $q=3$ và đạt ở $q=2$ ($6{,}9$): 7 lần thử, $18\,367$ byte. CLOWN.GS vượt ngưỡng ở $q=25$ tới $q=5$ và đạt ở $q=4$ ($7{,}9$): 5 lần thử, $9\,674$ byte.
 
-- Ô $(0,2)$: $Q_{02}=7$; $-9/7\approx-1{,}29$, nên $\hat F_{02}=-1$ và $\tilde F_{02}=-7$.
-- Ô $(0,4)$: $Q_{04}=11$; $3/11\approx0{,}27$, nên $\hat F_{04}=0$ và $\tilde F_{04}=0$.
-- Ô $(2,0)$: $Q_{20}=7$; $-84/7=-12$, nên $\hat F_{20}=-12$ và $\tilde F_{20}=-84$.
+**Câu (b).** Riêng: $18\,367+9\,674=28\,041$ byte. Chung $q=2$: $18\,367+14\,243=32\,610$ byte, nhiều hơn $4\,569$ byte ($16{,}3\,\%$).
 
-**Câu (b).** Sai số lần lượt là $2\le3{,}5$, $3\le5{,}5$ và $0\le3{,}5$. Ô $(2,0)$ được tái tạo đúng vì $-84$ là bội của 7.
-
-**Câu (c).** Theo thứ tự zigzag, ô $(2,0)$ ở vị trí 4, ô $(0,2)$ ở vị trí 6, ô $(0,4)$ ở vị trí 15.
-
-**Kiểm tra lại.** Ba ô cho cùng kết quả nếu thay làm tròn bằng cắt về 0: $-1$, $0$, $-12$.
+**Câu (c).** $\beta(1)+\tfrac12\approx5{,}28\le8$ nhưng $\beta(2)+\tfrac12\approx9{,}60>8$, nên cận chỉ bảo đảm $q=1$ khi lượng tử hóa làm tròn.
 :::
 
-::: exercise Bài tập 11.9 (Cận sai số và số đo trên CHEETAH.GS)
-Với $Q_{uv}=1+(1+u+v)q$: (a) tính cận $\beta(q)=\tfrac12\sqrt{\tfrac1{64}\sum_{u,v}Q_{uv}^2}$ của Định lý 11.31 với $q=1,2,5$. (b) Một ảnh có $K$ khối, và khối $\kappa$ có $E_{\mathrm{RMS}}\le\rho_\kappa$, chẳng hạn vì các vùng ảnh dùng ma trận lượng tử khác nhau. Chứng minh $E_{\mathrm{RMS}}$ của cả ảnh không quá $\sqrt{\tfrac1K\sum_\kappa\rho_\kappa^2}$, và do đó không quá $\max_\kappa\rho_\kappa$. (c) Chương trình của NG cắt thương về 0 khi lượng tử hóa, làm tròn hệ số DCT về số nguyên và làm tròn điểm ảnh, nên mỗi hệ số lệch không quá $Q_{uv}-\tfrac12$; trên CHEETAH.GS, chương trình đo được các sai số $4{,}3$; $6{,}9$; $10{,}9$ với $q=1,2,5$ (NG, Hình 11.14). Tính cận $\sqrt{\tfrac1{64}\sum_{u,v}(Q_{uv}-\tfrac12)^2}+\tfrac12$ với $q=1,2,5$ và so với số đo.
+**Câu hỏi tự kiểm tra.**
+
+1. Với khối $N\times N$, DCT theo định nghĩa và theo hai tích ma trận tốn bao nhiêu phép nhân? Tính cho $N=16$.
+2. Nếu CHỌN-HỆ-SỐ duyệt $\mathcal Q$ theo thứ tự tăng dần và dừng ở $q$ đầu tiên vượt ngưỡng, trả $q$ ngay trước đó, kết quả có luôn đúng không?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Theo định nghĩa: $N^2$ hệ số, mỗi hệ số $N^2$ số hạng hai phép nhân, tức $2N^4=131\,072$ với $N=16$. Hai tích: $2N^3=8\,192$.
+2. Không, trừ khi sai số tăng theo $q$: nếu sai số ở một $q$ vượt ngưỡng còn ở một $q$ lớn hơn lại đạt ngưỡng, cách duyệt tăng dần bỏ sót $q$ lớn hơn đó. Duyệt giảm dần không cần giả thiết này (Mệnh đề 11.35).
 :::
 
-::: hint
-Ở câu (a), $\sum_{u,v}Q_{uv}^2=\sum_{\sigma=0}^{14}N_\sigma(1+(1+\sigma)q)^2$, với $N_\sigma$ là số ô trên đường chéo $u+v=\sigma$: $N_\sigma=\sigma+1$ khi $\sigma\le7$ và $N_\sigma=15-\sigma$ khi $\sigma\ge8$.
-:::
-
-::: solution
-**Câu (a).** Tính theo gợi ý được $\sum Q_{uv}^2=5\,856$, $21\,184$, $124\,384$ với $q=1,2,5$, nên
-$$
-\begin{aligned}
-\beta(1)&\approx4{,}78,\\
-\beta(2)&\approx9{,}10,\\
-\beta(5)&\approx22{,}04 .
-\end{aligned}
-$$
-
-**Câu (b).** Mỗi khối có 64 điểm, nên tổng bình phương sai số của ảnh là tổng của $K$ khối, và
-$$
-\begin{aligned}
-E_{\mathrm{RMS}}^2&=\frac1{64K}\sum_{\kappa=1}^{K}64\,E_{\mathrm{RMS},\kappa}^2\\
-&\le\frac1K\sum_{\kappa=1}^{K}\rho_\kappa^2\le\max_\kappa\rho_\kappa^2,
-\end{aligned}
-$$
-với $E_{\mathrm{RMS},\kappa}$ là sai số của khối $\kappa$. Lấy căn được hai bất đẳng thức cần chứng minh. Khi mọi khối dùng chung $Q$, cả hai cận bằng $\beta(q)$, như lập luận sau Thuật toán 11.34.
-
-**Câu (c).** Cận của chương trình là khoảng $9{,}60$; $18{,}23$; $44{,}12$ với $q=1,2,5$. Số đo $4{,}3$; $6{,}9$; $10{,}9$ đều dưới cận, và tỷ số số đo trên cận giảm khi $q$ tăng: khoảng $0{,}45$; $0{,}38$; $0{,}25$. Cận giả sử mọi hệ số lệch gần trọn một bước; với $q$ lớn, phần lớn hệ số nhỏ hơn bước nhiều lần nên bị đưa về 0 với sai số chỉ bằng chính giá trị nhỏ của chúng.
-
-**Kiểm tra lại.** Với $q=2$, $\beta=\tfrac12\sqrt{21\,184/64}=\tfrac12\sqrt{331}\approx9{,}10$, khớp Ví dụ 11.12.
-:::
-
-::: exercise Bài tập 11.10 (Một hệ số DCT và một đoạn mã độ dài loạt)
-Khối Hình 11.9 của NG sau dịch mức có tổng theo cột $\sum_\xi A_{\xi\eta}$ lần lượt là 173, 198, 110, 215, 180, 163, 180, 269 với $\eta=0,\ldots,7$. Hàng 1 của $T$, làm tròn tới ba chữ số thập phân, là $0{,}490$; $0{,}416$; $0{,}278$; $0{,}098$; $-0{,}098$; $-0{,}278$; $-0{,}416$; $-0{,}490$. (a) Chứng minh $F_{01}=\tfrac1{\sqrt8}\sum_\eta T_{1\eta}\sum_\xi A_{\xi\eta}$, rồi tính $F_{01}$. (b) Trong dãy zigzag của khối đó sau lượng tử hóa với $q=2$, số ở vị trí 15 khác 0, và các vị trí 16–30 là −1, −1, 0, 1, 1, 0, 1, 0, 1, −1, −1, 1, −1, −1, 1. Lập các bộ ba $(r,s,a)$ của mã độ dài loạt cho mười lăm vị trí này.
-:::
-
-::: hint
-Ở câu (a), mọi phần tử của hàng 0 của $T$ bằng $1/\sqrt8$.
-:::
-
-::: solution
-**Câu (a).** Theo Định nghĩa 11.26, $F_{01}=\sum_\xi\sum_\eta T_{0\xi}A_{\xi\eta}T_{1\eta}$. Vì $T_{0\xi}=1/\sqrt8$ với mọi $\xi$, tổng theo $\xi$ chỉ còn tổng cột, nên $F_{01}=\tfrac1{\sqrt8}\sum_\eta T_{1\eta}\sum_\xi A_{\xi\eta}$. Tám tích là $84{,}77$; $82{,}37$; $30{,}58$; $21{,}07$; $-17{,}64$; $-45{,}31$; $-74{,}88$; $-131{,}81$, tổng $-50{,}86$, nên
-$$
-F_{01}\approx\frac{-50{,}86}{2{,}828}\approx-17{,}98 .
-$$
-
-**Câu (b).** Vị trí 15 khác 0 nên loạt đầu bắt đầu từ vị trí 16. Mười hai số khác 0 cho mười hai bộ ba: $(0,1,-1)$, $(0,1,-1)$, $(1,1,1)$, $(0,1,1)$, $(1,1,1)$, $(1,1,1)$, $(0,1,-1)$, $(0,1,-1)$, $(0,1,1)$, $(0,1,-1)$, $(0,1,-1)$, $(0,1,1)$.
-
-**Kiểm tra lại.** Ở câu (a), giá trị chính xác là $-18{,}00$ (Ví dụ 11.10); sai lệch $0{,}02$ do làm tròn hàng của $T$. Ở câu (b), mười hai số khác 0 cộng ba số 0 ở các vị trí 18, 21, 23 là 15 vị trí.
-:::
-
-Như vậy, chúng ta đã có DCT trực chuẩn (Định nghĩa 11.26, Mệnh đề 11.28), lượng tử hóa với sai số mỗi hệ số không quá nửa bước (Định nghĩa 11.29, Mệnh đề 11.30), cận sai số của khối tái tạo theo bước lượng tử (Định lý 11.31), các bước mã hóa không mất thêm thông tin (Mệnh đề 11.33), và đường ống cho cả ảnh trong thời gian $\Theta(m)$ (Thuật toán 11.34). Số byte sau nén chỉ đo được trên từng ảnh: ở $q=2$, chương trình của NG cho $18\,367$ byte trên CHEETAH.GS và $14\,243$ byte trên CLOWN.GS. Chúng ta có hai họ bộ nén với hai đặc tả và hai loại bảo đảm; để dùng chúng cho một kho cụ thể, cần đặt các bảo đảm đó cạnh nhau.
-
-<!-- note-topic-id: lec-11-topic-17 -->
-## 6. Chọn phương pháp nén
-
-Một kho dữ liệu hỗn hợp gồm nhật ký văn bản, tệp thực thi và một danh mục $1\,000$ ảnh, mỗi ảnh $64\,000$ byte, tổng 64 MB (NG, tr.208, 213, 246). Bài toán là chọn cho mỗi loại dữ liệu một bộ nén của chương, nêu kết quả bảo đảm cho lựa chọn đó, đếm chi phí và cho biết đổi lại được bao nhiêu byte. Chúng ta so ba bộ nén từ điển trên cùng chuỗi `aabaacabcabcb`.
-
-::: example Ví dụ 11.14 (Ba bộ nén từ điển trên chuỗi aabaacabcabcb)
-**Dữ kiện.** Chuỗi $x=$ `aabaacabcabcb`, $n=13$, tức $104$ bit nếu ghi 8 bit mỗi ký tự.
-
-**LZ77 với $W=6$, $L=4$.** Thuật toán 11.5 cho năm bộ ba:
-
-- $p=0$: $(0,0,\mathrm a)$;
-- $p=1$: $x_2=\mathrm a$ khớp $x_1$, $x_3=\mathrm b$ không khớp, nên $(1,1,\mathrm b)$;
-- $p=3$: với $d=3$, $x_4x_5=$ `aa` khớp $x_1x_2$, $x_6=\mathrm c$ khác $x_3=\mathrm b$; các khoảng lùi khác khớp ít hơn; nên $(3,2,\mathrm c)$;
-- $p=6$: với $d=5$, $x_7x_8=$ `ab` khớp $x_2x_3$, $x_9=\mathrm c$ khác $x_4=\mathrm a$; nên $(5,2,\mathrm c)$;
-- $p=9$: với $d=3$, $x_{10}x_{11}x_{12}=$ `abc` khớp $x_7x_8x_9$, và $\min(L,n-p-1)=3$; nên $(3,3,\mathrm b)$.
-
-Theo Mệnh đề 11.9(d), mỗi bộ ba tốn 14 bit, tổng $5\cdot14=70$ bit.
-
-**LZ78.** Thuật toán 11.13 cho sáu cặp: bốn cặp $(0,\mathrm a)$, $(1,\mathrm b)$, $(1,\mathrm a)$, $(0,\mathrm c)$ của Ví dụ 11.4, rồi:
-
-- đọc `a`, `ab` (mã 2), rồi $\mathrm c$: `abc` chưa có, phát $(2,\mathrm c)$, thêm 5 = `abc`;
-- đọc `a`, `ab`, `abc` (mã 5), rồi $\mathrm b$: `abcb` chưa có, phát $(5,\mathrm b)$, thêm 6 = `abcb`.
-
-Chuỗi kết thúc ngay sau cặp thứ sáu nên không có cặp `EOS`. Giả sử hai phía thống nhất mã cụm 3 bit, đủ cho các mã 0 tới 7. Theo Mệnh đề 11.16(d), mỗi cặp tốn $3+9=12$ bit, tổng $72$ bit.
-
-**LZW.** Thuật toán 11.19 cho 10 mã (Ví dụ 11.6). Từ điển nạp sẵn 256 mã một byte và thêm tới mã 264, nên mã cần ít nhất 9 bit; với mã 9 bit, tổng là $90$ bit (Mệnh đề 11.24(d)).
-
-**Diễn giải.** Trên chuỗi 13 ký tự này, LZ77 tốn 70 bit, LZ78 72 bit, LZW 90 bit, so với 104 bit. Mỗi mã LZW, 9 bit, rẻ hơn một cặp LZ78, 12 bit, nhưng LZW phát 10 mã so với 6 cặp, vì từ điển chưa kịp có cụm dài và bảy trong mười mã là một ký tự. LZ77 tốn ít nhất vì mọi lần lặp nằm trong cửa sổ 6 ký tự. Kết luận chỉ đúng cho chuỗi ngắn này; LZ78 và LZW có lợi khi cụm lặp cách xa hơn $W$ và từ điển có đủ thời gian chứa cụm dài (Nhận xét 11.25).
-
-**Kiểm tra lại.** Các bộ ba LZ77 phủ $1+2+3+3+4=13$ ký tự; các cặp LZ78 phủ $1+2+2+1+3+4=13$ ký tự; mười mã LZW phủ 13 ký tự (Ví dụ 11.6).
-:::
-
-Mỗi bộ nén từ điển chỉ rút ngắn dữ liệu khi một đơn vị mã trung bình mô tả nhiều hơn số ký tự hòa vốn, bằng số bit của đơn vị mã chia cho 8:
-
-- LZ77 với $W=6$, $L=4$: $14/8=1{,}75$ ký tự; với $W=4\,096$, $L=15$: $24/8=3$ ký tự (Mệnh đề 11.9(d));
-- LZ78 với $M=2^{16}$: $25/8=3{,}125$ ký tự (Mệnh đề 11.16(d));
-- LZW với mã 9 bit: $9/8=1{,}125$ ký tự; với mã 12 bit: $12/8=1{,}5$ ký tự (Mệnh đề 11.24(d)).
-
-Ở Ví dụ 11.14, một bộ ba LZ77 mô tả trung bình $13/5=2{,}6$ ký tự, một cặp LZ78 $13/6\approx2{,}17$ ký tự so với điểm hòa vốn $12/8=1{,}5$, một mã LZW $1{,}3$ ký tự; cả ba đều vượt điểm hòa vốn của mình. Trong bảng sau, các kết quả của Mục 2–5 được đặt cạnh nhau với cùng ký hiệu: $n$ là độ dài chuỗi, $W$, $L$ là cỡ cửa sổ và độ dài khớp tối đa, $M=2^b$ là số mục của từ điển, $m$ là số điểm ảnh.
-
-| Phương pháp | Đặc tả | Dư thừa khai thác | Trạng thái | Bảo đảm | Chi phí |
-|---|---|---|---|---|---|
-| LZ77 (Thuật toán 11.5, 11.6) | khôi phục đúng | cụm lặp trong $W$ ký tự gần nhất | $W+L+1$ ký tự | $y=x$ (Định lý 11.8) | mã hóa $O(nWL)$ khi so vét cạn, giải mã $O(n)$; bộ ba $\lceil\log_2W\rceil+\lceil\log_2(L+1)\rceil+8$ bit (Mệnh đề 11.9) |
-| LZ78 (Thuật toán 11.13, 11.14) | khôi phục đúng | cụm lặp ở mọi khoảng cách | cây từ điển $\le M$ mục | hai từ điển trùng nhau, $y=x$ (Định lý 11.15) | kỳ vọng $O(n)$ với bảng băm; cặp $b+9$ bit (Mệnh đề 11.16) |
-| LZW (Thuật toán 11.19, 11.20) | khôi phục đúng | như LZ78, không truyền ký tự thô | từ điển nạp sẵn, $\le M$ mục | $y=x$, kể cả mã chưa có (Định lý 11.23) | kỳ vọng $O(n)$; mã $b$ bit (Mệnh đề 11.24) |
-| Đường ống DCT kiểu JPEG (Thuật toán 11.34) | khôi phục gần đúng | năng lượng dồn về tần số thấp; mắt bỏ qua sai lệch nhỏ | một dải $8\times m_{\mathrm w}$ điểm | $E_{\mathrm{RMS}}\le\beta(q)$ mỗi khối (Định lý 11.31) | $\Theta(m)$, $1\,024$ phép nhân mỗi khối cho DCT |
-
-::: remark Nhận xét 11.36 (Dấu hiệu chọn phương pháp)
-- Mọi biến thể LZ đều giữ một "từ điển" các chuỗi đã gặp; chúng khác nhau ở cách lưu từ điển, cách mở rộng, cách đánh chỉ số và cách bỏ bớt mục (CMU-LZ, trang chiếu 20). Nén bằng từ điển là một dạng mô hình thống kê trá hình: nó rút ngắn những cụm mà nó đoán là sẽ lặp lại (NG, tr.247).
-- Lặp gần, như họ "Jones" trên các dòng liền nhau của danh bạ, hợp với LZ77; lặp xa, như một tên riêng rải rác trong cả cuốn sách, hợp với LZ78 và LZW (NG, tr.208). LZ77 từng nén tốt hơn nhưng chậm hơn LZ78; bản gzip của LZ77 dùng bảng băm nên chạy nhanh gần bằng các bản LZ78 (CMU-LZ, trang chiếu 3).
-- Dữ liệu phải khôi phục đúng từng byte loại hẳn nén mất dữ liệu (Định nghĩa 11.1). Ảnh chụp, nơi cụm khớp đúng rất ngắn nhưng mắt chấp nhận sai lệch nhỏ, hợp với đường ống DCT–lượng tử hóa.
-:::
-
-::: exercise Bài tập 11.11 (Chọn phương pháp cho ba kho)
-Ba kho dữ liệu: (i) nhật ký văn bản của một máy chủ, các dòng liền nhau thường lặp cùng tên dịch vụ; (ii) các tệp thực thi, mỗi tệp gồm phần mã lệnh rồi phần dữ liệu (NG, tr.213); (iii) danh mục $1\,000$ ảnh $320\times200$ điểm, 1 byte mỗi điểm (NG, tr.246), giả sử là ảnh xám. (a) Với mỗi kho, chọn một bộ nén của chương, nêu đặc tả và kết quả bảo đảm cho lựa chọn. (b) Với mỗi kho, loại ít nhất một phương án và nêu lý do. (c) Với kho (iii), tính dung lượng gốc và dung lượng khi mỗi ảnh được nén bằng LZSS mà không cụm nào đủ dài, mỗi điểm ảnh tốn 9 bit. (d) So bộ nhớ của bộ mã hóa LZ77 với $W=4\,096$, $L=15$ với bộ nhớ của bảng băm LZW12 gồm $5\,021$ nút, mỗi nút lưu mã, mã cha và ký tự; giả sử mã và mã cha mỗi trường 2 byte, ký tự 1 byte.
-:::
-
-::: hint
-Kho (ii) có hai phần với thống kê khác nhau; xem Nhận xét 11.17 về từ điển lỗi thời. Ở câu (d), dùng Mệnh đề 11.9(c).
-:::
-
-::: solution
-**Câu (a).** Kho (i): LZ77, vì cụm lặp nằm gần nhau và Định lý 11.8 bảo đảm khôi phục đúng; chi phí giải mã $O(n)$ theo Mệnh đề 11.9. Kho (ii): LZ78 hoặc LZW với quy tắc xóa từ điển khi tỷ lệ nén xấu đi, như `compress`. Định lý 11.15 và 11.23 giả thiết từ điển không giới hạn; khi hai phía xóa từ điển cùng lúc, mỗi đoạn giữa hai lần xóa là một lần chạy mới của thuật toán, và hai định lý áp dụng cho từng đoạn. Kho (iii): Thuật toán 11.34, với đặc tả khôi phục gần đúng và cận sai số của Định lý 11.31.
-
-**Câu (b).** Kho (i), (ii): loại nén mất dữ liệu, vì một byte sai làm hỏng dòng nhật ký hay chương trình (Nhận xét 11.3). Kho (ii): một từ điển LZ78 không bao giờ xóa sẽ lỗi thời khi chuyển sang phần dữ liệu (NG, tr.213). Kho (iii): loại nén từ điển, vì các chuỗi điểm ảnh hiếm khi lặp đúng từng byte (NG, tr.247).
-
-**Câu (c).** Dung lượng gốc là $1\,000\cdot64\,000=64\,000\,000$ byte, khoảng 64 MB. Với 9 bit mỗi điểm, mỗi ảnh tốn $64\,000\cdot9/8=72\,000$ byte, cả kho $72\,000\,000$ byte, lớn hơn bản gốc $12{,}5\%$.
-
-**Câu (d).** Theo Mệnh đề 11.9(c), bộ mã hóa LZ77 giữ $W+L+1=4\,112$ byte. Bảng băm LZW12 cần $5\,021\cdot(2+2+1)=25\,105$ byte, khoảng sáu lần; đổi lại, LZW nhớ được cụm ở mọi khoảng cách.
-
-**Kiểm tra lại.** $9/8=1{,}125$; $64\cdot1{,}125=72$; $4\,096+15+1=4\,112$.
-:::
-
-Với kho văn bản phải khôi phục đúng từng byte, chúng ta có ba bộ nén một lượt với bộ nhớ hữu hạn, cả ba khôi phục đúng (Định lý 11.8, 11.15, 11.23). LZ77 với cửa sổ $W$ hợp với cụm lặp gần; nó mã hóa trong $O(nWL)$ khi so vét cạn và giải mã trong $O(n)$ (Mệnh đề 11.9). LZ78 và LZW với từ điển $M$ mục hợp với cụm lặp xa và chạy trong thời gian kỳ vọng $O(n)$ khi dùng bảng băm (Mệnh đề 11.16, 11.24). Mỗi bộ nén chỉ rút ngắn văn bản khi một đơn vị mã trung bình mô tả nhiều hơn số ký tự hòa vốn ở trên; trên bộ dữ liệu chuẩn Calgary, gzip, một biến thể LZ77, đạt 2,59 bit mỗi ký tự so với 8 bit (CMU-I, trang chiếu 10).
-
-Với kho ảnh chỉ cần khôi phục gần đúng, đường ống DCT–lượng tử hóa có sai số mỗi khối không quá $\beta(q)$ (Định lý 11.31) và chạy trong thời gian $\Theta(m)$; chương trình của NG đưa CHEETAH.GS từ $64\,000$ byte xuống $18\,367$ byte với sai số đo được $6{,}9$ mức xám ở $q=2$. Nén từ điển cho ảnh chụp vẫn khôi phục đúng (Định lý 11.8) nhưng không rút ngắn được ảnh, vì cụm khớp đúng rất ngắn; nén mất dữ liệu cho văn bản vi phạm đặc tả khôi phục đúng (Định nghĩa 11.1).
+CHỌN-HỆ-SỐ cần tới 8 lượt nén và giải nén mỗi ảnh, tức tối đa $8\cdot2\,048\,000=16\,384\,000$ phép nhân trên CHEETAH.GS, so với $131\,072\,000$ khi DCT tính theo định nghĩa. Nó chỉ bảo đảm ngưỡng RMS.
 
 <!-- note-topic-id: lec-11-topic-18 -->
-## Tình huống áp dụng và ứng dụng
+## 6. Chọn phương pháp nén
 
-- Tình huống 11.1: danh mục ảnh thỏa giả thiết của Định lý 11.31 và Thuật toán 11.34.
-- Tình huống 11.2: nén từ điển cho ảnh chụp vi phạm giả thiết cụm khớp dài mà lợi ích của LZ77 cần.
-- Tình huống 11.3: LZW trên tệp ngắn vi phạm giả thiết từ điển đã có cụm dài.
-- Tình huống 11.4: kho văn bản thỏa giả thiết cụm lặp của LZ77.
+Ba kho cần nén: (i) nhật ký văn bản của một máy chủ, các dòng liền nhau thường lặp cùng tên dịch vụ; (ii) các tệp thực thi, mỗi tệp gồm phần mã lệnh rồi phần dữ liệu (Nelson và Gailly 1996, Chương 9); (iii) danh mục $1\,000$ ảnh xám của Mục 5. Mỗi kho cần một bộ nén của chương, kèm kết quả bảo đảm và chi phí.
 
-::: application Tình huống 11.1 (Danh mục $1\,000$ ảnh)
-**Bài toán và dữ liệu.** Một danh mục bán hàng trực tuyến có $1\,000$ ảnh, mỗi ảnh $320\times200$ điểm, 1 byte mỗi điểm, tổng 64 MB (NG, tr.246). Giả sử các ảnh là ảnh xám 8 bit. Yêu cầu: giảm dung lượng sao cho mỗi ảnh tái tạo có sai số RMS không quá 10 mức xám.
+::: example Ví dụ 11.12 (Ba bộ nén chuỗi trên aabaacabcabcb)
+**Dữ kiện.** $x=$ `aabaacabcabcb`, $n=13$, $104$ bit thô.
 
-**Mô hình hóa.** Mỗi ảnh là dữ liệu $m=64\,000$ mẫu của Định nghĩa 11.1 với đặc tả khôi phục gần đúng, $\varepsilon=10$; bộ nén là Thuật toán 11.34 với hệ số chất lượng $q$.
+**LZ77, $W=6$, $L=4$.** Thuật toán 11.6 cho năm bộ ba $(0,0,\mathrm a)$, $(1,1,\mathrm b)$, $(3,2,\mathrm c)$, $(5,2,\mathrm c)$, $(3,3,\mathrm b)$, mỗi bộ ba $3+3+8=14$ bit, tổng $70$ bit.
 
-**Kiểm giả thiết.** Ảnh chụp chấp nhận sai lệch nhỏ mà mắt không nhận ra (NG, tr.247); cạnh $320$ và $200$ chia hết cho 8. Định lý 11.31 cần DCT chính xác và lượng tử hóa làm tròn.
+**LZ78, $M=8$.** Sáu cặp $(0,\mathrm a)$, $(1,\mathrm b)$, $(1,\mathrm a)$, $(0,\mathrm c)$, $(2,\mathrm c)$, $(5,\mathrm b)$, mỗi cặp $3+9=12$ bit, tổng $72$ bit.
 
-**Áp dụng.** Với bộ nén làm tròn đúng như Thuật toán 11.34, sai số của mỗi ảnh không quá $\beta(q)+\tfrac12$. Với $q=2$, $\beta(2)+\tfrac12\approx9{,}10+0{,}5=9{,}60\le10$, nên $q=2$ bảo đảm ngưỡng cho mọi ảnh trước khi nén; với $q=5$, cận là $22{,}04+0{,}5$ và không bảo đảm gì. Chương trình của NG thì cắt thương về 0, và cận của nó ở $q=2$ là khoảng $18{,}2$ (Nhận xét 11.35), lớn hơn 10. Với chương trình đó, $q$ phải chọn theo số đo: trên CHEETAH.GS, $q=2$ cho $18\,367$ byte và sai số đo được $6{,}9$, còn $q=5$ cho $10\,232$ byte nhưng sai số $10{,}9$ (NG, Hình 11.14). Giả sử mọi ảnh có số đo như CHEETAH.GS; chương trình của NG với $q=2$ đưa cả kho xuống khoảng $18{,}4$ MB.
+**LZW, mã 9 bit.** Mười mã của Ví dụ 11.6, tổng $90$ bit.
 
-**Chi phí.** Mỗi ảnh có $1\,000$ khối; DCT tốn $1\,000\cdot1\,024=1\,024\,000$ phép nhân mỗi ảnh, khoảng $1{,}02\cdot10^9$ phép nhân cho cả kho; bộ nhớ là một dải $8\cdot320=2\,560$ điểm ảnh.
-
-**Diễn giải và giới hạn.** Cận của Định lý 11.31 cho phép chọn $q$ trước khi nén, vì nó không phụ thuộc nội dung ảnh; số byte thì phụ thuộc nội dung. Ở cùng $q=5$, chương trình của NG đưa ảnh LISAW.GS xuống $5\,941$ byte với sai số $3{,}7$, còn CHEETAH.GS xuống $10\,232$ byte với sai số $10{,}9$ (NG, Hình 11.14). Một bộ nén đo sai số từng ảnh rồi chọn $q$ lớn nhất còn đạt ngưỡng sẽ tiết kiệm hơn, như Bài tập 11.1. Trên $q=5$ ảnh lộ hiện tượng khối (NG, tr.287), và RMS không thay được đánh giá bằng mắt (NG, tr.266).
-
-**Dẫn ngược lý thuyết.** Định nghĩa 11.1, Định lý 11.31, Thuật toán 11.34, Nhận xét 11.35, Bài tập 11.1, 11.9.
+**Kết luận.** Một đơn vị mã mô tả trung bình $2{,}6$ ký tự với LZ77, $2{,}17$ với LZ78 và $1{,}3$ với LZW, đều trên điểm hòa vốn $1{,}75$; $1{,}5$; $1{,}125$; LZW tốn nhiều nhất vì bảy trong mười mã là một ký tự. Mã Huffman $\mathrm a\mapsto0$, $\mathrm b\mapsto10$, $\mathrm c\mapsto11$ chỉ tốn $20$ bit, chưa kể bảng mã: cụm lặp ở đây quá ngắn. Mọi lần lặp cách lần trước không quá 5 ký tự, nên cửa sổ $W=6$ không bỏ sót cụm nào.
 :::
 
-::: application Tình huống 11.2 (Nén từ điển cho ảnh chụp)
-**Bài toán và dữ liệu.** Nén ảnh CHEETAH.GS, $64\,000$ byte, bằng LZ77 với $W=4\,096$ và $L=15$, như cài đặt của NG (tr.179).
+| Phương pháp | Đặc tả | Dư thừa dùng được | Bộ nhớ | Bảo đảm | Chi phí |
+|---|---|---|---|---|---|
+| LZ77 | khôi phục đúng | cụm lặp trong $W$ ký tự cuối | $W+L+1$ ký tự | $y=x$ (Định lý 11.8) | mã hóa $\le nW$ phép so, giải mã $n$ phép ghi (Mệnh đề 11.9) |
+| LZ78 | khôi phục đúng | cụm lặp ở mọi khoảng cách | $\le M$ mục | $y=x$ (Định lý 11.13) | kỳ vọng $O(n)$; cặp $\lceil\log_2M\rceil+9$ bit (Mệnh đề 11.14) |
+| LZW | khôi phục đúng | như LZ78, không ghi ký tự thô | $\le M$ mục | $y=x$ (Định lý 11.19) | kỳ vọng $O(n)$; mã $b$ bit (Mệnh đề 11.20) |
+| Nén theo khối | sai số RMS $\le\varepsilon$ | năng lượng dồn về tần số thấp | một dải 8 hàng | $E_{\mathrm{RMS}}\le\beta(q)+\tfrac12$ (Định lý 11.29) | $16m$ phép nhân mỗi chiều (Mệnh đề 11.33) |
 
-**Mô hình hóa.** Dữ liệu là chuỗi $n=64\,000$ byte; bộ mã hóa là Thuật toán 11.5; mỗi bộ ba tốn $12+4+8=24$ bit (Mệnh đề 11.9(d)), nên chỉ có lợi khi mô tả trung bình hơn $24/8=3$ ký tự.
-
-**Kiểm giả thiết.** Định lý 11.8 vẫn đúng: bộ giải mã trả lại đúng ảnh. Giả thiết bị vi phạm là giả thiết mà lợi ích của LZ77 cần: các cụm khớp phải dài. Trên ảnh chụp, trong mỗi chuỗi hai mươi điểm của một đường nét, một hai điểm lệch một mức xám so với hàng trước và hàng sau, nên cụm khớp đúng thường ngắn (NG, tr.247).
-
-**Áp dụng và chi phí.** Giả sử mỗi bộ ba chỉ khớp $\ell=1$ ký tự, tức mô tả 2 điểm ảnh. Khi đó có $32\,000$ bộ ba, tổng $32\,000\cdot24=768\,000$ bit, tức $96\,000$ byte, gấp $1{,}5$ ảnh gốc. Với LZSS, một cụm 1 ký tự được mã như ký tự rời 9 bit (Nhận xét 11.10), nên mỗi điểm tốn 9 bit, tổng $72\,000$ byte, lớn hơn ảnh gốc $12{,}5\%$. Bộ mã hóa vét cạn tốn không quá $32\,000\cdot4\,096\cdot16\approx2{,}1\cdot10^9$ phép so, theo cận xấu nhất của Mệnh đề 11.9(a).
-
-**Hậu quả.** Dòng nén dài hơn ảnh gốc. Theo Mệnh đề 10.2, không bộ nén khôi phục đúng nào rút ngắn được mọi đầu vào; ảnh chụp nằm trong nhóm đầu vào mà mô hình "cụm lặp đúng từng byte" không rút ngắn được.
-
-**Dẫn ngược lý thuyết.** Mệnh đề 10.2, Định nghĩa 11.4, Thuật toán 11.5, Định lý 11.8, Mệnh đề 11.9, Nhận xét 11.10.
+::: exercise Bài tập 11.6 (Chọn phương pháp cho ba kho)
+Với ba kho (i), (ii), (iii) ở đầu Mục 6 (Nelson và Gailly 1996, Chương 9, 11): (a) chọn cho mỗi kho một bộ nén của chương và nêu kết quả bảo đảm; (b) loại cho mỗi kho ít nhất một phương án, có lý do.
 :::
 
-::: application Tình huống 11.3 (LZW cho tệp ngắn)
-**Bài toán và dữ liệu.** Nén tệp 19 byte `␣WED␣WE␣WEE␣WEB␣WET` bằng chương trình LZW12 của NG: mã 12 bit, mã 256 là `END_OF_STREAM`, mã cụm đầu là 257 (NG, tr.215, 220–224).
-
-**Mô hình hóa.** Dòng mã của Thuật toán 11.19 với mọi mã cụm tăng thêm 1, cộng mã `END_OF_STREAM` ở cuối (Nhận xét 11.25). Theo Mệnh đề 11.24(d), một mã 12 bit chỉ có lợi khi mô tả trung bình hơn $12/8=1{,}5$ ký tự.
-
-**Kiểm giả thiết.** Định lý 11.23 bảo đảm khôi phục đúng. Lợi ích về số bit cần từ điển đã có những cụm dài so với độ rộng mã, tức đầu vào đủ dài; một tệp 19 byte không thỏa giả thiết đó.
-
-**Áp dụng và chi phí.** Theo Bài tập 11.5, có 12 mã cho 19 ký tự; cộng mã kết thúc là 13 mã, trung bình $19/13\approx1{,}46$ ký tự mỗi mã, dưới điểm hòa vốn. Mỗi mã 12 bit, tổng $156$ bit, tức $19{,}5$ byte, dài hơn tệp gốc 19 byte. Với mã 9 bit và không có mã kết thúc, cùng chuỗi tốn $108$ bit, tức $13{,}5$ byte. Thời gian là $18$ phép tra và $11$ phép thêm vào từ điển (Mệnh đề 11.24).
-
-**Hậu quả.** Với mã 12 bit, tệp ngắn bị kéo dài. Trên dữ liệu thật, LZW thường chỉ bắt đầu nén sau khoảng một trăm byte, và mã rộng làm tệp nhỏ thiệt (NG, tr.212, 215).
-
-**Dẫn ngược lý thuyết.** Thuật toán 11.19, Định lý 11.23, Mệnh đề 11.24, Nhận xét 11.25, Bài tập 11.5.
+::: hint
+Kho (ii) có hai phần với thống kê khác nhau; xem Nhận xét 11.21 về xóa từ điển.
 :::
 
-::: application Tình huống 11.4 (Kho văn bản)
-**Bài toán và dữ liệu.** Một kho văn bản gồm các loại tệp của bộ dữ liệu chuẩn Calgary (Calgary corpus): hai cuốn sách, năm bài báo, một thư mục tài liệu, một tập tin tức, ba chương trình, một phiên làm việc trên thiết bị đầu cuối, hai tệp mã đối tượng, một tệp dữ liệu địa vật lý và một ảnh hai màu (CMU-I, trang chiếu 9). Giả sử kho dài $n=10^9$ byte và phải khôi phục đúng từng byte.
+::: solution
+**Câu (a).** Kho (i): LZ77, vì cụm lặp nằm gần nhau; Định lý 11.8 bảo đảm khôi phục đúng. Kho (ii): LZW xóa từ điển khi tỷ lệ nén xấu đi, như `compress`; Định lý 11.19 áp dụng cho từng đoạn giữa hai lần xóa. Kho (iii): Thuật toán 11.27 với DCT dạng ma trận và $q$ chọn bằng Thuật toán 11.34; Định lý 11.29 chặn sai số với bộ lượng tử làm tròn.
 
-**Mô hình hóa.** Dòng byte đọc một lượt; bộ mã hóa là biến thể LZ77 của gzip (Nhận xét 11.10), bộ giải mã chép tuần tự như Thuật toán 11.6.
-
-**Kiểm giả thiết.** Văn bản và chương trình có nhiều cụm lặp gần, như từ, tên biến và dòng lệnh, nên giả thiết cụm khớp dài mà lợi ích của LZ77 cần được thỏa. Gzip không hoàn toàn tham lam và mã các trường bằng mã Huffman. Mỗi đơn vị mã của gzip là một ký tự rời hoặc một cặp vị trí–độ dài thỏa điều kiện khớp của Định nghĩa 11.4, nên lập luận của Bổ đề 11.7 và Định lý 11.8 áp dụng cho từng đơn vị; mã Huffman giải mã duy nhất, nên bộ giải mã vẫn khôi phục đúng.
-
-**Áp dụng.** Trên bộ Calgary, gzip đạt $2{,}59$ bit mỗi ký tự và LZ77 gốc đạt $3{,}94$ bit mỗi ký tự (CMU-I, trang chiếu 10). Với kho giả sử, gzip cho khoảng $10^9\cdot2{,}59/8\approx3{,}2\cdot10^8$ byte, tiết kiệm khoảng $68\%$; LZ77 gốc cho khoảng $4{,}9\cdot10^8$ byte, tiết kiệm khoảng $51\%$.
-
-**Chi phí.** Gzip giới hạn số vị trí thử trong mỗi ngăn băm nên mỗi byte tốn một số hằng phép so (Nhận xét 11.10). Để so sánh, Thuật toán 11.5 với tìm vét cạn và cấu hình giả sử $W=4\,096$, $L=15$, khác cấu hình của gzip, có cận $10^9\cdot4\,096\cdot16\approx6{,}6\cdot10^{13}$ phép so (Mệnh đề 11.9(a)). Giải mã tốn đúng $10^9$ phép ghi ký tự (Mệnh đề 11.9(b)).
-
-**Diễn giải và giới hạn.** Các số đo là của một bộ dữ liệu chuẩn; một kho nhật ký cụ thể cho tỷ lệ khác, tùy số cụm lặp nằm trong cửa sổ.
-
-**Dẫn ngược lý thuyết.** Thuật toán 11.5, 11.6, Định lý 11.8, Mệnh đề 11.9, Nhận xét 11.10.
+**Câu (b).** Kho (i), (ii): loại nén mất dữ liệu, vì một byte sai làm hỏng nhật ký hay chương trình; kho (ii) cũng loại từ điển không bao giờ xóa, vì nó giữ cụm của phần mã lệnh khi đã sang phần dữ liệu. Kho (iii): loại nén bằng từ điển, vì cụm điểm ảnh hiếm khi lặp đúng từng byte.
 :::
 
-**Ứng dụng.**
+**Câu hỏi tự kiểm tra.**
 
-- Chương trình gzip dùng một biến thể LZ77 với bảng băm theo chuỗi 3 ký tự và mã Huffman cho vị trí, độ dài, ký tự (CMU-LZ, trang chiếu 3, 8).
-- Chương trình `compress` của UNIX dùng LZW (NG, tr.214), định dạng GIF dùng một biến thể LZW (NG, tr.170); chuẩn nén của ổ băng từ QIC-122 và chuẩn modem V.42bis là các phương pháp nén bằng từ điển (NG, tr.170–171).
-- JPEG nối đường ống DCT–lượng tử hóa với mã Huffman hoặc mã số học của Bài 10 (NG, tr.261).
+1. Ở Ví dụ 11.12, mỗi bộ ba LZ77 tốn 14 bit, nhiều hơn một mã LZW 9 bit. Vì sao LZ77 vẫn tốn ít bit hơn trên chuỗi này?
+2. Một kho phải khôi phục đúng từng byte, có cụm lặp cách nhau khoảng $100\,000$ ký tự. Chọn giữa LZ77 với $W=32\,768$ và LZW với $M=4\,096$, và nêu điều kiện để lựa chọn có lợi.
 
-<!-- note-topic-id: lec-11-topic-19 -->
-## Tóm tắt chương
-
-Bài 10 cho các bộ nén mã từng ký hiệu, không rút ngắn được mọi thông điệp; điểm xuất phát của Bài 11 là hai đặc tả, khôi phục đúng và khôi phục gần đúng, đo bằng tốc độ bit và sai số RMS (Định nghĩa 11.1), cùng sự kiện rằng một bộ nén rút ngắn mọi đầu vào phải làm mất dữ liệu (Mệnh đề 11.2). Với khôi phục đúng, LZ77 thay cụm lặp bằng bộ ba khoảng lùi–độ dài–ký tự trỏ vào cửa sổ $W$ ký tự (Định nghĩa 11.4, Thuật toán 11.5); bộ giải mã chép tuần tự, kể cả khi đoạn nguồn chồng lên đoạn đích, trả lại đúng chuỗi (Thuật toán 11.6, Bổ đề 11.7, Định lý 11.8), với chi phí mã hóa $O(nWL)$ và giải mã $O(n)$ (Mệnh đề 11.9). LZ78 bỏ cửa sổ, giữ một từ điển cụm có cấu trúc cây mà hai phía dựng giống hệt nhau từ chính dòng cặp (Thuật toán 11.13, 11.14, Bổ đề 11.12, Định lý 11.15), với chi phí kỳ vọng $O(n)$ khi tra con bằng bảng băm (Mệnh đề 11.16). LZW nạp sẵn mọi cụm một byte để bỏ ký tự thô khỏi mỗi đơn vị mã (Thuật toán 11.19); bộ giải mã chậm hơn một mục (Thuật toán 11.20, Bổ đề 11.21), mã chưa có trong từ điển của nó luôn là $w\operatorname{first}(w)$ (Mệnh đề 11.22, Định lý 11.23), và chi phí kỳ vọng vẫn là $O(n)$ (Mệnh đề 11.24). Với khôi phục gần đúng, DCT trực chuẩn không làm mất gì (Mệnh đề 11.28) và trên khối Hình 11.9 dồn khoảng $80\%$ năng lượng vào hệ số DC (Ví dụ 11.10); lượng tử hóa là bước duy nhất bỏ dữ liệu (Mệnh đề 11.30, 11.33), sai số RMS của khối tái tạo không quá $\beta(q)$ (Định lý 11.31), và cả đường ống chạy trong $\Theta(m)$ (Thuật toán 11.34). Trên chuỗi `aabaacabcabcb`, LZ77, LZ78, LZW tốn 70, 72, 90 bit so với 104 bit; trên ảnh CHEETAH.GS, chương trình của NG đưa $64\,000$ byte xuống $18\,367$ byte với sai số $6{,}9$ mức xám ở $q=2$.
-
-**Định nghĩa và kết quả theo mục.**
-
-- Mục 1: hai đặc tả, tốc độ bit, sai số RMS (Định nghĩa 11.1); rút ngắn mọi đầu vào buộc mất dữ liệu (Mệnh đề 11.2); thực hành (Nhận xét 11.3).
-- Mục 2: bộ ba LZ77 (Định nghĩa 11.4); mã hóa tham lam (Thuật toán 11.5); giải mã (Thuật toán 11.6); sao chép tuần tự (Bổ đề 11.7); khôi phục đúng (Định lý 11.8); chi phí (Mệnh đề 11.9); LZSS, gzip (Nhận xét 11.10).
-- Mục 3: từ điển cụm và cây (Định nghĩa 11.11, Bổ đề 11.12); mã hóa, giải mã LZ78 (Thuật toán 11.13, 11.14); đồng bộ (Định lý 11.15); chi phí (Mệnh đề 11.16); từ điển đầy (Nhận xét 11.17).
-- Mục 4: từ điển nạp sẵn (Định nghĩa 11.18); mã hóa, giải mã LZW (Thuật toán 11.19, 11.20); độ trễ một mục (Bổ đề 11.21); mã chưa có (Mệnh đề 11.22); khôi phục đúng (Định lý 11.23); chi phí (Mệnh đề 11.24); LZW12 (Nhận xét 11.25).
-- Mục 5: DCT (Định nghĩa 11.26, Bổ đề 11.27, Mệnh đề 11.28); lượng tử hóa (Định nghĩa 11.29, Mệnh đề 11.30); cận sai số (Định lý 11.31); sai phân DC, zigzag, mã độ dài loạt (Định nghĩa 11.32, Mệnh đề 11.33); đường ống (Thuật toán 11.34, Nhận xét 11.35).
-- Mục 6: điểm hòa vốn của ba bộ nén từ điển; bảng chọn phương pháp; dấu hiệu chọn (Nhận xét 11.36).
-
-**Công thức và thuật toán cần nhớ.**
-
-Bộ ba LZ77 tại con trỏ $p$ và số bit của nó:
-$$
-\begin{gathered}
-x_{p+j}=x_{p+j-d}\ (j=1,\ldots,\ell),\\
-c=x_{p+\ell+1},\\
-\lceil\log_2W\rceil+\lceil\log_2(L+1)\rceil+8\ \text{bit}.
-\end{gathered}
-$$
-
-Mục thêm và mã chưa có của LZW:
-$$
-\begin{gathered}
-D[255+t]=w_t\operatorname{first}(w_{t+1}),\\
-k_{t+1}=\texttt{next\_code}\\
-\Rightarrow\ w_{t+1}=w_t\operatorname{first}(w_t).
-\end{gathered}
-$$
-
-DCT, lượng tử hóa và cận sai số:
-$$
-\begin{gathered}
-F=TAT^{\top},\qquad A=T^{\top}FT,\\
-\hat F_{uv}=\operatorname{round}(F_{uv}/Q_{uv}),\\
-\tilde F_{uv}=Q_{uv}\hat F_{uv},\\
-E_{\mathrm{RMS}}(A,\tilde A)\le\beta(q)=\tfrac12\sqrt{\tfrac1{64}\textstyle\sum_{u,v}Q_{uv}^2}.
-\end{gathered}
-$$
-
-LZ77 thử mọi khoảng lùi và lấy cụm khớp dài nhất; bộ giải mã chép từng ký tự theo thứ tự. LZ78 và LZW đi xuống cây từ điển theo ký tự đọc vào và thêm "cụm khớp cộng ký tự phá khớp" khi phát mã. JPEG làm dịch mức, DCT, lượng tử hóa, sai phân DC, zigzag, mã độ dài loạt và mã entropy trên từng khối $8\times8$, rồi chạy ngược khi giải nén.
-
-**Giả thiết hay bị bỏ quên.**
-
-- Bộ giải mã LZ77 phải chép từng ký tự theo thứ tự; chép cả khối một lần sai khi $\ell>d$.
-- LZ78 và LZW chỉ đúng khi hai phía dùng cùng quy tắc thêm mục, cùng cách đánh mã và cùng quy tắc xử lý từ điển đầy.
-- Bộ giải mã LZW cần nhánh $k=\texttt{next\_code}$; mã lớn hơn $\texttt{next\_code}$ chỉ xuất hiện khi dòng bị hỏng.
-- Định lý 11.31 cần DCT chính xác và lượng tử hóa làm tròn; làm tròn điểm ảnh cộng thêm tối đa $\tfrac12$, còn phép cắt về 0 của chương trình NG gần như nhân đôi cận, nên số đo của chương trình đó không được bảo đảm bởi $\beta(q)$.
-- Cận sai số không cho số byte; số byte và sai số đo được phụ thuộc nội dung ảnh.
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Mỗi bộ ba LZ77 ứng với $2{,}6$ ký tự, mỗi mã LZW chỉ $1{,}3$: LZ77 dùng được ngay mọi cụm trong cửa sổ, còn từ điển LZW mới có các cụm ngắn.
+2. LZW: cụm lặp nằm ngoài cửa sổ $32\,768$ ký tự nên LZ77 không dùng lại được. LZW dùng lại được cụm chỉ khi cụm đã vào từ điển và từ điển không bị xóa giữa hai lần xuất hiện; mỗi mã thêm một mục, nên với cụm vài ký tự, $4\,096$ mục đầy sau khoảng $10^4$ ký tự.
+:::
 
 <!-- note-topic-id: lec-11-topic-20 -->
-## Bài tập củng cố
+## Tình huống áp dụng và ứng dụng
 
-Bài tập 11.12–11.17 nằm trong [tệp bài tập Bài 11](material-viewer.html?doc=materials/lec-11/exercises.md&deck=lecture-11-nen-bang-tu-dien-va-nen-mat-du-lieu.html), cùng gợi ý và lời giải.
+::: application Tình huống 11.1 (Danh mục 1 000 ảnh)
+**Bài toán.** Một danh mục bán hàng có $1\,000$ ảnh xám $64\,000$ điểm, tổng 64 MB (Nelson và Gailly 1996, Chương 11); yêu cầu $E_{\mathrm{RMS}}\le10$ trên mỗi ảnh.
+
+**Áp dụng và chi phí.** Thuật toán 11.27 với DCT dạng ma trận, $q$ chọn bằng Thuật toán 11.34. Nếu mọi ảnh có số đo như CHEETAH.GS, cả kho còn khoảng $1\,000\cdot11\,731$ byte, tức $11{,}7$ MB (Ví dụ 11.11), và tốn tối đa $1\,000\cdot16\,384\,000\approx1{,}6\cdot10^{10}$ phép nhân.
+
+**Giới hạn.** Khi $q$ lớn hơn 5, biên giữa các khối $8\times8$ hiện thành ô vuông, và RMS không thay được đánh giá bằng mắt (Nelson và Gailly 1996, Chương 11).
+:::
+
+::: application Tình huống 11.2 (Nén ảnh chụp bằng LZ77)
+**Bài toán.** Nén ảnh CHEETAH.GS, $64\,000$ byte, bằng LZ77 với $W=4\,096$, $L=15$.
+
+**Mô hình và giả thiết.** Định lý 11.8 vẫn bảo đảm khôi phục đúng, nhưng mỗi bộ ba $24$ bit chỉ có lợi khi mô tả hơn 3 ký tự (Bài tập 11.2). Trên ảnh chụp, giả thiết cụm khớp dài **bị vi phạm**: trong một đường nét, vài điểm lệch một mức xám so với hàng trước (Nelson và Gailly 1996, Chương 11).
+
+**Áp dụng và chi phí.** Nếu mỗi bộ ba mô tả 2 điểm ảnh, $32\,000$ bộ ba tốn $96\,000$ byte, gấp $1{,}5$ ảnh gốc; với LZSS, ghi mỗi điểm thành ký tự rời 9 bit tốn $72\,000$ byte, vẫn hơn ảnh gốc $12{,}5\,\%$. Bộ mã hóa tốn tối đa $nW=64\,000\cdot4\,096\approx2{,}6\cdot10^8$ phép so theo Mệnh đề 11.9(b).
+
+**Giới hạn.** Theo Mệnh đề 10.2, ảnh chụp nằm trong nhóm đầu vào mà mô hình "cụm lặp đúng từng byte" không rút ngắn được.
+:::
 
 <!-- note-topic-id: lec-11-topic-21 -->
+## Tóm tắt chương
+
+- Rút ngắn mọi đầu vào buộc mất dữ liệu (Mệnh đề 11.22); bài toán chuỗi đòi $y=x$, bài toán ảnh đòi $E_{\mathrm{RMS}}\le\varepsilon$ (Định nghĩa 11.1).
+- LZ77 phát bộ ba $(d,\ell,c)$ và giải mã chép tuần tự, đúng cả khi $\ell>d$ (Định lý 11.8); mã hóa tốn $\le nW$ phép so, mỗi bộ ba $\lceil\log_2W\rceil+\lceil\log_2(L+1)\rceil+8$ bit (Mệnh đề 11.9).
+- LZ78 phát cặp $(i,c)$ và hai phía cùng thêm $D[i]\,c$, thời gian kỳ vọng $O(n)$ (Định lý 11.13, Mệnh đề 11.14).
+- LZW chỉ phát mã; mã chưa có luôn là $\texttt{next\_code}$ và giải thành $w\,\operatorname{first}(w)$ (Mệnh đề 11.18); dòng $\tau$ mã $b$ bit có lợi khi $n/\tau>b/8$ (Mệnh đề 11.20).
+- DCT trực chuẩn giữ tổng bình phương, nên $E_{\mathrm{RMS}}(A,\tilde A)\le\beta(q)=\tfrac12\sqrt{\tfrac1{64}\sum Q_{uv}^2}$ (Mệnh đề 11.24, Định lý 11.29).
+- Khối CHEETAH.GS với $q=2$ còn $205$ bit thay cho $512$, sai số $4{,}21$ (Ví dụ 11.9); DCT dạng $T(AT^{\top})$ tốn $1\,024$ phép nhân mỗi khối thay cho $8\,192$ (Mệnh đề 11.33).
+- CHỌN-HỆ-SỐ trả $q$ lớn nhất của $\mathcal Q$ đạt $\varepsilon$, không cần sai số đơn điệu (Mệnh đề 11.35); với $\varepsilon=10$, CHEETAH.GS và CLOWN.GS tốn $20\,367$ byte thay cho $21\,405$ (Ví dụ 11.11).
+
+**Câu hỏi ôn cuối chương.**
+
+1. Chạy MÃ-HÓA-LZ77 với $W=6$, $L=4$ trên `abcabcabcd` và giải mã lại bộ ba có $\ell>d$.
+2. Một kho ảnh chụp $64\,000$ byte mỗi ảnh phải khôi phục đúng từng điểm ảnh. Chọn giữa LZW mã 12 bit và Thuật toán 11.27 với $q=1$, có lý do và số.
+3. Với $q=1$, tính $Q_{00}$, $Q_{77}$ và $\beta(1)$ biết $\sum_{u,v}Q_{uv}^2=5\,856$; một ảnh tái tạo có sai số tối đa bao nhiêu theo Định lý 11.29?
+
+::: solution Lời giải câu hỏi ôn cuối chương
+1. Sau $(0,0,\mathrm a)$, $(0,0,\mathrm b)$, $(0,0,\mathrm c)$, tại $p=3$, $d=3$ khớp $\min(L,n-p-1)=4$ ký tự `abca`, phát $(3,4,\mathrm b)$; tại $p=8$, $d=3$ khớp `c`, phát $(3,1,\mathrm d)$. Giải mã $(3,4,\mathrm b)$ từ `abc`: chép $y_4\leftarrow y_1$, …, $y_7\leftarrow y_4$, trong đó $y_4$ vừa được ghi, được `abcabca`, rồi ghi $\mathrm b$.
+2. LZW. Thuật toán 11.27 với $q=1$ vẫn mất dữ liệu: CHEETAH.GS có $E_{\mathrm{RMS}}=4{,}3$ (Ví dụ 11.2). LZW bảo đảm $y=x$ (Định lý 11.19), nhưng dòng nén chỉ ngắn hơn ảnh gốc khi mỗi mã mô tả trung bình hơn $12/8=1{,}5$ điểm ảnh (Mệnh đề 11.20), điều ảnh chụp có cụm khớp ngắn không bảo đảm.
+3. $Q_{00}=2$, $Q_{77}=16$; $\beta(1)=\tfrac12\sqrt{5\,856/64}\approx4{,}78$; sau làm tròn điểm ảnh, $E_{\mathrm{RMS}}\le4{,}78+0{,}5=5{,}28$.
+:::
+
+<!-- note-topic-id: lec-11-topic-22 -->
+## Bài tập củng cố
+
+Các bài tập củng cố của chương nằm trong [tệp bài tập Bài 11](material-viewer.html?doc=materials/lec-11/exercises.md&deck=lecture-11-nen-bang-tu-dien-va-nen-mat-du-lieu.html), cùng gợi ý và lời giải.
+
+<!-- note-topic-id: lec-11-topic-23 -->
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
 
-Bản điện tử của sách Nelson và Gailly không in số trang, nên số trang ghi dưới đây là số trang của bản điện tử; tên chương và tên mục của sách giúp tra trên bản in. Số trang chiếu của CMU là số in dưới mỗi trang chiếu.
+Số trang của sách Nelson và Gailly là số trang của tệp PDF; tên chương giúp tra trên bản in. Số trang chiếu của CMU là số in dưới mỗi trang chiếu.
 
-- Nelson, M. và Gailly, J.-L. (1995). *The Data Compression Book*, ấn bản 2, M&T Books.
-  - Chương 7 "Dictionary-Based Compression", tr.170–171: phần Ứng dụng.
-  - Chương 8 "Sliding Window Compression", các mục "The Algorithm", "Problems with LZ77", "An Encoding Problem", "LZSS Compression", "Greedy vs. Best Possible", tr.174–185: Mục 2, Nhận xét 11.10, Bài tập 11.2, 11.3, Tình huống 11.2.
-  - Chương 9 "LZ78 Compression", các mục "Can LZ77 Improve?", "LZ78 Details", "LZ78 Implementation", "An Effective Variant", "Decompression", "The Catch", "LZW Implementation", tr.208–226: Mục 3, Mục 4, Nhận xét 11.17, 11.25, Bài tập 11.4, 11.5, Tình huống 11.3.
-  - Chương 11 "Lossy Graphics Compression", các mục "Statistical and Dictionary Compression Methods", "JPEG Compression", "The DCT", "Quantization", "Coding", "The Zig-Zag Sequence", "Entropy Encoding", "The Sample Program", "Some Compression Results", tr.245–289: Mục 1, Mục 5, Ví dụ 11.1, 11.9–11.13, Bài tập 11.1, 11.7–11.10, Tình huống 11.1.
-- Blelloch, G. CMU 15-499, *Algorithms in the Real World: Data Compression*.
-  - Phần nhập môn (CMU-I), trang chiếu 9–10: Mục 6, Tình huống 11.4.
-  - Phần nén bằng từ điển (CMU-LZ), trang chiếu 3–20: Mục 2–4, Mục 6, Ví dụ 11.2, 11.4–11.7, Nhận xét 11.10, 11.17, 11.36.
-  - Phần nén mất dữ liệu (CMU-L), trang chiếu 9–17: Mục 5, Mệnh đề 11.28, Nhận xét 11.35.
-- Cormen, T. H., Leiserson, C. E., Rivest, R. L. và Stein, C. (2022). *Introduction to Algorithms*, ấn bản 4, MIT Press. Chương 2 (bất biến vòng lặp): cách chứng minh Định lý 11.8, 11.15, 11.23. Chương 11 (bảng băm, địa chỉ mở): Mệnh đề 11.16, 11.24, Nhận xét 11.25.
-- Bài báo gốc, theo NG: Ziv, J. và Lempel, A. (1977), "A Universal Algorithm for Sequential Data Compression", *IEEE Transactions on Information Theory* (NG, tr.174); Ziv, J. và Lempel, A. (1978), "Compression of Individual Sequences via Variable-Rate Coding", *IEEE Transactions on Information Theory* (NG, tr.209); Welch, T. (1984), "A Technique for High-Performance Data Compression", *IEEE Computer* (NG, tr.214).
-- Chứng minh nằm ngoài phạm vi học phần: tính tối ưu tiệm cận của LZ77 với cửa sổ trượt, Wyner và Ziv (1994), theo CMU-LZ, trang chiếu 10.
-- Đọc thêm, không cần cho bài tập: cây tìm kiếm nhị phân của LZSS và các cải tiến của nó (NG, tr.179–183, 200–201); cài đặt LZW12.C đầy đủ (NG, tr.218–226); mã nguồn chương trình DCT (NG, tr.265–286).
-- Ghi chú Bài 10 (Định nghĩa 10.1, 10.3, 10.5, 10.11, Mệnh đề 10.2, Nhận xét 10.4, Thuật toán 10.14, Định lý 10.18, Hệ quả 10.19, Định lý 10.34), Bài 08 (Mục 1.4) và Bài 05 (Mệnh đề 05.19): các kết quả nhắc lại ở phần kiến thức tiên quyết.
+- Nelson, M. và Gailly, J.-L. (1996). *The Data Compression Book*, ấn bản 2, M&T Books.
+  - Chương 7 "Dictionary-Based Compression", tr. 170–172: các ứng dụng ở Mục 1.2.
+  - Chương 8 "Sliding Window Compression", tr. 174–207: Mục 2, Nhận xét 11.10, Bài tập 11.2.
+  - Chương 9 "LZ78 Compression", tr. 208–226: Mục 1.2, Mục 3, Mục 6, Nhận xét 11.21, Bài tập 11.3.
+  - Chương 11 "Lossy Graphics Compression", tr. 245–289 (khối Hình 11.9, tr. 258; Hình 11.14, tr. 287; chương trình DCT.C, tr. 265–286): Mục 1.3, Mục 4, Mục 5, Mục 6, Tình huống 11.1, 11.2.
+- Blelloch, G. CMU 15-499, *Algorithms in the Real World: Data Compression*: phần nén bằng từ điển, trang chiếu 3–20 (Mục 2, 3); phần nén mất dữ liệu, trang chiếu 7–17 (Mục 4).
+- Cormen, T. H., Leiserson, C. E., Rivest, R. L. và Stein, C. (2022). *Introduction to Algorithms*, ấn bản 4, MIT Press. Chương 2 (bất biến vòng lặp): Định lý 11.8; Chương 11 (bảng băm): Mệnh đề 11.14, 11.20.
+- Bài báo gốc: Ziv, J. và Lempel, A. (1977), "A Universal Algorithm for Sequential Data Compression", *IEEE Transactions on Information Theory* 23(3); Ziv, J. và Lempel, A. (1978), "Compression of Individual Sequences via Variable-Rate Coding", *IEEE Transactions on Information Theory* 24(5); Welch, T. (1984), "A Technique for High-Performance Data Compression", *IEEE Computer* 17(6).
+- Đặc tả và tài liệu hệ thống (đọc ngày 2026-12-23):
+  - [RFC 1950](https://www.rfc-editor.org/rfc/rfc1950) (zlib), [RFC 1951](https://www.rfc-editor.org/rfc/rfc1951) (DEFLATE), [RFC 1952](https://www.rfc-editor.org/rfc/rfc1952) (gzip): Mục 1.2, Nhận xét 11.10.
+  - [PNG 1.2, Chương 5](http://www.libpng.org/pub/png/spec/1.2/PNG-Compression.html): Mục 1.2.
+  - Library of Congress, [GIF 89a, fdd000133](https://www.loc.gov/preservation/digital/formats/fdd/fdd000133.shtml): Mục 1.2.
+  - ISO 32000-1:2008, [bản Adobe công bố](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf), §7.4.4 (`LZWDecode`, `FlateDecode`), §7.4.8 (`DCTDecode`): Mục 1, Nhận xét 11.21.
+  - Ủy ban JPEG, [trang JPEG](https://jpeg.org/jpeg/): Mục 1.3.
+  - libjpeg-turbo, [`libjpeg.txt`](https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/main/doc/libjpeg.txt): Mục 1.3.
+- Ghi chú Bài 10 (Định nghĩa 10.1, 10.3, 10.7, Mệnh đề 10.2, Nhận xét 10.4, Thuật toán 10.14, Hệ quả 10.19) và Bài 08 (Mục 1.3): các kết quả nhắc lại ở phần kiến thức tiên quyết.
