@@ -1,6 +1,12 @@
 # Bài 09 — Dòng dữ liệu: đếm, mômen và cửa sổ
 
-Chúng ta xây năm phác thảo (sketch) cho năm đại lượng trên cùng một dòng: số phần tử phân biệt, mômen bậc hai, tần suất của từng phần tử, số bit 1 trong một cửa sổ gần đây và tổng có trọng số giảm theo tuổi. Mỗi phác thảo dùng bộ nhớ nhỏ hơn nhiều so với lời giải chính xác nhưng chỉ cho ước lượng, và chúng ta chứng minh ước lượng đó sai bao nhiêu, với xác suất nào.
+Một trang web muốn biết trong tháng có bao nhiêu người dùng khác nhau ghé thăm, mỗi người nhận diện bằng một địa chỉ IPv4, và một URL được truy cập bao nhiêu lần trong $10^9$ lượt truy cập gần nhất. Câu hỏi trung tâm của chương: đọc dòng một lượt với vài trăm byte, ta đếm gần đúng được với sai số bao nhiêu? Chúng ta trả lời bằng năm đối tượng:
+
+- số phần tử khác nhau: thuật toán Flajolet–Martin và phép gộp nhiều hàm băm;
+- mômen bậc hai: biến AMS;
+- tần suất từng phần tử: phác thảo Count-Min (Count-Min sketch);
+- số bit 1 gần đây: thuật toán DGIM;
+- phần tử phổ biến gần đây: cửa sổ suy giảm mũ.
 
 [Bộ trang chiếu Bài 09](lecture-09-dong-du-lieu-dem-momen-va-cua-so.html) trình bày cùng chủ đề; [tệp bài tập Bài 09](material-viewer.html?doc=materials/lec-09/exercises.md&deck=lecture-09-dong-du-lieu-dem-momen-va-cua-so.html) chứa các bài tập củng cố.
 
@@ -8,1267 +14,817 @@ Chúng ta xây năm phác thảo (sketch) cho năm đại lượng trên cùng m
 
 Sau chương này, người học có thể:
 
-1. Đặc tả các đại lượng trên dòng (tần suất, mômen $F_p$, số bit 1 trong $k$ vị trí cuối, tổng suy giảm), phân biệt phạm vi toàn dòng với phạm vi cửa sổ, và chọn phác thảo theo đại lượng, bảo đảm và chi phí (Mục 1, Mục 7).
-2. Chạy Flajolet–Martin với một và nhiều hàm băm; chứng minh cận hai phía của $2^R$ và cận thất bại của trung vị; giải thích vì sao phải gộp bằng trung bình trong nhóm rồi trung vị (Mục 2).
-3. Chạy biến Alon–Matias–Szegedy, chứng minh $\mathbb E[X]=F_2$ và dạng tổng quát cho $F_p$; duy trì $s$ biến trên dòng chưa biết độ dài bằng lấy mẫu hồ chứa và chứng minh trung bình các biến không chệch (Mục 3).
-4. Cập nhật và truy vấn Count-Min Sketch; chứng minh ước lượng không nhỏ hơn tần suất thật, cận nhiễu kỳ vọng, cận Markov và phép khuếch đại xác suất theo số hàng; chọn số ô và số hàng theo $\varepsilon$, $\delta$, $\kappa$ (Mục 4).
-5. Duy trì và truy vấn biểu diễn DGIM; chứng minh cận dưới $N$ bit cho lời giải chính xác, số thùng $O(\log N)$, bộ nhớ $O(\log^2N)$ bit, cận sai số tương đối 50% và tính đúng của phép gộp dây chuyền (Mục 5).
-6. Cập nhật cửa sổ suy giảm mũ, chạy thuật toán tìm phần tử phổ biến và chứng minh số điểm được duy trì nhỏ hơn $1/(c\theta)$ (Mục 6).
+1. Đặc tả hai bài toán đếm trên dòng và chọn thuật toán theo đại lượng cần đếm (Mục 1, Tóm tắt chương).
+2. Chạy thuật toán Flajolet–Martin và chứng minh cận sai số của nó, kể cả khi gộp nhiều hàm băm (Mục 2, 3.1).
+3. Chạy biến AMS và chứng minh nó ước lượng không chệch mômen bậc hai (Mục 3.2).
+4. Chọn tham số của phác thảo Count-Min và chứng minh bảo đảm sai số của nó (Mục 3.3).
+5. Duy trì biểu diễn DGIM và chứng minh bộ nhớ $O(\log^2N)$ bit, sai số tương đối 50% (Mục 4).
+6. Cập nhật cửa sổ suy giảm mũ và chặn số điểm của thuật toán phần tử phổ biến (Mục 5).
 
 <!-- note-topic-id: lec-09-topic-01 -->
 ## Kiến thức tiên quyết
 
-Số hiệu `08.k` chỉ ghi chú Bài 08, `06.k` chỉ ghi chú Bài 06, `05.k` chỉ ghi chú Bài 05.
+Các mục có ghi CTDL nhắc lại kiến thức của học phần Cấu trúc dữ liệu và giải thuật.
 
-Mỗi kết quả được dẫn đều được phát biểu lại dưới đây. Trong phần phát biểu lại, các chữ $n$, $k$, $j$, $b$, $r$, $s$ là biến tạm theo ký hiệu của bài được dẫn, không mang nghĩa của bảng ký hiệu Bài 09.
+- **Thuật toán dòng một lượt** (Định nghĩa 08.1, Thuật toán 08.2). Mỗi phần tử được đọc đúng một lần; CẬP-NHẬT nhận trạng thái sau $r-1$ phần tử cùng $x_r$ và trả trạng thái sau $r$ phần tử; TRẢ-LỜI chỉ đọc trạng thái.
+- **Chi phí của thuật toán dòng** (Định nghĩa 08.3; Bài 08, Mục 1.3). Chi phí gồm bộ nhớ, số phép toán mỗi phần tử, số lượt đọc và sai số. Một bộ đếm nhận các giá trị $0,1,\ldots,r$ cần $\lceil\log_2(r+1)\rceil$ bit.
+- **Hàm băm** (Định nghĩa 01.8; giả thiết $h$ cố định của Mệnh đề 08.10). Một hàm băm đã chọn cho cùng giá trị trên cùng khóa ở mọi lần gọi.
+- **Lấy mẫu hồ chứa** (Thuật toán 08.16, Định lý 08.17). Hồ có $s$ ô. Phần tử thứ $r\le s$ vào ô $r$; với $r>s$, RÚT-VỊ-TRÍ($r$) trả $j$ đều trên $\{1,\ldots,r\}$, độc lập với các lần rút trước, và phần tử thứ $r$ thay ô $j$ khi $j\le s$. Sau $r\ge s$ phần tử, mỗi phần tử đã đọc có mặt trong hồ với xác suất $s/r$.
+- **Bất đẳng thức Markov** (Bổ đề 01.21). Với biến ngẫu nhiên $Z\ge0$ và $\alpha>0$, $\Pr[Z\ge\alpha]\le\mathbb E[Z]/\alpha$.
+- **Công cụ xác suất** (học phần Xác suất thống kê). Kỳ vọng của tổng bằng tổng các kỳ vọng, không cần độc lập; biến chỉ báo (indicator variable) $\mathbf 1[E]$ của biến cố $E$ có $\mathbb E[\mathbf 1[E]]=\Pr[E]$. Cận hợp (union bound): $\Pr[E_1\cup\cdots\cup E_n]\le\Pr[E_1]+\cdots+\Pr[E_n]$. Với các biến cố độc lập, xác suất của giao bằng tích các xác suất. Trung bình của $n$ biến độc lập cùng phân phối có phương sai bằng phương sai của một biến chia cho $n$ (chứng minh Mệnh đề 05.18).
+- **Hai bất đẳng thức và một tổng** (Giải tích). $1-z\le e^{-z}$ với mọi số thực $z$; $\binom{q}{j}\le2^q$; với $z\ne1$, $1+z+\cdots+z^{n-1}=(1-z^n)/(1-z)$.
+- **Nguyên lý chuồng bồ câu** (pigeonhole principle). Đặt $n+1$ vật vào $n$ ngăn thì có một ngăn chứa ít nhất hai vật.
+- **Chi phí khấu hao** (CTDL). Chi phí khấu hao của một phép toán trong một dãy phép toán là tổng chi phí của cả dãy chia cho số phép toán; một phép đơn lẻ có thể tốn hơn mức này.
 
-- **Thuật toán dòng một lượt** (Định nghĩa 08.1). Thuật toán giữ một trạng thái; phép cập nhật nhận trạng thái sau $r-1$ phần tử cùng $x_r$ và trả trạng thái sau $r$ phần tử; phép trả lời chỉ đọc trạng thái. Mỗi phần tử được đọc đúng một lần, và kho lưu trữ không được đọc để trả lời.
-- **Chi phí của thuật toán dòng và số bit của bộ đếm** (Định nghĩa 08.3; Bài 08, Mục 1.4). Thuật toán được đo bằng bộ nhớ, số phép toán mỗi phần tử, số lượt đọc dòng và sai số. Một bộ đếm nhận các giá trị $0,1,\ldots,r$ cần $\lceil\log_2(r+1)\rceil$ bit.
-- **Hàm băm tất định** (giả thiết của Mệnh đề 08.10; Định nghĩa 05.17). Một hàm băm đã chọn cho cùng giá trị trên cùng đầu vào, ở mọi lần gọi và trên mọi máy; Mệnh đề 08.10(a) dùng tính chất này để hai bộ cùng khóa luôn cùng được giữ hoặc cùng bị bỏ.
-- **Bloom filter không có âm giả** (Định nghĩa 08.22, Định lý 08.25). Bloom filter đặt các bit $h_1(v),\ldots,h_k(v)$ của mỗi khóa $v$ bằng 1. Dưới bốn điều kiện (không bit nào bị xóa, truy vấn dùng đúng các hàm băm và mảng đã xây, hàm băm tất định, mọi phép ghi xong trước truy vấn), mọi khóa đã chèn nhận câu trả lời "có thể thuộc"; sai số chỉ có một phía là dương giả.
-- **Mật độ bit 1** (Bổ đề 08.26). Khi $kn'$ giá trị băm độc lập và đều trên $n$ ngăn, một ngăn cho trước không nhận giá trị nào với xác suất $(1-1/n)^{kn'}$.
-- **Lấy mẫu hồ chứa** (Thuật toán 08.16, Định lý 08.17). Hồ chứa có $s$ ô. Phần tử thứ $r\le s$ được ghi vào ô $r$. Với $r>s$, rút $j$ đều trên $\{1,\ldots,r\}$, độc lập với các lần rút trước; nếu $j\le s$ thì phần tử thứ $r$ thay ô $j$, nếu không thì bị bỏ. Sau $r\ge s$ phần tử, mỗi phần tử đã đọc có mặt trong hồ với xác suất $s/r$.
-- **Xác suất qua các dải độc lập** (Định lý 06.7, Hệ quả 06.8). Với $b$ dải độc lập, mỗi dải trùng với xác suất $s^r$, một cặp bị bỏ sót khi mọi dải cùng không trùng, với xác suất bằng tích $(1-s^r)^b$.
-- **Trung bình của các phép thử độc lập** (Bước 2 trong chứng minh Mệnh đề 05.14). Phương sai của trung bình $n$ biến độc lập cùng phân phối bằng phương sai của một biến chia cho $n$.
-- **Công cụ xác suất** (học phần Xác suất thống kê; phần tiên quyết Bài 08). $\Pr(\overline E)=1-\Pr(E)$; với các biến cố độc lập toàn phần, xác suất của giao bằng tích các xác suất. Tuyến tính kỳ vọng: kỳ vọng của tổng bằng tổng các kỳ vọng, không cần độc lập; $\mathbb E[\mathbf 1[E]]=\Pr(E)$. Cận hợp (union bound): $\Pr(E_1\cup\cdots\cup E_n)\le\Pr(E_1)+\cdots+\Pr(E_n)$ (Blum, Hopcroft và Kannan, *Foundations of Data Science*, viết tắt BHK, §12.5.3, tr.422).
-- **Bất đẳng thức một biến** (phần tiên quyết Bài 08). Với mọi số thực $z$, $1-z\le e^{-z}$.
-- **Tổng cấp số nhân** (BHK §12.3, tr.408). Với $z\ne1$ và $n\ge1$, $1+z+\cdots+z^{n-1}=(1-z^n)/(1-z)$.
-- **Quy nạp và bất biến vòng lặp** (chứng minh Mệnh đề 05.19). Bất biến vòng lặp đúng trước lượt đầu, được giữ qua mỗi lượt và cho điều cần chứng minh khi vòng lặp dừng.
+**Câu hỏi ôn nhanh.**
+
+1. Một bộ đếm phải nhận mọi giá trị từ $0$ tới $10^9$. Nó cần bao nhiêu bit?
+2. Hồ chứa có $s=2$ ô đã đọc 5 phần tử. Phần tử thứ 3 có mặt trong hồ với xác suất nào?
+3. Biến $Z\ge0$ có $\mathbb E[Z]=4$. Chặn $\Pr[Z\ge8]$ bằng bất đẳng thức Markov.
+
+::: solution Lời giải câu hỏi ôn nhanh
+1. $\lceil\log_2(10^9+1)\rceil=30$, vì $2^{29}=536\,870\,912<10^9+1\le2^{30}=1\,073\,741\,824$.
+2. $s/r=2/5$ theo Định lý 08.17.
+3. $\Pr[Z\ge8]\le4/8=1/2$.
+:::
 
 ## Bảng ký hiệu
 
-Bảng gồm các ký hiệu dùng xuyên suốt chương; ký hiệu chỉ dùng trong một mục được giới thiệu tại chỗ. Mỗi chữ giữ một nghĩa trong cả chương.
+Mỗi ký hiệu trong bảng giữ một nghĩa trong cả chương; $i$, $j$ làm chỉ số chạy, các ký hiệu chỉ dùng trong một mục được gọi tên ở nơi định nghĩa.
 
 | Ký hiệu | Ý nghĩa | Miền hoặc kiểu |
 |---|---|---|
-| $x_1,x_2,\ldots$; $x_i$ | các phần tử của dòng theo thứ tự đến; phần tử ở vị trí $i$, cũng gọi là mốc thời gian (timestamp) $i$ | phần tử của $\mathcal U$; ở Mục 5 là bit, ở Mục 6 là số thực không âm |
+| $x_1,x_2,\ldots$; $x_i$ | các phần tử của dòng theo thứ tự đến; phần tử ở vị trí $i$, còn gọi là mốc thời gian (timestamp) $i$ | phần tử của $\mathcal U$; ở Mục 4 là bit |
 | $r$ | số phần tử đã đọc, cũng là mốc thời gian của phần tử mới nhất | số nguyên không âm |
-| $\mathcal U$; $u$ | tập vũ trụ (universal set) gồm mọi phần tử có thể đến; một phần tử của tập này | tập hữu hạn; phần tử của $\mathcal U$ |
+| $\mathcal U$; $u$ | tập vũ trụ gồm mọi phần tử có thể đến; một phần tử của nó | tập hữu hạn |
 | $f_u$ | tần suất của $u$ trong $x_1,\ldots,x_r$ | số nguyên không âm |
-| $F_p$; $p$ | mômen bậc $p$ của dòng; bậc của mômen | số nguyên không âm; $p\in\{0,1,2,\ldots\}$ |
+| $F_p$; $p$ | mômen bậc $p$ của dòng; bậc của mômen | số nguyên không âm |
 | $d$ | số phần tử phân biệt đã đọc, $d=F_0$ | số nguyên không âm |
-| $h$; $L$ | hàm băm của thuật toán Flajolet–Martin; số bit của giá trị băm | $\mathcal U\to\{0,1\}^L$; số nguyên dương |
+| $h$; $h^{(j)}$; $L$ | hàm băm của thuật toán Flajolet–Martin; hàm thứ $j$ khi chạy nhiều hàm; số bit của giá trị băm | $\mathcal U\to\{0,1\}^L$ |
 | $\rho(\mathbf s)$; $\ell$ | độ dài đuôi của chuỗi bit $\mathbf s$; một ngưỡng độ dài đuôi | $\{0,\ldots,L\}$ |
-| $R$ | độ dài đuôi lớn nhất đã thấy | $\{0,\ldots,L\}$ |
-| $q$; $g$ | số hàm băm Flajolet–Martin chạy song song; số nhóm khi gộp ước lượng | số nguyên dương, $g$ lẻ và chia hết $q$ |
-| $Y_j$; $\widehat d$ | ước lượng $2^{R_j}$ của hàm băm thứ $j$; ước lượng gộp | số thực dương |
-| $s$ | số biến AMS, cũng là sức chứa của hồ chứa vị trí | số nguyên dương |
-| $I$; $v_i$ | vị trí được chọn của một biến AMS; số lần $x_i$ xuất hiện trong $x_i,\ldots,x_r$ | $\{1,\ldots,r\}$; số nguyên dương |
-| $X$ | biến AMS, $X=r(2v_I-1)$ | số nguyên dương |
-| $\kappa$; $\varepsilon$; $\delta$ | tham số phần tử nặng (ngưỡng $r/\kappa$); tham số sai số; xác suất thất bại cho phép | $\kappa\ge1$; $0<\varepsilon\le1$; $0<\delta<1$ |
-| $r_{\max}$ | cận trên của độ dài dòng, chọn trước khi dựng bảng Count-Min | số nguyên dương |
-| $m$; $t$ | số ô mỗi hàng Count-Min; số hàng | số nguyên dương |
-| $h_j$; $A_j$ | hàm băm thứ $j$ (của Flajolet–Martin ở Mục 2, của hàng $j$ Count-Min ở Mục 4); mảng đếm của hàng $j$ | $A_j$ là mảng $m$ số nguyên không âm |
-| $\widehat f_u$; $Z_j$ | ước lượng Count-Min của $f_u$; nhiễu va chạm ở hàng $j$ | số nguyên không âm |
-| $N$; $k$ | độ dài cửa sổ; độ dài hậu tố được hỏi | số nguyên, $1\le k\le N$ |
-| $b$; $\lvert b\rvert$; $\tau_b$ | một thùng (bucket) của DGIM; kích thước của nó, là số bit 1 nó chứa; mốc phải của nó | $\lvert b\rvert\in\{1,2,4,\ldots\}$; $\tau_b\in\{r-N+1,\ldots,r\}$ |
-| $b^*$; $y_k$; $\widehat y_k$ | thùng cũ nhất có mốc phải trong $k$ vị trí cuối; số bit 1 thật trong $k$ vị trí cuối; ước lượng DGIM | số nguyên không âm; bội của $1/2$ |
-| $c$ | hằng số suy giảm (decay constant) | $0<c<1$ |
-| $D_r$; $D_r(u)$ | giá trị cửa sổ suy giảm mũ sau $r$ phần tử; điểm phổ biến của $u$ | số thực không âm |
-| $\theta$ | ngưỡng điểm của thuật toán phần tử phổ biến | $0<\theta<1$ |
+| $R$; $R_j$ | độ dài đuôi lớn nhất đã thấy ($-1$ khi chưa đọc phần tử nào); của hàm thứ $j$ | $\{-1,0,\ldots,L\}$ |
+| $\lambda$ | hệ số sai trong cận hai phía của Flajolet–Martin | số thực, $\lambda\ge2$ |
+| $q$; $Y_j$ | số hàm băm chạy song song; ước lượng $2^{R_j}$ của hàm thứ $j$ | số nguyên dương |
+| $N$; $k$ | độ dài cửa sổ; độ dài hậu tố được hỏi | $1\le k\le N$ |
+| $y_k$; $\widehat y_k$ | số bit 1 trong $k$ vị trí cuối; ước lượng DGIM của nó | số nguyên; bội của $1/2$ |
 | $\Pr$; $\mathbb E$; $\operatorname{Var}$; $\mathbf 1[E]$ | xác suất; kỳ vọng; phương sai; biến chỉ báo của biến cố $E$ | |
 
-Các quy ước đọc sau dùng trong cả chương.
-
-- Số thập phân dùng dấu phẩy, ví dụ $0{,}135$. Số nguyên lớn nhóm ba chữ số bằng khoảng trắng hẹp, ví dụ $8\,110$, hoặc viết dạng lũy thừa. $\ln$ là logarit cơ số $e$; $\log_2$ là logarit cơ số 2.
-- Vị trí trên dòng đánh số từ 1; ô của một hàng Count-Min đánh số từ 0. Chuỗi bit viết bit cao bên trái, nên "đuôi" là các bit bên phải.
-- Tên phần tử trong ví dụ viết chữ đứng, như $\mathrm a,\mathrm b,\mathrm c,\mathrm d$, để không lẫn với ký hiệu nghiêng, chẳng hạn thùng $b$.
-- Nguồn trục là sách *Mining of Massive Datasets* của Leskovec, Rajaraman và Ullman (viết tắt MMDS); Count-Min theo bài giảng CS514 của Đại học Massachusetts Amherst (viết tắt UMass). Ký hiệu khác nguồn: độ dài dòng $n$ của MMDS và UMass viết là $r$, như Bài 08; số phần tử phân biệt $m$ và ngưỡng đuôi $r$ của MMDS §4.4 viết là $d$ và $\ell$; tần suất $m_i$, bậc $k$, phần tử $e(i)$ và số đếm $c(i)$ của MMDS §4.5 viết là $f_u$, $p$, $x_i$ và $v_i$; tham số $k$ và ước lượng $\tilde f(x)$ của UMass viết là $\kappa$ và $\widehat f_u$; số bit 1 thật $c$ và kích thước $2^j$ của MMDS §4.6 viết là $y_k$ và $2^\mu$; dòng $a_1,\ldots,a_t$ của MMDS §4.7 viết là $x_1,\ldots,x_r$.
-
+Số thập phân dùng dấu phẩy, ví dụ $0{,}135$; số lớn nhóm ba chữ số bằng khoảng trắng hẹp, ví dụ $8\,110$. Chuỗi bit viết bit cao bên trái, nên "đuôi" là các bit bên phải. Tên phần tử trong ví dụ viết chữ đứng, như $\mathrm a,\mathrm b,\mathrm c,\mathrm d$, để không lẫn với thùng $b$ của Mục 4.
 <!-- note-topic-id: lec-09-topic-02 -->
-## 1. Năm câu hỏi trên một dòng
+## 1. Đếm trên dòng dữ liệu với bộ nhớ nhỏ
 
-Bài 08 xây ba cấu trúc trên dòng: mẫu theo khóa, hồ chứa với xác suất có mặt $s/r$ (Định lý 08.17) và Bloom filter không có âm giả (Định lý 08.25). Ví dụ 08.17 của Bài 08 để ngỏ yêu cầu thứ tư, đếm số người dùng phân biệt trong tháng, vì cả ba cấu trúc đều không trả lời được.
+Bài 08 cho hai công cụ: hồ chứa giữ một mẫu đều, trong đó mỗi phần tử đã đọc có mặt với xác suất $s/r$ (Định lý 08.17); bộ lọc Bloom trả lời "khóa $v$ đã được chèn chưa" và không loại nhầm khóa đã chèn (Định lý 08.25). Không công cụ nào cho số phần tử khác nhau của dòng. Đếm chính xác số địa chỉ IPv4 khác nhau bằng một véc-tơ đánh dấu từng địa chỉ cần $2^{32}$ bit, tức 512 MiB cho mỗi trang web; một nghìn trang cần 500 GiB. Ta thay các lời giải chính xác bằng ước lượng có cận sai số, bảo đảm theo xác suất hoặc tất định, với bộ nhớ nhỏ hơn nhiều so với số phần tử khác nhau và độ dài đoạn được hỏi.
 
-Ở trang không yêu cầu đăng nhập, người dùng được nhận diện theo địa chỉ IP (MMDS Ví dụ 4.5, tr.142); khi đếm riêng cho từng trang, mỗi trang là một dòng, và cấu trúc chính xác cho mọi dòng không vừa bộ nhớ chính (§4.4.1, tr.142–143). Trên dòng lượt nhấp của các trang Yahoo!, hàng tỷ phần tử mỗi ngày (§4.1.2, tr.133), các câu hỏi khác gặp cùng giới hạn: phần tử nào xuất hiện nhiều, phân bố lệch đến đâu, bao nhiêu sự kiện gần đây và phần tử nào phổ biến gần đây.
+![Sơ đồ cấu trúc Bài 09: Mục 1 ở trên; cột trái, đếm trên toàn dòng, gồm Mục 2 và Mục 3; cột phải, đếm trong cửa sổ trượt, gồm Mục 4 và Mục 5.](img/lec-09/note-cau-truc-chuong-09.svg)
 
-Chúng ta tách năm câu hỏi như vậy, đặt cho mỗi câu hỏi một đại lượng có định nghĩa chính xác, và với mỗi đại lượng xây một phác thảo cùng bảo đảm sai số, xác suất thất bại và bộ nhớ. Hình dưới cho cấu trúc của chương.
-
-![Sơ đồ đọc từ trên xuống: một dòng phần tử x1, x2, … đi vào năm khối song song, mỗi khối ghi câu hỏi, đại lượng, phác thảo và bảo đảm. Mục 2: bao nhiêu phần tử phân biệt, F0, Flajolet–Martin, xác suất hai phía. Mục 3: phân bố lệch đến đâu, F2, biến AMS, kỳ vọng đúng bằng F2. Mục 4: phần tử u xuất hiện bao nhiêu lần, f_u, Count-Min, không thấp và sai số nhỏ với xác suất cao. Mục 5: bao nhiêu bit 1 trong k vị trí cuối, y_k, DGIM, sai số tương đối tối đa 50%. Mục 6: phần tử nào phổ biến gần đây, D_r(u), cửa sổ suy giảm mũ, ít hơn 1/(cθ) điểm. Mục 5 và Mục 6 có nhãn gần đây, ba khối còn lại có nhãn toàn dòng; năm mũi tên hội tụ vào khối Mục 7, chọn cấu trúc theo câu hỏi.](img/lec-09/cau-truc-chuong-09.svg)
-
-Hình đọc từ trên xuống: ba khối đầu hỏi về toàn dòng, hai khối sau về phần gần đây, và cả năm gặp lại ở Mục 7.
+Cột trái của hình đếm trên toàn dòng, cột phải đếm trong đoạn gần đây. Nhãn trên mỗi mũi tên là giới hạn của thuật toán phía trên. Mục 3 khắc phục giới hạn của Mục 2 bằng phép gộp, rồi thêm hai đại lượng $F_2$ và $f_u$; Mục 5 đổi cửa sổ có biên cứng thành trọng số giảm theo tuổi.
 
 ### 1.1 Tần suất và mômen
 
-Chúng ta đặt năm câu hỏi trên một dòng ngắn, đủ nhỏ để tính tay mọi đại lượng.
-
-::: example Ví dụ 09.1 (Năm câu hỏi trên dòng mười lăm phần tử)
-**Dữ kiện.** Dòng gồm mười lăm phần tử (MMDS Ví dụ 4.7, tr.146), theo thứ tự đến:
-
+::: example Ví dụ 09.1 (Dòng mười lăm phần tử)
+**Dữ kiện.** Dòng gồm mười lăm phần tử, theo thứ tự đến (Leskovec và cộng sự 2020, Ví dụ 4.7):
 $$
-\begin{gathered}
-\mathrm{a},\mathrm{b},\mathrm{c},\mathrm{b},\mathrm{d},\mathrm{a},\mathrm{c},\mathrm{d},\\
-\mathrm{a},\mathrm{b},\mathrm{d},\mathrm{c},\mathrm{a},\mathrm{a},\mathrm{b}.
-\end{gathered}
+\begin{aligned}&\mathrm{a},\mathrm{b},\mathrm{c},\mathrm{b},\mathrm{d},\mathrm{a},\mathrm{c},\mathrm{d},\\&\mathrm{a},\mathrm{b},\mathrm{d},\mathrm{c},\mathrm{a},\mathrm{a},\mathrm{b}.\end{aligned}
 $$
 
-**Tính.** Các vị trí của từng phần tử là
+**Tính.** Các vị trí của từng phần tử:
 
-- $\mathrm a$: 1, 6, 9, 13, 14, tức 5 lần;
-- $\mathrm b$: 2, 4, 10, 15, tức 4 lần;
-- $\mathrm c$: 3, 7, 12, tức 3 lần;
-- $\mathrm d$: 5, 8, 11, tức 3 lần.
+| Phần tử | Vị trí | Số lần |
+|---|---|---:|
+| $\mathrm a$ | 1, 6, 9, 13, 14 | 5 |
+| $\mathrm b$ | 2, 4, 10, 15 | 4 |
+| $\mathrm c$ | 3, 7, 12 | 3 |
+| $\mathrm d$ | 5, 8, 11 | 3 |
 
-Bốn câu hỏi đầu có câu trả lời trực tiếp:
-
-1. Số phần tử phân biệt là 4.
-2. Phần tử $\mathrm a$ xuất hiện 5 lần.
-3. Tổng bình phương số lần xuất hiện là $5^2+4^2+3^2+3^2=59$.
-4. Trong 8 phần tử cuối (vị trí 8 đến 15), $\mathrm a$ xuất hiện 3 lần, ở vị trí 9, 13, 14.
-
-**Kiểm tra lại.** $5+4+3+3=15$, bằng độ dài dòng.
+Từ bảng: dòng có 4 phần tử khác nhau; $\mathrm a$ xuất hiện 5 lần; tổng bình phương số lần xuất hiện là $5^2+4^2+3^2+3^2=59$. Ba số này chỉ cần cột "Số lần". Trong 8 phần tử cuối, ở vị trí 8 đến 15, $\mathrm a$ xuất hiện 3 lần, ở vị trí 9, 13, 14; số này cần thêm cột vị trí.
 :::
 
-Câu 4 cần thêm vị trí; câu 5, phần tử nào phổ biến gần đây, cần một cách cân thời gian (Mục 6). Một cách trực quan, câu 1 đến câu 3 tóm tắt cùng một bảng tần suất thành một số: đếm số hàng, đọc một hàng, hay cộng bình phương các hàng. Định nghĩa 09.1 gom chúng vào một họ.
-
 ::: definition Định nghĩa 09.1 (Tần suất và mômen bậc $p$)
-Cho dòng $x_1,\ldots,x_r$ gồm các phần tử của tập vũ trụ $\mathcal U$.
+Cho dòng $x_1,\ldots,x_r$ gồm các phần tử của tập vũ trụ (universal set) $\mathcal U$.
 
 - **Tần suất** (frequency) của $u\in\mathcal U$ là số vị trí mang $u$:
 $$
 f_u=\bigl\lvert\{i\le r: x_i=u\}\bigr\rvert .
 $$
-- **Mômen bậc $p$** (moment of order $p$, $p$-th moment), với $p$ nguyên không âm, là
+- **Mômen bậc $p$** (moment of order $p$), với $p$ nguyên không âm, là
 $$
 F_p=\sum_{u\in\mathcal U}f_u^{\,p},
 $$
 với quy ước $0^0=0$.
 
-Ba trường hợp có tên riêng: $F_0$ là **số phần tử phân biệt** (number of distinct elements), ký hiệu $d$; $F_1=r$ là độ dài dòng; $F_2$ còn gọi là **số bất ngờ** (surprise number).
+Mômen $F_0$ là **số phần tử phân biệt** (number of distinct elements), ký hiệu $d$; mômen $F_1=r$ là độ dài dòng; mômen $F_2$ còn gọi là **số bất ngờ** (surprise number).
 :::
 
-Tần suất $f_u$ là một hàng của bảng tần suất, còn $F_p$ cộng lũy thừa bậc $p$ của mọi hàng; quy ước $0^0=0$ khiến phần tử có $f_u=0$ không góp vào $F_0$, nên $F_0$ đếm đúng các phần tử đã xuất hiện (MMDS §4.5.1, tr.145, chú thích 4). Vì $\sum_uf_u=r$, mômen bậc một luôn bằng độ dài dòng và chỉ cần một bộ đếm.
+Quy ước $0^0=0$ khiến $F_0$ chỉ đếm các phần tử đã xuất hiện. Trên Ví dụ 09.1, độ dài dòng là $F_1=15$, không phải $F_0=4$, và $F_2=59$ khác $F_1^2=225$.
 
-Ví dụ 09.1 nằm trong định nghĩa ở ba chỗ: câu 1 là $F_0=d=4$, câu 2 là $f_{\mathrm a}=5$, câu 3 là $F_2=59$.
+Với cùng độ dài và cùng số phần tử phân biệt, phân phối càng lệch thì $F_2$ càng lớn, nên $F_2$ đo mức lặp lại mà $F_0$ không thấy.
 
-Mômen bậc hai đo độ lệch của phân bố: với cùng độ dài và cùng số phần tử phân biệt, phân bố càng lệch thì $F_2$ càng lớn. Ví dụ sau cho hai đầu của khoảng giá trị.
+::: example Ví dụ 09.2 (Hai phân phối cùng độ dài, cùng số phần tử phân biệt)
+**Dữ kiện.** Hai dòng dài $r=100$, mỗi dòng có $d=11$ phần tử phân biệt (Leskovec và cộng sự 2020, Ví dụ 4.6).
 
-::: example Ví dụ 09.2 (Hai phân bố cùng độ dài)
-**Dữ kiện.** Một dòng dài $r=100$ có $d=11$ phần tử phân biệt (MMDS Ví dụ 4.6, tr.145–146).
-
-**Phân bố đều nhất.** Một phần tử xuất hiện 10 lần, mười phần tử mỗi phần tử 9 lần:
+**Tính.** Ở dòng đều nhất, một phần tử xuất hiện 10 lần và mười phần tử xuất hiện 9 lần:
 $$
-F_2=10^2+10\cdot9^2=100+810=910 .
+\begin{aligned}F_2&=10^2+10\cdot9^2\\&=100+810=910 .\end{aligned}
 $$
-
-**Phân bố lệch nhất.** Một phần tử xuất hiện 90 lần, mười phần tử mỗi phần tử 1 lần:
+Ở dòng lệch nhất, một phần tử xuất hiện 90 lần và mười phần tử xuất hiện 1 lần:
 $$
-F_2=90^2+10\cdot1^2=8\,100+10=8\,110 .
+\begin{aligned}F_2&=90^2+10\cdot1^2\\&=8\,100+10=8\,110 .\end{aligned}
 $$
-
-**Kiểm tra lại.** $10+10\cdot9=100$ và $90+10\cdot1=100$.
+Hai dòng có cùng $F_0=11$ và $F_1=100$, còn $F_2$ chênh gần 9 lần.
 :::
 
-Với $r=100$, $d=11$, 910 và $8\,110$ là giá trị nhỏ nhất và lớn nhất của $F_2$ (Bài tập 09.18, tệp bài tập); theo cùng công thức, với $r=15$, $d=4$ hai giá trị này là 57 và 147, nên $F_2=59$ cho biết dòng mười lăm phần tử gần đều.
+### 1.2 Bài toán đếm trên toàn dòng
 
-Hai nhầm lẫn thường gặp: coi $F_0$ là độ dài dòng, trong khi độ dài là $F_1$; và coi $F_2$ là $F_1^2$, trong khi trên Ví dụ 09.1, $F_1^2=225$ còn $F_2=59$.
+Bài toán thứ nhất hỏi ba số đầu của Ví dụ 09.1 khi bảng tần suất không vừa bộ nhớ.
 
-### 1.2 Phạm vi thời gian và chi phí của lời giải chính xác
+::: definition Định nghĩa 09.2 (Bài toán đếm trên toàn dòng)
+**Đầu vào.** Dòng $x_1,x_2,\ldots$ trên tập vũ trụ $\mathcal U$, đọc một lượt (Định nghĩa 08.1); một truy vấn có thể đến sau phần tử thứ $r$ bất kỳ.
 
-Câu 4 và câu 5 của Ví dụ 09.1 hỏi về phần gần đây của dòng, nhưng theo hai cách: câu 4 chỉ đếm một số vị trí cuối, câu 5 cho phần tử càng cũ trọng số càng nhỏ. Định nghĩa sau đặt tên cho cách thứ nhất.
+**Đầu ra.** Ước lượng của một trong ba đại lượng của $x_1,\ldots,x_r$: số phần tử phân biệt $d=F_0$; mômen bậc hai $F_2$; tần suất $f_u$ của phần tử $u$ được hỏi. Kèm theo là một bảo đảm dạng "sai không quá một hệ số hay một lượng cho trước, với xác suất ít nhất $1-\delta$", với $\delta\in(0,1)$ cho trước.
 
-::: definition Định nghĩa 09.2 (Cửa sổ trượt)
-Cho dòng $x_1,\ldots,x_r$ và số nguyên $N\ge1$. **Cửa sổ trượt** (sliding window) độ dài $N$ là đoạn $N$ phần tử cuối $x_{r-N+1},\ldots,x_r$ (cả dòng nếu $r<N$). Vị trí $i$ **còn trong cửa sổ** khi $r-N+1\le i\le r$. Mỗi phần tử mới đến làm cửa sổ dịch sang phải một vị trí.
+**Giới hạn.** Bộ nhớ nhỏ hơn nhiều so với $d$ phần tử và so với $\lvert\mathcal U\rvert$ bit; số phép toán mỗi phần tử không tăng theo $r$.
 :::
 
-Nghĩa là, cửa sổ trượt cân vị trí $r-N+1$ và mọi vị trí mới hơn với trọng số 1, còn vị trí $r-N$ và mọi vị trí cũ hơn với trọng số 0.
-
-Câu 4 hỏi tần suất của $\mathrm a$ trên cửa sổ $N=8$, một đại lượng của Định nghĩa 09.1 tính trên đoạn cuối dòng, nên đổi theo $r$ ngay cả khi phần tử mới không phải $\mathrm a$.
-
-::: remark Nhận xét 09.3 (Chi phí của lời giải chính xác và đơn vị đếm)
-Bảng ghi trạng thái mà cách làm hiển nhiên giữ cho từng câu hỏi.
-
-| Câu hỏi | Đại lượng | Lời giải chính xác | Bộ nhớ |
-|---|---|---|---|
-| số phần tử phân biệt | $F_0=d$ | bảng băm hoặc cây tìm kiếm chứa các phần tử đã gặp (MMDS §4.4.1, tr.142) | $d$ phần tử |
-| tần suất | $f_u$ | một bộ đếm cho mỗi phần tử đã gặp | $d$ bộ đếm |
-| độ lệch | $F_2$ | như trên, rồi cộng bình phương (MMDS §4.5.1, tr.146) | $d$ bộ đếm |
-| bit 1 trong $k$ vị trí cuối | $y_k$ | giữ $N$ bit cuối (MMDS §4.6, tr.150) | $N$ bit |
-| phần tử phổ biến gần đây | $D_r(u)$ với mọi $u$ | một điểm cho mỗi phần tử đã gặp, cập nhật theo truy hồi của Mục 6 | $d$ số |
-
-Với tập vũ trụ là các địa chỉ IPv4, $\lvert\mathcal U\rvert=2^{32}\approx4{,}3\cdot10^9$. Một véc-tơ bit (bit vector) đánh dấu mọi địa chỉ đã gặp cần $2^{32}$ bit, tức $2^{29}$ byte $=512$ MiB cho mỗi dòng. Với cửa sổ $N=10^9$ lượt (trang chiếu Stanford CS246 2017, Streams 1, tr.13), giữ $N$ bit cho một URL tốn $10^9/8$ byte $=125$ MB.
-
-Bài 08 đo bộ nhớ bằng từ máy (Định nghĩa 08.3); với Flajolet–Martin và DGIM, chúng ta đếm theo bit, vì đếm bằng từ máy sẽ che mất thừa số $\log N$ khi so $O(\log^2N)$ bit với $N$ bit.
+::: remark Nhận xét 09.3 (Chi phí của lời giải chính xác)
+| Đại lượng | Lời giải chính xác | Bộ nhớ |
+|---|---|---|
+| $F_0=d$ | bảng băm chứa các phần tử đã gặp, hoặc véc-tơ bit đánh dấu từng phần tử của $\mathcal U$ | $d$ phần tử, hoặc $\lvert\mathcal U\rvert$ bit |
+| $f_u$ với mọi $u$ | một bộ đếm cho mỗi phần tử đã gặp | $d$ bộ đếm |
+| $F_2$ | như trên, rồi cộng bình phương các bộ đếm | $d$ bộ đếm |
 :::
 
-Cả năm hàng đều tỷ lệ với $d$ hoặc $N$; riêng tổng suy giảm $D_r$ của một dòng số chỉ cần một số.
+**Ứng dụng.** Các hệ thống sau chấp nhận sai số để đổi lấy bộ nhớ nhỏ.
+
+- Redis (`PFADD`, `PFCOUNT`, `PFMERGE`), Google BigQuery (nhóm hàm `HLL_COUNT.*`) và Apache Spark SQL (hàm `approx_count_distinct`) ước lượng số phần tử khác nhau bằng HyperLogLog hoặc HyperLogLog++; ca dùng mẫu của Redis là đếm số người khác nhau ghé thăm một trang web (tài liệu Redis, *HyperLogLog*; tài liệu BigQuery, *HyperLogLog++ functions*; tài liệu Spark SQL, *Aggregate functions*).
+- Redis, kiểu Count-min sketch: ước lượng tần suất từng phần tử (`CMS.INCRBY`, `CMS.QUERY`), có thể đếm thừa do va chạm (tài liệu Redis, *Count-min sketch*).
+
+### 1.3 Bài toán đếm trong cửa sổ trượt
+
+Số cuối của Ví dụ 09.1 chỉ đếm 8 vị trí cuối. Khi một phần tử mới đến, đoạn 8 vị trí cuối dịch sang phải, nên số này có thể đổi ngay cả khi phần tử mới không phải $\mathrm a$. Thay mỗi phần tử bằng bit $1$ nếu nó là $\mathrm a$ và bit $0$ nếu không, câu hỏi thành đếm bit 1.
+
+::: definition Định nghĩa 09.4 (Cửa sổ trượt và bài toán đếm bit 1)
+Cho dòng $x_1,\ldots,x_r$ và số nguyên $N\ge1$. **Cửa sổ trượt** (sliding window) độ dài $N$ là đoạn $x_{r-N+1},\ldots,x_r$ (cả dòng nếu $r<N$); vị trí $i$ **còn trong cửa sổ** khi $r-N+1\le i\le r$.
+
+**Đầu vào.** Dòng bit $x_1,x_2,\ldots\in\{0,1\}$, đọc một lượt; độ dài cửa sổ $N$ cố định trước khi dòng bắt đầu; truy vấn là một số nguyên $k$ với $1\le k\le N$.
+
+**Đầu ra.** Ước lượng $\widehat y_k$ của $y_k$, số bit 1 trong $x_{r-k+1},\ldots,x_r$, với sai số tương đối chặn trước.
+
+**Giới hạn.** Bộ nhớ nhỏ hơn nhiều so với $N$ bit; mỗi bit đến được xử lý trước bit sau.
+:::
+
+::: example Ví dụ 09.3 (Dòng bit của $\mathrm a$)
+**Dữ kiện.** Dòng mười lăm phần tử của Ví dụ 09.1, bit $1$ ở vị trí của $\mathrm a$; $N=8$.
+
+**Tính.** Dòng bit là `100001001000110`. Cửa sổ là vị trí 8 đến 15, tức `01000110`, có 3 bit 1, nên $y_8=3$. Nếu bit thứ 16 là $0$, cửa sổ thành vị trí 9 đến 16, tức `10001100`, vẫn có 3 bit 1; nếu thêm một bit $0$ nữa, bit 1 ở vị trí 9 rời cửa sổ và $y_8=2$.
+
+**Diễn giải.** Bit 1 ở vị trí 9 bị trừ khỏi câu trả lời khi bit thứ 17 đến, nên trạng thái phải biết vị trí của bit này, không chỉ số bit 1.
+:::
+
+Lời giải chính xác giữ $N$ bit cuối trong một bộ đệm vòng (circular buffer), bit mới ghi đè ô của bit cũ nhất. Chẳng hạn, đếm số lượt truy cập một URL trong $N=10^9$ lượt gần nhất cần một dòng bit cho mỗi URL, và mỗi dòng bit cần $10^9/8$ byte $=125$ MB (Ullman 2017, *Mining Data Streams* phần 1, trang chiếu 13).
+
+Hệ xử lý dòng Apache Flink gặp đúng bài toán này. Khi hàm cửa sổ cần mọi phần tử (`ProcessWindowFunction`), Flink lưu một bản của mỗi phần tử cho mỗi cửa sổ chứa nó, nên cửa sổ dài một ngày trượt mỗi giây lưu mỗi phần tử trong $86\,400$ cửa sổ; khi hàm cửa sổ gộp dần (`ReduceFunction`, `AggregateFunction`), Flink giữ một giá trị cho mỗi cửa sổ (tài liệu Apache Flink, *Windows*).
 
 ::: exercise Bài tập 09.1 (Các mômen của dòng mười lăm phần tử)
-Cho dòng $\mathrm{a},\mathrm{b},\mathrm{c},\mathrm{b},\mathrm{d},\mathrm{a},\mathrm{c},\mathrm{d},\mathrm{a},\mathrm{b},\mathrm{d},\mathrm{c},\mathrm{a},\mathrm{a},\mathrm{b}$ (MMDS Ví dụ 4.7). Tính $F_0$, $F_1$, $F_3$. Câu hỏi "trong 5 phần tử cuối, $\mathrm b$ xuất hiện mấy lần" có tính được từ bảng tần suất $f_u$ không? Giải thích.
+(a) Với dòng của Ví dụ 09.1, tính $F_0$, $F_1$, $F_3$.
+
+(b) Câu hỏi "trong 5 phần tử cuối, $\mathrm b$ xuất hiện mấy lần" có trả lời được từ bảng tần suất $f_u$ không? Giải thích.
 :::
 
 ::: hint
-Dùng bảng vị trí của Ví dụ 09.1; với câu hỏi cuối, xét một dòng khác có cùng bảng tần suất.
+Dùng bảng vị trí của Ví dụ 09.1; với câu hỏi cuối, tìm một dòng khác có cùng bảng tần suất.
 :::
 
 ::: solution
-Tần suất là $f_{\mathrm a}=5$, $f_{\mathrm b}=4$, $f_{\mathrm c}=f_{\mathrm d}=3$. Do đó $F_0=4$, $F_1=5+4+3+3=15$ và $F_3=125+64+27+27=243$.
+**Câu (a).** $f_{\mathrm a}=5$, $f_{\mathrm b}=4$, $f_{\mathrm c}=f_{\mathrm d}=3$. Do đó $F_0=4$, $F_1=5+4+3+3=15$ và $F_3=125+64+27+27=243$.
 
-Câu hỏi cuối không tính được từ bảng tần suất: trên dòng đã cho, 5 phần tử cuối là $\mathrm d,\mathrm c,\mathrm a,\mathrm a,\mathrm b$, đáp số 1, còn dòng $\mathrm a,\mathrm c,\mathrm d,\mathrm a,\mathrm c,\mathrm d,\mathrm a,\mathrm d,\mathrm c,\mathrm a,\mathrm a,\mathrm b,\mathrm b,\mathrm b,\mathrm b$ có cùng bảng tần suất nhưng cho đáp số 4.
+**Câu (b).** Không. Trên dòng đã cho, 5 phần tử cuối là $\mathrm d,\mathrm c,\mathrm a,\mathrm a,\mathrm b$, đáp số 1. Dòng $\mathrm a,\mathrm c,\mathrm d,\mathrm a,\mathrm c,\mathrm d,\mathrm a,\mathrm d,\mathrm c,\mathrm a,\mathrm a,\mathrm b,\mathrm b,\mathrm b,\mathrm b$ có cùng bảng tần suất $5,4,3,3$ nhưng đáp số 4.
 :::
 
-Như vậy, chúng ta đã đặt năm câu hỏi thành các đại lượng có định nghĩa (Định nghĩa 09.1, 09.2) và đếm chi phí của lời giải chính xác (Nhận xét 09.3): cả năm đại lượng cần bộ nhớ tỷ lệ với số phần tử phân biệt hoặc độ dài cửa sổ. Trong Mục 2, chúng ta bắt đầu với $F_0$ và xây một ước lượng chỉ cần một số nhỏ cho mỗi hàm băm.
+**Câu hỏi tự kiểm tra.**
 
-## 2. Đếm phần tử phân biệt bằng Flajolet–Martin
+1. Dòng $\mathrm a,\mathrm a,\mathrm b$ có $F_0$, $F_1$, $F_2$ bằng bao nhiêu? So $F_2$ với $F_1^2$.
+2. Vì sao số bit 1 trong $k$ vị trí cuối không tính được từ một bộ đếm tổng số bit 1 đã đọc?
+3. Một trang web có $d=1\,000$ địa chỉ IPv4 khác nhau trong tháng. Lời giải chính xác nào của Nhận xét 09.3 tốn ít bộ nhớ hơn, và vì sao?
 
-Bài toán đếm phần tử phân biệt (count-distinct problem) hỏi $F_0=d$ của dòng đã đọc (MMDS §4.4.1, tr.142). Với dòng địa chỉ IP của một trang, véc-tơ bit chính xác cần 512 MiB (Nhận xét 09.3). Trong ba lối ra MMDS nêu (thêm máy, đưa cấu trúc xuống đĩa, hoặc chỉ ước lượng; tr.142–143), chúng ta theo lối thứ ba: giữ một số nhỏ cho mỗi hàm băm, chặn sai số của nó, rồi gộp nhiều hàm băm.
+::: solution Lời giải câu hỏi tự kiểm tra
+1. $f_{\mathrm a}=2$, $f_{\mathrm b}=1$: $F_0=2$, $F_1=3$, $F_2=5$, còn $F_1^2=9$.
+2. Bộ đếm tổng không biết bit 1 nào đã rời cửa sổ: hai dòng `10` và `01` có cùng tổng 1, nhưng với $k=1$ đáp số là 0 và 1 (Ví dụ 09.3).
+3. Bảng băm: nó giữ $1\,000$ địa chỉ 32 bit, khoảng $32\,000$ bit cộng phần ô trống, còn véc-tơ bit cần $2^{32}$ bit vì mỗi địa chỉ có một bit dù có xuất hiện hay không.
+:::
+
+Các lời giải chính xác của Nhận xét 09.3 và bộ đệm vòng cần bộ nhớ tỷ lệ với $d$, $\lvert\mathcal U\rvert$ hoặc $N$, tức hàng trăm MB cho mỗi dòng ở hai ví dụ địa chỉ IPv4 và URL.
 
 <!-- note-topic-id: lec-09-topic-03 -->
-### 2.1 Đếm chính xác và giới hạn bộ nhớ
+## 2. Đếm phần tử phân biệt: thuật toán Flajolet–Martin
 
-Lời giải chính xác giữ tập các phần tử đã gặp, nên bộ nhớ tăng theo $d$. Nhận xét sau cho biết không thuật toán tất định nào tránh được điều đó khi đòi đáp số đúng.
+Bài toán của mục này là trường hợp $F_0$ của Định nghĩa 09.2: sau mỗi phần tử, ước lượng số phần tử phân biệt $d$ đã đọc.
 
-::: remark Nhận xét 09.4 (Đếm chính xác tất định cần nhiều bộ nhớ)
-Mọi thuật toán tất định trả đúng số phần tử phân biệt phải dùng ít nhất $\lvert\mathcal U\rvert$ bit trên một số dòng có độ dài không quá $\lvert\mathcal U\rvert+1$ (BHK §6.2.1, tr.183). Với ít bit hơn, hai tập phần tử khác nhau đã đọc cho cùng trạng thái. Nếu hai tập khác cỡ, thuật toán sai ngay ở một trong hai dòng; nếu cùng cỡ, đọc thêm một phần tử thuộc tập này mà không thuộc tập kia làm hai đáp số đúng khác nhau trong khi trạng thái vẫn như nhau.
+### 2.1 Tính chất của bài toán
+
+Mọi thuật toán tất định trả đúng $d$ phải nhớ đủ thông tin để phân biệt các tập phần tử đã gặp.
+
+::: proposition Mệnh đề 09.5 (Đếm chính xác tất định cần $\lvert\mathcal U\rvert$ bit)
+**Giả thiết.** Một thuật toán dòng tất định, sau mọi tiền tố của mọi dòng trên $\mathcal U$, trả đúng số phần tử phân biệt của tiền tố đó.
+
+**Kết luận.** Có một dòng trên đó trạng thái của thuật toán chiếm ít nhất $\lvert\mathcal U\rvert$ bit.
 :::
 
-Với $\mathcal U$ là các địa chỉ IPv4, cận này đúng bằng 512 MiB, nên muốn ít bộ nhớ hơn, thuật toán phải dùng tính ngẫu nhiên hoặc được phép sai; Flajolet–Martin dùng cả hai.
+![Hai tập S = {a, b} và S' = {b, c} cùng dẫn tới trạng thái σ. Đọc thêm a, đáp số đúng là 2 và 3, nhưng thuật toán tất định trả một số.](img/lec-09/note-fm-dem-tap-con.svg)
 
-<!-- note-topic-id: lec-09-topic-04 -->
-### 2.2 Đuôi băm và ước lượng $2^R$
+Hình cho ý chứng minh trên hai tập nhỏ: hai tập khác nhau cùng trạng thái $\sigma$, và phần tử $\mathrm a$ thêm vào làm hai đáp số đúng khác nhau.
 
-Một cách trực quan, càng nhiều phần tử phân biệt thì càng nhiều giá trị băm khác nhau, và càng dễ gặp một giá trị "hiếm" (MMDS §4.4.2, tr.143). Tính chất hiếm được chọn là kết thúc bằng nhiều bit 0: chuỗi ngẫu nhiên kết thúc bằng ít nhất $\ell$ bit 0 với xác suất $2^{-\ell}$, nên cần cỡ $2^\ell$ phần tử phân biệt mới có cơ hội thấy nó, và số bit 0 cuối dài nhất đã thấy cho biết cỡ của $d$. Ví dụ 09.3 tính nó trên bốn phần tử.
+::: proof
+Phản chứng: giả sử mọi trạng thái chiếm ít hơn $\lvert\mathcal U\rvert$ bit. Khi đó có ít hơn $2^{\lvert\mathcal U\rvert}$ trạng thái.
 
-::: example Ví dụ 09.3 (Đuôi băm của bốn phần tử)
-**Dữ kiện.** Dòng mười lăm phần tử $\mathrm{a},\mathrm{b},\mathrm{c},\mathrm{b},\mathrm{d},\mathrm{a},\mathrm{c},\mathrm{d},\mathrm{a},\mathrm{b},\mathrm{d},\mathrm{c},\mathrm{a},\mathrm{a},\mathrm{b}$ có bốn phần tử phân biệt; một hàm băm $h_1$ cho bốn giá trị 5 bit:
+**Hai tập cho cùng một trạng thái.** Với mỗi tập con $S\subseteq\mathcal U$, cho thuật toán đọc các phần tử của $S$, mỗi phần tử một lần, theo một thứ tự cố định. Có $2^{\lvert\mathcal U\rvert}$ tập con, nhiều hơn số trạng thái, nên theo nguyên lý chuồng bồ câu có hai tập $S\ne S'$ dẫn tới cùng một trạng thái $\sigma$.
 
-| Phần tử | $\mathrm a$ | $\mathrm b$ | $\mathrm c$ | $\mathrm d$ |
-|---|---|---|---|---|
-| $h_1$ | $10110$ | $01011$ | $11100$ | $00111$ |
-| số bit 0 ở cuối | 1 | 0 | 2 | 0 |
-
-**Tính.** Đọc dòng từ trái sang phải, số bit 0 cuối dài nhất đã thấy là 1 sau $\mathrm a$, 1 sau $\mathrm b$, 2 sau $\mathrm c$, rồi giữ 2 đến hết dòng, vì $\mathrm d$ có đuôi 0 và các phần tử lặp lại cho đúng độ dài đuôi đã thấy. Ước lượng $2^2=4$.
-
-**Kiểm tra lại.** Dòng có đúng 4 phần tử phân biệt.
+**Một phần tử phân biệt hai tập.** Nếu $\lvert S\rvert\ne\lvert S'\rvert$, thuật toán trả cùng một số từ $\sigma$ cho hai đáp số đúng khác nhau, nên sai ở một dòng. Nếu $\lvert S\rvert=\lvert S'\rvert$, chọn $u\in S\setminus S'$; phần tử này tồn tại vì hai tập khác nhau có cùng số phần tử. Đọc thêm $u$, tập của dòng thứ nhất vẫn là $S$, có $\lvert S\rvert$ phần tử, còn tập của dòng thứ hai là $S'\cup\{u\}$, có $\lvert S\rvert+1$ phần tử. Thuật toán tất định nên từ cùng $\sigma$ và cùng $u$ nó đi tới cùng một trạng thái và trả cùng một số, sai ở một trong hai dòng. Cả hai trường hợp mâu thuẫn với giả thiết. $\square$
 :::
 
-::: definition Định nghĩa 09.5 (Độ dài đuôi và ước lượng Flajolet–Martin)
+### 2.2 Ý tưởng, giả mã và chạy tay
+
+Muốn ít bộ nhớ hơn $\lvert\mathcal U\rvert$ bit, thuật toán tất định phải được phép sai. Thuật toán Flajolet–Martin được phép sai và dùng thêm một hàm băm chọn ngẫu nhiên; nó đọc độ dài dãy bit 0 ở cuối giá trị băm.
+
+::: definition Định nghĩa 09.6 (Độ dài đuôi và ước lượng Flajolet–Martin)
 Cho hàm băm $h:\mathcal U\to\{0,1\}^L$.
 
-- **Độ dài đuôi** (tail length), còn gọi là số bit 0 ở cuối (number of trailing zeros), của chuỗi $\mathbf s\in\{0,1\}^L$ là số bit 0 liên tiếp ở cuối $\mathbf s$, ký hiệu $\rho(\mathbf s)$; với chuỗi toàn 0 đặt $\rho(0^L)=L$.
+- **Độ dài đuôi** (tail length) của chuỗi $\mathbf s\in\{0,1\}^L$ là số bit 0 liên tiếp ở cuối $\mathbf s$, ký hiệu $\rho(\mathbf s)$; với chuỗi toàn 0, $\rho(0^L)=L$.
 - Sau dòng $x_1,\ldots,x_r$ với $r\ge1$, **độ dài đuôi lớn nhất** là $R=\max_{1\le i\le r}\rho(h(x_i))$.
 - **Ước lượng Flajolet–Martin** của $d$ là $2^R$; với dòng rỗng, ước lượng là 0.
 :::
 
-Hàm $\rho$ chỉ nhìn vào các bit cuối: $\rho(01100)=2$ (giá trị băm 12, trang chiếu MMDS, Streams 2, tr.20), còn $\rho(01011)=0$. Quy ước $\rho(0^L)=L$ cần vì chuỗi băm hữu hạn (MMDS chú thích 3, tr.144). Ước lượng $2^R$ luôn là lũy thừa của 2; Ví dụ 09.3 là trường hợp $L=5$, $R=2$.
+Chẳng hạn $\rho(01100)=2$, $\rho(01011)=0$ và $\rho(10000)=4$. Ước lượng $2^R$ luôn là lũy thừa của 2. Một hàm băm làm hỏng đại lượng này nếu các bit cuối của nó không ngẫu nhiên: với $h(x)=2x\bmod32$ trên mã số nguyên, mọi giá trị băm chẵn, nên $R\ge1$ và $2^R\ge2$ kể cả khi dòng chỉ có một phần tử. Mô hình băm lý tưởng loại trường hợp này.
 
-Khác với Bloom filter (Định nghĩa 08.22), vốn ghi một bit cho mỗi giá trị băm, ước lượng Flajolet–Martin chỉ giữ một số, chiều dài của đuôi dài nhất, và số này dao động mạnh theo hàm băm.
-
-::: example Ví dụ 09.4 (Ba hàm băm khác trên cùng dòng)
-**Dữ kiện.** Dòng mười lăm phần tử của Ví dụ 09.3, $d=4$. Ba hàm băm 5 bit khác:
-
-| Hàm | $\mathrm a$ | $\mathrm b$ | $\mathrm c$ | $\mathrm d$ | độ dài đuôi của $\mathrm a,\mathrm b,\mathrm c,\mathrm d$ | $R$ | $2^R$ |
-|---|---|---|---|---|---|---:|---:|
-| $h_3$ | $11001$ | $00110$ | $01011$ | $10101$ | $0,1,0,0$ | 1 | 2 |
-| $h_4$ | $00011$ | $11000$ | $10101$ | $01110$ | $0,3,0,1$ | 3 | 8 |
-| $h_5$ | $10001$ | $01010$ | $10000$ | $01111$ | $0,1,4,0$ | 4 | 16 |
-
-**Tính.** Với mỗi hàm, $R$ là số lớn nhất trong bốn độ dài đuôi; ước lượng lần lượt là 2, 8 và 16.
-
-**Diễn giải.** Một hàm ước lượng thấp một nửa, hai hàm thừa gấp 2 và gấp 4; riêng $h_5$ cho $\mathrm c$ đuôi dài 4, biến cố có xác suất $1/16$ cho một phần tử, đủ đẩy ước lượng lên 16.
-
-**Kiểm tra lại.** $\rho(11000)=3$, $\rho(10000)=4$, $\rho(01110)=1$.
+::: definition Định nghĩa 09.7 (Mô hình băm lý tưởng)
+Hàm $h:\mathcal U\to\{0,1\}^L$ được chọn ngẫu nhiên trước khi dòng bắt đầu. Dưới **mô hình băm lý tưởng** (ideal hash model), với mọi tập phần tử phân biệt $u_1,\ldots,u_d$, các giá trị $h(u_1),\ldots,h(u_d)$ độc lập và mỗi giá trị đều trên $\{0,1\}^L$. Xác suất lấy theo phép chọn $h$; dòng cố định.
 :::
 
-Hai ví dụ trên chạy cùng một thủ tục: băm từng phần tử, lấy độ dài đuôi, giữ số lớn nhất.
+Mô hình nói về các phần tử khác nhau; với cùng một phần tử, $h$ đã chọn vẫn tất định và cho cùng giá trị ở mọi lần xuất hiện. Trong thực tế $h$ là một hàm băm cụ thể, và mô hình là giả thiết của phép phân tích.
 
-::: algorithm Thuật toán 09.6 (Flajolet–Martin với một hàm băm)
-**Đầu vào.** Dòng $x_1,x_2,\ldots$ gồm phần tử của $\mathcal U$; hàm băm $h:\mathcal U\to\{0,1\}^L$ chọn trước khi dòng bắt đầu.
-
-**Đầu ra.** Khi có truy vấn, ước lượng $2^R$ của $d$.
-
-**Giả thiết.** $h$ tất định; tính được $h(x)$ và $\rho(h(x))$ trong $O(1)$ phép trên từ máy.
-
-1. Khởi tạo $R\gets-\infty$, nghĩa là chưa đọc phần tử nào.
-2. Khi $x$ đến: tính $\ell\gets\rho(h(x))$; nếu $\ell>R$ thì đặt $R\gets\ell$.
-3. Khi có truy vấn: nếu $R=-\infty$ thì trả 0; ngược lại trả $2^R$.
-
-```text
-FM(x_1, x_2, …; h)
-    R ← −∞
-    với mỗi phần tử x đến:
-        ℓ ← số bit 0 ở cuối h(x)      (bằng L nếu h(x) toàn 0)
-        nếu ℓ > R: R ← ℓ
-    truy vấn: trả 0 nếu R = −∞, ngược lại trả 2^R
-```
-
-**Dừng.** Mỗi phần tử được xử lý sau số bước không đổi.
-
-**Trường hợp biên.** Dòng rỗng trả 0. Phần tử lặp lại cho cùng $\ell$, nên không đổi $R$.
-
-**Chi phí.** Mỗi phần tử, trong trường hợp xấu nhất: 1 phép băm, 1 phép đếm bit 0 cuối, 1 phép so sánh. Bộ nhớ: một số $R\in\{0,\ldots,L\}$, tức $\lceil\log_2(L+1)\rceil$ bit, cộng 1 bit đánh dấu chưa đọc phần tử nào và phần lưu hàm băm.
-:::
-
-Phép quyết định là phép so sánh ở bước 2, và mọi thông tin về các phần tử đã qua chỉ còn trong $R$; mệnh đề sau nói chính xác $R$ giữ điều gì.
-
-::: proposition Mệnh đề 09.7 (Bất biến và hợp nhất của $R$)
-**Giả thiết.** $h$ tất định. Ký hiệu $\mathcal S_r=\{u\in\mathcal U: f_u>0\}$ là tập phần tử phân biệt sau $r\ge1$ phần tử.
-
-**Kết luận.**
-
-- (a) Sau $r$ phần tử, Thuật toán 09.6 giữ $R=\max_{u\in\mathcal S_r}\rho(h(u))$; do đó $R$ chỉ phụ thuộc tập $\mathcal S_r$, không phụ thuộc thứ tự hay số lần lặp.
-- (b) Nếu hai dòng được xử lý riêng bằng cùng hàm $h$, cho $R'$ và $R''$, thì giá trị $R$ của dòng ghép bằng $\max(R',R'')$.
-
-**Điều kiện áp dụng.** Mọi dòng, không cần giả thiết xác suất.
-
-**Phạm vi.** Mệnh đề nói về trạng thái, không nói ước lượng gần $d$.
-:::
-
-::: proof
-**Bước 1 (bất biến, quy nạp theo $r$).** Đặt $\mathcal S_0=\varnothing$ và quy ước max trên tập rỗng là $-\infty$; khi đó bất biến "$R=\max_{u\in\mathcal S_r}\rho(h(u))$" đúng với $r=0$ theo bước 1 của thuật toán. Giả sử nó đúng sau $r-1$ phần tử. Với $\rho_r=\rho(h(x_r))$, bước 2 đặt
-
-$$
-\begin{aligned}
-R_{\text{mới}}&=\max(R,\ \rho_r)\\
-&=\max\Bigl(\max_{u\in\mathcal S_{r-1}}\rho(h(u)),\ \rho_r\Bigr)\\
-&=\max_{u\in\mathcal S_{r-1}\cup\{x_r\}}\rho(h(u))\\
-&=\max_{u\in\mathcal S_r}\rho(h(u)).
-\end{aligned}
-$$
-
-Bốn đẳng thức lần lượt dùng bước 2 của Thuật toán 09.6, giả thiết quy nạp, max trên hợp hai tập và $\mathcal S_r=\mathcal S_{r-1}\cup\{x_r\}$.
-
-**Bước 2 (chỉ phụ thuộc tập).** Vế phải của bất biến là một hàm của $\mathcal S_r$. Tính tất định của $h$ được dùng ở đây: cùng phần tử luôn cho cùng $\rho(h(u))$, nên một phần tử xuất hiện nhiều lần chỉ góp một giá trị.
-
-**Bước 3 (hợp nhất).** Tập phần tử phân biệt của dòng ghép là $\mathcal S'\cup\mathcal S''$, nên theo Bước 1, $R=\max_{u\in\mathcal S'\cup\mathcal S''}\rho(h(u))=\max(R',R'')$. $\square$
-:::
-
-Bỏ tính tất định thì (a) sai: nếu mỗi lần gọi $h$ trả một chuỗi ngẫu nhiên mới, một phần tử xuất hiện $10^6$ lần có $10^6$ cơ hội cho đuôi dài, và $R$ đo độ dài dòng thay cho $d$. Bỏ "cùng hàm $h$" ở (b) thì max của $R'$ và $R''$ không phải $R$ của dòng ghép.
-
-<!-- note-topic-id: lec-09-topic-05 -->
-### 2.3 Xác suất của một đuôi dài
-
-Ví dụ 09.4 cho ba ước lượng 2, 8, 16 trên cùng $d=4$. Chúng ta tính xác suất để $2^R$ lệch khỏi $d$ quá một hệ số cho trước.
-
-Một cách trực quan, mỗi phần tử phân biệt là một lần thử độc lập để có đuôi dài $\ell$, mỗi lần thành công với xác suất $2^{-\ell}$. Với $d$ lần thử, gần như chắc chắn có thành công khi $2^\ell$ nhỏ hơn nhiều $d$, và gần như chắc chắn không khi $2^\ell$ lớn hơn nhiều $d$. Định nghĩa 09.8 nói rõ "ngẫu nhiên" và "độc lập" nghĩa là gì.
-
-::: definition Định nghĩa 09.8 (Mô hình băm lý tưởng)
-Hàm $h:\mathcal U\to\{0,1\}^L$ được chọn ngẫu nhiên trước dòng. Dưới **mô hình băm lý tưởng**, với mọi tập $d$ phần tử phân biệt $u_1,\ldots,u_d$, các giá trị $h(u_1),\ldots,h(u_d)$ độc lập và mỗi giá trị đều trên $\{0,1\}^L$. Xác suất lấy theo phép chọn $h$; dòng được coi là cố định.
-:::
-
-Mô hình này là mô hình phi tiêu mà Bài 08 dùng cho Bloom filter (Bổ đề 08.26), với $2^L$ đích thay cho $n$ ngăn. Nó mạnh hơn tính tất định của hàm băm: tất định nói một phần tử luôn cho cùng giá trị, còn mô hình nói các phần tử khác nhau cho các giá trị độc lập.
-
-::: lemma Bổ đề 09.9 (Xác suất một đuôi dài)
-**Giả thiết.** $h(u)$ đều trên $\{0,1\}^L$; $\ell$ là số nguyên, $0\le\ell\le L$.
+::: lemma Bổ đề 09.8 (Xác suất một đuôi dài)
+**Giả thiết.** $h(u)$ đều trên $\{0,1\}^L$; $\ell$ nguyên, $0\le\ell\le L$.
 
 **Kết luận.** $\Pr[\rho(h(u))\ge\ell]=2^{-\ell}$.
-
-**Điều kiện áp dụng.** Chỉ cần phân phối của một giá trị băm.
-
-**Phạm vi.** Với $\ell>L$, xác suất bằng 0, vì $\rho\le L$.
 :::
 
 ::: proof
-Biến cố $\rho(h(u))\ge\ell$ xảy ra khi và chỉ khi $\ell$ bit cuối của $h(u)$ đều bằng 0; với $\ell=L$ điều này gồm cả chuỗi $0^L$, có $\rho=L$ theo quy ước. Có đúng $2^{L-\ell}$ chuỗi $L$ bit có $\ell$ bit cuối bằng 0, vì $L-\ell$ bit đầu tùy ý. Vì $h(u)$ đều trên $2^L$ chuỗi,
-
-$$
-\Pr[\rho(h(u))\ge\ell]=\frac{2^{L-\ell}}{2^L}=2^{-\ell}.\qquad\square
-$$
+Biến cố $\rho(h(u))\ge\ell$ xảy ra khi và chỉ khi $\ell$ bit cuối của $h(u)$ đều bằng 0; với $\ell=L$, điều này gồm chuỗi $0^L$, có $\rho=L$. Có đúng $2^{L-\ell}$ chuỗi như vậy, vì $L-\ell$ bit đầu tùy ý, nên xác suất là $2^{L-\ell}/2^L=2^{-\ell}$. $\square$
 :::
 
-Bổ đề cho mỗi phần tử một xác suất. Định lý sau ghép $d$ phần tử: phía trên dùng cận hợp, phía dưới dùng tính độc lập cùng bất đẳng thức $1-z\le e^{-z}$. Ký hiệu $\lambda\ge2$ là hệ số sai lệch cho phép.
+Theo Bổ đề 09.8, mỗi phần tử phân biệt có đuôi dài ít nhất $\ell$ với xác suất $2^{-\ell}$, nên trong $d$ phần tử phân biệt, số kỳ vọng các phần tử có đuôi dài ít nhất $\ell$ là $d\,2^{-\ell}$. Số này xấp xỉ 1 khi $2^\ell\approx d$, nên đuôi dài nhất $R$ thường gần $\log_2d$ và $2^R$ cho đúng bậc độ lớn của $d$. Phần tử lặp lại cho cùng giá trị băm nên không làm $R$ tăng.
 
-::: theorem Định lý 09.10 (Ngưỡng hai phía của $2^R$)
-**Giả thiết.** Dòng có $d\ge1$ phần tử phân biệt $u_1,\ldots,u_d$, với $d\le2^L$. Hàm $h$ theo mô hình băm lý tưởng (Định nghĩa 09.8). Số thực $\lambda\ge2$.
+::: example Ví dụ 09.4 (Đuôi băm của bốn phần tử)
+**Dữ kiện.** Dòng mười lăm phần tử của Ví dụ 09.1, $d=4$; một hàm băm $h^{(1)}$ cho bốn giá trị 5 bit.
 
-**Kết luận.**
+| Phần tử | $\mathrm a$ | $\mathrm b$ | $\mathrm c$ | $\mathrm d$ |
+|---|---|---|---|---|
+| $h^{(1)}$ | $10110$ | $01011$ | $11100$ | $00111$ |
+| độ dài đuôi | 1 | 0 | 2 | 0 |
 
-- (a) Với mọi số nguyên $0\le\ell\le L$: $\Pr[R\ge\ell]=1-(1-2^{-\ell})^d$.
-- (b) $\Pr[2^R\ge\lambda d]\le1/\lambda$.
-- (c) $\Pr[2^R\le d/\lambda]\le e^{-\lambda/2}$.
+**Tính.** Số phần tử có đuôi dài ít nhất $\ell$, so với số kỳ vọng $4\cdot2^{-\ell}$:
 
-Do đó $\Pr[d/\lambda<2^R<\lambda d]\ge1-1/\lambda-e^{-\lambda/2}$.
+| $\ell$ | 1 | 2 | 3 |
+|---|---:|---:|---:|
+| quan sát | 2 ($\mathrm a$, $\mathrm c$) | 1 ($\mathrm c$) | 0 |
+| kỳ vọng $4\cdot2^{-\ell}$ | 2 | 1 | 0,5 |
 
-**Điều kiện áp dụng.** Phần (b) chỉ cần mỗi giá trị băm đều; phần (a) và (c) cần thêm tính độc lập.
-
-**Phạm vi.** Định lý nói về một hàm băm và về xác suất lệch quá hệ số $\lambda$; nó không chặn kỳ vọng của $2^R$ (Mệnh đề 09.11).
+Đuôi dài nhất là 2, ở ngưỡng mà số kỳ vọng bằng 1, và $2^2=4=d$.
 :::
 
-::: proof
-Theo Mệnh đề 09.7(a), $R=\max_{1\le i\le d}\rho(h(u_i))$, nên các phần tử lặp lại không thêm biến ngẫu nhiên nào.
+Thuật toán chỉ giữ $R$ và cập nhật nó theo khuôn của Thuật toán 08.2.
 
-**Bước 1 (phần (a), biến cố bù).** $R<\ell$ khi và chỉ khi mọi $u_i$ có $\rho(h(u_i))<\ell$. Các biến cố này độc lập vì các giá trị băm độc lập, và mỗi biến cố có xác suất $1-2^{-\ell}$ theo Bổ đề 09.9. Do đó $\Pr[R<\ell]=(1-2^{-\ell})^d$; lấy biến cố bù được (a).
+::: algorithm Thuật toán 09.9 (Flajolet–Martin với một hàm băm: FLAJOLET-MARTIN, KHỞI-TẠO-FM, CẬP-NHẬT-FM, ĐỘ-DÀI-ĐUÔI, ƯỚC-LƯỢNG-FM)
+**Đầu vào.** Dòng $x_1,x_2,\ldots$ trên $\mathcal U$; hàm băm $h:\mathcal U\to\{0,1\}^L$ chọn trước khi dòng bắt đầu.
 
-**Bước 2 (cận trên cho một ngưỡng).** $R\ge\ell$ khi và chỉ khi có ít nhất một $i$ với $\rho(h(u_i))\ge\ell$. Theo cận hợp và Bổ đề 09.9,
+**Đầu ra.** Khi có truy vấn, ước lượng $2^R$ của $d$, hoặc 0 với dòng rỗng.
 
-$$
-\Pr[R\ge\ell]\le\sum_{i=1}^{d}\Pr[\rho(h(u_i))\ge\ell]=d\,2^{-\ell}.
-$$
+**Giả thiết.** $h$ tất định trong suốt dòng.
 
-Bước này không dùng tính độc lập.
+**Các bước.**
 
-**Bước 3 (phần (b)).** Đặt $\ell_1=\lceil\log_2(\lambda d)\rceil$. Vì $R$ nguyên, $2^R\ge\lambda d$ khi và chỉ khi $R\ge\log_2(\lambda d)$, khi và chỉ khi $R\ge\ell_1$. Nếu $\ell_1>L$ thì biến cố không xảy ra, vì $R\le L$. Nếu $\ell_1\le L$ thì
+- FLAJOLET-MARTIN($x_1,x_2,\ldots$; $h$):
+  1. *khởi tạo:* $R\leftarrow$ KHỞI-TẠO-FM().
+  2. Khi $x_r$ đến: $R\leftarrow$ CẬP-NHẬT-FM($R$, $x_r$).
+  3. Khi có truy vấn: trả ƯỚC-LƯỢNG-FM($R$).
+- KHỞI-TẠO-FM(): trả $-1$, giá trị nghĩa là chưa đọc phần tử nào.
+- CẬP-NHẬT-FM($R$, $x$):
+  1. *băm:* $\mathbf s\leftarrow h(x)$.
+  2. *đo đuôi:* $\ell\leftarrow$ ĐỘ-DÀI-ĐUÔI($\mathbf s$).
+  3. *giữ đuôi dài nhất:* trả $\max(R,\ell)$.
+- ĐỘ-DÀI-ĐUÔI($\mathbf s$): nếu $\mathbf s=0^L$, trả $L$; nếu không, trả số bit 0 liên tiếp ở cuối $\mathbf s$.
+- ƯỚC-LƯỢNG-FM($R$): trả 0 nếu $R=-1$, trả $2^R$ nếu $R\ge0$.
 
-$$
-\begin{aligned}
-&\Pr[2^R\ge\lambda d]\\
-&\quad=\Pr[R\ge\ell_1]\\
-&\quad\le d\,2^{-\ell_1}\\
-&\quad\le\frac{d}{\lambda d}\\
-&\quad=\frac1\lambda.
-\end{aligned}
-$$
+**Dừng.** Mỗi phần tử qua một lần CẬP-NHẬT-FM, và ĐỘ-DÀI-ĐUÔI đọc không quá $L$ bit.
 
-Bất đẳng thức thứ nhất dùng Bước 2, bất đẳng thức thứ hai dùng $2^{\ell_1}\ge\lambda d$.
+**Trường hợp biên.** Dòng rỗng cho ước lượng 0; giá trị băm $0^L$ cho đuôi $L$.
 
-**Bước 4 (phần (c), trường hợp biên).** Nếu $d/\lambda<1$ thì $2^R\ge1>d/\lambda$, nên xác suất bằng $0\le e^{-\lambda/2}$.
+**Chi phí.**
 
-**Bước 5 (phần (c), trường hợp $d/\lambda\ge1$).** Đặt $\ell_2=\lfloor\log_2(d/\lambda)\rfloor+1\ge1$. Vì $R$ nguyên, $2^R\le d/\lambda$ khi và chỉ khi $R\le\lfloor\log_2(d/\lambda)\rfloor$, tức $R<\ell_2$. Ta có $\ell_2\le\log_2(d/\lambda)+1\le\log_2d\le L$, vì $\lambda\ge2$ và $d\le2^L$; do đó (a) áp dụng được cho $\ell_2$. Hơn nữa $2^{\ell_2}=2\cdot2^{\lfloor\log_2(d/\lambda)\rfloor}\le2d/\lambda$, nên $d\,2^{-\ell_2}\ge\lambda/2$. Suy ra
-
-$$
-\begin{aligned}
-&\Pr[2^R\le d/\lambda]\\
-&\quad=\Pr[R<\ell_2]\\
-&\quad=(1-2^{-\ell_2})^d\\
-&\quad\le\bigl(e^{-2^{-\ell_2}}\bigr)^d\\
-&\quad=e^{-d\,2^{-\ell_2}}\\
-&\quad\le e^{-\lambda/2}.
-\end{aligned}
-$$
-
-Đẳng thức thứ hai dùng Bước 1; bất đẳng thức thứ nhất dùng $1-z\le e^{-z}$ với hai vế không âm, bất đẳng thức thứ hai dùng $d\,2^{-\ell_2}\ge\lambda/2$.
-
-**Bước 6 (gộp).** Biến cố $d/\lambda<2^R<\lambda d$ là phần bù của hợp hai biến cố ở (b) và (c); theo cận hợp, xác suất của hợp không vượt $1/\lambda+e^{-\lambda/2}$. $\square$
-:::
-
-Với một hàm băm lý tưởng, ước lượng vượt $\lambda$ lần giá trị thật với xác suất không quá $1/\lambda$, và thấp hơn $\lambda$ lần với xác suất không quá $e^{-\lambda/2}$; xác suất lệch xuống giảm theo hàm mũ của $\lambda$, xác suất lệch lên chỉ giảm như $1/\lambda$.
-
-Phần (a) cho hai giới hạn (MMDS, tr.143): khi $d\gg2^\ell$, $(1-2^{-\ell})^d\le e^{-d2^{-\ell}}$ gần 0, nên gần như chắc chắn thấy đuôi dài $\ell$; khi $d\ll2^\ell$, xác suất đó không quá $d2^{-\ell}$.
-
-Các giả thiết của kết quả có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ "mỗi giá trị băm đều": nếu mọi hàm trong họ đều cho giá trị chẵn, chẳng hạn $h(x)=2x\bmod32$ trên mã số nguyên, thì $\rho(h(u))\ge1$ với mọi $u$. Với $d=1$, $\Pr[2^R\ge2d]=1$, trái với cận $1/2$ của (b) khi $\lambda=2$.
-- Bỏ "độc lập": nếu mọi phần tử nhận cùng một giá trị băm, thì $\Pr[R\ge\ell]=2^{-\ell}$ không phụ thuộc $d$. Với $d=1\,024$, $\lambda=4$: $\Pr[2^R\le256]=\Pr[R\le8]=1-2^{-9}\approx0{,}998$, trong khi cận (c) là $e^{-2}\approx0{,}135$.
-- Bỏ "$d\le2^L$": với $L=5$, $d=128$, $\lambda=2$, luôn có $2^R\le32<64=d/\lambda$, nên xác suất ở (c) bằng 1.
-
-Bước 1 và Bước 5 dùng tính độc lập; Bước 2, 3 chỉ dùng tính đều qua Bổ đề 09.9; Bước 5 dùng $d\le2^L$ và $\lambda\ge2$ để Bổ đề 09.9 áp dụng được.
-
-::: example Ví dụ 09.5 (Đọc Định lý 09.10 với $d=1\,000$, $\lambda=4$)
-**Dữ kiện.** $d=1\,000$ phần tử phân biệt, giá trị băm $L=64$ bit; 64 bit đủ để băm URL (MMDS, tr.143). Hệ số $\lambda=4$.
-
-**Cận của định lý.** $\Pr[2^R\ge4\,000]\le1/4=0{,}25$ và $\Pr[2^R\le250]\le e^{-2}\approx0{,}135$; do đó $\Pr[250<2^R<4\,000]\ge0{,}615$.
-
-**Giá trị chính xác theo (a).** $\ell_1=\lceil\log_2 4\,000\rceil=12$, nên $\Pr[2^R\ge4\,000]=\Pr[R\ge12]=1-(1-2^{-12})^{1\,000}\approx0{,}217$. $\ell_2=\lfloor\log_2250\rfloor+1=8$, nên $\Pr[2^R\le250]=(1-2^{-8})^{1\,000}\approx0{,}020$. Xác suất nằm giữa là $1-0{,}217-0{,}020\approx0{,}763$.
-
-**Diễn giải.** Ước lượng rơi vào một trong bốn giá trị 256, 512, 1 024, 2 048 với xác suất khoảng $76\%$; cận của định lý thấp hơn nhưng cùng bậc.
-
-**Kiểm tra lại.** $0{,}217\le0{,}25$ và $0{,}020\le0{,}135$.
-:::
-
-![Đồ thị cột của Pr[R ≥ ℓ] theo ngưỡng độ dài đuôi ℓ từ 0 đến 20, với d bằng 1000: bằng 1 tới ℓ bằng 6; 0,98 tại 8; 0,86 tại 9; 0,62 tại 10; 0,39 tại 11; 0,22 tại 12; 0,11 tại 13; gần 0 từ 16. Đường đứng nét đứt tại log2 d xấp xỉ 9,97. Vùng tô nhạt bên trái, ℓ nhỏ hơn hoặc bằng 7, có nhãn xác suất gần 1; vùng bên phải, ℓ lớn hơn hoặc bằng 12, có nhãn xác suất nhỏ.](img/lec-09/fm-nguong-hai-phia.svg)
-
-Hình vẽ công thức (a) với $d=1\,000$. Cột giảm từ gần 1 xuống gần 0 trong một khoảng hẹp quanh $\ell=\log_2d\approx9{,}97$, nên $R$ tập trung quanh $\log_2d$ và $2^R$ cho cỡ của $d$. Khoảng chuyển tiếp rộng chừng bốn giá trị $\ell$, nên một hàm băm chỉ cho cỡ chứ không cho giá trị chính xác.
-
-Như vậy, với một hàm băm lý tưởng, $2^R$ nằm trong khoảng $(d/\lambda,\lambda d)$ với xác suất ít nhất $1-1/\lambda-e^{-\lambda/2}$ (Định lý 09.10). Hệ số $\lambda=4$ chỉ cho xác suất khoảng $0{,}6$ đến $0{,}76$. Cách hiển nhiên để làm tốt hơn là chạy nhiều hàm băm và gộp các ước lượng, nhưng cách gộp phải chọn theo phân phối của $2^R$.
-
-<!-- note-topic-id: lec-09-topic-06 -->
-### 2.4 Phân phối đuôi nặng và gộp nhiều hàm băm
-
-Chạy sáu hàm băm trên dòng mười lăm phần tử cho sáu ước lượng $4,4,2,8,16,4$ (bảng đủ ở Ví dụ 09.6). Trung bình của chúng là $38/6\approx6{,}33$, lớn hơn $d=4$ gần $60\%$, và phần lớn độ lệch đến từ một giá trị 16. Theo MMDS (§4.4.3, tr.144), một giá trị quá lớn hiếm khi xảy ra nhưng kéo trung bình đi rất xa; mệnh đề sau lượng hóa điều đó.
-
-::: proposition Mệnh đề 09.11 (Kỳ vọng của $2^R$ quá lớn)
-**Giả thiết.** Mô hình băm lý tưởng như Định lý 09.10: $d\ge1$ phần tử phân biệt, $d\le2^L$, các giá trị băm độc lập và đều trên $\{0,1\}^L$.
-
-**Kết luận.**
-
-- (a) Khi $d=1$: $\mathbb E[2^R]=L/2+1$.
-- (b) Với mọi $d$: đặt $\ell_0=\max(1,\lceil\log_2d\rceil)$, khi đó
-$$
-\mathbb E[2^R]\ge1+\tfrac d4(L-\ell_0+1)\!.
-$$
-
-**Điều kiện áp dụng.** Như Định lý 09.10.
-
-**Phạm vi.** Với $d$ cố định, $\mathbb E[2^R]$ tăng không giới hạn khi $L$ tăng, trong khi theo Định lý 09.10, $2^R\in(d/\lambda,\lambda d)$ với xác suất ít nhất $1-1/\lambda-e^{-\lambda/2}$.
-:::
-
-::: proof
-**Bước 1 (phân phối của một độ dài đuôi).** Theo Bổ đề 09.9, với $0\le\ell<L$,
-$$
-\begin{aligned}
-&\Pr[\rho=\ell]\\
-&\quad=\Pr[\rho\ge\ell]-\Pr[\rho\ge\ell+1]\\
-&\quad=2^{-\ell}-2^{-(\ell+1)}\\
-&\quad=2^{-(\ell+1)},
-\end{aligned}
-$$
-và $\Pr[\rho=L]=2^{-L}$, trong đó $\rho=\rho(h(u))$ của một phần tử.
-
-**Bước 2 (phần (a)).** Với $d=1$, $R=\rho$. Theo Bước 1 và định nghĩa kỳ vọng,
-
-$$
-\begin{aligned}
-&\mathbb E[2^R]\\
-&\quad=\sum_{\ell=0}^{L-1}2^\ell\cdot2^{-(\ell+1)}+2^L\cdot2^{-L}\\
-&\quad=\sum_{\ell=0}^{L-1}\frac12+1\\
-&\quad=\frac L2+1.
-\end{aligned}
-$$
-
-**Bước 3 (viết $2^R$ thành tổng chỉ báo).** Vì $1+\sum_{\ell=1}^{R}2^{\ell-1}=1+(2^R-1)=2^R$ (tổng cấp số nhân) và $R\le L$,
-$$
-2^R=1+\sum_{\ell=1}^{L}2^{\ell-1}\,\mathbf 1[R\ge\ell],
-$$
-nên theo tuyến tính kỳ vọng và $\mathbb E[\mathbf 1[E]]=\Pr(E)$,
-$$
-\mathbb E[2^R]=1+\sum_{\ell=1}^{L}2^{\ell-1}\Pr[R\ge\ell].
-$$
-
-**Bước 4 (một bất đẳng thức một biến).** Với $0\le\upsilon\le1$, $1-e^{-\upsilon}\ge\upsilon/2$. Thật vậy, hàm $\Psi(\upsilon)=1-\upsilon+\upsilon^2/2-e^{-\upsilon}$ có $\Psi(0)=0$ và $\Psi'(\upsilon)=-1+\upsilon+e^{-\upsilon}\ge0$ vì $e^{-\upsilon}\ge1-\upsilon$. Do đó $\Psi\ge0$ trên $[0,\infty)$, tức $1-e^{-\upsilon}\ge\upsilon-\upsilon^2/2$, và với $\upsilon\le1$, $\upsilon-\upsilon^2/2\ge\upsilon/2$.
-
-**Bước 5 (chặn từng số hạng).** Xét $\ell$ với $\ell_0\le\ell\le L$ và đặt $\upsilon=d\,2^{-\ell}$. Vì $2^\ell\ge2^{\lceil\log_2d\rceil}\ge d$, ta có $\upsilon\le1$. Khi đó
-
-$$
-\begin{aligned}
-&\Pr[R\ge\ell]\\
-&\quad=1-(1-2^{-\ell})^d\\
-&\quad\ge1-e^{-d2^{-\ell}}\\
-&\quad=1-e^{-\upsilon}\\
-&\quad\ge\upsilon/2\\
-&\quad=d\,2^{-\ell-1},
-\end{aligned}
-$$
-
-theo Định lý 09.10(a), bất đẳng thức $1-z\le e^{-z}$ và Bước 4. Do đó số hạng thứ $\ell$ của Bước 3 không nhỏ hơn $2^{\ell-1}\cdot d\,2^{-\ell-1}=d/4$.
-
-**Bước 6 (cộng lại).** Các số hạng với $\ell<\ell_0$ không âm. Có $L-\ell_0+1$ giá trị $\ell$ trong $[\ell_0,L]$, mỗi giá trị góp ít nhất $d/4$, nên $\mathbb E[2^R]\ge1+\frac d4(L-\ell_0+1)$. $\square$
-:::
-
-Với $d=1$ và $L=64$, kỳ vọng của ước lượng là $L/2+1=33$ dù chỉ có một phần tử; cận (b) với $\ell_0=1$ chỉ cho $1+64/4=17$. Với $d=10^6$ và $L=64$, $\ell_0=20$, nên $\mathbb E[2^R]>1{,}1\cdot10^7$, tức ít nhất khoảng $11d$; tính trực tiếp theo Bước 3 cho khoảng $22{,}6d$.
-
-Với mọi $\ell\ge\ell_0$, số hạng thứ $\ell$ của Bước 3 góp ít nhất $d/4$: xác suất có đuôi dài thêm 1 giảm một nửa, nhưng $2^R$ tăng gấp đôi (MMDS tr.144, chú thích 3). Do đó trung bình của nhiều ước lượng $2^{R_j}$ hội tụ về $\mathbb E[2^R]$, lớn hơn $d$ nhiều khi $L$ lớn hơn nhiều $\log_2d$, chứ không về $d$.
-
-Một lựa chọn khác là lấy trung vị, vốn không bị một giá trị cực lớn kéo đi. Nhận xét sau chỉ ra giới hạn của nó.
-
-::: remark Nhận xét 09.12 (Trung vị của các lũy thừa của 2)
-Trung vị của một số lẻ giá trị là một trong các giá trị đó. Mọi ước lượng $2^{R_j}$ là lũy thừa của 2, nên trung vị của chúng cũng là lũy thừa của 2. Khi $d=400$ (MMDS tr.144), hai lũy thừa của 2 gần nhất là 256 và 512, nên trung vị sai ít nhất $\min(400-256,\,512-400)=112$, tức sai số tương đối ít nhất $112/400=28\%$, dù dùng bao nhiêu (lẻ) hàm băm.
-:::
-
-Trung bình cho được mọi giá trị nhưng bị phân phối đuôi nặng (heavy-tailed distribution) kéo lệch; trung vị không bị kéo lệch nhưng chỉ cho lũy thừa của 2. Về mặt ý tưởng, nếu lấy trung bình trong từng nhóm nhỏ, một giá trị quá lớn chỉ làm hỏng nhóm chứa nó, và trung vị của các nhóm bỏ qua nhóm đó. Ví dụ 09.6 kết hợp hai phép theo thứ tự của MMDS (tr.144).
-
-::: example Ví dụ 09.6 (Gộp sáu ước lượng)
-**Dữ kiện.** Dòng mười lăm phần tử của Ví dụ 09.3, $d=4$. Sáu hàm băm 5 bit; hàng $h_1$ đã có ở Ví dụ 09.3, ba hàng $h_3$, $h_4$, $h_5$ ở Ví dụ 09.4; $R_j$ là độ dài đuôi lớn nhất của $h_j$.
-
-| Hàm | $\mathrm a$ | $\mathrm b$ | $\mathrm c$ | $\mathrm d$ | độ dài đuôi | $Y_j=2^{R_j}$ |
-|---|---|---|---|---|---|---:|
-| $h_1$ | $10110$ | $01011$ | $11100$ | $00111$ | $1,0,2,0$ | 4 |
-| $h_2$ | $01101$ | $10100$ | $00111$ | $11010$ | $0,2,0,1$ | 4 |
-| $h_3$ | $11001$ | $00110$ | $01011$ | $10101$ | $0,1,0,0$ | 2 |
-| $h_4$ | $00011$ | $11000$ | $10101$ | $01110$ | $0,3,0,1$ | 8 |
-| $h_5$ | $10001$ | $01010$ | $10000$ | $01111$ | $0,1,4,0$ | 16 |
-| $h_6$ | $01001$ | $10111$ | $11010$ | $01100$ | $0,0,1,2$ | 4 |
-
-**Tính.** Với $g=3$ nhóm cỡ 2, các nhóm là $(4,4)$, $(2,8)$, $(16,4)$, có trung bình $\bar Y_1=4$, $\bar Y_2=5$, $\bar Y_3=10$. Trung vị là $\widehat d=5$. Trung bình thuần của sáu số là $38/6\approx6{,}33$.
-
-**Diễn giải.** Giá trị 16 chỉ làm lệch nhóm thứ ba, và phép trung vị bỏ qua nhóm đó; kết quả 5 không phải lũy thừa của 2.
-
-**Kiểm tra lại.** $4+4+2+8+16+4=38$; ba trung bình nhóm sắp tăng là $4,5,10$.
-:::
-
-::: algorithm Thuật toán 09.13 (Gộp: trung bình trong nhóm, rồi trung vị)
-**Đầu vào.** Dòng $x_1,x_2,\ldots$; $q$ hàm băm $h_1,\ldots,h_q:\mathcal U\to\{0,1\}^L$ chọn độc lập trước dòng; số nhóm $g$ lẻ, chia hết $q$.
-
-**Đầu ra.** Ước lượng $\widehat d$ của $d$.
-
-**Giả thiết.** Như Thuật toán 09.6 cho từng hàm băm.
-
-1. Chạy Thuật toán 09.6 song song cho $h_1,\ldots,h_q$, giữ $R_1,\ldots,R_q$.
-2. Khi có truy vấn, đặt $Y_j=2^{R_j}$ với $j=1,\ldots,q$.
-3. Chia $Y_1,\ldots,Y_q$ thành $g$ nhóm liên tiếp, mỗi nhóm $q/g$ giá trị; ký hiệu $\bar Y_\gamma$ là trung bình của nhóm $\gamma$, $\gamma=1,\ldots,g$.
-4. Trả $\widehat d$ là trung vị của $\bar Y_1,\ldots,\bar Y_g$.
-
-**Dừng.** Như Thuật toán 09.6; phép trả lời dừng sau bước 4.
-
-**Trường hợp biên.** Dòng rỗng trả 0. Với $g=q$ (mỗi nhóm một giá trị), thuật toán trả trung vị thuần; với $g=1$, nó trả trung bình thuần.
-
-**Chi phí.** Mô hình: mỗi phép băm, đếm bit 0 cuối, so sánh, cộng tốn $O(1)$; trường hợp xấu nhất.
-
-| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
+| Bước | Số lần sau $r$ phần tử | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| băm và cập nhật $R_j$ (bước 1) | $q$ mỗi phần tử | $O(1)$ | $O(q)$ mỗi phần tử |
-| tính $Y_j$ và trung bình nhóm (bước 2–3) | $q$ mỗi truy vấn | $O(1)$ | $O(q)$ mỗi truy vấn |
-| trung vị của $g$ số (bước 4) | 1 mỗi truy vấn | $O(g\log g)$ | $O(g\log g)$ |
+| *băm* | $r$ | 1 phép băm | $r$ |
+| *đo đuôi* | $r$ | tối đa $L$ phép đọc bit | tối đa $rL$ |
+| *giữ đuôi dài nhất* | $r$ | 1 phép so | $r$ |
 
-Cỡ nhóm $q/g$ nên ít nhất là một bội nhỏ của $\log_2d$, với $d$ thay bằng một cận trên dự kiến (MMDS, tr.144).
+Bộ nhớ: một số $R\in\{-1,0,\ldots,L\}$, cộng phần mô tả $h$. Số $R$ nhận $L+2$ giá trị nên chiếm $\lceil\log_2(L+2)\rceil$ bit, tức 7 bit khi $L=64$; mỗi truy vấn tốn $O(1)$ phép.
 :::
 
-Ví dụ 09.6 là một lượt chạy với $q=6$, $g=3$. Trung bình trong nhóm đủ lớn nhận được gần như mọi giá trị, khắc phục Nhận xét 09.12; trung vị ở bước cuối loại các nhóm bị kéo lệch, khắc phục Mệnh đề 09.11 (MMDS tr.144).
+::: example Ví dụ 09.5 (Chạy Flajolet–Martin với $h^{(1)}$)
+**Dữ kiện.** Hàm $h^{(1)}$ của Ví dụ 09.4, $L=5$, trên dòng của Ví dụ 09.1.
 
-Bổ đề sau, mẹo trung vị (median trick), lượng hóa phần thứ hai bằng một phép đếm; cùng nguyên lý còn được chứng minh bằng cận Chernoff (UMass, bài 8, trang chiếu 3–5). Ký hiệu $\eta$ là cận xác suất thất bại của một đại lượng.
+**Tính.** KHỞI-TẠO-FM cho $R=-1$.
 
-::: lemma Bổ đề 09.14 (Mẹo trung vị)
-**Giả thiết.** $g$ là số nguyên dương lẻ. $\bar Y_1,\ldots,\bar Y_g$ là các biến ngẫu nhiên độc lập. $G$ là một khoảng của trục số, và $\Pr[\bar Y_\gamma\notin G]\le\eta$ với mọi $\gamma$, trong đó $0\le\eta\le1$.
+| $r$ | $x_r$ | *băm* | *đo đuôi* $\ell$ | *giữ đuôi dài nhất* $R$ |
+|---:|---|---|---:|---:|
+| 1 | $\mathrm a$ | $10110$ | 1 | $\max(-1,1)=1$ |
+| 2 | $\mathrm b$ | $01011$ | 0 | $\max(1,0)=1$ |
+| 3 | $\mathrm c$ | $11100$ | 2 | $\max(1,2)=2$ |
+| 4 | $\mathrm b$ | $01011$ | 0 | $2$ |
+| 5 | $\mathrm d$ | $00111$ | 0 | $2$ |
+| 6–15 | lặp lại $\mathrm a,\mathrm b,\mathrm c,\mathrm d$ | như trên | $\le2$ | $2$ |
 
-**Kết luận.** Gọi $M$ là trung vị của $\bar Y_1,\ldots,\bar Y_g$. Khi đó $\Pr[M\notin G]\le(4\eta)^{g/2}$.
-
-**Điều kiện áp dụng.** Kết luận có ích khi $\eta<1/4$; khi đó cận giảm theo hàm mũ của $g$.
-
-**Phạm vi.** Bổ đề không cần các $\bar Y_\gamma$ cùng phân phối, chỉ cần độc lập và cùng cận $\eta$.
+ƯỚC-LƯỢNG-FM trả $2^2=4$. Từ $r=3$, $R$ không đổi: $\mathrm d$ ở $r=5$ có đuôi 0, và mười phần tử từ $r=6$ đều đã gặp, với cùng giá trị băm.
 :::
 
-::: proof
-Đặt $g_0=(g+1)/2$ và gọi $E_\gamma$ là biến cố $\bar Y_\gamma\notin G$.
-
-**Bước 1 (trung vị ra ngoài kéo theo nhiều giá trị ra ngoài).** Sắp các giá trị tăng dần; $M$ đứng ở vị trí $g_0$. Nếu $M$ nằm bên trái khoảng $G$, thì $M$ cùng $g_0-1$ giá trị đứng trước nó đều nhỏ hơn hoặc bằng $M$, nên đều nằm bên trái $G$; đó là $g_0$ giá trị ngoài $G$. Nếu $M$ nằm bên phải $G$, lập luận đối xứng với $M$ và $g_0-1$ giá trị đứng sau nó. Vì $G$ là một khoảng, một điểm ngoài $G$ nằm bên trái hoặc bên phải $G$. Vậy biến cố $M\notin G$ kéo theo: có ít nhất $g_0$ chỉ số $\gamma$ để $E_\gamma$ xảy ra.
-
-**Bước 2 (phủ bằng các tập con).** Nếu ít nhất $g_0$ biến cố $E_\gamma$ xảy ra, thì mọi biến cố trong một tập chỉ số $\Gamma$ nào đó có đúng $g_0$ phần tử cùng xảy ra. Do đó
-$$
-\{M\notin G\}\subseteq\bigcup_{\lvert\Gamma\rvert=g_0}\ \bigcap_{\gamma\in\Gamma}E_\gamma .
-$$
-
-**Bước 3 (cận hợp và độc lập).**
-
-$$
-\begin{aligned}
-&\Pr[M\notin G]\\
-&\quad\le\sum_{\lvert\Gamma\rvert=g_0}\Pr\Bigl[\bigcap_{\gamma\in\Gamma}E_\gamma\Bigr]\\
-&\quad=\sum_{\lvert\Gamma\rvert=g_0}\prod_{\gamma\in\Gamma}\Pr[E_\gamma]\\
-&\quad\le\binom{g}{g_0}\eta^{g_0}.
-\end{aligned}
-$$
-
-Ba quan hệ lần lượt dùng cận hợp, tính độc lập của các $\bar Y_\gamma$ và $\Pr[E_\gamma]\le\eta$.
-
-**Bước 4 (rút gọn).** $\binom{g}{g_0}\le\sum_{i=0}^{g}\binom gi=2^g$, và vì $0\le\eta\le1$, $g_0\ge g/2$, ta có $\eta^{g_0}\le\eta^{g/2}$. Do đó $\Pr[M\notin G]\le2^g\eta^{g/2}=(4\eta)^{g/2}$. $\square$
-:::
-
-Áp bổ đề cho chính các ước lượng $Y_j$, tức nhóm cỡ 1, ta được một bảo đảm cho trung vị thuần.
-
-::: corollary Hệ quả 09.15 (Trung vị của các ước lượng độc lập)
-**Giả thiết.** $q$ lẻ; $q$ hàm băm được chọn độc lập, mỗi hàm thỏa giả thiết của Định lý 09.10 với cùng $d$; $\lambda\ge8$.
-
-**Kết luận.** Trung vị $M$ của $Y_1,\ldots,Y_q$ (tức $g=q$ nhóm cỡ 1) thỏa
-$$
-\begin{aligned}
-\Pr\bigl[M\notin(d/\lambda,\lambda d)\bigr]&\le(4\eta)^{q/2},\\
-\eta=\frac1\lambda+e^{-\lambda/2}&\le0{,}144 .
-\end{aligned}
-$$
-
-**Điều kiện áp dụng.** Các hàm băm độc lập với nhau.
-
-**Phạm vi.** Hệ quả chỉ nói về sai số theo hệ số $\lambda$; nó không khắc phục Nhận xét 09.12.
-:::
-
-::: proof
-**Bước 1 (độc lập).** Các hàm băm được chọn độc lập, nên $Y_1,\ldots,Y_q$ độc lập.
-
-**Bước 2 (cận $\eta$).** Theo Định lý 09.10, mỗi $Y_j$ nằm ngoài khoảng $G=(d/\lambda,\lambda d)$ với xác suất không quá $\eta=1/\lambda+e^{-\lambda/2}$. Hàm này giảm theo $\lambda$, nên với $\lambda\ge8$, $\eta\le1/8+e^{-4}\approx0{,}1433<1/4$.
-
-**Bước 3 (áp bổ đề).** Bổ đề 09.14 với $g=q$ và khoảng $G$ cho kết luận. $\square$
-:::
-
-Mọi $\lambda\ge6$ đã cho $\eta<1/4$, vì $1/6+e^{-3}\approx0{,}216$. Với $\lambda=8$, $4\eta\approx0{,}573$, nên với $q=21$ hàm băm, xác suất trung vị lệch quá 8 lần không quá $0{,}573^{10{,}5}\approx0{,}0029$. Hệ quả 09.15 là cận định lượng của Thuật toán 09.13 khi $g=q$ (nhóm cỡ 1); với nhóm lớn hơn, Bổ đề 09.14 chỉ cho cận có nội dung khi xác suất mỗi trung bình nhóm nằm ngoài $G$ nhỏ hơn $1/4$.
-
-Các giả thiết của Bổ đề 09.14 có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ "độc lập": nếu cả $g$ hàm băm là cùng một hàm, mọi $Y_j$ bằng nhau, nên $\Pr[M\notin G]=\Pr[Y_1\notin G]$, không giảm theo $g$.
-- Bỏ "$G$ là khoảng": lấy $g=3$, $G=(-\infty,1)\cup(3,\infty)$, $\bar Y_1=0$ và $\bar Y_3=4$ chắc chắn, $\bar Y_2=2$ với xác suất $\eta$ và bằng 0 với xác suất $1-\eta$. Mỗi $\Pr[\bar Y_\gamma\notin G]\le\eta$, nhưng trung vị bằng $2\notin G$ đúng khi $\bar Y_2=2$, nên $\Pr[M\notin G]=\eta$, lớn hơn $(4\eta)^{3/2}=8\eta^{3/2}$ khi $\eta<1/64$.
-
-Bước 1 dùng tính chất khoảng của $G$; Bước 3 dùng tính độc lập.
-
-Ngưỡng $\eta<1/4$ là giá của phép chặn $\binom g{g_0}\le2^g$ ở Bước 4; khi $\eta\ge1/4$, cận $(4\eta)^{g/2}\ge1$ không chặn được xác suất nào.
-
-<!-- note-topic-id: lec-09-topic-07 -->
-### 2.5 Chi phí, nhầm lẫn và thực hành
-
-Thuật toán 09.13 giữ $q$ số $R_j$; mệnh đề sau đếm bit và phép toán theo $q$, $g$, $L$.
-
-::: proposition Mệnh đề 09.16 (Chi phí của Flajolet–Martin)
-**Giả thiết.** Thuật toán 09.13 với $q$ hàm băm, $g$ nhóm, giá trị băm $L$ bit; tính một giá trị băm và độ dài đuôi của nó tốn $O(1)$ phép trên từ máy.
-
-**Kết luận.** Bộ nhớ cho trạng thái là $q\lceil\log_2(L+1)\rceil+1$ bit (một cờ chung cho dòng rỗng), cộng phần lưu $q$ hàm băm. Mỗi phần tử tốn $O(q)$ phép; mỗi truy vấn tốn $O(q+g\log g)$ phép.
-
-**Điều kiện áp dụng.** Không cần giả thiết xác suất.
-
-**Phạm vi.** Bộ nhớ không phụ thuộc độ dài dòng hay $d$, trừ việc chọn $L$ đủ lớn để $d\le2^L$.
-:::
-
-::: proof
-**Bước 1 (bộ nhớ).** Mỗi $R_j$ nhận giá trị trong $\{0,\ldots,L\}$, nên cần $\lceil\log_2(L+1)\rceil$ bit theo số bit của bộ đếm ở phần tiên quyết; trạng thái "chưa đọc phần tử nào" chung cho mọi $j$ nên chỉ cần một bit cờ.
-
-**Bước 2 (mỗi phần tử).** Mỗi phần tử gọi bước 2 của Thuật toán 09.6 cho $q$ hàm, mỗi lần $O(1)$ phép.
-
-**Bước 3 (truy vấn).** Truy vấn tính $q$ lũy thừa và $q$ phép cộng cho $g$ trung bình, rồi sắp $g$ số để lấy trung vị. $\square$
-:::
-
-Với $L=64$, mỗi $R_j$ cần 7 bit. Nếu $d$ khoảng $10^6$, $\log_2d\approx20$; $g=21$ nhóm cỡ 20 cho $q=420$ hàm băm và $2\,941$ bit, khoảng 368 byte cho một dòng, so với 512 MiB của véc-tơ bit (Nhận xét 09.3).
-
-::: remark Nhận xét 09.17 (Trong thực hành)
-Mỗi trang có một bộ $q$ số nguyên nhỏ $R_j$; giới hạn thực tế là thời gian tính $q$ giá trị băm mỗi phần tử (MMDS §4.4.4, tr.144–145).
-
-Mô hình băm lý tưởng là giả thiết phân tích: một hàm thực sự ngẫu nhiên trên địa chỉ IPv4 với $L=64$ cần $\lvert\mathcal U\rvert L$ bit, tức 32 GiB, nên phép so 368 byte với 512 MiB giả thiết các hàm băm có mô tả ngắn. Họ $h(x)=\alpha x+\beta\bmod 2^L$ với hệ số nguyên $\alpha,\beta$ vi phạm nặng khi $\alpha$ chẵn, vì mọi giá trị băm có cùng các bit thấp. Với $\alpha$ cố định, hiệu $h(x)-h(x')=\alpha(x-x')\bmod 2^L$ không phụ thuộc $\beta$, nên các giá trị băm không độc lập; mức sai của ước lượng phụ thuộc cấu trúc bit thấp của dữ liệu (Bài tập 09.11, 09.17, tệp bài tập).
-
-Khi dòng phân tán trên nhiều máy dùng cùng các hàm $h_j$, Mệnh đề 09.7(b) cho phép ghép các phác thảo bằng phép lấy max từng $R_j$, tính chất mà UMass (bài 8, trang chiếu 8) gọi là phác thảo hợp nhất được (mergeable sketch).
-:::
-
-::: remark Nhận xét 09.18 (Nhầm lẫn thường gặp)
-- $2^R$ không phải ước lượng không chệch của $d$ (Mệnh đề 09.11).
-- $d$ là số phần tử phân biệt, không phải độ dài dòng: theo Mệnh đề 09.7, phần tử lặp lại không đổi $R$.
-- Đảo thứ tự gộp (trung vị trong nhóm rồi trung bình) làm mất bảo đảm của Bổ đề 09.14, vốn cần bước cuối là trung vị.
-:::
-
-::: exercise Bài tập 09.2 (Phần tử lặp và ngưỡng hai phía)
-- (a) Trên một dòng, phần tử $u$ xuất hiện $10^6$ lần. Vì sao $u$ chỉ góp một giá trị vào $R$ của Thuật toán 09.6?
-- (b) Dưới giả thiết của Định lý 09.10 với $d=2\,000$, $L=64$, $\lambda=8$, cho cận trên của $\Pr[2^R\ge16\,000]$ và $\Pr[2^R\le250]$, rồi tính giá trị chính xác của hai xác suất theo Định lý 09.10(a).
-:::
-
-::: hint
-(a) Dùng Mệnh đề 09.7. (b) Đổi mỗi biến cố về $R\ge\ell_1$ và $R<\ell_2$ như Bước 3 và Bước 5 của chứng minh Định lý 09.10.
-:::
-
-::: solution
-(a) Hàm $h$ tất định, nên mọi lần xuất hiện của $u$ cho cùng $\rho(h(u))$; theo Mệnh đề 09.7(a), $R$ là max trên tập phần tử phân biệt, trong đó $u$ có mặt một lần.
-
-(b) Cận của định lý: $\Pr[2^R\ge16\,000]\le1/8=0{,}125$ và $\Pr[2^R\le250]\le e^{-4}\approx0{,}018$. Giá trị chính xác: $\ell_1=\lceil\log_216\,000\rceil=14$, vì $2^{13}=8\,192<16\,000\le16\,384=2^{14}$, nên $\Pr[R\ge14]=1-(1-2^{-14})^{2\,000}\approx0{,}115$. $\ell_2=\lfloor\log_2250\rfloor+1=8$, nên $\Pr[R<8]=(1-2^{-8})^{2\,000}\approx0{,}0004$.
-
-**Kiểm tra lại.** $0{,}115\le0{,}125$ và $0{,}0004\le0{,}018$.
-:::
-
-::: exercise Bài tập 09.3 (Gộp ước lượng và mẹo trung vị)
-Chín ước lượng $2,4,4,8,4,64,4,2,8$ được tính trên dòng có $d=4$.
-
-- (a) Tính ước lượng gộp của Thuật toán 09.13 với $g=1$, $g=3$ và $g=9$. Vì sao không dùng $g=2$?
-- (b) Với $\lambda=8$, dùng Hệ quả 09.15 chặn xác suất trung vị của $q=11$ ước lượng độc lập lệch quá 8 lần. Số lẻ $q$ nhỏ nhất nào làm cận này không vượt $10^{-3}$?
-- (c) Với $d=400$, vì sao trung vị của 25 ước lượng sai ít nhất $28\%$, và bước nào của Thuật toán 09.13 khắc phục điều đó?
-:::
-
-::: hint
-(a) Thuật toán cần $g$ lẻ. (b) Giải $0{,}5733^{q/2}\le10^{-3}$. (c) Nhận xét 09.12.
-:::
-
-::: solution
-(a) Với $g=1$: trung bình $100/9\approx11{,}1$. Với $g=3$: các nhóm $(2,4,4)$, $(8,4,64)$, $(4,2,8)$ có trung bình $10/3$, $76/3$, $14/3$, trung vị $14/3\approx4{,}67$. Với $g=9$: trung vị thuần 4. Với $g=2$: thuật toán đòi $g$ lẻ và chia hết $q=9$; hơn nữa trung vị của hai số không phải một giá trị duy nhất.
-
-(b) $4\eta\le0{,}5733$, nên với $q=11$ cận là $0{,}5733^{5{,}5}\approx0{,}047$. Điều kiện $0{,}5733^{q/2}\le10^{-3}$ tương đương $q\ge2\ln(10^{-3})/\ln0{,}5733\approx24{,}8$, nên $q=25$.
-
-(c) Trung vị của các lũy thừa của 2 là một lũy thừa của 2 (Nhận xét 09.12); bước trung bình trong nhóm cho các giá trị khác.
-
-**Kiểm tra lại.** $0{,}5733^{12{,}5}\approx9{,}5\cdot10^{-4}\le10^{-3}<0{,}5733^{11{,}5}\approx1{,}7\cdot10^{-3}$.
-:::
-
-Như vậy, chúng ta đã có một ước lượng cho $F_0$ chỉ cần một số nhỏ cho mỗi hàm băm (Thuật toán 09.6), với cận xác suất hai phía (Định lý 09.10); vì kỳ vọng quá lớn (Mệnh đề 09.11) và trung vị chỉ cho lũy thừa của 2 (Nhận xét 09.12), các ước lượng được gộp bằng trung bình trong nhóm rồi trung vị (Thuật toán 09.13), với bước trung vị có bảo đảm giảm theo hàm mũ (Bổ đề 09.14). Tuy nhiên, $F_0$ không cho biết phân bố tần suất lệch đến đâu. Trong Mục 3, chúng ta ước lượng $F_2$ và dùng lại đúng phép gộp này.
-
-## 3. Mômen bậc hai và ước lượng AMS
-
-Hai dòng của Ví dụ 09.2 có cùng độ dài 100 và cùng 11 phần tử phân biệt, nhưng số bất ngờ là 910 và $8\,110$. Lời giải chính xác cho $F_2$ giữ $d$ bộ đếm (Nhận xét 09.3), với địa chỉ IPv4 là tới $2^{32}$ bộ đếm. Chúng ta ước lượng $F_2$ bằng thuật toán Alon–Matias–Szegedy (AMS, MMDS §4.5.2–4.5.5): giữ $s$ biến, mỗi biến một cặp (phần tử, bộ đếm), với trung bình có kỳ vọng đúng bằng $F_2$.
-
-<!-- note-topic-id: lec-09-topic-08 -->
-### 3.1 Biến AMS
-
-Một cách trực quan, chọn một vị trí ngẫu nhiên của dòng, rồi đếm số lần phần tử ở vị trí đó xuất hiện từ vị trí đó trở về sau. Phần tử xuất hiện nhiều vừa dễ được chọn, vừa có bộ đếm lớn, nên một hàm tăng của bộ đếm phản ánh $\sum_uf_u^2$ chứ không chỉ $\sum_uf_u$. Ví dụ 09.7 chạy nó trên dòng mười lăm phần tử.
-
-::: example Ví dụ 09.7 (Ba biến trên dòng mười lăm phần tử)
-**Dữ kiện.** Dòng $\mathrm{a},\mathrm{b},\mathrm{c},\mathrm{b},\mathrm{d},\mathrm{a},\mathrm{c},\mathrm{d},\mathrm{a},\mathrm{b},\mathrm{d},\mathrm{c},\mathrm{a},\mathrm{a},\mathrm{b}$, độ dài $r=15$, có $F_2=59$ (Ví dụ 09.1). Ba biến được chọn ở vị trí 3, 8, 13 (MMDS Ví dụ 4.7, tr.146–147).
-
-**Vết chạy.** Mỗi biến ghi phần tử ở vị trí của nó và một bộ đếm, rồi tăng bộ đếm mỗi khi phần tử đó xuất hiện lại.
-
-| Vị trí | Phần tử | Biến 1 | Biến 2 | Biến 3 |
-|---:|---|---|---|---|
-| 3 | $\mathrm c$ | $(\mathrm c,1)$ | — | — |
-| 7 | $\mathrm c$ | $(\mathrm c,2)$ | — | — |
-| 8 | $\mathrm d$ | $(\mathrm c,2)$ | $(\mathrm d,1)$ | — |
-| 11 | $\mathrm d$ | $(\mathrm c,2)$ | $(\mathrm d,2)$ | — |
-| 12 | $\mathrm c$ | $(\mathrm c,3)$ | $(\mathrm d,2)$ | — |
-| 13 | $\mathrm a$ | $(\mathrm c,3)$ | $(\mathrm d,2)$ | $(\mathrm a,1)$ |
-| 14 | $\mathrm a$ | $(\mathrm c,3)$ | $(\mathrm d,2)$ | $(\mathrm a,2)$ |
-
-Các vị trí không ghi trong bảng không đổi biến nào; vị trí 15 mang $\mathrm b$, không có biến nào giữ $\mathrm b$.
-
-**Ước lượng.** Từ bộ đếm $v$, mỗi biến cho ước lượng $r(2v-1)$ (MMDS Ví dụ 4.8, tr.147): biến 1 cho $15\cdot(2\cdot3-1)=75$, biến 2 và biến 3 cho $15\cdot3=45$. Trung bình ba ước lượng là $(75+45+45)/3=55$.
-
-**Kiểm tra lại.** $\mathrm c$ ở các vị trí 3, 7, 12; $\mathrm d$ ở 8, 11; $\mathrm a$ ở 13, 14 trong đoạn từ vị trí 13; khớp ba bộ đếm 3, 2, 2.
-:::
-
-![Mười lăm ô vị trí 1 đến 15 chứa dòng a b c b d a c d a b d c a a b; ba ô 3, 8 và 13 được tô đậm. Từ mỗi ô được chọn, một mũi tên sang phải đánh dấu các lần xuất hiện về sau: c ở 3, 7, 12, v3 bằng 3, ước lượng 15 nhân 5 bằng 75; d ở 8, 11, v8 bằng 2, ước lượng 45; a ở 13, 14, v13 bằng 2, ước lượng 45. Dòng cuối: trung bình 55, giá trị thật F2 bằng 59.](img/lec-09/ams-ba-bien.svg)
-
-Hình vẽ lại vết chạy trên trục vị trí. Mỗi mũi tên chỉ đếm các lần xuất hiện từ vị trí được chọn về sau: $\mathrm a$ ở vị trí 1, 6, 9 không được biến 3 đếm. Bộ đếm vì thế không phải tần suất, và định nghĩa sau gọi tên đại lượng nó đo.
-
-::: definition Định nghĩa 09.19 (Số lần xuất hiện ở hậu tố và biến AMS)
-Cho dòng $x_1,\ldots,x_r$ với $r\ge1$ đã biết.
-
-- Với mỗi vị trí $i\in\{1,\ldots,r\}$, **số lần xuất hiện ở hậu tố** của $x_i$ là
-$$
-v_i=\bigl\lvert\{i'\ge i: x_{i'}=x_i\}\bigr\rvert .
-$$
-- Một **biến AMS** chọn vị trí $I$ đều trên $\{1,\ldots,r\}$, giữ cặp $(x_I,v_I)$ và cho ước lượng
-$$
-X=r\,(2v_I-1).
-$$
-:::
-
-Số $v_i$ đếm cả chính vị trí $i$, nên $v_i\ge1$; lần xuất hiện cuối của một phần tử có $v_i=1$, lần đầu có $v_i=f_{x_i}$. Ví dụ, vị trí 6 mang $\mathrm a$ và $\mathrm a$ xuất hiện ở 6, 9, 13, 14 từ đó về sau, nên $v_6=4$ (MMDS Ví dụ 4.9, tr.147), dù $f_{\mathrm a}=5$.
-
-Ví dụ 09.7 là ba biến AMS với $I=3,8,13$ và $v_I=3,2,2$. Vị trí $I$ chọn đều trên mọi vị trí, giống hồ chứa cỡ 1 của Bài 08 (trường hợp $s=1$ của Định lý 08.17), nên phần tử $u$ được chọn với xác suất $f_u/r$. Thuật toán sau giữ $s$ biến khi biết trước $r$.
-
-::: algorithm Thuật toán 09.20 (AMS khi biết độ dài dòng)
-**Đầu vào.** Dòng $x_1,\ldots,x_r$ với $r$ biết trước; số biến $s\ge1$.
-
-**Đầu ra.** Khi dòng kết thúc, $s$ ước lượng $X_1,\ldots,X_s$ của $F_2$ và trung bình của chúng.
-
-**Giả thiết.** $s$ vị trí $I_1,\ldots,I_s$ được rút trước dòng, mỗi vị trí đều trên $\{1,\ldots,r\}$.
-
-1. Rút $I_1,\ldots,I_s$. Mỗi biến ban đầu chưa có phần tử.
-2. Khi $x_i$ đến ở vị trí $i$: với mỗi biến đã có phần tử bằng $x_i$, tăng bộ đếm thêm 1; với mỗi biến có vị trí đúng bằng $i$, ghi phần tử $x_i$ và đặt bộ đếm bằng 1.
-3. Khi dòng kết thúc: với mỗi biến có bộ đếm $v$, trả $r(2v-1)$; trả thêm trung bình của $s$ ước lượng.
-
-```text
-AMS-BIẾT-ĐỘ-DÀI(x_1, …, x_r; s)
-    rút I_1, …, I_s đều trên {1, …, r}
-    với i = 1, …, r:
-        với mỗi biến V đã có phần tử:  nếu V.phần_tử = x_i: V.đếm ← V.đếm + 1
-        với mỗi biến V có V.vị_trí = i: V.phần_tử ← x_i;  V.đếm ← 1
-    trả r(2·V.đếm − 1) cho mỗi biến V, và trung bình của chúng
+Giá trị băm là số nguyên $L$ bit; `R = -1` là trạng thái dòng rỗng.
+
+```python fold
+def do_dai_duoi(gia_tri, L):
+    """ĐỘ-DÀI-ĐUÔI: số bit 0 liên tiếp ở cuối gia_tri (số nguyên L bit); bằng L khi gia_tri = 0."""
+    if gia_tri == 0:
+        return L
+    dem = 0
+    while gia_tri % 2 == 0:
+        gia_tri //= 2
+        dem += 1
+    return dem
+
+
+class FlajoletMartin:
+    """FLAJOLET-MARTIN với một hàm băm h: phần tử -> số nguyên L bit."""
+
+    def __init__(self, h, L):
+        self.h, self.L = h, L
+        self.khoi_tao()
+
+    def khoi_tao(self):
+        """KHỞI-TẠO-FM: R = -1 nghĩa là chưa đọc phần tử nào."""
+        self.R = -1
+
+    def cap_nhat(self, x):
+        """CẬP-NHẬT-FM: băm, đo đuôi, giữ đuôi dài nhất."""
+        self.R = max(self.R, do_dai_duoi(self.h(x), self.L))
+
+    def uoc_luong(self):
+        """ƯỚC-LƯỢNG-FM: 0 với dòng rỗng, ngược lại 2^R."""
+        return 0 if self.R < 0 else 2 ** self.R
+
+
+h1 = {"a": 0b10110, "b": 0b01011, "c": 0b11100, "d": 0b00111}
+fm = FlajoletMartin(h1.__getitem__, L=5)
+for x in "abcbdacdabdcaab":
+    fm.cap_nhat(x)
+print(fm.uoc_luong())  # 4, như Ví dụ 09.5
 ```
 
-**Dừng.** Sau $r$ phần tử.
+### 2.3 Đánh giá: bất biến, cận sai số và chi phí
 
-**Trường hợp biên.** Hai biến có thể rút trùng vị trí; khi đó chúng giữ cùng phần tử và cùng bộ đếm.
-
-**Chi phí.** Mỗi phần tử: $O(s)$ phép so sánh trong trường hợp xấu nhất. Bộ nhớ: $s$ cặp (phần tử, bộ đếm), mỗi bộ đếm $\lceil\log_2(r+1)\rceil$ bit.
-:::
-
-Bất biến của bước 2: sau khi đọc $x_1,\ldots,x_i$, một biến có vị trí $I\le i$ giữ $x_I$ và bộ đếm bằng số lần $x_I$ xuất hiện trong $x_I,\ldots,x_i$; nó đúng khi biến được tạo và được giữ vì bộ đếm tăng đúng khi phần tử mới bằng $x_I$. Khi $i=r$, bộ đếm bằng $v_I$.
-
-<!-- note-topic-id: lec-09-topic-09 -->
-### 3.2 Tính không chệch
-
-Trung bình 55 của Ví dụ 09.7 khác 59. Chúng ta chứng minh rằng trung bình trên mọi cách chọn vị trí bằng đúng 59; chứng minh dùng đồng nhất thức về tổng các số lẻ của MMDS Bài tập 4.5.5 (tr.150).
-
-::: lemma Bổ đề 09.21 (Tổng các số lẻ)
-**Giả thiết.** $f$ là số nguyên dương.
-
-**Kết luận.** $1+3+5+\cdots+(2f-1)=\sum_{v=1}^{f}(2v-1)=f^2$.
-
-**Điều kiện áp dụng.** Mọi $f\ge1$; với $f=0$ tổng rỗng bằng $0=0^2$.
-
-**Phạm vi.** Đồng nhất thức trên số nguyên, cho tổng các số lẻ liên tiếp từ 1.
-:::
-
-::: proof
-**Bước 1 (cơ sở).** Với $f=1$, tổng bằng $1=1^2$.
-
-**Bước 2 (bước quy nạp).** Giả sử $\sum_{v=1}^{f}(2v-1)=f^2$; khi đó
-
-$$
-\begin{aligned}
-&\sum_{v=1}^{f+1}(2v-1)\\
-&\quad=f^2+\bigl(2(f+1)-1\bigr)\\
-&\quad=f^2+2f+1\\
-&\quad=(f+1)^2 .
-\end{aligned}
-$$
-
-Theo quy nạp, đồng nhất thức đúng với mọi $f\ge1$. $\square$
-:::
-
-::: theorem Định lý 09.22 (Biến AMS không chệch)
-**Giả thiết.** Dòng $x_1,\ldots,x_r$ cố định, $r\ge1$. Vị trí $I$ đều trên $\{1,\ldots,r\}$. Bộ đếm của biến bằng đúng $v_I$, số lần $x_I$ xuất hiện trong $x_I,\ldots,x_r$.
-
-**Kết luận.** $\mathbb E[X]=\mathbb E[r(2v_I-1)]=F_2$.
-
-**Điều kiện áp dụng.** Xác suất lấy theo phép chọn $I$; độ dài $r$ phải biết khi trả lời để nhân với $2v_I-1$.
-
-**Phạm vi.** Định lý chỉ nói về kỳ vọng. Nó không nói một biến gần $F_2$: ở Ví dụ 09.7, một biến cho 75 trong khi $F_2=59$.
-:::
-
-::: proof
-**Bước 1 (lấy kỳ vọng theo $I$).** $I$ nhận mỗi giá trị $i\in\{1,\ldots,r\}$ với xác suất $1/r$, nên
-
-$$
-\begin{aligned}
-\mathbb E[X]
-&=\sum_{i=1}^{r}\frac1r\cdot r\,(2v_i-1)\\
-&=\sum_{i=1}^{r}(2v_i-1).
-\end{aligned}
-$$
-
-**Bước 2 (nhóm các vị trí theo phần tử).** Mỗi vị trí mang đúng một phần tử, nên tổng theo vị trí bằng tổng theo phần tử $u$ của tổng trên các vị trí mang $u$. Với $u$ có $f_u\ge1$, gọi các vị trí mang $u$ là $i_1<i_2<\cdots<i_{f_u}$. Đoạn $x_{i_\nu},\ldots,x_r$ chứa đúng các lần xuất hiện $i_\nu,i_{\nu+1},\ldots,i_{f_u}$ của $u$, nên
-$$
-v_{i_\nu}=f_u-\nu+1
-$$
-với $\nu=1,\ldots,f_u$. Khi $\nu$ chạy từ $f_u$ về 1, $v_{i_\nu}$ chạy từ 1 lên $f_u$. Bước này dùng giả thiết bộ đếm bằng số lần xuất hiện ở hậu tố.
-
-**Bước 3 (áp dụng Bổ đề 09.21).** Với mỗi $u$,
-$$
-\sum_{\nu=1}^{f_u}\bigl(2v_{i_\nu}-1\bigr)=\sum_{v=1}^{f_u}(2v-1)=f_u^2 .
-$$
-
-**Bước 4 (cộng theo phần tử).** Phần tử có $f_u=0$ không có vị trí nào và góp $0=f_u^2$. Do đó
-
-$$
-\begin{aligned}
-&\mathbb E[X]\\
-&\quad=\sum_{i=1}^{r}(2v_i-1)\\
-&\quad=\sum_{u\in\mathcal U}\ \sum_{\nu=1}^{f_u}\bigl(2v_{i_\nu}-1\bigr)\\
-&\quad=\sum_{u\in\mathcal U}f_u^2=F_2.
-\end{aligned}
-$$
-
-Ba đẳng thức lần lượt dùng Bước 1, Bước 2, và Bước 3 cùng Định nghĩa 09.1. $\square$
-:::
-
-Chạy biến AMS nhiều lần với các vị trí rút độc lập, trung bình các ước lượng tiến về $F_2$, dù mỗi lần chỉ giữ một phần tử và một bộ đếm. Phần tử $u$ được chọn với xác suất $f_u/r$, và khi đó trung bình của $2v_I-1$ là $f_u$, nên $u$ góp $r\cdot(f_u/r)\cdot f_u=f_u^2$ (MMDS §4.5.3, tr.147–148).
-
-So với Định lý 09.10, Định lý 09.22 cho một bảo đảm loại khác: kỳ vọng đúng bằng đại lượng cần ước lượng, không cần giả thiết băm, nhưng không chặn xác suất lệch của một biến; đổi lại, mỗi biến tốn một bộ đếm cỡ $\lceil\log_2(r+1)\rceil$ bit thay cho một số cỡ $\log_2L$ bit.
-
-Các giả thiết của kết quả có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ "$I$ đều trên $\{1,\ldots,r\}$": nếu $I$ đều trên 5 vị trí đầu của dòng mười lăm phần tử, với $v_1,\ldots,v_5=5,4,3,3,3$, thì $\mathbb E[X]=\frac15\cdot15\cdot(9+7+5+5+5)=93$ thay cho 59.
-- Bỏ "bộ đếm là số lần xuất hiện ở hậu tố": nếu bộ đếm là tần suất $f_{x_I}$ của cả dòng, thì $\mathbb E[r(2f_{x_I}-1)]=\sum_uf_u(2f_u-1)=2F_2-F_1$, bằng $118-15=103$ trên dòng mười lăm phần tử.
-
-Bước 1 dùng tính đều của $I$; Bước 2 dùng định nghĩa hậu tố của bộ đếm.
-
-::: example Ví dụ 09.8 (Kiểm trên mọi vị trí và độ phân tán của một biến)
-**Dữ kiện.** Dòng $\mathrm{a},\mathrm{b},\mathrm{c},\mathrm{b},\mathrm{d},\mathrm{a},\mathrm{c},\mathrm{d},\mathrm{a},\mathrm{b},\mathrm{d},\mathrm{c},\mathrm{a},\mathrm{a},\mathrm{b}$, $r=15$, $F_2=59$.
-
-**Tính.** Số lần xuất hiện ở hậu tố tại các vị trí 1 đến 15 là
-$$
-\begin{aligned}
-v_1,\ldots,v_8&=5,4,3,3,3,4,2,2,\\
-v_9,\ldots,v_{15}&=3,2,1,1,2,1,1 .
-\end{aligned}
-$$
-Các giá trị $2v_i-1$ là $9,7,5,5,5,7,3,3,5,3,1,1,3,1,1$, tổng bằng 59, nên trung bình của $X=15(2v_I-1)$ trên 15 vị trí đồng khả năng là $15\cdot59/15=59$, đúng như Định lý 09.22. Theo nhóm phần tử: các vị trí của $\mathrm a$ góp $9+7+5+3+1=25$, của $\mathrm b$ góp $7+5+3+1=16$, của $\mathrm c$ và của $\mathrm d$ mỗi phần tử góp $5+3+1=9$.
-
-**Độ phân tán.** Tổng bình phương $\sum_i(2v_i-1)^2=319$, nên
-$$
-\begin{aligned}
-&\mathbb E[X^2]\\
-&\quad=\frac1{15}\sum_{i=1}^{15}\bigl(15(2v_i-1)\bigr)^2\\
-&\quad=15\cdot319\\
-&\quad=4\,785,\\
-&\operatorname{Var}(X)=4\,785-59^2\\
-&\quad=1\,304,
-\end{aligned}
-$$
-và độ lệch chuẩn của một biến là $\sqrt{1\,304}\approx36{,}1$.
-
-**Diễn giải.** Độ lệch chuẩn của một biến khoảng $61\%$ của $F_2$; trung bình của $s$ biến độc lập có phương sai $1\,304/s$ (Bước 2 trong chứng minh Mệnh đề 05.14), với điều kiện về độc lập ở Nhận xét 09.27.
-
-**Kiểm tra lại.** $25+16+9+9=59$; $\sum_iv_i=37$ và $\sum_i(2v_i-1)=2\cdot37-15=59$.
-:::
-
-<!-- note-topic-id: lec-09-topic-10 -->
-### 3.3 Mômen bậc cao
-
-Chứng minh Định lý 09.22 chỉ dùng $\sum_{v=1}^{f}(2v-1)=f^2$. Hệ quả sau viết $2v-1=v^2-(v-1)^2$ và đổi bình phương thành lũy thừa bậc $p$ (MMDS §4.5.4, tr.148).
-
-::: corollary Hệ quả 09.23 (Ước lượng mômen bậc $p$)
-**Giả thiết.** Như Định lý 09.22; $p\ge2$ là số nguyên.
-
-**Kết luận.** $X_p=r\bigl(v_I^{\,p}-(v_I-1)^p\bigr)$ thỏa $\mathbb E[X_p]=F_p$. Với $p=3$, $X_3=r(3v_I^2-3v_I+1)$.
-
-**Điều kiện áp dụng.** Biến AMS và thuật toán không đổi; chỉ phép trả lời đổi.
-
-**Phạm vi.** Như Định lý 09.22: chỉ nói về kỳ vọng.
-:::
-
-::: proof
-**Bước 1 (rút về một tổng).** Bước 1 và Bước 2 của chứng minh Định lý 09.22 không dùng dạng của hàm $2v-1$, nên cho $\mathbb E[X_p]=\sum_u\sum_{v=1}^{f_u}\bigl(v^p-(v-1)^p\bigr)$.
-
-**Bước 2 (tổng lồng nhau).** Tổng trong là tổng lồng nhau (telescoping):
-
-$$
-\begin{aligned}
-&\sum_{v=1}^{f_u}\bigl(v^p-(v-1)^p\bigr)\\
-&=(1^p-0^p)+(2^p-1^p)+\cdots\\
-&\quad+\bigl(f_u^{\,p}-(f_u-1)^p\bigr)\\
-&=f_u^{\,p}-0^p\\
-&=f_u^{\,p}.
-\end{aligned}
-$$
-
-Các số hạng giữa triệt tiêu, và $0^p=0$ vì $p\ge2$. Cộng theo $u$ được $F_p$.
-
-**Bước 3 (trường hợp $p=3$).** $v^3-(v-1)^3=v^3-(v^3-3v^2+3v-1)=3v^2-3v+1$. $\square$
-:::
-
-::: example Ví dụ 09.9 (Mômen bậc ba của dòng mười lăm phần tử)
-**Dữ kiện.** Dòng $\mathrm{a},\mathrm{b},\mathrm{c},\mathrm{b},\mathrm{d},\mathrm{a},\mathrm{c},\mathrm{d},\mathrm{a},\mathrm{b},\mathrm{d},\mathrm{c},\mathrm{a},\mathrm{a},\mathrm{b}$ của Ví dụ 09.7; $F_3=5^3+4^3+3^3+3^3=243$.
-
-**Tính.** Ba biến ở vị trí 3, 8, 13 có $v=3,2,2$, cho $X_3=15\cdot19=285$, $15\cdot7=105$, $15\cdot7=105$; trung bình 165. Trên cả 15 vị trí, $3v_i^2-3v_i+1$ nhận các giá trị 61, 37, 19, 19, 19, 37, 7, 7, 19, 7, 1, 1, 7, 1, 1, tổng 243.
-
-**Diễn giải.** Kỳ vọng đúng bằng $F_3$, nhưng ba biến cho 165, thấp hơn $F_3=243$ khoảng $32\%$, so với $7\%$ ở bậc hai (55 so với 59).
-
-**Kiểm tra lại.** Phần của $\mathrm a$: $61+37+19+7+1=125=5^3$.
-:::
-
-<!-- note-topic-id: lec-09-topic-11 -->
-### 3.4 Dòng chưa biết độ dài
-
-Thuật toán 09.20 rút vị trí trước dòng, nên cần biết $r$. Theo MMDS (§4.5.5, tr.148), phép nhân với $r$ không khó, vì chỉ cần giữ $r$ riêng; khó ở vị trí: chọn vị trí một lần cho mãi thì các vị trí sớm được ưu tiên và ước lượng bị chệch, như kỳ vọng 93 thay cho 59 khi bỏ giả thiết $I$ đều của Định lý 09.22.
-
-Về mặt ý tưởng, các vị trí bắt đầu của $s$ biến cần là một mẫu đều của các vị trí đã đọc ở mọi thời điểm, đúng yêu cầu mà hồ chứa của Bài 08 thỏa (Định lý 08.17). Ví dụ 09.10 chạy nó với hai biến. Ký hiệu $\xi$ là số ngẫu nhiên rút khi phần tử thứ $r>s$ đến.
-
-::: example Ví dụ 09.10 (Vết chạy với hai biến trên năm phần tử đầu)
-**Dữ kiện.** Năm phần tử đầu của dòng mười lăm phần tử: $\mathrm a,\mathrm b,\mathrm c,\mathrm b,\mathrm d$. Số biến $s=2$. Các số ngẫu nhiên đã rút: $\xi=3$ khi $r=3$, $\xi=1$ khi $r=4$, $\xi=4$ khi $r=5$, mỗi số đều trên $\{1,\ldots,r\}$.
-
-**Vết chạy.** Mỗi biến ghi (vị trí, phần tử, bộ đếm). Ở mỗi bước, bộ đếm được tăng trước, rồi mới xét thay biến.
-
-| $r$ | $x_r$ | tăng bộ đếm | $\xi$ | thay | biến 1 | biến 2 |
-|---:|---|---|---:|---|---|---|
-| 1 | $\mathrm a$ | — | — | tạo biến 1 | $(1,\mathrm a,1)$ | — |
-| 2 | $\mathrm b$ | — | — | tạo biến 2 | $(1,\mathrm a,1)$ | $(2,\mathrm b,1)$ |
-| 3 | $\mathrm c$ | — | 3 | bỏ, vì $\xi>2$ | $(1,\mathrm a,1)$ | $(2,\mathrm b,1)$ |
-| 4 | $\mathrm b$ | biến 2 | 1 | thay biến 1 | $(4,\mathrm b,1)$ | $(2,\mathrm b,2)$ |
-| 5 | $\mathrm d$ | — | 4 | bỏ, vì $\xi>2$ | $(4,\mathrm b,1)$ | $(2,\mathrm b,2)$ |
-
-**Ước lượng.** Với $r=5$: biến 1 cho $5\cdot(2\cdot1-1)=5$, biến 2 cho $5\cdot(2\cdot2-1)=15$, trung bình 10. Mômen bậc hai của tiền tố $\mathrm a,\mathrm b,\mathrm c,\mathrm b,\mathrm d$ là $1+4+1+1=7$.
-
-**Kiểm tra lại.** Trong tiền tố độ dài 5, $\mathrm b$ ở vị trí 2 và 4: từ vị trí 4 có 1 lần, từ vị trí 2 có 2 lần, khớp hai bộ đếm.
-:::
-
-::: algorithm Thuật toán 09.24 (AMS trên dòng chưa biết độ dài)
-**Đầu vào.** Dòng $x_1,x_2,\ldots$ độ dài không biết trước; số biến $s\ge1$; bộ sinh số nguyên đều.
-
-**Đầu ra.** Khi có truy vấn sau $r$ phần tử, $s$ ước lượng của $F_2$ của tiền tố $x_1,\ldots,x_r$ và trung bình của chúng (hoặc giá trị gộp ở Mục 3.5).
-
-**Giả thiết.** Với $r>s$, $\xi$ đều trên $\{1,\ldots,r\}$ và độc lập với các lần rút trước.
-
-1. Khởi tạo $r\gets0$; chưa có biến nào.
-2. Khi phần tử $x$ đến: tăng $r$ thêm 1; với mỗi biến có phần tử bằng $x$, tăng bộ đếm thêm 1.
-3. Nếu $r\le s$: tạo biến thứ $r$ với (vị trí $r$, phần tử $x$, bộ đếm 1).
-4. Nếu $r>s$: rút $\xi$; nếu $\xi\le s$ thì thay biến thứ $\xi$ bằng (vị trí $r$, phần tử $x$, bộ đếm 1), nếu không thì không tạo biến.
-5. Khi có truy vấn: mỗi biến có bộ đếm $v$ cho $r(2v-1)$.
-
-**Dừng.** Mỗi phần tử được xử lý sau $O(s)$ bước; thuật toán chạy chừng nào dòng còn phần tử.
-
-**Trường hợp biên.** Khi $r<s$, chỉ có $r$ biến, mỗi vị trí một biến. Vị trí không cần lưu để tính ước lượng; nó chỉ dùng trong phân tích.
-
-**Chi phí.** Mô hình: mỗi phép so sánh, tăng bộ đếm, rút số ngẫu nhiên, ghi tốn $O(1)$; trường hợp xấu nhất.
-
-| Bước | Số lần mỗi phần tử | Chi phí mỗi lần | Đóng góp |
-|---|---|---|---|
-| tăng $r$ và so phần tử với $s$ biến (bước 2) | $s$ | $O(1)$ | $O(s)$ |
-| rút $\xi$ (bước 4) | tối đa 1 | $O(1)$ | $O(1)$ |
-| ghi biến mới (bước 3–4) | tối đa 1 | $O(1)$ | $O(1)$ |
-| trả lời (bước 5) | 1 mỗi truy vấn | $O(s)$ | $O(s)$ |
-
-Bộ nhớ: $s$ cặp (phần tử, bộ đếm) và bộ đếm $r$.
-:::
-
-Bước 4 nhận phần tử thứ $r$ với xác suất $s/r$ và thay một biến chọn đều (MMDS, tr.149): $\xi\le s$ với xác suất $s/r$, và với điều kiện đó, $\xi$ đều trên $\{1,\ldots,s\}$. Đây là Thuật toán 08.16 áp cho vị trí; Ví dụ 09.10 là một lượt chạy với $s=2$.
-
-Ký hiệu $v_i^{(r)}$ là số lần $x_i$ xuất hiện trong $x_i,\ldots,x_r$, tức $v_i$ của Định nghĩa 09.19 tính trên tiền tố độ dài $r$.
-
-::: proposition Mệnh đề 09.25 (Vị trí và giá trị của các biến)
-**Giả thiết.** Như Thuật toán 09.24; $r\ge s$.
+::: proposition Mệnh đề 09.10 (Bất biến và phép gộp của $R$)
+**Giả thiết.** $h$ tất định. Ký hiệu $\mathcal S_r=\{u\in\mathcal U: f_u>0\}$ là tập phần tử phân biệt sau $r$ phần tử, và quy ước max trên tập rỗng là $-1$.
 
 **Kết luận.**
 
-- (a) Các biến giữ $s$ vị trí khác nhau; gọi tập các vị trí đó là $\mathcal W_r$. Với mọi $i\le r$, $\Pr[i\in\mathcal W_r]=s/r$.
-- (b) Biến có vị trí $i$ giữ phần tử $x_i$ và bộ đếm $v_i^{(r)}$.
+(a) Sau $r\ge0$ phần tử, Thuật toán 09.9 giữ $R=\max_{u\in\mathcal S_r}\rho(h(u))$; do đó $R$ chỉ phụ thuộc tập $\mathcal S_r$, không phụ thuộc thứ tự hay số lần lặp.
 
-**Điều kiện áp dụng.** Xác suất lấy theo các lần rút $\xi$; dòng cố định.
-
-**Phạm vi.** (a) nói về từng vị trí, không nói các biến độc lập.
+(b) Nếu hai dòng được xử lý riêng bằng cùng hàm $h$ và cho $R'$, $R''$, thì giá trị $R$ của dòng ghép hai dòng bằng $\max(R',R'')$.
 :::
 
 ::: proof
-**Bước 1 (phần (a)).** Các bước 3 và 4 của Thuật toán 09.24 thao tác trên vị trí đúng như Thuật toán 08.16 thao tác trên phần tử: $s$ vị trí đầu được ghi vào $s$ biến, và với $r>s$, vị trí $r$ thay biến thứ $\xi$ khi $\xi\le s$. Theo Định lý 08.17, sau $r\ge s$ bước, có đúng $s$ vị trí được giữ, mỗi vị trí $i\le r$ có mặt với xác suất $s/r$. Mỗi biến giữ một vị trí, nên các vị trí khác nhau.
-
-**Bước 2 (phần (b), quy nạp theo $r$).** Khẳng định (b) đúng trước khi có phần tử nào. Giả sử (b) đúng sau $r-1$ phần tử. Khi $x_r$ đến, xét một biến còn lại sau bước $r$.
-
-- Nếu biến được tạo ở bước $r$, vị trí của nó là $r$, phần tử là $x_r$, bộ đếm 1; và $v_r^{(r)}=1$ vì đoạn $x_r,\ldots,x_r$ chỉ có một vị trí.
-- Nếu biến có vị trí $i<r$, theo giả thiết quy nạp nó giữ $x_i$ và $v_i^{(r-1)}$ trước bước $r$. Bước 2 tăng bộ đếm đúng khi $x_r=x_i$, còn $v_i^{(r)}=v_i^{(r-1)}+\mathbf 1[x_r=x_i]$ theo định nghĩa. Hai đại lượng tăng như nhau.
-
-Biến bị thay ở bước $r$ không còn, nên không cần xét. Theo quy nạp, (b) đúng với mọi $r$. $\square$
-:::
-
-::: corollary Hệ quả 09.26 (Trung bình $s$ biến không chệch)
-**Giả thiết.** Như Mệnh đề 09.25. Gọi $\bar X$ là trung bình của $s$ ước lượng $r(2v-1)$ của các biến sau $r\ge s$ phần tử.
-
-**Kết luận.** $\mathbb E[\bar X]=F_2$, trong đó $F_2$ là mômen bậc hai của tiền tố $x_1,\ldots,x_r$.
-
-**Điều kiện áp dụng.** Như Mệnh đề 09.25.
-
-**Phạm vi.** Hệ quả nói về trung bình $s$ biến. Từng biến riêng lẻ không có vị trí đều: với $r=s$, biến thứ $i$ chắc chắn giữ vị trí $i$.
-:::
-
-::: proof
-Theo Mệnh đề 09.25(b), tổng $s$ ước lượng viết được theo các vị trí. Với $\varsigma_i=r\bigl(2v_i^{(r)}-1\bigr)$,
-
+**Bất biến, quy nạp theo $r$.** Với $r=0$, $\mathcal S_0=\varnothing$ và *khởi tạo* cho $R=-1$. Giả sử bất biến đúng sau $r-1$ phần tử. Bước *giữ đuôi dài nhất* thay $R$ bằng
 $$
 \begin{aligned}
-&\mathbb E\Bigl[\,\sum_{\text{biến}}r\bigl(2v-1\bigr)\Bigr]\\
-&\quad=\mathbb E\Bigl[\,\sum_{i=1}^{r}\mathbf 1[i\in\mathcal W_r]\,\varsigma_i\Bigr]\\
-&\quad=\sum_{i=1}^{r}\Pr[i\in\mathcal W_r]\,\varsigma_i\\
-&\quad=\sum_{i=1}^{r}\frac sr\,\varsigma_i\\
-&\quad=s\sum_{i=1}^{r}\bigl(2v_i^{(r)}-1\bigr)\\
-&\quad=s\,F_2.
+&\max\bigl(R,\ \rho(h(x_r))\bigr)\\
+&\ =\max\Bigl(\max_{u\in\mathcal S_{r-1}}\rho(h(u)),\\
+&\qquad\ \rho(h(x_r))\Bigr)\\
+&\ =\max_{u\in\mathcal S_{r-1}\cup\{x_r\}}\rho(h(u))\\
+&\ =\max_{u\in\mathcal S_r}\rho(h(u)),
 \end{aligned}
 $$
+theo giả thiết quy nạp và $\mathcal S_r=\mathcal S_{r-1}\cup\{x_r\}$. Vế phải là một hàm của tập $\mathcal S_r$, vì $h$ tất định cho cùng $\rho(h(u))$ ở mọi lần $u$ xuất hiện.
 
-Năm đẳng thức lần lượt dùng Mệnh đề 09.25(b), tuyến tính kỳ vọng, Mệnh đề 09.25(a), định nghĩa của $\varsigma_i$ và Bước 2–4 của chứng minh Định lý 09.22. Chia cho $s$ được $\mathbb E[\bar X]=F_2$. $\square$
+**Phép gộp.** Tập phần tử phân biệt của dòng ghép là $\mathcal S'\cup\mathcal S''$, nên theo (a), $R=\max_{u\in\mathcal S'\cup\mathcal S''}\rho(h(u))=\max(R',R'')$. $\square$
 :::
 
-Với Ví dụ 09.10, hệ quả cho $\mathbb E[\bar X]=7$ sau $r=5$; lượt chạy cụ thể cho 10.
+Bỏ tính tất định thì (a) sai: nếu mỗi lần gọi $h$ trả một chuỗi ngẫu nhiên mới, một phần tử xuất hiện $10^6$ lần có $10^6$ cơ hội cho đuôi dài, và $R$ đo độ dài dòng thay cho $d$.
 
-### 3.5 Gộp biến, chi phí và nhầm lẫn
+::: theorem Định lý 09.11 (Ngưỡng hai phía của $2^R$)
+**Giả thiết.** Dòng có $d\ge1$ phần tử phân biệt, $d\le2^L$; $h$ theo mô hình băm lý tưởng (Định nghĩa 09.7); số thực $\lambda\ge2$.
 
-Thuật toán 09.24 giữ $s$ biến trong một hồ chứa chung; nhận xét sau xét tính độc lập của các biến đó.
+**Kết luận.** Với mọi số nguyên $0\le\ell\le L$, $\Pr[R<\ell]=(1-2^{-\ell})^d$. Hơn nữa,
 
-::: remark Nhận xét 09.27 (Các biến của một hồ chứa chung không độc lập)
-Hệ quả 09.26 chỉ dùng tuyến tính kỳ vọng, nên đúng dù các biến không độc lập. Phương sai $1\,304/s$ của Ví dụ 09.8 và Bổ đề 09.14 thì cần các biến độc lập. Các biến của Thuật toán 09.24 luôn giữ $s$ vị trí khác nhau, nên vị trí của một biến làm đổi phân phối vị trí của biến khác.
+(a) $\Pr[2^R\ge\lambda d]\le1/\lambda$;
 
-Muốn có các biến độc lập, ta chạy $s$ hồ chứa cỡ 1 độc lập, mỗi hồ một lần rút cho mỗi phần tử; theo Định lý 08.17 với $s=1$, mỗi biến có vị trí đều. Giá phải trả là $s$ lần rút mỗi phần tử, và hai biến có thể trùng vị trí.
+(b) $\Pr[2^R\le d/\lambda]\le e^{-\lambda/2}$;
+
+(c) $\Pr[d/\lambda<2^R<\lambda d]\ge1-1/\lambda-e^{-\lambda/2}$.
 :::
 
-::: remark Nhận xét 09.28 (Trong thực hành: gộp biến và chi phí)
-Các ước lượng AMS được gộp như của Flajolet–Martin (Thuật toán 09.13; MMDS §4.8, tr.160); số biến gợi ý là khoảng 100 (Stanford CS246 2017, Streams 2, tr.49). Bộ nhớ là $s$ mã phần tử cộng $s+1$ bộ đếm $\lceil\log_2(r+1)\rceil$ bit; số ngẫu nhiên $\xi$ lấy từ bộ sinh số giả ngẫu nhiên (Nhận xét 08.21).
+::: proof
+Gọi $u_1,\ldots,u_d$ là các phần tử phân biệt; theo Mệnh đề 09.10(a), $R=\max_i\rho(h(u_i))$.
+
+**Phân phối của $R$.** Biến cố $R<\ell$ xảy ra khi và chỉ khi $\rho(h(u_i))<\ell$ với mọi $i$. Các biến cố này độc lập vì các giá trị băm độc lập, và mỗi biến cố có xác suất $1-2^{-\ell}$ theo Bổ đề 09.8; nhân lại được $(1-2^{-\ell})^d$.
+
+**Phần (a), bằng cận hợp.** Đặt $\ell_1=\lceil\log_2(\lambda d)\rceil$. Vì $R$ nguyên, $2^R\ge\lambda d$ khi và chỉ khi $R\ge\ell_1$. Nếu $\ell_1>L$, biến cố không xảy ra vì $R\le L$. Nếu $\ell_1\le L$, $R\ge\ell_1$ khi có ít nhất một $i$ với $\rho(h(u_i))\ge\ell_1$, nên theo cận hợp và Bổ đề 09.8,
+$$
+\Pr[R\ge\ell_1]\le d\,2^{-\ell_1}\le\frac{d}{\lambda d}=\frac1\lambda,
+$$
+trong đó bất đẳng thức thứ hai dùng $2^{\ell_1}\ge\lambda d$.
+
+**Phần (b), bằng tính độc lập.** Nếu $d/\lambda<1$ thì $2^R\ge1>d/\lambda$ và xác suất bằng 0. Nếu $d/\lambda\ge1$, đặt $\ell_2=\lfloor\log_2(d/\lambda)\rfloor+1$; khi đó $2^R\le d/\lambda$ khi và chỉ khi $R<\ell_2$. Vì $\lambda\ge2$, $\ell_2\le\log_2(d/\lambda)+1\le\log_2d\le L$, nên công thức phân phối áp dụng được; và $2^{\ell_2}\le2d/\lambda$, tức $d\,2^{-\ell_2}\ge\lambda/2$. Do đó
+$$
+\begin{aligned}\Pr[R<\ell_2]&=(1-2^{-\ell_2})^d\\&\le e^{-d\,2^{-\ell_2}}\le e^{-\lambda/2},\end{aligned}
+$$
+với bất đẳng thức thứ nhất dùng $1-z\le e^{-z}$ cho $z=2^{-\ell_2}$.
+
+**Phần (c).** Biến cố ở (c) là phần bù của hợp hai biến cố ở (a) và (b); theo cận hợp, hợp có xác suất không quá $1/\lambda+e^{-\lambda/2}$. $\square$
 :::
 
-::: remark Nhận xét 09.29 (Nhầm lẫn thường gặp)
-- Bộ đếm $v_I$ không phải tần suất $f_{x_I}$; dùng $f_{x_I}$ cho kỳ vọng $2F_2-F_1$.
-- Không chệch không có nghĩa từng biến gần $F_2$: một biến có độ lệch chuẩn khoảng 36 khi $F_2=59$ (Ví dụ 09.8).
-- Trong Thuật toán 09.24, chỉ trung bình $s$ biến có kỳ vọng $F_2$, không phải từng biến (Hệ quả 09.26).
+Phần (a) chỉ dùng tính đều của từng giá trị băm, phần (b) dùng thêm tính độc lập. Cận của xác suất ước lượng thấp quá $\lambda$ lần giảm theo hàm mũ của $\lambda$, còn cận của xác suất cao quá $\lambda$ lần chỉ giảm như $1/\lambda$.
+
+::: example Ví dụ 09.6 (Định lý 09.11 với $d=1\,000$, $\lambda=4$)
+**Dữ kiện.** $d=1\,000$ phần tử phân biệt; $L=64$; $\lambda=4$.
+
+**Cận của định lý.** $\Pr[2^R\ge4\,000]\le1/4=0{,}25$; $\Pr[2^R\le250]\le e^{-2}\approx0{,}135$; xác suất nằm giữa ít nhất $1-0{,}25-0{,}135=0{,}615$.
+
+**Giá trị đúng theo công thức phân phối.** $\ell_1=\lceil\log_24\,000\rceil=12$:
+$$
+\begin{aligned}&\Pr[R\ge12]\\&\ =1-(1-2^{-12})^{1\,000}\\&\ \approx0{,}217 .\end{aligned}
+$$
+Với $\ell_2=\lfloor\log_2250\rfloor+1=8$:
+$$
+\begin{aligned}&\Pr[R<8]\\&\ =(1-2^{-8})^{1\,000}\\&\ \approx0{,}020 .\end{aligned}
+$$
+Xác suất nằm giữa là $1-0{,}217-0{,}020=0{,}763$, lớn hơn cận dưới $0{,}615$; định lý chỉ bảo đảm con số thứ hai.
 :::
 
-::: exercise Bài tập 09.4 (Đếm ở tiền tố thay cho hậu tố)
-Cho dòng $x_1,\ldots,x_r$ cố định và $I$ đều trên $\{1,\ldots,r\}$. Đặt $\tilde v_I$ là số lần $x_I$ xuất hiện trong $x_1,\ldots,x_I$ (đếm từ đầu dòng tới vị trí $I$, kể cả $I$).
-- (a) Chứng minh $\mathbb E[r(2\tilde v_I-1)]=F_2$.
-- (b) Kiểm lại trên dòng $\mathrm a,\mathrm b,\mathrm c,\mathrm b,\mathrm d,\mathrm a,\mathrm c,\mathrm d,\mathrm a,\mathrm b,\mathrm d,\mathrm c,\mathrm a,\mathrm a,\mathrm b$ bằng cách tính $\tilde v_1,\ldots,\tilde v_{15}$.
+![Cột xác suất R lớn hơn hoặc bằng ℓ theo ℓ, với d bằng 1000: gần 1 tới ℓ bằng 8, rồi giảm qua 0,62 tại 10 xuống 0,11 tại 13. Đường nét đứt tại log2 d xấp xỉ 9,97.](img/lec-09/fm-nguong-hai-phia.svg)
+
+Các cột $\Pr[R\ge\ell]$ giảm từ 0,98 xuống 0,11 trong năm bước $\ell=8,\ldots,13$ quanh đường nét đứt $\log_2d\approx9{,}97$: $R$ tập trung quanh $\log_2d$, nhưng mỗi bước của $R$ nhân $2^R$ lên 2 lần.
+
+::: remark Nhận xét 09.12 (Trong thực hành)
+Redis, Google BigQuery và Apache Spark SQL cài HyperLogLog hoặc HyperLogLog++. HyperLogLog chia các giá trị băm thành nhiều nhóm theo vài bit đầu, giữ một $R$ cho mỗi nhóm và gộp các nhóm bằng trung bình điều hòa (Flajolet và cộng sự 2007); HyperLogLog++ cải tiến nó (Heule và cộng sự 2013). Phép gộp bằng max của Mệnh đề 09.10(b) có bản tương ứng là `PFMERGE` của Redis và `HLL_COUNT.MERGE_PARTIAL` của BigQuery: cấu trúc của từng ngày được gộp thành cấu trúc của cả tháng mà không đọc lại dòng (tài liệu Redis, *HyperLogLog*; tài liệu BigQuery, *HyperLogLog++ functions*).
+:::
+
+::: exercise Bài tập 09.2 (Phần tử lặp)
+Trên một dòng, phần tử $u$ xuất hiện $10^6$ lần. Vì sao $u$ chỉ góp một giá trị vào $R$ của Thuật toán 09.9?
 :::
 
 ::: hint
-(a) Lặp lại Bước 2 của chứng minh Định lý 09.22: trên các vị trí $i_1<\cdots<i_{f_u}$ của $u$, $\tilde v_{i_\nu}=\nu$.
+Dùng Mệnh đề 09.10(a).
 :::
 
 ::: solution
-(a) Như Bước 1, $\mathbb E[r(2\tilde v_I-1)]=\sum_{i=1}^r(2\tilde v_i-1)$. Với $u$ có các vị trí $i_1<\cdots<i_{f_u}$, đoạn $x_1,\ldots,x_{i_\nu}$ chứa đúng $\nu$ lần xuất hiện của $u$, nên $\tilde v_{i_\nu}=\nu$. Tổng trên các vị trí của $u$ là $\sum_{\nu=1}^{f_u}(2\nu-1)=f_u^2$ (Bổ đề 09.21); cộng theo $u$ được $F_2$.
-
-(b) $\tilde v_1,\ldots,\tilde v_{15}=1,1,1,2,1,2,2,2,3,3,3,3,4,5,4$. Các giá trị $2\tilde v_i-1$ có tổng $1+1+1+3+1+3+3+3+5+5+5+5+7+9+7=59$.
-
-**Kiểm tra lại.** Phần của $\mathrm a$ (vị trí 1, 6, 9, 13, 14): $\tilde v=1,2,3,4,5$, góp $1+3+5+7+9=25=5^2$.
+Hàm $h$ tất định, nên mọi lần xuất hiện của $u$ cho cùng $\rho(h(u))$; theo Mệnh đề 09.10(a), $R$ là max trên tập phần tử phân biệt, trong đó $u$ có mặt một lần.
 :::
 
-::: exercise Bài tập 09.5 (Hồ chứa vị trí cho hai biến AMS)
-Chạy Thuật toán 09.24 với $s=2$ trên sáu phần tử đầu $\mathrm a,\mathrm b,\mathrm c,\mathrm b,\mathrm d,\mathrm a$ của dòng mười lăm phần tử, với $\xi=1$ khi $r=3$, $\xi=4$ khi $r=4$, $\xi=2$ khi $r=5$, $\xi=6$ khi $r=6$. Lập vết chạy, tính ước lượng trung bình sau $r=6$, kiểm Mệnh đề 09.25(b), và tính $\mathbb E[\bar X]$ theo Hệ quả 09.26 cùng xác suất vị trí 1 còn được giữ.
+**Câu hỏi tự kiểm tra.**
+
+1. Trong chứng minh Mệnh đề 09.5, vì sao phải xét riêng trường hợp $\lvert S\rvert=\lvert S'\rvert$, và phần tử thêm vào được chọn ở đâu?
+2. Khi các giá trị băm đều nhưng không độc lập, phần nào của Định lý 09.11 còn đúng, và vì sao?
+3. Thuật toán 09.9 chạy trên dòng $\mathrm b,\mathrm b,\mathrm b$ với $h^{(1)}$ của Ví dụ 09.4. Ước lượng là bao nhiêu, và nó sai bao nhiêu lần so với $d$?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Khi $\lvert S\rvert\ne\lvert S'\rvert$, hai đáp số đúng đã khác nhau ở chính trạng thái $\sigma$. Khi hai tập có cùng số phần tử, cần một phần tử $u\in S\setminus S'$: thêm $u$ giữ nguyên đáp số của dòng thứ nhất và tăng đáp số của dòng thứ hai thêm 1.
+2. Phần (a): chứng minh chỉ dùng cận hợp và Bổ đề 09.8 cho từng phần tử. Phần (b) có thể sai, vì chứng minh nhân các xác suất: nếu mọi phần tử nhận cùng một giá trị băm, $R$ có phân phối như khi $d=1$, và với $d=1\,024$, $\lambda=4$, $\Pr[2^R\le256]=1-2^{-9}\approx0{,}998$, vượt xa $e^{-2}$.
+3. $\rho(01011)=0$, nên $R=0$ và ước lượng $2^0=1=d$; ước lượng đúng.
 :::
 
-::: hint
-Ở mỗi bước, tăng bộ đếm trước rồi mới xét thay biến.
-:::
+Với $\lambda=4$, Định lý 09.11 chỉ bảo đảm $2^R$ nằm trong $(d/4,4d)$ với xác suất ít nhất $0{,}615$ (với $d=1\,000$, xác suất đúng là $0{,}763$), và mỗi ước lượng là một lũy thừa của 2.
 
-::: solution
-| $r$ | $x_r$ | tăng bộ đếm | $\xi$ | biến 1 | biến 2 |
-|---:|---|---|---:|---|---|
-| 1 | $\mathrm a$ | — | — | $(1,\mathrm a,1)$ | — |
-| 2 | $\mathrm b$ | — | — | $(1,\mathrm a,1)$ | $(2,\mathrm b,1)$ |
-| 3 | $\mathrm c$ | — | 1 | $(3,\mathrm c,1)$ | $(2,\mathrm b,1)$ |
-| 4 | $\mathrm b$ | biến 2 | 4 | $(3,\mathrm c,1)$ | $(2,\mathrm b,2)$ |
-| 5 | $\mathrm d$ | — | 2 | $(3,\mathrm c,1)$ | $(5,\mathrm d,1)$ |
-| 6 | $\mathrm a$ | — | 6 | $(3,\mathrm c,1)$ | $(5,\mathrm d,1)$ |
+<!-- note-topic-id: lec-09-topic-04 -->
+## 3. Gộp ước lượng, biến AMS và phác thảo Count-Min
 
-Với $r=6$, mỗi biến cho $6\cdot1=6$, trung bình 6. Trong tiền tố, $\mathrm c$ chỉ ở vị trí 3 và $\mathrm d$ chỉ ở vị trí 5, nên $v_3^{(6)}=v_5^{(6)}=1$, khớp hai bộ đếm. Tiền tố có $F_2=4+4+1+1=10$, nên $\mathbb E[\bar X]=10$; vị trí 1 còn được giữ với xác suất $s/r=1/3$.
+Trên dòng mười lăm phần tử, ba hàm băm khác $h^{(1)}$ cho $2^R$ bằng 2, 8 và 16, trong khi $d=4$: một hàm ước lượng thấp một nửa, hai hàm cao gấp 2 và gấp 4.
 
-**Kiểm tra lại.** $v^{(6)}=2,2,1,1,1,1$ và $\sum_i(2v_i^{(6)}-1)=10=F_2$.
-:::
+### 3.1 Gộp nhiều hàm băm
 
-Như vậy, chúng ta đã có một ước lượng không chệch cho $F_2$ chỉ bằng một cặp (phần tử, bộ đếm) cho mỗi biến (Định nghĩa 09.19, Định lý 09.22), mở rộng cho mọi $F_p$ (Hệ quả 09.23) và cho dòng chưa biết độ dài bằng hồ chứa vị trí (Thuật toán 09.24, Mệnh đề 09.25, Hệ quả 09.26). Tuy nhiên, $F_2$ không cho biết phần tử nào chiếm phần lớn dòng hay một phần tử cho trước xuất hiện bao nhiêu lần. Trong Mục 4, chúng ta ước lượng $f_u$ bằng một bảng đếm nhỏ.
+Chạy $q$ hàm băm độc lập cho $q$ ước lượng $Y_j=2^{R_j}$. Lấy trung bình của chúng là cách gộp đầu tiên, nhưng các giá trị lớn hiếm gặp kéo trung bình đi xa; Mệnh đề 09.13 đo mức kéo đó khi $d=1$.
 
-## 4. Ước lượng tần suất bằng Count-Min Sketch
+::: proposition Mệnh đề 09.13 (Kỳ vọng của $2^R$ khi $d=1$)
+**Giả thiết.** Như Định lý 09.11, với $d=1$.
 
-Câu hỏi thứ hai của Ví dụ 09.1 là tần suất $f_u$ của một phần tử. Theo UMass (bài 10, trang chiếu 9), bài toán gần với nó là tìm phần tử nặng (heavy hitters, còn gọi là frequent items): địa chỉ IP gửi rất nhiều yêu cầu trong một tấn công từ chối dịch vụ (denial of service, DoS), hay sản phẩm đang được tìm nhiều.
-
-Lời giải chính xác giữ $d$ bộ đếm (Nhận xét 09.3); chúng ta cần một phác thảo có cỡ không phụ thuộc $d$, trả lời được $f_u$ cho mọi $u$, kèm cận sai số.
-
-<!-- note-topic-id: lec-09-topic-12 -->
-### 4.1 Bài toán phần tử nặng
-
-Trên dòng $x_1,\ldots,x_r$, bài toán $\kappa$-phần tử nặng hỏi mọi phần tử xuất hiện ít nhất $r/\kappa$ lần (UMass, trang chiếu 8). Vì $\sum_uf_u=r$, có nhiều nhất $\kappa$ phần tử như vậy. Trên dòng mười lăm phần tử với $\kappa=3$, ngưỡng là $15/3=5$ và chỉ $\mathrm a$ đạt.
-
-Với bộ nhớ nhỏ, khó phân biệt phần tử xuất hiện $r/\kappa$ lần, phải có trong đáp số, với phần tử xuất hiện $r/\kappa-1$ lần, không được có trong đáp số (UMass, trang chiếu 11); vì vậy bài toán được nới lỏng như sau.
-
-::: definition Định nghĩa 09.30 (Bài toán $(\varepsilon,\kappa)$-phần tử nặng)
-Cho dòng $x_1,\ldots,x_r$, số thực $\kappa\ge1$ và $0<\varepsilon\le1$. Một lời giải của **bài toán $(\varepsilon,\kappa)$-phần tử nặng** ($(\varepsilon,\kappa)$-frequent items problem) là một tập $\mathcal F\subseteq\mathcal U$ sao cho
-
-- mọi $u$ có $f_u\ge r/\kappa$ thuộc $\mathcal F$;
-- mọi $u\in\mathcal F$ có $f_u\ge(1-\varepsilon)r/\kappa$.
-:::
-
-Phần tử có tần suất trong $[(1-\varepsilon)r/\kappa,\,r/\kappa)$ thuộc hay không thuộc $\mathcal F$ đều được; UMass gọi đây là bài toán có hứa hẹn (promise problem). Trên dòng mười lăm phần tử với $\kappa=3$, $\varepsilon=1/4$, ngưỡng dưới là $3{,}75$, nên $\mathcal F$ phải chứa $\mathrm a$, được chứa $\mathrm b$, không được chứa $\mathrm c$, $\mathrm d$. Một ước lượng không thấp hơn $f_u$ và thừa ít hơn $\varepsilon r/\kappa$ đủ để giải bài toán này (Hệ quả 09.38).
-
-<!-- note-topic-id: lec-09-topic-13 -->
-### 4.2 Họ băm phổ dụng và bất đẳng thức Markov
-
-Phân tích Count-Min cần một cận cho xác suất hai phần tử khác nhau trùng giá trị băm và một cận cho xác suất một biến không âm lớn hơn nhiều kỳ vọng của nó. Tính đều của từng giá trị băm (Mệnh đề 08.10(b)) không đủ: gán cùng một giá trị ngẫu nhiên đều cho mọi phần tử thỏa nó mà làm mọi cặp trùng nhau.
-
-::: definition Định nghĩa 09.31 (Họ băm phổ dụng và họ độc lập từng cặp)
-Cho họ $\mathcal H$ các hàm $\mathcal U\to\{0,\ldots,m-1\}$; hàm $h$ được chọn đều từ $\mathcal H$.
-
-- $\mathcal H$ là **họ băm phổ dụng** (universal hash family) nếu với mọi $u\ne u'$ thuộc $\mathcal U$: $\Pr_h[h(u)=h(u')]\le1/m$.
-- $\mathcal H$ là **họ độc lập từng cặp** (pairwise independent family) nếu với mọi $u\ne u'$ và mọi $a,a'\in\{0,\ldots,m-1\}$: $\Pr_h[h(u)=a,\ h(u')=a']=1/m^2$.
-:::
-
-Họ độc lập từng cặp (BHK, tr.184, gọi là 2-universal) là họ băm phổ dụng, vì $\Pr[h(u)=h(u')]=\sum_{a=0}^{m-1}\Pr[h(u)=a,h(u')=a]=m\cdot\frac1{m^2}=\frac1m$. Cận Count-Min chỉ cần cận va chạm $\Pr[h(u)=h(u')]\le1/m$ của họ băm phổ dụng (UMass, trang chiếu 14). Phản ví dụ của họ băm phổ dụng, với $m\ge2$, là họ chỉ có một hàm hằng: mọi cặp trùng với xác suất 1.
-
-BHK (§6.2.1, tr.184–185) cho một ví dụ họ độc lập từng cặp: mã hóa phần tử thành số nguyên $w\in\{0,\ldots,P-1\}$ với $P$ nguyên tố, $P\ge\lvert\mathcal U\rvert$, và lấy $h_{\alpha,\beta}(w)=(\alpha w+\beta)\bmod P$ với $\alpha,\beta$ rút đều. Với $w\ne w'$, hệ hai đồng dư tuyến tính theo $(\alpha,\beta)$ có đúng một nghiệm vì $w-w'$ khả nghịch theo modulo $P$, nên mỗi cặp giá trị có xác suất $1/P^2$.
-
-Miền giá trị có $P\ge\lvert\mathcal U\rvert$ phần tử, nên họ này không nén được bảng đếm; cách dựng họ băm phổ dụng có miền $\{0,\ldots,m-1\}$ nhỏ nằm ngoài phạm vi học phần (BHK, tr.184).
-
-Bất đẳng thức sau viết cho biến rời rạc (BHK Định lý 2.1, tr.13).
-
-::: lemma Bổ đề 09.32 (Bất đẳng thức Markov)
-**Giả thiết.** $Z$ là biến ngẫu nhiên không âm nhận hữu hạn giá trị; $z>0$.
-
-**Kết luận.** $\Pr[Z\ge z]\le\mathbb E[Z]/z$.
-
-**Điều kiện áp dụng.** Chỉ cần $Z\ge0$; không cần độc lập hay phân phối cụ thể.
-
-**Phạm vi.** Phát biểu cho biến nhận hữu hạn giá trị; cận chỉ có ích khi $z>\mathbb E[Z]$.
+**Kết luận.** $\mathbb E[2^R]=L/2+1$.
 :::
 
 ::: proof
+Với $d=1$, $R=\rho(h(u))$ của một phần tử. Theo Bổ đề 09.8, với $0\le\ell<L$, $\Pr[R=\ell]=2^{-\ell}-2^{-(\ell+1)}=2^{-(\ell+1)}$, và $\Pr[R=L]=2^{-L}$. Do đó
 $$
-\begin{aligned}
-&\mathbb E[Z]\\
-&\quad=\sum_{\zeta}\zeta\Pr[Z=\zeta]\\
-&\quad\ge\sum_{\zeta\ge z}\zeta\Pr[Z=\zeta]\\
-&\quad\ge z\sum_{\zeta\ge z}\Pr[Z=\zeta]\\
-&\quad=z\Pr[Z\ge z].
-\end{aligned}
+\begin{aligned}\mathbb E[2^R]&=\sum_{\ell=0}^{L-1}2^\ell\cdot2^{-(\ell+1)}\\&\quad+2^L\cdot2^{-L}\\&=\frac L2+1 .\end{aligned}
 $$
-Các tổng lấy trên các giá trị $\zeta$ của $Z$. Đẳng thức đầu là định nghĩa kỳ vọng; bất đẳng thức thứ nhất bỏ các số hạng $\zeta<z$, không âm vì $Z\ge0$; bất đẳng thức thứ hai dùng $\zeta\ge z$. Chia hai vế cho $z>0$. $\square$
+$\square$
 :::
 
-Bỏ giả thiết không âm thì bổ đề sai: $Z=10$ hoặc $-10$ với xác suất $1/2$ mỗi giá trị có $\mathbb E[Z]=0$ nhưng $\Pr[Z\ge10]=1/2$. Bất đẳng thức thứ nhất của chứng minh dùng đúng giả thiết này.
+Với $L=64$ và một phần tử, kỳ vọng của ước lượng là 33 thay cho $d=1$, nên trung bình của nhiều $Y_j$ tiến về 33, không về $d$.
 
-<!-- note-topic-id: lec-09-topic-14 -->
-### 4.3 Bảng $t\times m$ và phép lấy cực tiểu
+Trung vị của một số lẻ giá trị không bị một giá trị cực lớn kéo đi, nhưng nó là một trong các giá trị, nên trung vị của các lũy thừa của 2 cũng là lũy thừa của 2. Với $d=400$, hai lũy thừa của 2 gần nhất là 256 và 512, nên trung vị sai ít nhất $\min(144,112)/400=28\%$ dù dùng bao nhiêu hàm băm.
 
-Một cách trực quan, nhiều phần tử dùng chung một bộ đếm trong một mảng nhỏ qua một hàm băm, nên bộ đếm của $u$ bằng $f_u$ cộng tần suất của các phần tử va chạm, không bao giờ nhỏ hơn $f_u$. Với nhiều mảng và hàm băm độc lập, bộ đếm nhỏ nhất là bộ đếm ít nhiễu nhất (UMass, trang chiếu 12–16). Ví dụ 09.11 cho thấy phép lấy cực tiểu.
+Ý tưởng là gộp hai phép: trung bình trong từng nhóm nhỏ không bị giới hạn ở lũy thừa của 2, và một giá trị quá lớn chỉ làm hỏng nhóm chứa nó; trung vị của các nhóm bỏ qua nhóm hỏng đó.
 
-::: example Ví dụ 09.11 (Ba ô của một phần tử)
-**Dữ kiện.** Ba ô mà phần tử $u$ được băm tới ở hàng 1, 2, 3 của một bảng ba hàng chứa lần lượt 104, 78 và 90 (UMass, bài 10, trang chiếu 16).
+::: algorithm Thuật toán 09.14 (Gộp ước lượng: GỘP-ƯỚC-LƯỢNG, TRUNG-BÌNH-NHÓM, TRUNG-VỊ)
+**Đầu vào.** Các ước lượng $Y_1,\ldots,Y_q$ của $q$ lần chạy Thuật toán 09.9 với các hàm $h^{(1)},\ldots,h^{(q)}$ chọn độc lập; số nhóm $g$ lẻ, chia hết $q$.
 
-**Tính.** Mỗi ô bằng $f_u$ cộng một lượng không âm, nên $f_u\le104$, $f_u\le78$ và $f_u\le90$. Cận chặt nhất cho ước lượng $\widehat f_u=\min(104,78,90)=78$.
+**Đầu ra.** Ước lượng gộp $\widehat d$.
 
-**Kiểm tra lại.** Mọi ô đều $\ge78$, nên 78 là cận trên nhỏ nhất trong ba cận.
+**Các bước.**
+
+- GỘP-ƯỚC-LƯỢNG($Y_1,\ldots,Y_q$; $g$):
+  1. *trung bình nhóm:* $(\bar Y_1,\ldots,\bar Y_g)\leftarrow$ TRUNG-BÌNH-NHÓM($Y_1,\ldots,Y_q$; $g$).
+  2. *trung vị:* trả $\widehat d\leftarrow$ TRUNG-VỊ($\bar Y_1,\ldots,\bar Y_g$).
+- TRUNG-BÌNH-NHÓM($Y_1,\ldots,Y_q$; $g$): chia dãy thành $g$ nhóm liên tiếp, mỗi nhóm $q/g$ giá trị; trả trung bình $\bar Y_\gamma$ của nhóm $\gamma$, $\gamma=1,\ldots,g$.
+- TRUNG-VỊ($\bar Y_1,\ldots,\bar Y_g$): sắp tăng dần, trả giá trị đứng ở vị trí $(g+1)/2$.
+
+**Trường hợp biên.** Với $g=1$, thuật toán trả trung bình thuần; với $g=q$, nó trả trung vị thuần.
+
+**Chi phí.**
+
+| Bước | Số lần mỗi truy vấn | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| *trung bình nhóm* | $q$ | 1 phép cộng | $q$ |
+| *trung vị* | 1 | sắp $g$ số | $O(g\log g)$ |
+
+Trên dòng, mỗi phần tử qua $q$ lần CẬP-NHẬT-FM.
 :::
 
-::: definition Định nghĩa 09.33 (Count-Min Sketch)
-Cho số ô mỗi hàng $m\ge1$ và số hàng $t\ge1$. Một **Count-Min Sketch** gồm $t$ hàm băm $h_1,\ldots,h_t:\mathcal U\to\{0,\ldots,m-1\}$ và $t$ mảng $A_1,\ldots,A_t$, mỗi mảng $m$ số nguyên. Sau dòng $x_1,\ldots,x_r$, ô $a$ của hàng $j$ bằng
+::: example Ví dụ 09.7 (Gộp sáu ước lượng)
+**Dữ kiện.** Sáu hàm băm trên dòng mười lăm phần tử, $d=4$; $h^{(1)}$ là hàm của Ví dụ 09.4.
+
+| Hàm | $\mathrm a$ | $\mathrm b$ | $\mathrm c$ | $\mathrm d$ | độ dài đuôi | $Y_j$ |
+|---|---|---|---|---|---|---:|
+| $h^{(1)}$ | $10110$ | $01011$ | $11100$ | $00111$ | $1,0,2,0$ | 4 |
+| $h^{(2)}$ | $01101$ | $10100$ | $00111$ | $11010$ | $0,2,0,1$ | 4 |
+| $h^{(3)}$ | $11001$ | $00110$ | $01011$ | $10101$ | $0,1,0,0$ | 2 |
+| $h^{(4)}$ | $00011$ | $11000$ | $10101$ | $01110$ | $0,3,0,1$ | 8 |
+| $h^{(5)}$ | $10001$ | $01010$ | $10000$ | $01111$ | $0,1,4,0$ | 16 |
+| $h^{(6)}$ | $01001$ | $10111$ | $11010$ | $01100$ | $0,0,1,2$ | 4 |
+
+Số nhóm $g=3$.
+
+**Tính.** *Trung bình nhóm:* ba nhóm $(4,4)$, $(2,8)$, $(16,4)$ cho $\bar Y_1=4$, $\bar Y_2=5$, $\bar Y_3=10$. *Trung vị:* sắp tăng $4,5,10$, giá trị giữa là $\widehat d=5$. Trung bình thuần của sáu số là $38/6\approx6{,}33$.
+
+Giá trị 16 đến từ đuôi dài 4 của $\mathrm c$ dưới $h^{(5)}$, biến cố có xác suất $1/16$ cho một phần tử. Nó chỉ làm lệch nhóm thứ ba, và trung vị bỏ qua nhóm đó; kết quả 5 không phải lũy thừa của 2.
+:::
+
+![Sáu ước lượng 4, 4, 2, 8, 16, 4 chia ba nhóm; trung bình nhóm 4, 5, 10; trung vị 5, trung bình thuần 6,33, giá trị thật 4. Ô 16 và ô 10 tô cam.](img/lec-09/note-gop-nhom-trung-vi.svg)
+
+Trong hình, màu cam theo giá trị 16 từ ô của nó xuống trung bình nhóm 10, và trung vị chọn ô 5 ở giữa, bỏ qua ô cam.
+
+```python fold
+def trung_binh_nhom(Y, g):
+    """TRUNG-BÌNH-NHÓM: chia Y thành g nhóm liên tiếp bằng nhau, trả trung bình từng nhóm."""
+    c = len(Y) // g
+    return [sum(Y[i * c:(i + 1) * c]) / c for i in range(g)]
+
+
+def trung_vi(Z):
+    """TRUNG-VỊ: giá trị đứng giữa của Z (số phần tử lẻ) sau khi sắp tăng."""
+    Z = sorted(Z)
+    return Z[len(Z) // 2]
+
+
+def gop_uoc_luong(Y, g):
+    """GỘP-ƯỚC-LƯỢNG: trung bình trong g nhóm, rồi trung vị của g trung bình."""
+    assert g % 2 == 1 and len(Y) % g == 0
+    return trung_vi(trung_binh_nhom(Y, g))
+
+
+print(gop_uoc_luong([4, 4, 2, 8, 16, 4], 3))  # 5.0, như Ví dụ 09.7
+```
+
+Mẹo trung vị (median trick) chặn xác suất trung vị của các đại lượng độc lập rơi ra ngoài một khoảng; ký hiệu $W_1,\ldots,W_g$ chỉ dùng trong Bổ đề 09.15.
+
+::: lemma Bổ đề 09.15 (Mẹo trung vị)
+**Giả thiết.** $g$ là số nguyên dương lẻ; $W_1,\ldots,W_g$ là các biến ngẫu nhiên độc lập; $G$ là một khoảng của trục số, và $\Pr[W_\gamma\notin G]\le\eta$ với mọi $\gamma$, $0\le\eta\le1$.
+
+**Kết luận.** Trung vị $M$ của $W_1,\ldots,W_g$ thỏa $\Pr[M\notin G]\le(4\eta)^{g/2}$.
+:::
+
+::: proof
+Đặt $g_0=(g+1)/2$, vị trí của $M$ khi sắp tăng dần.
+
+**Trung vị ra ngoài kéo theo $g_0$ giá trị ra ngoài.** Nếu $M$ nằm bên trái $G$, thì $M$ và $g_0-1$ giá trị đứng trước nó đều không lớn hơn $M$, nên đều nằm bên trái $G$. Trường hợp bên phải đối xứng. Vì $G$ là một khoảng, một điểm ngoài $G$ nằm bên trái hoặc bên phải nó. Vậy nếu $M\notin G$ thì có một tập chỉ số $\Gamma$ gồm đúng $g_0$ phần tử với $W_\gamma\notin G$ cho mọi $\gamma\in\Gamma$.
+
+**Cận hợp trên các tập $\Gamma$.** Theo cận hợp và tính độc lập,
+$$
+\begin{aligned}&\Pr[M\notin G]\\&\ \le\sum_{\lvert\Gamma\rvert=g_0}\ \prod_{\gamma\in\Gamma}\Pr[W_\gamma\notin G]\\&\ \le\binom{g}{g_0}\eta^{g_0}.\end{aligned}
+$$
+
+**Rút gọn.** $\binom g{g_0}\le2^g$, và vì $\eta\le1$, $g_0\ge g/2$, nên $\eta^{g_0}\le\eta^{g/2}$. Do đó $\Pr[M\notin G]\le2^g\eta^{g/2}=(4\eta)^{g/2}$. $\square$
+:::
+
+Cận có nội dung khi $\eta<1/4$; khi đó nó giảm theo hàm mũ của $g$. Bỏ tính độc lập thì bổ đề sai: nếu mọi $W_\gamma$ bằng nhau, $\Pr[M\notin G]=\Pr[W_1\notin G]$, không giảm theo $g$.
+
+::: corollary Hệ quả 09.16 (Trung vị của các ước lượng Flajolet–Martin độc lập)
+**Giả thiết.** $q$ lẻ; $h^{(1)},\ldots,h^{(q)}$ được chọn độc lập, mỗi hàm thỏa giả thiết của Định lý 09.11 với cùng $d$; $\lambda\ge6$.
+
+**Kết luận.** Trung vị $M$ của $Y_1,\ldots,Y_q$, tức Thuật toán 09.14 với $g=q$, thỏa
+$$
+\begin{gathered}\Pr\bigl[M\notin(d/\lambda,\lambda d)\bigr]\le(4\eta)^{q/2},\\ \eta=\frac1\lambda+e^{-\lambda/2}<\frac14 .\end{gathered}
+$$
+Trạng thái chiếm $q\lceil\log_2(L+2)\rceil$ bit, cộng phần mô tả $q$ hàm băm.
+:::
+
+::: proof
+Các $Y_j$ độc lập vì các hàm băm độc lập. Theo Định lý 09.11(a), (b) và cận hợp, mỗi $Y_j$ nằm ngoài $G=(d/\lambda,\lambda d)$ với xác suất không quá $\eta$; hàm $\eta(\lambda)$ giảm theo $\lambda$ và $\eta(6)=1/6+e^{-3}\approx0{,}216<1/4$. Bổ đề 09.15 với $g=q$, $W_j=Y_j$ cho cận xác suất. Bộ nhớ là $q$ lần bộ nhớ của Thuật toán 09.9. $\square$
+:::
+
+Với $\lambda=8$, $\eta=1/8+e^{-4}\approx0{,}1433$ và $4\eta\approx0{,}573$. Với $q=21$, xác suất trung vị lệch quá 8 lần không quá $0{,}573^{10{,}5}\approx0{,}0029$, và 21 hàm băm với $L=64$ chiếm $21\cdot7=147$ bit. Với nhóm nhiều hơn một ước lượng, Bổ đề 09.15 cho cùng cận khi mỗi trung bình nhóm nằm ngoài $G$ với xác suất không quá $\eta<1/4$.
+
+### 3.2 Mômen bậc hai: biến AMS
+
+Hai dòng của Ví dụ 09.2 có cùng $d=11$ nhưng $F_2$ là 910 và $8\,110$, nên Flajolet–Martin không phân biệt được chúng; lời giải chính xác cho $F_2$ giữ $d$ bộ đếm (Nhận xét 09.3).
+
+Ý tưởng của biến Alon–Matias–Szegedy (AMS): chọn một vị trí ngẫu nhiên của dòng, rồi đếm số lần phần tử ở vị trí đó xuất hiện từ vị trí đó trở về sau. Phần tử xuất hiện nhiều vừa dễ được chọn, vì nó chiếm nhiều vị trí, vừa có bộ đếm lớn, nên một hàm tăng của bộ đếm đo được $\sum_uf_u^2$ chứ không chỉ $\sum_uf_u$.
+
+::: definition Định nghĩa 09.17 (Số lần xuất hiện ở hậu tố và biến AMS)
+Cho dòng $x_1,\ldots,x_r$, $r\ge1$.
+
+- Với mỗi vị trí $i$, **số lần xuất hiện ở hậu tố** của $x_i$ là $v_i=\bigl\lvert\{i'\ge i: x_{i'}=x_i\}\bigr\rvert$.
+- Một **biến AMS** chọn vị trí $I$ đều trên $\{1,\ldots,r\}$, giữ phần tử $x_I$ cùng bộ đếm $v_I$, và cho ước lượng $X=r\,(2v_I-1)$.
+:::
+
+Số $v_i$ đếm cả vị trí $i$, nên lần xuất hiện cuối của một phần tử có $v_i=1$ và lần đầu có $v_i=f_{x_i}$. Trên dòng của Ví dụ 09.1, vị trí 6 mang $\mathrm a$, và $\mathrm a$ xuất hiện ở 6, 9, 13, 14 từ đó về sau, nên $v_6=4$, dù $f_{\mathrm a}=5$.
+
+::: algorithm Thuật toán 09.18 (AMS khi biết độ dài dòng: AMS-BIẾT-ĐỘ-DÀI, TĂNG-ĐẾM, MỞ-BIẾN, ƯỚC-LƯỢNG-AMS)
+**Đầu vào.** Dòng $x_1,\ldots,x_r$ với $r$ biết trước; số biến $s\ge1$.
+
+**Đầu ra.** $s$ ước lượng $X_1,\ldots,X_s$ của $F_2$ và trung bình của chúng.
+
+**Giả thiết.** Các vị trí $I_1,\ldots,I_s$ được rút độc lập, mỗi vị trí đều trên $\{1,\ldots,r\}$, trước khi dòng bắt đầu.
+
+**Các bước.**
+
+- AMS-BIẾT-ĐỘ-DÀI($x_1,\ldots,x_r$; $s$):
+  1. Rút $I_1,\ldots,I_s$; danh sách biến $\mathcal V$ rỗng.
+  2. Với $i=1,\ldots,r$: TĂNG-ĐẾM($\mathcal V$, $x_i$), rồi MỞ-BIẾN($\mathcal V$, $i$, $x_i$).
+  3. Trả ƯỚC-LƯỢNG-AMS($\mathcal V$, $r$).
+- TĂNG-ĐẾM($\mathcal V$, $x$): *tăng đếm:* với mỗi biến $(u,v)\in\mathcal V$ có $u=x$, đặt $v\leftarrow v+1$.
+- MỞ-BIẾN($\mathcal V$, $i$, $x$): *mở biến:* với mỗi lần rút có vị trí bằng $i$, thêm biến $(x,1)$ vào $\mathcal V$.
+- ƯỚC-LƯỢNG-AMS($\mathcal V$, $r$): *ước lượng:* trả $r(2v-1)$ cho mỗi biến $(u,v)$ và trung bình của chúng.
+
+**Trường hợp biên.** Hai vị trí rút trùng nhau cho hai biến giống nhau.
+
+**Chi phí.** Mỗi phần tử tốn tối đa $2s$ phép so: $s$ ở *tăng đếm*, $s$ ở *mở biến*. Bộ nhớ: $s$ cặp (phần tử, bộ đếm), mỗi bộ đếm $\lceil\log_2(r+1)\rceil$ bit.
+:::
+
+::: example Ví dụ 09.8 (Ba biến trên dòng mười lăm phần tử)
+**Dữ kiện.** Ba vị trí rút được là $3$, $8$, $13$; dòng có $r=15$, $F_2=59$ (Leskovec và cộng sự 2020, Ví dụ 4.7).
+
+**Tính.** Chỉ ghi các vị trí làm đổi một biến.
+
+| $i$ | $x_i$ | bước | biến 1 | biến 2 | biến 3 |
+|---:|---|---|---|---|---|
+| 3 | $\mathrm c$ | *mở biến* | $(\mathrm c,1)$ | — | — |
+| 7 | $\mathrm c$ | *tăng đếm* | $(\mathrm c,2)$ | — | — |
+| 8 | $\mathrm d$ | *mở biến* | $(\mathrm c,2)$ | $(\mathrm d,1)$ | — |
+| 11 | $\mathrm d$ | *tăng đếm* | $(\mathrm c,2)$ | $(\mathrm d,2)$ | — |
+| 12 | $\mathrm c$ | *tăng đếm* | $(\mathrm c,3)$ | $(\mathrm d,2)$ | — |
+| 13 | $\mathrm a$ | *mở biến* | $(\mathrm c,3)$ | $(\mathrm d,2)$ | $(\mathrm a,1)$ |
+| 14 | $\mathrm a$ | *tăng đếm* | $(\mathrm c,3)$ | $(\mathrm d,2)$ | $(\mathrm a,2)$ |
+
+*Ước lượng:* $15\cdot(2\cdot3-1)=75$, $15\cdot(2\cdot2-1)=45$, $15\cdot(2\cdot2-1)=45$; trung bình $(75+45+45)/3=55$, trong khi $F_2=59$.
+:::
+
+![Dòng mười lăm vị trí với ô 3, 8, 13 tô đậm; mũi tên đánh dấu các lần xuất hiện về sau. Ba ước lượng 75, 45, 45, trung bình 55, F2 bằng 59.](img/lec-09/ams-ba-bien.svg)
+
+Biến 3 chỉ đếm $\mathrm a$ ở vị trí 13 và 14, không đếm các vị trí 1, 6, 9 trước vị trí được chọn.
+
+```python fold
+def tang_dem(bien, x):
+    """TĂNG-ĐẾM: tăng bộ đếm của mọi biến đang giữ phần tử x."""
+    for b in bien:
+        if b[0] == x:
+            b[1] += 1
+
+
+def mo_bien(bien, i, x, vi_tri):
+    """MỞ-BIẾN: mở biến (x, 1) cho mỗi vị trí đã rút bằng i."""
+    for I in vi_tri:
+        if I == i:
+            bien.append([x, 1])
+
+
+def uoc_luong_ams(bien, r):
+    """ƯỚC-LƯỢNG-AMS: trả các ước lượng r(2v - 1) và trung bình của chúng."""
+    X = [r * (2 * v - 1) for _, v in bien]
+    return X, sum(X) / len(X)
+
+
+def ams_biet_do_dai(dong, vi_tri):
+    """AMS-BIẾT-ĐỘ-DÀI: vi_tri là các vị trí I_1, ..., I_s (đánh số từ 1) rút trước dòng."""
+    bien = []
+    for i, x in enumerate(dong, start=1):
+        tang_dem(bien, x)
+        mo_bien(bien, i, x, vi_tri)
+    return uoc_luong_ams(bien, len(dong))
+
+
+print(ams_biet_do_dai("abcbdacdabdcaab", [3, 8, 13]))  # ([75, 45, 45], 55.0)
+```
+
+Bất biến của vòng đọc dòng: sau $x_1,\ldots,x_i$, biến mở ở vị trí $I\le i$ giữ $x_I$ và số lần $x_I$ xuất hiện trong $x_I,\ldots,x_i$; *tăng đếm* chạy trước *mở biến*, nên biến mới không tự đếm hai lần. Khi $i=r$, bộ đếm bằng $v_I$. Trung bình 55 của Ví dụ 09.8 khác 59, nhưng trung bình trên mọi cách chọn vị trí bằng đúng 59.
+
+::: theorem Định lý 09.19 (Biến AMS không chệch)
+**Giả thiết.** Dòng $x_1,\ldots,x_r$ cố định, $r\ge1$; $I$ đều trên $\{1,\ldots,r\}$; bộ đếm của biến bằng $v_I$.
+
+**Kết luận.** $\mathbb E[X]=\mathbb E[r(2v_I-1)]=F_2$.
+:::
+
+::: proof
+**Kỳ vọng theo vị trí.** Vị trí $I$ nhận mỗi giá trị $i$ với xác suất $1/r$, nên $\mathbb E[X]=\sum_{i=1}^{r}\frac1r\cdot r(2v_i-1)=\sum_{i=1}^{r}(2v_i-1)$.
+
+**Nhóm các vị trí theo phần tử.** Với $u$ có $f_u\ge1$, gọi các vị trí mang $u$ là $i_1<\cdots<i_{f_u}$. Đoạn $x_{i_\iota},\ldots,x_r$ chứa đúng các lần xuất hiện $i_\iota,\ldots,i_{f_u}$ của $u$, nên $v_{i_\iota}=f_u-\iota+1$; khi $\iota$ chạy từ $f_u$ về 1, $v_{i_\iota}$ chạy từ 1 lên $f_u$.
+
+**Tổng các số lẻ.** Do đó các vị trí của $u$ góp $\sum_{v=1}^{f_u}(2v-1)=1+3+\cdots+(2f_u-1)=f_u^2$; đẳng thức cuối đúng với $f_u=1$, và nếu đúng với $f$ thì $f^2+(2f+1)=(f+1)^2$. Cộng theo $u$, mỗi vị trí thuộc đúng một phần tử, được $\mathbb E[X]=\sum_uf_u^2=F_2$. $\square$
+:::
+
+Trên dòng mười lăm phần tử, các giá trị $2v_i-1$ ở vị trí 1 đến 15 là $9,7,5,5,5,7,3,3,5,3,1,1,3,1,1$, tổng 59. Một biến có phương sai $\tfrac1{15}\sum_i\bigl(15(2v_i-1)\bigr)^2-59^2=1\,304$, độ lệch chuẩn khoảng 61% của $F_2$; trung bình của $s$ biến độc lập có phương sai $1\,304/s$.
+
+Chứng minh Định lý 09.19 chỉ dùng $\sum_{v=1}^{f}(2v-1)=f^2$. Viết $2v-1=v^2-(v-1)^2$ rồi đổi bình phương thành lũy thừa bậc $p$, ta được ước lượng cho mọi mômen.
+
+::: corollary Hệ quả 09.20 (Ước lượng mômen bậc $p$)
+**Giả thiết.** Như Định lý 09.19; $p\ge2$ nguyên.
+
+**Kết luận.** $X_p=r\bigl(v_I^{\,p}-(v_I-1)^p\bigr)$ thỏa $\mathbb E[X_p]=F_p$.
+:::
+
+::: proof
+Hai bước đầu của chứng minh Định lý 09.19 không dùng dạng của hàm $2v-1$, nên $\mathbb E[X_p]=\sum_u\sum_{v=1}^{f_u}\bigl(v^p-(v-1)^p\bigr)$. Tổng trong là tổng lồng nhau (telescoping), bằng $f_u^{\,p}-0^p=f_u^{\,p}$. $\square$
+:::
+
+::: remark Nhận xét 09.21 (Biến AMS khi chưa biết độ dài dòng)
+Thuật toán 09.18 rút vị trí trước dòng nên cần biết $r$. Khi chưa biết $r$, các vị trí của $s$ biến được giữ như các phần tử của hồ chứa trong Thuật toán 08.16: phần tử thứ $r\le s$ mở biến thứ $r$; với $r>s$, RÚT-VỊ-TRÍ($r$) trả $j$, và khi $j\le s$, biến thứ $j$ được thay bằng $(x_r,1)$. Ở mỗi bước, *tăng đếm* chạy trước khi mở hay thay biến. Theo Định lý 08.17, sau $r\ge s$ phần tử, mỗi vị trí $i\le r$ có mặt với xác suất $s/r$, nên theo tuyến tính kỳ vọng, trung bình $\bar X$ của $s$ biến thỏa
+$$
+\begin{aligned}\mathbb E[\bar X]&=\frac1s\sum_{i=1}^{r}\frac sr\cdot r\,(2v_i-1)\\&=F_2\end{aligned}
+$$
+của tiền tố $x_1,\ldots,x_r$, dù các biến không độc lập (Leskovec và cộng sự 2020, §4.5.5).
+:::
+
+### 3.3 Tần suất từng phần tử: phác thảo Count-Min
+
+Mômen $F_2$ cho biết dòng lặp lại nhiều đến đâu nhưng không cho biết phần tử nào lặp lại; tần suất $f_u$ chính xác cần $d$ bộ đếm (Nhận xét 09.3), tức $10^6$ bộ đếm khi dòng có $10^6$ phần tử khác nhau. Ý tưởng là cho nhiều phần tử dùng chung một bộ đếm qua một hàm băm: bộ đếm của $u$ bằng $f_u$ cộng tần suất của các phần tử va chạm với nó, nên không nhỏ hơn $f_u$. Với nhiều mảng và nhiều hàm băm, mỗi ô của $u$ là một cận trên của $f_u$, và bộ đếm nhỏ nhất là cận trên tốt nhất: ba ô 104, 78, 90 cho $f_u\le78$ (Musco 2021, bài 10, trang chiếu 16).
+
+Phân tích cần cận cho xác suất hai phần tử khác nhau trùng ô. Tính đều của từng giá trị băm không đủ: gán cùng một ô ngẫu nhiên đều cho mọi phần tử thỏa tính đều mà làm mọi cặp trùng nhau.
+
+::: definition Định nghĩa 09.22 (Họ băm phổ dụng)
+Cho họ $\mathcal H$ các hàm $\mathcal U\to\{0,\ldots,m-1\}$, và $h$ được chọn đều từ $\mathcal H$. Họ $\mathcal H$ là **họ băm phổ dụng** (universal hash family) nếu với mọi $u\ne u'$ thuộc $\mathcal U$, $\Pr_h[h(u)=h(u')]\le1/m$.
+:::
+
+Họ gồm mọi hàm $\mathcal U\to\{0,\ldots,m-1\}$ là họ băm phổ dụng, vì hai giá trị độc lập và đều trùng nhau với xác suất đúng $1/m$. Với $m\ge2$, họ chỉ gồm một hàm hằng không phổ dụng: mọi cặp trùng với xác suất 1.
+
+::: definition Định nghĩa 09.23 (Phác thảo Count-Min)
+Cho $m\ge1$ và $t\ge1$. Một **phác thảo Count-Min** (Count-Min Sketch) gồm $t$ hàm băm $h_1,\ldots,h_t:\mathcal U\to\{0,\ldots,m-1\}$ và $t$ mảng $A_1,\ldots,A_t$, mỗi mảng $m$ số nguyên. Sau dòng $x_1,\ldots,x_r$, ô $a$ của hàng $j$ bằng
 $$
 A_j[a]=\sum_{u\in\mathcal U:\ h_j(u)=a}f_u ,
 $$
 và **ước lượng tần suất** của $u$ là $\widehat f_u=\min_{1\le j\le t}A_j[h_j(u)]$.
 :::
 
-Mỗi hàng là một bảng tần suất "nén": ô $A_j[h_j(u)]$ chứa $f_u$ cộng tần suất của các phần tử va chạm với $u$, và tổng các ô của một hàng bằng $r$. Ví dụ 09.11 là trường hợp $t=3$.
+Tổng các ô của một hàng bằng $r$.
 
-So với Bloom filter (Định nghĩa 08.22), Count-Min cũng dùng nhiều hàm băm và ô dùng chung, nhưng thay bit bằng bộ đếm và phép "mọi bit bằng 1" bằng phép lấy cực tiểu (UMass, trang chiếu 12).
+::: algorithm Thuật toán 09.24 (Count-Min: COUNT-MIN, KHỞI-TẠO-CM, CẬP-NHẬT-CM, TRUY-VẤN-CM)
+**Đầu vào.** Dòng $x_1,x_2,\ldots$; tham số $m$, $t$; hàm băm $h_1,\ldots,h_t$ chọn trước khi dòng bắt đầu.
 
-::: example Ví dụ 09.12 (Bảng $2\times3$ trên dòng mười lăm phần tử)
-**Dữ kiện.** Dòng của Ví dụ 09.1; $f_{\mathrm a}=5$, $f_{\mathrm b}=4$, $f_{\mathrm c}=f_{\mathrm d}=3$. Bảng có $t=2$ hàng, $m=3$ ô. Hai hàm băm:
+**Đầu ra.** Khi được hỏi về $u$, ước lượng $\widehat f_u$.
 
-| | $\mathrm a$ | $\mathrm b$ | $\mathrm c$ | $\mathrm d$ |
-|---|---:|---:|---:|---:|
-| $h_1$ | 0 | 1 | 2 | 0 |
-| $h_2$ | 1 | 2 | 1 | 0 |
+**Giả thiết.** Mỗi phần tử của dòng cộng đúng 1 vào tần suất của nó.
 
-**Năm bước đầu.** Mỗi phần tử tăng một ô ở mỗi hàng.
+**Các bước.**
+
+- COUNT-MIN($x_1,x_2,\ldots$; $m$, $t$, $h_1,\ldots,h_t$):
+  1. *khởi tạo:* KHỞI-TẠO-CM($m$, $t$).
+  2. Khi $x_r$ đến: CẬP-NHẬT-CM($x_r$).
+  3. Khi được hỏi về $u$: trả TRUY-VẤN-CM($u$).
+- KHỞI-TẠO-CM($m$, $t$): đặt $A_j[a]\leftarrow0$ với mọi $j$, $a$.
+- CẬP-NHẬT-CM($x$): *cộng ô:* với $j=1,\ldots,t$, $A_j[h_j(x)]\leftarrow A_j[h_j(x)]+1$.
+- TRUY-VẤN-CM($u$): *lấy cực tiểu:* trả $\min_{1\le j\le t}A_j[h_j(u)]$.
+
+**Trường hợp biên.** Phần tử chưa xuất hiện có $f_u=0$ nhưng có thể nhận ước lượng dương do va chạm.
+
+**Chi phí.**
+
+| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| *khởi tạo* | 1 | $mt$ phép ghi | $mt$ |
+| *cộng ô* | mỗi phần tử | $t$ phép băm và cộng | $t$ mỗi phần tử |
+| *lấy cực tiểu* | mỗi truy vấn | $t$ phép băm và so | $t$ mỗi truy vấn |
+
+Bộ nhớ: $mt$ bộ đếm, mỗi bộ đếm $\lceil\log_2(r+1)\rceil$ bit, cộng phần mô tả $t$ hàm băm.
+:::
+
+::: example Ví dụ 09.9 (Bảng $2\times3$ trên dòng mười lăm phần tử)
+**Dữ kiện.** Bảng $t=2$ hàng, $m=3$ ô, chạy trên dòng của Ví dụ 09.1; hai hàm băm cho $h_1$: $\mathrm a\mapsto0$, $\mathrm b\mapsto1$, $\mathrm c\mapsto2$, $\mathrm d\mapsto0$ và $h_2$: $\mathrm a\mapsto1$, $\mathrm b\mapsto2$, $\mathrm c\mapsto1$, $\mathrm d\mapsto0$.
+
+**Tính.** *Cộng ô* ở năm bước đầu:
 
 | $r$ | $x_r$ | $A_1$ | $A_2$ |
 |---:|---|---|---|
@@ -1278,1017 +834,731 @@ So với Bloom filter (Định nghĩa 08.22), Count-Min cũng dùng nhiều hàm
 | 4 | $\mathrm b$ | $[1,2,1]$ | $[0,2,2]$ |
 | 5 | $\mathrm d$ | $[2,2,1]$ | $[1,2,2]$ |
 
-**Cuối dòng.** Theo Định nghĩa 09.33, $A_1=[f_{\mathrm a}+f_{\mathrm d},\,f_{\mathrm b},\,f_{\mathrm c}]=[8,4,3]$ và $A_2=[f_{\mathrm d},\,f_{\mathrm a}+f_{\mathrm c},\,f_{\mathrm b}]=[3,8,4]$. Ước lượng:
+Cuối dòng, $A_1=[f_{\mathrm a}+f_{\mathrm d},f_{\mathrm b},f_{\mathrm c}]=[8,4,3]$ và $A_2=[f_{\mathrm d},f_{\mathrm a}+f_{\mathrm c},f_{\mathrm b}]=[3,8,4]$. *Lấy cực tiểu:*
 
-- $\widehat f_{\mathrm a}=\min(A_1[0],A_2[1])=\min(8,8)=8$, thật là 5;
-- $\widehat f_{\mathrm b}=\min(A_1[1],A_2[2])=\min(4,4)=4$, đúng;
-- $\widehat f_{\mathrm c}=\min(A_1[2],A_2[1])=\min(3,8)=3$, đúng;
-- $\widehat f_{\mathrm d}=\min(A_1[0],A_2[0])=\min(8,3)=3$, đúng.
+- $\widehat f_{\mathrm a}=\min(8,8)=8$, thật là 5;
+- $\widehat f_{\mathrm b}=\min(4,4)=4$; $\widehat f_{\mathrm c}=\min(3,8)=3$; $\widehat f_{\mathrm d}=\min(8,3)=3$, đều đúng.
 
-**Diễn giải.** $\mathrm a$ va chạm với $\mathrm d$ ở hàng 1 và với $\mathrm c$ ở hàng 2, nên cả hai ô của nó đều có nhiễu 3. $\mathrm c$ và $\mathrm d$ có một hàng không va chạm, và phép lấy cực tiểu chọn đúng hàng đó.
-
-**Kiểm tra lại.** Mỗi hàng có tổng $8+4+3=3+8+4=15=r$.
+Phần tử $\mathrm a$ va chạm với $\mathrm d$ ở hàng 1 và với $\mathrm c$ ở hàng 2, nên cả hai ô của nó thừa 3. Hai phần tử $\mathrm c$ và $\mathrm d$ có một hàng không va chạm, và phép lấy cực tiểu chọn đúng hàng đó.
 :::
 
-::: algorithm Thuật toán 09.34 (Cập nhật và truy vấn Count-Min)
-**Đầu vào.** Dòng $x_1,x_2,\ldots$; tham số $m$, $t$; hàm băm $h_1,\ldots,h_t$ chọn trước dòng.
+Hàm Python đánh số hàng từ 0.
 
-**Đầu ra.** Khi được hỏi về $u$, ước lượng $\widehat f_u$.
+```python fold
+class CountMin:
+    """COUNT-MIN: t hàng, mỗi hàng m ô; ham_bam[j](x) trả ô của x ở hàng j."""
 
-**Giả thiết.** Mỗi phần tử của dòng làm tăng tần suất của nó thêm đúng 1 (UMass, trang chiếu 12).
+    def __init__(self, ham_bam, m):
+        """KHỞI-TẠO-CM: mọi ô bằng 0."""
+        self.ham_bam = ham_bam
+        self.A = [[0] * m for _ in ham_bam]
 
-1. Khởi tạo $A_j[a]\gets0$ với mọi $j\in\{1,\ldots,t\}$, $a\in\{0,\ldots,m-1\}$.
-2. Khi $x$ đến: với $j=1,\ldots,t$, đặt $A_j[h_j(x)]\gets A_j[h_j(x)]+1$.
-3. Khi được hỏi về $u$: trả $\min_{1\le j\le t}A_j[h_j(u)]$.
+    def cap_nhat(self, x):
+        """CẬP-NHẬT-CM: cộng 1 vào ô của x ở mỗi hàng."""
+        for j, h in enumerate(self.ham_bam):
+            self.A[j][h(x)] += 1
 
-```text
-COUNT-MIN(x_1, x_2, …; m, t, h_1, …, h_t)
-    A_j[a] ← 0  với mọi j, a
-    với mỗi phần tử x đến:
-        với j = 1, …, t:  A_j[h_j(x)] ← A_j[h_j(x)] + 1
-    truy vấn u:  trả min_j A_j[h_j(u)]
+    def truy_van(self, u):
+        """TRUY-VẤN-CM: cực tiểu của t ô của u."""
+        return min(self.A[j][h(u)] for j, h in enumerate(self.ham_bam))
+
+
+h1 = {"a": 0, "b": 1, "c": 2, "d": 0}
+h2 = {"a": 1, "b": 2, "c": 1, "d": 0}
+cm = CountMin([h1.__getitem__, h2.__getitem__], m=3)
+for x in "abcbdacdabdcaab":
+    cm.cap_nhat(x)
+print([cm.truy_van(u) for u in "abcd"])  # [8, 4, 3, 3], như Ví dụ 09.9
 ```
 
-**Dừng.** Mỗi phần tử và mỗi truy vấn được xử lý sau $t$ bước.
+::: lemma Bổ đề 09.25 (Ô không nhỏ hơn tần suất)
+**Giả thiết.** Thuật toán 09.24 trên dòng $x_1,\ldots,x_r$.
 
-**Trường hợp biên.** Phần tử chưa từng xuất hiện có $f_u=0$ nhưng có thể nhận ước lượng dương do va chạm.
-
-**Chi phí.** Mô hình: mỗi phép băm, cộng, đọc, so sánh tốn $O(1)$; trường hợp xấu nhất.
-
-| Bước | Số lần | Chi phí mỗi lần | Đóng góp |
-|---|---|---|---|
-| khởi tạo (bước 1) | $mt$ ô, một lần | $O(1)$ | $O(mt)$ |
-| cập nhật (bước 2) | $t$ mỗi phần tử | $O(1)$ | $O(t)$ mỗi phần tử |
-| truy vấn (bước 3) | $t$ mỗi truy vấn | $O(1)$ | $O(t)$ mỗi truy vấn |
-
-Bộ nhớ: $mt$ bộ đếm, mỗi bộ đếm $\lceil\log_2(r+1)\rceil$ bit, cộng phần lưu $t$ hàm băm.
-:::
-
-Mọi thông tin về dòng nằm trong $mt$ bộ đếm, và phép lấy cực tiểu ở bước 3 quyết định câu trả lời. Ví dụ 09.12 là một lượt chạy với $t=2$, $m=3$.
-
-<!-- note-topic-id: lec-09-topic-15 -->
-### 4.4 Bảo đảm của Count-Min
-
-Trong Ví dụ 09.12, $\mathrm a$ bị ước lượng thừa 3 đơn vị. Chúng ta cần hai điều: ước lượng không bao giờ thấp hơn giá trị thật, và với xác suất cao không thừa quá $\varepsilon r/\kappa$. Điều thứ nhất là tất định; điều thứ hai dùng hai công cụ của Mục 4.2.
-
-::: lemma Bổ đề 09.35 (Ô không nhỏ hơn tần suất)
-**Giả thiết.** Thuật toán 09.34 trên dòng $x_1,\ldots,x_r$.
-
-**Kết luận.** Với mọi $j$ và $a$, $A_j[a]=\sum_{u:\,h_j(u)=a}f_u$. Do đó, với mọi $u$ và $j$,
+**Kết luận.** Với mọi $j$, $A_j[h_j(u)]=f_u+Z_j$ với
 $$
-\begin{aligned}
-A_j[h_j(u)]&=f_u+Z_j,\\
-Z_j&=\sum_{\substack{u'\ne u\\ h_j(u')=h_j(u)}}f_{u'}\ \ge0,
-\end{aligned}
+Z_j=\sum_{u'\ne u,\ h_j(u')=h_j(u)}f_{u'}\ \ge0,
 $$
 và $\widehat f_u=f_u+\min_jZ_j\ge f_u$.
-
-**Điều kiện áp dụng.** Mọi dòng và mọi hàm băm; không cần giả thiết xác suất.
-
-**Phạm vi.** Kết luận dựa vào việc bộ đếm chỉ tăng: mỗi phần tử cộng 1 vào tần suất của nó.
 :::
 
 ::: proof
-**Bước 1 (bất biến, quy nạp theo $r$).** Với $r=0$, mọi ô bằng 0 và mọi $f_u=0$. Giả sử đẳng thức đúng sau $r-1$ phần tử. Phần tử $x_r$ tăng $f_{x_r}$ thêm 1 và tăng đúng một ô ở hàng $j$, ô $h_j(x_r)$, là ô có tổng chứa $f_{x_r}$. Hai vế của đẳng thức ô tăng như nhau ở mọi hàng.
+**Bất biến ô, quy nạp theo $r$.** Với $r=0$, mọi ô và mọi tần suất bằng 0. Khi $x_r$ đến, $f_{x_r}$ tăng 1 và *cộng ô* tăng đúng ô $h_j(x_r)$ ở mỗi hàng, ô có tổng chứa $f_{x_r}$; nên $A_j[a]=\sum_{u:\,h_j(u)=a}f_u$ được giữ.
 
-**Bước 2 (tách số hạng của $u$).** Trong tổng $\sum_{u'':\,h_j(u'')=h_j(u)}f_{u''}$ có số hạng $u''=u$; phần còn lại là $Z_j$, một tổng các tần suất, nên $Z_j\ge0$.
-
-**Bước 3 (lấy cực tiểu).** $\widehat f_u=\min_j(f_u+Z_j)=f_u+\min_jZ_j\ge f_u$. $\square$
+**Tách số hạng của $u$.** Trong tổng của ô $h_j(u)$ có số hạng $f_u$; phần còn lại $Z_j$ là tổng các tần suất, nên không âm, và lấy cực tiểu theo $j$ cho kết luận. $\square$
 :::
 
-::: lemma Bổ đề 09.36 (Nhiễu của một hàng)
-**Giả thiết.** Như Bổ đề 09.35; $h_j$ được chọn đều từ một họ băm phổ dụng $\mathcal U\to\{0,\ldots,m-1\}$; $u$ cố định; $r\ge1$.
+::: lemma Bổ đề 09.26 (Nhiễu của một hàng)
+**Giả thiết.** Như Bổ đề 09.25; $h_j$ được chọn đều từ một họ băm phổ dụng; $u$ cố định; $r\ge1$.
 
-**Kết luận.** $\mathbb E[Z_j]\le(r-f_u)/m\le r/m$ và $\Pr\bigl[Z_j\ge2r/m\bigr]\le1/2$.
-
-**Điều kiện áp dụng.** Chỉ cần cận va chạm từng cặp của Định nghĩa 09.31.
-
-**Phạm vi.** Một hàng, một phần tử cố định.
+**Kết luận.** $\mathbb E[Z_j]\le(r-f_u)/m\le r/m$ và $\Pr[Z_j\ge2r/m]\le1/2$.
 :::
 
 ::: proof
-**Bước 1 (kỳ vọng).** Viết $Z_j=\sum_{u'\ne u}f_{u'}\,\mathbf 1[h_j(u')=h_j(u)]$. Các tần suất cố định, vì dòng cố định; chỉ $h_j$ ngẫu nhiên. Do đó
-
+**Kỳ vọng.** Dòng cố định, chỉ $h_j$ ngẫu nhiên. Theo tuyến tính kỳ vọng và Định nghĩa 09.22,
 $$
-\begin{aligned}
-&\mathbb E[Z_j]\\
-&\quad=\sum_{u'\ne u}f_{u'}\Pr[h_j(u')=h_j(u)]\\
-&\quad\le\sum_{u'\ne u}f_{u'}\cdot\frac1m\\
-&\quad=\frac{r-f_u}{m}\le\frac rm.
-\end{aligned}
+\begin{aligned}\mathbb E[Z_j]&=\sum_{u'\ne u}f_{u'}\\&\qquad\cdot\Pr[h_j(u')=h_j(u)]\\&\le\frac1m\sum_{u'\ne u}f_{u'}\\&=\frac{r-f_u}{m}.\end{aligned}
 $$
 
-Đẳng thức đầu dùng tuyến tính kỳ vọng và $\mathbb E[\mathbf 1[E]]=\Pr(E)$, bất đẳng thức tiếp theo dùng tính phổ dụng của họ băm, đẳng thức cuối dùng $\sum_{u'}f_{u'}=r$.
-
-**Bước 2 (Markov).** $Z_j\ge0$ (Bổ đề 09.35) và nhận hữu hạn giá trị. Theo Bổ đề 09.32 với $z=2r/m$,
-$$
-\begin{aligned}
-\Pr[Z_j\ge2r/m]&\le\frac{\mathbb E[Z_j]}{2r/m}\\
-&\le\frac{r/m}{2r/m}\\
-&=\frac12.\qquad\square
-\end{aligned}
-$$
+**Markov.** $Z_j\ge0$ theo Bổ đề 09.25, nên bất đẳng thức Markov với ngưỡng $2r/m$ cho $\Pr[Z_j\ge2r/m]\le(r/m)/(2r/m)=1/2$. $\square$
 :::
 
-Một hàng cho sai số không quá $2r/m$ với xác suất ít nhất $1/2$. Định lý sau khuếch đại xác suất bằng các hàng độc lập, theo cùng bước tích của Định lý 06.7.
+Ở Ví dụ 09.9 hai hàm băm đã cố định và nhiễu của $\mathrm a$ là $Z_1=Z_2=3$; nếu hàm băm được chọn từ một họ phổ dụng, Bổ đề 09.26 cho $\mathbb E[Z_j]\le(15-5)/3=10/3$.
 
-::: theorem Định lý 09.37 (Bảo đảm của Count-Min)
-**Giả thiết.** Dòng $x_1,\ldots,x_r$ cố định, $r\ge1$, mỗi phần tử cộng 1 vào tần suất của nó. Tham số $\kappa\ge1$, $0<\varepsilon\le1$, $0<\delta<1$; $m=\lceil2\kappa/\varepsilon\rceil$, $t=\lceil\log_2(1/\delta)\rceil$. Các hàm $h_1,\ldots,h_t$ được chọn độc lập với nhau, mỗi hàm đều từ một họ băm phổ dụng $\mathcal U\to\{0,\ldots,m-1\}$ (Định nghĩa 09.31).
+Một hàng thất bại với xác suất không quá $1/2$, và các hàng độc lập nhân các xác suất thất bại lại. Trong Định lý 09.27, $\kappa$ đặt ngưỡng tham chiếu $r/\kappa$, ngưỡng của những phần tử chiếm từ $1/\kappa$ dòng trở lên, và $\varepsilon$ là tỷ lệ sai cho phép so với ngưỡng đó. Chẳng hạn, với $\kappa=1\,000$ và $\varepsilon=0{,}5$, ngưỡng là $0{,}1\%$ của dòng và sai số cho phép là nửa ngưỡng, tức $0{,}0005\,r$.
 
-**Kết luận.** Với mỗi $u\in\mathcal U$ cố định: $\widehat f_u\ge f_u$ chắc chắn, và
+::: theorem Định lý 09.27 (Bảo đảm của Count-Min)
+**Giả thiết.** Dòng $x_1,\ldots,x_r$ cố định, $r\ge1$, mỗi phần tử cộng 1 vào tần suất của nó. Tham số $\kappa\ge1$, $0<\varepsilon\le1$, $0<\delta<1$; $m=\lceil2\kappa/\varepsilon\rceil$, $t=\lceil\log_2(1/\delta)\rceil$. Các hàm $h_1,\ldots,h_t$ được chọn độc lập, mỗi hàm đều từ một họ băm phổ dụng $\mathcal U\to\{0,\ldots,m-1\}$.
+
+**Kết luận.** Với mỗi $u\in\mathcal U$ cố định, $\widehat f_u\ge f_u$ chắc chắn, và
 $$
 \Pr\Bigl[\widehat f_u\ge f_u+\frac{\varepsilon r}{\kappa}\Bigr]\le2^{-t}\le\delta .
 $$
-
-**Điều kiện áp dụng.** Xác suất lấy theo phép chọn các hàm băm. Tính độc lập giữa các hàng không suy ra từ tính phổ dụng của từng hàm.
-
-**Phạm vi.** Bảo đảm cho từng phần tử cố định. Sai số tính theo $r$, nên tăng khi dòng dài ra; với phần tử có $f_u$ nhỏ hơn nhiều $\varepsilon r/\kappa$, ước lượng có thể lớn hơn $f_u$ nhiều lần. Bộ nhớ $mt=O\bigl(\frac\kappa\varepsilon\log\frac1\delta\bigr)$ bộ đếm không phụ thuộc $d$ (UMass, trang chiếu 18).
 :::
 
 ::: proof
-**Bước 1 (cận dưới).** Bổ đề 09.35 cho $\widehat f_u=f_u+\min_jZ_j\ge f_u$ với mọi lựa chọn hàm băm.
+**Cận dưới.** Bổ đề 09.25 cho $\widehat f_u\ge f_u$ với mọi hàm băm.
 
-**Bước 2 (đổi về nhiễu).** Biến cố $\widehat f_u\ge f_u+\varepsilon r/\kappa$ đúng khi $\min_jZ_j\ge\varepsilon r/\kappa$, tức khi mọi $Z_j\ge\varepsilon r/\kappa$. Vì $m\ge2\kappa/\varepsilon$, ta có $2r/m\le\varepsilon r/\kappa$, nên mỗi $Z_j\ge\varepsilon r/\kappa$ kéo theo $Z_j\ge2r/m$.
+**Đổi về nhiễu của từng hàng.** $\widehat f_u\ge f_u+\varepsilon r/\kappa$ khi và chỉ khi mọi $Z_j\ge\varepsilon r/\kappa$. Vì $m\ge2\kappa/\varepsilon$, $2r/m\le\varepsilon r/\kappa$, nên mỗi $Z_j\ge\varepsilon r/\kappa$ kéo theo $Z_j\ge2r/m$.
 
-**Bước 3 (tích trên các hàng).** $Z_j$ chỉ phụ thuộc $h_j$, và các $h_j$ độc lập, nên các biến cố $\{Z_j\ge2r/m\}$ độc lập. Do đó
-
+**Tích trên các hàng.** $Z_j$ chỉ phụ thuộc $h_j$ và các $h_j$ độc lập, nên theo Bổ đề 09.26,
 $$
-\begin{aligned}
-&\Pr\Bigl[\widehat f_u\ge f_u+\frac{\varepsilon r}\kappa\Bigr]\\
-&\quad\le\Pr\Bigl[\,\bigcap_{j=1}^{t}\{Z_j\ge2r/m\}\Bigr]\\
-&\quad=\prod_{j=1}^{t}\Pr[Z_j\ge2r/m]\\
-&\quad\le2^{-t}\\
-&\quad\le\delta.
-\end{aligned}
+\begin{aligned}&\Pr\Bigl[\widehat f_u\ge f_u+\frac{\varepsilon r}\kappa\Bigr]\\&\quad\le\prod_{j=1}^{t}\Pr[Z_j\ge2r/m]\\&\quad\le2^{-t}\le\delta,\end{aligned}
 $$
-
-Bốn quan hệ lần lượt dùng Bước 2, tính độc lập của các hàng, Bổ đề 09.36 và $2^t\ge2^{\log_2(1/\delta)}=1/\delta$. $\square$
+với bất đẳng thức cuối dùng $2^t\ge1/\delta$. $\square$
 :::
 
-Count-Min không bao giờ báo ít hơn tần suất thật, và với $\delta=0{,}01$, trong 100 lần dựng bảng với các hàm băm chọn độc lập, ít nhất khoảng 99 lần ước lượng của phần tử được hỏi có sai số dưới $\varepsilon r/\kappa$.
+Bỏ tính độc lập giữa các hàng thì xác suất không giảm theo $t$: nếu hàng 2 của Ví dụ 09.9 dùng lại $h_1$, các ước lượng thành $8,4,3,8$. Sai số tính theo $r$, nên phần tử có $f_u$ nhỏ hơn nhiều $\varepsilon r/\kappa$ có thể bị ước lượng gấp nhiều lần.
 
-Các giả thiết của kết quả có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ "họ băm phổ dụng": nếu mọi hàng dùng một hàm hằng, mọi phần tử va chạm ở mọi hàng, $Z_j=r-f_u$, và trên dòng mười lăm phần tử mọi ước lượng bằng 15.
-- Bỏ "các hàng độc lập": nếu mọi hàng dùng cùng một hàm $h_1$, thì $\widehat f_u=A_1[h_1(u)]$ và xác suất thất bại bằng xác suất của một hàng, không giảm theo $t$. Trong Ví dụ 09.12, nếu hàng 2 dùng $h_1$, các ước lượng thành $8,4,3,8$ thay cho $8,4,3,3$.
-- Bỏ "$m\ge2\kappa/\varepsilon$": với $m$ nhỏ hơn, Bước 2 không còn đúng; ví dụ $m=1$ cho mọi ô bằng $r$ và sai số $r-f_u$ chắc chắn.
-
-Bước 2 dùng điều kiện về $m$; Bước 3 dùng tính độc lập giữa các hàng; Bổ đề 09.36, được gọi ở Bước 3, dùng tính phổ dụng.
-
-::: corollary Hệ quả 09.38 (Mọi phần tử cùng lúc và bài toán phần tử nặng)
-**Giả thiết.** Như Định lý 09.37, nhưng $t=\lceil\log_2(r_{\max}/\delta)\rceil$, với $r_{\max}$ là một cận trên của độ dài dòng, chọn trước khi dựng bảng; $r\le r_{\max}$.
-
-**Kết luận.**
-
-- (a) Với xác suất ít nhất $1-\delta$, mọi phần tử đã xuất hiện trên dòng đồng thời thỏa $f_u\le\widehat f_u<f_u+\varepsilon r/\kappa$.
-- (b) Khi biến cố ở (a) xảy ra, tập $\mathcal F$ gồm các phần tử đã xuất hiện có $\widehat f_u\ge r/\kappa$ là một lời giải của bài toán $(\varepsilon,\kappa)$-phần tử nặng (Định nghĩa 09.30).
-
-**Điều kiện áp dụng.** Như Định lý 09.37.
-
-**Phạm vi.** Hệ quả không nói cách liệt kê các phần tử đã xuất hiện mà không lưu chúng. Bảo đảm (a) đòi $r\le r_{\max}$.
+::: remark Nhận xét 09.28 (Trong thực hành)
+Redis tạo phác thảo Count-min bằng `CMS.INITBYPROB` với hai tham số `error` (sai số cho phép theo tỷ lệ tổng số lần đếm, quyết định số ô mỗi hàng) và `probability` (xác suất thừa quá mức đó, quyết định số hàm băm), đúng vai của $\varepsilon/\kappa$ và $\delta$ trong Định lý 09.27; với `error` bằng $0{,}001$, mỗi hàng có $2\,000$ ô. Redis khuyên bỏ qua các kết quả dưới `error` nhân tổng số lần đếm, vì ở mức đó nhiễu va chạm có thể lớn hơn tần suất thật. `CMS.MERGE` chỉ gộp các phác thảo cùng độ rộng và độ sâu, nên cùng hàm băm, bằng cách cộng từng ô; phép gộp đúng vì mỗi ô là một tổng tần suất (Bổ đề 09.25) (tài liệu Redis, *Count-min sketch*).
 :::
 
-::: proof
-**Bước 1 (cận hợp).** Có $d\le r$ phần tử đã xuất hiện. Với mỗi phần tử, chứng minh Định lý 09.37 với $t=\lceil\log_2(r_{\max}/\delta)\rceil$ cho xác suất thất bại không quá $2^{-t}\le\delta/r_{\max}\le\delta/r$. Theo cận hợp, xác suất có ít nhất một phần tử thất bại không quá $d\cdot\delta/r\le\delta$.
+::: exercise Bài tập 09.3 (Gộp ước lượng và mẹo trung vị)
+Chín ước lượng $2,4,4,8,4,64,4,2,8$ được tính trên dòng có $d=4$.
 
-**Bước 2 (phần tử nặng).** Nếu $f_u\ge r/\kappa$ thì $\widehat f_u\ge f_u\ge r/\kappa$, nên $u\in\mathcal F$; điều này đúng chắc chắn. Nếu $f_u<(1-\varepsilon)r/\kappa$ thì, khi biến cố ở (a) xảy ra, $\widehat f_u<f_u+\varepsilon r/\kappa<r/\kappa$, nên $u\notin\mathcal F$. $\square$
-:::
+(a) Tính ước lượng gộp của Thuật toán 09.14 với $g=1$, $g=3$ và $g=9$.
 
-Để mọi phần tử cùng có sai số dưới $\varepsilon r/\kappa$ với xác suất $99\%$, mỗi phần tử cần xác suất thất bại $0{,}01/r_{\max}$ trong Định lý 09.37, tức Hệ quả 09.38 với $\delta=0{,}01$.
-
-Trong Ví dụ 09.12, hai hàm băm đã cố định, nên nhiễu của $\mathrm a$ là số quan sát được $Z_1=Z_2=3$. Bổ đề 09.36 nói về phép chọn ngẫu nhiên hàm băm: với $u=\mathrm a$, $\mathbb E[Z_j]\le(r-f_{\mathrm a})/m=10/3$, chặt hơn $r/m=5$ vì đã trừ tần suất của chính $\mathrm a$, và ngưỡng Markov là $2r/m=10$.
-
-::: remark Nhận xét 09.39 (Vì sao lấy cực tiểu; quan hệ với Bloom filter và với Mục 2)
-Mọi ô $A_j[h_j(u)]$ đều là ước lượng thừa (Bổ đề 09.35), nên ô nhỏ nhất gần $f_u$ nhất; trung bình hay trung vị của các ô không nhỏ hơn cực tiểu (UMass, trang chiếu 16).
-
-Flajolet–Martin lấy trung vị vì sai số có hai phía (Định lý 09.10); Count-Min lấy cực tiểu vì sai số chỉ có một phía, như Bloom filter không bao giờ loại một khóa đã chèn (Định lý 08.25). Cả hai cùng dựa vào việc ô chỉ được tăng.
-:::
-
-::: remark Nhận xét 09.40 (Trong thực hành)
-Khi tìm địa chỉ IP gửi nhiều yêu cầu (UMass, trang chiếu 9), địa chỉ có $\widehat f_u\ge r/\kappa$ vào danh sách nghi vấn, và Bổ đề 09.35 bảo đảm không phần tử nặng nào bị bỏ sót. Để liệt kê phần tử nặng, tại bước $i$ ta chỉ giữ các phần tử có ước lượng ít nhất $i/\kappa$, tức $O(\kappa)$ phần tử (UMass, trang chiếu 19).
-:::
-
-::: exercise Bài tập 09.6 (Định cỡ Count-Min)
-- (a) Chọn $m$, $t$ và số bộ đếm cho $\varepsilon=0{,}1$, $\kappa=100$, $\delta=0{,}01$. Sai số cho phép bằng bao nhiêu phần của $r$?
-- (b) Dòng có tối đa $r_{\max}=10^9$ phần tử. Theo Hệ quả 09.38, cần bao nhiêu hàng để mọi phần tử đã xuất hiện cùng có sai số dưới $\varepsilon r/\kappa$ với xác suất $99\%$? Tổng số bộ đếm là bao nhiêu? So với một bảng tần suất chính xác cho $10^6$ phần tử phân biệt.
+(b) Với $\lambda=8$, dùng Hệ quả 09.16 chặn xác suất trung vị của $q=11$ ước lượng độc lập lệch quá 8 lần. Số lẻ $q$ nhỏ nhất nào làm cận này không vượt $10^{-3}$?
 :::
 
 ::: hint
-Dùng $m=\lceil2\kappa/\varepsilon\rceil$; ở (b) dùng $t=\lceil\log_2(r_{\max}/\delta)\rceil$ với $\delta=0{,}01$.
+(b) Giải $0{,}5733^{q/2}\le10^{-3}$ theo $q$.
 :::
 
 ::: solution
-(a) $m=\lceil2\cdot100/0{,}1\rceil=2\,000$; $t=\lceil\log_2100\rceil=7$, vì $2^6=64<100\le128=2^7$. Bảng có $2\,000\cdot7=14\,000$ bộ đếm. Sai số cho phép là $\varepsilon r/\kappa=0{,}001\,r$.
+**Câu (a).** $g=1$: trung bình $100/9\approx11{,}1$. $g=3$: các nhóm $(2,4,4)$, $(8,4,64)$, $(4,2,8)$ có trung bình $10/3$, $76/3$, $14/3$; trung vị $14/3\approx4{,}67$. $g=9$: trung vị thuần 4.
 
-(b) $t=\lceil\log_2(10^9/0{,}01)\rceil=\lceil\log_210^{11}\rceil=37$, vì $\log_210^{11}\approx36{,}54$. Bảng có $2\,000\cdot37=74\,000$ bộ đếm. Bảng tần suất chính xác cần $10^6$ bộ đếm cùng $10^6$ mã phần tử và tăng theo $d$; Count-Min không phụ thuộc $d$ nhưng có sai số tới $0{,}001r=10^6$.
+**Câu (b).** $4\eta\approx0{,}5733$; với $q=11$, cận là $0{,}5733^{5{,}5}\approx0{,}047$. Điều kiện $0{,}5733^{q/2}\le10^{-3}$ tương đương $q\ge2\ln(10^{-3})/\ln0{,}5733\approx24{,}8$, nên $q=25$.
 
-**Kiểm tra lại.** $2^{37}\approx1{,}37\cdot10^{11}\ge10^{11}>2^{36}\approx6{,}9\cdot10^{10}$.
+**Kiểm tra lại.** $0{,}5733^{12{,}5}\approx9{,}5\cdot10^{-4}\le10^{-3}<0{,}5733^{11{,}5}\approx1{,}7\cdot10^{-3}$.
 :::
 
-Như vậy, Count-Min không bao giờ ước lượng thấp (Bổ đề 09.35), mỗi hàng có nhiễu kỳ vọng không quá $r/m$ (Bổ đề 09.36), và $t$ hàng độc lập đưa xác suất thừa quá $\varepsilon r/\kappa$ xuống dưới $\delta$ (Định lý 09.37), đủ để giải bài toán phần tử nặng (Hệ quả 09.38). Tuy nhiên, mọi đại lượng tới đây tính trên toàn dòng: một phần tử nặng cách đây một năm vẫn nặng hôm nay. Trong Mục 5, chúng ta hỏi về phần gần đây của dòng.
-
-## 5. Đếm bit 1 trong cửa sổ bằng DGIM
-
-Câu 4 của Ví dụ 09.1 hỏi số lần $\mathrm a$ xuất hiện trong 8 vị trí cuối. Thay mỗi $x_i$ bằng bit $\mathbf 1[x_i=\mathrm a]$, ta được dòng bit $1,0,0,0,0,1,0,0,1,0,0,0,1,1,0$, và câu hỏi thành số bit 1 trong 8 bit cuối, bằng 3.
-
-Trên một dòng bit, chúng ta cần số bit 1 trong $k$ bit cuối với mọi $k\le N$ (MMDS §4.6, tr.150). Chúng ta chứng minh rằng đáp số chính xác cần $N$ bit, rồi xây biểu diễn Datar–Gionis–Indyk–Motwani (DGIM) chỉ dùng $O(\log^2N)$ bit với sai số tương đối không quá 50%.
-
-Trong Mục 5, $x_i\in\{0,1\}$ là bit ở vị trí $i$, $r$ là vị trí của bit mới nhất, cửa sổ là các vị trí $r-N+1,\ldots,r$, và $y_k$ là số bit 1 trong $k$ vị trí cuối $r-k+1,\ldots,r$.
-
-<!-- note-topic-id: lec-09-topic-16 -->
-### 5.1 Cận dưới $N$ bit cho lời giải chính xác
-
-Một cách trực quan, nếu hai cửa sổ khác nhau lại cho cùng một trạng thái, thuật toán không thể trả lời đúng cho cả hai ở mọi truy vấn; với $2^N$ cửa sổ có thể, trạng thái phải có ít nhất $2^N$ giá trị. Ví dụ 09.13 cho hai cặp cửa sổ có thể bị nhầm.
-
-::: example Ví dụ 09.13 (Hai cửa sổ khác nhau)
-**Dữ kiện.** Cửa sổ độ dài $N=4$, bit mới nhất bên phải (MMDS Ví dụ 4.10, tr.151).
-
-**Cặp thứ nhất.** $\mathbf w=0101$ và $\mathbf w'=1010$ khác nhau ngay ở bit cuối, nên với $k=1$: $y_1(\mathbf w)=1$, $y_1(\mathbf w')=0$.
-
-**Cặp thứ hai.** $\mathbf w=1001$ và $\mathbf w'=0101$ trùng hai bit cuối ($01$), khác ở bit thứ ba tính từ phải. Với $k=3$: ba bit cuối là $001$ và $101$, nên $y_3(\mathbf w)=1$, $y_3(\mathbf w')=2$.
-
-**Diễn giải.** Một biểu diễn cho $\mathbf w$ và $\mathbf w'$ cùng trạng thái sẽ sai ở một trong hai cửa sổ với $k=3$. Thêm một bit 0 vào cả hai, cửa sổ thành $0010$ và $1010$, chỉ khác ở bit trái cùng, với tổng số bit 1 là 1 và 2.
-
-Hai cửa sổ của mỗi cặp có cùng số bit 1 là 2, nên chỉ truy vấn hậu tố phân biệt được chúng.
-
-**Kiểm tra lại.** $0010$ có một bit 1, $1010$ có hai.
+::: exercise Bài tập 09.4 (Chọn tham số Count-Min)
+Chọn $m$, $t$ và số bộ đếm cho $\kappa=100$, $\varepsilon=0{,}1$, $\delta=0{,}01$ theo Định lý 09.27. Sai số cho phép bằng bao nhiêu phần của $r$?
 :::
 
-::: proposition Mệnh đề 09.41 (Đếm chính xác trong cửa sổ cần $N$ bit)
-**Giả thiết.** Một thuật toán dòng một lượt tất định (Định nghĩa 08.1) đọc dòng bit, giữ trạng thái gồm ít hơn $N$ bit.
+::: hint
+Dùng $m=\lceil2\kappa/\varepsilon\rceil$ và $t=\lceil\log_2(1/\delta)\rceil$.
+:::
 
-**Kết luận.**
+::: solution
+$m=\lceil2\cdot100/0{,}1\rceil=2\,000$; $t=\lceil\log_2100\rceil=7$, vì $2^6=64<100\le128=2^7$. Bảng có $2\,000\cdot7=14\,000$ bộ đếm. Sai số cho phép là $\varepsilon r/\kappa=0{,}001\,r$.
 
-- (a) Có một dòng và một $k\le N$ mà thuật toán trả sai $y_k$.
-- (b) Kết luận (a) vẫn đúng khi thuật toán chỉ phải trả lời $k=N$, tức số bit 1 trong cả cửa sổ.
+**Kiểm tra lại.** $2^{-7}=1/128\approx0{,}0078\le0{,}01$.
+:::
 
-**Điều kiện áp dụng.** Phép trả lời chỉ đọc trạng thái; phép cập nhật là hàm của trạng thái và bit mới.
+**Câu hỏi tự kiểm tra.**
 
-**Phạm vi.** Mệnh đề nói về lời giải chính xác; nó không cấm xấp xỉ với ít bộ nhớ.
+1. Bước nào trong chứng minh Bổ đề 09.15 dùng giả thiết $G$ là một khoảng?
+2. Nếu bộ đếm của biến AMS là tần suất $f_{x_I}$ của cả dòng thay cho $v_I$, kỳ vọng của $r(2f_{x_I}-1)$ trên dòng mười lăm phần tử bằng bao nhiêu?
+3. Trong chứng minh Định lý 09.27, tính độc lập giữa các hàng được dùng ở đâu, và tính phổ dụng của từng hàng được dùng ở đâu?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Bước đầu: từ $M\notin G$ suy ra $M$ nằm bên trái hoặc bên phải $G$, rồi mọi giá trị đứng trước (hoặc sau) $M$ cũng ra ngoài $G$. Với $G$ là hợp hai khoảng rời, một giá trị nằm giữa hai khoảng có thể là trung vị trong khi các giá trị khác thuộc $G$.
+2. $\mathbb E=\sum_u\frac{f_u}{r}\,r(2f_u-1)=2F_2-F_1=118-15=103$, không bằng $F_2=59$.
+3. Độc lập dùng ở bước tích trên các hàng, để xác suất mọi hàng cùng thất bại bằng tích các xác suất. Tính phổ dụng dùng trong Bổ đề 09.26, ở cận $\Pr[h_j(u')=h_j(u)]\le1/m$.
+:::
+
+Cả ba cấu trúc của mục này đếm trên toàn dòng: một phần tử xuất hiện nhiều cách đây một năm vẫn được tính như hôm nay. Trên Ví dụ 09.1, $f_{\mathrm a}=5$ trên cả dòng, nhưng $\mathrm a$ chỉ xuất hiện 3 lần trong 8 vị trí cuối.
+
+<!-- note-topic-id: lec-09-topic-05 -->
+## 4. Đếm bit 1 trong cửa sổ trượt: thuật toán DGIM
+
+Bài toán của mục này là Định nghĩa 09.4: trên dòng bit của một URL ở Mục 1.3, với $N=10^9$ và mọi $k\le N$, ước lượng số bit 1 trong $k$ vị trí cuối mà không giữ cả cửa sổ.
+
+### 4.1 Tính chất của bài toán
+
+Lập luận đếm của Mệnh đề 09.5 áp dụng cho cửa sổ: hai cửa sổ khác nhau cùng một trạng thái thì một truy vấn nào đó phân biệt được chúng.
+
+::: proposition Mệnh đề 09.29 (Đếm chính xác trong cửa sổ cần $N$ bit)
+**Giả thiết.** Một thuật toán dòng tất định đọc dòng bit và giữ trạng thái ít hơn $N$ bit.
+
+**Kết luận.** Có một dòng mà thuật toán trả sai $y_N$, số bit 1 trong cả cửa sổ; do đó nó cũng sai với một truy vấn $k\le N$ nào đó.
 :::
 
 ::: proof
-**Bước 1 (hai cửa sổ cùng trạng thái).** Xét các dòng gồm đúng $N$ bit; mỗi dòng như vậy là một cửa sổ, và có $2^N$ cửa sổ khác nhau. Trạng thái ít hơn $N$ bit nhận ít hơn $2^N$ giá trị. Theo nguyên lý Dirichlet (nguyên lý chuồng bồ câu, pigeonhole principle), có hai cửa sổ $\mathbf w\ne\mathbf w'$ cho cùng một trạng thái.
+**Hai cửa sổ cùng trạng thái.** Có $2^N$ dòng gồm đúng $N$ bit, mỗi dòng là một cửa sổ; trạng thái ít hơn $N$ bit nhận ít hơn $2^N$ giá trị. Theo nguyên lý chuồng bồ câu, có hai cửa sổ $\mathbf w\ne\mathbf w'$ cùng một trạng thái.
 
-**Bước 2 (phần (a)).** Gọi $k$ là vị trí, tính từ phải, của bit khác nhau đầu tiên giữa $\mathbf w$ và $\mathbf w'$; khi đó $k-1$ bit cuối của chúng trùng nhau và bit thứ $k$ khác nhau, nên $y_k(\mathbf w)$ và $y_k(\mathbf w')$ hơn kém nhau đúng 1. Thuật toán trả lời từ trạng thái, cùng cho $\mathbf w$ và $\mathbf w'$, nên cho cùng một số, và sai ở ít nhất một cửa sổ.
-
-**Bước 3 (phần (b)).** Từ hai dòng $\mathbf w$ và $\mathbf w'$, đọc thêm cùng $N-k$ bit bất kỳ. Phép cập nhật chỉ phụ thuộc trạng thái và bit mới, nên hai dòng vẫn có cùng trạng thái sau mỗi bit. Sau $N-k$ bit, bit thứ $k$ cũ trở thành bit trái cùng của cửa sổ, các bit cũ hơn đã ra khỏi cửa sổ, còn $N-1$ bit còn lại của hai cửa sổ trùng nhau ($k-1$ bit cuối cũ và $N-k$ bit mới). Hai cửa sổ có tổng số bit 1 hơn kém nhau 1 nhưng cùng trạng thái, nên câu trả lời cho $k=N$ sai ở một trong hai. $\square$
+**Đẩy chỗ khác nhau tới biên trái.** Gọi $\nu$ là vị trí, tính từ phải, của bit khác nhau đầu tiên của $\mathbf w$ và $\mathbf w'$. Cho cả hai đọc thêm $N-\nu$ bit 0. Phép cập nhật chỉ phụ thuộc trạng thái và bit mới, nên hai dòng vẫn cùng trạng thái. Lúc này bit thứ $\nu$ cũ là bit trái cùng của cửa sổ, các bit cũ hơn đã ra khỏi cửa sổ, và $N-1$ bit còn lại trùng nhau. Hai cửa sổ có số bit 1 hơn kém nhau 1, nhưng thuật toán trả cùng một số, nên sai ở một trong hai. Chẳng hạn với $N=4$, hai cửa sổ $1001$ và $0101$ có cùng 2 bit 1 và khác nhau ở $\nu=3$; đọc thêm một bit 0, chúng thành $0010$ và $1010$, có 1 và 2 bit 1. $\square$
 :::
 
-Chứng minh dùng cùng kiểu lập luận đếm của Nhận xét 09.4 (MMDS §4.6.1, tr.151). Bỏ giả thiết "ít hơn $N$ bit" thì kết luận sai, vì giữ đủ $N$ bit cuối trả lời đúng mọi $k$.
+### 4.2 Thùng và sáu quy tắc
 
-<!-- note-topic-id: lec-09-topic-17 -->
-### 5.2 Thùng, sáu quy tắc và bộ nhớ
+Ý tưởng của thuật toán Datar–Gionis–Indyk–Motwani (DGIM) là chia các bit 1 gần đây thành những nhóm liên tiếp theo thời gian, mỗi nhóm chứa một lũy thừa của 2 bit 1, nhóm càng cũ càng lớn, và chỉ lưu vị trí bit 1 mới nhất cùng số bit 1 của mỗi nhóm. Truy vấn cắt ngang nhiều nhất một nhóm; các nhóm mới hơn được cộng đủ và chứa nhiều bit 1, nên phần đoán sai nhỏ so với đáp số.
 
-Về mặt ý tưởng, tóm tắt các đoạn có độ dài tăng theo lũy thừa của 2 sai nhiều khi các bit 1 dồn vào một đoạn dài mà ta chỉ biết tổng (trang chiếu MMDS, Streams 1, tr.29–31); DGIM chọn các đoạn sao cho **số bit 1** mỗi đoạn là lũy thừa của 2 và không giảm về quá khứ (tr.32). Ví dụ 09.14 đọc trạng thái mà MMDS vẽ ở Hình 4.2.
+::: example Ví dụ 09.10 (Sáu nhóm bit 1)
+**Dữ kiện.** Hai mươi lăm bit cuối của một dòng, từ cũ sang mới, ở các vị trí $r-24,\ldots,r$, là `1011011000101110110010110` (Leskovec và cộng sự 2020, Hình 4.2).
 
-::: example Ví dụ 09.14 (Trạng thái của MMDS Hình 4.2)
-**Dữ kiện.** Hai mươi lăm bit cuối của dòng, từ cũ sang mới, ở các vị trí $r-24,\ldots,r$ (MMDS Hình 4.2, tr.152):
-$$
-1\,0\,1\,1\,0\,1\,1\,0\,0\,0\,1\,0\,1\,1\,1\,0\,1\,1\,0\,0\,1\,0\,1\,1\,0 .
-$$
-Các bit 1 nằm ở vị trí $r-24,\ r-22,\ r-21,\ r-19,\ r-18,\ r-14,\ r-12,\ r-11,\ r-10,\ r-8,\ r-7,\ r-4,\ r-2,\ r-1$.
+**Tính.** Đọc từ mới về cũ, các nhóm và số bit 1:
 
-**Các đoạn của hình.** Đọc từ mới về cũ:
-
-| Đoạn | Các bit 1 trong đoạn | Số bit 1 | Vị trí bit 1 mới nhất |
+| Nhóm | Các bit 1 | Số bit 1 | Vị trí bit 1 mới nhất |
 |---|---|---:|---|
 | 1 | $r-1$ | 1 | $r-1$ |
 | 2 | $r-2$ | 1 | $r-2$ |
-| 3 | $r-7,\ r-4$ | 2 | $r-4$ |
-| 4 | $r-12,\ r-11,\ r-10,\ r-8$ | 4 | $r-8$ |
-| 5 | $r-21,\ r-19,\ r-18,\ r-14$ | 4 | $r-14$ |
-| 6 | $r-24,\ r-22$ và phần bên trái không vẽ | 8 | $r-22$ |
+| 3 | $r-7$, $r-4$ | 2 | $r-4$ |
+| 4 | $r-12$, $r-11$, $r-10$, $r-8$ | 4 | $r-8$ |
+| 5 | $r-21$, $r-19$, $r-18$, $r-14$ | 4 | $r-14$ |
+| 6 | $r-24$, $r-22$ và 6 bit 1 cũ hơn, ngoài phần đã viết | 8 | $r-22$ |
 
-Bit 0 ở $r$, ở $r-3$ và ở $r-13$ nằm giữa hai đoạn. Đoạn 3 phủ bốn vị trí $r-7,\ldots,r-4$ nhưng chỉ chứa hai bit 1 (MMDS Ví dụ 4.11, tr.153).
-
-**Kiểm tra lại.** Phần nhìn thấy có 14 bit 1, gồm $1+1+2+4+4=12$ bit của năm đoạn đầu và 2 bit thấy được của đoạn 6; 6 bit 1 còn lại của đoạn 6 nằm bên trái phần hình.
+Từ mới về cũ, số bit 1 các nhóm là $1,1,2,4,4,8$, không giảm, và mỗi số xuất hiện một hoặc hai lần. Nhóm 3 phủ bốn vị trí $r-7,\ldots,r-4$ nhưng chỉ chứa 2 bit 1.
 :::
 
-![Hai mươi lăm ô bit từ cũ bên trái sang mới bên phải, dãy 1011011000101110110010110, vị trí r trừ 24 tới r. Sáu khung bao các thùng, tam giác đánh dấu mốc phải: khung cỡ 8, mốc r trừ 22, bị cắt ở mép trái; hai khung cỡ 4, mốc r trừ 14 và r trừ 8; khung cỡ 2, mốc r trừ 4, phủ bốn ô 1001; hai khung cỡ 1, mốc r trừ 2 và r trừ 1. Bit 0 ở r trừ 13, r trừ 3 và r nằm ngoài mọi khung. Đường đứng nét đứt trước r trừ 9 đánh dấu mười vị trí cuối.](img/lec-09/dgim-trang-thai.svg)
+![Hai mươi lăm ô bit; sáu khung nhóm chứa 8, 4, 4, 2, 1, 1 bit 1 từ cũ sang mới, khung trái cùng bị cắt ở mép trái. Đường nét đứt trước r trừ 9 đánh dấu mười vị trí cuối.](img/lec-09/dgim-trang-thai.svg)
 
-Hình (MMDS Hình 4.2) đánh dấu mốc của mỗi thùng; cỡ ghi trên khung là số bit 1, không phải số ô, và đi từ phải sang trái cỡ là $1,1,2,4,4,8$, không giảm.
+Số trên mỗi khung là số bit 1, không phải số ô; khung chứa 2 bit 1 phủ bốn ô $1001$. Mỗi khung bắt đầu ở bit 1 cũ nhất của nhóm.
 
-::: definition Định nghĩa 09.42 (Thùng và biểu diễn DGIM)
-Cho cửa sổ độ dài $N$ và vị trí hiện tại $r$; vị trí $i$ còn trong cửa sổ khi $r-N+1\le i\le r$.
+::: definition Định nghĩa 09.30 (Thùng và biểu diễn DGIM)
+Cho cửa sổ độ dài $N$ và vị trí hiện tại $r$.
 
-- Một **thùng** (bucket) $b$ là một đoạn vị trí liên tiếp của dòng kết thúc ở một bit 1. **Mốc phải** $\tau_b$ là vị trí cuối của đoạn; **kích thước** $\lvert b\rvert$ là số bit 1 trong đoạn. Thùng được lưu bằng hai số: $\tau_b\bmod N$ và $\log_2\lvert b\rvert$.
-- Một **biểu diễn DGIM** của cửa sổ là một tập thùng có mốc phải nằm trong cửa sổ và thỏa sáu quy tắc (MMDS §4.6.2, tr.152):
+- Một **thùng** (bucket) $b$ là một đoạn vị trí liên tiếp của dòng kết thúc ở một bit 1. **Mốc phải** (right end) $\tau_b$ của thùng là vị trí cuối của đoạn; **cỡ** $\lvert b\rvert$ là số bit 1 trong đoạn. Thùng được lưu bằng hai số $\tau_b\bmod N$ và $\log_2\lvert b\rvert$; đầu trái của đoạn không được lưu.
+- Một **biểu diễn DGIM** của cửa sổ là một dãy thùng có mốc phải trong cửa sổ, thỏa sáu quy tắc:
   1. mốc phải của mỗi thùng là một vị trí có bit 1;
-  2. mọi vị trí có bit 1 trong cửa sổ thuộc một thùng;
+  2. mọi bit 1 trong cửa sổ thuộc một thùng;
   3. không vị trí nào thuộc hai thùng;
-  4. mỗi kích thước có một hoặc hai thùng, từ kích thước 1 tới một kích thước lớn nhất;
-  5. mọi kích thước là lũy thừa của 2;
-  6. đi về quá khứ, kích thước các thùng không giảm.
+  4. mỗi cỡ có một hoặc hai thùng, từ cỡ 1 tới một cỡ lớn nhất;
+  5. mọi cỡ là lũy thừa của 2;
+  6. đi về quá khứ, cỡ các thùng không giảm.
 :::
 
-Thùng là một đoạn liên tục, có thể chứa bit 0 bên trong, và giữa hai thùng có thể có bit 0 không thuộc thùng nào. Thùng ở đây khác thùng băm của Bài 06, vốn là tập các khóa cùng giá trị băm (MMDS chú thích 5, tr.152). Ví dụ 09.14 là một biểu diễn DGIM với các kích thước $1,1,2,4,4,8$.
+Ví dụ 09.10 là một biểu diễn DGIM với các cỡ $1,1,2,4,4,8$. Ba thùng cỡ 1 vi phạm quy tắc 4; một thùng cỡ 2 mới hơn một thùng cỡ 1 vi phạm quy tắc 6. Theo quy tắc 2, giữa hai thùng liền nhau theo thời gian không có bit 1 nào. Theo quy tắc 3, một thùng không phải cũ nhất bắt đầu sau mốc phải của thùng liền trước, mà mốc này nằm trong cửa sổ, nên chỉ thùng cũ nhất có thể vắt qua biên trái của cửa sổ.
 
-::: remark Nhận xét 09.43 (Các thùng phủ các bit 1 thành nhóm liên tiếp)
-Trong một biểu diễn DGIM, giữa hai thùng liền nhau theo thời gian không có bit 1 nào. Thật vậy, giả sử có một bit 1 như vậy. Nó đứng sau mốc phải của thùng cũ hơn, mà mốc này nằm trong cửa sổ, nên bit đó cũng nằm trong cửa sổ và theo quy tắc 2 thuộc một thùng nào đó. Theo quy tắc 3 và vì mỗi thùng là một đoạn liên tục, thùng này nằm trọn giữa hai thùng đã cho, trái với giả thiết hai thùng liền nhau.
+### 4.3 Giả mã và chạy tay
 
-Do đó các thùng chia các bit 1 gần đây thành những nhóm liên tiếp theo thời gian, và chỉ thùng cũ nhất có thể vắt qua biên trái của cửa sổ.
-:::
+Bit 1 mới là một thùng cỡ 1. Nếu khi đó có ba thùng cỡ 1, hai thùng cũ nhất hợp thành một thùng cỡ 2; việc này có thể tạo ba thùng cỡ 2, và phép hợp lan lên như phép nhớ khi cộng 1 vào một số nhị phân. Truy vấn cộng đủ các thùng mới hơn thùng cắt ngang biên và cộng một nửa thùng đó.
 
-Hai biểu diễn sau không hợp lệ: ba thùng cỡ 1 (vi phạm quy tắc 4), và thùng cỡ 2 đứng mới hơn một thùng cỡ 1 (vi phạm quy tắc 6).
+::: algorithm Thuật toán 09.31 (DGIM: CẬP-NHẬT-DGIM, XÓA-THÙNG-HẾT-HẠN, THÊM-THÙNG, GỘP-DÂY-CHUYỀN, TRUY-VẤN-DGIM)
+**Đầu vào.** Dòng bit $x_1,x_2,\ldots$; độ dài cửa sổ $N$; truy vấn $k$ với $1\le k\le N$.
 
-::: proposition Mệnh đề 09.44 (Số thùng và bộ nhớ)
-**Giả thiết.** Một biểu diễn DGIM của cửa sổ độ dài $N\ge1$.
+**Đầu ra.** Sau mỗi bit, một biểu diễn DGIM; khi có truy vấn, ước lượng $\widehat y_k$.
 
-**Kết luận.** Kích thước lớn nhất $2^J$ thỏa $J\le\lfloor\log_2N\rfloor$. Có nhiều nhất $2(\lfloor\log_2N\rfloor+1)$ thùng, mỗi thùng lưu bằng $\lceil\log_2N\rceil+\lceil\log_2(\lfloor\log_2N\rfloor+1)\rceil$ bit, nên tổng bộ nhớ là $O(\log^2N)$ bit, cộng $\lceil\log_2N\rceil$ bit cho $r\bmod N$.
+**Giả thiết.** Các thùng giữ trong một danh sách theo thời gian; ban đầu danh sách rỗng.
 
-**Điều kiện áp dụng.** Chỉ dùng sáu quy tắc và điều kiện mốc phải trong cửa sổ.
+**Các bước.**
 
-**Phạm vi.** Đếm bit của trạng thái, không nói về thời gian xử lý.
-:::
+- CẬP-NHẬT-DGIM($x$):
+  1. $r\leftarrow r+1$; bit mới là $x_r=x$.
+  2. *xóa thùng hết hạn:* XÓA-THÙNG-HẾT-HẠN($r$).
+  3. Nếu $x_r=1$: *thêm thùng:* THÊM-THÙNG($r$); *gộp dây chuyền:* GỘP-DÂY-CHUYỀN().
+- XÓA-THÙNG-HẾT-HẠN($r$): nếu thùng cũ nhất có $\tau_b\le r-N$, xóa nó.
+- THÊM-THÙNG($r$): thêm thùng cỡ 1, mốc phải $r$, ở cuối danh sách.
+- GỘP-DÂY-CHUYỀN(): $\chi\leftarrow0$; trong khi có ba thùng cỡ $2^\chi$: thay hai thùng cũ nhất trong ba bằng một thùng cỡ $2^{\chi+1}$ có mốc phải là mốc của thùng mới hơn trong hai; $\chi\leftarrow\chi+1$.
+- TRUY-VẤN-DGIM($k$):
+  1. *tìm thùng biên:* gọi $b^*$ là thùng cũ nhất có $\tau_b\ge r-k+1$; nếu không có, trả 0.
+  2. *cộng thùng:* trả $\widehat y_k=T+\lvert b^*\rvert/2$, với $T$ là tổng cỡ các thùng mới hơn $b^*$.
 
-::: proof
-**Bước 1 (các thùng nhỏ nằm trọn trong cửa sổ).** Gọi $b$ là một thùng cỡ lớn nhất $2^J$. Theo quy tắc 4, mỗi kích thước $2^0,\ldots,2^{J-1}$ có ít nhất một thùng; theo quy tắc 6, các thùng này mới hơn $b$, nên mọi vị trí của chúng đứng sau $\tau_b$, mà $\tau_b$ nằm trong cửa sổ. Vậy chúng nằm trọn trong cửa sổ và chứa ít nhất $1+2+\cdots+2^{J-1}=2^J-1$ bit 1 (tổng cấp số nhân).
+**Dừng.** Mỗi lượt gộp giảm số thùng đi 1, nên GỘP-DÂY-CHUYỀN dừng.
 
-**Bước 2 (kích thước lớn nhất).** Theo quy tắc 1 và 3, $\tau_b$ là một bit 1 trong cửa sổ không thuộc các thùng ở Bước 1. Cửa sổ vì thế có ít nhất $2^J-1+1=2^J$ bit 1, mà cửa sổ chỉ có $N$ vị trí. Do đó $2^J\le N$, tức $J\le\lfloor\log_2N\rfloor$.
+**Trường hợp biên.** Mỗi bước có nhiều nhất một thùng hết hạn, vì các mốc phải khác nhau và trước bước $r$ đều $\ge r-N$.
 
-**Bước 3 (số thùng).** Các kích thước là $2^0,\ldots,2^J$ (quy tắc 4, 5), tức nhiều nhất $\lfloor\log_2N\rfloor+1$ kích thước, mỗi kích thước nhiều nhất hai thùng.
-
-**Bước 4 (bit).** Mốc phải lưu theo modulo $N$ cần $\lceil\log_2N\rceil$ bit; cùng với $r\bmod N$, nó xác định vị trí thật trong cửa sổ, vì cửa sổ có đúng $N$ vị trí liên tiếp. Số mũ $\log_2\lvert b\rvert\in\{0,\ldots,\lfloor\log_2N\rfloor\}$ cần $\lceil\log_2(\lfloor\log_2N\rfloor+1)\rceil$ bit. Nhân với số thùng ở Bước 3 được $O(\log N)\cdot O(\log N)=O(\log^2N)$. $\square$
-:::
-
-Bước 1–2 xử lý cả trường hợp thùng cũ nhất vắt qua biên trái. Với $N=10^9$: $\lfloor\log_2N\rfloor=29$, nhiều nhất 60 thùng, mỗi thùng $30+5=35$ bit, tổng $2\,100$ bit cộng 30 bit cho $r\bmod N$, khoảng 266 byte so với 125 MB. Bỏ quy tắc 4 thì số thùng không còn bị chặn bởi $O(\log N)$: $N$ thùng cỡ 1 thỏa mọi quy tắc khác.
-
-<!-- note-topic-id: lec-09-topic-18 -->
-### 5.3 Truy vấn và cận sai số 50%
-
-Biểu diễn chỉ giữ mốc phải và kích thước, nên một thùng vắt qua biên của $k$ vị trí cuối chỉ cho biết một phần bit 1 của nó nằm trong hậu tố. Về mặt ý tưởng, mọi thùng mới hơn thùng chứa biên được cộng đủ, còn thùng chứa biên chỉ được đoán một nửa; quy tắc 4 bảo đảm phần đã cộng đủ lớn để lỗi đoán không vượt một nửa đáp số. Ví dụ 09.15 cho thấy cách làm.
-
-::: example Ví dụ 09.15 (Mười vị trí cuối của Hình 4.2)
-**Dữ kiện.** Trạng thái của Ví dụ 09.14: các thùng (kích thước, mốc phải) là $(1,r-1)$, $(1,r-2)$, $(2,r-4)$, $(4,r-8)$, $(4,r-14)$, $(8,r-22)$. Truy vấn $k=10$, tức các vị trí $r-9,\ldots,r$ (MMDS Ví dụ 4.12, tr.153–154).
-
-**Tính.** Thùng cũ nhất có mốc phải trong mười vị trí cuối là thùng $(4,r-8)$. Ba thùng mới hơn nó nằm trọn trong hậu tố, góp $1+1+2=4$. Thùng $(4,r-8)$ chỉ có một phần trong hậu tố; ta cộng một nửa kích thước của nó. Ước lượng là $4+4/2=6$. Thùng $(4,r-14)$ có mốc phải ngoài hậu tố, nên không góp.
-
-**Kiểm tra lại.** Mười bit cuối là $0110010110$, có 5 bit 1, ở $r-8$, $r-7$, $r-4$, $r-2$, $r-1$. Ước lượng thừa 1, sai số tương đối $1/5$.
-:::
-
-::: algorithm Thuật toán 09.45 (Truy vấn DGIM)
-**Đầu vào.** Biểu diễn DGIM của cửa sổ; $k$ với $1\le k\le N$.
-
-**Đầu ra.** Ước lượng $\widehat y_k$ của $y_k$.
-
-**Giả thiết.** Biểu diễn thỏa Định nghĩa 09.42.
-
-1. Gọi $b^*$ là thùng cũ nhất có $\tau_b\ge r-k+1$. Nếu không có thùng nào như vậy, trả $\widehat y_k=0$.
-2. Đặt $T$ là tổng kích thước của các thùng mới hơn $b^*$.
-3. Trả $\widehat y_k=T+\lvert b^*\rvert/2$.
-
-**Dừng.** Sau một lượt qua các thùng.
-
-**Trường hợp biên.** Với $k=N$ và $b^*$ là thùng cũ nhất vắt qua biên trái, thuật toán vẫn chỉ dùng mốc phải của $b^*$.
-
-**Chi phí.** Mô hình: mỗi phép đọc và cộng tốn $O(1)$; trường hợp xấu nhất. Bước 1 và 2 duyệt nhiều nhất $2(\lfloor\log_2N\rfloor+1)$ thùng (Mệnh đề 09.44), mỗi thùng $O(1)$ phép; bước 3 tốn $O(1)$. Tổng $O(\log N)$ mỗi truy vấn.
-:::
-
-Ký hiệu $\mu$ là số mũ với $\lvert b^*\rvert=2^\mu$. Ví dụ 09.15 là trường hợp $b^*=(4,r-8)$, $T=4$, $\mu=2$.
-
-::: theorem Định lý 09.46 (Cận sai số 50%)
-**Giả thiết.** Biểu diễn DGIM thỏa Định nghĩa 09.42; $1\le k\le N$.
-
-**Kết luận.** Nếu $y_k=0$ thì $\widehat y_k=0$. Nếu $y_k>0$ thì
-$$
-\tfrac12\,y_k\le\widehat y_k\le\tfrac32\,y_k .
-$$
-
-**Điều kiện áp dụng.** Tất định: đúng cho mọi dòng và mọi $k$.
-
-**Phạm vi.** Cận là sai số tương đối. Sai số tuyệt đối có thể lớn khi $y_k$ lớn.
-:::
-
-::: proof
-**Bước 1 (cấu trúc của hậu tố).** Các thùng mới hơn $b^*$ có mọi vị trí đứng sau $\tau_{b^*}\ge r-k+1$, nên nằm trọn trong hậu tố. Các thùng cũ hơn $b^*$ có mốc phải trước $r-k+1$, nên không có vị trí nào trong hậu tố. Hậu tố nằm trong cửa sổ vì $k\le N$, nên mọi bit 1 của nó thuộc một thùng (quy tắc 2). Do đó
-$$
-y_k=T+\pi,
-$$
-trong đó $\pi$ là số bit 1 của $b^*$ nằm trong hậu tố. Theo quy tắc 1, $\tau_{b^*}$ là một bit 1 trong hậu tố, nên $1\le\pi\le2^\mu$.
-
-**Bước 2 (chặn dưới $T$).** Theo quy tắc 4, mỗi kích thước $2^0,\ldots,2^{\mu-1}$ có ít nhất một thùng; theo quy tắc 6, các thùng này mới hơn $b^*$. Do đó $T\ge1+2+\cdots+2^{\mu-1}=2^\mu-1$, và theo Bước 1, $y_k\ge2^\mu-1+1=2^\mu$.
-
-**Bước 3 (sai số tuyệt đối).** $\widehat y_k-y_k=2^{\mu-1}-\pi$. Vì $1\le\pi\le2^\mu$,
-$$
--2^{\mu-1}\le\widehat y_k-y_k\le2^{\mu-1}-1 .
-$$
-Trường hợp ước lượng thấp xấu nhất là $\pi=2^\mu$, mọi bit 1 của $b^*$ nằm trong hậu tố; trường hợp ước lượng cao xấu nhất là $\pi=1$, chỉ mốc phải của $b^*$ nằm trong hậu tố (MMDS §4.6.4, tr.154).
-
-**Bước 4 (sai số tương đối).** Theo Bước 2 và Bước 3, $\lvert\widehat y_k-y_k\rvert\le2^{\mu-1}=\frac12\cdot2^\mu\le\frac12y_k$, tương đương $\frac12y_k\le\widehat y_k\le\frac32y_k$.
-
-**Bước 5 (biên $y_k=0$).** Nếu có thùng với mốc phải trong hậu tố thì theo quy tắc 1 hậu tố có bit 1. Phản đảo: $y_k=0$ thì không thùng nào có mốc phải trong hậu tố, và bước 1 của Thuật toán 09.45 trả 0. Ngược lại, nếu $y_k>0$, bit 1 trong hậu tố thuộc một thùng có mốc phải ở sau nó, cũng trong hậu tố, nên $b^*$ tồn tại. $\square$
-:::
-
-DGIM không bao giờ sai quá một nửa số bit 1 thật trong hậu tố được hỏi, với mọi $k\le N$, và trả đúng 0 khi hậu tố không có bit 1. Số hạng "+1" ở Bước 2, bit mốc phải của chính $b^*$, giữ cho tỷ số không vượt $1/2$.
-
-So với Mệnh đề 09.41, Định lý 09.46 bỏ yêu cầu đáp số chính xác và đổi lại sai số tương đối 50%; bộ nhớ giảm từ $N$ bit xuống $O(\log^2N)$ bit. Khác với Định lý 09.10 và 09.37, bảo đảm này tất định, đúng với mọi dòng và không cần hàm băm.
-
-Trong thực hành, mỗi URL giữ một danh sách thùng, mỗi truy vấn tốn $O(\log N)$ phép (Thuật toán 09.45), và số lượt thật trong $N$ lượt cuối nằm giữa $2/3$ và $2$ lần số mà DGIM trả.
-
-Các giả thiết của kết quả có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ quy tắc 4 (mỗi kích thước nhỏ hơn có mặt): trạng thái chỉ gồm một thùng cỡ 8 và một thùng cỡ 1 mới hơn. Với hậu tố chứa thùng cỡ 1 và đúng mốc phải của thùng cỡ 8, $y_k=2$ nhưng $\widehat y_k=1+4=5$, thừa $150\%$.
-- Bỏ quy tắc 1 (mốc phải là bit 1): một thùng cỡ 2 có mốc phải là bit 0 trong hậu tố, còn cả hai bit 1 của nó nằm ngoài hậu tố. Khi đó $y_k=0$ nhưng $\widehat y_k=1$.
-
-Bước 1 và Bước 5 dùng quy tắc 1, 2, 3 và điều kiện mốc phải trong cửa sổ; Bước 2 dùng quy tắc 4, 5 và 6.
-
-<!-- note-topic-id: lec-09-topic-19 -->
-### 5.4 Cập nhật và gộp dây chuyền
-
-Định lý 09.46 giả sử biểu diễn thỏa sáu quy tắc, nên phép cập nhật khi một bit mới đến phải giữ chúng. Một cách trực quan, bit 1 mới là một thùng cỡ 1, và khi một kích thước có ba thùng, hai thùng cũ nhất hợp thành một thùng cỡ gấp đôi, giống phép nhớ khi cộng 1 vào một số nhị phân. Ví dụ 09.16 thêm một bit 1 vào trạng thái của Hình 4.2.
-
-::: example Ví dụ 09.16 (Một bit 1 mới trên Hình 4.2)
-**Dữ kiện.** Các thùng (kích thước, mốc phải) $(8,r-22)$, $(4,r-14)$, $(4,r-8)$, $(2,r-4)$, $(1,r-2)$, $(1,r-1)$ của Ví dụ 09.14. Bit 1 đến ở vị trí $r+1$; thùng cũ nhất chưa ra khỏi cửa sổ (MMDS Ví dụ 4.13, tr.155).
-
-**Tính.**
-
-1. Tạo thùng $(1,r+1)$. Có ba thùng cỡ 1: mốc $r-2$, $r-1$, $r+1$.
-2. Gộp hai thùng cỡ 1 cũ nhất, mốc $r-2$ và $r-1$, thành thùng $(2,r-1)$; mốc phải là mốc của thùng mới hơn trong hai.
-3. Có hai thùng cỡ 2, mốc $r-4$ và $r-1$; quy tắc 4 thỏa, dừng.
-
-Trạng thái mới, viết theo vị trí hiện tại $r'=r+1$: $(8,r'-23)$, $(4,r'-15)$, $(4,r'-9)$, $(2,r'-5)$, $(2,r'-2)$, $(1,r')$, đúng MMDS Hình 4.3.
-
-**Kiểm tra lại.** Số bit 1 của phần nhìn thấy tăng từ 14 lên 15; tổng kích thước các thùng ngoài thùng cỡ 8 tăng từ 12 lên 13.
-:::
-
-![Hai dải thùng, cũ bên trái, mới bên phải. Dải trên, trước khi gộp: cỡ 8, 4, 4, 2, 1, 1, 1 với mốc r trừ 22, r trừ 14, r trừ 8, r trừ 4, r trừ 2, r trừ 1, r cộng 1; khung cuối là thùng mới của bit 1 ở r cộng 1. Hai khung cỡ 1 mốc r trừ 2 và r trừ 1 viền nét đứt, có nhãn gộp hai thùng cỡ 1 cũ nhất và mũi tên xuống khung cỡ 2 mốc r trừ 1. Dải dưới, sau cập nhật: cỡ 8, 4, 4, 2, 2, 1 với mốc r trừ 22, r trừ 14, r trừ 8, r trừ 4, r trừ 1, r cộng 1. Chú thích: kích thước từ mới về cũ không giảm, mỗi kích thước có một hoặc hai thùng.](img/lec-09/dgim-cap-nhat.svg)
-
-Trên hình, chỉ hai thùng cỡ 1 cũ nhất đổi; thùng cỡ 2 vừa tạo đứng giữa thùng cỡ 2 cũ và thùng cỡ 1 mới, nên kích thước vẫn không giảm về quá khứ.
-
-::: algorithm Thuật toán 09.47 (Cập nhật DGIM)
-**Đầu vào.** Biểu diễn DGIM sau vị trí $r-1$; bit mới $x_r$.
-
-**Đầu ra.** Biểu diễn DGIM sau vị trí $r$.
-
-**Giả thiết.** Biểu diễn đầu vào thỏa Định nghĩa 09.42 với cửa sổ $r-N,\ldots,r-1$.
-
-1. **Hết hạn.** Nếu thùng cũ nhất có $\tau_b\le r-N$, xóa nó.
-2. Nếu $x_r=0$: dừng.
-3. Nếu $x_r=1$: tạo thùng $(1,r)$ và đặt $\chi\gets0$.
-4. **Gộp.** Trong khi có ba thùng cỡ $2^\chi$: thay hai thùng cũ nhất trong ba bằng một thùng cỡ $2^{\chi+1}$, với mốc phải là mốc của thùng mới hơn trong hai; đặt $\chi\gets\chi+1$.
-
-```text
-CẬP-NHẬT-DGIM(các thùng; r, x_r, N)
-    nếu thùng cũ nhất có τ ≤ r − N: xóa nó
-    nếu x_r = 0: dừng
-    thêm thùng (cỡ 1, mốc r);  χ ← 0
-    trong khi có ba thùng cỡ 2^χ:
-        b', b'' ← hai thùng cỡ 2^χ cũ nhất (b' cũ hơn)
-        thay b', b'' bằng thùng (cỡ 2^(χ+1), mốc τ_b'')
-        χ ← χ + 1
-```
-
-**Dừng.** Mỗi lượt gộp làm giảm số thùng đi 1, nên vòng lặp dừng; Mệnh đề 09.49 cho số lượt cụ thể.
-
-**Trường hợp biên.** Chỉ thùng cũ nhất có thể hết hạn, và nhiều nhất một thùng mỗi bước, vì các mốc phải khác nhau và trước bước $r$ đều $\ge r-N$. Dây chuyền gộp có thể lan tới kích thước lớn nhất.
-
-**Chi phí.** Mô hình: các thùng giữ trong danh sách theo thời gian, mỗi phép trên một thùng tốn $O(1)$.
+**Chi phí.**
 
 | Bước | Số lần mỗi bit | Chi phí mỗi lần | Đóng góp |
 |---|---|---|---|
-| hết hạn (bước 1) | 1 | $O(1)$ | $O(1)$ |
-| tạo thùng (bước 3) | tối đa 1 | $O(1)$ | $O(1)$ |
-| gộp (bước 4) | tối đa $\lfloor\log_2N\rfloor+1$; trung bình tối đa 1 mỗi bit 1 | $O(1)$ | xấu nhất $O(\log N)$, khấu hao $O(1)$ |
-
-Hai cận của hàng cuối là Mệnh đề 09.49.
+| *xóa thùng hết hạn* | 1 | $O(1)$ | $O(1)$ |
+| *thêm thùng* | tối đa 1 | $O(1)$ | $O(1)$ |
+| *gộp dây chuyền* | tối đa $\lfloor\log_2N\rfloor+1$ lượt | $O(1)$ mỗi lượt | Mệnh đề 09.35 |
+| *tìm thùng biên*, *cộng thùng* | mỗi truy vấn | duyệt các thùng | $O(\log N)$ |
 :::
 
-Bước 4 của Thuật toán 09.47 gộp hai thùng **cũ nhất** (MMDS §4.6.5, tr.154). Gộp hai thùng mới nhất sẽ phá quy tắc 6: với các kích thước từ cũ sang mới $2,2,2,1$, gộp hai thùng cỡ 2 mới nhất cho $2,4,1$, và đi về quá khứ kích thước giảm từ 4 xuống 2.
-
-::: theorem Định lý 09.48 (Tính đúng của cập nhật DGIM)
-**Giả thiết.** Biểu diễn trước bước $r$ thỏa Định nghĩa 09.42 với cửa sổ $r-N,\ldots,r-1$.
-
-**Kết luận.** Thuật toán 09.47 dừng và trả một biểu diễn thỏa Định nghĩa 09.42 với cửa sổ $r-N+1,\ldots,r$.
-
-**Điều kiện áp dụng.** Mọi dòng bit; tất định.
-
-**Phạm vi.** Định lý nói về sáu quy tắc; cận sai số khi đó do Định lý 09.46 cho.
-:::
-
-::: proof
-Chứng minh đi qua ba phần của thuật toán, theo khuôn khởi tạo, duy trì và kết thúc của bất biến vòng lặp.
-
-**Bước 1 (hết hạn).** Mọi mốc phải trước bước $r$ đều $\ge r-N$, và chúng khác nhau (quy tắc 1, 3), nên nhiều nhất một thùng có $\tau_b=r-N$, và đó là thùng cũ nhất. Mọi bit 1 của nó nằm ở vị trí $\le r-N$, ngoài cửa sổ mới, nên xóa nó không phá quy tắc 2. Thùng cũ nhất có kích thước lớn nhất (quy tắc 6); nếu nó là thùng duy nhất cỡ đó, kích thước lớn nhất giảm một bậc và các kích thước nhỏ hơn vẫn có một hoặc hai thùng, nên quy tắc 4 giữ. Quy tắc 1, 3, 5, 6 không bị ảnh hưởng khi xóa một thùng. Mọi mốc phải còn lại $\ge r-N+1$.
-
-**Bước 2 (bit 0).** Vị trí mới không có bit 1, nên quy tắc 2 giữ; các quy tắc khác không đổi.
-
-**Bước 3 (bit 1, khởi tạo vòng gộp).** Thùng $(1,r)$ thỏa quy tắc 1 và 5, phủ bit 1 mới (quy tắc 2), không chung vị trí với thùng nào (quy tắc 3), và là thùng mới nhất với kích thước nhỏ nhất (quy tắc 6). Xét bất biến $\mathcal I_\chi$ tại đầu mỗi lượt kiểm của vòng gộp: quy tắc 1, 2, 3, 5, 6 thỏa; mỗi kích thước $2^i$ với $i<\chi$ có một hoặc hai thùng; kích thước $2^\chi$ có một, hai hoặc ba thùng; các kích thước $2^i$ với $i>\chi$ có số thùng như sau Bước 1. $\mathcal I_0$ đúng: chỉ kích thước 1 có thể đã tăng lên ba thùng.
-
-**Bước 4 (duy trì).** Giả sử $\mathcal I_\chi$ đúng và kích thước $2^\chi$ có ba thùng. Theo quy tắc 6, giữa hai thùng cỡ $2^\chi$ không có thùng cỡ khác, nên ba thùng này liền nhau theo thời gian; gọi chúng là $b'$, $b''$, $b'''$ từ cũ sang mới. Thùng gộp là đoạn vị trí liên tục từ vị trí đầu của $b'$ tới $\tau_{b''}$, gồm cả các bit 0 nằm giữa hai thùng; theo Nhận xét 09.43, giữa $b'$ và $b''$ không có bit 1 nào, nên đoạn này chứa đúng $2^{\chi+1}$ bit 1, với bit mới nhất ở $\tau_{b''}$.
-
-Thùng gộp thỏa quy tắc 1 (mốc $\tau_{b''}$ là bit 1), quy tắc 5, và giữ nguyên tập bit 1 được phủ (quy tắc 2, 3). Về quy tắc 6: mọi thùng cũ hơn $b'$ có kích thước $\ge2^\chi$ và không phải một trong ba thùng, nên có kích thước $\ge2^{\chi+1}$; thùng gộp mới hơn chúng và cũ hơn $b'''$ cùng các thùng nhỏ hơn.
-
-Sau lượt gộp, kích thước $2^\chi$ còn một thùng và kích thước $2^{\chi+1}$ tăng thêm một thùng, từ 0, 1 hoặc 2 lên 1, 2 hoặc 3. Do đó $\mathcal I_{\chi+1}$ đúng.
-
-**Bước 5 (kết thúc).** Vòng lặp dừng khi kích thước $2^\chi$ có một hoặc hai thùng. Khi đó mọi kích thước $2^i$ với $i\le\chi$ có một hoặc hai thùng theo $\mathcal I_\chi$, và các kích thước lớn hơn giữ số thùng như sau Bước 1: một hoặc hai cho mọi kích thước tới kích thước lớn nhất, 0 cho các kích thước lớn hơn; quy tắc 4 thỏa. Vòng lặp chắc chắn dừng vì mỗi lượt giảm số thùng đi 1. Mọi mốc phải nằm trong cửa sổ mới, nên biểu diễn thỏa Định nghĩa 09.42. $\square$
-:::
-
-Các giả thiết của kết quả có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ "gộp hai thùng cũ nhất" (thay bằng hai thùng mới nhất): trạng thái $2,2,2,1$ thành $2,4,1$, phá quy tắc 6.
-- Bỏ bước hết hạn: sau $N$ bit 0, thùng cũ nhất còn mốc phải ngoài cửa sổ, trái Định nghĩa 09.42, và Mệnh đề 09.44 không còn chặn được số thùng.
-
-Bước 1 dùng quy tắc 1, 3 và 6; Bước 4 dùng quy tắc 6 và Nhận xét 09.43.
-
-Định lý 09.48 là điều kiện để Mệnh đề 09.44 và Định lý 09.46 áp dụng được sau mọi bước: hai kết quả đó giả sử sáu quy tắc, còn Định lý 09.48 chứng minh phép cập nhật giữ chúng.
-
-::: proposition Mệnh đề 09.49 (Chi phí cập nhật)
-**Giả thiết.** Thuật toán 09.47 chạy từ trạng thái rỗng trên dòng $x_1,\ldots,x_r$; các thùng giữ trong danh sách theo thời gian.
-
-**Kết luận.**
-
-- (a) Một bit gây nhiều nhất $\lfloor\log_2N\rfloor+1$ lượt gộp, nên xử lý một bit tốn $O(\log N)$ phép trong trường hợp xấu nhất.
-- (b) Tổng số lượt gộp sau $r$ bit không vượt số bit 1 trong $x_1,\ldots,x_r$; do đó chi phí khấu hao (amortized cost) là nhiều nhất một lượt gộp cho mỗi bit 1.
-
-**Điều kiện áp dụng.** Tất định.
-
-**Phạm vi.** (a) là cận cho từng bit (MMDS §4.6.5, tr.155); (b) là cận cho tổng tính từ trạng thái rỗng, không cho từng bit hay từng đoạn.
-:::
-
-::: proof
-**Bước 1 (phần (a)).** Một lượt gộp ở mức $\chi$ cần ba thùng cỡ $2^\chi$, trong đó ít nhất hai thùng có từ trạng thái trước bước $r$, vì lượt gộp ở mức thấp hơn chỉ tạo một thùng mới ở mức kế tiếp. Trạng thái trước thỏa Định nghĩa 09.42 (Định lý 09.48), nên theo Mệnh đề 09.44 mọi kích thước của nó $\le2^{\lfloor\log_2N\rfloor}$. Vậy các mức gộp là $\chi\in\{0,\ldots,\lfloor\log_2N\rfloor\}$, mỗi mức nhiều nhất một lượt.
-
-**Bước 2 (phần (b), đếm số thùng).** Mỗi bit 1 tạo đúng một thùng; mỗi lượt gộp giảm số thùng đi 1; mỗi lần hết hạn giảm số thùng đi 1; bit 0 không đổi số thùng. Sau $r$ bit, số thùng bằng số bit 1 đã đến trừ số lượt gộp trừ số lần hết hạn, và số thùng không âm. Vậy số lượt gộp không vượt số bit 1 đã đến. $\square$
-:::
-
-Phần (b) là phân tích khấu hao theo phương pháp thế năng (potential method) của CLRS 4e, Chương 16, với thế năng là số thùng: chi phí khấu hao của một bit, bằng số lượt gộp cộng mức tăng thế năng, là 1 trừ số thùng hết hạn (không quá 1) cho bit 1 và không dương cho bit 0; thế năng ban đầu bằng 0 và luôn không âm.
-
-<!-- note-topic-id: lec-09-topic-20 -->
-### 5.5 Mở rộng, nhầm lẫn và thực hành
-
-Quy tắc 4 giữ một hoặc hai thùng mỗi kích thước; nhận xét sau cho sai số khi giữ $\omega-1$ đến $\omega$ thùng.
-
-::: remark Nhận xét 09.50 (Đọc thêm: giảm sai số và tổng các số nguyên)
-Khi mỗi kích thước có từ $\omega-1$ đến $\omega$ thùng, $\omega>2$, sai số tương đối không quá $1/(\omega-1)$ (MMDS §4.6.6, tr.155–156). Tổng các số nguyên dương được đếm bằng một biểu diễn DGIM cho mỗi vị trí bit, còn khi có cả số âm, sai số tương đối không bị chặn (MMDS §4.6.7, tr.156–157).
-:::
-
-::: remark Nhận xét 09.51 (Trong thực hành và nhầm lẫn thường gặp)
-Mỗi biểu diễn DGIM giữ thêm $r\bmod N$ để đổi mốc lưu về vị trí thật (MMDS tr.152). Nhầm lẫn thường gặp:
-
-- thùng là đoạn liên tục có thể chứa bit 0, và kích thước là số bit 1, không phải số vị trí (đoạn 3 của Ví dụ 09.14);
-- bộ nhớ là $O(\log^2N)$ bit: $O(\log N)$ thùng, mỗi thùng $O(\log N)$ bit;
-- phép gộp chọn hai thùng cũ nhất; chọn hai thùng mới nhất phá quy tắc 6.
-:::
-
-::: exercise Bài tập 09.7 (Hai bit 1 liên tiếp)
-Một biểu diễn DGIM có các thùng (kích thước, mốc phải), từ cũ sang mới: $(4,r-9)$, $(2,r-6)$, $(2,r-3)$, $(1,r-1)$; cửa sổ đủ dài để không thùng nào hết hạn. Bit 1 đến ở vị trí $r+1$ rồi $r+2$. Ghi trạng thái sau mỗi bit, các lượt gộp, và kiểm sáu quy tắc. So số lượt gộp với số bit 1 mới bằng phép đếm số thùng ở Bước 2 của chứng minh Mệnh đề 09.49.
-:::
-
-::: hint
-Sau bit thứ nhất có hai thùng cỡ 1. Sau bit thứ hai, dây chuyền gộp đi qua hai mức.
-:::
-
-::: solution
-**Bit 1 ở $r+1$.** Tạo $(1,r+1)$; có hai thùng cỡ 1, không gộp. Trạng thái: $(4,r-9)$, $(2,r-6)$, $(2,r-3)$, $(1,r-1)$, $(1,r+1)$.
-
-**Bit 1 ở $r+2$.** Tạo $(1,r+2)$; ba thùng cỡ 1 có mốc $r-1$, $r+1$, $r+2$. Gộp hai thùng cũ nhất thành $(2,r+1)$. Nay ba thùng cỡ 2 có mốc $r-6$, $r-3$, $r+1$; gộp hai thùng cũ nhất thành $(4,r-3)$. Có hai thùng cỡ 4, dừng. Trạng thái: $(4,r-9)$, $(4,r-3)$, $(2,r+1)$, $(1,r+2)$.
-
-**Kiểm sáu quy tắc.** Mốc phải là bit 1 (quy tắc 1); gộp chỉ hợp hai nhóm liền nhau nên không bit 1 nào bị bỏ hay phủ hai lần (quy tắc 2, 3); kích thước 1, 2, 4 có 1, 1, 2 thùng (quy tắc 4, 5); từ mới về cũ là $1,2,4,4$ (quy tắc 6).
-
-**Chi phí.** Không có thùng hết hạn, nên số lượt gộp bằng số bit 1 mới trừ số thùng tăng thêm: $2-(4-4)=2$, cả hai lượt do bit thứ hai. Mệnh đề 09.49(b) không áp trực tiếp cho đoạn này, vì đoạn không bắt đầu từ trạng thái rỗng; với trạng thái đầu khác, một bit 1 có thể gây nhiều lượt gộp hơn số bit 1 mới.
-
-**Kiểm tra lại.** Tổng kích thước tăng từ $4+2+2+1=9$ lên $4+4+2+1=11$, đúng hai bit 1 mới.
-:::
-
-Như vậy, đáp số chính xác cho câu hỏi cửa sổ cần $N$ bit (Mệnh đề 09.41), còn biểu diễn DGIM dùng $O(\log^2N)$ bit (Mệnh đề 09.44), trả lời mọi $k\le N$ với sai số tương đối không quá 50% (Định lý 09.46) và được duy trì đúng bằng phép gộp dây chuyền (Định lý 09.48) với chi phí khấu hao một lượt gộp cho mỗi bit 1 (Mệnh đề 09.49). Tuy nhiên, câu hỏi thứ năm của Ví dụ 09.1 cần một biểu diễn cho mỗi phần tử, và cửa sổ trượt coi vị trí $r-N+1$ quan trọng như vị trí mới nhất còn vị trí $r-N$ không đáng kể. Trong Mục 6, chúng ta thay biên của cửa sổ bằng trọng số giảm theo tuổi.
-
-## 6. Cửa sổ suy giảm mũ và phần tử phổ biến
-
-Trên dòng vé xem phim bán trên toàn thế giới, câu hỏi là phim nào phổ biến "hiện nay" (MMDS §4.7.1, tr.157–158): một phim bán đều đặn mỗi tuần trong mười tuần gần nhất có lẽ phổ biến hơn một phim bán gấp đôi số đó trong tuần trước mà không bán trước đó.
-
-Với sản phẩm của Amazon hay người dùng Twitter, số phần tử quá nhiều để giữ một biểu diễn DGIM cho mỗi phần tử (tr.158). Chúng ta cần một đại lượng không có biên cứng, cập nhật bằng một phép tính, và một cách chỉ giữ nó cho các phần tử đáng giữ.
-
-<!-- note-topic-id: lec-09-topic-21 -->
-### 6.1 Trọng số giảm theo tuổi
-
-Một cách trực quan, mỗi phần tử mang trọng số 1 khi vừa đến, và mỗi khi có thêm một phần tử mới, mọi trọng số cũ nhân với $1-c$ cho một hằng số nhỏ $c$. Phần tử càng cũ càng nhẹ nhưng không bao giờ bị cắt hẳn. Ví dụ 09.17 áp nó cho hai phim, với đơn vị thời gian là tuần.
-
-::: example Ví dụ 09.17 (Mười tuần so với một tuần)
-**Dữ kiện.** Đo số vé theo một đơn vị chung: phim A bán 1 đơn vị mỗi tuần trong 10 tuần gần nhất; phim B bán 2 đơn vị tuần gần nhất và không bán trước đó (MMDS §4.7.1, tr.158). Mỗi tuần là một phần tử mang số vé của tuần; $c=0{,}1$ mỗi tuần.
-
-**Tính.** Tuần cách đây $i$ tuần có trọng số $0{,}9^i$, nên phim A có tổng
-$$
-1+0{,}9+\cdots+0{,}9^9=\frac{1-0{,}9^{10}}{0{,}1}\approx6{,}51,
-$$
-phim B có tổng 2.
-
-**Diễn giải.** Với trọng số giảm theo tuổi, A đứng trên B; cửa sổ trượt một tuần cho B đứng trên (2 so với 1).
-
-**Kiểm tra lại.** $0{,}9^{10}\approx0{,}349$, nên $(1-0{,}349)/0{,}1\approx6{,}51$.
-:::
-
-::: definition Định nghĩa 09.52 (Cửa sổ suy giảm mũ)
-Cho dòng số thực không âm $x_1,x_2,\ldots$ và **hằng số suy giảm** (decay constant) $c$ với $0<c<1$. **Cửa sổ suy giảm mũ** (exponentially decaying window, gọi tắt là decaying window) sau $r$ phần tử là
-$$
-\begin{aligned}
-D_r&=\sum_{i=0}^{r-1}x_{r-i}\,(1-c)^i,\\
-D_0&=0 .
-\end{aligned}
-$$
-Với dòng phần tử của $\mathcal U$ và $u\in\mathcal U$, **điểm phổ biến** của $u$, ký hiệu $D_r(u)$, là $D_r$ tính trên dòng chỉ báo $\mathbf 1[x_1=u],\mathbf 1[x_2=u],\ldots$.
-:::
-
-Phần tử có tuổi $i$, tức $x_{r-i}$, mang trọng số $(1-c)^i$. Giá trị $c$ được chọn nhỏ, như $10^{-6}$ hay $10^{-9}$ (MMDS §4.7.2, tr.158). Ví dụ 09.17 là trường hợp $x_i$ là số vé của tuần $i$ và $c=0{,}1$.
-
-So với cửa sổ trượt (Định nghĩa 09.2), mọi phần tử đều góp nhưng với trọng số khác nhau; so với tần suất, $D_r(u)$ là tần suất có trọng số, và $D_r(u)\to f_u$ khi $c\to0$.
-
-::: proposition Mệnh đề 09.53 (Truy hồi và tổng trọng số)
-**Giả thiết.** Như Định nghĩa 09.52; $r\ge1$.
-
-**Kết luận.**
-
-- (a) $D_r=(1-c)\,D_{r-1}+x_r$.
-- (b) $\displaystyle\sum_{i=0}^{r-1}(1-c)^i=\frac{1-(1-c)^r}{c}<\frac1c$; do đó nếu mọi $x_i\in[0,1]$ thì $D_r<1/c$.
-- (c) Với dòng phần tử, $\displaystyle\sum_{u\in\mathcal U}D_r(u)=\frac{1-(1-c)^r}{c}$.
-
-**Điều kiện áp dụng.** Tất định, mọi $r$.
-
-**Phạm vi.** (b) là cận cho dòng hữu hạn; $1/c$ là giới hạn khi $r\to\infty$.
-:::
-
-::: proof
-**Bước 1 (phần (a)).** Tách số hạng $i=0$:
-
-$$
-D_r=x_r+\sum_{i=1}^{r-1}x_{r-i}(1-c)^i=x_r+(1-c)\,D_{r-1}.
-$$
-
-Đẳng thức thứ hai rút thừa số $1-c$ khỏi tổng rồi dùng Định nghĩa 09.52 với chỉ số $i-1$ thay cho $i$. Với $r=1$, tổng rỗng và $D_0=0$.
-
-**Bước 2 (phần (b)).** Theo công thức tổng cấp số nhân với công bội $1-c\ne1$, $\sum_{i=0}^{r-1}(1-c)^i=\frac{1-(1-c)^r}{1-(1-c)}=\frac{1-(1-c)^r}{c}$, nhỏ hơn $1/c$ vì $(1-c)^r>0$. Nếu $0\le x_i\le1$, mỗi số hạng của $D_r$ không vượt $(1-c)^i$.
-
-**Bước 3 (phần (c)).** Đổi thứ tự tổng: $\sum_uD_r(u)=\sum_{i=0}^{r-1}(1-c)^i\sum_u\mathbf 1[x_{r-i}=u]$. Mỗi vị trí mang đúng một phần tử, nên tổng trong bằng 1, và kết quả là tổng ở (b). $\square$
-:::
-
-Phần (a) là phép cập nhật: nhân tổng hiện tại với $1-c$ rồi cộng phần tử mới (MMDS, tr.159). Với dòng mưa mỗi ngày ($x_i=1$) và $c=0{,}1$ (trang chiếu Stanford CS246 2017, Streams 1, tr.28), (a) cho $D_1=1$, $D_2=1{,}9$, $D_3=2{,}71$, và theo (b) $D_r=10(1-0{,}9^r)$ tăng tới 10 mà không đạt.
-
-::: example Ví dụ 09.18 (Điểm của bốn phần tử)
-**Dữ kiện.** Dòng mười lăm phần tử của Ví dụ 09.1, $c=1/2$; phần tử ở vị trí $i$ có tuổi $15-i$ và trọng số $2^{-(15-i)}$.
-
-**Tính.** $\mathrm a$ ở vị trí 1, 6, 9, 13, 14, tuổi $i=14,9,6,2,1$:
-$$
-D_{15}(\mathrm a)=\sum_{i\in\{1,2,6,9,14\}}2^{-i}=\frac{12\,577}{16\,384}\approx0{,}768 .
-$$
-$\mathrm b$ ở vị trí 2, 4, 10, 15, tuổi 13, 11, 5, 0: $D_{15}(\mathrm b)=1+2^{-5}+2^{-11}+2^{-13}=8\,453/8\,192\approx1{,}032$. Tương tự $D_{15}(\mathrm c)=2^{-3}+2^{-8}+2^{-12}\approx0{,}129$ và $D_{15}(\mathrm d)=2^{-4}+2^{-7}+2^{-10}\approx0{,}071$.
-
-**Diễn giải.** $\mathrm b$ đứng đầu dù $f_{\mathrm a}=5>f_{\mathrm b}=4$, vì $\mathrm b$ vừa xuất hiện ở vị trí cuối. Đây là câu trả lời cho câu hỏi thứ năm của Ví dụ 09.1 với $c=1/2$.
-
-**Kiểm tra lại.** Tổng bốn điểm bằng $32\,767/16\,384=2(1-2^{-15})<2=1/c$, đúng Mệnh đề 09.53(c).
-:::
-
-![Đồ thị cột trọng số theo tuổi phần tử, tuổi 30 bên trái, tuổi 0 (hiện tại) bên phải, với c bằng 0,1: tuổi 0 cao 1, tuổi 1 cao 0,9, tuổi 5 cao 0,59, tuổi 10 cao 0,35, tuổi 20 cao 0,12, tuổi 30 cao 0,04. Khung nét đứt cao 1 phủ 10 tuổi cuối, nhãn cửa sổ cố định độ dài 1/c bằng 10, trọng số 1 bên trong, 0 bên ngoài.](img/lec-09/cua-so-suy-giam.svg)
-
-::: remark Nhận xét 09.54 (So với cửa sổ trượt cùng tổng trọng số)
-Hình so hai cách cân với $c=0{,}1$ (MMDS Hình 4.4, tr.158). Cửa sổ trượt độ dài $1/c$ cho trọng số 1 cho $1/c$ phần tử mới nhất và 0 cho phần còn lại, tổng trọng số $1/c$, bằng giới hạn ở Mệnh đề 09.53(b); cửa sổ suy giảm trải tổng đó lên mọi tuổi, và phần tử ở tuổi $1/c$ còn trọng số $(1-c)^{1/c}\le e^{-1}\approx0{,}37$. Với $c=10^{-9}$, nó xấp xỉ cửa sổ $10^9$ phần tử gần nhất (MMDS tr.159) mà không cần biết phần tử nào rời đi.
-:::
-
-<!-- note-topic-id: lec-09-topic-22 -->
-### 6.2 Duy trì các phần tử phổ biến
-
-Giữ $D_r(u)$ cho mọi $u$ tốn $d$ số. Một cách trực quan, tổng mọi điểm nhỏ hơn $1/c$ (Mệnh đề 09.53(c)), nên chỉ ít phần tử có điểm lớn, và các phần tử còn lại có thể quên mà chỉ mất phần điểm nhỏ.
-
-Để tìm các phần tử phổ biến (most popular elements), chúng ta chỉ giữ điểm đạt một ngưỡng (MMDS §4.7.3, tr.159). Ký hiệu $\widehat D_r(u)$ là điểm được duy trì của $u$ sau $r$ phần tử; ví dụ sau dùng ngưỡng $\theta=1/2$.
-
-::: example Ví dụ 09.19 (Vết chạy với $c=1/2$, ngưỡng $1/2$)
-**Dữ kiện.** Dòng mười lăm phần tử của Ví dụ 09.1; $c=1/2$; ngưỡng $\theta=1/2$. Mỗi bước: nhân mọi điểm đang giữ với $1/2$; cộng 1 vào điểm của phần tử vừa đến, hoặc tạo điểm 1 nếu chưa có; xóa mọi điểm nhỏ hơn $1/2$.
-
-**Vết chạy.**
-
-| $r$ | $x_r$ | điểm được giữ sau bước $r$ | bị xóa |
-|---:|---|---|---|
-| 1 | $\mathrm a$ | $\mathrm a:1$ | — |
-| 2 | $\mathrm b$ | $\mathrm a:1/2$, $\mathrm b:1$ | — |
-| 3 | $\mathrm c$ | $\mathrm b:1/2$, $\mathrm c:1$ | $\mathrm a$ ($1/4$) |
-| 4 | $\mathrm b$ | $\mathrm b:5/4$, $\mathrm c:1/2$ | — |
-| 5 | $\mathrm d$ | $\mathrm b:5/8$, $\mathrm d:1$ | $\mathrm c$ ($1/4$) |
-| 6 | $\mathrm a$ | $\mathrm d:1/2$, $\mathrm a:1$ | $\mathrm b$ ($5/16$) |
-| 7–13 | $\mathrm c,\mathrm d,\mathrm a,\mathrm b,\mathrm d,\mathrm c,\mathrm a$ | phần tử trước $1/2$, phần tử vừa đến $1$ | phần tử có điểm $1/4$ |
-| 14 | $\mathrm a$ | $\mathrm a:3/2$ | $\mathrm c$ ($1/4$) |
-| 15 | $\mathrm b$ | $\mathrm a:3/4$, $\mathrm b:1$ | — |
-
-Ở các bước 7 đến 13, phần tử vừa đến luôn khác hai phần tử trước nó, nên mỗi bước giữ đúng hai điểm: $1/2$ cho phần tử của bước trước và 1 cho phần tử vừa đến.
-
-**Diễn giải.** Thuật toán luôn giữ nhiều nhất hai điểm. Cuối dòng, $\widehat D_{15}(\mathrm b)=1$, $\widehat D_{15}(\mathrm a)=3/4$, so với điểm thật $1{,}032$ và $0{,}768$ (Ví dụ 09.18): phần dư mất khi điểm bị xóa rồi tạo lại.
-
-**Kiểm tra lại.** Bước 14: $\mathrm c:1/2\to1/4$ bị xóa, $\mathrm a:1\to1/2+1=3/2$. Bước 15: $\mathrm a:3/4$, $\mathrm b$ mới $1$.
-:::
-
-::: algorithm Thuật toán 09.55 (Phần tử phổ biến trong cửa sổ suy giảm)
-**Đầu vào.** Dòng $x_1,x_2,\ldots$ gồm phần tử của $\mathcal U$; hằng số suy giảm $c\in(0,1)$; ngưỡng $\theta\in(0,1)$, ví dụ $\theta=1/2$.
-
-**Đầu ra.** Khi có truy vấn, tập phần tử đang được theo dõi cùng điểm được duy trì $\widehat D_r(u)$.
-
-**Giả thiết.** Phép nhân và phép cộng số thực tính là $O(1)$.
-
-1. Khởi tạo tập điểm rỗng.
-2. Khi $x_r$ đến: nhân mọi điểm đang giữ với $1-c$.
-3. Nếu $x_r$ đang được theo dõi, cộng 1 vào điểm của nó; nếu không, tạo điểm $\widehat D_r(x_r)=1$.
-4. Xóa mọi điểm nhỏ hơn $\theta$.
-
-**Dừng.** Mỗi phần tử được xử lý sau một lượt qua các điểm đang giữ.
-
-**Trường hợp biên.** Phần tử vừa tạo có điểm $1>\theta$, nên không bị xóa ở bước của chính nó.
-
-**Chi phí.** Mô hình: điểm giữ trong bảng băm, mỗi phép nhân, cộng, tra, xóa tốn $O(1)$; trường hợp xấu nhất, $\Lambda<1/(c\theta)$ điểm đang giữ (Định lý 09.56).
-
-| Bước | Số lần mỗi phần tử | Chi phí mỗi lần | Đóng góp |
-|---|---|---|---|
-| nhân điểm (bước 2) | $\Lambda$ | $O(1)$ | $O(1/(c\theta))$ |
-| cộng hoặc tạo điểm (bước 3) | 1 | $O(1)$ | $O(1)$ |
-| xóa điểm nhỏ (bước 4) | $\Lambda+1$ phép kiểm | $O(1)$ | $O(1/(c\theta))$ |
-
-Bộ nhớ nhỏ hơn $1/(c\theta)$ cặp (phần tử, điểm).
-:::
-
-Phép quyết định là bước 4: chỉ những phần tử có điểm đạt ngưỡng được giữ. Ví dụ 09.19 là một lượt chạy với $c=\theta=1/2$. Định lý sau cho cận số điểm được giữ, và cận này không phụ thuộc $d$.
-
-::: theorem Định lý 09.56 (Số điểm được duy trì)
-**Giả thiết.** Thuật toán 09.55 với $c\in(0,1)$ và $\theta>0$ chạy trên dòng $x_1,\ldots,x_r$.
-
-**Kết luận.**
-
-- (a) Với mọi $u$ đang được theo dõi, $\widehat D_r(u)\le D_r(u)$.
-- (b) Sau mỗi bước, số phần tử được theo dõi nhỏ hơn $1/(c\theta)$; với $\theta=1/2$, nhỏ hơn $2/c$.
-
-**Điều kiện áp dụng.** Tất định. Cận (b) đúng với mọi $\theta>0$. Với $\theta>1$ thuật toán không theo dõi phần tử nào; với $\theta=1$ nó chỉ giữ phần tử vừa đến, trừ khi một phần tử lặp lại liên tiếp.
-
-**Phạm vi.** Định lý chặn số điểm; nó không khẳng định mọi phần tử có $D_r(u)\ge\theta$ đều được theo dõi, vì điểm được duy trì có thể nhỏ hơn điểm thật.
-:::
-
-::: proof
-**Bước 1 (phần (a), quy nạp theo $r$).** Với $r=0$ không có điểm nào. Giả sử $\widehat D_{r-1}(u)\le D_{r-1}(u)$ cho mọi $u$ được theo dõi sau bước $r-1$. Xét $u$ được theo dõi sau bước $r$.
-
-- Nếu $u$ được theo dõi từ trước, bước 2 và 3 cho, với $\iota_r=\mathbf 1[x_r=u]$,
-$$
-\begin{aligned}
-&\widehat D_r(u)\\
-&\quad=(1-c)\widehat D_{r-1}(u)+\iota_r\\
-&\quad\le(1-c)D_{r-1}(u)+\iota_r\\
-&\quad=D_r(u),
-\end{aligned}
-$$
-trong đó bất đẳng thức dùng giả thiết quy nạp và đẳng thức cuối dùng Mệnh đề 09.53(a).
-- Nếu $u$ được tạo ở bước $r$, thì $u=x_r$ và $\widehat D_r(u)=1\le(1-c)D_{r-1}(u)+1=D_r(u)$, vì $D_{r-1}(u)\ge0$.
-
-Bước 4 chỉ xóa điểm, không đổi các điểm còn lại.
-
-**Bước 2 (tổng các điểm được giữ).** Theo Bước 1 và Mệnh đề 09.53(c),
-$$
-\begin{aligned}
-&\sum_{u\ \text{theo dõi}}\widehat D_r(u)\\
-&\quad\le\sum_{u\ \text{theo dõi}}D_r(u)\\
-&\quad\le\sum_{u\in\mathcal U}D_r(u)\\
-&\quad=\frac{1-(1-c)^r}{c}<\frac1c.
-\end{aligned}
-$$
-
-Ba quan hệ lần lượt dùng Bước 1, việc thêm các số hạng không âm và Mệnh đề 09.53(c).
-
-**Bước 3 (đếm).** Sau bước 4, mọi điểm được giữ đều $\ge\theta$. Nếu có $\Lambda$ phần tử được theo dõi thì $\Lambda\theta\le\sum\widehat D_r(u)<1/c$, nên $\Lambda<1/(c\theta)$.
-
-**Bước 4 (vì sao cần $\theta<1$).** Phần tử mới có điểm 1. Nếu $\theta>1$, nó bị xóa ngay ở bước 4, và không phần tử nào được theo dõi. Nếu $\theta=1$, nó sống qua bước của mình nhưng bị xóa ở bước kế tiếp, khi điểm thành $1-c<1$, trừ khi nó xuất hiện lại ngay. $\square$
-:::
-
-Với $c=10^{-9}$ và ngưỡng $1/2$, thuật toán giữ ít hơn $2\cdot10^9$ điểm, bất kể có bao nhiêu phần tử phân biệt; cận chỉ có tác dụng khi số phần tử phân biệt vượt xa $1/(c\theta)$ (MMDS chú thích 6, tr.159), vì số điểm không bao giờ vượt $d$.
-
-So với Mệnh đề 09.53, vốn giữ chính xác một tổng $D_r$, Định lý 09.56 đổi tính chính xác của từng điểm lấy bộ nhớ: điểm được duy trì chỉ là cận dưới của $D_r(u)$, nhưng số điểm không phụ thuộc $d$.
-
-Các giả thiết của kết quả có vai trò riêng, và mỗi giả thiết bị bỏ đều có phản ví dụ.
-
-- Bỏ bước 2 (không nhân với $1-c$): điểm thành tần suất $f_u$, và trên dòng gồm $r$ phần tử phân biệt thuật toán giữ $r$ điểm.
-- Bỏ bước 4 (không xóa): số điểm bằng $d$.
-
-Bước 1 dùng bước 2 của thuật toán và truy hồi của Mệnh đề 09.53; Bước 3 dùng bước 4 của thuật toán.
-
-::: remark Nhận xét 09.57 (Trong thực hành)
-Mỗi điểm là một cặp (mã phần tử, số thực) trong một bảng băm, và bước 2 nhân mọi điểm, nên thời gian mỗi phần tử tỷ lệ với số điểm đang giữ. Điểm được duy trì là cận dưới của điểm thật (Định lý 09.56(a)), nên thứ hạng có thể khác thứ hạng theo điểm thật.
-:::
-
-::: exercise Bài tập 09.8 (Ngưỡng $1/4$)
-Thuật toán 09.55 chạy với ngưỡng $\theta=1/4$.
-
-- (a) Với $c=10^{-6}$, chặn số điểm được giữ.
-- (b) Với $c=1/2$, chạy năm bước đầu trên dòng $\mathrm a,\mathrm b,\mathrm c,\mathrm b,\mathrm d$.
-:::
-
-::: hint
-(a) Định lý 09.56(b). (b) Một điểm bị xóa khi nhỏ hơn $1/4$.
-:::
-
-::: solution
-(a) Số điểm nhỏ hơn $1/(c\theta)=1/(10^{-6}\cdot1/4)=4\cdot10^6$.
-
-(b) Bước 1: $\mathrm a:1$. Bước 2: $\mathrm a:1/2$, $\mathrm b:1$. Bước 3: $\mathrm a:1/4$, $\mathrm b:1/2$, $\mathrm c:1$; điểm $1/4$ không nhỏ hơn $1/4$ nên giữ. Bước 4: $\mathrm a:1/8$ bị xóa, $\mathrm b:1/4+1=5/4$, $\mathrm c:1/2$. Bước 5: $\mathrm b:5/8$, $\mathrm c:1/4$, $\mathrm d:1$. Cận $1/(c\theta)=8$; thuật toán giữ nhiều nhất 3 điểm.
-
-**Kiểm tra lại.** Tổng điểm sau bước 5 là $5/8+1/4+1=15/8<2=1/c$.
-:::
-
-Như vậy, chúng ta đã thay biên cứng bằng trọng số $(1-c)^{\text{tuổi}}$ (Định nghĩa 09.52), cập nhật bằng một phép nhân và một phép cộng (Mệnh đề 09.53), và theo dõi phần tử phổ biến gần đây với ít hơn $1/(c\theta)$ điểm (Định lý 09.56). Tuy nhiên, năm phác thảo của chương có năm loại bảo đảm và năm bộ giả thiết khác nhau. Trong Mục 7, chúng ta dùng chúng cho một trang web có năm yêu cầu.
-
-<!-- note-topic-id: lec-09-topic-23 -->
-## 7. Chọn cấu trúc theo câu hỏi
-
-Một trang web cần năm đại lượng trên cùng dòng lượt truy cập, từ số người dùng phân biệt trong tháng đến các URL phổ biến gần đây (Ví dụ 09.20); mỗi yêu cầu cần một phác thảo có giả thiết kiểm được và chi phí chấp nhận được.
-
-### 7.1 Kết quả, giả thiết và chi phí
-
-Bảo đảm của chương thuộc ba loại: tất định (Bổ đề 09.35, Định lý 09.46, 09.56), xác suất theo phép chọn hàm băm (Định lý 09.10, 09.37) và kỳ vọng (Định lý 09.22). Các kết quả chính được gom trong bảng đầu, cùng giả thiết mà thiếu nó kết quả sai.
-
-| Kết quả | Giả thiết không được bỏ | Công thức hoặc thuật toán |
-|---|---|---|
-| Ngưỡng hai phía (Định lý 09.10) | giá trị băm đều; độc lập (cho phía dưới); $d\le2^L$ | $\Pr[2^R\ge\lambda d]\le1/\lambda$, $\Pr[2^R\le d/\lambda]\le e^{-\lambda/2}$ |
-| Mẹo trung vị (Bổ đề 09.14) | các ước lượng độc lập; $G$ là khoảng | $\Pr[M\notin G]\le(4\eta)^{g/2}$, có ích khi $\eta<1/4$ |
-| Biến AMS không chệch (Định lý 09.22) | $I$ đều; đếm ở hậu tố | $\mathbb E[r(2v_I-1)]=F_2$ |
-| Bảo đảm Count-Min (Định lý 09.37) | mỗi phần tử cộng 1; họ băm phổ dụng; các hàng độc lập | $f_u\le\widehat f_u$; thừa $\ge\varepsilon r/\kappa$ với xác suất $\le\delta$ |
-| Bộ nhớ DGIM (Mệnh đề 09.44) | sáu quy tắc; mốc phải trong cửa sổ | $\le2(\lfloor\log_2N\rfloor+1)$ thùng, $O(\log^2N)$ bit |
-| Cận 50% (Định lý 09.46) | quy tắc 1–6 | $\tfrac12y_k\le\widehat y_k\le\tfrac32y_k$ |
-| Số điểm được duy trì (Định lý 09.56) | nhân điểm với $1-c$; xóa điểm $<\theta$ | ít hơn $1/(c\theta)$ điểm |
-
-Các thuật toán được đặt cạnh nhau trong bảng thứ hai.
-
-| Thuật toán | Đại lượng | Bảo đảm | Bộ nhớ | Mỗi phần tử |
-|---|---|---|---|---|
-| Flajolet–Martin gộp (Thuật toán 09.13) | $F_0$ | xác suất, hai phía | $q\lceil\log_2(L+1)\rceil+1$ bit | $q$ phép băm |
-| AMS (Thuật toán 09.24) | $F_2$, $F_p$ | kỳ vọng | $s$ cặp (phần tử, bộ đếm), bộ đếm $r$ | $O(s)$ phép so sánh |
-| Count-Min (Thuật toán 09.34) | $f_u$ | một phía tất định, cận trên xác suất | $mt$ bộ đếm | $t$ phép băm, $t$ phép cộng |
-| DGIM (Thuật toán 09.45, 09.47) | $y_k$, $k\le N$ | tất định, sai số tương đối $\le50\%$ | $O(\log^2N)$ bit | xấu nhất $O(\log N)$, khấu hao $O(1)$ lượt gộp |
-| Cửa sổ suy giảm (Mệnh đề 09.53, Thuật toán 09.55) | $D_r$, $D_r(u)$ | $D_r$ chính xác; $\widehat D_r(u)\le D_r(u)$ | 1 số; ít hơn $1/(c\theta)$ điểm | $O(1)$; $O(1/(c\theta))$ |
-
-Hai bảng cho một quy trình chọn phác thảo gồm ba bước.
-
-1. **Xác định đại lượng và phạm vi thời gian.** Số phần tử phân biệt, độ lệch, tần suất từng phần tử, số sự kiện trong $N$ phần tử cuối, hay độ phổ biến có trọng số theo tuổi.
-2. **Kiểm giả thiết** của kết quả sẽ dùng theo cột giữa của bảng đầu: hàm băm có xấp xỉ được mô hình đều, độc lập không; dòng có chỉ cộng không; vị trí có được chọn đều không.
-3. **Đếm chi phí** với số liệu của bài toán theo bảng thứ hai, và so với lời giải chính xác của Nhận xét 09.3.
-
-### 7.2 Trả lời năm câu hỏi
-
-::: example Ví dụ 09.20 (Chọn phác thảo cho năm yêu cầu)
-**Dữ kiện.** Trên dòng lượt truy cập của một trang có năm yêu cầu: (a) số người dùng phân biệt trong tháng, nhận diện theo địa chỉ IP, với $d$ khoảng $10^6$; (b) phân bố lượt truy cập theo người dùng lệch đến đâu; (c) một địa chỉ cho trước gửi bao nhiêu yêu cầu, và địa chỉ nào gửi ít nhất $1\%$ số yêu cầu; (d) một URL được truy cập bao nhiêu lần trong $10^9$ lượt gần nhất; (e) các URL phổ biến gần đây.
+::: example Ví dụ 09.11 (Một bit 1 mới)
+**Dữ kiện.** Các thùng (cỡ, mốc phải) của Ví dụ 09.10: $(8,r-22)$, $(4,r-14)$, $(4,r-8)$, $(2,r-4)$, $(1,r-2)$, $(1,r-1)$. Bit 1 đến ở vị trí $r+1$; $N$ đủ lớn để không thùng nào hết hạn (Leskovec và cộng sự 2020, Ví dụ 4.13).
 
 **Tính.**
 
-| Yêu cầu | Đại lượng | Phác thảo | Kết quả dùng | Giả thiết cần kiểm | Chi phí |
-|---|---|---|---|---|---|
-| (a) | $F_0$ | Flajolet–Martin, gộp trung bình rồi trung vị | Định lý 09.10 cho từng hàm băm; Hệ quả 09.15 cho trung vị thuần (nhóm cỡ 1) | băm 64 bit xấp xỉ đều, độc lập | $q=420$, khoảng 368 byte |
-| (b) | $F_2$ | biến AMS với hồ chứa vị trí | Hệ quả 09.26 | $\xi$ đều; đủ nhiều biến | $s$ cặp (phần tử, bộ đếm) |
-| (c) | $f_u$; phần tử nặng $\kappa=100$ | Count-Min | Hệ quả 09.38 | các hàng độc lập; liệt kê ứng viên (Nhận xét 09.40) | $74\,000$ bộ đếm với $\varepsilon=0{,}1$, $\delta=0{,}01$, $r_{\max}=10^9$ |
-| (d) | $y_k$, $N=10^9$ | DGIM cho URL được hỏi | Mệnh đề 09.44, Định lý 09.46 | sáu quy tắc | khoảng 266 byte mỗi URL |
-| (e) | $D_r(u)$ | cửa sổ suy giảm, ngưỡng $1/2$ | Định lý 09.56 | chọn $c$ | không quá $d$ và ít hơn $2/c$ điểm |
+1. *Xóa thùng hết hạn:* không có.
+2. *Thêm thùng:* $(1,r+1)$. Có ba thùng cỡ 1, mốc $r-2$, $r-1$, $r+1$.
+3. *Gộp dây chuyền*, $\chi=0$: gộp hai thùng cũ nhất, mốc $r-2$ và $r-1$, thành $(2,r-1)$.
+4. *Gộp dây chuyền*, $\chi=1$: hai thùng cỡ 2, mốc $r-4$ và $r-1$; dừng.
 
-**Diễn giải.** Yêu cầu (b) không dùng Flajolet–Martin, vì hai dòng của Ví dụ 09.2 có cùng $F_0$; (c) không dùng AMS, vì $F_2$ không chỉ ra phần tử nặng; (d) không dùng Count-Min, vì tần suất tính trên toàn dòng; (e) không dùng DGIM, vì xếp hạng cần đọc biểu diễn của mọi URL ở mỗi truy vấn.
+Theo vị trí hiện tại $r'=r+1$, trạng thái mới là $(8,r'-23)$, $(4,r'-15)$, $(4,r'-9)$, $(2,r'-5)$, $(2,r'-2)$, $(1,r')$.
 
-**Kiểm tra lại.** (d): $60$ thùng $\times35$ bit $+30=2\,130$ bit, khoảng 266 byte, khớp Mệnh đề 09.44.
+Các cỡ từ mới về cũ là $1,2,2,4,4,8$, vẫn thỏa quy tắc 4 và 6.
 :::
 
-::: exercise Bài tập 09.9 (Chọn phác thảo theo câu hỏi)
-Chọn phác thảo, nêu kết quả bảo đảm và tính bộ nhớ: (a) số người dùng phân biệt xem từng trang trong tháng, trên $10^6$ trang, mỗi trang $d$ tới $10^6$ (MMDS §4.4.1, tr.142–143), với $g=21$ nhóm cỡ 20 và băm 64 bit; (b) số lượt vào mỗi URL trong $N=10^6$ lượt gần nhất, cho $10^4$ URL; (c) phim phổ biến hiện thời với $c=10^{-9}$, ngưỡng $1/2$ (MMDS §4.7.3, tr.159).
+![Trước khi gộp: cỡ 8, 4, 4, 2, 1, 1, 1, thùng cuối là bit 1 mới. Hai thùng cỡ 1 cũ nhất gộp thành một thùng cỡ 2. Sau cập nhật: cỡ 8, 4, 4, 2, 2, 1.](img/lec-09/note-dgim-cap-nhat.svg)
+
+Hai khung viền nét đứt trong hình là hai thùng cỡ 1 cũ nhất. Phép gộp phải chọn hai thùng cũ nhất: với các cỡ từ cũ sang mới $2,2,2,1$, gộp hai thùng cỡ 2 mới nhất cho $2,4,1$, và đi về quá khứ cỡ giảm từ 4 xuống 2, phá quy tắc 6.
+
+::: example Ví dụ 09.12 (Truy vấn mười vị trí cuối)
+**Dữ kiện.** Trạng thái của Ví dụ 09.10; $k=10$, tức các vị trí $r-9,\ldots,r$, bên phải đường nét đứt của hình trạng thái (Leskovec và cộng sự 2020, Ví dụ 4.12).
+
+**Tính.** *Tìm thùng biên:* các thùng có mốc phải $\ge r-9$ là $(4,r-8)$, $(2,r-4)$, $(1,r-2)$, $(1,r-1)$; thùng cũ nhất trong số đó là $b^*=(4,r-8)$. *Cộng thùng:* $T=2+1+1=4$, và $\widehat y_{10}=4+4/2=6$.
+
+Mười bit cuối là $0110010110$, có 5 bit 1, nên ước lượng thừa 1. Thùng $(4,r-8)$ có bit 1 ở $r-12$, $r-11$, $r-10$ ngoài hậu tố và chỉ mốc phải $r-8$ trong hậu tố, nên phần đoán một nửa, 2, thừa 1.
+:::
+
+Danh sách `thung` lưu các cặp `[cỡ, mốc phải]` từ cũ sang mới.
+
+```python fold
+class DGIM:
+    """DGIM cho cửa sổ độ dài N; thung: danh sách [cỡ, mốc phải] từ cũ sang mới."""
+
+    def __init__(self, N):
+        self.N, self.r, self.thung = N, 0, []
+
+    def xoa_thung_het_han(self):
+        """XÓA-THÙNG-HẾT-HẠN: bỏ thùng cũ nhất nếu mốc phải đã ra khỏi cửa sổ."""
+        if self.thung and self.thung[0][1] <= self.r - self.N:
+            self.thung.pop(0)
+
+    def them_thung(self):
+        """THÊM-THÙNG: thùng cỡ 1 cho bit 1 ở vị trí r."""
+        self.thung.append([1, self.r])
+
+    def gop_day_chuyen(self):
+        """GỘP-DÂY-CHUYỀN: khi có ba thùng cùng cỡ, gộp hai thùng cũ nhất."""
+        co = 1
+        while True:
+            cung_co = [i for i, (c, _) in enumerate(self.thung) if c == co]
+            if len(cung_co) < 3:
+                return
+            i, j = cung_co[0], cung_co[1]       # i cũ hơn j
+            self.thung[j] = [2 * co, self.thung[j][1]]
+            del self.thung[i]
+            co *= 2
+
+    def cap_nhat(self, bit):
+        """CẬP-NHẬT-DGIM: xóa thùng hết hạn; với bit 1, thêm thùng rồi gộp."""
+        self.r += 1
+        self.xoa_thung_het_han()
+        if bit == 1:
+            self.them_thung()
+            self.gop_day_chuyen()
+
+    def truy_van(self, k):
+        """TRUY-VẤN-DGIM: cộng đủ các thùng mới hơn b*, cộng một nửa b*."""
+        trong = [c for c, tau in self.thung if tau >= self.r - k + 1]
+        return sum(trong[1:]) + trong[0] / 2 if trong else 0
+
+
+d = DGIM(N=10**9)
+d.r, d.thung = 25, [[8, 3], [4, 11], [4, 17], [2, 21], [1, 23], [1, 24]]  # Ví dụ 09.10
+print(d.truy_van(10))   # 6.0, như Ví dụ 09.12
+d.cap_nhat(1)
+print(d.thung)          # [[8, 3], [4, 11], [4, 17], [2, 21], [2, 24], [1, 26]], như Ví dụ 09.11
+```
+
+Hàm `gop_day_chuyen` duyệt cả danh sách ở mỗi lượt gộp; bảng chi phí giả thiết mỗi lượt $O(1)$, đạt được khi giữ một danh sách cho mỗi cỡ.
+
+### 4.4 Đánh giá: tính đúng, bộ nhớ, sai số và chi phí
+
+::: theorem Định lý 09.32 (CẬP-NHẬT-DGIM giữ sáu quy tắc)
+**Giả thiết.** Trước bước $r$, các thùng là một biểu diễn DGIM của cửa sổ $r-N,\ldots,r-1$.
+
+**Kết luận.** Sau CẬP-NHẬT-DGIM($x_r$), các thùng là một biểu diễn DGIM của cửa sổ $r-N+1,\ldots,r$.
+:::
+
+::: proof
+**Xóa thùng hết hạn.** Chỉ thùng cũ nhất có thể có $\tau_b=r-N$, và mọi bit 1 của nó nằm ngoài cửa sổ mới, nên xóa nó không phá quy tắc 2. Thùng cũ nhất có cỡ lớn nhất (quy tắc 6), nên xóa nó giữ quy tắc 4; các quy tắc khác không bị ảnh hưởng.
+
+**Bit 0 và thêm thùng.** Với $x_r=0$, không gì đổi. Với $x_r=1$, thùng $(1,r)$ thỏa quy tắc 1, 5, phủ bit mới (quy tắc 2, 3) và là thùng mới nhất với cỡ nhỏ nhất (quy tắc 6).
+
+**Bất biến của vòng gộp.** Xét $\mathcal I_\chi$: quy tắc 1, 2, 3, 5, 6 thỏa; mỗi cỡ $2^i$ với $i<\chi$ có một hoặc hai thùng; cỡ $2^\chi$ có một đến ba thùng; các cỡ lớn hơn giữ số thùng như sau bước xóa. $\mathcal I_0$ đúng sau *thêm thùng*. Nếu cỡ $2^\chi$ có ba thùng $b'$, $b''$, $b'''$ từ cũ sang mới, chúng liền nhau theo thời gian (quy tắc 6), và giữa $b'$, $b''$ không có bit 1 (quy tắc 2); thùng gộp là đoạn từ đầu $b'$ tới $\tau_{b''}$, chứa đúng $2^{\chi+1}$ bit 1 và có mốc phải là bit 1. Mọi thùng cũ hơn $b'$ có cỡ ít nhất $2^{\chi+1}$, nên quy tắc 6 giữ. Sau lượt gộp, cỡ $2^\chi$ còn một thùng và cỡ $2^{\chi+1}$ thêm một thùng, nên $\mathcal I_{\chi+1}$ đúng.
+
+**Kết thúc.** Vòng lặp dừng khi cỡ $2^\chi$ có một hoặc hai thùng; khi đó $\mathcal I_\chi$ cho quy tắc 4, và mọi mốc phải nằm trong cửa sổ mới. $\square$
+:::
+
+::: proposition Mệnh đề 09.33 (Số thùng và bộ nhớ)
+**Giả thiết.** Một biểu diễn DGIM của cửa sổ độ dài $N\ge1$.
+
+**Kết luận.** Cỡ lớn nhất không vượt $2^{\lfloor\log_2N\rfloor}$, có nhiều nhất $2(\lfloor\log_2N\rfloor+1)$ thùng, mỗi thùng lưu bằng $\lceil\log_2N\rceil+\lceil\log_2(\lfloor\log_2N\rfloor+1)\rceil$ bit; tổng bộ nhớ là $O(\log^2N)$ bit, cộng $\lceil\log_2N\rceil$ bit cho $r\bmod N$.
+:::
+
+::: proof
+Gọi $b$ là một thùng cỡ lớn nhất $2^J$. Theo quy tắc 4 và 6, mỗi cỡ $2^0,\ldots,2^{J-1}$ có ít nhất một thùng mới hơn $b$, nằm trọn trong cửa sổ vì đứng sau $\tau_b$; chúng chứa ít nhất $1+2+\cdots+2^{J-1}=2^J-1$ bit 1. Cộng bit 1 ở $\tau_b$, cửa sổ có ít nhất $2^J$ bit 1, nên $2^J\le N$. Có nhiều nhất $\lfloor\log_2N\rfloor+1$ cỡ, mỗi cỡ hai thùng. Mốc phải lưu theo modulo $N$ cần $\lceil\log_2N\rceil$ bit, và cùng với $r\bmod N$ xác định vị trí thật vì cửa sổ có đúng $N$ vị trí liên tiếp; số mũ của cỡ cần $\lceil\log_2(\lfloor\log_2N\rfloor+1)\rceil$ bit. $\square$
+:::
+
+Với $N=10^9$: $\lfloor\log_2N\rfloor=29$, nhiều nhất 60 thùng, mỗi thùng $30+5=35$ bit, tổng $60\cdot35+30=2\,130$ bit, khoảng 266 byte so với 125 MB.
+
+::: theorem Định lý 09.34 (Cận sai số 50%)
+**Giả thiết.** Một biểu diễn DGIM; $1\le k\le N$.
+
+**Kết luận.** Nếu $y_k=0$ thì $\widehat y_k=0$. Nếu $y_k>0$ thì $\tfrac12\,y_k\le\widehat y_k\le\tfrac32\,y_k$.
+:::
+
+::: proof
+**Hậu tố gồm các thùng mới hơn và một phần của $b^*$.** Nếu $y_k=0$, không thùng nào có mốc phải trong hậu tố (quy tắc 1), và *tìm thùng biên* trả 0. Nếu $y_k>0$, bit 1 trong hậu tố thuộc một thùng có mốc phải sau nó (quy tắc 2), nên $b^*$ tồn tại. Các thùng mới hơn $b^*$ nằm trọn trong hậu tố, các thùng cũ hơn có mốc phải trước $r-k+1$, nên $y_k=T+\pi$, với $\pi$ là số bit 1 của $b^*$ trong hậu tố; theo quy tắc 1, $1\le\pi\le\lvert b^*\rvert=2^\mu$.
+
+**Phần cộng đủ lớn.** Theo quy tắc 4 và 6, mỗi cỡ $2^0,\ldots,2^{\mu-1}$ có ít nhất một thùng mới hơn $b^*$, nên $T\ge2^\mu-1$ và $y_k\ge2^\mu$.
+
+**Phần đoán sai ít.** $\widehat y_k-y_k=2^{\mu-1}-\pi$, nên $\lvert\widehat y_k-y_k\rvert\le2^{\mu-1}\le\frac12y_k$. $\square$
+:::
+
+Ước lượng thừa nhiều nhất khi $\pi=1$, như Ví dụ 09.12, và thiếu nhiều nhất khi $\pi=2^\mu$. Bảo đảm này tất định, đúng cho mọi dòng.
+
+::: proposition Mệnh đề 09.35 (Chi phí của CẬP-NHẬT-DGIM)
+**Giả thiết.** Thuật toán 09.31 chạy từ danh sách rỗng trên $x_1,\ldots,x_r$; mỗi lượt gộp tốn $O(1)$ phép.
+
+**Kết luận.**
+
+(a) Một bit 0 tốn $O(1)$ phép; một bit 1 gây nhiều nhất $\lfloor\log_2N\rfloor+1$ lượt gộp, tức $O(\log N)$ phép ở trường hợp xấu nhất.
+
+(b) Tổng số lượt gộp sau $r$ bit không vượt số bit 1 đã đến; chi phí khấu hao là nhiều nhất một lượt gộp cho mỗi bit 1.
+
+(c) Một truy vấn tốn $O(\log N)$ phép.
+:::
+
+::: proof
+**Phần (a).** Bit 0 chỉ chạy *xóa thùng hết hạn*. Một lượt gộp ở mức $\chi$ cần ba thùng cỡ $2^\chi$, ít nhất hai trong đó có từ trước bước $r$, nên $2^\chi$ không vượt cỡ lớn nhất của biểu diễn trước, tức $\chi\le\lfloor\log_2N\rfloor$ theo Mệnh đề 09.33; mỗi mức gộp nhiều nhất một lượt.
+
+**Phần (b), đếm số thùng.** Mỗi bit 1 tạo đúng một thùng; mỗi lượt gộp và mỗi lần hết hạn giảm số thùng đi 1. Số thùng sau $r$ bit bằng số bit 1 trừ số lượt gộp trừ số lần hết hạn, và không âm, nên số lượt gộp không vượt số bit 1.
+
+**Phần (c).** Truy vấn duyệt nhiều nhất $2(\lfloor\log_2N\rfloor+1)$ thùng (Mệnh đề 09.33). $\square$
+:::
+
+::: exercise Bài tập 09.5 (Hai bit 1 liên tiếp)
+Một biểu diễn DGIM có các thùng (cỡ, mốc phải), từ cũ sang mới: $(4,r-9)$, $(2,r-6)$, $(2,r-3)$, $(1,r-1)$; cửa sổ đủ dài để không thùng nào hết hạn. Bit 1 đến ở vị trí $r+1$ rồi $r+2$. Ghi trạng thái sau mỗi bit và các lượt gộp.
 :::
 
 ::: hint
-Theo ba bước của Mục 7.1, dùng Mệnh đề 09.16, Mệnh đề 09.44, Định lý 09.56.
+Sau bit thứ nhất có hai thùng cỡ 1. Sau bit thứ hai, *gộp dây chuyền* đi qua hai mức.
 :::
 
 ::: solution
-(a) $F_0$ trên toàn tháng: Thuật toán 09.13; chỉ từng hàm băm (Định lý 09.10) và trung vị thuần (Hệ quả 09.15) có cận định lượng; mỗi trang $420\cdot7+1=2\,941$ bit, khoảng 368 byte (Mệnh đề 09.16), tổng khoảng 368 MB. (b) $y_N$ của một dòng bit mỗi URL: DGIM, sai số tương đối không quá 50% (Định lý 09.46), nhiều nhất $2(19+1)=40$ thùng, mỗi thùng $20+5=25$ bit, cộng 20 bit cho $r\bmod N$, tức $1\,020$ bit mỗi URL (Mệnh đề 09.44), tổng khoảng $1{,}3$ MB. (c) $D_r(u)$: Thuật toán 09.55, ít hơn $2\cdot10^9$ điểm và không quá số phim (Định lý 09.56).
+**Bit 1 ở $r+1$.** *Thêm thùng* $(1,r+1)$; có hai thùng cỡ 1, không gộp. Trạng thái: $(4,r-9)$, $(2,r-6)$, $(2,r-3)$, $(1,r-1)$, $(1,r+1)$.
 
-**Kiểm tra lại.** $2\,941/8\approx368$; $1\,020\cdot10^4/8\approx1{,}3\cdot10^6$ byte.
+**Bit 1 ở $r+2$.** *Thêm thùng* $(1,r+2)$; ba thùng cỡ 1 có mốc $r-1$, $r+1$, $r+2$; gộp hai thùng cũ nhất thành $(2,r+1)$. Nay ba thùng cỡ 2 có mốc $r-6$, $r-3$, $r+1$; gộp hai thùng cũ nhất thành $(4,r-3)$. Hai thùng cỡ 4, dừng. Trạng thái: $(4,r-9)$, $(4,r-3)$, $(2,r+1)$, $(1,r+2)$.
+
+**Kiểm tra lại.** Tổng cỡ tăng từ $4+2+2+1=9$ lên $4+4+2+1=11$, đúng hai bit 1 mới; hai lượt gộp làm số thùng từ $4+2$ xuống $4$.
 :::
 
-Như vậy, năm câu hỏi của Mục 1 có năm phác thảo với bộ nhớ không tỷ lệ với $d$ hay $N$, mỗi phác thảo kèm một bảo đảm có điều kiện. Tuy nhiên, các bảo đảm xác suất và kỳ vọng được lấy theo phép chọn hàm băm hoặc vị trí, còn một lượt chạy dùng các hàm băm và vị trí đã cố định. Ba tình huống sau áp các phác thảo vào số liệu cụ thể.
+**Câu hỏi tự kiểm tra.**
 
-<!-- note-topic-id: lec-09-topic-24 -->
+1. Trong chứng minh Mệnh đề 09.29, vì sao phải đọc thêm $N-\nu$ bit trước khi so hai cửa sổ ở truy vấn $k=N$?
+2. Trong chứng minh Định lý 09.34, quy tắc nào cho $T\ge2^\mu-1$? Nếu bỏ quy tắc đó, cận nào hỏng?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Hai cửa sổ cùng trạng thái có thể có cùng tổng số bit 1, như $1001$ và $0101$. Đọc thêm $N-\nu$ bit đẩy bit khác nhau đầu tiên tới biên trái và đẩy mọi bit cũ hơn ra ngoài, nên hai tổng hơn kém nhau đúng 1.
+2. Quy tắc 4 (mọi cỡ nhỏ hơn có mặt) cùng quy tắc 6 (các thùng đó mới hơn $b^*$). Bỏ quy tắc 4, với một thùng cỡ 8 và một thùng cỡ 1 mới hơn, hậu tố chứa thùng cỡ 1 và đúng mốc phải của thùng cỡ 8 có $y_k=2$ nhưng $\widehat y_k=1+4=5$: cận 50% hỏng.
+
+:::
+
+Mỗi phần tử cần một biểu diễn DGIM riêng, nên theo dõi $10^8$ sản phẩm với $N=10^9$ tốn khoảng 266 byte nhân $10^8$, tức 26,6 GB. Cửa sổ còn có biên cứng: bit ở vị trí $r-N+1$ nặng như bit mới nhất, còn bit ở vị trí $r-N$ không được tính.
+
+<!-- note-topic-id: lec-09-topic-06 -->
+## 5. Cửa sổ suy giảm mũ và phần tử phổ biến
+
+Một cửa hàng có $10^8$ sản phẩm muốn biết sản phẩm nào đang được mua nhiều gần đây. Lượt mua càng cũ càng ít trọng số, và bộ nhớ không được tăng theo số sản phẩm.
+
+::: example Ví dụ 09.13 (Mười tuần so với một tuần)
+**Dữ kiện.** Phim A bán 1 nghìn vé mỗi tuần trong 10 tuần gần nhất; phim B bán 2 nghìn vé tuần gần nhất và không bán trước đó.
+
+**Tính.** Cửa sổ một tuần cho A là 1, B là 2. Nếu thay cửa sổ bằng trọng số $0{,}9^i$ cho tuần cách đây $i$ tuần, A có
+$$
+\begin{aligned}&1+0{,}9+\cdots+0{,}9^9\\&\ =\frac{1-0{,}9^{10}}{0{,}1}\approx6{,}51,\end{aligned}
+$$
+còn B vẫn có 2. Cửa sổ một tuần xếp B trên A; trọng số giảm theo tuổi xếp A trên B, vì A bán đều suốt mười tuần.
+:::
+
+![Cột theo tuần, từ tuần −9 tới tuần hiện nay: phim A mười cột cao 1, phim B một cột cao 2 ở tuần hiện nay. Khung nét đứt bao tuần hiện nay.](img/lec-09/suy-giam-hai-phim.svg)
+
+Trong hình, khung một tuần chỉ thấy cột 2 của B và một cột 1 của A; chín cột còn lại của A nằm ngoài khung.
+
+::: definition Định nghĩa 09.36 (Cửa sổ suy giảm mũ)
+Cho dòng số thực không âm $x_1,x_2,\ldots$ và hằng số suy giảm (decay constant) $c$ với $0<c<1$. **Cửa sổ suy giảm mũ** (exponentially decaying window) gán trọng số $(1-c)^i$ cho phần tử có tuổi $i$, tức $x_{r-i}$; tổng có trọng số sau $r$ phần tử là
+$$
+D_r=\sum_{i=0}^{r-1}x_{r-i}\,(1-c)^i,
+$$
+với $D_0=0$.
+Với dòng phần tử của $\mathcal U$, **điểm** của $u$, ký hiệu $D_r(u)$, là $D_r$ tính trên dòng $\mathbf 1[x_1=u],\mathbf 1[x_2=u],\ldots$.
+:::
+
+Phần tử càng cũ càng nhẹ nhưng không bị cắt hẳn. Ví dụ 09.13 là trường hợp $c=0{,}1$; khi $c\to0$, $D_r(u)$ tiến về $f_u$.
+
+::: proposition Mệnh đề 09.37 (Truy hồi và tổng trọng số)
+**Giả thiết.** Như Định nghĩa 09.36; $r\ge1$.
+
+**Kết luận.**
+
+(a) $D_r=(1-c)\,D_{r-1}+x_r$.
+
+(b) $\sum_{i=0}^{r-1}(1-c)^i=\bigl(1-(1-c)^r\bigr)/c<1/c$; do đó nếu mọi $x_i\in[0,1]$ thì $D_r<1/c$.
+
+(c) Với dòng phần tử, $\sum_{u\in\mathcal U}D_r(u)=\bigl(1-(1-c)^r\bigr)/c<1/c$.
+:::
+
+::: proof
+**Phần (a).** Tách số hạng $i=0$ rồi rút thừa số $1-c$: $D_r=x_r+(1-c)\sum_{i=1}^{r-1}x_{r-i}(1-c)^{i-1}=x_r+(1-c)D_{r-1}$.
+
+**Phần (b).** Tổng cấp số nhân công bội $1-c\ne1$, nhỏ hơn $1/c$ vì $(1-c)^r>0$; mỗi số hạng của $D_r$ không vượt $(1-c)^i$ khi $x_i\le1$.
+
+**Phần (c).** Đổi thứ tự tổng: $\sum_uD_r(u)=\sum_{i=0}^{r-1}(1-c)^i\sum_u\mathbf 1[x_{r-i}=u]$, và tổng trong bằng 1 vì mỗi vị trí mang đúng một phần tử. $\square$
+:::
+
+Theo (a), cập nhật $D_r$ tốn một phép nhân và một phép cộng, không cần biết phần tử nào rời đi. Với $x_i=1$ và $c=0{,}1$, $D_r=10(1-0{,}9^r)$ tăng tới 10 mà không đạt.
+
+![Cột trọng số theo tuổi với c bằng 0,1: 1 ở tuổi 0, 0,35 ở tuổi 10, 0,04 ở tuổi 30. Khung nét đứt cao 1 phủ 10 tuổi cuối.](img/lec-09/cua-so-suy-giam.svg)
+
+Với cùng tổng trọng số $1/c=10$, cửa sổ trượt cho trọng số 1 bên trong và 0 bên ngoài, còn cửa sổ suy giảm trải tổng đó lên mọi tuổi; ở tuổi 10 trọng số còn $0{,}9^{10}\approx0{,}35$.
+
+::: example Ví dụ 09.14 (Điểm của bốn phần tử)
+**Dữ kiện.** $c=1/2$, $r=15$; phần tử ở vị trí $i$ của Ví dụ 09.1 có tuổi $15-i$ và trọng số $2^{-(15-i)}$.
+
+**Tính.** Phần tử $\mathrm a$ ở vị trí 1, 6, 9, 13, 14, tuổi 14, 9, 6, 2, 1:
+$$
+\begin{aligned}D_{15}(\mathrm a)&=2^{-1}+2^{-2}+2^{-6}\\&\quad+2^{-9}+2^{-14}\\&=\frac{12\,577}{16\,384}\approx0{,}768 .\end{aligned}
+$$
+Phần tử $\mathrm b$ ở vị trí 2, 4, 10, 15, tuổi 13, 11, 5, 0: $D_{15}(\mathrm b)=1+2^{-5}+2^{-11}+2^{-13}=8\,453/8\,192\approx1{,}032$. Tương tự $D_{15}(\mathrm c)=2^{-3}+2^{-8}+2^{-12}\approx0{,}129$ và $D_{15}(\mathrm d)=2^{-4}+2^{-7}+2^{-10}\approx0{,}071$.
+
+Phần tử $\mathrm b$ đứng đầu dù $f_{\mathrm a}=5>f_{\mathrm b}=4$, vì $\mathrm b$ vừa xuất hiện ở vị trí cuối. Tổng bốn điểm là $2(1-2^{-15})<2=1/c$, đúng Mệnh đề 09.37(c).
+:::
+
+Bài toán **phần tử phổ biến** (popular elements) với ngưỡng $\theta$: sau mỗi phần tử, liệt kê các phần tử có $D_r(u)\ge\theta$ cùng điểm của chúng. Giữ $D_r(u)$ cho mọi $u$ tốn $d$ số. Theo Mệnh đề 09.37(c), tổng mọi điểm nhỏ hơn $1/c$, nên ít hơn $1/(c\theta)$ phần tử có điểm từ $\theta$ trở lên; thuật toán chỉ giữ các điểm đạt ngưỡng $\theta$ và quên phần còn lại, chấp nhận mất phần điểm nhỏ đó.
+
+::: algorithm Thuật toán 09.38 (Phần tử phổ biến: PHẦN-TỬ-PHỔ-BIẾN, NHÂN-SUY-GIẢM, CỘNG-ĐIỂM, XÓA-DƯỚI-NGƯỠNG)
+**Đầu vào.** Dòng $x_1,x_2,\ldots$ trên $\mathcal U$; hằng số suy giảm $c\in(0,1)$; ngưỡng $\theta\in(0,1)$.
+
+**Đầu ra.** Khi có truy vấn, các phần tử đang được theo dõi cùng điểm được giữ $\widehat D_r(u)$.
+
+**Giả thiết.** Các điểm giữ trong một bảng băm; mỗi phép nhân, cộng, tra, xóa tốn $O(1)$.
+
+**Các bước.**
+
+- PHẦN-TỬ-PHỔ-BIẾN($x_1,x_2,\ldots$; $c$, $\theta$): bảng điểm ban đầu rỗng; khi $x_r$ đến:
+  1. *nhân suy giảm:* NHÂN-SUY-GIẢM($c$).
+  2. *cộng điểm:* CỘNG-ĐIỂM($x_r$).
+  3. *xóa dưới ngưỡng:* XÓA-DƯỚI-NGƯỠNG($\theta$).
+- NHÂN-SUY-GIẢM($c$): nhân mọi điểm đang giữ với $1-c$.
+- CỘNG-ĐIỂM($x$): nếu $x$ đang được theo dõi, cộng 1 vào điểm của nó; nếu không, tạo điểm $1$ cho $x$.
+- XÓA-DƯỚI-NGƯỠNG($\theta$): xóa mọi điểm nhỏ hơn $\theta$.
+
+**Trường hợp biên.** Phần tử vừa tạo có điểm $1>\theta$, nên không bị xóa ở bước của chính nó.
+
+**Chi phí.** Với $\Lambda$ điểm đang giữ:
+
+| Bước | Số lần mỗi phần tử | Chi phí mỗi lần | Đóng góp |
+|---|---|---|---|
+| *nhân suy giảm* | $\Lambda$ | 1 phép nhân | $\Lambda$ |
+| *cộng điểm* | 1 | 1 phép tra và cộng | 1 |
+| *xóa dưới ngưỡng* | $\Lambda+1$ | 1 phép so | $\Lambda+1$ |
+
+Bộ nhớ: nhiều nhất $\Lambda+1$ cặp (phần tử, điểm) trong một bước; Định lý 09.39 chặn $\Lambda$ sau mỗi bước.
+:::
+
+::: example Ví dụ 09.15 (Chạy với $c=\theta=1/2$)
+**Dữ kiện.** Dòng của Ví dụ 09.1; $c=1/2$; $\theta=1/2$.
+
+**Tính.**
+
+| $r$ | $x_r$ | sau *nhân suy giảm* và *cộng điểm* | *xóa dưới ngưỡng* | điểm được giữ |
+|---:|---|---|---|---|
+| 1 | $\mathrm a$ | $\mathrm a:1$ | — | $\mathrm a:1$ |
+| 2 | $\mathrm b$ | $\mathrm a:1/2$, $\mathrm b:1$ | — | $\mathrm a:1/2$, $\mathrm b:1$ |
+| 3 | $\mathrm c$ | $\mathrm a:1/4$, $\mathrm b:1/2$, $\mathrm c:1$ | $\mathrm a$ | $\mathrm b:1/2$, $\mathrm c:1$ |
+| 4 | $\mathrm b$ | $\mathrm b:5/4$, $\mathrm c:1/2$ | — | $\mathrm b:5/4$, $\mathrm c:1/2$ |
+| 5 | $\mathrm d$ | $\mathrm b:5/8$, $\mathrm c:1/4$, $\mathrm d:1$ | $\mathrm c$ | $\mathrm b:5/8$, $\mathrm d:1$ |
+| 6 | $\mathrm a$ | $\mathrm b:5/16$, $\mathrm d:1/2$, $\mathrm a:1$ | $\mathrm b$ | $\mathrm d:1/2$, $\mathrm a:1$ |
+| 7–13 | $\mathrm c,\mathrm d,\mathrm a,\mathrm b,\mathrm d,\mathrm c,\mathrm a$ | điểm $1/4$, $1/2$, $1$ | điểm $1/4$ | phần tử trước: $1/2$; phần tử vừa đến: $1$ |
+| 14 | $\mathrm a$ | $\mathrm c:1/4$, $\mathrm a:3/2$ | $\mathrm c$ | $\mathrm a:3/2$ |
+| 15 | $\mathrm b$ | $\mathrm a:3/4$, $\mathrm b:1$ | — | $\mathrm a:3/4$, $\mathrm b:1$ |
+
+Thuật toán giữ nhiều nhất 2 điểm sau mỗi bước. Cuối dòng, điểm được giữ của $\mathrm b$ là 1 và của $\mathrm a$ là $3/4$, so với điểm thật $1{,}032$ và $0{,}768$ ở Ví dụ 09.14: phần điểm nhỏ mất khi điểm bị xóa rồi tạo lại.
+:::
+
+```python fold
+def nhan_suy_giam(diem, c):
+    """NHÂN-SUY-GIẢM: nhân mọi điểm đang giữ với 1 - c."""
+    for u in diem:
+        diem[u] *= 1 - c
+
+
+def cong_diem(diem, x):
+    """CỘNG-ĐIỂM: cộng 1 vào điểm của x; tạo điểm 1 nếu x chưa được theo dõi."""
+    diem[x] = diem.get(x, 0) + 1
+
+
+def xoa_duoi_nguong(diem, theta):
+    """XÓA-DƯỚI-NGƯỠNG: bỏ mọi điểm nhỏ hơn theta."""
+    for u in [u for u, v in diem.items() if v < theta]:
+        del diem[u]
+
+
+def phan_tu_pho_bien(dong, c, theta):
+    """PHẦN-TỬ-PHỔ-BIẾN: bảng điểm được giữ sau khi đọc cả dòng."""
+    diem = {}
+    for x in dong:
+        nhan_suy_giam(diem, c)
+        cong_diem(diem, x)
+        xoa_duoi_nguong(diem, theta)
+    return diem
+
+
+print(phan_tu_pho_bien("abcbdacdabdcaab", 0.5, 0.5))  # {'a': 0.75, 'b': 1}, như Ví dụ 09.15
+```
+
+::: theorem Định lý 09.39 (Số điểm được giữ)
+**Giả thiết.** Thuật toán 09.38 với $c\in(0,1)$, $\theta\in(0,1)$, chạy trên dòng $x_1,\ldots,x_r$.
+
+**Kết luận.**
+
+(a) Với mọi $u$ đang được theo dõi, $\widehat D_r(u)\le D_r(u)$.
+
+(b) Sau mỗi bước, số phần tử được theo dõi nhỏ hơn $1/(c\theta)$.
+:::
+
+::: proof
+**Điểm được giữ không vượt điểm thật, quy nạp theo $r$.** Nếu $u$ được theo dõi từ trước, *nhân suy giảm* và *cộng điểm* cho
+$$
+\begin{aligned}\widehat D_r(u)&=(1-c)\widehat D_{r-1}(u)\\&\quad+\mathbf 1[x_r=u]\\&\le(1-c)D_{r-1}(u)\\&\quad+\mathbf 1[x_r=u]\\&=D_r(u),\end{aligned}
+$$
+theo giả thiết quy nạp và Mệnh đề 09.37(a). Nếu $u$ được tạo ở bước $r$, thì $u=x_r$ và $\widehat D_r(u)=1\le D_r(u)$. *Xóa dưới ngưỡng* không đổi các điểm còn lại.
+
+**Đếm.** Sau *xóa dưới ngưỡng*, mọi điểm được giữ đều $\ge\theta$. Gọi $\mathcal T$ là tập $\Lambda$ phần tử được theo dõi; theo (a) và Mệnh đề 09.37(c),
+$$
+\begin{aligned}\Lambda\theta&\le\sum_{u\in\mathcal T}\widehat D_r(u)\\&\le\sum_{u\in\mathcal U}D_r(u)<\frac1c,\end{aligned}
+$$
+nên $\Lambda<1/(c\theta)$. $\square$
+:::
+
+Với $c=\theta=1/2$, cận là $\Lambda<4$, còn Ví dụ 09.15 giữ nhiều nhất 2 điểm. Với $c=10^{-6}$ và $\theta=1/2$, thuật toán giữ ít hơn $2\cdot10^6$ điểm bất kể $d$; với $10^8$ sản phẩm, đó là ít hơn $2\%$ số sản phẩm. Bỏ *nhân suy giảm* thì điểm thành tần suất, và trên dòng gồm $r$ phần tử phân biệt thuật toán giữ $r$ điểm.
+
+::: remark Nhận xét 09.40 (Trong thực hành)
+Nhân Linux tính tải trung bình bằng truy hồi `a1 = a0 * e + a * (1 - e)` trên số tác vụ `nr_running + nr_uninterruptible`, với hệ số `e` bằng $1-c$; đó là truy hồi của Mệnh đề 09.37(a) với số đo mới nhân thêm $c$, nên giá trị bằng $c\,D_r$ (mã nguồn Linux, `kernel/sched/loadavg.c`).
+:::
+
+::: exercise Bài tập 09.6 (Ngưỡng $1/4$)
+Thuật toán 09.38 chạy với $\theta=1/4$ và $c=1/2$ trên dòng $\mathrm a,\mathrm b,\mathrm c,\mathrm b,\mathrm d$. Ghi các điểm được giữ sau mỗi bước.
+:::
+
+::: hint
+Một điểm bị xóa khi nhỏ hơn $1/4$; điểm bằng đúng $1/4$ được giữ.
+:::
+
+::: solution
+Sau $r=1$: $\mathrm a:1$. Sau $r=2$: $\mathrm a:1/2$, $\mathrm b:1$. Sau $r=3$: $\mathrm a:1/4$, $\mathrm b:1/2$, $\mathrm c:1$; điểm $1/4$ không nhỏ hơn $1/4$ nên giữ. Sau $r=4$: $\mathrm a:1/8$ bị xóa, $\mathrm b:1/4+1=5/4$, $\mathrm c:1/2$. Sau $r=5$: $\mathrm b:5/8$, $\mathrm c:1/4$, $\mathrm d:1$.
+
+**Kiểm tra lại.** Tổng điểm sau $r=5$ là $5/8+1/4+1=15/8<2=1/c$; số điểm 3 nhỏ hơn cận $1/(c\theta)=8$.
+:::
+
+**Câu hỏi tự kiểm tra.**
+
+1. Nếu mỗi phần tử $x_r$ cộng vào điểm của nó một trọng số $w_r\ge0$ tùy ý thay cho 1, bước nào trong chứng minh Định lý 09.39 hỏng, và vì sao?
+2. Vì sao điểm được giữ của $\mathrm a$ ở Ví dụ 09.15 nhỏ hơn điểm thật?
+
+::: solution Lời giải câu hỏi tự kiểm tra
+1. Bước đếm. Mệnh đề 09.37(c) dùng việc mỗi vị trí góp đúng 1 vào tổng các điểm; với trọng số $w_r$, tổng thành $\sum_{i=0}^{r-1}w_{r-i}(1-c)^i$, không bị chặn bởi $1/c$ khi các $w_r$ lớn tùy ý, nên $\Lambda\theta$ không còn bị chặn.
+2. Điểm của $\mathrm a$ bị xóa sau $r=3$, $8$ và $11$, mỗi lần khi xuống $1/4$, rồi được tạo lại bằng 1. Điểm cuối $3/4=2^{-2}+2^{-1}$ chỉ còn phần của hai lần xuất hiện ở vị trí 13 và 14; phần $2^{-14}+2^{-9}+2^{-6}$ của các vị trí 1, 6, 9 đã mất.
+:::
+
+Điểm được giữ có thể nhỏ hơn điểm thật, như $3/4$ so với $0{,}768$ của $\mathrm a$ ở Ví dụ 09.15; khi phần thiếu đó đủ lớn, một phần tử có $D_r(u)\ge\theta$ có điểm được giữ dưới $\theta$ và bị xóa.
+<!-- note-collapsed -->
+<!-- note-topic-id: lec-09-topic-07 -->
+## Đọc thêm: giảm sai số của DGIM
+
+::: remark Nhận xét 09.41 (Giảm sai số của DGIM)
+Thay quy tắc 4 bằng quy tắc sau, với $\omega\ge3$: mỗi cỡ có $\omega-1$ hoặc $\omega$ thùng, trừ cỡ 1 và cỡ lớn nhất đang có, mỗi cỡ này có từ 1 đến $\omega$ thùng; khi có $\omega+1$ thùng cùng cỡ thì gộp hai thùng cũ nhất (Leskovec và cộng sự 2020, §4.6.6). Số thùng của một cỡ chỉ giảm trong hai trường hợp: khi gộp, và sau đó còn $\omega-1$ thùng; khi thùng cũ nhất hết hạn, và thùng đó có cỡ lớn nhất. Một cỡ lớn hơn chỉ xuất hiện qua một lần gộp như vậy, nên mọi cỡ nhỏ hơn cỡ lớn nhất có ít nhất $\omega-1$ thùng.
+
+Truy vấn cộng đủ thùng biên $b^*$ khi nó có cỡ 1 và cộng một nửa khi cỡ lớn hơn. Khi $b^*$ có cỡ $2^\mu\ge2$, nó góp sai số tối đa $2^{\mu-1}$; các thùng mới hơn có cỡ $1,2,\ldots,2^{\mu-1}$, mỗi cỡ ít nhất $\omega-1$ thùng, nên chứa ít nhất $(\omega-1)(2^\mu-1)$ bit 1, cộng thêm ít nhất 1 bit 1 của $b^*$. Do đó sai số tương đối không vượt
+$$
+\frac{2^{\mu-1}}{(\omega-1)(2^\mu-1)+1}\le\frac1{\omega-1}.
+$$
+Nếu thùng biên cỡ 1 vẫn chỉ được cộng một nửa, sai số đạt $1/2$ với mọi $\omega$: hậu tố chỉ chứa bit 1 của thùng đó cho $y_k=1$, $\widehat y_k=1/2$. Bộ nhớ là $O(\omega\log^2N)$ bit.
+:::
+
+<!-- note-topic-id: lec-09-topic-08 -->
 ## Tình huống áp dụng và ứng dụng
 
-Tình huống 09.1 chạy trên các giá trị băm cố định và minh họa phép lấy cực đại của Mệnh đề 09.7(b). Tình huống 09.2 thỏa giả thiết của các kết quả được dùng. Tình huống 09.3 vi phạm giả thiết $I$ đều trên $\{1,\ldots,r\}$ của Định lý 09.22.
+::: application Tình huống 09.1 (Số đỉnh lân cận trong mạng xã hội)
+**Bài toán và dữ liệu.** Mức ảnh hưởng của người dùng $\mathrm E$ được đo bằng số đỉnh lân cận $\lvert\mathcal N(\mathrm E,\Delta)\rvert$, số người cách $\mathrm E$ không quá $\Delta$ bước (Ullman 2017, *Mining Data Streams* phần 2, trang chiếu 32–38). Đồ thị bảy đỉnh có các cạnh $\mathrm A$–$\mathrm B$, $\mathrm A$–$\mathrm C$, $\mathrm B$–$\mathrm C$, $\mathrm B$–$\mathrm D$, $\mathrm D$–$\mathrm E$, $\mathrm D$–$\mathrm F$, $\mathrm D$–$\mathrm G$, $\mathrm E$–$\mathrm F$, $\mathrm F$–$\mathrm G$. Lân cận của $\mathrm E$ là $\{\mathrm E\}$, $\{\mathrm D,\mathrm E,\mathrm F\}$, $\{\mathrm B,\mathrm D,\mathrm E,\mathrm F,\mathrm G\}$ và cả bảy đỉnh khi $\Delta=0,1,2,3$, tức $1,3,5,7$ đỉnh. Trên đồ thị hàng tỷ đỉnh, giữ và hợp các tập lân cận tốn bộ nhớ tỷ lệ với số đỉnh của chúng.
 
-::: application Tình huống 09.1 (Cỡ lân cận trong mạng xã hội)
-**Bài toán và dữ liệu.** "Ảnh hưởng" của người dùng $\mathrm E$ được đo bằng cỡ lân cận $\lvert\mathcal N(\mathrm E,\Delta)\rvert$, số người cách $\mathrm E$ không quá $\Delta$ bước (Stanford CS246 2017, Streams 2, tr.32–38). Đồ thị bảy đỉnh có các cạnh $\mathrm{A}$–$\mathrm B$, $\mathrm A$–$\mathrm C$, $\mathrm B$–$\mathrm C$, $\mathrm B$–$\mathrm D$, $\mathrm D$–$\mathrm E$, $\mathrm D$–$\mathrm F$, $\mathrm D$–$\mathrm G$, $\mathrm E$–$\mathrm F$, $\mathrm F$–$\mathrm G$. Lân cận của $\mathrm E$ là $\{\mathrm E\}$ khi $\Delta=0$, $\{\mathrm D,\mathrm E,\mathrm F\}$ khi $\Delta=1$, $\{\mathrm B,\mathrm D,\mathrm E,\mathrm F,\mathrm G\}$ khi $\Delta=2$ và cả bảy đỉnh khi $\Delta=3$; cỡ là $1,3,5,7$. Trên đồ thị lớn, giữ và hợp các tập lân cận không khả thi (tr.35).
-
-**Mô hình hóa.** Cỡ lân cận là $F_0$ của tập đỉnh trong lân cận. Viết $u'\sim u$ khi $u'$ kề $u$. Vì $\mathcal N(u,\Delta)=\{u\}\cup\bigcup_{u'\sim u}\mathcal N(u',\Delta-1)$, Mệnh đề 09.7(b) cho truy hồi $R(u,\Delta)=\max\bigl(\rho(h(u)),\max_{u'\sim u}R(u',\Delta-1)\bigr)$ (Streams 2, tr.37), và ước lượng là $2^{R(\mathrm E,\Delta)}$.
-
-**Kiểm giả thiết.** Mọi đỉnh dùng cùng hàm $h$ tất định, nên phép hợp tập ứng với phép max (Mệnh đề 09.7); các giá trị băm ở phần Áp dụng cho sẵn và cố định, nên Định lý 09.10 không cho xác suất nào về lượt chạy này.
-
-**Áp dụng.** Với các giá trị băm 5 bit cho sẵn $00110$, $00111$, $01000$, $01001$, $01010$, $01011$, $01100$ của $\mathrm A,\ldots,\mathrm G$, độ dài đuôi là $\mathrm A:1$, $\mathrm B:0$, $\mathrm C:3$, $\mathrm D:0$, $\mathrm E:1$, $\mathrm F:0$, $\mathrm G:2$. Truy hồi cho $R(\mathrm E,\Delta)=1,1,2,3$, ước lượng $2,2,4,8$ so với cỡ thật $1,3,5,7$.
-
-**Chi phí.** Mỗi mức $\Delta$ là một lượt qua mọi cạnh, mỗi cạnh một phép max cho mỗi hàm băm: $O(q)$ phép cho mỗi cạnh ở mỗi mức. Bộ nhớ là $2q$ số nhỏ cho mỗi đỉnh, vì cần giữ hai mức liên tiếp $R(\cdot,\Delta-1)$ và $R(\cdot,\Delta)$ (Mệnh đề 09.16).
-
-**Diễn giải và giới hạn.** Một hàm băm cho cỡ đúng bậc nhưng lệch tới 2 lần; gộp $q$ hàm bằng Thuật toán 09.13 giảm sai lệch (Streams 2, tr.38). Ước lượng không liệt kê được các đỉnh trong lân cận.
-
-**Dẫn ngược lý thuyết.** Định nghĩa 09.5, Mệnh đề 09.7, Định lý 09.10, Thuật toán 09.13, Mệnh đề 09.16.
-:::
-
-::: application Tình huống 09.2 (Lượt truy cập URL gần đây: DGIM và cửa sổ suy giảm)
-**Bài toán và dữ liệu.** Trang web có $10^6$ URL, cần số lượt truy cập mỗi URL trong $N=10^9$ lượt gần nhất (Streams 1, tr.13) và danh sách URL phổ biến gần đây.
-
-**Mô hình hóa và kiểm giả thiết.** Mỗi URL có một dòng bit, và câu hỏi thứ nhất là $y_N$ của dòng đó; Thuật toán 09.47 giữ sáu quy tắc (Định lý 09.48), nên Định lý 09.46 áp dụng. Câu hỏi thứ hai là các URL có điểm $D_r(u)$ đạt ngưỡng $\theta=1/2$, với $c=10^{-9}$ ứng với khoảng $10^9$ lượt gần nhất (Nhận xét 09.54); Thuật toán 09.55 không cần giả thiết xác suất.
-
-**Áp dụng và chi phí.** DGIM: nhiều nhất 60 thùng, khoảng 266 byte mỗi URL (Mệnh đề 09.44), tổng khoảng 266 MB, sai số tương đối $\le50\%$. Lời giải chính xác giữ $N$ mã URL cuối trong một bộ đệm vòng, $10^9\cdot20$ bit $=2{,}5$ GB, cùng một bộ đếm 30 bit cho mỗi URL, tức khoảng 9 lần DGIM.
-
-Mỗi lượt truy cập là bit 1 cho một URL và bit 0 cho mọi URL khác, nên chạy bước hết hạn của Thuật toán 09.47 cho mọi dòng tốn $10^6$ phép kiểm mỗi lượt.
-
-Cửa sổ suy giảm giữ không quá $\min(d,1/(c\theta))=\min(10^6,\,2\cdot10^9)=10^6$ điểm, nên cận của Định lý 09.56 không có tác dụng và có thể giữ $D_r(u)$ chính xác cho mọi URL.
-
-**Diễn giải và giới hạn.** DGIM đếm lượt trong $N$ lượt cuối với cận tất định; cửa sổ suy giảm đo một đại lượng khác, độ phổ biến có trọng số, và mỗi lượt truy cập phải nhân mọi điểm đang giữ.
-
-**Dẫn ngược lý thuyết.** Mệnh đề 09.44, Thuật toán 09.45, 09.47, Định lý 09.46, 09.48, Định nghĩa 09.52, Thuật toán 09.55, Định lý 09.56.
-:::
-
-::: application Tình huống 09.3 (Ước lượng mômen khi vị trí được chọn một lần)
-**Bài toán và dữ liệu.** Để khỏi rút số ngẫu nhiên cho mọi phần tử, một hệ thống ước lượng $F_2$ bằng biến AMS chọn vị trí đều trong $r_0$ phần tử đầu rồi giữ các biến đó mãi. Dữ kiện: dòng $\mathrm{a},\mathrm{b},\mathrm{c},\mathrm{b},\mathrm{d},\mathrm{a},\mathrm{c},\mathrm{d},\mathrm{a},\mathrm{b},\mathrm{d},\mathrm{c},\mathrm{a},\mathrm{a},\mathrm{b}$, $r_0=5$, truy vấn tại $r=15$, $F_2=59$.
-
-**Kiểm giả thiết.** Định lý 09.22 cần $I$ đều trên $\{1,\ldots,r\}$ tại thời điểm hỏi. Ở đây $I$ đều trên $\{1,\ldots,5\}$, nên giả thiết bị vi phạm.
-
-**Hậu quả.** Với $v_1,\ldots,v_5=5,4,3,3,3$ (Ví dụ 09.8), kỳ vọng của một biến là
+**Mô hình và giả thiết.** Số đỉnh lân cận là $F_0$ của tập đỉnh trong lân cận. Viết $u'\sim u$ khi $u'$ kề $u$. Vì $\mathcal N(u,\Delta)=\{u\}\cup\bigcup_{u'\sim u}\mathcal N(u',\Delta-1)$ và trạng thái Flajolet–Martin của một hợp là cực đại các trạng thái (Mệnh đề 09.10), độ dài đuôi lớn nhất thỏa
 $$
-\begin{aligned}
-&\mathbb E[X]=\frac15\sum_{i=1}^{5}15\,(2v_i-1)\\
-&\quad=3\cdot(9+7+5+5+5)\\
-&\quad=93,
-\end{aligned}
+\begin{aligned}R(u,\Delta)&=\max\bigl(\rho(h(u)),\\&\qquad M(u,\Delta)\bigr),\end{aligned}
 $$
-lớn hơn $F_2=59$ khoảng $58\%$. Lấy trung bình nhiều biến không sửa được, vì mọi biến cùng lệch.
+với $M(u,\Delta)=\max_{u'\sim u}R(u',\Delta-1)$, và ước lượng là $2^{R(\mathrm E,\Delta)}$. Mọi đỉnh dùng cùng một hàm $h$ tất định; xác suất của Định lý 09.11 lấy theo phép chọn $h$ trước khi chạy.
 
-**Cách sửa, chi phí và giới hạn.** Thuật toán 09.24 tốn thêm một lần rút $\xi$ và nhiều nhất một lần ghi mỗi phần tử, và theo Hệ quả 09.26 trung bình các biến có kỳ vọng đúng $F_2$ ở mọi $r\ge s$; độ phân tán của một biến vẫn lớn (Ví dụ 09.8).
+**Áp dụng và chi phí.** Với giá trị băm 5 bit $00110$, $00111$, $01000$, $01001$, $01010$, $01011$, $01100$ của $\mathrm A,\ldots,\mathrm G$, độ dài đuôi là $\mathrm A:1$, $\mathrm B:0$, $\mathrm C:3$, $\mathrm D:0$, $\mathrm E:1$, $\mathrm F:0$, $\mathrm G:2$. Truy hồi cho $R(\mathrm E,\Delta)=1,1,2,3$, ước lượng $2,2,4,8$ so với số đỉnh thật $1,3,5,7$. Mỗi mức $\Delta$ là một lượt qua mọi cạnh, mỗi cạnh một phép max cho mỗi hàm băm; mỗi đỉnh giữ $2q$ số nhỏ cho hai mức liên tiếp, mỗi số $\lceil\log_2(L+2)\rceil$ bit (Thuật toán 09.9).
 
-**Dẫn ngược lý thuyết.** Định lý 09.22, Thuật toán 09.24, Mệnh đề 09.25, Hệ quả 09.26, Định lý 08.17.
+**Giới hạn.** Một hàm băm cho số đỉnh đúng bậc độ lớn nhưng lệch tới 2 lần ở dữ liệu này; gộp $q$ hàm bằng Thuật toán 09.14 giảm sai lệch.
 :::
 
-**Ứng dụng khác và liên hệ với các bài khác.**
+::: application Tình huống 09.2 (Biến AMS khi vị trí chỉ được chọn một lần)
+**Bài toán và dữ liệu.** Để khỏi rút số ngẫu nhiên cho mọi phần tử, một hệ thống ước lượng $F_2$ bằng các biến AMS có vị trí chọn đều trong $r_0$ phần tử đầu rồi giữ mãi. Dòng là dòng của Ví dụ 09.1, $r_0=5$, truy vấn tại $r=15$, $F_2=59$.
 
-- Ghi chú Bài 08: hồ chứa của Định lý 08.17 là cơ chế giữ vị trí của Thuật toán 09.24; tính tất định của hàm băm, giả thiết của Mệnh đề 08.10, là điều kiện của Mệnh đề 09.7.
-- Ghi chú Bài 03 (PageRank): đếm số trang khác nhau liên kết tới mỗi trang hỗ trợ ước lượng PageRank và là một bài toán $F_0$ trên mỗi trang (Stanford CS246 2017, Streams 2, tr.24).
-- Số từ khác nhau trên các trang thu thập được của một trang web là dấu hiệu của trang nhân tạo và cũng là một bài toán $F_0$ (trang chiếu MMDS, Streams 2, tr.18).
+**Mô hình và giả thiết.** Định lý 09.19 cần vị trí đều trên $\{1,\ldots,r\}$ tại thời điểm hỏi; ở đây vị trí đều trên $\{1,\ldots,5\}$, nên giả thiết bị vi phạm.
 
-<!-- note-topic-id: lec-09-topic-25 -->
+**Áp dụng và chi phí.** Năm vị trí đầu mang $\mathrm a,\mathrm b,\mathrm c,\mathrm b,\mathrm d$, với số lần xuất hiện từ vị trí đó tới cuối dòng là $v_1,\ldots,v_5=5,4,3,3,3$. Kỳ vọng của một biến là
+$$
+\begin{aligned}\mathbb E[X]&=\frac15\sum_{i=1}^{5}15\,(2v_i-1)\\&=3\,(9+7+5+5+5)\\&=93,\end{aligned}
+$$
+lớn hơn $F_2=59$ khoảng $58\%$. Cách giữ vị trí bằng hồ chứa của Nhận xét 09.21 sửa điều này với thêm một lần rút ngẫu nhiên và nhiều nhất một lần ghi cho mỗi phần tử, và trung bình các biến của nó có kỳ vọng đúng $F_2$ ở mọi $r\ge s$.
+
+**Giới hạn.** Lấy trung bình nhiều biến chọn trong $r_0$ vị trí đầu không sửa được độ lệch, vì mọi biến có cùng kỳ vọng 93.
+:::
+
+<!-- note-topic-id: lec-09-topic-09 -->
 ## Tóm tắt chương
 
-Yêu cầu Bài 08 để ngỏ, đếm số người dùng phân biệt, được mở rộng thành năm câu hỏi trên một dòng, mỗi câu hỏi có lời giải chính xác tốn bộ nhớ tỷ lệ với $d$ hoặc $N$ (Định nghĩa 09.1, Nhận xét 09.3). Cho $F_0$, Flajolet–Martin chỉ giữ độ dài đuôi lớn nhất, và $2^R$ nằm trong $(d/\lambda,\lambda d)$ với xác suất ít nhất $1-1/\lambda-e^{-\lambda/2}$ (Định lý 09.10); vì kỳ vọng của $2^R$ quá lớn (Mệnh đề 09.11), các ước lượng được gộp bằng trung bình trong nhóm rồi trung vị (Thuật toán 09.13, Bổ đề 09.14). Với Thuật toán 09.13, cận định lượng là Hệ quả 09.15, áp cho trung vị thuần. $F_0$ không phân biệt được hai dòng lệch khác nhau, nên biến AMS ước lượng $F_2$ với kỳ vọng đúng (Định lý 09.22), duy trì được bằng hồ chứa vị trí (Hệ quả 09.26). $F_2$ không chỉ ra phần tử nặng, nên Count-Min ước lượng từng $f_u$, không bao giờ thấp và thừa quá $\varepsilon r/\kappa$ với xác suất không quá $\delta$ (Định lý 09.37). Các đại lượng đó tính trên toàn dòng, nên DGIM đếm bit 1 trong cửa sổ với $O(\log^2N)$ bit và sai số tương đối không quá 50% (Định lý 09.46, 09.48), trong khi đáp số chính xác cần $N$ bit (Mệnh đề 09.41). Cửa sổ trượt cần một biểu diễn cho mỗi phần tử, nên cửa sổ suy giảm mũ dùng trọng số $(1-c)^{\text{tuổi}}$ và theo dõi phần tử phổ biến với ít hơn $1/(c\theta)$ điểm (Định lý 09.56). Bài 10 chuyển sang dữ liệu phải lưu hoặc truyền mà khôi phục đúng từng bit.
+- Đếm chính xác $F_0$ cần $\lvert\mathcal U\rvert$ bit ở trường hợp xấu nhất (Mệnh đề 09.5), và đếm chính xác bit 1 trong cửa sổ cần $N$ bit (Mệnh đề 09.29).
+- Flajolet–Martin giữ độ dài đuôi lớn nhất $R$ trong $\lceil\log_2(L+2)\rceil$ bit, gộp hai dòng bằng phép lấy cực đại (Mệnh đề 09.10), và $\Pr[2^R\ge\lambda d]\le1/\lambda$, $\Pr[2^R\le d/\lambda]\le e^{-\lambda/2}$ (Định lý 09.11).
+- Khi $d=1$, $\mathbb E[2^R]=L/2+1$ (Mệnh đề 09.13), nên các ước lượng được gộp bằng trung bình trong nhóm rồi trung vị; trung vị của $q$ ước lượng độc lập, mỗi ước lượng lệch với xác suất không quá $\eta<1/4$, lệch với xác suất không quá $(4\eta)^{q/2}$ (Hệ quả 09.16).
+- Biến AMS $X=r(2v_I-1)$ có $\mathbb E[X]=F_2$ (Định lý 09.19), và $X_p=r\bigl(v_I^{\,p}-(v_I-1)^p\bigr)$ có $\mathbb E[X_p]=F_p$ (Hệ quả 09.20).
+- Count-Min trả $\widehat f_u=\min_jA_j[h_j(u)]\ge f_u$, và với $m=\lceil2\kappa/\varepsilon\rceil$, $t=\lceil\log_2(1/\delta)\rceil$, $\Pr[\widehat f_u\ge f_u+\varepsilon r/\kappa]\le\delta$ (Định lý 09.27).
+- DGIM giữ nhiều nhất $2(\lfloor\log_2N\rfloor+1)$ thùng, tức $O(\log^2N)$ bit (Mệnh đề 09.33), và trả $\widehat y_k=T+\lvert b^*\rvert/2$ với $\tfrac12y_k\le\widehat y_k\le\tfrac32y_k$ (Định lý 09.34); tính khấu hao, mỗi bit 1 gây nhiều nhất một lượt gộp.
+- Cửa sổ suy giảm mũ cập nhật $D_r=(1-c)D_{r-1}+x_r$ (Mệnh đề 09.37); thuật toán phần tử phổ biến giữ ít hơn $1/(c\theta)$ điểm (Định lý 09.39).
 
-**Định nghĩa và kết quả theo mục.**
+| Thuật toán | Đại lượng và đầu vào | Bảo đảm | Bộ nhớ và thời gian mỗi phần tử |
+|---|---|---|---|
+| Flajolet–Martin gộp (Thuật toán 09.9, 09.14) | $F_0$ trên toàn dòng | xác suất, hai phía, theo phép chọn hàm băm (Định lý 09.11, Hệ quả 09.16) | $q\lceil\log_2(L+2)\rceil$ bit; $q$ phép băm |
+| Biến AMS (Thuật toán 09.18, Nhận xét 09.21) | $F_2$, $F_p$ trên toàn dòng | kỳ vọng đúng (Định lý 09.19, Hệ quả 09.20) | $s$ cặp (phần tử, bộ đếm); $O(s)$ phép so |
+| Count-Min (Thuật toán 09.24) | $f_u$ trên dòng chỉ cộng | không bao giờ thấp; thừa quá $\varepsilon r/\kappa$ với xác suất $\le\delta$ (Định lý 09.27) | $mt$ bộ đếm; $t$ phép băm và cộng |
+| DGIM (Thuật toán 09.31) | $y_k$, $k\le N$, trên một dòng bit | tất định, sai số tương đối $\le50\%$ (Định lý 09.34) | $O(\log^2N)$ bit; khấu hao $O(1)$ lượt gộp |
+| Phần tử phổ biến (Thuật toán 09.38) | $D_r(u)$ trên cửa sổ suy giảm | tất định, $\widehat D_r(u)\le D_r(u)$, ít hơn $1/(c\theta)$ điểm (Định lý 09.39) | ít hơn $1/(c\theta)$ cặp; thời gian tỷ lệ với số điểm |
 
-- Mục 1: tần suất và mômen (Định nghĩa 09.1); cửa sổ trượt (Định nghĩa 09.2); chi phí lời giải chính xác (Nhận xét 09.3).
-- Mục 2: đếm chính xác tất định (Nhận xét 09.4); độ dài đuôi (Định nghĩa 09.5); Flajolet–Martin (Thuật toán 09.6, Mệnh đề 09.7); mô hình băm lý tưởng (Định nghĩa 09.8); ngưỡng hai phía (Bổ đề 09.9, Định lý 09.10); phân phối đuôi nặng (Mệnh đề 09.11, Nhận xét 09.12); gộp và mẹo trung vị (Thuật toán 09.13, Bổ đề 09.14, Hệ quả 09.15); chi phí (Mệnh đề 09.16, Nhận xét 09.17, 09.18).
-- Mục 3: biến AMS (Định nghĩa 09.19, Thuật toán 09.20); tổng các số lẻ (Bổ đề 09.21); không chệch (Định lý 09.22); mômen bậc $p$ (Hệ quả 09.23); dòng chưa biết độ dài (Thuật toán 09.24, Mệnh đề 09.25, Hệ quả 09.26); độc lập, gộp và nhầm lẫn (Nhận xét 09.27, 09.28, 09.29).
-- Mục 4: phần tử nặng (Định nghĩa 09.30); họ băm phổ dụng (Định nghĩa 09.31); Markov (Bổ đề 09.32); Count-Min (Định nghĩa 09.33, Thuật toán 09.34); một phía (Bổ đề 09.35); nhiễu một hàng (Bổ đề 09.36); bảo đảm (Định lý 09.37, Hệ quả 09.38); thực hành (Nhận xét 09.39, 09.40).
-- Mục 5: cận dưới $N$ bit (Mệnh đề 09.41); thùng và sáu quy tắc (Định nghĩa 09.42); các thùng phủ liên tiếp (Nhận xét 09.43); bộ nhớ (Mệnh đề 09.44); truy vấn và cận 50% (Thuật toán 09.45, Định lý 09.46); cập nhật (Thuật toán 09.47, Định lý 09.48, Mệnh đề 09.49); mở rộng và thực hành (Nhận xét 09.50, 09.51).
-- Mục 6: cửa sổ suy giảm (Định nghĩa 09.52, Mệnh đề 09.53, Nhận xét 09.54); phần tử phổ biến (Thuật toán 09.55, Định lý 09.56, Nhận xét 09.57).
-- Mục 7: hai bảng đối chiếu và quy trình chọn phác thảo.
+**Câu hỏi ôn cuối chương.**
 
-**Công thức và thuật toán cần nhớ.** Flajolet–Martin và biến AMS:
+1. Flajolet–Martin với một hàm băm, $L=64$, chạy trên dòng có $d=10^6$ phần tử phân biệt. Với $\lambda=16$, chặn xác suất $2^R$ lệch quá 16 lần về mỗi phía.
+2. Một trang web cần (a) số địa chỉ IP phân biệt trong tháng, (b) số lần một địa chỉ cho trước gửi yêu cầu, (c) số yêu cầu của một địa chỉ trong $10^9$ yêu cầu gần nhất. Chọn thuật toán cho mỗi yêu cầu.
 
-$$
-\begin{gathered}
-\Pr[2^R\ge\lambda d]\le\frac1\lambda,\\
-\Pr[2^R\le d/\lambda]\le e^{-\lambda/2},\\
-\mathbb E\bigl[r(2v_I-1)\bigr]=F_2 .
-\end{gathered}
-$$
+::: solution Lời giải câu hỏi ôn cuối chương
+1. Giả thiết $d\le2^L$ thỏa vì $10^6<2^{64}$. Theo Định lý 09.11, $\Pr[2^R\ge16d]\le1/16=0{,}0625$ và $\Pr[2^R\le d/16]\le e^{-8}\approx0{,}000\,34$; $2^R$ nằm trong $(d/16,16d)$ với xác suất ít nhất $0{,}937$.
+2. (a) $F_0$: Flajolet–Martin gộp. (b) $f_u$ trên toàn dòng: Count-Min. (c) Số bit 1 trong cửa sổ của dòng bit "yêu cầu là của địa chỉ này": DGIM.
+:::
 
-Count-Min:
-
-$$
-\begin{gathered}
-m=\Bigl\lceil\frac{2\kappa}{\varepsilon}\Bigr\rceil,\qquad t=\Bigl\lceil\log_2\frac1\delta\Bigr\rceil,\\
-f_u\le\widehat f_u,\qquad \Pr\Bigl[\widehat f_u\ge f_u+\frac{\varepsilon r}{\kappa}\Bigr]\le\delta .
-\end{gathered}
-$$
-
-DGIM và cửa sổ suy giảm:
-
-$$
-\begin{gathered}
-\widehat y_k=T+\frac{\lvert b^*\rvert}{2},\\
-\tfrac12y_k\le\widehat y_k\le\tfrac32y_k,\\
-D_r=(1-c)D_{r-1}+x_r,\\
-\text{số điểm}<\frac1{c\theta}.
-\end{gathered}
-$$
-
-Phép gộp DGIM: khi có ba thùng cùng cỡ, gộp hai thùng cũ nhất, giữ mốc phải của thùng mới hơn.
-
-**Giả thiết hay bị bỏ quên.**
-
-- Flajolet–Martin: độc lập của các giá trị băm cho phía dưới của Định lý 09.10; bước cuối của phép gộp là trung vị.
-- AMS: vị trí đều trên mọi vị trí đã đọc; biến từ một hồ chứa chung không độc lập.
-- Count-Min: các hàng độc lập; số hàng cho mọi phần tử phụ thuộc cận $r_{\max}$ chọn trước.
-- DGIM: quy tắc 4 cho cận 50%.
-- Cửa sổ suy giảm: tổng trọng số nhỏ hơn $1/c$ với mọi $r$ hữu hạn; điểm được duy trì là cận dưới của điểm thật.
-
-<!-- note-topic-id: lec-09-topic-26 -->
+<!-- note-topic-id: lec-09-topic-10 -->
 ## Bài tập củng cố
 
-Bài tập 09.10–09.22 nằm trong [tệp bài tập Bài 09](material-viewer.html?doc=materials/lec-09/exercises.md&deck=lecture-09-dong-du-lieu-dem-momen-va-cua-so.html), cùng gợi ý và lời giải. Năm bài sách 09.10, 09.11, 09.12, 09.15 và 09.16 là bài tập trên lớp (recitation).
+Bài tập 09.7–… nằm trong [tệp bài tập Bài 09](material-viewer.html?doc=materials/lec-09/exercises.md&deck=lecture-09-dong-du-lieu-dem-momen-va-cua-so.html), cùng gợi ý và lời giải.
 
-<!-- note-topic-id: lec-09-topic-27 -->
+<!-- note-topic-id: lec-09-topic-11 -->
 ## Hướng dẫn đọc thêm và tài liệu tham khảo
 
-- Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press, Chương 4. §4.4, tr.142–145: Mục 2 (Ví dụ 4.5) và Bài tập 09.11, 09.17 (tệp bài tập). §4.5, tr.145–150: Mục 1 (Ví dụ 4.6, 4.7), Mục 3 (Ví dụ 4.7–4.9) và Bài tập 09.10, 09.12–09.14, 09.18. §4.6, tr.150–157: Mục 5 (Hình 4.2, 4.3, Ví dụ 4.10–4.13) và Bài tập 09.15, 09.16; Bài 4.6.2: Bài tập 09.19. §4.7, tr.157–159: Mục 6. §4.1.2, tr.133: Mục 1; §4.8, tr.160: Nhận xét 09.28. Sách và trang chiếu tại [http://www.mmds.org](http://www.mmds.org); phần lớn sườn, ví dụ và bài tập của chương dựa trên nguồn này.
-- Leskovec, J., Rajaraman, A. và Ullman, J. D., trang chiếu chương 4, *Mining Data Streams* phần 1 và 2 (tại [http://www.mmds.org](http://www.mmds.org)). Phần 1, tr.29–32: ý tưởng thùng của DGIM ở Mục 5.2. Phần 2, tr.18: phần Ứng dụng; tr.20: ví dụ độ dài đuôi ở Mục 2.2.
-- Ullman, J. D. (2017). Stanford CS246, *Streams 1*, tr.13: bài toán URL với $N=10^9$ ở Mục 5 và Tình huống 09.2; tr.23: cận 50%; tr.28: ví dụ dòng mưa ở Mục 6.1. *Streams 2*, tr.24: số trang liên kết tới mỗi trang; tr.32–38: cỡ lân cận trong đồ thị (Tình huống 09.1); tr.49: số biến AMS.
-- Musco, C. (2021). UMass CS514, bài 10, *Count-Min Sketch*, trang chiếu 8–19: toàn bộ Mục 4. Bài 8, trang chiếu 3–5 và 8: mẹo trung vị (Bổ đề 09.14), phác thảo hợp nhất được.
-- Blum, A., Hopcroft, J. và Kannan, R., *Foundations of Data Science*, bản ngày 04/01/2018. §6.2.1, tr.183: cận dưới cho đếm chính xác (Nhận xét 09.4); tr.184–185: họ độc lập từng cặp (Định nghĩa 09.31); Định lý 2.1, tr.13: bất đẳng thức Markov; §12.3, tr.408 và §12.5.3, tr.422: cấp số nhân và cận hợp ở phần tiên quyết; §6.6, tr.204, Bài 6.1, 6.6, 6.7: Bài tập 09.22, 09.21, 09.20.
-- Cormen, T. H., Leiserson, C. E., Rivest, R. L. và Stein, C. (2022). *Introduction to Algorithms*, ấn bản 4, MIT Press, §2.1 (bất biến vòng lặp) và Chương 16 (phân tích khấu hao): cách trình bày Định lý 09.48 và Mệnh đề 09.49(b). Chương 11 (băm phổ dụng): họ băm phổ dụng có miền giá trị nhỏ cho các hàng Count-Min.
-- Đọc thêm, không cần cho bài tập: HyperLogLog (UMass bài 8, trang chiếu 6–8); ước lượng $F_0$ bằng giá trị băm nhỏ nhất, thuật toán Frequent và phân tích phương sai của một ước lượng $F_2$ khác (BHK §6.2.1, §6.2.3, §6.2.4, tr.185–191); tập phần tử phổ biến trong cửa sổ suy giảm (trang chiếu MMDS, phần 2, tr.44–46).
-- Đọc tiếp: [Bài 10](lecture-10-nen-du-lieu-khong-mat-thong-tin.html), *Nén dữ liệu không mất thông tin*.
-- Ghi chú Bài 08, Bài 06 (Định lý 06.7) và Bài 05 (Bước 2 trong chứng minh Mệnh đề 05.14, Định nghĩa 05.17, Mệnh đề 05.19): các kết quả nhắc lại ở phần kiến thức tiên quyết.
+- Leskovec, J., Rajaraman, A. và Ullman, J. D. (2020). *Mining of Massive Datasets*, ấn bản 3, Cambridge University Press, Chương 4. Sách và trang chiếu tại [http://www.mmds.org](http://www.mmds.org); phần lớn sườn, ví dụ và bài tập của chương dựa trên nguồn này.
+  - §4.4.1–4.4.4 (Flajolet–Martin, gộp ước lượng): Mục 2, 3.1.
+  - §4.5.1–4.5.5 (mômen, biến AMS, dòng vô hạn; Ví dụ 4.6–4.9): Mục 1, 3.2.
+  - §4.6.1–4.6.5 (DGIM; Hình 4.2, 4.3, Ví dụ 4.10–4.13): Mục 4. §4.6.6: Đọc thêm.
+  - §4.7 (cửa sổ suy giảm mũ, phần tử phổ biến): Mục 5.
+  - Bài 4.4.1, 4.4.2, 4.5.1–4.5.4, 4.5.6, 4.6.1–4.6.3: xem tệp bài tập.
+- Ullman, J. D. (2017). Stanford CS246, *Mining Data Streams* phần 1 (bài toán URL với $N=10^9$, cận 50%): Mục 1.3, 4, 5; phần 2 (Flajolet–Martin, biến AMS, số đỉnh lân cận trong đồ thị): Mục 2, 3, Tình huống 09.1.
+- Musco, C. (2021). UMass CS514, bài 8 (mẹo trung vị, phác thảo gộp được): Mục 3.1; bài 10 (Count-Min Sketch, trang chiếu 8–19): Mục 3.3.
+- Blum, A., Hopcroft, J. và Kannan, R., *Foundations of Data Science*, bản ngày 04/01/2018. §6.2.1, tr. 183–185 (cận dưới cho đếm chính xác; họ băm độc lập từng cặp, mạnh hơn Định nghĩa 09.22): Mệnh đề 09.5, Định nghĩa 09.22; §6.2.4 ước lượng $F_2$ bằng tổng có dấu $\pm1$, một cách khác của cùng bài báo Alon–Matias–Szegedy; Bài 6.1, 6.6, 6.7: xem tệp bài tập.
+- Flajolet, P. và Martin, G. N. (1985). Probabilistic counting algorithms for data base applications. *Journal of Computer and System Sciences* 31(2), 182–209. Bản gốc dùng một bảng bit và hệ số hiệu chỉnh; ước lượng $2^R$ của Mục 2 là bản đơn giản của MMDS.
+- Flajolet, P., Fusy, É., Gandouet, O. và Meunier, F. (2007). HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm. *Proceedings of AofA 2007*, 137–156. Heule, S., Nunkesser, M. và Hall, A. (2013). HyperLogLog in practice: algorithmic engineering of a state of the art cardinality estimation algorithm. *Proceedings of EDBT 2013*, 683–692: Nhận xét 09.12.
+- Cormode, G. và Muthukrishnan, S. (2005). An improved data stream summary: the count-min sketch and its applications. *Journal of Algorithms* 55(1), 58–75. Bài gốc chọn $m=\lceil e/\varepsilon\rceil$, $t=\lceil\ln(1/\delta)\rceil$, khác hằng số của Định lý 09.27 (theo Musco 2021).
+- Cormen, T. H., Leiserson, C. E., Rivest, R. L. và Stein, C. (2022). *Introduction to Algorithms*, ấn bản 4, MIT Press. §2.1 (bất biến vòng lặp): Định lý 09.32; Chương 16 (phân tích khấu hao): Mệnh đề 09.35.
+- Tài liệu chính thức của các hệ thống (đọc ngày 2026-12-23):
+  - Redis: [HyperLogLog](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/); [Count-min sketch](https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/).
+  - Google BigQuery: [HyperLogLog++ functions](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/hll_functions).
+  - Apache Spark SQL: [Aggregate functions](https://spark.apache.org/docs/latest/api/sql/agg-functions/).
+  - Apache Flink: [Windows](https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/).
+  - Linux: [`kernel/sched/loadavg.c`](https://github.com/torvalds/linux/blob/master/kernel/sched/loadavg.c).
