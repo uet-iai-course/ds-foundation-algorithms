@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 330" role="img" aria-labelledby="t d"><title id="t">Ý tưởng: duyệt lưới cặp, đếm giao bằng phép trộn</title><desc id="d">Trái: lưới tam giác của bốn tập có sáu ô (i, j) với i &lt; j, xét theo thứ tự 1 đến 6: (1,2), (1,3), (1,4), (2,3), (2,4), (3,4); 6 = 4·3/2. Ô (1,2) được mở ra bên phải: C₁ = a c d f g, C₂ = b c d e g h, mỗi phần tử đúng cột chữ của nó. Lần so 1: ρ ở a, σ ở b; mọi phần tử còn lại của C₂ đều lớn hơn a, nên a không chung và ρ tiến. Luật: nhỏ hơn thì tiến con trỏ của nó, bằng thì γ tăng 1, một danh sách hết thì dừng.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="330" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="120.0" y="60.0" width="64.0" height="64.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="184.0" y="60.0" width="64.0" height="64.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="248.0" y="60.0" width="64.0" height="64.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="184.0" y="124.0" width="64.0" height="64.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="248.0" y="124.0" width="64.0" height="64.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="248.0" y="188.0" width="64.0" height="64.0" rx="0" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="152.0" y="86.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">1</text>
+<text x="152.0" y="112.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">(1,2)</text>
+<text x="216.0" y="86.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">2</text>
+<text x="216.0" y="112.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">(1,3)</text>
+<text x="280.0" y="86.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">3</text>
+<text x="280.0" y="112.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">(1,4)</text>
+<text x="216.0" y="150.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">4</text>
+<text x="216.0" y="176.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">(2,3)</text>
+<text x="280.0" y="150.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">5</text>
+<text x="280.0" y="176.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">(2,4)</text>
+<text x="280.0" y="214.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">6</text>
+<text x="280.0" y="240.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">(3,4)</text>
+<rect x="120.0" y="60.0" width="64.0" height="64.0" rx="0" fill="none" stroke="#2f3e7a" stroke-width="5"/>
+<text x="70.0" y="163.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">hàng i</text>
+<text x="216.0" y="44.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">cột j</text>
+<text x="216.0" y="300.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">6 ô = 4·3/2</text>
+<text x="506.0" y="132.0" font-size="22" fill="#2f3e7a" text-anchor="end" font-weight="bold">C₁</text>
+<text x="506.0" y="222.0" font-size="22" fill="#2f3e7a" text-anchor="end" font-weight="bold">C₂</text>
+<rect x="520.0" y="104.0" width="48.0" height="40.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="544.0" y="131.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">a</text>
+<rect x="572.0" y="194.0" width="48.0" height="40.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>
+<text x="596.0" y="221.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">b</text>
+<rect x="624.0" y="104.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="648.0" y="131.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="624.0" y="194.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="648.0" y="221.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">c</text>
+<rect x="676.0" y="104.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="700.0" y="131.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="676.0" y="194.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="700.0" y="221.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">d</text>
+<rect x="728.0" y="194.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="752.0" y="221.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">e</text>
+<rect x="780.0" y="104.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="804.0" y="131.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">f</text>
+<rect x="832.0" y="104.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="856.0" y="131.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">g</text>
+<rect x="832.0" y="194.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="856.0" y="221.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">g</text>
+<rect x="884.0" y="194.0" width="48.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="908.0" y="221.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">h</text>
+<text x="544.0" y="172.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">ρ</text>
+<text x="596.0" y="268.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold" font-style="italic">σ</text>
+<path d="M572.0,242.0 Q572.0,252.0 582.0,252.0 L742.0,252.0 Q752.0,252.0 752.0,262.0 Q752.0,252.0 762.0,252.0 L922.0,252.0 Q932.0,252.0 932.0,242.0" fill="none" stroke="#5b6778" stroke-width="2.2"/>
+<text x="754.0" y="290.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="bold">đều &gt; a</text>
+<text x="728.0" y="46.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">ô 1, lần so 1</text>
+<text x="544.0" y="84.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="bold">a &lt; b: tiến ρ</text>
+<rect x="960.0" y="96.0" width="210.0" height="150.0" rx="6" fill="#f1f3f6" stroke="#5b6778" stroke-width="1.5"/>
+<text x="1065.0" y="130.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">nhỏ hơn: tiến</text>
+<text x="1065.0" y="168.0" font-size="20" fill="#B15A2B" text-anchor="middle" font-weight="bold">bằng: γ + 1</text>
+<text x="1065.0" y="206.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">hết: dừng</text></g></svg>

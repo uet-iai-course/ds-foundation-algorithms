@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 430" role="img" aria-labelledby="t d"><title id="t">Mẫu theo bản ghi và mẫu theo người dùng</title><desc id="d">Dòng 12 bản ghi của ba người dùng U1, U2, U3; truy vấn lặp q của U2 ở bản ghi 2 và 8. Dải theo bản ghi: giữ rải rác ba bản ghi; bản ghi 2 còn, bản ghi 8 mất, nên truy vấn lặp thành đơn. Hộp lọc hỏi người của bản ghi đã được chọn chưa (đã chọn: U2); có thì giữ, không thì bỏ. Dải theo người dùng: mọi bản ghi của U2 được giữ, của U1 và U3 bị bỏ; truy vấn lặp vẫn là lặp. Một lượt đọc. Bài 08: mẫu theo khóa.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="430" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="192.0" y="62.0" font-size="20" fill="#2f3e7a" text-anchor="end" font-weight="bold">bản ghi</text>
+<rect x="206.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="236.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="272.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#f8e6dc" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="302.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U2</text>
+<text x="305.0" y="73.0" font-size="18" fill="#B15A2B" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">q</text>
+<rect x="338.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="368.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U3</text>
+<rect x="404.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="434.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="470.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="500.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U2</text>
+<rect x="536.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="566.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U3</text>
+<rect x="602.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="632.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="668.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#f8e6dc" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="698.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U2</text>
+<text x="701.0" y="73.0" font-size="18" fill="#B15A2B" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">q</text>
+<rect x="734.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="764.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U3</text>
+<rect x="800.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="830.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U2</text>
+<rect x="866.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="896.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="932.0" y="30.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#2f3e7a" stroke-width="1.8"/>
+<text x="962.0" y="51.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">U3</text>
+<text x="192.0" y="158.0" font-size="20" fill="#2f3e7a" text-anchor="end" font-weight="bold">theo bản ghi</text>
+<rect x="206.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="236.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="272.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f8e6dc" stroke="#00796B" stroke-width="4"/>
+<text x="302.0" y="147.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="bold">U2</text>
+<text x="305.0" y="169.0" font-size="18" fill="#B15A2B" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">q</text>
+<text x="302.0" y="120.0" font-size="18" fill="#00796B" text-anchor="middle" font-weight="bold">✓</text>
+<rect x="338.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="368.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U3</text>
+<rect x="404.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="434.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="470.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="500.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U2</text>
+<rect x="536.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#00796B" stroke-width="4"/>
+<text x="566.0" y="147.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="bold">U3</text>
+<text x="566.0" y="120.0" font-size="18" fill="#00796B" text-anchor="middle" font-weight="bold">✓</text>
+<rect x="602.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="632.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="668.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="698.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U2</text>
+<rect x="734.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="764.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U3</text>
+<rect x="800.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="830.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U2</text>
+<rect x="866.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#00796B" stroke-width="4"/>
+<text x="896.0" y="147.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="bold">U1</text>
+<text x="896.0" y="120.0" font-size="18" fill="#00796B" text-anchor="middle" font-weight="bold">✓</text>
+<rect x="932.0" y="126.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="962.0" y="158.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U3</text>
+<text x="1004.0" y="158.0" font-size="20" fill="#9b2226" text-anchor="start" font-weight="bold">lặp thành đơn</text>
+<rect x="206.0" y="222.0" width="150.0" height="44.0" rx="6" fill="#dcefec" stroke="#00796B" stroke-width="2"/>
+<text x="281.0" y="251.0" font-size="18" fill="#00796B" text-anchor="middle" font-weight="bold">đã chọn: U2</text>
+<line x1="358.0" y1="244.0" x2="438.0" y2="244.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="440.0" y="218.0" width="220.0" height="52.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="550.0" y="251.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">người đã chọn?</text>
+<line x1="662.0" y1="244.0" x2="718.0" y2="244.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<text x="722.0" y="251.0" font-size="19" fill="#00796B" text-anchor="start" font-weight="bold">có: giữ ✓</text>
+<text x="870.0" y="251.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">không: bỏ ✗</text>
+<text x="192.0" y="338.0" font-size="20" fill="#2f3e7a" text-anchor="end" font-weight="bold">theo người dùng</text>
+<rect x="206.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="236.0" y="338.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="272.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f8e6dc" stroke="#00796B" stroke-width="4"/>
+<text x="302.0" y="327.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="bold">U2</text>
+<text x="305.0" y="349.0" font-size="18" fill="#B15A2B" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">q</text>
+<text x="302.0" y="300.0" font-size="18" fill="#00796B" text-anchor="middle" font-weight="bold">✓</text>
+<rect x="338.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="368.0" y="338.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U3</text>
+<rect x="404.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="434.0" y="338.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="470.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#00796B" stroke-width="4"/>
+<text x="500.0" y="327.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="bold">U2</text>
+<text x="500.0" y="300.0" font-size="18" fill="#00796B" text-anchor="middle" font-weight="bold">✓</text>
+<rect x="536.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="566.0" y="338.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U3</text>
+<rect x="602.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="632.0" y="338.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="668.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f8e6dc" stroke="#00796B" stroke-width="4"/>
+<text x="698.0" y="327.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="bold">U2</text>
+<text x="701.0" y="349.0" font-size="18" fill="#B15A2B" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, Consolas, Menlo, monospace">q</text>
+<text x="698.0" y="300.0" font-size="18" fill="#00796B" text-anchor="middle" font-weight="bold">✓</text>
+<rect x="734.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="764.0" y="338.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U3</text>
+<rect x="800.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#ffffff" stroke="#00796B" stroke-width="4"/>
+<text x="830.0" y="327.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="bold">U2</text>
+<text x="830.0" y="300.0" font-size="18" fill="#00796B" text-anchor="middle" font-weight="bold">✓</text>
+<rect x="866.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="896.0" y="338.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U1</text>
+<rect x="932.0" y="306.0" width="60.0" height="50.0" rx="4" fill="#f1f3f6" stroke="#aab3c2" stroke-width="1.5"/>
+<text x="962.0" y="338.0" font-size="18" fill="#aab3c2" text-anchor="middle" font-weight="normal">U3</text>
+<text x="1004.0" y="338.0" font-size="20" fill="#00796B" text-anchor="start" font-weight="bold">lặp vẫn là lặp</text>
+<text x="206.0" y="404.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">một lượt đọc</text>
+<text x="1160.0" y="404.0" font-size="19" fill="#5b6778" text-anchor="end" font-weight="normal">Bài 08: mẫu theo khóa</text></g></svg>

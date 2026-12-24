@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" role="img" aria-labelledby="t d"><title id="t">Đọc tệp 1 TB: liền một mạch hay từng khối</title><desc id="d">Hai thanh cùng thang thời gian. Đọc liền một mạch tốn 2,78 giờ với một lần truy cập. Truy cập riêng từng khối tốn 1,77 ngày với F lần truy cập, mỗi lần 10 ms. Cả hai cùng đọc F khối; thời gian khác khoảng 15 lần. Với cùng một kiểu đọc, số giây tỷ lệ với số khối.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="600" height="330" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="30.0" y="50.0" font-size="20" fill="#233247" text-anchor="start" font-weight="bold">đọc liền: 2,78 giờ</text>
+<rect x="30.0" y="64.0" width="36.0" height="40.0" rx="2" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>
+<text x="80.0" y="92.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">1 lần truy cập</text>
+<text x="330.0" y="140.0" font-size="22" fill="#B15A2B" text-anchor="middle" font-weight="bold">≈ 15 lần</text>
+<text x="30.0" y="176.0" font-size="20" fill="#233247" text-anchor="start" font-weight="bold">truy cập riêng: 1,77 ngày</text>
+<rect x="30.0" y="190.0" width="550.0" height="40.0" rx="2" fill="#ffffff" stroke="#2f3e7a" stroke-width="4"/>
+<line x1="44.9" y1="194.0" x2="44.9" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="59.7" y1="194.0" x2="59.7" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="74.6" y1="194.0" x2="74.6" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="89.5" y1="194.0" x2="89.5" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="104.3" y1="194.0" x2="104.3" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="119.2" y1="194.0" x2="119.2" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="134.1" y1="194.0" x2="134.1" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="148.9" y1="194.0" x2="148.9" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="163.8" y1="194.0" x2="163.8" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="178.6" y1="194.0" x2="178.6" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="193.5" y1="194.0" x2="193.5" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="208.4" y1="194.0" x2="208.4" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="223.2" y1="194.0" x2="223.2" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="238.1" y1="194.0" x2="238.1" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="253.0" y1="194.0" x2="253.0" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="267.8" y1="194.0" x2="267.8" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="282.7" y1="194.0" x2="282.7" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="297.6" y1="194.0" x2="297.6" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="312.4" y1="194.0" x2="312.4" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="327.3" y1="194.0" x2="327.3" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="342.2" y1="194.0" x2="342.2" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="357.0" y1="194.0" x2="357.0" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="371.9" y1="194.0" x2="371.9" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="386.8" y1="194.0" x2="386.8" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="401.6" y1="194.0" x2="401.6" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="416.5" y1="194.0" x2="416.5" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="431.4" y1="194.0" x2="431.4" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="446.2" y1="194.0" x2="446.2" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="461.1" y1="194.0" x2="461.1" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="475.9" y1="194.0" x2="475.9" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="490.8" y1="194.0" x2="490.8" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="505.7" y1="194.0" x2="505.7" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="520.5" y1="194.0" x2="520.5" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="535.4" y1="194.0" x2="535.4" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="550.3" y1="194.0" x2="550.3" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<line x1="565.1" y1="194.0" x2="565.1" y2="226.0" stroke="#2f3e7a" stroke-width="1.5"/>
+<text x="30.0" y="258.0" font-size="20" fill="#5b6778" text-anchor="start" font-weight="normal">F lần truy cập</text>
+<text x="580.0" y="258.0" font-size="20" fill="#5b6778" text-anchor="end" font-weight="normal" font-style="italic">cùng F khối</text>
+<text x="300.0" y="294.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">cùng kiểu đọc:</text>
+<text x="300.0" y="326.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">giây tỷ lệ số khối</text></g></svg>

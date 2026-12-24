@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 300" role="img" aria-labelledby="t d"><title id="t">Đếm lần truyền khối theo lượt quét</title><desc id="d">Mỗi lượt: tệp vào F khối qua bộ nhớ, rỗng ở đầu lượt, ra tệp F khối, nên một lượt đọc và ghi tốn F + F = 2F; lượt chỉ đọc tốn F. Cộng m lượt được 2mF, tỷ lệ với m. Bỏ giả thiết bộ nhớ rỗng: lượt sau dùng trước các khối vừa ghi còn trong bộ nhớ, giữ sẵn M khối, nên mỗi lượt sau bớt nhiều nhất M lần đọc; M chỉ khoảng F/1000.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="300" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><text x="55.0" y="67.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">lượt 1</text>
+<rect x="110.0" y="40.0" width="230.0" height="40.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="225.0" y="67.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">tệp vào: F khối</text>
+<line x1="342.0" y1="60.0" x2="396.0" y2="60.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="400.0" y="40.0" width="130.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="465.0" y="67.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">bộ nhớ</text>
+<line x1="532.0" y1="60.0" x2="586.0" y2="60.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="590.0" y="40.0" width="230.0" height="40.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="705.0" y="67.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">tệp ra: F khối</text>
+<text x="900.0" y="67.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">F + F = 2F</text>
+<text x="55.0" y="145.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">lượt 2</text>
+<rect x="110.0" y="118.0" width="230.0" height="40.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="225.0" y="145.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">tệp vào: F khối</text>
+<line x1="342.0" y1="138.0" x2="396.0" y2="138.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="400.0" y="118.0" width="130.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="465.0" y="145.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">bộ nhớ</text>
+<line x1="532.0" y1="138.0" x2="586.0" y2="138.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="590.0" y="118.0" width="230.0" height="40.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="705.0" y="145.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">tệp ra: F khối</text>
+<text x="900.0" y="145.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">F + F = 2F</text>
+<text x="55.0" y="233.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">lượt m</text>
+<rect x="110.0" y="206.0" width="230.0" height="40.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="225.0" y="233.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">tệp vào: F khối</text>
+<line x1="342.0" y1="226.0" x2="396.0" y2="226.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="400.0" y="206.0" width="130.0" height="40.0" rx="6" fill="#ffffff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="465.0" y="233.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">bộ nhớ</text>
+<line x1="532.0" y1="226.0" x2="586.0" y2="226.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
+<rect x="590.0" y="206.0" width="230.0" height="40.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="705.0" y="233.2" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">tệp ra: F khối</text>
+<text x="900.0" y="233.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">F + F = 2F</text>
+<text x="225.0" y="26.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="normal">chỉ đọc: F</text>
+<text x="465.0" y="26.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">đầu lượt: rỗng</text>
+<text x="465.0" y="192.0" font-size="26" fill="#233247" text-anchor="middle" font-weight="normal">⋮</text>
+<line x1="465.0" y1="82.0" x2="465.0" y2="114.0" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#m-a)"/>
+<text x="482.0" y="104.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="normal" font-style="italic">khối vừa ghi, dùng trước</text>
+<path d="M110.0,250.0 Q110.0,260.0 120.0,260.0 L525.0,260.0 Q535.0,260.0 535.0,270.0 Q535.0,260.0 545.0,260.0 L950.0,260.0 Q960.0,260.0 960.0,250.0" fill="none" stroke="#2f3e7a" stroke-width="2.2"/>
+<text x="535.0" y="292.0" font-size="22" fill="#2f3e7a" text-anchor="middle" font-weight="bold">m lượt: 2mF</text>
+<text x="900.0" y="292.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">tỷ lệ với m</text>
+<rect x="985.0" y="30.0" width="190.0" height="216.0" rx="6" fill="#ffffff" stroke="#B15A2B" stroke-width="2.5" stroke-dasharray="8 5"/>
+<text x="1080.0" y="62.0" font-size="20" fill="#B15A2B" text-anchor="middle" font-weight="bold">bỏ giả thiết</text>
+<text x="1080.0" y="102.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">giữ sẵn M khối</text>
+<text x="1080.0" y="138.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">lượt sau bớt</text>
+<text x="1080.0" y="174.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">≤ M lần đọc</text>
+<text x="1080.0" y="216.0" font-size="20" fill="#5b6778" text-anchor="middle" font-weight="normal">M ≈ F/1000</text></g></svg>

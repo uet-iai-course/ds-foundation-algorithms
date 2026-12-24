@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 420" role="img" aria-labelledby="t d"><title id="t">Bản đồ học phần</title><desc id="d">Từ Bài 01 tách năm nhóm bài. Nhóm 1, xử lý phân tán và xếp hạng, Bài 02–04: giữ dữ liệu mạng và lưu trữ; ý tưởng gom theo khóa; nền đồ thị, ma trận. Nhóm 2, tương đồng và hàng xóm gần, Bài 05–07: giữ tính toán và độ trễ; dãy ngắn và băm; nền xác suất, véc-tơ; nhóm này tạo tập A. Nhóm 3, dòng dữ liệu, Bài 08–09: giữ lượt quét; đọc một lần; nền xác suất, kỳ vọng. Nhóm 4, nén dữ liệu, Bài 10–11: giữ lưu trữ; mã ngắn; nền cây, chuỗi, từ điển. Nhóm 5, lưu trữ và chỉ mục, Bài 12–13: giữ số lần truyền khối; đọc ít khối; nền khối, cây, băm. Ba đại lượng của nhóm 3–5 vừa được học.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="420" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="490.0" y="14.0" width="200.0" height="50.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="590.0" y="46.9" font-size="22" fill="#233247" text-anchor="middle" font-weight="bold">Bài 01</text>
+<line x1="590.0" y1="64.0" x2="125.0" y2="104.0" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="14.0" y="106.0" width="222.0" height="300.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="125.0" y="142.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="bold">phân tán, xếp hạng</text>
+<text x="125.0" y="182.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">02 · 03 · 04</text>
+<text x="125.0" y="227.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">giữ: mạng, lưu trữ</text>
+<text x="125.0" y="272.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="bold">gom theo khóa</text>
+<text x="125.0" y="314.0" font-size="17" fill="#5b6778" text-anchor="middle" font-weight="normal">nền: đồ thị, ma trận</text>
+<line x1="590.0" y1="64.0" x2="360.0" y2="104.0" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="249.0" y="106.0" width="222.0" height="300.0" rx="6" fill="#ece5f5" stroke="#7B5EA7" stroke-width="4"/>
+<text x="360.0" y="142.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="bold">tương đồng, hàng xóm</text>
+<text x="360.0" y="182.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">05 · 06 · 07</text>
+<text x="360.0" y="227.0" font-size="18" fill="#233247" text-anchor="middle" font-weight="normal">giữ: tính toán, độ trễ</text>
+<text x="360.0" y="272.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="bold">dãy ngắn, băm</text>
+<text x="360.0" y="314.0" font-size="17" fill="#5b6778" text-anchor="middle" font-weight="normal">nền: xác suất, véc-tơ</text>
+<line x1="590.0" y1="64.0" x2="595.0" y2="104.0" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="484.0" y="106.0" width="222.0" height="300.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="595.0" y="142.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="bold">dòng dữ liệu</text>
+<text x="595.0" y="182.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">08 · 09</text>
+<rect x="494.0" y="200.0" width="202.0" height="40.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="595.0" y="227.0" font-size="18" fill="#2f3e7a" text-anchor="middle" font-weight="bold">giữ: lượt quét</text>
+<text x="595.0" y="272.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="bold">đọc một lần</text>
+<text x="595.0" y="314.0" font-size="17" fill="#5b6778" text-anchor="middle" font-weight="normal">nền: xác suất, kỳ vọng</text>
+<text x="595.0" y="378.0" font-size="18" fill="#2f3e7a" text-anchor="middle" font-weight="bold">vừa học</text>
+<line x1="590.0" y1="64.0" x2="830.0" y2="104.0" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="719.0" y="106.0" width="222.0" height="300.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="830.0" y="142.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="bold">nén dữ liệu</text>
+<text x="830.0" y="182.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">10 · 11</text>
+<rect x="729.0" y="200.0" width="202.0" height="40.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="830.0" y="227.0" font-size="18" fill="#2f3e7a" text-anchor="middle" font-weight="bold">giữ: lưu trữ</text>
+<text x="830.0" y="272.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="bold">mã ngắn</text>
+<text x="830.0" y="314.0" font-size="17" fill="#5b6778" text-anchor="middle" font-weight="normal">nền: cây, chuỗi, từ điển</text>
+<text x="830.0" y="378.0" font-size="18" fill="#2f3e7a" text-anchor="middle" font-weight="bold">vừa học</text>
+<line x1="590.0" y1="64.0" x2="1065.0" y2="104.0" stroke="#2f3e7a" stroke-width="2"/>
+<rect x="954.0" y="106.0" width="222.0" height="300.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="1065.0" y="142.0" font-size="19" fill="#2f3e7a" text-anchor="middle" font-weight="bold">lưu trữ, chỉ mục</text>
+<text x="1065.0" y="182.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">12 · 13</text>
+<rect x="964.0" y="200.0" width="202.0" height="40.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="1065.0" y="227.0" font-size="18" fill="#2f3e7a" text-anchor="middle" font-weight="bold">giữ: truyền khối</text>
+<text x="1065.0" y="272.0" font-size="19" fill="#B15A2B" text-anchor="middle" font-weight="bold">đọc ít khối</text>
+<text x="1065.0" y="314.0" font-size="17" fill="#5b6778" text-anchor="middle" font-weight="normal">nền: khối, cây, băm</text>
+<text x="1065.0" y="378.0" font-size="18" fill="#2f3e7a" text-anchor="middle" font-weight="bold">vừa học</text>
+<text x="360.0" y="378.0" font-size="19" fill="#7B5EA7" text-anchor="middle" font-weight="bold">tạo tập A</text></g></svg>

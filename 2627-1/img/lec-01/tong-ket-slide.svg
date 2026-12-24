@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 390" role="img" aria-labelledby="t d"><title id="t">Trả lời vấn đề trung tâm</title><desc id="d">Hàng trên: 5×10¹¹ cặp × 500–1000 lần so mỗi cặp ÷ 10⁹ lần so mỗi giây = 2,89–5,79 ngày. Mũi tên bớt cặp đi từ hàng xác minh lên thừa số số cặp. Cùng kho, cùng máy, mỗi tập đúng 500 phần tử: xét mọi cặp là thanh 0–5,79 ngày, đoạn 0–2,89 ngày chắc chắn tốn (ít nhất 500 lần so mỗi cặp), đoạn 2,89–5,79 tùy dữ liệu (nhiều nhất 1000). Xác minh không có thanh: nhiều nhất 2L·|A| lần so, phụ thuộc |A|, chưa kể chi phí tạo A. Bên phải: R nằm trong A thì đầu ra đủ R; A do Bài 05–06 tạo.</desc><defs><marker id="m-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#233247"/></marker><marker id="s-ink" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#233247"/></marker><marker id="m-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#2f3e7a"/></marker><marker id="s-navy" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#2f3e7a"/></marker><marker id="m-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#5b6778"/></marker><marker id="s-gray" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#5b6778"/></marker><marker id="m-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#B15A2B"/></marker><marker id="s-a" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#B15A2B"/></marker><marker id="m-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#1565C0"/></marker><marker id="s-b" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#1565C0"/></marker><marker id="m-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#7B5EA7"/></marker><marker id="s-c" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#7B5EA7"/></marker><marker id="m-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#00796B"/></marker><marker id="s-d" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#00796B"/></marker><marker id="m-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#9b2226"/></marker><marker id="s-red" markerWidth="13" markerHeight="13" viewBox="0 0 10 10" refX="2" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0 L0,5 L10,10 Z" fill="#9b2226"/></marker></defs><rect x="0" y="0" width="1180" height="390" fill="#ffffff"/><g font-family="Arial, Helvetica, sans-serif"><rect x="20.0" y="14.0" width="190.0" height="50.0" rx="6" fill="#f8e6dc" stroke="#B15A2B" stroke-width="4"/>
+<text x="115.0" y="46.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">5×10¹¹ cặp</text>
+<text x="228.0" y="48.0" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="bold">×</text>
+<rect x="246.0" y="14.0" width="190.0" height="50.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="341.0" y="46.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">500–1000 so</text>
+<text x="454.0" y="48.0" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="bold">÷</text>
+<rect x="472.0" y="14.0" width="190.0" height="50.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="567.0" y="46.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">10⁹ so/giây</text>
+<text x="680.0" y="48.0" font-size="26" fill="#2f3e7a" text-anchor="middle" font-weight="bold">=</text>
+<rect x="698.0" y="14.0" width="220.0" height="50.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3"/>
+<text x="808.0" y="46.6" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">2,89–5,79 ngày</text>
+<path d="M112,330 C30,300 30,120 100,68" fill="none" stroke="#B15A2B" stroke-width="3" marker-end="url(#m-a)"/>
+<text x="66.0" y="236.0" font-size="19" fill="#B15A2B" text-anchor="start" font-weight="bold">bớt cặp</text>
+<text x="110.0" y="108.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">cùng kho, cùng máy:</text>
+<text x="330.0" y="108.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">mỗi tập: đúng 500</text>
+<text x="530.0" y="108.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">10⁹ so/giây</text>
+<text x="248.0" y="168.0" font-size="20" fill="#233247" text-anchor="end" font-weight="bold">xét mọi cặp</text>
+<rect x="260.0" y="142.0" width="260.1" height="38.0" rx="0" fill="#B15A2B" stroke="#B15A2B" stroke-width="2"/>
+<rect x="520.1" y="142.0" width="261.0" height="38.0" rx="0" fill="#ffffff" stroke="#B15A2B" stroke-width="2"/>
+<line x1="520.1" y1="142.0" x2="520.1" y2="142.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="532.1" y1="142.0" x2="520.1" y2="154.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="544.1" y1="142.0" x2="520.1" y2="166.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="556.1" y1="142.0" x2="520.1" y2="178.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="568.1" y1="142.0" x2="530.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="580.1" y1="142.0" x2="542.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="592.1" y1="142.0" x2="554.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="604.1" y1="142.0" x2="566.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="616.1" y1="142.0" x2="578.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="628.1" y1="142.0" x2="590.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="640.1" y1="142.0" x2="602.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="652.1" y1="142.0" x2="614.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="664.1" y1="142.0" x2="626.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="676.1" y1="142.0" x2="638.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="688.1" y1="142.0" x2="650.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="700.1" y1="142.0" x2="662.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="712.1" y1="142.0" x2="674.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="724.1" y1="142.0" x2="686.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="736.1" y1="142.0" x2="698.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="748.1" y1="142.0" x2="710.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="760.1" y1="142.0" x2="722.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="772.1" y1="142.0" x2="734.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="781.1" y1="145.0" x2="746.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="781.1" y1="157.0" x2="758.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<line x1="781.1" y1="169.0" x2="770.1" y2="180.0" stroke="#B15A2B" stroke-width="1.5"/>
+<text x="390.1" y="168.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">≥ 500 so/cặp</text>
+<text x="390.1" y="206.0" font-size="18" fill="#B15A2B" text-anchor="middle" font-weight="bold">chắc chắn tốn</text>
+<text x="650.6" y="206.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">tùy dữ liệu</text>
+<text x="650.6" y="132.0" font-size="18" fill="#B15A2B" text-anchor="middle" font-weight="bold">≤ 1000 so/cặp</text>
+<line x1="260.0" y1="222.0" x2="800.0" y2="222.0" stroke="#5b6778" stroke-width="1.5"/>
+<line x1="260.0" y1="218.0" x2="260.0" y2="226.0" stroke="#5b6778" stroke-width="1.5"/>
+<text x="260.0" y="248.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">0</text>
+<line x1="350.0" y1="218.0" x2="350.0" y2="226.0" stroke="#5b6778" stroke-width="1.5"/>
+<text x="350.0" y="248.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">1</text>
+<line x1="440.0" y1="218.0" x2="440.0" y2="226.0" stroke="#5b6778" stroke-width="1.5"/>
+<text x="440.0" y="248.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">2</text>
+<line x1="530.0" y1="218.0" x2="530.0" y2="226.0" stroke="#5b6778" stroke-width="1.5"/>
+<text x="530.0" y="248.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">3</text>
+<line x1="620.0" y1="218.0" x2="620.0" y2="226.0" stroke="#5b6778" stroke-width="1.5"/>
+<text x="620.0" y="248.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">4</text>
+<line x1="710.0" y1="218.0" x2="710.0" y2="226.0" stroke="#5b6778" stroke-width="1.5"/>
+<text x="710.0" y="248.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">5</text>
+<line x1="800.0" y1="218.0" x2="800.0" y2="226.0" stroke="#5b6778" stroke-width="1.5"/>
+<text x="800.0" y="248.0" font-size="18" fill="#5b6778" text-anchor="middle" font-weight="normal">6</text>
+<text x="814.0" y="248.0" font-size="18" fill="#5b6778" text-anchor="start" font-weight="normal">ngày</text>
+<text x="248.0" y="318.0" font-size="20" fill="#233247" text-anchor="end" font-weight="bold">xác minh</text>
+<rect x="260.0" y="292.0" width="220.0" height="42.0" rx="6" fill="#ece5f5" stroke="#7B5EA7" stroke-width="2.5"/>
+<text x="370.0" y="319.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="normal">≤ 2L·|A| lần so</text>
+<text x="500.0" y="320.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">phụ thuộc |A|</text>
+<text x="500.0" y="352.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">chưa kể tạo A</text>
+<circle cx="960.0" cy="250.0" r="100.0" fill="#ece5f5" stroke="#7B5EA7" stroke-width="3"/>
+<circle cx="940.0" cy="270.0" r="50.0" fill="#dcefec" stroke="#00796B" stroke-width="3"/>
+<text x="940.0" y="278.0" font-size="24" fill="#00796B" text-anchor="middle" font-weight="bold" font-style="italic">R</text>
+<text x="1000.0" y="196.0" font-size="24" fill="#7B5EA7" text-anchor="middle" font-weight="bold" font-style="italic">A</text>
+<text x="960.0" y="378.0" font-size="20" fill="#00796B" text-anchor="middle" font-weight="bold">đủ R</text>
+<rect x="1050.0" y="100.0" width="120.0" height="44.0" rx="6" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2"/>
+<text x="1110.0" y="128.8" font-size="19" fill="#233247" text-anchor="middle" font-weight="normal">Bài 05–06</text>
+<text x="1110.0" y="170.0" font-size="19" fill="#7B5EA7" text-anchor="middle" font-weight="bold">tạo A</text>
+<line x1="1080.0" y1="146.0" x2="1030.0" y2="180.0" stroke="#7B5EA7" stroke-width="2" marker-end="url(#m-c)"/></g></svg>
