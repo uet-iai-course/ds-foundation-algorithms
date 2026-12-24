@@ -111,4 +111,5 @@
 <text x="800.0" y="437.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">đọc ra hoán vị</text>
 <text x="940.0" y="297.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">S₁, S₃ trùng</text>
 <text x="940.0" y="360.0" font-size="19" fill="#00796B" text-anchor="start" font-weight="bold">song ánh</text>
-<text x="205.0" y="474.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">S₁: hàng 2 đầu</text></g></svg>
+<text x="205.0" y="474.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="bold">S₁: hàng 2 đầu</text>
+<text x="940.0" y="437.0" font-size="19" fill="#00796B" text-anchor="start" font-weight="normal">thứ tự hàng: 2,1,0,5,4,3</text></g></svg>

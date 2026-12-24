@@ -65,4 +65,5 @@
 <text x="760.0" y="296.0" font-size="19" fill="#B15A2B" text-anchor="start" font-weight="bold">phiếu là X: 2/4</text>
 <text x="760.0" y="328.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">lần này: 2/2</text>
 <text x="985.0" y="232.0" font-size="22" fill="#B15A2B" text-anchor="start" font-weight="bold">trung bình 1/2</text>
-<text x="985.0" y="266.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="normal">bằng SIM</text></g></svg>
+<text x="985.0" y="266.0" font-size="20" fill="#B15A2B" text-anchor="start" font-weight="normal">bằng SIM</text>
+<text x="985.0" y="328.0" font-size="19" fill="#2f3e7a" text-anchor="start" font-weight="normal">mỗi phần tử: một nhóm</text></g></svg>

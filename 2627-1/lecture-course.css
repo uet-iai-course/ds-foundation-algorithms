@@ -1212,6 +1212,10 @@
 .reveal.course-deck.lecture-10 .agenda-slide .nk-agenda li { margin: 6px 0; line-height: 1.3; }
 .reveal.course-deck.lecture-10 .agenda-slide .nk-agenda h3 { font-size: 26px; color: #526070; text-transform: none; margin: 8px 0 0; }
 
+/* Đề xuất CSS chu kỳ 2 Bài 04 (chỉ phần thêm) */
+/* Công thức nội dòng trong bảng gọn không ngắt giữa chừng (s07-02, s07-03, s07-04). */
+.reveal.course-deck.lecture-04 .ln-compact .katex { white-space: nowrap; }
+
 /* Bài 01 — lecture-01 (bài toán dữ liệu, xét mọi cặp, ứng viên và xác minh), dựng lại 2026-12-24 theo NT-DSFA-18.
    Chép bộ lớp mh-*/ex-* của khối lecture-05 (deck 01 dùng cùng bộ lớp); gốc deck: .reveal.course-deck.lecture-01. */
 .reveal.course-deck.lecture-01 .example-slide p { margin: 10px 0; }

@@ -20,4 +20,6 @@
 <text x="340.0" y="198.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">SIM</text>
 <text x="340.0" y="236.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="bold">1/4</text>
 <text x="340.0" y="274.0" font-size="20" fill="#233247" text-anchor="middle" font-weight="normal">0</text>
-<text x="470.0" y="250.0" font-size="20" fill="#00796B" text-anchor="start" font-weight="bold">n = 256: lệch ≤ 1/32</text></g></svg>
+<text x="470.0" y="232.0" font-size="18" fill="#00796B" text-anchor="start" font-weight="bold">n = 256:</text>
+<text x="470.0" y="262.0" font-size="18" fill="#00796B" text-anchor="start" font-weight="bold">độ lệch chuẩn</text>
+<text x="470.0" y="290.0" font-size="18" fill="#00796B" text-anchor="start" font-weight="bold">≤ 1/32</text></g></svg>

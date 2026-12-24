@@ -35,7 +35,7 @@
 <li><strong>Nhắc lại:</strong> nhân ma trận–véc-tơ bằng MapReduce (Thuật toán 02.27).</li>
 <li>$I$, $H$: số byte vào Map, vào Reduce.</li>
 <li><strong>Ký hiệu:</strong> đồ thị có hướng $G=(V,E)$, $n$ trang, $m$ cạnh.</li>
-<li>$d_j$: bậc ra (out-degree) của trang $j$; $\lVert x\rVert_1=\sum_i\lvert x_i\rvert$ (độ lệch).</li>
+<li>$d_j$: bậc ra (out-degree) của trang $j$; $\lVert x\rVert_1=\sum_i\lvert x_i\rvert$ (đo thay đổi).</li>
 </ul>
 <aside class="notes"><p>Có cạnh $j\to i$ khi trang $j$ có ít nhất một liên kết tới $i$; nhiều liên kết giữa hai trang gộp thành một cạnh; khuyên được phép. Một phân phối là véc-tơ không âm có tổng 1; $u=(1/n,\ldots,1/n)$ là phân phối đều. Combine đúng khi Reduce có dạng $\phi(\bigoplus L)$ (Mệnh đề 02.21); điều kiện này quyết định chỗ cộng hằng số $c$ trong công việc MapReduce của bài.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Kiến thức tiên quyết, Bảng ký hiệu, Định nghĩa 03.1; Bài 02, Thuật toán 02.20, Mệnh đề 02.21, Thuật toán 02.27.</p></aside>
@@ -75,8 +75,8 @@
 <h2>Vấn đề trung tâm</h2>
 <div class="box question-box">
 <p><strong>Câu hỏi:</strong> web có $n=10^9$ trang, $m\approx10^{10}$ liên kết.</p>
-<p>(1) Chấm điểm mỗi trang chỉ từ các liên kết thế nào?</p>
-<p>(2) Tính các điểm đó thế nào khi một máy không giữ nổi đồ thị và các véc-tơ điểm?</p>
+<p>(1) Máy tìm kiếm xếp các trang chứa từ truy vấn theo liên kết thế nào?</p>
+<p>(2) Tính điểm thế nào khi một máy không giữ nổi đồ thị, véc-tơ điểm?</p>
 </div>
 <aside class="notes"><p>Câu trả lời theo từng phần. Phép lặp lũy thừa cho quy tắc chia điểm lặp lại, và ba đồ thị làm nó hỏng. Bù nút cụt và bước dịch chuyển sửa ba chỗ hỏng; với $\beta=0{,}85$, 118 vòng cho sai số $10^{-8}$. Một vòng tính bằng một công việc MapReduce trên danh sách liên kết ra, mỗi tác vụ cần $1{,}6\cdot10^{10}$ byte. Chia theo hàng khối với $k=5$: mỗi tác vụ $3{,}3\cdot10^9$ byte, $H=1{,}2\cdot10^{10}$ byte mỗi vòng. Hai số $n=10^9$, $m\approx10^{10}$ là giả định của học phần; MMDS cho khoảng 10 liên kết ra mỗi trang.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, phần mở đầu, Tình huống 03.1; Leskovec và cộng sự 2020, §5.2.1, tr. 190.</p></aside>
@@ -110,7 +110,7 @@
 <h2>Ví dụ: một vòng chia điểm</h2>
 <div class="grid2">
 <div>
-<p>Mỗi trang có điểm $\tfrac14$, chia đều cho các trang nó trỏ tới.</p>
+<p>Mỗi trang có điểm $\tfrac14$, chia đều cho các đích của nó.</p>
 <div class="box question-box">
 <p><strong>Câu hỏi:</strong> liên kết $\mathrm A\to\mathrm B$ mang bao nhiêu điểm?</p>
 <p>(A) $\tfrac1{12}$ (B) $\tfrac18$ (C) $\tfrac1{16}$ (D) $\tfrac14$</p>
@@ -133,7 +133,7 @@
 </div>
 <div class="ex-equation fragment" data-fragment-index="2">$$z_{\mathrm A}=\underbrace{\tfrac{1/4}{2}}_{\mathrm B}+\underbrace{\tfrac{1/4}{1}}_{\mathrm C}=\tfrac38$$</div>
 <div class="ex-equation fragment" data-fragment-index="3">$$z_{\mathrm B}=z_{\mathrm C}=z_{\mathrm D}=\tfrac1{12}+\tfrac18=\tfrac5{24}$$</div>
-<p class="fragment pr-mb0" data-fragment-index="4"><strong>Trực quan.</strong> Mọi trang cùng chia hết điểm cũ: tổng vẫn 1.</p>
+<p class="fragment pr-mb0" data-fragment-index="4"><strong>Trực quan.</strong> Chia hết điểm cũ: tổng vẫn 1.</p>
 </div>
 <figure class="pr-stack pr-m0">
 <img class="main-figure pr-h420" src="img/lec-03/chia-diem-ket-qua-run-0.svg" role="img" alt="Đồ thị bốn trang. Mỗi cạnh ghi phần mang: từ A một phần mười hai, từ B một phần tám, từ C một phần tư, gấp đôi phần B gửi A, từ D một phần tám; đề mục chia tại nguồn. Đề mục cộng tại đích: A nhận ba phần tám, nhãn điểm mới, hạng 1; B, C, D mỗi trang năm phần hai mươi tư, đồng hạng; tổng bằng 1."/>
@@ -150,15 +150,17 @@
 <h2>Ví dụ: một vòng chưa đủ</h2>
 <div class="grid2 pr-g600">
 <div>
-<p class="fragment" data-fragment-index="0">A qua hai vòng: $\tfrac14\to\tfrac38\to\tfrac5{16}$, còn đổi.</p>
-<div class="ex-equation fragment" data-fragment-index="1">$$z_{\mathrm A}=\underbrace{\tfrac{5/24}{2}}_{\mathrm B}+\underbrace{\tfrac{5/24}{1}}_{\mathrm C}=\tfrac5{16}$$</div>
-<p class="fragment" data-fragment-index="2">Trang giả: điểm 0 sau vòng 1, không gửi gì cho X.</p>
-<p class="fragment" data-fragment-index="3"><strong>Kết luận:</strong> điểm đem chia phải bằng điểm nhận được.</p>
-<div class="ex-equation fragment" data-fragment-index="3">$$r_i=\sum_{j\to i}r_j/d_j\ \ \forall i,\qquad\sum_ir_i=1$$</div>
+<div class="ex-equation fragment" data-fragment-index="0">$$z_{\mathrm A}=\underbrace{\tfrac{5/24}{2}}_{\mathrm B}+\underbrace{\tfrac{5/24}{1}}_{\mathrm C}=\tfrac5{16}\ne\tfrac38$$</div>
+<p class="fragment" data-fragment-index="1">Cụm giả gửi X $10^6\cdot10^{-9}=10^{-3}$ ở vòng 1, 0 ở vòng 2.</p>
+<p class="fragment" data-fragment-index="2"><strong>Kết luận:</strong> điểm đem chia bằng điểm nhận.</p>
+<div class="fragment" data-fragment-index="3">
+<div class="ex-equation">$$\underbrace{r_i}_{(1)}=\sum_{j\to i}\underbrace{r_j}_{(1)}/d_j\ \ \forall i,\qquad\underbrace{\textstyle\sum_ir_i=1}_{(2)}$$</div>
+<p class="formula-legend"><span class="legend-item">(1) ẩn ở hai vế</span> · <span class="legend-item">(2) loại $r=0$ và bội</span></p>
+</div>
 </div>
 <img class="main-figure pr-h400" src="img/lec-03/vong-hai-slide.svg" role="img" alt="Đồ thị bốn trang, mỗi cạnh ghi phần mang từ r¹: từ A 1/8, từ B 5/48, từ C 5/24, từ D 5/48; hai cạnh vào A đậm. Điểm mỗi trang: A từ 3/8 thành 5/16, viền đậm; B, C, D từ 5/24 thành 11/48. Dòng dưới: 5/48 cộng 10/48 bằng 15/48."/>
 </div>
-<aside class="notes"><p>Vòng 2 dùng $r^1=(3/8,5/24,5/24,5/24)$: A nhận $\tfrac{5/24}2$ từ B và $\tfrac5{24}$ từ C, tổng $\tfrac{15}{48}=\tfrac5{16}$; B, C, D mỗi trang $\tfrac18+\tfrac5{48}=\tfrac{11}{48}$. Điểm còn đổi, nên điểm dùng để chia chưa nhất quán với điểm nhận được. Bài toán đầy đủ: tìm phân phối $r$ mà một vòng giữ nguyên. Ba câu hỏi được trả lời ở các phần sau: nghiệm có tồn tại, có duy nhất, tính thế nào. Cụm giả: các trang giả không có liên kết vào nên sau vòng 1 có điểm 0; với điểm đã nhất quán, X chỉ nhận điểm từ trang có điểm. Với bước dịch chuyển, mỗi trang giả vẫn có tối thiểu $(1-\beta)/n$, nên cụm rất lớn vẫn đẩy X lên: PageRank làm thao túng tốn hơn, không chặn hẳn.</p>
+<aside class="notes"><p>Vòng 2 dùng $r^1=(3/8,5/24,5/24,5/24)$: A nhận $\tfrac{5/24}2$ từ B và $\tfrac5{24}$ từ C, tổng $\tfrac5{16}$; B, C, D mỗi trang $\tfrac{11}{48}$. Điểm còn đổi, nên điểm đem chia chưa nhất quán với điểm nhận. Cụm giả: từ $u$ với $n=10^9$, mỗi trang giả gửi X $10^{-9}$, nên sau vòng 1 X có $10^{-3}$; trang giả không có liên kết vào nên từ vòng 2 không gửi gì. Trong hệ, ẩn $r$ ở cả hai vế: đây là $n$ phương trình, không phải công thức tính; $r=0$ và mọi bội của một nghiệm đều thỏa, điều kiện tổng 1 chọn một phân phối. Với bước dịch chuyển, mỗi trang giả vẫn có tối thiểu $(1-\beta)/n$: PageRank làm thao túng tốn hơn, không chặn hẳn.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Ví dụ 03.2, Định nghĩa 03.3; Leskovec và cộng sự 2020, §5.4.</p></aside>
 </section>
 
@@ -174,20 +176,19 @@
 <section data-slide-id="lec03-s01-12" class="example-slide">
 <h2>Bài toán tính một vòng trên đồ thị lớn</h2>
 <p><strong>Đầu vào:</strong> $G$ một tỷ trang; véc-tơ $r$.</p>
-<p><strong>Đầu ra:</strong> $r$ sau một vòng.</p>
-<p><strong>Mô hình:</strong> mỗi vòng một công việc MapReduce; đếm byte $I$, $H$.</p>
-<p>Giả sử tác vụ giữ $B_{\max}=4\cdot10^9$ byte, dưới $16n$ của $r$ cũ và mới.</p>
+<p><strong>Đầu ra:</strong> $r$ sau một vòng; mọi vòng như nhau.</p>
+<p><strong>Mô hình:</strong> mỗi vòng một công việc MapReduce; đếm $I$, $H$.</p>
+<p>Tác vụ giữ $B_{\max}=4\cdot10^9$ byte, dưới $16n$ của $r$ cũ, mới.</p>
 <aside class="notes"><p>Bài toán xếp hạng đếm phép toán trên một máy. Bài toán này giữ phép tính nhưng đổi tài nguyên: dữ liệu không vừa một máy, chi phí là byte đọc và byte truyền. $16n=2\cdot8n$: $r$ cũ để chia và $r$ mới để cộng, mỗi số 8 byte. PageRank lặp nhiều vòng, mỗi vòng một công việc, nên bài toán con là một vòng. Một vòng là một phép nhân ma trận–véc-tơ, việc Thuật toán 02.27 làm.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §1.2; Leskovec và cộng sự 2020, §5.2, tr. 189–190.</p></aside>
 </section>
 
 <section data-slide-id="lec03-s01-13" class="example-slide pr-slide">
 <h2>Ví dụ và ứng dụng: ma trận của một tỷ trang</h2>
-<p>Ô khác 0: tỷ lệ $m/n^2=10^{-8}$; một vòng là nhân ma trận này với $r$.</p>
-<p>Thực tế cỡ 50 vòng.</p>
-<p>Chỉ lưu cạnh, đọc dần; hai véc-tơ vẫn vượt $B_{\max}$.</p>
-<img class="main-figure pr-h345" src="img/lec-03/ma-tran-dac-slide.svg" role="img" alt="Trái: lưới bốn nhân bốn của đồ thị bốn trang, cột là nguồn, hàng là đích, 8 trong 16 ô tô đen, mỗi ô ghi phần trang nguồn gửi: cột A một phần ba, cột B một phần hai, cột C 1, cột D một phần hai. Phải: thang log byte với n bằng một tỷ: ma trận đặc 8 nhân 10 mũ 18 byte, hai véc-tơ 16n bằng 1,6 nhân 10 mũ 10 byte, vạch nét đứt B max bằng 4 nhân 10 mũ 9 byte; 8 byte mỗi số."/>
-<aside class="notes"><p>Ma trận đặc (dense matrix) cần $8n^2=8\cdot10^{18}$ byte; hai véc-tơ cần $16n=1{,}6\cdot10^{10}$ byte; tỷ lệ ô khác 0 là $m/n^2=10^{-8}$. Theo MMDS, xếp hạng web cần cỡ 50 vòng, mỗi vòng một phép nhân ma trận–véc-tơ; số này của MMDS, không phải số đo của GraphX. Spark GraphX chạy mỗi vòng như một lượt tính trên đồ thị phân tán. $B_{\max}=4\cdot10^9$ byte là giả định của học phần.</p>
+<p>Cạnh đọc dần; $r$ cũ để tra, $r$ mới để cộng: giữ cả hai, vượt $B_{\max}$.</p>
+<p>Ứng dụng: Spark GraphX lặp PageRank trên cụm máy; web cỡ 50 vòng.</p>
+<img class="main-figure pr-h345" src="img/lec-03/ma-tran-dac-slide.svg" role="img" alt="Trái: lưới bốn nhân bốn của đồ thị bốn trang, cột là nguồn, hàng là đích, 8 trong 16 ô tô đen, mỗi ô ghi phần trang nguồn gửi: cột A một phần ba, cột B một phần hai, cột C 1, cột D một phần hai; nhãn ô khác 0: 8 trên 16, một tỷ trang: 10 mũ trừ 8. Phải: thang log byte với n bằng một tỷ: ma trận đặc 8 nhân 10 mũ 18 byte, hai véc-tơ 16n bằng 1,6 nhân 10 mũ 10 byte, vạch nét đứt B max bằng 4 nhân 10 mũ 9 byte; 8 byte mỗi số."/>
+<aside class="notes"><p>Ma trận đặc (dense matrix) cần $8n^2=8\cdot10^{18}$ byte; hai véc-tơ cần $16n=1{,}6\cdot10^{10}$ byte; tỷ lệ ô khác 0 là $m/n^2=10^{-8}$. Theo MMDS, xếp hạng web cần cỡ 50 vòng, mỗi vòng một phép nhân ma trận–véc-tơ; số này của MMDS, không phải số đo của GraphX. Spark GraphX lưu đồ thị thành một cấu trúc phân tán và lặp PageRank tới khi điểm thay đổi ít hơn một dung sai. Danh sách cạnh đọc tuần tự được; mỗi tác vụ giữ $r$ cũ để tra $r_j$ của nguồn và các tổng của điểm mới, nên hai véc-tơ phải nằm trong bộ nhớ. $B_{\max}=4\cdot10^9$ byte là giả định của học phần.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Ví dụ 03.4, §1.2, Nhận xét 03.22; Leskovec và cộng sự 2020, §5.2, tr. 189; Apache Spark, "GraphX Programming Guide".</p></aside>
 </section>
 </section>
@@ -219,16 +220,16 @@
 
 <section data-slide-id="lec03-s02-02" class="example-slide">
 <h2>Một vòng chia điểm là phép nhân với $M_0$</h2>
-<p><strong>Mệnh đề.</strong></p>
+<p class="pr-mb0"><strong>Mệnh đề.</strong></p>
 <ul>
 <li>(a) $(M_0r)_i=\sum_{j\to i}r_j/d_j$.</li>
 <li>(b) $M_0\ge0$; cột $j$ có tổng 1 khi $d_j&gt;0$, tổng 0 khi $d_j=0$.</li>
 <li>(c) Mọi $d_j&gt;0$ và $r$ là phân phối thì $M_0r$ là phân phối.</li>
 </ul>
-<p>Hàng A:</p>
-<div class="ex-equation">$$(M_0u)_{\mathrm A}=\tfrac12\cdot\tfrac14+1\cdot\tfrac14=\tfrac38$$</div>
-<p><strong>Chứng minh.</strong> (c):</p>
-<div class="ex-equation">$$\sum_i(M_0r)_i=\sum_jr_j\sum_i(M_0)_{ij}\overset{(b)}{=}\sum_jr_j=1$$</div>
+<p class="pr-mb0">Ví dụ (c), mọi điểm $\tfrac14$:</p>
+<div class="ex-equation">$$M_0(\tfrac14,\tfrac14,\tfrac14,\tfrac14)^{\mathsf T}=(\tfrac38,\tfrac5{24},\tfrac5{24},\tfrac5{24})^{\mathsf T},\qquad\tfrac38+3\cdot\tfrac5{24}=1$$</div>
+<p class="pr-mb0"><strong>Chứng minh.</strong> (c):</p>
+<div class="ex-equation">$$\textstyle\sum_i(M_0r)_i=\sum_jr_j\sum_i(M_0)_{ij}\overset{(b)}{=}\sum_jr_j=1$$</div>
 <aside class="notes"><p>(a) là định nghĩa tích ma trận–véc-tơ; chỉ còn số hạng của các nguồn trỏ tới $i$. Trong chứng minh (c), bước đầu đổi thứ tự hai tổng, bước giữa dùng (b) với mọi $d_j&gt;0$. Một cột toàn 0 làm mất phần $r_j$ của cột đó; câu hỏi về ba đồ thị làm phép lặp hỏng dùng điều này.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mệnh đề 03.4 và chứng minh; Leskovec và cộng sự 2020, §5.1.2, tr. 177–178.</p></aside>
 </section>
@@ -244,10 +245,10 @@
 
 <section data-slide-id="lec03-s02-04" class="example-slide pr-slide">
 <h2>Lặp vòng chia điểm tới một điểm cố định</h2>
-<p>Người lướt ngẫu nhiên (random surfer) chọn đều liên kết ra:</p>
+<p>Người lướt ngẫu nhiên (random surfer) chọn đều liên kết ra; $r^t_i$: xác suất ở $i$ sau $t$ bước:</p>
 <div class="ex-equation">$$r^{t+1}=M_0r^t,\quad r^0=u=(\tfrac1n,\ldots,\tfrac1n),\quad r^t=M_0^tu$$</div>
-<p>Cần điểm cố định (fixed point) $r^*=M_0r^*$: điểm mỗi trang bằng phần nó nhận.</p>
-<img class="main-figure pr-h330" src="img/lec-03/nguoi-luot-slide.svg" role="img" alt="Trái: đồ thị bốn trang, người lướt ở A, ba cạnh ra của A ghi một phần mười hai, một cạnh ghi một phần tư nhân một phần ba. Phải: cột điểm r mũ 0, 1, 2: A một phần tư, ba phần tám, năm phần mười sáu; B, C, D một phần tư, năm phần hai mươi tư, mười một phần bốn mươi tám, nhãn còn đổi. Hai đường nét đứt ở một phần ba và hai phần chín: r sao, thôi đổi, tỷ lệ thời gian. Góc dưới: giải hệ cỡ n mũ 3."/>
+<p>Cần điểm cố định (fixed point) $r^*=M_0r^*$.</p>
+<img class="main-figure pr-h330" src="img/lec-03/nguoi-luot-slide.svg" role="img" alt="Trái: đồ thị bốn trang, nhãn ở A một phần tư, chọn cạnh một phần ba; ba cạnh ra của A ghi một phần mười hai, cạnh tới D ghi một phần tư nhân một phần ba bằng một phần mười hai. Phải: cột điểm r mũ 0, 1, 2: A một phần tư, ba phần tám, năm phần mười sáu; B, C, D một phần tư, năm phần hai mươi tư, mười một phần bốn mươi tám, nhãn còn đổi. Hai đường nét đứt ở một phần ba và hai phần chín: r sao, thôi đổi, tỷ lệ thời gian. Góc dưới: giải hệ cỡ n mũ 3."/>
 <aside class="notes"><p>Nếu ở bước $t$ người lướt ở $j$ với xác suất $r^t_j$ thì tới $i$ qua cạnh $j\to i$ với xác suất $r^t_j/d_j$; cộng theo nguồn được $(M_0r^t)_i$. Bốn trang có $r^*=(\tfrac13,\tfrac29,\tfrac29,\tfrac29)$, giá trị của hai đường nét đứt; về lâu dài, $r^*_i$ là tỷ lệ thời gian người lướt ở trang $i$. Lặp vòng chia điểm là phép lặp lũy thừa, mỗi vòng duyệt mỗi cạnh một lần; tương tự phép lặp tìm véc-tơ riêng, ở đây trị riêng bằng 1 và véc-tơ là phân phối. Giải hệ tuyến tính trực tiếp cần cỡ $n^3$ phép toán.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §2.2; Leskovec và cộng sự 2020, §5.1.2, tr. 179–180.</p></aside>
 </section>
@@ -286,9 +287,7 @@ MỘT-VÒNG(G, r)
 
 <section data-slide-id="lec03-s02-06" class="example-slide pr-slide" data-handrun="true">
 <h2>Ví dụ: phép lặp lũy thừa trên bốn trang</h2>
-<div class="ex-grid2 pr-g300">
-<div>
-<table class="ex-table">
+<table class="ex-table pr-m0">
 <thead><tr><th scope="col">vòng</th><th scope="col">A, B, C, D gửi $r_j/d_j$</th><th scope="col">$r_{\mathrm A}$</th><th scope="col">$r_{\mathrm B}$, $r_{\mathrm C}$, $r_{\mathrm D}$</th><th scope="col">$\Delta$</th></tr></thead>
 <tbody>
 <tr class="fragment" data-fragment-index="0"><td>0</td><td></td><td>$1/4$</td><td>$1/4$</td><td></td></tr>
@@ -297,21 +296,18 @@ MỘT-VÒNG(G, r)
 <tr><td class="fragment" data-fragment-index="7">3</td><td class="fragment" data-fragment-index="7">$5/48,11/96,11/48,11/96$</td><td class="fragment" data-fragment-index="8">$11/96+11/48=11/32$</td><td class="fragment" data-fragment-index="8">$5/48+11/96=7/32$</td><td class="fragment" data-fragment-index="9">$1/16$</td></tr>
 </tbody>
 </table>
-<p class="fragment" data-fragment-index="10">$r^*=(\tfrac13,\tfrac29,\tfrac29,\tfrac29)$; lệch $e=r^t-r^*$ thỏa $M_0e=-\tfrac12e$: $\Delta$ chia đôi.</p>
-<p class="fragment" data-fragment-index="11">Vòng 9: $\Delta=2^{-10}$, dưới $\tau=10^{-3}$: trả $(r^9,9)$.</p>
+<div class="ex-grid2">
+<div class="fragment" data-fragment-index="10">
+<p class="pr-mb0">B = C = D: $r^*=(a,b,b,b)$,</p>
+<div class="ex-equation">$$\begin{aligned}&amp;a=\tfrac b2+b,\quad a+3b=1\\\Rightarrow\ &amp;r^*=(\tfrac13,\tfrac29,\tfrac29,\tfrac29)\end{aligned}$$</div>
 </div>
-<div>
-<figure class="pr-stack pr-m0">
-<img class="main-figure pr-h330" src="img/lec-03/lap-bon-trang-run-0.svg" role="img" alt="Cột điểm của A và của B, C, D ở các vòng 0 đến 3: A một phần tư, ba phần tám, năm phần mười sáu, mười một phần ba mươi hai; B, C, D một phần tư, năm phần hai mươi tư, mười một phần bốn mươi tám, bảy phần ba mươi hai. Hai đường nét đứt một phần ba và hai phần chín. Độ lệch của A khỏi một phần ba: trừ một phần mười hai, cộng một phần hai mươi tư, trừ một phần bốn mươi tám, cộng một phần chín mươi sáu; nhãn lệch nhân trừ một phần hai. Nhãn B = C = D, B, D gửi bằng nhau."/>
-<img class="main-figure fragment pr-h330" data-fragment-index="2" src="img/lec-03/lap-bon-trang-run-1.svg" alt="" aria-hidden="true"/>
-<img class="main-figure fragment pr-h330" data-fragment-index="5" src="img/lec-03/lap-bon-trang-run-2.svg" alt="" aria-hidden="true"/>
-<img class="main-figure fragment pr-h330" data-fragment-index="8" src="img/lec-03/lap-bon-trang-run-3.svg" alt="" aria-hidden="true"/>
-</figure>
-<p class="fragment" data-fragment-index="10">Hàng A của $M_0e$: $\tfrac12e_{\mathrm B}+e_{\mathrm C}=\tfrac32e_{\mathrm B}$,</p>
-<p class="fragment" data-fragment-index="10">mà $e_{\mathrm A}=-3e_{\mathrm B}$.</p>
+<div class="fragment" data-fragment-index="11">
+<p class="pr-mb0">Lệch $e=r^t-r^*$ có tổng 0:</p>
+<div class="ex-equation">$$\begin{aligned}e_{\mathrm A}&amp;=-3e_{\mathrm B}\\(M_0e)_{\mathrm A}&amp;=\tfrac12e_{\mathrm B}+e_{\mathrm B}=-\tfrac12e_{\mathrm A}\end{aligned}$$</div>
 </div>
 </div>
-<aside class="notes"><p>Cột phần gửi là dòng 3 của MỘT-VÒNG: A gửi $r_{\mathrm A}/3$ tới B, C, D; B gửi $r_{\mathrm B}/2$ tới A, D; C gửi trọn $r_{\mathrm C}$ tới A; D gửi $r_{\mathrm D}/2$ tới B, C. Ô $\Delta$ là độ thay đổi của vòng vừa chạy. B, C, D bằng nhau ở mọi vòng (Bài tập 03.1). Độ lệch của $r_{\mathrm A}$ khỏi $\tfrac13$ nhân $-\tfrac12$ mỗi vòng, nên $\Delta=2^{-(t+2)}$ ở vòng thứ $t+1$ và lần đầu $\le10^{-3}$ ở vòng 9. Khi trả, $r_{\mathrm A}=\tfrac13+\tfrac1{6144}$. A đứng đầu vì nhận toàn bộ điểm của C; B, C, D cùng điểm dù $d_{\mathrm C}=1$: điểm đo lượng nhận được, không đo số liên kết ra.</p>
+<p class="fragment" data-fragment-index="12">$\Delta$ chia đôi; vòng 9: $\Delta=2^{-10}$, dưới $\tau=10^{-3}$: trả $(r^9,9)$.</p>
+<aside class="notes"><p>Cột phần gửi là dòng 3 của MỘT-VÒNG: A gửi $r_{\mathrm A}/3$ tới B, C, D; B gửi $r_{\mathrm B}/2$ tới A, D; C gửi trọn $r_{\mathrm C}$ tới A; D gửi $r_{\mathrm D}/2$ tới B, C. Ô $\Delta$ là độ thay đổi của vòng vừa chạy: hàng vòng $s$ ghi $\Delta_{s-1}$. B, C, D bằng nhau ở mọi vòng (Bài tập 03.1), nên điểm cố định có dạng $(a,b,b,b)$: A nhận nửa điểm của B và trọn điểm của C, $a=\tfrac b2+b$; cùng $a+3b=1$ được $b=\tfrac29$, $a=\tfrac13$. Kiểm tại đích: A nhận $\tfrac19+\tfrac29=\tfrac13$, B nhận $\tfrac19+\tfrac19=\tfrac29$. Lệch $e$ cũng có dạng $(e_{\mathrm A},e_{\mathrm B},e_{\mathrm B},e_{\mathrm B})$ với tổng 0, nên $e_{\mathrm A}=-3e_{\mathrm B}$. Độ lệch của $r_{\mathrm A}$ khỏi $\tfrac13$ nhân $-\tfrac12$ mỗi vòng, nên $\Delta=2^{-(t+2)}$ ở vòng thứ $t+1$ và lần đầu $\le10^{-3}$ ở vòng 9. Khi trả, $r_{\mathrm A}=\tfrac13+\tfrac1{6144}$. A đứng đầu vì nhận toàn bộ điểm của C; B, C, D cùng điểm dù $d_{\mathrm C}=1$: điểm đo lượng nhận được, không đo số liên kết ra.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Ví dụ 03.6; gói mã Bài 03, <code>lap_luy_thua.py</code>.</p></aside>
 </section>
 
@@ -321,11 +317,13 @@ MỘT-VÒNG(G, r)
 <thead><tr><th scope="col">Phần</th><th scope="col">Lưu ý</th></tr></thead>
 <tbody>
 <tr><td>đồ thị</td><td>danh sách đích; cụt: rỗng</td></tr>
-<tr><td>véc-tơ mới</td><td>riêng mỗi vòng</td></tr>
+<tr><td>véc-tơ mới</td><td>hai mảng $r$, $r'$</td></tr>
 <tr><td>kiểm tổng</td><td>giảm: có nút cụt</td></tr>
 </tbody>
 </table>
-<p>Ghi đè $r$ sai: tính theo đích (hàng), ghi ngay, thứ tự D, C, B, A cho tổng $\tfrac{83}{96}$.</p>
+<p>Sai: ghi đè $r$ theo hàng, thứ tự D, C, B, A:</p>
+<div class="ex-equation">$$\mathrm D=\tfrac1{12}+\tfrac18=\tfrac5{24},\quad\mathrm C=\mathrm B=\tfrac1{12}+\tfrac12\cdot\tfrac5{24}=\tfrac3{16},\quad\mathrm A=\tfrac12\cdot\tfrac3{16}+\tfrac3{16}=\tfrac9{32}$$</div>
+<p>C đọc D mới; tổng $\tfrac{83}{96}\ne1$: mất (c).</p>
 <aside class="notes"><p>Tính theo hàng và ghi ngay vào $r$ theo thứ tự D, C, B, A: D nhận $\tfrac1{12}+\tfrac18=\tfrac5{24}$; C và B mỗi trang nhận $\tfrac1{12}+\tfrac12\cdot\tfrac5{24}=\tfrac3{16}$; A nhận $\tfrac12\cdot\tfrac3{16}+\tfrac3{16}=\tfrac9{32}$; tổng $83/96$. Ghi ngay thì đích tính sau đọc điểm mới của nguồn thay vì điểm cũ. Phân số chính xác giúp so từng số với lời giải tay; đồ thị lớn dùng số thực 8 byte. Kiểm tổng bằng 1 sau mỗi vòng: tổng giảm báo có nút cụt.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §2.3, Câu hỏi tự kiểm tra Mục 2, câu 3.</p></aside>
 </section>
@@ -351,17 +349,17 @@ MỘT-VÒNG(G, r)
 <section data-slide-id="lec03-s02-09" class="example-slide">
 <h2>Chi phí: một vòng của phép lặp lũy thừa</h2>
 <table class="ex-table">
-<thead><tr><th scope="col">Trường hợp</th><th scope="col">Phép toán</th></tr></thead>
+<thead><tr><th scope="col">Trường hợp</th><th scope="col">Chi phí</th></tr></thead>
 <tbody>
-<tr><td>một vòng</td><td>đặt 0 $n$, cộng $m$, đo $\Delta$ $n$</td></tr>
-<tr><td>tốt nhất</td><td>$2n+m$ ($M_0u=u$)</td></tr>
-<tr><td>trung bình</td><td>số vòng theo $\Delta$</td></tr>
-<tr><td>xấu nhất</td><td>$K(2n+m)$</td></tr>
+<tr><td>một vòng</td><td>đặt 0 $n$, cộng $m$, đo $\Delta$ $n$: $2n+m$</td></tr>
+<tr><td>bộ nhớ</td><td>$r$, $r'$: $16n$ byte</td></tr>
+<tr><td>tốt nhất</td><td>1 vòng ($M_0u=u$)</td></tr>
+<tr><td>trung bình</td><td>bốn trang: 9 vòng</td></tr>
+<tr><td>xấu nhất</td><td>$K(2n+m)$: đường ba trang</td></tr>
 </tbody>
 </table>
-<p>Bốn trang: 9 vòng, 144 phép toán.</p>
-<p>Một tỷ trang: một vòng $1{,}2\cdot10^{10}$ phép toán.</p>
-<p>Giải thẳng $r=M_0r$, $\sum_ir_i=1$: khử Gauss $n^3=10^{27}$.</p>
+<p>Một tỷ trang: $1{,}2\cdot10^{10}$ phép toán, $1{,}6\cdot10^{10}$ byte.</p>
+<p>Khử Gauss hệ $r=M_0r$, $\textstyle\sum_ir_i=1$: $n^3=10^{27}$.</p>
 <aside class="notes"><p>Mô hình: đếm phép toán số thực, 8 byte một số. Một vòng: đặt 0, cộng theo mỗi cạnh, đo $\Delta$. Một tỷ trang: $n=10^9$, $m=10^{10}$. Trường hợp trung bình phụ thuộc tốc độ giảm của $\Delta$; bốn trang $\Delta$ chia đôi mỗi vòng, 9 vòng. Mỗi vòng duyệt đúng $n$ trang và $m$ cạnh, nên cả thuật toán tốn $2n+m$ nhân số vòng. Tốt nhất 1 vòng khi $u$ đã là điểm cố định. Bốn trang với $\tau=10^{-3}$ cần 9 vòng, sai số $\lVert r^t-r^*\rVert_1=2^{-t}/6$; đồ thị đường ba trang chạy hết $K$ vòng. Với $m=10^{10}$: $2n+m=1{,}2\cdot10^{10}$; $16n=1{,}6\cdot10^{10}$ byte cho $r$ và $r'$, chưa tính danh sách đích. 100 vòng là $1{,}2\cdot10^{12}$ phép toán.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Thuật toán 03.6, bảng chi phí, §2.2.</p></aside>
 </section>
@@ -380,9 +378,9 @@ MỘT-VÒNG(G, r)
 <section data-slide-id="lec03-s02-11" class="example-slide pr-slide">
 <h2>Ba đồ thị làm phép lặp hỏng, lời giải</h2>
 <p><strong>Lời giải:</strong> (B) $3/4$: mất phần ở C.</p>
-<p><strong>Kết luận:</strong> phép lặp tới $r^*$ duy nhất khi liên thông mạnh, không nút cụt, ƯCLN độ dài chu trình bằng 1.</p>
-<img class="main-figure pr-h400" src="img/lec-03/ba-do-thi-hong-ket-qua-slide.svg" role="img" alt="Ba ô cùng thang, cột t từ 0 đến 3. C cụt: tổng điểm 1, ba phần tư, mười ba phần hai mươi tư, mười chín phần bốn mươi tám; dừng, r gần 0; dừng nhưng sai; khung có nút cụt. Bẫy C: điểm của C một phần tư, mười một phần hai mươi tư, hai mươi chín phần bốn mươi tám, hai trăm lẻ năm phần hai trăm tám mươi tám; dừng, C gần 1; dừng nhưng sai; khung không liên thông mạnh. Đường ba trang: điểm của B luân phiên một phần ba, hai phần ba; lệch nhân trừ 1; chạy hết K; đường nét đứt ở một phần hai: r sao có, không tới; vi phạm chu trình độ dài 2."/>
-<aside class="notes"><p>Đồ thị đường luân phiên giữa $u$ và $(1/6,2/3,1/6)$, $\Delta_t=2/3$ mọi $t$; điểm cố định $(1/4,1/2,1/4)$ có nhưng phép lặp không tới, và với $\tau&lt;2/3$ thuật toán trả $(r,K)$. Trên C cụt và bẫy C, phép lặp với $\tau=10^{-3}$ dừng, nhưng kết quả vô nghĩa. Điều kiện đủ ở dòng kết luận là kết quả không chứng minh trong bài. C cụt vi phạm vế không nút cụt và vế liên thông mạnh; bẫy C vi phạm vế liên thông mạnh, vì từ C không tới được A; đồ thị đường vi phạm vế ƯCLN. Bẫy C có điểm cố định $(0,0,1,0)$: một điểm cố định có thể tồn tại mà không xếp hạng được trang nào ngoài C. Bù nút cụt và bước dịch chuyển sửa cả ba hiện tượng mà không cần kiểm điều kiện đó.</p>
+<p><strong>Định lý.</strong> (thừa nhận) Liên thông mạnh, không nút cụt, ƯCLN các chu trình bằng 1 đủ để tới $r^*$ duy nhất.</p>
+<img class="main-figure pr-h400" src="img/lec-03/ba-do-thi-hong-ket-qua-slide.svg" role="img" alt="Ba ô cùng thang, cột t từ 0 đến 3. C cụt: tổng điểm 1, ba phần tư, mười ba phần hai mươi tư, mười chín phần bốn mươi tám; dừng, r gần 0; không là phân phối; khung có nút cụt. Bẫy C: điểm của C một phần tư, mười một phần hai mươi tư, hai mươi chín phần bốn mươi tám, hai trăm lẻ năm phần hai trăm tám mươi tám; dừng, C gần 1; A, B, D về 0; khung không liên thông mạnh. Đường ba trang: điểm của B luân phiên một phần ba, hai phần ba; lệch nhân trừ 1; chạy hết K; đường nét đứt ở một phần hai: r sao có, không tới; vi phạm chu trình độ dài 2."/>
+<aside class="notes"><p>Đồ thị đường luân phiên giữa $u$ và $(1/6,2/3,1/6)$, $\Delta_t=2/3$ mọi $t$; điểm cố định $(1/4,1/2,1/4)$ có nhưng phép lặp không tới. C cụt làm tổng điểm về 0. Bẫy C tới $(0,0,1,0)$: phân phối, nhưng không xếp hạng được trang nào ngoài C. Định lý là điều kiện đủ của Blum, Hopcroft và Kannan, không chứng minh trong bài. ƯCLN các chu trình là ước chung lớn nhất của độ dài mọi chu trình; bốn trang có chu trình A→C→A dài 2 và A→D→C→A dài 3, nên ƯCLN bằng 1; mọi chu trình của đồ thị đường dài chẵn. C cụt vi phạm vế không nút cụt; bẫy C vi phạm vế liên thông mạnh; đồ thị đường vi phạm vế ƯCLN.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Ví dụ 03.7, §2.4; Blum, Hopcroft, Kannan, <em>Foundations of Data Science</em>, Ch. 4, tr. 77–78.</p></aside>
 </section>
 
@@ -420,7 +418,7 @@ MỘT-VÒNG(G, r)
 <div class="ex-equation">$$(\bar Mu)_{\mathrm A}=\tA{\tfrac18}+\tB{\tfrac1{16}}=\tfrac3{16}$$</div>
 <p><strong>Trực quan.</strong> Người lướt ở nút cụt chọn đều một trang.</p>
 </div>
-<img class="main-figure pr-h520" src="img/lec-03/ma-tran-bu-slide.svg" role="img" alt="Trên: biến thể C cụt hai lần. Không bù: mũi tên nét đứt từ C ra ngoài, mất một phần tư. Phép bù: bốn mũi tên nét đứt từ C tới A, B, C, D, một phần mười sáu mỗi trang. Dưới: ma trận M gạch của C cụt; cột C toàn một phần tư, tô màu phần bù, nhãn cột C: u; các cột khác giữ như M không, màu phần theo liên kết."/>
+<img class="main-figure pr-h520" src="img/lec-03/ma-tran-bu-slide.svg" role="img" alt="Trên: biến thể C cụt hai lần. Không bù: mũi tên nét đứt từ C ra ngoài, mất một phần tư. Phép bù: bốn mũi tên nét đứt từ C tới A, B, C, D, một phần mười sáu mỗi trang. Dưới: ma trận M gạch của C cụt; cột C toàn một phần tư, tô màu phần bù, nhãn cột C: u; các cột khác giữ như M không, màu phần theo liên kết. Dưới cùng: hàng một D chuyển vị bằng 0, 0, 1, 0, số 1 ở cột C."/>
 </div>
 <aside class="notes"><p>Ở nút cụt, người lướt chọn đều một trong $n$ trang, nên mỗi trang nhận $\delta/n$. Phần tử $(i,j)$ của $u\mathbf 1_{\mathcal D}^{\mathsf T}$ bằng $1/n$ khi $j\in\mathcal D$; cột nút cụt thành $u$, các cột khác giữ nguyên, nên mọi cột của $\bar M$ có tổng 1. Khi $\mathcal D=\varnothing$ thì $\bar M=M_0$: biến thể bẫy C và đồ thị đường không đổi. Hàm <code>pagerank</code> của NetworkX mặc định xử lý nút cụt theo cách này.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §3.1, Định nghĩa 03.10; Leskovec và cộng sự 2020, §5.1.4, tr. 183–185.</p></aside>
@@ -460,9 +458,8 @@ TỔNG-NÚT-CỤT(G, r)
 <tr class="fragment" data-fragment-index="5"><td>3</td><td>$17/64$</td><td>$17/128+17/256=51/256$</td><td>$77/384+17/256=205/768$</td><td>$1/128$</td></tr>
 </tbody>
 </table>
-<p class="fragment" data-fragment-index="6">B, C, D cùng công thức: $r=(a,b,b,b)$.</p>
-<p class="fragment" data-fragment-index="6">Giới hạn: $a=\tfrac b2+\tfrac b4$, $a+3b=1$ ⇒ $r^*=(\tfrac15,\tfrac4{15},\tfrac4{15},\tfrac4{15})$.</p>
-<p class="fragment" data-fragment-index="7">Lệch $e=r^t-r^*$ thỏa $\bar Me=-\tfrac14e$: $\Delta$ chia 4.</p>
+<p class="fragment" data-fragment-index="6">Giới hạn $(a,b,b,b)$: $a=\tfrac b2+\tfrac b4$, $a+3b=1$ ⇒ $r^*=(\tfrac15,\tfrac4{15},\tfrac4{15},\tfrac4{15})$.</p>
+<p class="fragment" data-fragment-index="7">Lệch $e=r^t-r^*$ tổng 0, $e_{\mathrm A}=-3e_{\mathrm B}$: $(\bar Me)_{\mathrm A}=\tfrac12e_{\mathrm B}+\tfrac14e_{\mathrm B}$, tức $-\tfrac14e_{\mathrm A}$; $\Delta$ chia 4.</p>
 </div>
 <figure class="pr-stack pr-m0">
 <img class="main-figure pr-h330" src="img/lec-03/bu-c-cut-run-0.svg" role="img" alt="Ba vòng của phép bù trên C cụt, mỗi vòng một cột tổng điểm bằng 1: phần chia theo liên kết, vòng 1 còn ba phần tư; mũ viền đậm là phần bù, vòng 1 delta bằng một phần tư, bù một phần mười sáu mỗi trang. Cạnh mỗi cột một cột gạch nét đứt là tổng khi không bù: ba phần tư, mười ba phần hai mươi tư, mười chín phần bốn mươi tám. Delta chia 4 mỗi vòng."/>
@@ -493,25 +490,25 @@ TỔNG-NÚT-CỤT(G, r)
 <p><strong>Lời giải:</strong> (B): bẫy C không cụt, bù bằng 0.</p>
 <p>Xác suất $\beta$: theo liên kết chọn đều.</p>
 <p>Xác suất $1-\beta$: dịch chuyển (teleport) tới trang chọn đều.</p>
-<img class="main-figure pr-h400" src="img/lec-03/dich-chuyen-slide.svg" role="img" alt="Ba cột có tiêu đề: bẫy C chưa sửa, cách sửa là dịch chuyển, đường chưa sửa. Trái: biến thể bẫy C, không cụt nên bù bằng 0; C có 205 phần 288 sau ba vòng và tiến tới 1. Giữa: từ C hai nhánh, bê ta: ở lại C; 1 trừ bê ta: trang bất kỳ, bốn mũi tên tới A, B, C, D, mỗi trang một phần hai mươi; thẻ bê ta bằng bốn phần năm; dải năm ô, mỗi bước xác suất một phần năm, khoảng một lần mỗi 5 bước. Phải: đồ thị đường, vẫn delta bằng hai phần ba; hàng không nhảy B A B C B A, B ở bước chẵn; hàng có một lần dịch chuyển ở bước 3: B A B B A B, B ở cả bước lẻ; hết nhịp chẵn lẻ."/>
+<img class="main-figure pr-h400" src="img/lec-03/dich-chuyen-slide.svg" role="img" alt="Ba cột có tiêu đề: bẫy C chưa sửa, cách sửa là dịch chuyển, đường chưa sửa. Trái: biến thể bẫy C, không cụt nên bù bằng 0; C có 205 phần 288 sau ba vòng và tiến tới 1. Giữa: từ C hai nhánh, bê ta: ở lại C; 1 trừ bê ta: trang bất kỳ, bốn mũi tên tới A, B, C, D, mỗi trang một phần hai mươi; thẻ bê ta bằng bốn phần năm; dải năm ô, mỗi bước xác suất một phần năm, khoảng một lần mỗi 5 bước. Phải: đồ thị đường, chỉ bù thì delta bằng hai phần ba mãi; hàng không nhảy B A B C B A, B ở bước chẵn; hàng có một lần dịch chuyển ở bước 3, mũi tên nhãn dịch chuyển: B A B B A B, B ở cả bước lẻ; hết nhịp chẵn lẻ."/>
 <aside class="notes"><p>Ở nút cụt, phần $\beta$ chia đều như phép bù. Lời giải: biến thể bẫy C không có nút cụt, $\mathcal D=\varnothing$, $\bar M=M_0$, phép lặp như cũ: C có $11/24$, $29/48$, $205/288$. Đồ thị đường cũng không có nút cụt, vẫn $\Delta_t=2/3$. Phép bù sửa rò điểm; bẫy và chu kỳ cần cách sửa khác. Mỗi bước có xác suất $1-\beta=\tfrac15$ dịch chuyển, nên trung bình 5 bước có một lần (phân phối hình học); người lướt không kẹt mãi trong bẫy. Dịch chuyển cũng phá chu kỳ: sau mỗi vòng mọi trang có phần dương $(1-\beta)/n$. Một cách nhìn khác là đánh thuế (taxation): mỗi vòng thu $1-\beta$ điểm rồi chia đều.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §3.1, §3.2; Leskovec và cộng sự 2020, §5.1.4–5.1.5, tr. 184–187.</p></aside>
 </section>
 
 <section data-slide-id="lec03-s03-06" class="example-slide pr-slide">
 <h2>Ánh xạ một vòng có dịch chuyển</h2>
-<div class="ex-equation">$$F(r)_i=\underbrace{\tA{\beta\textstyle\sum_{j\to i}r_j/d_j}}_{(1)}+\underbrace{\tB{\beta\delta/n}}_{(2)}+\underbrace{\tC{(1-\beta)/n}}_{(3)}$$</div>
+<div class="ex-equation">$$F(r)_i=\beta\Big(\underbrace{\tA{\textstyle\sum_{j\to i}r_j/d_j}}_{(1)}+\underbrace{\tB{\delta/n}}_{(2)}\Big)+\underbrace{\tC{(1-\beta)/n}}_{(3)}$$</div>
 <p class="formula-legend"><span class="legend-item term-a">(1) liên kết</span> · <span class="legend-item term-b">(2) bù</span> · <span class="legend-item term-c">(3) dịch chuyển</span></p>
 <div class="grid2">
 <div>
 <p>PageRank: phân phối $r^*=F(r^*)$; $\beta$: hệ số đi theo liên kết (damping factor).</p>
 <p>$r=u$, $\beta=\tfrac45$:</p>
-<div class="ex-equation">$$F(u)_{\mathrm A}=\tA{\tfrac45\cdot\tfrac38}+\tB{0}+\tC{\tfrac1{20}}=\tfrac7{20}$$</div>
+<div class="ex-equation">$$F(u)_{\mathrm A}=\tfrac45\big(\tA{\tfrac38}+\tB{0}\big)+\tC{\tfrac1{20}}=\tfrac7{20}$$</div>
 <p><strong>Trực quan.</strong> Mỗi trang nhận $\ge(1-\beta)/n$.</p>
 </div>
-<img class="main-figure pr-h348" src="img/lec-03/ba-phan-f-slide.svg" role="img" alt="Cột chồng ba phần: liên kết, bù, dịch chuyển. Bốn trang: A ba phần mười cộng 0 cộng một phần hai mươi; B một phần sáu cộng 0 cộng một phần hai mươi. C cụt, vòng 1: A một phần mười cộng một phần hai mươi cộng một phần hai mươi, tổng một phần năm; B một phần sáu cộng một phần hai mươi cộng một phần hai mươi, tổng bốn phần mười lăm."/>
+<img class="main-figure pr-h348" src="img/lec-03/ba-phan-f-slide.svg" role="img" alt="Cột chồng ba phần: liên kết, bù, dịch chuyển. Bốn trang: A ba phần mười cộng 0 cộng một phần hai mươi; B một phần sáu cộng 0 cộng một phần hai mươi; tổng bảy phần hai mươi và mười ba phần sáu mươi. C cụt, vòng 1, nhãn C cụt: r một khác r sao: A một phần mười cộng một phần hai mươi cộng một phần hai mươi, tổng một phần năm; B một phần sáu cộng một phần hai mươi cộng một phần hai mươi, tổng bốn phần mười lăm."/>
 </div>
-<aside class="notes"><p>Phần (2) cộng phần (3) là phần chung $c$, như nhau ở mọi trang. Với $\beta=1$, $F$ trở lại phép bù. A giảm từ $3/8$ xuống $7/20$: phần dịch chuyển kéo điểm về gần $1/4$. Phần (2) bằng 0 trên bốn trang vì không có nút cụt; nhóm cột C cụt cho thấy cả ba phần khác 0, phần chung $\tfrac1{10}$. $F(u)$ trên C cụt trùng giới hạn của phép bù chỉ là trùng hợp; nhãn "vòng 1" nói đây chưa phải $r^*$. Vì mọi trang nhận ít nhất $(1-\beta)/n$, không bẫy nào hút hết điểm.</p>
+<aside class="notes"><p>$\beta$ nhân cả (1) và (2): người lướt chỉ tới nút cụt khi đi theo liên kết, với xác suất $\beta$; từ đó điểm của nút cụt chia đều. Phần (2) cộng phần (3) là phần chung $c$, như nhau ở mọi trang. Với $\beta=1$, $F$ trở lại phép bù. A giảm từ $3/8$ xuống $7/20$: phần dịch chuyển kéo điểm về gần $1/4$. Phần (2) bằng 0 trên bốn trang vì không có nút cụt; nhóm cột C cụt cho thấy cả ba phần khác 0, phần chung $\tfrac1{10}$. $F(u)$ trên C cụt trùng giới hạn của phép bù chỉ là trùng hợp: đó là $r^1$, còn $r^*=(15,19,19,19)/72$. Vì mọi trang nhận ít nhất $(1-\beta)/n$, không bẫy nào hút hết điểm.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Định nghĩa 03.11, Ví dụ 03.9; Leskovec và cộng sự 2020, §5.1.5, tr. 186.</p></aside>
 </section>
 
@@ -523,7 +520,7 @@ TỔNG-NÚT-CỤT(G, r)
 PAGERANK(G, β, τ, K)
 1 r ← u  ▷ khởi tạo
 2 với t = 0, 1, …, K − 1:
-    ▷ chia điểm
+    ▷ chỗ khác LẶP-LŨY-THỪA
 3   r' ← MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
     ▷ đo thay đổi
 4   Δ ← ĐỘ-THAY-ĐỔI(r, r')
@@ -540,7 +537,7 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 5 trả z
 </code></pre>
 </div>
-<p>$\beta=1$: MỘT-VÒNG-BÙ; mỗi vòng $4n+m$ phép toán, $16n$ byte cho $r$ và $z$.</p>
+<p>Đặt $\beta=1$: dòng 3–4 thành MỘT-VÒNG-BÙ; mỗi vòng $4n+m$ phép toán, $16n$ byte cho $r$, $z$.</p>
 <p>Không lập ma trận của $F$: mọi ô dương, $8n^2$ byte.</p>
 <aside class="notes"><p>Dòng 3 gộp phần bù và phần dịch chuyển thành phần chung $c$; dòng 4 nhân phần theo liên kết với $\beta$. Bộ nhớ $16n$ byte cho $r$ và $r'$, cộng danh sách đích. Trường hợp biên: mọi trang là nút cụt thì $\delta=1$, $z=0$, $c=1/n$, $r^1=u$, thuật toán trả sau một vòng. Gói mã: <code>pagerank</code> truyền <code>mot_vong_dich_chuyen</code> vào <code>lap_luy_thua</code>.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Thuật toán 03.12.</p></aside>
@@ -579,7 +576,10 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 <section data-slide-id="lec03-s03-09" class="example-slide pr-slide">
 <h2>PageRank trên ba đồ thị hỏng</h2>
 <div class="grid2">
-<p><strong>Mệnh đề.</strong> $F(r)=\beta\bar Mr+(1-\beta)u$; $r$ là phân phối thì $F(r)$ là phân phối, tổng $\beta\cdot1+(1-\beta)\cdot1$.</p>
+<div>
+<p class="pr-mb0"><strong>Mệnh đề.</strong> $r$ là phân phối thì $F(r)$ là phân phối:</p>
+<div class="ex-equation">$$\begin{gathered}F(r)=\beta\bar Mr+(1-\beta)u\\\textstyle\sum_iF(r)_i=\beta\cdot1+(1-\beta)\cdot1=1\end{gathered}$$</div>
+</div>
 <table class="ex-table">
 <thead><tr><th scope="col">Đồ thị</th><th scope="col">$r^*$, $\beta=\tfrac45$</th><th scope="col">chỉ bù</th></tr></thead>
 <tbody>
@@ -589,7 +589,7 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 </tbody>
 </table>
 </div>
-<img class="main-figure pr-h300" src="img/lec-03/truoc-sau-slide.svg" role="img" alt="Ba ô, mỗi ô nhãn đã sửa; cột gạch nét đứt là trước, cột nhạt là sau với bê ta bằng bốn phần năm, vòng 1 đến 3. C cụt: tổng trước ba phần tư, mười ba phần hai mươi tư, mười chín phần bốn mươi tám; sau 1, 1, 1. Bẫy C: điểm của C trước mười một phần hai mươi tư, hai mươi chín phần bốn mươi tám, 205 phần 288; sau 0,42, 0,51, 0,57; đường nét đứt ở 95 phần 148; C vẫn cao nhất; A, B, D dương. Đường ba trang: delta trước hai phần ba mỗi vòng; sau, ở t bằng 0, 1, 2: 0,53, 0,43, 0,34; nhân bốn phần năm mỗi vòng; tới r sao."/>
+<img class="main-figure pr-h300" src="img/lec-03/truoc-sau-slide.svg" role="img" alt="Ba ô, mỗi ô nhãn đã sửa; cột gạch nét đứt là trước, cột nhạt là sau với bê ta bằng bốn phần năm, vòng 1 đến 3. C cụt: tổng trước ba phần tư, mười ba phần hai mươi tư, mười chín phần bốn mươi tám; sau 1, 1, 1. Bẫy C: điểm của C trước mười một phần hai mươi tư, hai mươi chín phần bốn mươi tám, 205 phần 288; sau 0,42, 0,51, 0,57; đường nét đứt ở 95 phần 148; C vẫn cao nhất; A, B, D dương. Đường ba trang: delta trước hai phần ba mỗi vòng; sau, đo ở vòng 1, 2, 3: 0,53, 0,43, 0,34; nhân bốn phần năm mỗi vòng; tới r sao."/>
 <aside class="notes"><p>Trên C cụt với $r=u$, ba phần của tổng là $\beta(1-\delta)=3/5$ theo liên kết, $\beta\delta=1/5$ phần bù, $1-\beta=1/5$ dịch chuyển; bỏ phần bù thì tổng chỉ còn $4/5$. Bẫy C: $r^1_{\mathrm C}=\tfrac45\cdot\tfrac{11}{24}+\tfrac1{20}=\tfrac5{12}$; C vẫn giữ $95/148\approx64\%$ nhưng A, B, D dương. Đồ thị đường: $\Delta_t=\tfrac8{15}(\tfrac45)^t$, không còn $2/3$ mãi; bản số thực dừng sau 81 vòng với $\tau=10^{-8}$.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mệnh đề 03.13, Ví dụ 03.10, Tình huống 03.2.</p></aside>
 </section>
@@ -599,7 +599,7 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 <p><strong>Định lý.</strong> $\beta\in(0,1)$: $F$ co (contraction mapping): đúng một điểm cố định $r^*$.</p>
 <div class="ex-equation">$$\lVert F(x)-F(y)\rVert_1\le\beta\lVert x-y\rVert_1,\qquad \lVert r^t-r^*\rVert_1\le\beta^t\underbrace{\lVert r^0-r^*\rVert_1}_{\le\lVert r^0\rVert_1+\lVert r^*\rVert_1=2}$$</div>
 <p><strong>Trực quan.</strong> $F(x)-F(y)=\beta\bar M(x-y)$: phần chung trừ mất, chia điểm không giãn, nhân $\beta$ co lại.</p>
-<img class="main-figure pr-h320" src="img/lec-03/co-l1-slide.svg" role="img" alt="Thang log, trục sai số theo vòng từ 0 đến 125. Chú giải: cận 2 nhân 0,8 mũ t, đường đậm; cận 2 nhân 0,85 mũ t, gạch dài; đồ thị đường, gạch, sai số tám phần hai mươi bảy nhân 0,8 mũ t; bốn trang, chấm, sai số một phần bảy nhân 0,4 mũ t, vòng tròn r bình phương chạy tay tại vòng 2. Vạch 10 mũ trừ 8 cắt hai cận ở vòng 86 và 118. Thẻ bên phải, sai số nhân mỗi vòng: bốn trang bốn phần năm nhân một phần hai bằng 0,4; đồ thị đường bốn phần năm nhân 1 bằng 0,8; mọi trang cụt: 0, r một bằng u bằng r sao."/>
+<img class="main-figure pr-h320" src="img/lec-03/co-l1-slide.svg" role="img" alt="Thang log, trục sai số theo vòng từ 0 đến 125. Chú giải: cận 2 nhân 0,8 mũ t, đường đậm; cận 2 nhân 0,85 mũ t, gạch dài; đồ thị đường, gạch, sai số tám phần hai mươi bảy nhân 0,8 mũ t; bốn trang, chấm, sai số một phần bảy nhân 0,4 mũ t, vòng tròn r bình phương chạy tay tại vòng 2. Vạch 10 mũ trừ 8 cắt hai cận ở vòng 86 và 118. Thẻ bên phải, mỗi vòng sai số nhân bê ta nhân hệ số lệch: bốn trang bốn phần năm nhân một phần hai bằng 0,4; đồ thị đường bốn phần năm nhân 1 bằng 0,8; mọi trang cụt: cột M gạch đều là u, bốn phần năm nhân 0 bằng 0, r một bằng u bằng r sao."/>
 <aside class="notes"><p>$F(x)-F(y)=\beta\bar M(x-y)$: hai véc-tơ cùng nhận phần dịch chuyển $(1-\beta)u$ nên phần này triệt tiêu; $\bar M$ chuyển phần lệch theo liên kết, lệch dương và lệch âm gặp nhau thì bù trừ, nên tổng trị tuyệt đối không tăng; còn lại hệ số $\beta$. Định lý không cần điều kiện nào về đồ thị, chỉ cần $\beta&lt;1$. Cận 2 vì hai phân phối cách nhau không quá $1+1$ theo $\ell_1$. Với $\beta=\tfrac45$: $2\cdot0{,}8^{86}\approx9{,}3\cdot10^{-9}\le10^{-8}$, còn $2\cdot0{,}8^{85}\approx1{,}2\cdot10^{-8}$, nên cận cần 86 vòng; với $\beta=0{,}85$ cận cần 118 vòng. Thẻ: sai số nhân mỗi vòng bằng $\beta$ nhân hệ số lệch của một vòng chia điểm ($-\tfrac12$ ở bốn trang, $-1$ ở đồ thị đường); mọi trang cụt cho hệ số 0. Đồ thị đường có sai số đúng bằng $\tfrac8{27}0{,}8^t$: cận đạt được về tốc độ; bốn trang hội tụ nhanh hơn nhiều.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Định lý 03.15, Ví dụ 03.11; Leskovec và cộng sự 2020, §5.1.5.</p></aside>
 </section>
@@ -609,7 +609,7 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 <div class="grid2 pr-g600">
 <ul>
 <li><em>Co:</em> $F(x)-F(y)=\beta\bar M(x-y)$ và $\lVert\bar Mv\rVert_1\le\lVert v\rVert_1$ vì $\bar M\ge0$, cột tổng 1.</li>
-<li><em>Có nghiệm:</em> $r=F(r)$ tương đương $(\mathrm I-\beta\bar M)r=(1-\beta)u$; $(\mathrm I-\beta\bar M)v=0$ cho $\lVert v\rVert_1\le\beta\lVert v\rVert_1$, nên $v=0$: khả nghịch.</li>
+<li><em>Có nghiệm:</em> $r=F(r)$ tương đương $(\mathrm I-\beta\bar M)r=(1-\beta)u$; $(\mathrm I-\beta\bar M)v=0$: $v=\beta\bar Mv$, $\lVert v\rVert_1\le\beta\lVert v\rVert_1$, nên $v=0$: khả nghịch.</li>
 <li><em>Duy nhất:</em> điểm cố định $r^*$, $s^*$ cho $\lVert r^*-s^*\rVert_1\le\beta\lVert r^*-s^*\rVert_1$, nên trùng.</li>
 <li><em>Tốc độ:</em> $\lVert r^{t+1}-r^*\rVert_1\le\beta\lVert r^t-r^*\rVert_1$, quy nạp; nên $r^t\to r^*$, và $r^*$ là phân phối.</li>
 </ul>
@@ -621,14 +621,21 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 
 <section data-slide-id="lec03-s03-12" class="example-slide">
 <h2>Chọn ngưỡng dừng từ độ thay đổi</h2>
-<p><strong>Hệ quả.</strong></p>
-<div class="ex-equation">$$\lVert r^{t+1}-r^*\rVert_1\le\underbrace{\tfrac{\beta}{1-\beta}}_{(1)}\underbrace{\Delta_t}_{(2)},\qquad \Delta_{t+1}=\lVert F(r^{t+1})-F(r^t)\rVert_1\le\beta\,\Delta_t$$</div>
+<div class="ex-grid2">
+<div>
+<p class="pr-mb0"><strong>Hệ quả.</strong></p>
+<div class="ex-equation">$$\begin{gathered}\lVert r^{t+1}-r^*\rVert_1\le\underbrace{\tfrac{\beta}{1-\beta}}_{(1)}\underbrace{\Delta_t}_{(2)}\\\Delta_{t+1}=\lVert F(r^{t+1})-F(r^t)\rVert_1\le\beta\,\Delta_t\\\tau=\tfrac{1-\beta}{\beta}\varepsilon\ \Rightarrow\ \lVert r-r^*\rVert_1\le\varepsilon\end{gathered}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) $\beta+\beta^2+\cdots$</span> · <span class="legend-item">(2) đo được</span></p>
-<div class="ex-equation">$$\tau=\tfrac{1-\beta}{\beta}\varepsilon\ \Rightarrow\ \lVert r-r^*\rVert_1\le\varepsilon$$</div>
 <p><strong>Trực quan.</strong> Quãng tới $r^*$ ≤ tổng các bước sau.</p>
-<p>Bốn trang, $\beta=\tfrac45$, $\varepsilon=10^{-8}$: dừng vòng 21.</p>
-<p><strong>Kết luận:</strong> $\beta=0{,}85$: cận cần 118 vòng; theo $\tau$: sai số $\le\varepsilon$, không quá 129 vòng.</p>
-<aside class="notes"><p>Hệ quả chỉ cần $\Delta_t$, không cần $r^*$. Mỗi bước sau ngắn hơn bước trước ít nhất $\beta$ lần; cộng lại không quá $(\beta+\beta^2+\cdots)\Delta_t=\tfrac{\beta}{1-\beta}\Delta_t$. Với $\beta=\tfrac45$: $\tau=\varepsilon/4=2{,}5\cdot10^{-9}$, bản số thực dừng sau 21 vòng. Với $\beta=0{,}85$: chạy cố định 118 vòng bảo đảm sai số $10^{-8}$; dừng theo $\tau\approx1{,}76\cdot10^{-9}$ bảo đảm sai số lúc dừng, nhưng không bảo đảm dừng trước vòng 118: từ $\Delta_t\le2\beta^{t+1}$ chỉ có không quá 129 vòng, và đồ thị đường ba trang dừng ở vòng 122. $\beta$ mặc định 0,85 trong NetworkX và Neo4j, thường chọn trong khoảng 0,8 đến 0,9: $\beta$ lớn giữ nhiều phần đi theo liên kết hơn nhưng co chậm hơn, cận số vòng tăng. $\tau$ quyết định sai số; $K$ chỉ chặn số vòng khi $\tau$ đặt nhỏ hơn mức số thực đạt được.</p>
+</div>
+<div>
+<p class="pr-mb0">Bốn trang, $\beta=\tfrac45$, $\varepsilon=10^{-8}$: dừng vòng 21.</p>
+<div class="ex-equation">$$\begin{aligned}\tau&amp;=\tfrac{\varepsilon}4=2{,}5\cdot10^{-9}\\\Delta_{20}&amp;=\tfrac15\cdot0{,}4^{20}\approx2{,}2\cdot10^{-9}\le\tau\end{aligned}$$</div>
+<p class="pr-mb0">$\beta=0{,}85$, $\tau\approx1{,}76\cdot10^{-9}$: dừng không quá vòng 129.</p>
+<div class="ex-equation">$$\begin{aligned}\Delta_0&amp;=\beta\lVert\bar Mu-u\rVert_1\le2\beta\\\Delta_t&amp;\le\beta^t\Delta_0\le2\beta^{t+1}\\2\beta^{t+1}\le\tau&amp;\iff t\ge128\end{aligned}$$</div>
+</div>
+</div>
+<aside class="notes"><p>Mỗi bước sau ngắn hơn bước trước ít nhất $\beta$ lần; cộng lại không quá $(\beta+\beta^2+\cdots)\Delta_t=\tfrac{\beta}{1-\beta}\Delta_t$. Với $\beta=\tfrac45$: $\tau=\varepsilon/4=2{,}5\cdot10^{-9}$, bản số thực dừng sau 21 vòng. Với $\beta=0{,}85$: chạy cố định 118 vòng bảo đảm sai số $10^{-8}$; dừng theo $\tau\approx1{,}76\cdot10^{-9}$ bảo đảm sai số lúc dừng, nhưng không bảo đảm dừng trước vòng 118: từ $\Delta_t\le2\beta^{t+1}$ chỉ có không quá 129 vòng, và đồ thị đường ba trang dừng ở vòng 122. Bốn trang: $\Delta_0=\lVert F(u)-u\rVert_1=\tfrac15$ và lệch nhân $-\beta\cdot\tfrac12=-0{,}4$ mỗi vòng, nên $\Delta_t=\tfrac15\cdot0{,}4^t$; $\Delta_{19}\approx5{,}5\cdot10^{-9}&gt;\tau$, $\Delta_{20}\le\tau$ được đo ở vòng 21. $\beta$ mặc định 0,85 trong NetworkX và Neo4j, thường chọn trong khoảng 0,8 đến 0,9: $\beta$ lớn giữ nhiều phần đi theo liên kết hơn nhưng co chậm hơn, cận số vòng tăng. $\tau$ quyết định sai số; $K$ chỉ chặn số vòng khi $\tau$ đặt nhỏ hơn mức số thực đạt được.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Hệ quả 03.16, Ví dụ 03.11, Nhận xét 03.17; Leskovec và cộng sự 2020, §5.1.2, tr. 179.</p></aside>
 </section>
 
@@ -662,7 +669,7 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 
 <section data-slide-id="lec03-s04-01" class="example-slide">
 <h2>Danh sách liên kết ra</h2>
-<p><strong>Định nghĩa.</strong> Danh sách liên kết ra (out-link list): mỗi nguồn $j$ một bản ghi $(j,d_j,[i_1,\ldots,i_{d_j}])$.</p>
+<p><strong>Định nghĩa.</strong> Danh sách liên kết ra $L$ (out-link list): mỗi nguồn $j$ một bản ghi $(j,d_j,[i_1,\ldots,i_{d_j}])$.</p>
 <p>Cột $j$ của $M_0$: ô khác 0 bằng $1/d_j$.</p>
 <table class="ex-table">
 <thead><tr><th scope="col">Nguồn</th><th scope="col">$d_j$</th><th scope="col">Đích</th></tr></thead>
@@ -682,7 +689,7 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 <p><strong>Mô hình:</strong> số thực 8 byte; mã trang, bậc 4 byte.</p>
 <div class="ex-equation">$$S_{\text{dense}}=8n^2,\qquad S_{\text{adj}}=4(\underbrace{n}_{(1)}+\underbrace{m}_{(2)})$$</div>
 <p class="formula-legend"><span class="legend-item">(1) mỗi bản ghi một bậc, mã nguồn theo thứ tự</span> · <span class="legend-item">(2) mỗi cạnh một mã đích</span></p>
-<img class="main-figure pr-h300" src="img/lec-03/dung-luong-slide.svg" role="img" alt="Thang log byte cho một tỷ trang và mười tỷ cạnh: ma trận đặc 8 nhân mười mũ 18 byte; danh sách liên kết ra 4,4 nhân mười mũ 10 byte, nhãn L: chia, đọc dần; véc-tơ r 8 nhân mười mũ 9 byte, nhãn giả thiết: giữ cả r."/>
+<img class="main-figure pr-h300" src="img/lec-03/dung-luong-slide.svg" role="img" alt="Thang log byte cho một tỷ trang và mười tỷ cạnh: ma trận đặc 8 nhân mười mũ 18 byte; danh sách liên kết ra 4,4 nhân mười mũ 10 byte, nhãn L: chia, đọc dần; véc-tơ r 8 nhân mười mũ 9 byte, nhãn giả thiết: giữ cả r; vạch nét đứt B max ở 4 nhân mười mũ 9, thanh r vượt vạch."/>
 <aside class="notes"><p>Mã nguồn suy ra từ thứ tự bản ghi, nên mỗi bản ghi chỉ cần bậc ra 4 byte cộng $4d_j$ byte đích; tổng $4n+4m$. Bốn trang: $8\cdot16=128$ byte cho ma trận đặc, $4\cdot12=48$ byte cho danh sách. Một tỷ trang: $8\cdot10^{18}$ và $4{,}4\cdot10^{10}$ byte; danh sách nhỏ hơn ma trận đặc khoảng $10^8$ lần. Danh sách được chia thành phần và đọc dần; véc-tơ $r$ được giả thiết nằm trọn trong bộ nhớ một tác vụ.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mệnh đề 03.19; Leskovec và cộng sự 2020, §5.2.1, tr. 190.</p></aside>
 </section>
@@ -706,7 +713,7 @@ MỘT-VÒNG-DỊCH-CHUYỂN(G, r, β)
 <h2>Thuật toán: một vòng PageRank bằng MapReduce</h2>
 <p><strong>Đầu vào:</strong> $L$ chia thành $P_{\text{Map}}$ phần; $r$; $\beta$.</p>
 <p><strong>Đầu ra:</strong> $n$ cặp $(i,F(r)_i)$.</p>
-<p><strong>Giả thiết:</strong> tạm thời mỗi tác vụ giữ cả $r$.</p>
+<p><strong>Giả thiết:</strong> tạm thời mỗi tác vụ giữ cả $r$, bỏ qua $B_{\max}$.</p>
 <p>$\delta$: một lượt đọc $L$ trước Map.</p>
 <div class="ex-grid2">
 <pre class="ex-code"><code class="language-plaintext" data-trim>
@@ -723,8 +730,8 @@ MAP-LIÊN-KẾT(j, dⱼ, đích, r)
 1 phát (j, 0)  ▷ phát cặp
 2 mỗi đích i: phát (i, rⱼ/dⱼ)
 
-REDUCE-HOÀN-TẤT(i, Lᵢ)
-1 z ← Σ x, x ∈ Lᵢ  ▷ hoàn tất
+REDUCE-HOÀN-TẤT(i, Vᵢ)  ▷ giá trị khóa i
+1 z ← Σ x, x ∈ Vᵢ  ▷ hoàn tất
 2 trả (i, β z + c)
 </code></pre>
 </div>
@@ -761,7 +768,7 @@ REDUCE-HOÀN-TẤT(i, Lᵢ)
 <h2>Ví dụ: một vòng MapReduce trên bốn trang, hoàn tất</h2>
 <img class="main-figure fragment pr-h120" data-fragment-index="0" src="img/lec-03/mapreduce-gom-khoa-slide.svg" role="img" alt="Bốn hộp Reduce sau khi gom theo khóa: khóa A nhận một phần tám và một phần tư, viền đậm, khóa A: 2 cặp; khóa B nhận một phần mười hai và một phần tám; khóa C nhận một phần mười hai và một phần tám; khóa D nhận năm phần hai mươi tư và 0."/>
 <table class="ex-table">
-<thead><tr><th scope="col">Khóa</th><th scope="col">$L_i$</th><th scope="col">$z$</th><th scope="col">$\tfrac45z+\tfrac1{20}$</th></tr></thead>
+<thead><tr><th scope="col">Khóa</th><th scope="col">$V_i$</th><th scope="col">$z$</th><th scope="col">$\tfrac45z+\tfrac1{20}$</th></tr></thead>
 <tbody>
 <tr class="fragment" data-fragment-index="1"><td>A</td><td>$[\tfrac18,\tfrac14]$</td><td>$\tfrac38$</td><td>$\tfrac7{20}$</td></tr>
 <tr class="fragment" data-fragment-index="2"><td>B</td><td>$[\tfrac1{12},\tfrac18]$</td><td>$\tfrac5{24}$</td><td>$\tfrac{13}{60}$</td></tr>
@@ -770,25 +777,26 @@ REDUCE-HOÀN-TẤT(i, Lᵢ)
 </tbody>
 </table>
 <p class="fragment" data-fragment-index="5">Tổng: $\tfrac7{20}+3\cdot\tfrac{13}{60}=1$; trùng $r^1$ của PageRank trên bốn trang.</p>
-<p class="fragment" data-fragment-index="5">Không Combine: $7+5=12$ cặp; có Combine: $4+4=8$ cặp.</p>
+<p class="fragment" data-fragment-index="5">Không Combine: $7+5=12$ cặp, tức $n+m$; có Combine: $4+4=8$ cặp, tức $q$.</p>
 <aside class="notes"><p>Kết quả trùng $r^1$ của PageRank trên bốn trang với $\beta=\tfrac45$ tính bằng phép lặp trên một máy. Hai số 12 và 8 là số cặp $q$ dùng khi đếm $H$. Trong gói mã: <code>mot_vong_mapreduce(G, r, Fraction(4,5), [["A","B"],["C","D"]])</code>.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Ví dụ 03.13.</p></aside>
 </section>
 
 <section data-slide-id="lec03-s04-07" class="example-slide">
 <h2>Cài đặt: một vòng MapReduce</h2>
-<table class="ex-table">
-<thead><tr><th scope="col">Điểm</th><th scope="col">Lưu ý</th></tr></thead>
+<table class="ex-table pr-m8">
+<thead><tr><th scope="col">Đúng</th><th scope="col">Sai</th><th scope="col">Hậu quả</th></tr></thead>
 <tbody>
-<tr><td>$\phi(z)=\beta z+c$ chỉ ở Reduce</td><td>Combine áp $\phi$: A nhận $\tfrac3{20}+\tfrac14=\tfrac25$</td></tr>
-<tr><td>bậc ra toàn đồ thị</td><td>chia cạnh A: bậc 2, 1; tổng $\tfrac65$</td></tr>
-<tr><td>bản ghi nút cụt</td><td>giữ $(j,0,[\,])$; C cụt thiếu nó: $c=\tfrac1{20}$ thay $\tfrac1{10}$</td></tr>
-<tr><td>mỗi vòng một công việc</td><td>vòng ngoài đo $\Delta$, dừng</td></tr>
+<tr><td>$\phi(z)=\beta z+c$ chỉ ở Reduce</td><td>Combine áp $\phi$</td><td>A: $\tfrac25$, không $\tfrac7{20}$</td></tr>
+<tr><td>bậc toàn đồ thị</td><td>cắt A: bậc 2, 1</td><td>tổng $\tfrac65$</td></tr>
+<tr><td>giữ bản ghi cụt</td><td>$L$ từ cạnh, thiếu C</td><td>tổng $\tfrac45$</td></tr>
 </tbody>
 </table>
-<aside class="notes"><p>Combine áp $\phi$ thì $c=\tfrac1{20}$ bị cộng hai lần cho A: tác vụ 1 gửi $\tfrac45\cdot\tfrac18+\tfrac1{20}=\tfrac3{20}$, tác vụ 2 gửi $\tfrac45\cdot\tfrac14+\tfrac1{20}=\tfrac14$, tổng $\tfrac25$. Combine khi đó không phát $\bigoplus L$ (Mệnh đề 02.21).</p>
+<div class="ex-equation">$$\underbrace{\phi(\tfrac18)}_{\frac45\cdot\frac18+\frac1{20}}+\underbrace{\phi(\tfrac14)}_{\frac45\cdot\frac14+\frac1{20}}=\tfrac3{20}+\tfrac14=\tfrac25=\phi(\tfrac38)+c$$</div>
+<p>Vòng ngoài: PAGERANK, dòng 3 gọi MỘT-VÒNG-MAPREDUCE; $r$ ghi ra đĩa.</p>
+<aside class="notes"><p>Combine áp $\phi$ thì $c=\tfrac1{20}$ bị cộng hai lần cho A: tác vụ 1 gửi $\tfrac45\cdot\tfrac18+\tfrac1{20}=\tfrac3{20}$, tác vụ 2 gửi $\tfrac45\cdot\tfrac14+\tfrac1{20}=\tfrac14$, tổng $\tfrac25$.</p>
 <p>Bậc cục bộ: A có ba cạnh, chia thành hai phần cho hai tác vụ với bậc 2 và 1; A gửi $\tfrac18+\tfrac18+\tfrac14=\tfrac12$ thay $\tfrac14$, tổng $z$ thành $\tfrac54$ và tổng điểm mới $\tfrac45\cdot\tfrac54+4\cdot\tfrac1{20}=\tfrac65$. Tình huống này xảy ra khi cạnh của một nguồn bị chia ra nhiều phần, như khi chia ma trận thành khối.</p>
-<p>Trên biến thể C cụt, thiếu bản ghi của C thì $\delta=0$, $c=\tfrac1{20}$ thay $\tfrac1{10}$, tổng điểm mới $\tfrac45$. Mỗi vòng ghi véc-tơ mới ra hệ thống tệp, vòng sau đọc lại; chương trình điều khiển gọi các vòng, đo $\Delta$ trên $r$ cũ và mới rồi dừng theo $\tau$ như PAGERANK. Gói mã mô phỏng pha chuyển dữ liệu trung gian (shuffle) bằng một từ điển.</p>
+<p>Danh sách lập từ danh sách cạnh thì nút cụt không có dòng nào. Trên biến thể C cụt, thiếu bản ghi của C thì $\delta=0$, $c=\tfrac1{20}$ thay $\tfrac1{10}$, tổng điểm mới $\tfrac45$. Mỗi vòng ghi véc-tơ mới ra hệ thống tệp; chương trình điều khiển gọi các vòng; một bước tổng hợp đọc song song $r$ cũ và mới từ đĩa để tính $\Delta$, không giữ $16n$ byte trong bộ nhớ, rồi dừng theo $\tau$ như PAGERANK.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §4.2, §4.3, Nhận xét 03.22.</p></aside>
 </section>
 
@@ -799,29 +807,30 @@ REDUCE-HOÀN-TẤT(i, Lᵢ)
 <table class="ex-table">
 <thead><tr><th scope="col">Bước</th><th scope="col">Vì sao</th></tr></thead>
 <tbody>
-<tr><td>phát cặp</td><td>khóa $i$: $0$ và $r_j/d_j$, $j\to i$</td></tr>
+<tr><td>phát cặp</td><td>mỗi $i$: $(i,0)$ và $r_j/d_j$, $j\to i$</td></tr>
 <tr><td>gộp</td><td>kết hợp, giao hoán: tổng giữ</td></tr>
 <tr><td>hoàn tất</td><td>$\delta$ đọc mọi bản ghi bậc 0; $\beta(M_0r)_i+c=F(r)_i$</td></tr>
 </tbody>
 </table>
+<div class="ex-equation">$$\mathrm A:\ \ 0+\tfrac18+\tfrac14=\big(0+\tfrac18\big)+\tfrac14=\tfrac38=(M_0u)_{\mathrm A},\qquad\tfrac45\cdot\tfrac38+\tfrac1{20}=\tfrac7{20}$$</div>
 <aside class="notes"><p>Combine cộng các cặp cùng khóa ngay trong tác vụ Map, trước khi gửi; đúng vì phép cộng kết hợp và giao hoán, nên cách nhóm và thứ tự không đổi tổng. Bước gộp dùng Mệnh đề 02.13 (Reduce được gọi đúng một lần mỗi khóa) và Mệnh đề 02.21. Bước tổng nút cụt đọc mọi bản ghi bậc 0, nên $c$ đúng. Cặp khởi tạo bảo đảm mọi trang có khóa. Phi ví dụ: bỏ cặp khởi tạo thì trang không có liên kết vào nhận 0 thay $c$. Kiểm bất biến ở khóa D: $\tfrac1{12}+\tfrac18=\tfrac5{24}$.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mệnh đề 03.23 và chứng minh.</p></aside>
 </section>
 
 <section data-slide-id="lec03-s04-09" class="example-slide">
 <h2>Chi phí: một vòng MapReduce</h2>
-<p><strong>Mô hình:</strong> cặp 12 byte; $q$: khóa phân biệt; $B_{\text{buf}}$: bộ đệm đọc.</p>
-<div class="ex-equation">$$I=\underbrace{S_{\text{adj}}}_{(1)}+\underbrace{8n\,P_{\text{Map}}}_{(2)}$$</div>
-<p class="formula-legend"><span class="legend-item">(1) đọc $L$</span> · <span class="legend-item">(2) mỗi tác vụ đọc $r$</span></p>
+<p><strong>Mô hình:</strong> cặp 12 byte; $q$: khóa phân biệt, cộng qua tác vụ; $B_{\text{buf}}$: bộ đệm.</p>
+<div class="ex-equation">$$I=\underbrace{S_{\text{adj}}}_{(1)}+\underbrace{8n\,P_{\text{Map}}}_{(2)};\qquad n=4,\ P_{\text{Map}}=2:\ I=48+8\cdot4\cdot2=112$$</div>
+<p class="formula-legend"><span class="legend-item">(1) đọc $L$, ngoài lượt $\delta$</span> · <span class="legend-item">(2) $r$ ở mỗi tác vụ</span></p>
 <table class="ex-table pr-m8">
 <thead><tr><th scope="col">Đại lượng</th><th scope="col">Không Combine</th><th scope="col">Có Combine</th></tr></thead>
 <tbody>
 <tr><td>$B_{\text{task}}$</td><td>$8n+B_{\text{buf}}$</td><td>$16n+B_{\text{buf}}$</td></tr>
 <tr><td>$\tD{H}$</td><td>$12(n+m)$</td><td>$12q$, $n\le q\le n+m$</td></tr>
-<tr><td>bốn trang, $\tD{H}$</td><td>144</td><td>48 (1 tác vụ), 96 (2)</td></tr>
+<tr><td>$\tD{H}$, $n=4$</td><td>144</td><td>48 ($P_{\text{Map}}=1$), 96 ($q=4+4$)</td></tr>
 </tbody>
 </table>
-<p><strong>Trực quan.</strong> Gộp khóa cần thêm mảng tổng.</p>
+<p><strong>Trực quan.</strong> Combine cần mảng tổng.</p>
 <aside class="notes"><p>Một cặp 12 byte: khóa 4, giá trị 8. $q$ cộng trên các tác vụ. Cột Combine, bốn trang: 48 byte với 1 tác vụ. Phép toán $O(n+m)$ cho cả hai cách. Hai tác vụ trên bốn trang: $I=48+8\cdot4\cdot2=112$ byte. Có Combine, tác vụ giữ thêm mảng tổng $8n$ byte, nên $16n$. Tốt nhất: một tác vụ giữ mọi bản ghi, $q=n$; xấu nhất: $q=n+m$, khi không tác vụ nào có hai cặp cùng khóa. Lần chạy hai tác vụ trên bốn trang có $q=8$, $H=96$. Trường hợp trung bình phụ thuộc cách chia bản ghi; mô hình không cho cận chung. Phép toán: $n+m$ cặp phát, tới $n+m$ phép cộng.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mệnh đề 03.24, Ví dụ 03.14.</p></aside>
 </section>
@@ -830,7 +839,7 @@ REDUCE-HOÀN-TẤT(i, Lᵢ)
 <h2>Một tỷ trang: một tác vụ không giữ nổi $r$</h2>
 <p>Giả sử $B_{\max}=4\cdot10^9$ byte.</p>
 <p><strong>Nhắc lại:</strong> dải dọc (Bài 02) chỉ chia $r$, không chia các tổng.</p>
-<img class="main-figure pr-h330" src="img/lec-03/bo-nho-tac-vu-slide.svg" role="img" alt="Trái: tác vụ 1 của ví dụ hai tác vụ chỉ đọc r A, r B, nhãn chỉ cần nửa r, cột A, B: dải dọc; nhưng mảng tổng đủ bốn ô một phần tám, một phần mười hai, một phần mười hai, năm phần hai mươi tư, nhãn tổng cho cả 4 trang; mũi tên hai chiều giữa mảng tổng và đĩa, nhãn đọc ghi lặp. Phải: thang log byte cho một tỷ trang: giữ r 8 nhân mười mũ 9, có Combine 1,6 nhân mười mũ 10, vạch B max giả sử ở 4 nhân mười mũ 9; dưới vạch ngăn, thanh H không Combine 1,32 nhân mười mũ 11 byte, nhãn qua mạng, nếu bỏ Combine."/>
+<img class="main-figure pr-h330" src="img/lec-03/bo-nho-tac-vu-slide.svg" role="img" alt="Trái: tác vụ 1 của ví dụ hai tác vụ chỉ đọc r A, r B, nhãn chỉ cần nửa r, cột A, B: dải dọc; nhưng mảng tổng đủ bốn ô một phần tám, một phần mười hai, một phần mười hai, năm phần hai mươi tư, nhãn tổng cho cả 4 trang; mũi tên hai chiều giữa mảng tổng và đĩa, nhãn đọc ghi lặp. Phải: thang log byte cho một tỷ trang: giữ r 8 nhân mười mũ 9, Combine: 16n, 1,6 nhân mười mũ 10, vạch B max giả sử ở 4 nhân mười mũ 9, dừng ở vạch ngăn; dưới vạch ngăn, không so với B max, thanh H không Combine 1,32 nhân mười mũ 11 byte, nhãn qua mạng, nếu bỏ Combine."/>
 <p><strong>Kết luận:</strong> mảng tổng $8n>B_{\max}$: chia cả $r$ lẫn các tổng.</p>
 <aside class="notes"><p>Với $n=10^9$: giữ $r$ cần $8\cdot10^9$ byte, có Combine $1{,}6\cdot10^{10}$ byte. $B_{\max}$ là giả định của học phần, không phải số của một hệ thống cụ thể. Dải dọc (Thuật toán 02.31) cho mỗi tác vụ một đoạn $r$, nhưng cạnh của dải cột đi tới đích ở mọi trang; khi bộ nhớ chỉ giữ một phần các tổng, mỗi cặp tới đích ngoài phần đó buộc đọc ghi đĩa, gọi là đọc ghi lặp (thrashing). Riêng mảng tổng $8n$ đã vượt $B_{\max}$. Không Combine, $H=12(n+m)=1{,}32\cdot10^{11}$ byte mỗi vòng.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §4.4; Leskovec và cộng sự 2020, §5.2.3, tr. 191–192.</p></aside>
@@ -887,7 +896,7 @@ MỘT-VÒNG-THEO-KHỐI(khối, r, β)
 </code></pre>
 <pre class="ex-code"><code class="hljs nohighlight" data-noescape data-trim>
 MAP-KHỐI(a, b, M<sub>ab</sub>, r<sub>b</sub>)  ▷ phát cặp
-<strong>1 nếu a = b:</strong>  ▷ khối chéo: mỗi i một lần
+<strong>1 nếu a = b:</strong>  ▷ mỗi trang ở đúng một khối chéo
 <strong>    phát (i, 0), i ∈ V<sub>a</sub></strong>
 <strong>2 mỗi bản ghi (j, dⱼ, đích) của M<sub>ab</sub>,</strong>
 3   mỗi đích i: phát (i, rⱼ/dⱼ)
@@ -938,7 +947,7 @@ MAP-KHỐI(a, b, M<sub>ab</sub>, r<sub>b</sub>)  ▷ phát cặp
 <p class="fragment" data-fragment-index="5">8 cặp $=k\cdot n$, nhiều nhất; ít nhất $n$ khi mọi cạnh trong khối chéo.</p>
 </div>
 <figure class="pr-stack pr-m0">
-<img class="main-figure pr-h500" src="img/lec-03/khoi-bon-trang-run-0.svg" role="img" alt="Trái: bốn khối M11, M12, M21, M22, mỗi khối gửi hai thẻ sau Combine: M11 gửi A cộng và B cộng (cặp khởi tạo gộp với một cặp), M12 gửi A và B, M21 gửi C và D cộng, M22 gửi C cộng và D viền đứt (chỉ cặp khởi tạo). Mũi tên tới bốn hộp Reduce A, B, C, D. Mỗi trang 2 thẻ; Reduce A: ba phần tám thành bảy phần hai mươi; B, C, D: năm phần hai mươi tư thành mười ba phần sáu mươi."/>
+<img class="main-figure pr-h500" src="img/lec-03/khoi-bon-trang-run-0.svg" role="img" alt="Trái: bốn khối M11, M12, M21, M22, mỗi khối gửi hai thẻ sau Combine, mỗi thẻ ghi khóa và giá trị: M11 gửi A một phần tám và B một phần mười hai, M12 gửi A một phần tư và B một phần tám, M21 gửi C một phần mười hai và D năm phần hai mươi tư, M22 gửi C một phần tám và D 0 viền đứt (chỉ cặp khởi tạo). Mũi tên tới bốn hộp Reduce A, B, C, D. Mỗi trang 2 thẻ; Reduce A: ba phần tám thành bảy phần hai mươi; B, C, D: năm phần hai mươi tư thành mười ba phần sáu mươi."/>
 <img class="main-figure fragment pr-h500" data-fragment-index="1" src="img/lec-03/khoi-bon-trang-run-1.svg" alt="" aria-hidden="true"/>
 <img class="main-figure fragment pr-h500" data-fragment-index="2" src="img/lec-03/khoi-bon-trang-run-2.svg" alt="" aria-hidden="true"/>
 <img class="main-figure fragment pr-h500" data-fragment-index="3" src="img/lec-03/khoi-bon-trang-run-3.svg" alt="" aria-hidden="true"/>
@@ -946,20 +955,20 @@ MAP-KHỐI(a, b, M<sub>ab</sub>, r<sub>b</sub>)  ▷ phát cặp
 <img class="main-figure fragment pr-h500" data-fragment-index="5" src="img/lec-03/khoi-bon-trang-run-5.svg" alt="" aria-hidden="true"/>
 </figure>
 </div>
-<aside class="notes"><p>Cặp khởi tạo $(\mathrm A,0)$, $(\mathrm B,0)$ phát ở $M_{11}$, $(\mathrm C,0)$, $(\mathrm D,0)$ ở $M_{22}$, và đã gộp trong cột sau Combine. Trên hình, dấu "+" đánh dấu thẻ gộp từ hai cặp. Mọi trang nhận hai cặp, một từ mỗi khối của hàng; điểm trùng một vòng MapReduce trên bốn trang. Cặp $M_{21}$ gửi cho D: $\tfrac1{12}+\tfrac18=\tfrac5{24}$. Gói mã: <code>mot_vong_theo_khoi(G, r, Fraction(4,5), [["A","B"],["C","D"]])</code>.</p>
+<aside class="notes"><p>Cặp khởi tạo $(\mathrm A,0)$, $(\mathrm B,0)$ phát ở $M_{11}$, $(\mathrm C,0)$, $(\mathrm D,0)$ ở $M_{22}$, và đã gộp trong cột sau Combine. Trên hình, mỗi thẻ ghi giá trị sau Combine; thẻ viền đứt chỉ có cặp khởi tạo. Mọi trang nhận hai cặp, một từ mỗi khối của hàng; điểm trùng một vòng MapReduce trên bốn trang. Cặp $M_{21}$ gửi cho D: $\tfrac1{12}+\tfrac18=\tfrac5{24}$. Gói mã: <code>mot_vong_theo_khoi(G, r, Fraction(4,5), [["A","B"],["C","D"]])</code>.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Ví dụ 03.15.</p></aside>
 </section>
 
 <section data-slide-id="lec03-s05-05" class="example-slide">
 <h2>Tính đúng: một vòng theo khối</h2>
-<p>Mỗi cạnh một khối; bậc toàn cục; cặp khởi tạo ở khối chéo: mỗi khóa nhận cặp như MapReduce.</p>
+<p>Mỗi cạnh một khối; bậc toàn cục; khởi tạo ở khối chéo: mỗi khóa nhận cặp như MapReduce.</p>
 <div class="ex-equation">$$B_{\text{task}}=\underbrace{16n/k}_{(1)}+\underbrace{B_{\text{buf}}}_{(2)}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) $r_b$ và tổng</span> · <span class="legend-item">(2) đệm $10^8$</span> · <span class="legend-item">giả sử $B_{\max}=4\cdot10^9$</span></p>
 <table class="ex-table pr-m8">
 <thead><tr><th scope="col"></th><th scope="col">Công thức</th><th scope="col">bốn trang</th><th scope="col">tỷ trang</th></tr></thead>
 <tbody>
 <tr><td>chọn $k$</td><td>$16n/k+B_{\text{buf}}\le B_{\max}$</td><td>$k=2$</td><td>$k=5$: $3{,}3\cdot10^9$</td></tr>
-<tr><td>$S_{\text{blocks}}$</td><td>$8R+4m$, $R$: số bản ghi</td><td>88</td><td>$\le8\cdot10^{10}$</td></tr>
+<tr><td>$S_{\text{blocks}}$</td><td>$8R+4m$, $R\le kn$ bản ghi (mã, bậc)</td><td>88 ($R=7$)</td><td>$\le8\cdot10^{10}$</td></tr>
 <tr><td>$I$</td><td>$S_{\text{blocks}}+8kn$</td><td>152</td><td>$\le1{,}2\cdot10^{11}$</td></tr>
 <tr><td>$H$</td><td>$12q$, $q\le\min(kn,n+m)$</td><td>96 ($q=kn$)</td><td>$\le6\cdot10^{10}$</td></tr>
 </tbody>
@@ -974,7 +983,7 @@ MAP-KHỐI(a, b, M<sub>ab</sub>, r<sub>b</sub>)  ▷ phát cặp
 <h2>Một tác vụ đọc cả hàng khối</h2>
 <p>Hàng khối (row of blocks) $a$: các khối có đích trong $V_a$.</p>
 <p>Tác vụ hàng $a$ giữ mọi đích $V_a$, cộng xong $z_a$ tại chỗ: mỗi trang một cặp.</p>
-<img class="main-figure pr-h330" src="img/lec-03/hang-khoi-slide.svg" role="img" alt="Trái, k bình phương khối: hai tác vụ M11 và M12, mỗi tác vụ gửi một mũi tên tới trang A, nhãn từ M11, từ M12: 2 cặp tới A. Phải, hàng khối: tác vụ hàng 1 giữ z1 suốt tác vụ, r b đổi lần lượt, bộ nhớ vẫn 16n chia k; một mũi tên tới A, nhãn đã cộng: 1 cặp."/>
+<img class="main-figure pr-h330" src="img/lec-03/hang-khoi-slide.svg" role="img" alt="Trái, k bình phương khối: hai tác vụ M11 và M12, mỗi tác vụ gửi một mũi tên tới trang A, nhãn từ M11, từ M12: 2 cặp tới A. Phải, hàng khối: tác vụ hàng 1 giữ z1 suốt tác vụ, r b đổi lần lượt, bộ nhớ vẫn 16n chia k; nhãn xám: gom theo cột thì giữ 8n tổng; một mũi tên tới A, nhãn đã cộng: 1 cặp."/>
 <aside class="notes"><p>Tác vụ của hàng $a$ giữ $z_a$ suốt tác vụ, đọc lần lượt $r_1,M_{a1}$, …, $r_k,M_{ak}$; các khối cùng hàng có chung đích $V_a$, nên tổng xong ngay trong tác vụ, không cần Combine. Mỗi tác vụ phát $n/k$ cặp. Đổi lại: $k$ tác vụ thay $k^2$. Gom theo cột thì tác vụ giữ một $r_b$ nhưng các tổng $z_a$ của mọi đoạn đích vẫn rải ở $k$ tác vụ: mỗi trang vẫn tới $k$ cặp; gom theo hàng mới giữ trọn tổng của một đoạn đích. Cùng cách chia dùng được trên một máy có đĩa: với mỗi hàng khối, giữ $z_a$, đọc các khối và các đoạn $r_b$ từ đĩa (Nhận xét 03.30).</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §5.2, Nhận xét 03.30; Leskovec và cộng sự 2020, §5.2.4, tr. 193–194.</p></aside>
 </section>
@@ -988,8 +997,8 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 1 δ ← TỔNG-NÚT-CỤT(L, r)  ▷ tổng nút cụt
 2 c ← ((1 − β) + βδ)/n
 <strong>3 mỗi hàng khối a, một tác vụ Map:</strong>
-4   zᵢ ← 0, mọi i ∈ V<sub>a</sub>
-5   với b = 1, …, k: đọc r<sub>b</sub> (thay r<sub>b−1</sub>)
+<strong>4   zᵢ ← 0, mọi i ∈ V<sub>a</sub></strong>
+<strong>5   với b = 1, …, k: đọc r<sub>b</sub> (thay r<sub>b−1</sub>)</strong>
 6     mỗi bản ghi (j, dⱼ, đích) của M<sub>ab</sub>,
 <strong>7       mỗi đích i: zᵢ ← zᵢ + rⱼ/dⱼ  ▷ gộp, cộng tại chỗ</strong>
 <strong>8   phát (i, β zᵢ + c), mọi i ∈ V<sub>a</sub>  ▷ hoàn tất trong Map</strong>
@@ -1005,16 +1014,16 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <h2>Ví dụ: hàng khối trên bốn trang</h2>
 <div class="ex-grid2 pr-g650">
 <div>
-<p>Tác vụ hàng khối 1, đích A, B.</p>
+<p>Tác vụ hàng 1, đích A, B.</p>
 <table class="ex-table">
 <thead><tr><th scope="col">Đọc</th><th scope="col">$z_{\mathrm A}$</th><th scope="col">$z_{\mathrm B}$</th></tr></thead>
 <tbody>
-<tr class="fragment" data-fragment-index="1"><td>$r_1$, $M_{11}$</td><td>$\tfrac18$</td><td>$\tfrac1{12}$</td></tr>
-<tr class="fragment" data-fragment-index="2"><td>$r_2$, $M_{12}$</td><td>$\tfrac18+\tfrac14=\tfrac38$</td><td>$\tfrac1{12}+\tfrac18=\tfrac5{24}$</td></tr>
+<tr class="fragment" data-fragment-index="1"><td>$r_1=(r_{\mathrm A},r_{\mathrm B})$, $M_{11}$</td><td>$\tfrac18$</td><td>$\tfrac1{12}$</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>$r_2=(r_{\mathrm C},r_{\mathrm D})$, $M_{12}$</td><td>$\tfrac18+\tfrac14=\tfrac38$</td><td>$\tfrac1{12}+\tfrac18=\tfrac5{24}$</td></tr>
 </tbody>
 </table>
 <p class="fragment" data-fragment-index="3"><em>Hoàn tất:</em> phát $(\mathrm A,\tfrac7{20})$, $(\mathrm B,\tfrac{13}{60})$.</p>
-<p class="fragment" data-fragment-index="5">$H$: $4\cdot12=48$ byte (so với 96); hàng khối nặng nhất 4 cạnh, khối nặng nhất 3.</p>
+<p class="fragment" data-fragment-index="5">$H$: $4\cdot12=48$ byte (so với 96); thời gian Map: hàng nặng nhất 4 cạnh, khối 3.</p>
 </div>
 <figure class="pr-stack pr-m0">
 <img class="main-figure pr-h400" src="img/lec-03/hang-khoi-run-0.svg" role="img" alt="Hộp bộ nhớ của tác vụ hàng 1, đích A, B, hai ngăn r và z. Đọc r1 bằng một phần tư, một phần tư và M11: z bằng một phần tám, một phần mười hai. Đọc r2, thay r1, và M12: z bằng ba phần tám, năm phần hai mươi tư, sau M11 cộng M12. Phát hai thẻ: A bảy phần hai mươi, B mười ba phần sáu mươi. Tác vụ hàng 2, mờ, phát C và D, mỗi thẻ mười ba phần sáu mươi. H: 4 cặp."/>
@@ -1030,14 +1039,17 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 
 <section data-slide-id="lec03-s05-09" class="example-slide">
 <h2>Tính đúng: một vòng theo hàng khối</h2>
-<p><strong>Bất biến:</strong> đọc xong $r_1,\ldots,r_b$: $z_i$ bằng phần điểm từ $V_1\cup\dots\cup V_b$; đọc $M_{ab}$ thêm đúng phần từ $V_b$, mỗi cạnh một lần.</p>
-<p>Hết hàng ($b=k$): $z_i=(M_0r)_i$; hoàn tất phát $F(r)_i$.</p>
+<p class="pr-mb0"><strong>Bất biến:</strong> đọc xong $r_1,\ldots,r_b$: $z_i$ bằng phần điểm từ $V_1\cup\dots\cup V_b$.</p>
+<ul>
+<li>khởi tạo, $b=0$: $z_i=0$;</li>
+<li>duy trì: đọc $M_{ab}$ thêm đúng phần từ $V_b$, mỗi cạnh một lần;</li>
+<li>kết thúc, $b=k$: $z_i=(M_0r)_i$; hoàn tất phát $F(r)_i$.</li>
+</ul>
 <table class="ex-table">
 <thead><tr><th scope="col">Đại lượng</th><th scope="col">Hàng khối</th></tr></thead>
 <tbody>
-<tr><td>$B_{\text{task}}$, $I$</td><td>như $k^2$ khối</td></tr>
 <tr><td>$H$</td><td>$12n$</td></tr>
-<tr><td>phép toán</td><td>$\underbrace{n}_{1}+\underbrace{n}_{4}+\underbrace{m}_{7}+\underbrace{n}_{8}=3n+m$, chưa đo $\Delta$</td></tr>
+<tr><td>phép toán</td><td>$\underbrace{n}_{1}+\underbrace{n}_{4}+\underbrace{m}_{7}+\underbrace{n}_{8}=3n+m$; đo $\Delta$: $4n+m$</td></tr>
 <tr><td>thời gian Map</td><td>hàng khối nặng nhất</td></tr>
 </tbody>
 </table>
@@ -1054,14 +1066,14 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <tr><td>$B_{\text{task}}$</td><td>$16n+B_{\text{buf}}$</td><td>$16n/k+B_{\text{buf}}$</td><td>$16n/k+B_{\text{buf}}$</td></tr>
 <tr><td>$I$</td><td>$S_{\text{adj}}+8nP_{\text{Map}}$</td><td>$S_{\text{blocks}}+8kn$</td><td>$S_{\text{blocks}}+8kn$</td></tr>
 <tr><td>$\tD{H}$</td><td>$12q\le12(n+m)$</td><td>$12n\le\tD{H}\le12kn$</td><td>$12n$</td></tr>
-<tr><td>tác vụ nặng nhất</td><td>phần $L$ nặng nhất</td><td>khối nặng nhất</td><td>hàng khối nặng nhất</td></tr>
+<tr><td>tác vụ nặng nhất</td><td>phần $L$ nặng nhất</td><td>khối nặng nhất; đều: $m/k^2$</td><td>hàng khối nặng nhất; đều: $m/k$</td></tr>
 <tr><td>bốn trang: $I$; $\tD{H}$</td><td>112; 96</td><td>152; 96</td><td>152; 48</td></tr>
 <tr><td>một tỷ trang</td><td>$16n+B_{\text{buf}}&gt;B_{\max}$</td><td>$\tD{H}\le6\cdot10^{10}$, 25 tác vụ</td><td>$\tD{H}=1{,}2\cdot10^{10}$, 5 tác vụ</td></tr>
 </tbody>
 </table>
 <div class="grid2 pr-g600 pr-m0">
 <p class="pr-m0"><strong>Kết luận:</strong> chia theo hàng khối, $k=5$: $3{,}3\cdot10^9$ byte mỗi tác vụ, $\tD H=12n$; đổi lại 5 tác vụ thay 25.</p>
-<img class="main-figure pr-h112 pr-m0" src="img/lec-03/h-ba-cach-slide.svg" role="img" alt="Thanh byte vào Reduce trên thang log, một tỷ trang, mười tỷ cạnh, k bằng 5. MapReduce, có Combine: H không quá 1,32 nhân mười mũ 11 byte, thanh gạch chéo, không vừa bộ nhớ; k bình phương khối: H không quá 6 nhân mười mũ 10 byte, thanh nét đứt; hàng khối: H bằng 1,2 nhân mười mũ 10 byte."/>
+<img class="main-figure pr-h112 pr-m0" src="img/lec-03/h-ba-cach-slide.svg" role="img" alt="Thanh byte vào Reduce trên thang tuyến tính, một tỷ trang, mười tỷ cạnh, k bằng 5. MapReduce, có Combine: H không quá 1,32 nhân mười mũ 11 byte, thanh gạch chéo, chú giải B task lớn hơn B max; k bình phương khối: H không quá 6 nhân mười mũ 10 byte, thanh nét đứt; hàng khối: H bằng 1,2 nhân mười mũ 10 byte."/>
 </div>
 <aside class="notes"><p>Phép toán: $O(n+m)$ mỗi vòng cho cả ba cách. $H_{k^2}=12q\ge12n$, bằng $H$ của hàng khối, nên hàng khối không truyền nhiều hơn $k^2$ khối trên mọi đồ thị. Trên bốn trang, $I$ của hai cách chia khối (152) lớn hơn $I$ của MapReduce (112) vì $S_{\text{blocks}}$ ghi bậc lại trong mỗi khối và mỗi $r_b$ được đọc $k$ lần; trên đồ thị khác, thứ tự phụ thuộc $P_{\text{Map}}$ so với $k$ và $S_{\text{blocks}}$ so với $S_{\text{adj}}$. Không Combine, một tỷ trang: $1{,}32\cdot10^{11}$ byte. Với một tỷ trang, cách chọn là hàng khối với $k=5$.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, §5.2, Tình huống 03.1.</p></aside>
@@ -1094,7 +1106,7 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <p><strong>Câu hỏi:</strong> chấm điểm một tỷ trang chỉ từ liên kết thế nào?</p>
 <p>Tính thế nào khi một máy không giữ nổi đồ thị?</p>
 <figure class="pr-stack pr-m0">
-<img class="main-figure pr-h440" src="img/lec-03/mot-ty-trang-run-0.svg" role="img" alt="Ba phần. Chấm, duy nhất: đồ thị bốn trang, ví dụ beta bằng 4/5, A chia 3, mỗi trang một mũi tên đứt 1 trừ beta: dịch chuyển, khi beta nằm giữa 0 và 1; PageRank A 27/84, B, C, D 19/84, nhãn tỷ lệ thời gian. Sai số epsilon: 118 vòng: trục dọc cận sai số theo thang log, đường 2 nhân 0,85 mũ t, tại t bằng 0 nhãn nhỏ hơn hoặc bằng 2: xa nhất, cắt vạch epsilon bằng mười mũ trừ 8 ở vòng 118, nhãn mọi đồ thị; dừng theo tau: không quá 129 vòng; vạch t bằng 23, bốn trang: 23; với bê ta bằng 4/5 bốn trang dừng ở 21. Tính, hàng khối: n bằng mười mũ 9, m bằng mười mũ 10; lưới 5 nhân 5 của k bình phương khối tô một ô, 25 tác vụ; lưới hàng khối tô một hàng, 5 tác vụ; thanh MapReduce 1,6 nhân mười mũ 10 viền đứt vượt vạch B max bằng 4 nhân mười mũ 9; thanh 3,3 nhân mười mũ 9 nhân 5 dưới vạch; 16n chia k cộng B buf không quá B max, k lớn hơn hoặc bằng 4,1; thanh H: k bình phương khối không quá 6 nhân mười mũ 10, hàng khối 1,2 nhân mười mũ 10; nhân 118 vòng: 1,4 nhân mười mũ 12."/>
+<img class="main-figure pr-h440" src="img/lec-03/mot-ty-trang-run-0.svg" role="img" alt="Ba phần. Chấm, duy nhất: đồ thị bốn trang, ví dụ beta bằng 4/5, A chia 3, mỗi trang một mũi tên đứt, nhãn 1 trừ beta: tới trang đều, khi beta nằm giữa 0 và 1; PageRank A 27/84, B, C, D 19/84, nhãn tỷ lệ thời gian. Sai số epsilon: 118 vòng: trục dọc cận sai số theo thang log, đường 2 nhân 0,85 mũ t, tại t bằng 0 nhãn nhỏ hơn hoặc bằng 2: xa nhất, cắt vạch epsilon bằng mười mũ trừ 8 ở vòng 118, nhãn mọi đồ thị; dừng theo tau: không quá 129 vòng, bốn trang: 23; với bê ta bằng 4/5 bốn trang dừng ở 21. Tính, hàng khối: n bằng mười mũ 9, m bằng mười mũ 10; lưới 5 nhân 5 của k bình phương khối tô một ô, 25 tác vụ; lưới hàng khối tô một hàng, 5 tác vụ; thanh MapReduce 1,6 nhân mười mũ 10 viền đứt vượt vạch B max bằng 4 nhân mười mũ 9; thanh 3,3 nhân mười mũ 9 mỗi tác vụ dưới vạch; 16n chia k cộng B buf không quá B max, k lớn hơn hoặc bằng 4,1; thanh H: k bình phương khối không quá 6 nhân mười mũ 10, hàng khối 1,2 nhân mười mũ 10; nhân 118 vòng: 1,4 nhân mười mũ 12."/>
 <img class="main-figure fragment pr-h440" data-fragment-index="1" src="img/lec-03/mot-ty-trang-run-1.svg" alt="" aria-hidden="true"/>
 <img class="main-figure fragment pr-h440" data-fragment-index="2" src="img/lec-03/mot-ty-trang-run-2.svg" alt="" aria-hidden="true"/>
 </figure>
@@ -1126,7 +1138,7 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <tbody>
 <tr><td>phép lặp lũy thừa</td><td>✗ tổng $\to0$</td><td>✗ C $\to1$</td><td>✗ dao động</td><td>$2n+m$</td></tr>
 <tr><td>bù nút cụt</td><td>✓ $(3,4,4,4)/15$</td><td>✗ C $\to1$</td><td>✗ dao động</td><td>$4n+m$</td></tr>
-<tr><td>PageRank, $\beta=\tfrac45$</td><td>✓ $(15,19,19,19)/72$</td><td>✓ C giữ 64%</td><td>✓ $(7,13,7)/27$</td><td>$4n+m$</td></tr>
+<tr><td>PageRank, $\beta=\tfrac45$</td><td>✓ $(15,19,19,19)/72$</td><td>✓ C: $\tfrac{95}{148}\approx64\%$</td><td>✓ $(7,13,7)/27$</td><td>$4n+m$</td></tr>
 </tbody>
 </table>
 <p>$2n+m$: đặt 0, cộng theo cạnh, đo $\Delta$; $4n+m$ thêm $\delta$ và phần chung.</p>
@@ -1137,16 +1149,16 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 
 <section data-slide-id="lec03-s06-04" class="example-slide">
 <h2>Tổng kết: tính một vòng</h2>
-<p><strong>Mô hình:</strong> cặp 12 byte; giả sử $B_{\max}=4\cdot10^9$, bộ đệm đọc $B_{\text{buf}}=10^8$ byte.</p>
+<p><strong>Mô hình:</strong> cặp 12 byte; $B_{\max}=4\cdot10^9$; $M_{ab}$: cạnh $V_b\to V_a$.</p>
 <table class="ex-table">
 <thead><tr><th scope="col">Thuật toán</th><th scope="col">Một tác vụ giữ</th><th scope="col">Bộ nhớ</th><th scope="col">$H$ (byte)</th></tr></thead>
 <tbody>
 <tr><td>MapReduce</td><td>cả $r$</td><td>$16n+B_{\text{buf}}&gt;B_{\max}$</td><td>$12q\le12(n+m)$</td></tr>
 <tr><td>$k^2$ khối</td><td>$M_{ab}$, $r_b$</td><td>$16n/k+B_{\text{buf}}$</td><td>$12q$, $q\le\min(kn,n+m)$</td></tr>
-<tr><td>hàng khối</td><td>$M_{a1},\ldots,M_{ak}$, lần lượt $r_b$</td><td>$16n/k+B_{\text{buf}}$</td><td>$12n$, chỉ $k$ tác vụ</td></tr>
+<tr><td>hàng khối</td><td>$M_{a1},\ldots,M_{ak}$, lần lượt $r_b$</td><td>$16n/k+B_{\text{buf}}$</td><td>$12n$: mỗi trang một cặp</td></tr>
 </tbody>
 </table>
-<p>$16n$: $r$ và mảng tổng; $q$: số khóa phân biệt.</p>
+<p>$q$: số khóa phân biệt; $kn$: mỗi trang tới $k$ khối; $n+m$: mỗi cạnh một cặp.</p>
 <p><strong>Kết luận:</strong> tăng $k$: bộ nhớ chia $k$, $I$ tăng vì đọc $r$ $k$ lần.</p>
 <aside class="notes"><p>Chuỗi cải tiến: MapReduce giữ cả $r$ và mảng tổng, $16n+B_{\text{buf}}$ vượt $B_{\max}$; chia $r$ và các tổng thành $k$ đoạn cho $k^2$ khối; để một tác vụ cộng xong cả hàng khối thì mỗi trang chỉ gửi một cặp, $H=12n$. $16n$: $r$ và mảng tổng, mỗi số 8 byte; $q$ là số khóa phân biệt cộng qua các tác vụ. $k^2$ khối có cùng bộ nhớ và cùng $I$ với hàng khối nhưng $H$ tới $12kn$; cái giá của hàng khối: chỉ $k$ tác vụ, ít song song hơn. Combine áp $\beta z+c$ thì A nhận $2/5$, sai.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Tóm tắt chương, Thuật toán 03.21, 03.26, 03.28.</p></aside>
@@ -1165,7 +1177,7 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 </table>
 <ul>
 <li>$\beta=0{,}85$, $\varepsilon=10^{-8}$: $2\beta^{118}\le\varepsilon$</li>
-<li>theo $\tau$: $\Delta_t$ không quá $2\beta^{t+1}$, nên dừng chậm nhất ở vòng 129; bốn trang: vòng 23</li>
+<li>theo $\tau\approx1{,}76\cdot10^{-9}$: $\Delta_0\le2\beta$, mỗi vòng nhân $\beta$, nên dừng không quá vòng 129</li>
 </ul>
 <aside class="notes"><p>Cách giữ bất biến. LẶP-LŨY-THỪA: MỘT-VÒNG cộng mỗi cạnh đúng một lần vào $r'$ và không ghi $r$; hết cạnh thì $r'=M_0r$. PAGERANK: mỗi vòng nhân khoảng cách tới $r^*$ với không quá $\beta$, khoảng cách đầu không quá 2; sau $\lceil\log(2/\varepsilon)/\log(1/\beta)\rceil$ vòng, tức 118 với $\beta=0{,}85$, $\varepsilon=10^{-8}$, sai số không quá $\varepsilon$. Dừng theo $\tau=(1-\beta)\varepsilon/\beta$: $\Delta_t\le\beta^t\Delta_0\le2\beta^{t+1}\le\tau$ khi $t+1\ge128{,}3$, nên không quá 129 vòng; đồ thị đường ba trang dừng ở vòng 122. Bốn trang dừng ở vòng 23. MapReduce: Combine chỉ cộng nên tổng theo khóa không đổi; tốt nhất khi mỗi khóa chỉ một cặp trên mọi tác vụ ($q=n$, chẳng hạn một tác vụ); xấu nhất khi không cặp nào gộp được ($q=n+m$). Hàng khối: sau $r_1,\ldots,r_b$, mỗi cạnh tới $V_a$ từ các đoạn đã đọc được cộng đúng một lần; thời gian Map do hàng khối có nhiều cạnh nhất quyết định.</p>
 <p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 03, Mệnh đề 03.9, Định lý 03.15, Mệnh đề 03.23, 03.24, 03.29.</p></aside>
@@ -1242,7 +1254,7 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <p class="pr-mb0">Câu 2: MỘT-VÒNG hai lần, $r'_i=\sum_{j\to i}r_j/d_j$.</p>
 </div>
 <figure class="pr-stack">
-<img class="main-figure pr-h330" src="img/lec-03/ba-trang-chia-run-0.svg" role="img" alt="Đồ thị (b): a trỏ a, b, c; b trỏ a, c; c trỏ b, c. Mỗi trang ghi điểm trong khung, lúc đầu 1/3. Vòng 1: từ a 1/9 trên mỗi cạnh ra, từ b 1/6, từ c 1/6; r¹ bằng 5/18, 5/18, 4/9. Vòng 2: từ a 5/54, từ b 5/36, từ c 2/9; r² bằng 25/108, 17/54, 49/108."/>
+<img class="main-figure pr-h330" src="img/lec-03/ba-trang-chia-run-0.svg" role="img" alt="Đồ thị (b): a trỏ a, b, c; b trỏ a, c; c trỏ b, c. Bậc ra ghi cạnh nút, khuyên tính vào bậc: d bằng 3 ở a, d bằng 2 ở b và c. Mỗi trang ghi điểm trong khung, lúc đầu 1/3. Vòng 1: từ a 1/9 trên mỗi cạnh ra, từ b 1/6, từ c 1/6; r¹ bằng 5/18, 5/18, 4/9. Vòng 2: từ a 5/54, từ b 5/36, từ c 2/9; r² bằng 25/108, 17/54, 49/108."/>
 <img class="main-figure fragment pr-h330" data-fragment-index="1" src="img/lec-03/ba-trang-chia-run-1.svg" alt="" aria-hidden="true"/>
 <img class="main-figure fragment pr-h330" data-fragment-index="2" src="img/lec-03/ba-trang-chia-run-2.svg" alt="" aria-hidden="true"/>
 </figure>
@@ -1261,10 +1273,10 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <div>
 <p><strong>Lời giải:</strong> hàng a, b của $r=M_0r$, rồi tổng bằng 1:</p>
 <div class="ex-equation">$$\begin{aligned}r_{\mathrm a}&amp;=\tfrac13r_{\mathrm a}+\tfrac12r_{\mathrm b}\ \Rightarrow\ r_{\mathrm b}=\tfrac43r_{\mathrm a}\\r_{\mathrm b}&amp;=\tfrac13r_{\mathrm a}+\tfrac12r_{\mathrm c}\ \Rightarrow\ r_{\mathrm c}=2r_{\mathrm a}\\\tfrac{13}3r_{\mathrm a}&amp;=1\ \Rightarrow\ r^*=\big(\tfrac3{13},\tfrac4{13},\tfrac6{13}\big)\end{aligned}$$</div>
-<p>Kiểm hàng c: $\tfrac1{13}+\tfrac2{13}+\tfrac3{13}=\tfrac6{13}$.</p>
-<p>Liên thông mạnh, không cụt, khuyên ở a (chu trình độ dài 1): hội tụ.</p>
+<p>Hàng c thừa; kiểm: $\tfrac1{13}+\tfrac2{13}+\tfrac3{13}=\tfrac6{13}$.</p>
+<p>Liên thông mạnh, không nút cụt, khuyên ở a: ƯCLN 1, hội tụ.</p>
 </div>
-<img class="main-figure pr-h350" src="img/lec-03/ba-trang-hoi-tu-slide.svg" role="img" alt="Ba nhóm cột a, b, c; mỗi nhóm bốn cột r⁰, r¹, r², r*, đường nét đứt ở mức r*: a 3/13, b 4/13, c 6/13. Sau hai vòng các cột đã sát đường nét đứt."/>
+<img class="main-figure pr-h350" src="img/lec-03/ba-trang-hoi-tu-slide.svg" role="img" alt="Ba nhóm cột a, b, c; mỗi nhóm bốn cột r⁰, r¹, r², r*, đường nét đứt ở mức r*: a 3/13, b 4/13, c 6/13. Nhãn Delta: 2/9 rồi 5/54. Sau hai vòng các cột đã sát đường nét đứt."/>
 </div>
 <aside class="notes"><p>Cộng ba hàng được đồng nhất thức vì mỗi cột tổng 1; điều kiện tổng chọn một nghiệm. Ba điều kiện của kết luận hội tụ: liên thông mạnh, không nút cụt, ước chung lớn nhất độ dài chu trình bằng 1; khuyên là chu trình độ dài 1. So với $r^2$: $r^2_{\mathrm a}=25/108\approx0{,}231$, $r^*_{\mathrm a}=3/13\approx0{,}231$; c đã lớn nhất.</p>
 <p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 03, lời giải Bài tập 03.7(c); ghi chú bài giảng Bài 03, Mục 2.</p></aside>
@@ -1289,14 +1301,16 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 
 <section data-slide-id="lec03-s07-05" class="example-slide pr-slide">
 <h2>Bài tập: PageRank của ba trang với $\beta=0{,}8$, lời giải câu 1</h2>
-<p><strong>Lời giải:</strong> $\delta=0$, $c=\tfrac1{15}$; hàng a, b của $r=\beta M_0r+c$, thay $r_{\mathrm c}=1-r_{\mathrm a}-r_{\mathrm b}$, nhân 15:</p>
+<p><strong>Lời giải:</strong> $\delta=0$, $c=\tfrac{1-\beta}n$ bằng $\tfrac1{15}$; hàng a, b của $r=\beta M_0r+c$, thay $r_{\mathrm c}=1-r_{\mathrm a}-r_{\mathrm b}$, nhân 15:</p>
 <div class="grid2 pr-g600">
 <div>
-<div class="ex-equation">$$\begin{aligned}r_{\mathrm a}&amp;=\tfrac45\big(\tfrac{r_{\mathrm a}}3+\tfrac{r_{\mathrm b}}2\big)+\tfrac1{15}\\&amp;\Rightarrow\ 11r_{\mathrm a}-6r_{\mathrm b}=1\\r_{\mathrm b}&amp;=\tfrac45\big(\tfrac{r_{\mathrm a}}3+\tfrac{r_{\mathrm c}}2\big)+\tfrac1{15}\\&amp;\Rightarrow\ 2r_{\mathrm a}+21r_{\mathrm b}=7\end{aligned}$$</div>
-<div class="ex-equation">$$243r_{\mathrm a}=63\ \Rightarrow\ r^*=\big(\tfrac{21}{81},\tfrac{25}{81},\tfrac{35}{81}\big)$$</div>
+<div class="ex-equation">$$\begin{aligned}r_{\mathrm a}&amp;=\tfrac45\big(\tfrac{r_{\mathrm a}}3+\tfrac{r_{\mathrm b}}2\big)+\tfrac1{15}\\&amp;\Rightarrow\ 11r_{\mathrm a}-6r_{\mathrm b}=1\quad(1)\\r_{\mathrm b}&amp;=\tfrac45\big(\tfrac{r_{\mathrm a}}3+\tfrac{r_{\mathrm c}}2\big)+\tfrac1{15}\\&amp;\Rightarrow\ 2r_{\mathrm a}+21r_{\mathrm b}=7\quad(2)\end{aligned}$$</div>
+<div class="ex-equation">$$\begin{aligned}21\cdot(1)+6\cdot(2)&amp;:\ 243r_{\mathrm a}=63\\&amp;\Rightarrow\ r^*=\big(\tfrac{21}{81},\tfrac{25}{81},\tfrac{35}{81}\big)\end{aligned}$$</div>
+</div>
+<div>
+<img class="main-figure pr-h320" src="img/lec-03/ba-trang-dich-chuyen-slide.svg" role="img" alt="Ba cặp cột a, b, c. Không dịch chuyển, beta bằng 1: 3/13, 4/13, 6/13. Có dịch chuyển, beta bằng 0,8: 21/81, 25/81, 35/81. Đường nét đứt ở mức u: 1/3; các cột beta bằng 0,8 gần đường này hơn."/>
 <p><strong>Trực quan.</strong> $r^*=0{,}2\,u+0{,}8\,M_0r^*$: trộn với phân phối đều, kéo về gần $\tfrac13$.</p>
 </div>
-<img class="main-figure pr-h320" src="img/lec-03/ba-trang-dich-chuyen-slide.svg" role="img" alt="Ba cặp cột a, b, c. Không dịch chuyển, beta bằng 1: 3/13, 4/13, 6/13. Có dịch chuyển, beta bằng 0,8: 21/81, 25/81, 35/81. Đường nét đứt ở mức u: 1/3; các cột beta bằng 0,8 gần đường này hơn."/>
 </div>
 <aside class="notes"><p>Từ phương trình đầu, $r_{\mathrm b}=(11r_{\mathrm a}-1)/6$; thay vào phương trình sau: $12r_{\mathrm a}+231r_{\mathrm a}-21=42$, nên $243r_{\mathrm a}=63$, $r_{\mathrm a}=21/81$, $r_{\mathrm b}=25/81$, $r_{\mathrm c}=35/81$; kiểm tổng $81/81$. Giữ mẫu 81 để so ba thành phần; $21/81=7/27$. Khoảng giữa thành phần lớn nhất và nhỏ nhất giảm từ $3/13\approx0{,}23$ xuống $14/81\approx0{,}17$.</p>
 <p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 03, lời giải Bài tập 03.9(a).</p></aside>
@@ -1305,8 +1319,15 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <section data-slide-id="lec03-s07-06" class="example-slide" data-handrun="true">
 <h2>Bài tập: PageRank của ba trang với $\beta=0{,}8$, lời giải câu 2</h2>
 <p><strong>Lời giải:</strong> MỘT-VÒNG-DỊCH-CHUYỂN trên $r^0=u$, theo bốn bước.</p>
-<div class="ex-equation fragment" data-fragment-index="1">$$\delta=0\ (\mathcal D=\varnothing),\qquad z=M_0u=\big(\tfrac5{18},\tfrac5{18},\tfrac49\big)$$</div>
-<div class="ex-equation fragment" data-fragment-index="2">$$c=\frac{(1-\beta)+\beta\delta}{n}=\frac{0{,}2}{3}=\tfrac1{15},\qquad r^1=\beta z+c=\big(\tfrac{13}{45},\tfrac{13}{45},\tfrac{19}{45}\big)$$</div>
+<div class="ex-equation fragment" data-fragment-index="1">$$\delta=0\ (\mathcal D=\varnothing),\qquad c=\frac{(1-\beta)+\beta\delta}{n}=\frac{0{,}2}{3}=\tfrac1{15}$$</div>
+<table class="ex-table fragment" data-fragment-index="2">
+<thead><tr><th scope="col">Trang</th><th scope="col">$z_i=(M_0u)_i$</th><th scope="col">$r^1_i=\tfrac45z_i+\tfrac1{15}$</th><th scope="col">$\lvert r^1_i-u_i\rvert$</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>$\tfrac5{18}$</td><td>$\tfrac{10}{45}+\tfrac3{45}=\tfrac{13}{45}$</td><td>$\tfrac2{45}$</td></tr>
+<tr><td>b</td><td>$\tfrac5{18}$</td><td>$\tfrac{10}{45}+\tfrac3{45}=\tfrac{13}{45}$</td><td>$\tfrac2{45}$</td></tr>
+<tr><td>c</td><td>$\tfrac49$</td><td>$\tfrac{16}{45}+\tfrac3{45}=\tfrac{19}{45}$</td><td>$\tfrac4{45}$</td></tr>
+</tbody>
+</table>
 <div class="ex-equation fragment" data-fragment-index="3">$$\Delta_0=\tfrac2{45}+\tfrac2{45}+\tfrac4{45}=\tfrac8{45}$$</div>
 <p class="fragment" data-fragment-index="3"><strong>Trực quan.</strong> Mỗi trang giữ $\tfrac45$ phần nhận theo liên kết, cộng $\tfrac1{15}$ từ dịch chuyển.</p>
 <aside class="notes"><p>$\tfrac45\cdot\tfrac5{18}=\tfrac29=\tfrac{10}{45}$, cộng $\tfrac3{45}$ được $\tfrac{13}{45}$; $\tfrac45\cdot\tfrac49=\tfrac{16}{45}$, cộng $\tfrac3{45}$ được $\tfrac{19}{45}$. Tổng $45/45$. $\Delta_0$ so với $u=(15,15,15)/45$.</p>
@@ -1319,10 +1340,10 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <div>
 <p><strong>Lời giải:</strong> $\lVert r^0-r^*\rVert_1=\tfrac{80}{405}$; hai cận:</p>
 <div class="ex-equation">$$\begin{aligned}\lVert r^1-r^*\rVert_1&amp;\le\underbrace{\beta}_{(1)}\lVert r^0-r^*\rVert_1=\tfrac45\cdot\tfrac{80}{405}=\tfrac{64}{405}\\\lVert r^1-r^*\rVert_1&amp;\le\underbrace{\tfrac{\beta}{1-\beta}}_{(2)}\Delta_0=4\cdot\tfrac8{45}=\tfrac{288}{405}\end{aligned}$$</div>
-<p class="formula-legend"><span class="legend-item">(1) mỗi vòng co $\beta$</span> · <span class="legend-item">(2) $\beta+\beta^2+\cdots$</span></p>
-<p><strong>Kết luận:</strong> co thật 0,3, dưới cận chung $\beta$; cận hệ quả lỏng, không cần $r^*$.</p>
+<p class="formula-legend"><span class="legend-item">(1) mỗi vòng co $\beta$</span> · <span class="legend-item">(2) $\beta+\beta^2+\cdots$; $\Delta_0=\tfrac8{45}$</span></p>
+<p><strong>Kết luận:</strong> co thật $\tfrac{24}{80}=0{,}3$, dưới cận chung $\beta$; cận hệ quả lỏng, không cần $r^*$.</p>
 </div>
-<img class="main-figure pr-h400" src="img/lec-03/ba-trang-can-slide.svg" role="img" alt="Bốn cột đứng, đơn vị 1/405: r⁰ cách r* 80; r¹ cách r* 24, viền đậm; cận co 64, nét đứt; cận hệ quả 288, nét đứt, cao nhất."/>
+<img class="main-figure pr-h400" src="img/lec-03/ba-trang-can-slide.svg" role="img" alt="Bốn cột đứng, đơn vị 1/405; r* bằng (105, 125, 175), r¹ bằng (117, 117, 171). r⁰ cách r* 80, tức 30 cộng 10 cộng 40; r¹ cách r* 24, tức 12 cộng 8 cộng 4, viền đậm; cận co 64, nét đứt; cận hệ quả 288, nét đứt, cao nhất."/>
 </div>
 <aside class="notes"><p>Với mẫu 405: $r^1=(117,117,171)/405$, $r^*=(105,125,175)/405$; hiệu $12+8+4=24$. Cận co cần $r^*$; cận hệ quả chỉ dùng $\Delta_0$ đo được, nên dùng làm ngưỡng dừng, dù ở vòng đầu nó còn lớn hơn khoảng cách ban đầu $80/405$. Nhầm lẫn hay gặp: so cận hệ quả với $\lVert r^0-r^*\rVert_1$ thay $\lVert r^1-r^*\rVert_1$.</p>
 <p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 03, lời giải Bài tập 03.9(c).</p></aside>
@@ -1341,7 +1362,7 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 
 <section data-slide-id="lec03-s07-09" class="example-slide">
 <h2>Bài tập: danh sách liên kết ra của hai đồ thị, lời giải</h2>
-<p><strong>Lời giải:</strong> khuyên tính vào bậc ra.</p>
+<p><strong>Lời giải:</strong> khuyên tính vào bậc ra; giữ bản ghi E cho $\delta$.</p>
 <div class="grid2 pr-top">
 <table class="ex-table">
 <thead><tr><th scope="col">Nguồn</th><th scope="col">$d_j$</th><th scope="col">Đích</th></tr></thead>
@@ -1381,9 +1402,8 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <h2>Bài tập: ngưỡng lưu ma trận thưa, lời giải</h2>
 <p><strong>Lời giải:</strong> cách 1: $n^2$ bit; cách 2: $2m\lceil\log_2n\rceil$ bit.</p>
 <div class="ex-equation">$$2m\lceil\log_2n\rceil&lt;n^2\iff\rho&lt;\frac1{2\lceil\log_2n\rceil}$$</div>
-<p>$n=4$: ngưỡng $\tfrac14$; bốn trang $\rho=\tfrac12$: cách 2 tốn 32 bit, hơn 16.</p>
-<p>$n=10^9$: ngưỡng $\tfrac1{60}$, $\rho=10^{-8}$: lưu danh sách.</p>
-<img class="main-figure pr-h300" src="img/lec-03/luoi-bit-slide.svg" role="img" alt="Trái: lưới 4 nhân 4 của bốn trang, hàng là đích, cột là nguồn, 8 ô bằng 1; cách 1: 16 bit; cách 2: 2·8·2 bằng 32 bit. Phải, trục log, một tỷ trang: cách 1 mười mũ 18 bit, cách 2 sáu nhân mười mũ 11 bit."/>
+<p>$n=10^9$: ngưỡng $\tfrac1{60}$, $\rho=10^{-8}$: lưu danh sách; đếm bit, Bài tập 03.6 đếm byte.</p>
+<img class="main-figure pr-h300" src="img/lec-03/luoi-bit-slide.svg" role="img" alt="Trái: rô bằng 1/2, lớn hơn ngưỡng 1/4; lưới 4 nhân 4 của bốn trang, hàng là đích, cột là nguồn, 8 ô bằng 1; cách 1: 16 bit; cách 2: 2·8·2 bằng 32 bit. Phải, trục log có vạch mười mũ 9, 12, 15, 18, một tỷ trang: cách 1 mười mũ 18 bit, cách 2 sáu nhân mười mũ 11 bit."/>
 <aside class="notes"><p>Kiểm $n=4$: $m=3$ tốn 12 bit, ít hơn 16; $m=4$ đúng 16 bit. $2^{29}&lt;10^9\le2^{30}$. Một tỷ trang, $m=10^{10}$: cách 2 tốn $2\cdot10^{10}\cdot30=6\cdot10^{11}$ bit, ít hơn $10^{18}$ khoảng $1{,}7\cdot10^6$ lần. Bài này đếm bit, chỉ lưu vị trí; $S_{\text{adj}}$ đếm byte và lưu cả bậc ra.</p>
 <p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 03, lời giải Bài tập 03.8.</p></aside>
 </section>
@@ -1393,17 +1413,17 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 <div class="box question-box">
 <p><strong>Câu hỏi (Bài tập 03.12(b)):</strong> đồ thị bốn trang; $k=1$; $k=2$ với $V_1=\{\mathrm A,\mathrm B\}$, $V_2=\{\mathrm C,\mathrm D\}$; $k=4$, mỗi trang một đoạn.</p>
 <p>Lập bảng $R$, $S_{\text{blocks}}$, $I$, bộ nhớ tác vụ (không kể đệm), $H$ của $k^2$ khối và hàng khối.</p>
-<p>So với chi phí của hai cách.</p>
+<p>So với công thức chi phí.</p>
 </div>
-<p><strong>Gợi ý:</strong> $16n/k=64/k$; $I=S_{\text{blocks}}+32k$; $H\le12\min(4k,12)$.</p>
-<p><strong>Nhắc lại:</strong> $R$ là số bản ghi khối, $S_{\text{blocks}}=8R+4m$.</p>
+<p><strong>Gợi ý:</strong> bộ nhớ $16n/k$; $I=S_{\text{blocks}}+8kn$; $H=12q$, $q\le\min(kn,n+m)$.</p>
+<p><strong>Nhắc lại:</strong> $R$: số bản ghi khối; $S_{\text{blocks}}=8R+4m$.</p>
 <aside class="notes"><p>Đề gốc chạy <code>python3 mot_vong_mapreduce.py k</code>; trên lớp tính tay. $k=2$ là bốn khối của ví dụ đã chạy. Chi phí hai cách: Mệnh đề 03.27 ($k^2$ khối) và 03.29 (hàng khối). Gợi ý: $32k=8kn$ vì mỗi đoạn $r_b$ được đọc $k$ lần; $\min(4k,12)=\min(kn,n+m)$.</p>
 <p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 03, Bài tập 03.12(b); Leskovec và cộng sự 2020, Ví dụ 5.8, Bài tập 5.2.3.</p></aside>
 </section>
 
 <section data-slide-id="lec03-s07-13" class="example-slide pr-slide" data-handrun="true">
 <h2>Bài tập: byte theo số đoạn, lời giải</h2>
-<p class="pr-mb0"><strong>Lời giải:</strong></p>
+<p class="pr-mb0"><strong>Lời giải:</strong> MAP-KHỐI cho $k^2$ khối, MỘT-VÒNG-THEO-HÀNG-KHỐI cho hàng khối.</p>
 <table class="ex-table pr-m0">
 <thead><tr><th scope="col">$k$</th><th scope="col">$R$</th><th scope="col">$S_{\text{blocks}}$</th><th scope="col">$I$</th><th scope="col">bộ nhớ</th><th scope="col">$H$, $k^2$ khối</th><th scope="col">$H$, hàng khối</th></tr></thead>
 <tbody>
@@ -1414,7 +1434,7 @@ MỘT-VÒNG-THEO-HÀNG-KHỐI(các khối, r, β)
 </table>
 <div class="grid2 pr-gl600">
 <figure class="pr-stack pr-m0">
-<img class="main-figure pr-h290" src="img/lec-03/luoi-k-1-2-4-run-0.svg" role="img" alt="Ba lưới ma trận bốn trang chia k bằng 1, 2, 4; hàng là đích, cột là nguồn; đường biên khối đậm; ô có cạnh có chấm; mỗi bản ghi khối là một viền bo quanh các chấm cùng cột trong một khối. k bằng 1: R bằng 4, q bằng 4. k bằng 2: R bằng 7, q bằng 8. k bằng 4: R bằng 8, bốn ô chéo ghi cặp i, 0, q bằng 8 cộng 4 bằng 12."/>
+<img class="main-figure pr-h290" src="img/lec-03/luoi-k-1-2-4-run-0.svg" role="img" alt="Ba lưới ma trận bốn trang chia k bằng 1, 2, 4; hàng là đích, cột là nguồn; đường biên khối đậm; ô có cạnh có chấm; mỗi bản ghi khối là một viền bo quanh các chấm cùng cột trong một khối. k bằng 1: R bằng 4, q bằng 4. k bằng 2: R bằng 7, ô D, D ghi cặp D, 0, q bằng 7 cộng 1 bằng 8. k bằng 4: R bằng 8, bốn ô chéo ghi cặp i, 0, q bằng 8 cộng 4 bằng 12."/>
 <img class="main-figure fragment pr-h290" data-fragment-index="1" src="img/lec-03/luoi-k-1-2-4-run-1.svg" alt="" aria-hidden="true"/>
 <img class="main-figure fragment pr-h290" data-fragment-index="2" src="img/lec-03/luoi-k-1-2-4-run-2.svg" alt="" aria-hidden="true"/>
 </figure>

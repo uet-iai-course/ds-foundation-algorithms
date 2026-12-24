@@ -12,7 +12,7 @@
 <text x="982.0" y="74.0" font-size="21" fill="#8a5a00" text-anchor="end" font-weight="bold">1/35</text>
 <line x1="1222.0" y1="196.0" x2="1037.7" y2="273.4" stroke="#8a5a00" stroke-width="3.5" stroke-dasharray="3 5" marker-end="url(#m-hl)"/>
 <text x="1218.0" y="182.0" font-size="21" fill="#8a5a00" text-anchor="end" font-weight="bold">1/35</text>
-<rect x="800.3" y="102.0" width="159.4" height="28.4" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
-<text x="880.0" y="122.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">cụm hứng 3/35</text>
+<rect x="800.3" y="84.0" width="159.4" height="28.4" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="2"/>
+<text x="880.0" y="104.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="bold">cụm hứng 3/35</text>
 <path d="M990,312 Q880,372 772,236" fill="none" stroke="#8a5a00" stroke-width="3.5" marker-end="url(#m-hl)"/>
 <text x="938.0" y="354.0" font-size="21" fill="#8a5a00" text-anchor="middle" font-weight="bold">điểm quay về Y</text></g></svg>

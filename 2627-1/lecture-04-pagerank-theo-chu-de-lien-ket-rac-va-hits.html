@@ -103,7 +103,7 @@
 <section data-slide-id="lec04-s01-08" class="example-slide">
 <h2>Bài toán: liên kết rác và cụm thao túng</h2>
 <p><strong>Đầu vào:</strong> tập nhỏ $T$ trang tốt đã kiểm.</p>
-<p><strong>Đầu ra:</strong> điểm cụm không nâng được; thứ tự rà soát.</p>
+<p><strong>Đầu ra:</strong> điểm cụm không nâng được; trang nghi xếp đầu.</p>
 <p>Người kiểm xem ít trang; cụm lớn tùy ý.</p>
 <figure class="ln-figure ln-h430"><img src="img/lec-04/hinh-5-16-cum-thao-tung-slide.svg" alt="Ba vùng trang. Không tác động: phần lớn Web, gồm các trang T đã kiểm tốt. Tác động được: blog, diễn đàn, một trang có ô bình luận. Sở hữu: trang tự dựng, cụm thao túng (spam farm) gồm trang đích (target page) y và m trang hỗ trợ (supporting page) p; y trỏ tới mọi p, mỗi p trỏ về y. Mũi tên đậm liên kết rác (link spam) từ trang có bình luận vào trang đích."/></figure>
 <aside class="notes"><p>Liên kết rác là liên kết tạo ra chủ yếu để tăng thứ hạng của một trang, như mũi tên đậm trên hình. Người dựng rác không chạm tới phần lớn Web; ở blog, diễn đàn, họ đặt được liên kết trong bình luận; các trang tự dựng họ điều khiển hoàn toàn. Trang hỗ trợ trỏ về trang đích. $T$ là các trang người kiểm đã xác nhận là tốt, nên nằm ngoài vùng sở hữu. Đầu ra là một điểm cho mỗi trang cùng thứ tự rà soát, trang nghi vấn nhất đứng đầu. Câu tự kiểm tra: trên đồ thị bảy trang, A, B, D không tác động được, C tác động được, Y, P₁, P₂ là trang sở hữu; cụm có dạng đơn giản.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §1.2, Định nghĩa 04.2; Leskovec, Rajaraman và Ullman 2020, §5.4.1.</p></aside>
@@ -112,7 +112,7 @@
 <section data-slide-id="lec04-s01-09" class="example-slide" data-handrun="true">
 <h2>Ví dụ: một bình luận trên trang C</h2>
 <figure class="ln-stack ln-h330">
-<img src="img/lec-04/cum-thao-tung-slide.svg" alt="Đồ thị bảy trang trên ba vùng: A, B, D không tác động; C tác động được, có ô bình luận; Y, P₁, P₂ là cụm thao túng. A trỏ tới B, C, D; B trỏ tới A, D; C trỏ tới A và Y (bình luận); D trỏ tới B, C; Y trỏ tới P₁, P₂; P₁, P₂ trỏ về Y."/>
+<img src="img/lec-04/cum-thao-tung-slide.svg" alt="Đồ thị bảy trang trên ba vùng: A, B, D không tác động; C tác động được, có ô bình luận; Y, P₁, P₂ là cụm thao túng. A trỏ tới B, C, D; B trỏ tới A, D; C trỏ tới A và Y (bình luận); D trỏ tới B, C; Y trỏ tới P₁, P₂, mỗi cạnh mang ½; P₁, P₂ trỏ về Y."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-04/cum-thao-tung-lop1-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-04/cum-thao-tung-lop2-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-04/cum-thao-tung-lop3-slide.svg" alt="" aria-hidden="true"/>
@@ -333,9 +333,9 @@ MỘT-VÒNG-THEO-CHỦ-ĐỀ(G, r, β, v)
 <div class="ex-equation">$$\lVert r^t-r^*_v\rVert_1\le\beta^t\underbrace{\lVert r^0-r^*_v\rVert_1}_{\le\,1+1}$$</div>
 <div class="ex-equation">$$\lVert r^{t+1}-r^*_v\rVert_1\le\underbrace{\frac{\beta}{1-\beta}}_{(1)\;=\;\beta+\beta^2+\cdots}\;\underbrace{\Delta_t}_{(2)\;=\;\lVert r^{t+1}-r^t\rVert_1}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) cộng các vòng sau</span><span class="legend-item">(2) đo được mỗi vòng</span></p>
-<div class="ex-equation">$$\begin{aligned}&amp;\Delta_t\le\tau\ \Longrightarrow\ \lVert r^{t+1}-r^*_v\rVert_1\le4\tau\ \ \big(\beta=\tfrac45\big)\\ &amp;\lVert r^2-r^*_v\rVert_1=\tfrac8{175}\approx0{,}046\ \le\ 4\underbrace{\tfrac4{25}}_{\Delta_1\,(t=2)}=0{,}64\end{aligned}$$</div>
+<div class="ex-equation">$$\begin{aligned}&amp;\Delta_t\le\tau\ \Longrightarrow\ \lVert r^{t+1}-r^*_v\rVert_1\le4\tau\ \ \big(\beta=\tfrac45\big)\\ &amp;\Delta_2=\tfrac8{125}\le\tau\ \Longrightarrow\ \lVert r^3-r^*_v\rVert_1=\tfrac{16}{875}\approx0{,}018\ \le\ 4\cdot\tfrac8{125}=0{,}256\end{aligned}$$</div>
 <p><strong>Trực quan.</strong> Khi trừ, phần dịch chuyển triệt tiêu; phần liên kết không giãn, rồi nhân $\beta$.</p>
-<aside class="notes"><p>$r^{t+1}=F_v(r^t)$ là phép lặp của thuật toán. $F_v(x)-F_v(y)=\beta\bar M(x-y)$: phần dịch chuyển triệt tiêu, và $\bar M$ không tăng chuẩn $\ell_1$, nên khoảng cách giảm ít nhất $\beta$ lần mỗi vòng. Hai phân phối cách nhau không quá 2, nên sai số sau $t$ vòng không quá $2\beta^t$. Cận theo $\Delta_t$: thay đổi ở mỗi vòng sau nhỏ hơn vòng trước ít nhất $\beta$ lần, nên phần còn đi được không quá $(\beta+\beta^2+\cdots)\Delta_t$; hệ số $\beta/(1-\beta)$ bằng 4 khi $\beta=4/5$. $\Delta_1=\tfrac4{25}$ nằm ở hàng $t=2$ của bảng chạy tay. Khi thuật toán dừng ở $\Delta_t\le\tau$, sai số không quá $4\tau$; muốn sai số $10^{-3}$ thì chọn $\tau=2{,}5\cdot10^{-4}$. Cận $0{,}64$ lớn gấp 14 lần sai số thật nhưng đúng với mọi đồ thị cùng $\beta$ và mọi $v$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.4 (Định lý 04.6, Ví dụ 04.5); Leskovec, Rajaraman và Ullman 2020, §5.3.2.</p></aside>
+<aside class="notes"><p>$r^{t+1}=F_v(r^t)$ là phép lặp của thuật toán. $F_v(x)-F_v(y)=\beta\bar M(x-y)$: phần dịch chuyển triệt tiêu, và $\bar M$ không tăng chuẩn $\ell_1$, nên khoảng cách giảm ít nhất $\beta$ lần mỗi vòng. Hai phân phối cách nhau không quá 2, nên sai số sau $t$ vòng không quá $2\beta^t$. Cận theo $\Delta_t$: thay đổi ở mỗi vòng sau nhỏ hơn vòng trước ít nhất $\beta$ lần, nên phần còn đi được không quá $(\beta+\beta^2+\cdots)\Delta_t$; hệ số $\beta/(1-\beta)$ bằng 4 khi $\beta=4/5$. $\Delta_2=\tfrac8{125}$ nằm ở hàng $t=3$ của bảng chạy tay, nơi thuật toán dừng với $\tau=1/10$; $r^3$ và $r^*_v$ lấy từ bảng đó. Khi thuật toán dừng ở $\Delta_t\le\tau$, sai số không quá $4\tau$; muốn sai số $10^{-3}$ thì chọn $\tau=2{,}5\cdot10^{-4}$. Cận $0{,}256$ lớn gấp 14 lần sai số thật nhưng đúng với mọi đồ thị cùng $\beta$ và mọi $v$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §2.4 (Định lý 04.6, Ví dụ 04.5); Leskovec, Rajaraman và Ullman 2020, §5.3.2.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s02-09" class="example-slide">
@@ -393,10 +393,10 @@ MỘT-VÒNG-THEO-CHỦ-ĐỀ(G, r, β, v)
 <h2>Ghép theo trọng số cho đúng PageRank của phân phối trộn</h2>
 <div class="ln-split">
 <div>
-<p><strong>Mệnh đề.</strong> Cùng $\beta$, $w_q\ge0$, $\sum_qw_q=1$:</p>
+<p><strong>Mệnh đề.</strong> Cùng $\beta$, bù chia đều, $w_q\ge0$, $\sum_qw_q=1$:</p>
 <div class="ex-equation">$$\underbrace{r^*_{\,\sum_qw_qv_q}}_{(1)}=\textstyle\sum_qw_q\,\underbrace{r^*_{v_q}}_{(2)}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) PageRank với $v=\sum_qw_qv_q$</span><span class="legend-item">(2) véc-tơ chủ đề</span><span class="legend-item">(3) $\bar M$ chung</span></p>
-<p>Điểm cố định duy nhất, nên hai vế bằng nhau.</p>
+<p>Điểm cố định duy nhất: hai vế bằng nhau.</p>
 </div>
 <figure class="ln-figure"><img src="img/lec-04/nhom-nguoi-luot-slide.svg" alt="Đồ thị bốn trang, cạnh xám, chung liên kết, bù đều. Chấm đặc là nhóm C, tỷ lệ một nửa, nhảy về C; chấm rỗng là nhóm B, D, tỷ lệ một nửa, nhảy về B và D; chỉ khác nơi nhảy. Thanh điểm của A: một nửa nhân 12/35 (S = {C}) cộng một nửa nhân 9/35 (S = {B, D}), tổng 3/10."/></figure>
 </div>
@@ -559,7 +559,8 @@ TRẢ-LỜI-TRUY-VẤN(R, w, C)
 <section data-slide-id="lec04-s04-03" class="example-slide">
 <h2>Trang không tới được từ nơi dịch chuyển có điểm 0</h2>
 <p><strong>Mệnh đề.</strong> Vùng tới được từ $\{i:v_i&gt;0\}$ không có nút cụt thì ngoài vùng có điểm 0.</p>
-<p>Không lối ra, nhận mọi dịch chuyển: vùng giữ trọn tổng 1.</p>
+<p>$R$: tổng điểm của vùng; không lối ra, nhận mọi dịch chuyển:</p>
+<div class="ex-equation">$$R=\beta R+(1-\beta)\;\Rightarrow\;R=1$$</div>
 <figure class="ln-figure ln-h380"><img src="img/lec-04/cat-lien-ket-slide.svg" alt="Đồ thị bảy trang. Cạnh C tới Y nét đứt, gạch chéo, nhãn giả sử bỏ. Vùng A, B, C, D tô nền, nhãn tới được từ B, D, không lối ra, giữ trọn tổng 1. Hai mũi tên chấm dịch chuyển vào B, D, cùng nhãn đã kiểm. Y, P1, P2 xám, nhãn điểm 0."/></figure>
 <aside class="notes"><p>Chứng minh có ba bước. Vùng $U$ tới được từ nơi dịch chuyển đóng với liên kết: trang trong $U$ chỉ trỏ tới trang trong $U$. Mỗi vòng, $U$ giữ toàn bộ điểm của nó và nhận toàn bộ phần dịch chuyển, nên tổng điểm trên $U$ ở điểm cố định bằng 1, và trang ngoài $U$ có điểm 0. Ví dụ trên hình: bỏ C → Y, dịch chuyển về B, D; bốn trang đầu giữ $(9/35,59/210,19/105,59/210)$. Với dịch chuyển đều, cụm vẫn có điểm chỉ nhờ dịch chuyển: Y được $13/63\approx0{,}206$, mỗi trang hỗ trợ $1/9$. Điều kiện không nút cụt quay lại khi cài đặt. Ý tưởng TrustRank: dịch chuyển chỉ về trang tốt, để cụm chỉ nhận điểm qua vài liên kết từ trang tốt.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §4.1 (Mệnh đề 04.14, Ví dụ 04.9); Leskovec, Rajaraman và Ullman 2020, §5.4.3.</p></aside>
 </section>
@@ -695,9 +696,9 @@ TRUSTRANK(G, T, β, τ, K)
 <section data-slide-id="lec04-s05-01" class="example-slide">
 <h2>TrustRank thấp chưa chắc là rác</h2>
 <p>Ngưỡng TrustRank $0{,}16$ bắt cụm Y, P₁, P₂ và cả A, C.</p>
-<p>So TrustRank với PageRank của chính trang thì bỏ được yếu tố khoảng cách.</p>
-<figure class="ln-figure ln-h500"><img src="img/lec-04/cot-pr-tr-slide.svg" alt="Biểu đồ cột nhóm. Mỗi nhóm hai cột: PageRank nền xám đặc, TrustRank gạch chéo. B, D (tập T, nhận hết dịch chuyển): 0,094 và 0,231. A: 0,103 và 0,145, phần vượt nhãn nhận thêm từ T. C: 0,094 và 0,131. Y: 0,310 và 0,146, khoảng hở nhãn không đến từ T, s &gt; 0. P1, P2: 0,153 và 0,058. Đường nét đứt ngưỡng TrustRank 0,16; bốn cột TrustRank dưới ngưỡng viền đậm. Ngoặc trên A, C: ngoài T, cả hai thấp. Ngoặc dưới trục: tập T, trang tốt, cụm."/></figure>
-<aside class="notes"><p>A và C ở ngoài $T$ nên có TrustRank thấp, nhưng PageRank của chúng cũng thấp, và phần lớn PageRank đó đến từ các trang tốt. B, D nhận hết phần dịch chuyển của TrustRank, nên cột TrustRank của chúng cao hơn cột PageRank. Y có PageRank $0{,}310$, gấp đôi TrustRank $0{,}146$: khoảng hở $0{,}165$ là phần không đến từ $T$. PageRank của Y có phần dịch chuyển đều rơi vào cụm, $13/63\approx0{,}206$; TrustRank không có phần đó. Chia TrustRank cho PageRank của chính trang đưa mọi trang về cùng thang, nên trang xa $T$ không còn bị phạt vì khoảng cách.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §4.4 (Ví dụ 04.11), §5 (đoạn mở); Leskovec, Rajaraman và Ullman 2020, §5.4.5.</p></aside>
+<p>A, C: PageRank nhỏ, phần lớn từ trang tốt; Y: PageRank lớn, phần lớn không từ $T$.</p>
+<figure class="ln-figure ln-h500"><img src="img/lec-04/cot-pr-tr-slide.svg" alt="Biểu đồ cột nhóm. Mỗi nhóm hai cột: PageRank nền xám đặc, TrustRank gạch chéo. B, D (tập T, nhận hết dịch chuyển): 0,094 và 0,231. A: 0,103 và 0,145, phần vượt nhãn nhận thêm từ T. C: 0,094 và 0,131. Y: 0,310 và 0,146, khoảng hở nhãn không đến từ T. P1, P2: 0,153 và 0,058. Đường nét đứt ngưỡng TrustRank 0,16; bốn cột TrustRank dưới ngưỡng viền đậm. Ngoặc trên A, C: ngoài T, cả hai thấp. Ngoặc dưới trục: tập T, trang tốt, cụm."/></figure>
+<aside class="notes"><p>A và C ở ngoài $T$ nên có TrustRank thấp, nhưng PageRank của chúng cũng thấp, và phần lớn PageRank đó đến từ các trang tốt. B, D nhận hết phần dịch chuyển của TrustRank, nên cột TrustRank của chúng cao hơn cột PageRank. Y có PageRank $0{,}310$, gấp đôi TrustRank $0{,}146$: khoảng hở $0{,}165$ là phần không đến từ $T$. PageRank của Y có phần dịch chuyển đều rơi vào cụm, $13/63\approx0{,}206$; TrustRank không có phần đó. Chia TrustRank cho PageRank của chính trang đưa mọi trang về cùng thang, nên trang xa $T$ không còn bị phạt vì khoảng cách: đó là yếu tố khoảng cách mà khối lượng rác khử.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §4.4 (Ví dụ 04.11), §5 (đoạn mở); Leskovec, Rajaraman và Ullman 2020, §5.4.5.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s05-02" class="example-slide">
@@ -705,9 +706,9 @@ TRUSTRANK(G, T, β, τ, K)
 <p><strong>Định nghĩa.</strong> Khối lượng rác (spam mass), với PageRank $r^*$ và TrustRank $\rho$ cùng $\beta$:</p>
 <div class="ex-equation">$$s_i=\frac{\overbrace{r^*_i-\rho_i}^{(1)}}{\underbrace{r^*_i}_{(2)}}=1-\frac{\rho_i}{r^*_i}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) PageRank trừ TrustRank</span><span class="legend-item">(2) toàn bộ PageRank</span></p>
-<div class="ex-equation">$$\begin{aligned}s_{\mathrm Y}&amp;=\frac{0{,}310-0{,}146}{0{,}310}\approx0{,}53,\qquad 1-\frac{38/261}{9/29}=1-\frac{38}{81}=\frac{43}{81}\\ s_{\mathrm P_1}&amp;=1-\frac{0{,}058}{0{,}153}\approx\;?\end{aligned}$$</div>
-<p><strong>Trực quan.</strong> $s_i$ gần 1: nghi vấn; $s_i&lt;0$: trang nhận thêm từ $T$.</p>
-<aside class="notes"><p>$r^*_i\ge(1-\beta)/n&gt;0$ vì mọi trang nhận phần dịch chuyển đều, nên $s_i$ xác định. Tên gọi: $s_i$ là tỷ lệ khối lượng PageRank của trang không đến từ $T$. Hiệu $r^*_i-\rho_i$ là phần PageRank vượt quá phần nhận được khi mọi bước dịch chuyển đi tới $T$; $s_i$ là tỷ lệ của phần đó trong PageRank. Trang có $s_i$ gần 1, tức hầu hết PageRank không đến từ $T$, là trang nghi vấn; trang có $s_i$ âm hay gần 0 không nghi vấn. Tử số âm khi trang nhận từ $T$ nhiều hơn PageRank của nó, như A; vì vậy chú giải gọi tử số là hiệu, không gọi là một phần. Với P₁: $s\approx0{,}62$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §5 (Định nghĩa 04.19); Leskovec, Rajaraman và Ullman 2020, §5.4.5.</p></aside>
+<div class="ex-equation">$$\begin{aligned}s_{\mathrm Y}&amp;=\tfrac{0{,}310-0{,}146}{0{,}310}\approx0{,}53,\qquad \rho_{\mathrm Y}=\underbrace{\tfrac75}_{\rho_{\mathrm C}/r^*_{\mathrm C}}\cdot\underbrace{0{,}104}_{x/(1-\beta^2)}\approx0{,}146\\ s_{\mathrm P_1}&amp;=1-\tfrac{0{,}058}{0{,}153}\approx\;?\end{aligned}$$</div>
+<p><strong>Trực quan.</strong> Rà theo $s$ giảm dần: $s_i$ gần 1 nghi nhất; $s_i&lt;0$: nhận thêm từ $T$.</p>
+<aside class="notes"><p>$r^*_i\ge(1-\beta)/n&gt;0$ vì mọi trang nhận phần dịch chuyển đều, nên $s_i$ xác định. Tên gọi: $s_i$ là tỷ lệ khối lượng PageRank của trang không đến từ $T$. Hiệu $r^*_i-\rho_i$ là phần PageRank vượt quá phần nhận được khi mọi bước dịch chuyển đi tới $T$; $s_i$ là tỷ lệ của phần đó trong PageRank. Trang có $s_i$ gần 1, tức hầu hết PageRank không đến từ $T$, là trang nghi vấn; trang có $s_i$ âm hay gần 0 không nghi vấn. Tử số âm khi trang nhận từ $T$ nhiều hơn PageRank của nó, như A; vì vậy chú giải gọi tử số là hiệu, không gọi là một phần. Với P₁: $s\approx0{,}62$. Dòng $\rho_{\mathrm Y}$: TrustRank giữ phần từ ngoài cụm $0{,}104$ của PageRank của Y, nhân với mức tin của cửa C, $\rho_{\mathrm C}/r^*_{\mathrm C}=7/5$, và xóa phần dịch chuyển $0{,}206$; $\tfrac{190}{1827}\cdot\tfrac75=\tfrac{38}{261}$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §5 (Định nghĩa 04.19); Leskovec, Rajaraman và Ullman 2020, §5.4.5.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s05-03" class="example-slide ln-tight">
@@ -722,10 +723,10 @@ KHỐI-LƯỢNG-RÁC(G, T, β, τ, K)
     sᵢ ← 1 − ρᵢ / r*ᵢ
   trả s
 </code></pre>
-<p><strong>Trường hợp biên:</strong> $T=V$ cho $\rho=r^*$ và $s=0$, nhờ cùng $\beta$.</p>
+<p><strong>Trường hợp biên:</strong> $T=V$: $\rho=r^*$, $s=0$ nhờ cùng $\beta$.</p>
 <div class="ex-equation">$$\underbrace{K(4n+\ell)}_{(1)}+\underbrace{K(5n+\ell)+n}_{(2)}+\underbrace{n}_{(3)}=K(9n+2\ell)+2n$$</div>
 <p class="formula-legend"><span class="legend-item">(1) PageRank</span><span class="legend-item">(2) TrustRank, kể lập $v_T$</span><span class="legend-item">(3) so sánh</span></p>
-<p>phép toán, tối đa; bộ nhớ $24n$ byte.</p>
+<p>Số phép toán không quá tổng trên; bộ nhớ $24n$ byte.</p>
 <aside class="notes"><p>PAGERANK là thuật toán của Bài 03, mỗi vòng $4n+\ell$; TRUSTRANK tốn thêm $n$ phép gán cho bước <em>tập tin cậy</em> và $5n+\ell$ mỗi vòng. Bước <em>so sánh</em> chia hợp lệ vì $r^*_i\ge(1-\beta)/n&gt;0$. Hai phép lặp dùng cùng $\beta$: khác $\beta$ thì $T=V$ vẫn cho $s\ne0$. Công thức chi phí là cận tối đa, khi mỗi phép lặp chạy đủ $K$ vòng. Bộ nhớ $24n$ byte cho ba véc-tơ $r^*$, $\rho$, $s$, cộng các véc-tơ làm việc của phép lặp. Với $n=10^9$, $\ell=10^{10}$, $K=86$: khoảng $2{,}50\cdot10^{12}$ phép toán; thử nhiều tập tin cậy thì PageRank chỉ cần tính một lần: hai tập $T$ tốn $K(4n+\ell)+2\big(K(5n+\ell)+2n\big)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §5 (Thuật toán 04.20); Leskovec, Rajaraman và Ullman 2020, §5.4.5.</p></aside>
 </section>
 
@@ -767,16 +768,17 @@ KHỐI-LƯỢNG-RÁC(G, T, β, τ, K)
 <section data-slide-id="lec04-s05-06" class="example-slide">
 <h2>Tập tin cậy chứa trang có bình luận</h2>
 <p><strong>Giả thiết:</strong> cách ly gần đúng; $T=\{\mathrm C\}$ vi phạm.</p>
-<p>$\rho_{\mathrm Y}=0{,}284$, cao nhất; B, D bị nghi nhất.</p>
+<p>$\rho_{\mathrm Y}=0{,}284$, trên cả $\rho_{\mathrm C}=0{,}255$.</p>
 <p>Trang có bình luận của người dùng không vào $T$.</p>
-<figure class="ln-figure ln-h430"><img src="img/lec-04/t-c-vi-pham-slide.svg" alt="Đồ thị bảy trang. C viền đôi, nhãn tập T, có bình luận; cạnh C tới Y đậm, nhãn trỏ tới rác; đường C tới A tới B và A tới D đậm, nhãn tin cậy qua A. Khung cụm nhãn vẫn bắt, yếu. Cạnh mỗi đỉnh: s cũ (nhạt) / s mới (đậm): A −0,40 / −0,20; B, D −1,47 / 0,41, viền đậm, nghi nhất; C −0,40 / −1,73; Y 0,53 / 0,09; P1, P2 0,62 / 0,26. Khóa đọc: s cũ: T = {B, D}; s mới: T = {C}."/></figure>
+<figure class="ln-figure ln-h430"><img src="img/lec-04/t-c-vi-pham-slide.svg" alt="Đồ thị bảy trang. C viền đôi, nhãn tập T, có bình luận; cạnh C tới Y đậm, nhãn trỏ tới rác; đường C tới A tới B và A tới D đậm, nhãn tin cậy qua A đặt giữa hai cạnh này. Khung cụm nhãn xếp sau B, D. Cạnh mỗi đỉnh: s cũ (nhạt) / s mới (đậm): A −0,40 / −0,20; B, D −1,47 / 0,41, viền đậm, nghi nhất; C −0,40 / −1,73; Y 0,53 / 0,09; P1, P2 0,62 / 0,26. Khóa đọc: s cũ: T = {B, D}; s mới: T = {C}."/></figure>
 <aside class="notes"><p>Giả thiết cách ly gần đúng: trang tốt hiếm khi trỏ tới trang rác. C có nội dung tốt nhưng có ô bình luận chứa liên kết C → Y, nên chọn $T=\{\mathrm C\}$ vi phạm giả thiết. Mệnh đề về TrustRank của trang đích vẫn đúng vì C không thuộc cụm, nhưng $x_\rho=\tfrac45\cdot\tfrac12\cdot\tfrac{37}{145}=\tfrac{74}{725}$ lớn, nên Y có TrustRank $74/261\approx0{,}284$, trên cả C ($37/145$). B, D chỉ nhận tin cậy gián tiếp qua A, nên $s=39/95\approx0{,}41$, đứng đầu thứ tự nghi rác; rồi P₁, P₂ ($359/1395$), rồi Y ($7/81$). Cách sửa: loại khỏi $T$ trang có nội dung do người dùng đăng, như trang có liên kết gắn <code>ugc</code> theo chính sách của Google Search.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Tình huống 04.3, §1.2; Leskovec, Rajaraman và Ullman 2020, §5.4.4.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s05-07" class="example-slide">
 <h2>Bài tập: khối lượng rác với một trang tin cậy</h2>
 <p><strong>Câu hỏi:</strong> đồ thị bốn trang, tập tin cậy $\{\mathrm B\}$, $\beta=\tfrac45$ (Bài tập 04.4).</p>
-<p>Tính khối lượng rác mỗi trang; chỉ ra trang nghi vấn.</p>
+<p>Dùng $\rho$ của Bài tập 04.3.</p>
+<p>Tính khối lượng rác mỗi trang; trang nào có $s&gt;0$, trang nào có $s$ gần 1?</p>
 <p>PageRank cùng $\beta$: $r^*=(\tfrac9{28},\tfrac{19}{84},\tfrac{19}{84},\tfrac{19}{84})$.</p>
 <aside class="notes"><p>Gợi ý: TrustRank của Bài tập 04.3 là $\rho=(66/245,263/735,116/735,158/735)$; tính $\rho_i/r^*_i$ cho từng trang. Lời giải: A $17/105\approx0{,}162$, B $-387/665\approx-0{,}582$, C $201/665\approx0{,}302$, D $33/665\approx0{,}050$. Ngưỡng 0 đánh dấu ba trang A, C, D, nhưng cả bốn giá trị gần 0 hơn gần 1, nên không trang nào nghi vấn; ngưỡng 0 chỉ là ngưỡng của ví dụ bảy trang. Kiểm lại: $\sum_ir^*_is_i=0$. B, trang tin cậy, có khối lượng rác âm; C lớn nhất vì B không trỏ tới C. Lỗi hay gặp: dùng $\beta=1$ cho PageRank, trong khi hai phép lặp phải cùng $\beta$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Bài tập 04.4; Leskovec, Rajaraman và Ullman 2020, Bài 5.4.2(b), §5.4.6, tr.204.</p></aside>
 </section>
@@ -796,7 +798,7 @@ KHỐI-LƯỢNG-RÁC(G, T, β, τ, K)
 <h2>Ma trận kề và phép lặp không chia</h2>
 <p><strong>Định nghĩa.</strong> Ma trận kề (adjacency matrix): $L_{ij}=1$ khi $i\to j$, 0 khi không.</p>
 <div class="ln-split ln-split-even">
-<figure class="ln-figure ln-h300"><img src="img/lec-04/hinh-5-18-hang-cot-slide.svg" alt="Đồ thị năm trang. Ba cạnh A tới B, C, D nét đậm, nhãn hàng A gần A. Hai cạnh A tới B và D tới B nét đôi, nhãn cột B gần B. E viền nét đứt, nhãn không liên kết ra."/></figure>
+<figure class="ln-figure ln-h300"><img src="img/lec-04/hinh-5-18-hang-cot-slide.svg" alt="Đồ thị năm trang. Ba cạnh A tới B, C, D nét đậm, nhãn hàng A: đích, gần A. Hai cạnh A tới B và D tới B nét đôi, nhãn cột B: nguồn, gần B. E viền nét đứt, nhãn không liên kết ra."/></figure>
 <table class="ex-table ln-compact ln-adj">
 <thead><tr><th scope="col">$L$</th><th scope="col">$\mathrm A$</th><th scope="col" class="ln-hl">$\mathrm B$</th><th scope="col">$\mathrm C$</th><th scope="col">$\mathrm D$</th><th scope="col">$\mathrm E$</th></tr></thead>
 <tbody>
@@ -808,19 +810,19 @@ KHỐI-LƯỢNG-RÁC(G, T, β, τ, K)
 </tbody>
 </table>
 </div>
-<p>Không chia: số tăng mãi, tỷ số dừng dần, nên chỉ cần giữ tỷ số:</p>
-<div class="ex-equation">$$\begin{gathered}(LL^{\mathsf T})^t\mathbf 1:\ (6,3,1,4,0)\ \to\ (29,12,1,20,0)\ \to\ (139,53,1,98,0)\\ h_{\mathrm B}/h_{\mathrm A}:\ 0{,}50\to0{,}41\to0{,}38\to\cdots\to0{,}358\\h_{\mathrm D}/h_{\mathrm A}:\ 0{,}67\to0{,}69\to0{,}71\to\cdots\to0{,}717\end{gathered}$$</div>
-<aside class="notes"><p>Hàng A của $L$ là $(0,1,1,1,0)$: A trỏ tới B, C, D. Cột B là $(1,0,0,1,0)$: A và D trỏ tới B. $L$ khác ma trận liên kết $M_0$ của Bài 03 ở hai chỗ: $M_0$ đặt nguồn ở cột, và chia cho bậc ra; $L$ đặt nguồn ở hàng, và A chuyển nguyên $h_{\mathrm A}$ tới mỗi trang nó trỏ tới. Dãy $(LL^{\mathsf T})^t\mathbf 1$, $t=1,2,3$, là ba vòng của ví dụ hai điểm không chia, xuất phát từ $h=\mathbf 1$: số lớn nhất tăng gần 4,8 lần mỗi vòng, nên sau vài chục vòng tràn số. Dòng tỷ số cho thấy tỷ số giữa các trang dừng dần, nên chia cho một số dương sau mỗi lượt không làm mất thứ tự.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6, §6.1; Leskovec, Rajaraman và Ullman 2020, §5.5.2.</p></aside>
+<p>$\tilde h^t$: trung tâm sau $t$ vòng không chia; số tăng, tỷ số ổn định dần:</p>
+<div class="ex-equation">$$\begin{gathered}\tilde h^t:\ (6,3,1,4,0)\ \xrightarrow{\ \times4{,}83\ }\ (29,12,1,20,0)\ \xrightarrow{\ \times4{,}79\ }\ (139,53,1,98,0)\\ \tilde h_{\mathrm B}/\tilde h_{\mathrm A}:\ 0{,}50\to0{,}41\to0{,}38\to\cdots\to0{,}358\end{gathered}$$</div>
+<aside class="notes"><p>Hàng A của $L$ là $(0,1,1,1,0)$: A trỏ tới B, C, D. Cột B là $(1,0,0,1,0)$: A và D trỏ tới B. $L$ khác $M_0$ của Bài 03: không chia cho bậc ra, nguồn ở hàng. Dãy $\tilde h^t$, $t=1,2,3$, là ba vòng của ví dụ hai điểm không chia, xuất phát từ $h=\mathbf 1$; mỗi vòng là lượt uy tín rồi lượt trung tâm, nên $\tilde h^t=(LL^{\mathsf T})^t\mathbf 1$. Hàng $i$ của $L$ là các đích của $i$, dùng cho lượt trung tâm; cột $j$ là các nguồn của $j$, dùng cho lượt uy tín. Số lớn nhất tăng $29/6\approx4{,}83$ rồi $139/29\approx4{,}79$ lần mỗi vòng, nên sau vài chục vòng tràn số. Dòng tỷ số cho thấy tỷ số giữa các trang dừng dần; tương tự $\tilde h_{\mathrm D}/\tilde h_{\mathrm A}$: $0{,}67\to0{,}69\to0{,}71\to\cdots\to0{,}717$, nên chia cho một số dương sau mỗi lượt không làm mất thứ tự.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6, §6.1; Leskovec, Rajaraman và Ullman 2020, §5.5.2.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s06-02" class="example-slide">
 <h2>Điểm uy tín và điểm trung tâm</h2>
-<p><strong>Định nghĩa.</strong> HITS (hyperlink-induced topic search) tìm cặp $(a,h)$ không âm thỏa</p>
+<p><strong>Định nghĩa.</strong> HITS (hyperlink-induced topic search) là cặp $(a,h)\ge0$ thỏa</p>
 <div class="ex-equation">$$\begin{gathered}a=N\big(\underbrace{L^{\mathsf T}h}_{(1)}\big),\qquad h=\underbrace{N}_{(3)}\big(\underbrace{La}_{(2)}\big),\qquad N(z)=\frac{z}{\max_iz_i}\\ N(cz)=\frac{cz}{c\max_iz_i}=N(z)\quad(c&gt;0)\end{gathered}$$</div>
-<p class="formula-legend"><span class="legend-item">(1) cộng $h$ trang nguồn</span><span class="legend-item">(2) cộng $a$ trang đích</span><span class="legend-item">(3) chia cho số lớn nhất</span></p>
-<div class="ex-equation">$$\begin{gathered}h=N\big(L\,N(L^{\mathsf T}h)\big)=N(LL^{\mathsf T}h)\ \Longrightarrow\ LL^{\mathsf T}h=\mu h\\ \mu\approx4{,}791:\ \ h^*=(1;\,0{,}358;\,0;\,0{,}717;\,0),\ \ a^*=(0{,}209;\,1;\,1;\,0{,}791;\,0)\\ \mu=1:\ \ h=(0,0,1,0,0),\ \ a=(0,0,0,0,1)\end{gathered}$$</div>
-<p><strong>Trực quan.</strong> Lặp từ $h=\mathbf 1$ lấy cặp có $\mu$ lớn nhất.</p>
-<aside class="notes"><p>Thành phần $j$ của $L^{\mathsf T}h$ là tổng $h_i$ trên các trang $i$ trỏ tới $j$; thành phần $i$ của $La$ là tổng $a_j$ trên các trang $j$ mà $i$ trỏ tới: đúng hai tổng của trang danh mục. Sau $N$, phần tử lớn nhất bằng 1. $N(cz)=N(z)$ với mọi $c&gt;0$, nên $N$ chỉ đổi thang đo, giữ tỷ số giữa các trang. Thế $a$ vào phương trình của $h$ và bỏ hệ số dương nhờ $N(cz)=N(z)$: mỗi nghiệm $h$ là véc-tơ riêng không âm của $LL^{\mathsf T}$, với $\mu$ là số lớn nhất của $LL^{\mathsf T}h$. Trên đồ thị năm trang có hai cặp: cặp C, E với $\mu=1$, vì C chỉ trỏ E và E chỉ được C trỏ; cặp $(a^*,h^*)$ với $\mu\approx4{,}791$, là giới hạn của HITS. Dòng kiểm: $La^*=(2{,}791;\,1;\,0;\,2;\,0)$, chia cho 2,791 ra đúng $h^*$. Nửa còn lại: $L^{\mathsf T}h^*=(0{,}358;\,1{,}717;\,1{,}717;\,1{,}358;\,0)$, chia cho 1,717 ra $a^*$. A có điểm trung tâm 1 nhưng điểm uy tín chỉ 0,209.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6.1, Định nghĩa 04.23, Ví dụ 04.14; Leskovec, Rajaraman và Ullman 2020, §5.5.2.</p></aside>
+<p class="formula-legend"><span class="legend-item">(1) cộng $h$ trang nguồn</span><span class="legend-item">(2) cộng $a$ trang đích</span><span class="legend-item">(3) chia cho max</span></p>
+<div class="ex-equation">$$\begin{gathered}h=N\big(L\,N(L^{\mathsf T}h)\big)=N(LL^{\mathsf T}h)\ \Longrightarrow\ LL^{\mathsf T}h=\nu h\\ \nu\approx4{,}791:\ \ h^*=(1;\,0{,}358;\,0;\,0{,}717;\,0),\ \ a^*=(0{,}209;\,1;\,1;\,0{,}791;\,0)\\ \nu=1:\ \ h=(0,0,1,0,0),\ \ a=(0,0,0,0,1)\end{gathered}$$</div>
+<p><strong>Trực quan.</strong> Lặp từ $h=\mathbf 1$, cặp có $\nu$ lớn nhất tăng nhanh nhất nên thắng.</p>
+<aside class="notes"><p>Sau $N$, phần tử lớn nhất bằng 1. $N(cz)=N(z)$ với mọi $c&gt;0$, nên $N$ chỉ đổi thang đo, giữ tỷ số giữa các trang. Thế $a$ vào phương trình của $h$ và bỏ hệ số dương nhờ $N(cz)=N(z)$: mỗi nghiệm $h$ là véc-tơ riêng không âm của $LL^{\mathsf T}$, với $\nu$ là số lớn nhất của $LL^{\mathsf T}h$, cũng là hệ số $h_{\mathrm A}$ tăng mỗi vòng khi không chia. Trên đồ thị năm trang có hai cặp: cặp C, E với $\nu=1$, vì C chỉ trỏ E và E chỉ được C trỏ; cặp $(a^*,h^*)$ với $\nu\approx4{,}791$, là giới hạn của HITS. Không chia, cụm A, B, D nhân gần 4,79 mỗi vòng, cặp C, E nhân 1; sau khi chia cho số lớn nhất, cặp C, E về 0. Dòng kiểm: $La^*=(2{,}791;\,1;\,0;\,2;\,0)$, chia cho 2,791 ra đúng $h^*$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6.1, Định nghĩa 04.23, Ví dụ 04.14; Leskovec, Rajaraman và Ullman 2020, §5.5.2.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s06-03" class="example-slide">
@@ -830,9 +832,9 @@ KHỐI-LƯỢNG-RÁC(G, T, β, τ, K)
 <thead><tr><th scope="col"></th><th scope="col">PageRank (Bài 03)</th><th scope="col">HITS</th></tr></thead>
 <tbody>
 <tr><td>véc-tơ</td><td>một: $r$</td><td>hai: $h$, $a$</td></tr>
-<tr><td>qua cạnh $i\to j$</td><td>$r_i/d_i$</td><td>nguyên $h_i$ sang $a_j$, nguyên $a_j$ về $h_i$</td></tr>
-<tr><td>sau mỗi lượt</td><td>giữ tổng bằng 1</td><td>chia cho phần tử lớn nhất</td></tr>
-<tr><td>dịch chuyển</td><td>có, $1-\beta$</td><td>không</td></tr>
+<tr><td>qua cạnh $i\to j$</td><td>$r_i/d_i$</td><td>$h_i\to a_j$, $a_j\to h_i$, không chia</td></tr>
+<tr><td>sau mỗi lượt</td><td>tổng bằng 1</td><td>chia cho phần tử lớn nhất</td></tr>
+<tr><td>dịch chuyển</td><td>có, $1-\beta$</td><td>không: giới hạn có thể tùy $h^0$</td></tr>
 </tbody>
 </table>
 <figure class="ln-figure ln-h430"><img src="img/lec-04/dong-gop-hits-slide.svg" alt="A và D cùng trỏ tới B và C (bốn mũi tên liền, lượt uy tín: h sang a). Hai mũi tên nét đứt từ B và C về A (lượt trung tâm: a sang h). Dải tô nhạt đi từ D qua B và qua C về A; nhãn cạnh B, C: đích chung; nhãn giữa A và D: h_D góp 2 lần."/></figure>
@@ -861,12 +863,12 @@ HITS(G, τ, K)
   trả (h, a, K)
 </code></pre>
 <pre class="ex-code"><code class="hljs nohighlight" data-noescape data-trim>
-LƯỢT-UY-TÍN(G, h)
+LƯỢT-UY-TÍN(G, h)     ▷ Lᵀh
   aⱼ ← 0 với mọi trang j
   với mỗi liên kết i → j:
     aⱼ ← aⱼ + hᵢ
   trả a
-LƯỢT-TRUNG-TÂM(G, a)
+LƯỢT-TRUNG-TÂM(G, a)  ▷ La
   với mọi trang i:
     hᵢ ← tổng aⱼ trên các j mà i → j
   trả h
@@ -937,23 +939,24 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 </table>
 <div class="fragment" data-fragment-index="5">
 <p><em>đo thay đổi:</em></p>
-<div class="ex-equation">$$\begin{aligned}\Delta_1&amp;=\max_i\lvert h^2_i-h^1_i\rvert\\[-4pt]&amp;=\tfrac{23}{174}\approx0{,}13\ (\mathrm C)&gt;\tau=10^{-3}\end{aligned}$$</div>
+<div class="ex-equation">$$\begin{aligned}\Delta_1&amp;=\max\nolimits_i\lvert h^2_i-h^1_i\rvert\\[-4pt]&amp;=\tfrac{23}{174}\approx0{,}13\ (\mathrm C)&gt;\tau=10^{-3}\end{aligned}$$</div>
 </div>
 <div class="fragment" data-fragment-index="6">
-<p><strong>Lời giải:</strong> (b); không chia, C, E nhân 1, A nhân gần $4{,}8$.</p>
-<div class="ex-equation">$$h^t_{\mathrm C}=\tfrac16,\ \tfrac1{29},\ \tfrac1{139}\ \longrightarrow\ 0$$</div>
+<p><strong>Lời giải:</strong> (b); không chia, C, E nhân 1, A nhân tích hai số chia:</p>
+<div class="ex-equation">$$\tfrac53\cdot\tfrac{29}{10}\approx4{,}83;\ \ h^t_{\mathrm C}=\tfrac16,\tfrac1{29},\tfrac1{139}\to0$$</div>
 </div>
 </div>
 </div>
-<aside class="notes"><p><em>Lượt uy tín</em> từ $h^1$: B nhận từ A và D $1+\tfrac23=\tfrac53$; E nhận từ C $\tfrac16$. <em>Lượt trung tâm</em>: A được $1+1+\tfrac9{10}=\tfrac{29}{10}$. <em>Đo thay đổi</em>: $\Delta_0=1$ ở E, vì $h_{\mathrm E}$ từ 1 xuống 0; $\Delta_1$ lớn nhất ở C, còn lớn hơn $\tau$, nên chạy tiếp. Lời giải: không chia thì điểm trung tâm của C luôn là 1, vì C chỉ trỏ tới E và E chỉ nhận điểm từ C; điểm của A tăng 6, 29, 139, mỗi vòng nhân $29/6\approx4{,}83$ rồi $139/29\approx4{,}79$, nên $h_{\mathrm C}$ nhân khoảng $0{,}21$ mỗi vòng. Vòng nét chấm màu cam đánh dấu trang uy tín nhất; nét đứt của E vẫn là nút cụt. Sau chuẩn hóa, $h_{\mathrm C}$ dương nhưng giảm về 0. Vòng 3: $h^3=(1,\tfrac{53}{139},\tfrac1{139},\tfrac{98}{139},0)$. A là trang trung tâm lớn nhất; B, C là hai trang uy tín lớn nhất, còn A chỉ có uy tín $\tfrac3{10}$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6.1, §6.2, Ví dụ 04.13.</p></aside>
+<aside class="notes"><p><em>Lượt uy tín</em> từ $h^1$: B nhận từ A và D $1+\tfrac23=\tfrac53$; E nhận từ C $\tfrac16$. <em>Lượt trung tâm</em>: A được $1+1+\tfrac9{10}=\tfrac{29}{10}$. <em>Đo thay đổi</em>: $\Delta_0=1$ ở E, vì $h_{\mathrm E}$ từ 1 xuống 0; $\Delta_1$ lớn nhất ở C, còn lớn hơn $\tau$, nên chạy tiếp. Lời giải: không chia thì điểm trung tâm của C luôn là 1, vì C chỉ trỏ tới E và E chỉ nhận điểm từ C; điểm của A tăng 6, 29, 139, mỗi vòng nhân $29/6\approx4{,}83$ rồi $139/29\approx4{,}79$, nên $h_{\mathrm C}$ nhân khoảng $0{,}21$ mỗi vòng. Hệ số của A là tích hai số chia của vòng: $2\cdot3=6$ ở vòng 1, $\tfrac53\cdot\tfrac{29}{10}=\tfrac{29}6$ ở vòng 2, và dần về $\lambda_1\approx4{,}791$. Sau chuẩn hóa, $h_{\mathrm C}$ dương nhưng giảm về 0. Vòng 3: $h^3=(1,\tfrac{53}{139},\tfrac1{139},\tfrac{98}{139},0)$. A là trang trung tâm lớn nhất; B, C là hai trang uy tín lớn nhất, còn A chỉ có uy tín $\tfrac3{10}$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6.1, §6.2, Ví dụ 04.13.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s06-07" class="example-slide">
 <h2>Cài đặt HITS</h2>
 <ul>
 <li><em>Lượt uy tín</em> đẩy $h_i$ sang đích: không cần liên kết ngược.</li>
-<li>Không chia thì tràn số: $h_{\mathrm A}$ nhân gần $4{,}8$ mỗi vòng.</li>
-<li>Chia cho tổng: cùng thứ tự, nhưng $\tau$ đổi thang đo.</li>
+<li>Không chia: tràn số, $h_{\mathrm A}$ nhân $4{,}8$ mỗi vòng.</li>
+<li>Chia cho tổng: cùng thứ tự, $\tau$ đổi thang đo.</li>
+<li>Giữ $h$ cũ tới khi tính xong $\Delta$.</li>
 </ul>
 <aside class="notes"><p>Hàm <code>luot_uy_tin</code> duyệt danh sách kề theo nguồn. Kéo điểm từ các nút trỏ tới thì cần thêm chỉ mục theo chiều ngược. Hàm <code>hits</code> của NetworkX chia cho tổng, Kleinberg chia cho căn tổng bình phương; hai cách khác phép chia cho số lớn nhất một hệ số dương, nên cùng thứ tự vì $N(cz)=N(z)$; với phép chia cho tổng, trang đứng đầu không còn điểm 1, và ngưỡng $\tau$ phải chọn theo thang đo mới. Nút cụt không cản phép lặp. E vẫn có điểm uy tín từ C, chỉ có điểm trung tâm 0. Kleinberg chạy HITS trên đồ thị con của truy vấn, khoảng 1000–5000 trang.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6.2, §6.3, Nhận xét 04.25; Leskovec, Rajaraman và Ullman 2020, §5.5.2; Kleinberg 1999, §2–3.</p></aside>
 </section>
@@ -961,35 +964,37 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <section data-slide-id="lec04-s06-08" class="example-slide ln-tight">
 <h2>Tính đúng: HITS</h2>
 <p><strong>Mệnh đề.</strong> Khi $\ell\ge1$, CHUẨN-HÓA-MAX chia cho số dương.</p>
+<p><strong>Ý tưởng chứng minh.</strong> Quy nạp: $$h_i&gt;0,\ i\to j\ \Rightarrow\ (L^{\mathsf T}h)_j\ge h_i&gt;0\ \Rightarrow\ (La)_i\ge a_j&gt;0$$</p>
 <p><strong>Bất biến:</strong> $h^t=N\big((LL^{\mathsf T})^th^0\big)$, $t\ge0$.</p>
 <div class="ln-split ln-top">
 <div>
 <ul>
 <li><em>khởi tạo:</em> $h^0=\mathbf 1$;</li>
-<li><em>duy trì:</em> $N(cz)=N(z)$ với $c&gt;0$, nên $$\begin{aligned}h^{t+1}&amp;=N\big(L\,N(L^{\mathsf T}h^t)\big)\\&amp;=N(LL^{\mathsf T}h^t)\\&amp;=N\big((LL^{\mathsf T})^{t+1}h^0\big)\end{aligned}$$</li>
-<li><em>kết thúc:</em> lặp lũy thừa trên $LL^{\mathsf T}$.</li>
+<li><em>duy trì:</em> $N(cz)=N(z)$, $c&gt;0$: $$\begin{aligned}h^{t+1}&amp;=N\big(L\,N(L^{\mathsf T}h^t)\big)\\&amp;=N(LL^{\mathsf T}h^t)\\&amp;=N\big((LL^{\mathsf T})^{t+1}h^0\big)\end{aligned}$$</li>
+<li><em>kết thúc:</em> trả $h^t$, $t$ bước lặp lũy thừa trên $LL^{\mathsf T}$.</li>
 </ul>
 </div>
 <div>
-<div class="ex-equation">$$\begin{gathered}LL^{\mathsf T}=\begin{pmatrix}\underbrace{3}_{(2)}&amp;1&amp;0&amp;\underbrace{2}_{(1)}&amp;0\\1&amp;2&amp;0&amp;0&amp;0\\0&amp;0&amp;1&amp;0&amp;0\\2&amp;0&amp;0&amp;2&amp;0\\0&amp;0&amp;0&amp;0&amp;0\end{pmatrix}\\LL^{\mathsf T}\mathbf 1=(6,3,1,4,0)\\(LL^{\mathsf T})^2\mathbf 1=(29,12,1,20,0)\ \xrightarrow{\ N\ }\ h^2\end{gathered}$$</div>
+<div class="ex-equation">$$\begin{gathered}LL^{\mathsf T}=\begin{pmatrix}\underbrace{3}_{(2)}&amp;1&amp;0&amp;\underbrace{2}_{(1)}&amp;0\\1&amp;2&amp;0&amp;0&amp;0\\0&amp;0&amp;1&amp;0&amp;0\\2&amp;0&amp;0&amp;2&amp;0\\0&amp;0&amp;0&amp;0&amp;0\end{pmatrix}\end{gathered}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) đích chung của A, D</span><span class="legend-item">(2) bậc ra của A</span></p>
 </div>
 </div>
-<aside class="notes"><p>Mệnh đề: có ít nhất một liên kết; quy nạp cho mọi trang có liên kết ra có $h_i&gt;0$, nên trang có liên kết vào có tổng dương, và phần tử lớn nhất của mỗi véc-tơ sau chuẩn hóa bằng 1. Bước duy trì: $h^t$ là bội dương của $(LL^{\mathsf T})^th^0$, và $N$ bỏ qua hệ số dương. Phần tử $(i,k)$ của $LL^{\mathsf T}$ đếm số trang mà $i$ và $k$ cùng trỏ tới, như hai đích chung B, C của A và D; phần tử chéo $(i,i)$ là bậc ra của $i$; $LL^{\mathsf T}\mathbf 1$ là tổng hàng, đúng dãy không chia đã thấy. Khi dừng sau $t$ vòng, thuật toán trả $N((LL^{\mathsf T})^t\mathbf 1)$. Thuật toán không lập $LL^{\mathsf T}$: ma trận này có thể dày hơn $L$ nhiều, còn hai lượt chỉ duyệt $\ell$ liên kết hai lần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6.4, Mệnh đề 04.26, Bổ đề 04.27, Ví dụ 04.14.</p></aside>
+<aside class="notes"><p>Mệnh đề: có ít nhất một liên kết; quy nạp cho mọi trang có liên kết ra có $h_i&gt;0$, nên trang có liên kết vào có tổng dương, và phần tử lớn nhất của mỗi véc-tơ sau chuẩn hóa bằng 1. Bước duy trì: $h^t$ là bội dương của $(LL^{\mathsf T})^th^0$, và $N$ bỏ qua hệ số dương. Phần tử $(i,k)$ của $LL^{\mathsf T}$ đếm số trang mà $i$ và $k$ cùng trỏ tới, như hai đích chung B, C của A và D; phần tử chéo $(i,i)$ là bậc ra của $i$; $LL^{\mathsf T}\mathbf 1=(6,3,1,4,0)=\tilde h^1$ là tổng hàng, đúng dãy không chia đã thấy. Khi dừng sau $t$ vòng, thuật toán trả $N((LL^{\mathsf T})^t\mathbf 1)$. Thuật toán không lập $LL^{\mathsf T}$: ma trận này có thể dày hơn $L$ nhiều, còn hai lượt chỉ duyệt $\ell$ liên kết hai lần.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6.4, Mệnh đề 04.26, Bổ đề 04.27, Ví dụ 04.14.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s06-09" class="example-slide ln-tight">
-<h2>Giới hạn của HITS</h2>
+<h2>Tính đúng: giới hạn của HITS</h2>
 <p><strong>Định lý 04.28.</strong> $\ell\ge1$, trị riêng lớn nhất $\lambda_1$ của $LL^{\mathsf T}$ đơn, $\psi_1\ge0$ của $\lambda_1$: $h^t\to N(\psi_1)$.</p>
-<div class="ex-equation">$$\begin{gathered}\mathbf 1=\sum\nolimits_i\underbrace{\gamma_i}_{(1)}\psi_i\ \Rightarrow\ (LL^{\mathsf T})^t\mathbf 1/\lambda_1^t=\underbrace{\gamma_1\psi_1}_{(2)}+\sum\nolimits_{i\ge2}\gamma_i\underbrace{(\lambda_i/\lambda_1)^t}_{(3)}\psi_i\\h^t=N\big((LL^{\mathsf T})^t\mathbf 1/\lambda_1^t\big)\longrightarrow N(\psi_1)=h^*\end{gathered}$$</div>
+<p>$LL^{\mathsf T}$ đối xứng: $\psi_i$ trực chuẩn, $\lambda_i\ge0$; $\psi_1\ge0$ nên $\gamma_1&gt;0$.</p>
+<div class="ex-equation">$$\begin{gathered}\mathbf 1=\sum\nolimits_i\underbrace{\gamma_i}_{(1)}\psi_i\ \Rightarrow\ (LL^{\mathsf T})^t\mathbf 1/\lambda_1^t=\underbrace{\gamma_1\psi_1}_{(2)}+\sum\nolimits_{i\ge2}\gamma_i\underbrace{(\lambda_i/\lambda_1)^t}_{(3)}\psi_i\end{gathered}$$</div>
 <div class="ln-split ln-split-wide2 ln-top">
 <div>
-<p class="formula-legend"><span class="legend-item">(1) phần $\psi_i$ trong $\mathbf 1$</span><span class="legend-item">(2) phần giữ lại</span><span class="legend-item">(3) co về 0</span></p>
-<div class="ex-equation">$$\begin{aligned}&amp;\mathrm A:\ 3h_{\mathrm A}+h_{\mathrm B}+2h_{\mathrm D}=\nu h_{\mathrm A}\\&amp;\nu\ne2:\ h_{\mathrm B}=\tfrac{h_{\mathrm A}}{\nu-2},\ h_{\mathrm D}=\tfrac{2h_{\mathrm A}}{\nu-2}\\&amp;\Rightarrow\ \nu^2-5\nu+1=0,\ \lambda_1=\tfrac{5+\sqrt{21}}2\approx4{,}791\\&amp;\nu=2:\ h=(0,-2,0,1,0),\ \lambda_2=2\end{aligned}$$</div>
+<p class="formula-legend"><span class="legend-item">(1) phần $\psi_i$ trong $\mathbf 1$</span><span class="legend-item">(2) giữ lại: $h^t\to N(\psi_1)$</span><span class="legend-item">(3) co về 0</span></p>
+<div class="ex-equation">$$\begin{aligned}&amp;\mathrm A:\ 3h_{\mathrm A}+h_{\mathrm B}+2h_{\mathrm D}=\nu h_{\mathrm A}\\&amp;\mathrm B,\mathrm D,\ \nu\ne2:\ h_{\mathrm B}=\tfrac{h_{\mathrm A}}{\nu-2},\ h_{\mathrm D}=\tfrac{2h_{\mathrm A}}{\nu-2}\\&amp;\Rightarrow\ \nu^2-5\nu+1=0,\ \lambda_1=\tfrac{5+\sqrt{21}}2\approx4{,}791\\&amp;h^*_{\mathrm B}=\tfrac1{\lambda_1-2}\approx0{,}358,\ h^*_{\mathrm D}\approx0{,}717;\ \ \lambda_2=2\end{aligned}$$</div>
 </div>
 <div>
 <p><strong>Trường hợp biên:</strong> giới hạn tùy $h^0$.</p>
-<div class="ex-equation">$$\begin{gathered}\mathrm A\to\mathrm B,\ \mathrm C\to\mathrm D:\\\lambda_1=\lambda_2=1\\(1,1,1,1)\mapsto(1,0,1,0)\\(1,1,\tfrac12,1)\mapsto(1,0,\tfrac12,0)\end{gathered}$$</div>
+<div class="ex-equation">$$\begin{gathered}\mathrm A\to\mathrm B,\ \mathrm C\to\mathrm D:\\\lambda_1=\lambda_2=1,\ \ h^0\mapsto h^*:\\(1,1,1,1)\mapsto(1,0,1,0)\\(1,1,\tfrac12,1)\mapsto(1,0,\tfrac12,0)\end{gathered}$$</div>
 </div>
 </div>
 <aside class="notes"><p>$LL^{\mathsf T}$ đối xứng, có cơ sở trực chuẩn gồm véc-tơ riêng $\psi_i$, mọi $\lambda_i\ge0$. Khai triển $\mathbf 1$ theo cơ sở này; nhân $t$ lần với $LL^{\mathsf T}$ rồi chia cho $\lambda_1^t$, mọi số hạng $i\ge2$ co về 0. Theo bất biến, $h^t$ là $N$ của vế trái, nên $h^t\to N(\psi_1)$; tương tự $a^t\to N(L^{\mathsf T}\psi_1)$. Đồ thị năm trang: với $\nu\notin\{0,1,2\}$, hàng C, E cho $h_{\mathrm C}=h_{\mathrm E}=0$, hàng B, D cho hai quan hệ trên; thế vào hàng A, $3h_{\mathrm A}+h_{\mathrm B}+2h_{\mathrm D}=\nu h_{\mathrm A}$, được $\nu=3+5/(\nu-2)$, tức $\nu^2-5\nu+1=0$; thêm thừa số $\nu-2$ thì được đa thức đặc trưng của khối A, B, D. Với $h_{\mathrm A}=1$: $h^*_{\mathrm B}=1/(\lambda_1-2)\approx0{,}358$, $h^*_{\mathrm D}\approx0{,}717$, hai giới hạn tỷ số ở trang ma trận kề; $\lambda_1\approx139/29$, tỷ số $h_{\mathrm A}$ không chia giữa vòng 3 và vòng 2. Luôn chọn được $\psi_1\ge0$, và khi đó $\gamma_1=\psi_1^{\mathsf T}\mathbf 1&gt;0$. Các trị riêng là $\lambda_1\approx4{,}791$, 2, 1, $(5-\sqrt{21})/2$, 0; $\lambda_2=2$ ứng với véc-tơ riêng $(0,-2,0,1,0)$. Trường hợp biên: $LL^{\mathsf T}=\mathrm{diag}(1,0,1,0)$, hai véc-tơ khởi tạo cho hai giới hạn.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, §6.4, Định lý 04.28, Ví dụ 04.14, 04.15; Leskovec, Rajaraman và Ullman 2020, §5.5.2.</p></aside>
@@ -1043,90 +1048,93 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 </section>
 
 <section data-slide-id="lec04-s07-01" class="example-slide" data-handrun="true">
-<h2>Tổng kết: ba câu trả lời cho vấn đề trung tâm</h2>
+<h2>Tổng kết: vấn đề trung tâm và ba câu trả lời</h2>
 <p><strong>Câu hỏi:</strong> ngoài PageRank chung, liên kết còn cho những điểm xếp hạng nào?</p>
 <figure class="ln-stack ln-h500">
-<img src="img/lec-04/ban-do-chuong-tra-loi-slide.svg" alt="Bản đồ chương có câu trả lời, ba cột hiện dần. Ô trên: PageRank chung, dịch chuyển đều; nhãn hàng: bài toán, thuật toán chính, cải tiến, giả thiết. Cột 1, sở thích khác nhau: PageRank theo chủ đề, dịch chuyển về S, S: trang chủ đề; Ghép véc-tơ, g bằng tổng w_q nhân R[q], rồi xếp hạng, mũi tên tính trước k lần; giả thiết cùng beta, bù chia đều. Cột 2, cụm thổi điểm: TrustRank, dịch chuyển về T, T: trang đã kiểm, mũi tên nét đứt dùng lại từ cột 1; Khối lượng rác, s = 1 − rho/r*, s gần 1: nghi, gọi TrustRank và gọi PageRank chung; giả thiết T ngoài cụm, ít trỏ vào cụm. Cột 3, dẫn đường, nội dung: HITS, h và a tính lẫn nhau, h: trung tâm, a: uy tín, a nhận tổng h của trang trỏ vào, h nhận tổng a của trang mình trỏ tới, chia cho max, không dịch chuyển; giả thiết l ≥ 1, lambda 1 đơn."/>
+<img src="img/lec-04/ban-do-chuong-tra-loi-slide.svg" alt="Bản đồ chương có câu trả lời, ba cột hiện dần. Ô trên: PageRank chung, dịch chuyển đều; nhãn hàng: bài toán, thuật toán chính, cải tiến, giả thiết. Cột 1, sở thích khác nhau: PageRank theo chủ đề, dịch chuyển về S, S: trang chủ đề; Ghép véc-tơ, g bằng tổng w_q nhân R[q], rồi xếp hạng, mũi tên tính trước k lần; giả thiết cùng beta, bù chia đều. Cột 2, cụm thổi điểm: TrustRank, dịch chuyển về T, T: trang đã kiểm, mũi tên nét đứt dùng lại từ cột 1; Khối lượng rác, s = 1 − rho/r*, s gần 1: nghi, gọi TrustRank và gọi PageRank chung; ô giả thiết hai dòng: T ngoài cụm, ít trỏ vào cụm. Cột 3, dẫn đường, nội dung: HITS, h và a tính lẫn nhau, h: trung tâm, a: uy tín, a nhận tổng h của trang trỏ vào, h nhận tổng a của trang mình trỏ tới, chia cho max, không dịch chuyển; giả thiết l ≥ 1, lambda 1 đơn."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-04/ban-do-chuong-tra-loi-lop1-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-04/ban-do-chuong-tra-loi-lop2-slide.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-04/ban-do-chuong-tra-loi-lop3-slide.svg" alt="" aria-hidden="true"/>
 </figure>
-<p class="fragment" data-fragment-index="4">Hai cột đầu chỉ đổi nơi dịch chuyển, cột ba tách mỗi trang thành hai điểm.</p>
-<aside class="notes"><p>Ba câu trả lời hiện theo ba cột. Cột thứ nhất: mỗi vòng chia điểm theo liên kết, bù nút cụt chia đều, rồi đưa phần $1-\beta$ về $S$, mỗi trang $1/\lvert S\rvert$ của phần đó; ghép cộng $k$ véc-tơ tính trước theo trọng số $w$, rồi xếp. Cột thứ hai: TrustRank là cùng thuật toán với tập dịch chuyển là các trang đã kiểm; khối lượng rác gọi PageRank chung và TrustRank, rồi so hai điểm của cùng một trang. Cột thứ ba: lượt uy tín cộng điểm trung tâm của các trang trỏ vào, lượt trung tâm cộng điểm uy tín của các trang mình trỏ tới, rồi chia cho phần tử lớn nhất; HITS không có phần dịch chuyển. Mỗi câu trả lời chỉ đúng khi giả thiết ở đáy cột còn giữ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, phần mở đầu, Tóm tắt chương.</p></aside>
+<p class="fragment" data-fragment-index="4">Đầu ra: điểm theo chủ đề · danh sách nghi theo $s$ · hai điểm $h$, $a$.</p>
+<aside class="notes"><p>Cột thứ nhất: mỗi vòng chia điểm theo liên kết, bù nút cụt chia đều, rồi đưa phần $1-\beta$ về $S$, mỗi trang $1/\lvert S\rvert$ của phần đó; ghép cộng $k$ véc-tơ tính trước theo trọng số $w$, rồi xếp. Cột thứ hai: TrustRank là cùng thuật toán với tập dịch chuyển là các trang đã kiểm; khối lượng rác gọi PageRank chung và TrustRank, rồi so hai điểm của cùng một trang. Cột thứ ba: lượt uy tín cộng điểm trung tâm của các trang trỏ vào, lượt trung tâm cộng điểm uy tín của các trang mình trỏ tới, rồi chia cho phần tử lớn nhất; HITS không có phần dịch chuyển. Hai cột đầu chỉ đổi nơi dịch chuyển, cột ba tách mỗi trang thành hai điểm. Mỗi câu trả lời chỉ đúng khi giả thiết ở đáy cột còn giữ.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, phần mở đầu, Tóm tắt chương.</p></aside>
 </section>
 
-<section data-slide-id="lec04-s07-02" class="example-slide">
-<h2>Bảng tổng kết</h2>
+<section data-slide-id="lec04-s07-02" class="example-slide" data-handrun="true">
+<h2>Tổng kết: một công thức, chỉ đổi nơi dịch chuyển</h2>
 <div class="ex-equation">$$F_v(r)_i=\underbrace{\beta\textstyle\sum_{j\to i}r_j/d_j}_{(1)}+\underbrace{\beta\,\delta(r)/n}_{(2)}+\tA{\underbrace{(1-\beta)\,v_i}_{(3)}}$$</div>
-<p class="formula-legend"><span class="legend-item">(1) theo liên kết</span><span class="legend-item">(2) bù nút cụt</span><span class="legend-item">(3) chỉ $v$ đổi</span></p>
+<p class="formula-legend"><span class="legend-item">(1) theo liên kết</span><span class="legend-item">(2) bù nút cụt</span><span class="legend-item">(3) dịch chuyển: chỉ $v$ đổi</span></p>
+<figure class="ln-figure"><img src="img/lec-04/chon-v-slide.svg" alt="Năm cách chọn v: chung: u; chủ đề: v_S; ghép: tổng w_q v_q; TrustRank: v_T; HITS bỏ số hạng (3)."/></figure>
 <table class="ex-table ln-compact">
 <thead><tr><th scope="col">Kết quả</th><th scope="col">Giả thiết</th><th scope="col">Vì sao</th><th scope="col">Bỏ giả thiết thì</th></tr></thead>
 <tbody>
-<tr><td>$\lVert r^t-r^*_v\rVert_1\le2\beta^t$</td><td>$v$ là phân phối</td><td>$F_v$ co hệ số $\beta$</td><td>quên chia $\lvert S\rvert$: tổng $\lvert S\rvert$</td></tr>
-<tr><td>ghép: $r^*_{\sum_qw_qv_q}=\sum_qw_qr^*_{v_q}$</td><td>cùng $\beta$, bù chia đều</td><td>$r^*_v$ tuyến tính theo $v$</td><td>bốn trang, C cụt: $\tfrac{18}{47}\ne\tfrac3{10}$</td></tr>
-<tr><td>cụm: $x$ nhân $\tfrac1{1-\beta^2}$</td><td>không nút cụt, cụm đơn giản</td><td>vòng $\mathrm Y\to\mathrm P\to\mathrm Y$ giữ $\beta^2$</td><td>P cụt: $\approx1$ (Bài tập 04.8)</td></tr>
+<tr class="fragment" data-fragment-index="1"><td>$\lVert r^t-r^*_v\rVert_1\le2\beta^t$</td><td>$v$ là phân phối</td><td>$F_v$ co hệ số $\beta$</td><td>quên chia $\lvert S\rvert$: tổng $\lvert S\rvert$</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>$r^*_{\sum_qw_qv_q}=\sum_qw_qr^*_{v_q}$</td><td>cùng $\beta$, bù chia đều</td><td>tuyến tính theo $v$</td><td>bù theo $v$, $\beta=\tfrac12$: A $\tfrac{18}{47}\ne\tfrac3{10}$</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>cụm: từ ngoài $x$ nhân $\tfrac1{1-\beta^2}$</td><td>không nút cụt, cụm đơn giản</td><td>vòng $\mathrm Y\to\mathrm P\to\mathrm Y$ giữ $\beta^2$</td><td>dạng khác: hệ số khác</td></tr>
 </tbody>
 </table>
-<aside class="notes"><p>PageRank chung, PageRank theo chủ đề, ghép và TrustRank chỉ khác nhau ở $v$ trong số hạng (3): $v=u$, $v_S$, $\sum_qw_qv_q$, $v_T$. Hàng một: $F_v(x)-F_v(y)=\beta\bar M(x-y)$, phần dịch chuyển triệt tiêu, nên khoảng cách tới $r^*_v$ nhân với không quá $\beta$ mỗi vòng; hai phân phối cách nhau không quá 2. Quên chia cho $\lvert S\rvert$ thì $v$ có tổng 2. Hàng hai: $r^*_v=(1-\beta)(\mathrm I-\beta\bar M)^{-1}v$ tuyến tính theo $v$ khi $\bar M$ chung; bù nút cụt theo $v$ cho A $18/47$ thay cho $3/10$. Hàng ba: $x$ là điểm từ ngoài vào Y; mỗi vòng Y → P → Y giữ $\beta^2$, nên $x$ được nhân $1/(1-\beta^2)$; hai số hạng còn lại là dịch chuyển vào trang hỗ trợ, tăng theo $m/n$, và vào Y. Trang hỗ trợ cụt thì điểm rải cho cả Web, hệ số của $x$ về 1 khi $n$ lớn.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Định lý 04.6, Mệnh đề 04.8, 04.12, Hệ quả 04.13; Bài tập 04.8.</p></aside>
+<aside class="notes"><p>Bốn phương pháp chỉ khác nhau ở $v$ trong số hạng (3); HITS bỏ hẳn số hạng này. Hàng một: $F_v(x)-F_v(y)=\beta\bar M(x-y)$, phần dịch chuyển triệt tiêu, nên khoảng cách tới $r^*_v$ nhân với không quá $\beta$ mỗi vòng; hai phân phối cách nhau không quá 2. Quên chia cho $\lvert S\rvert$ thì $v$ có tổng $\lvert S\rvert$. Hàng hai: $r^*_v=(1-\beta)(\mathrm I-\beta\bar M)^{-1}v$ tuyến tính theo $v$ khi $\bar M$ chung; trên đồ thị bốn trang bỏ C → A, với $\beta=1/2$, bù nút cụt theo $v$ cho A $18/47$ thay cho $3/10$. Hàng ba: $x$ là điểm từ ngoài cụm vào Y; mỗi vòng Y → P → Y giữ $\beta^2$, nên $x$ được nhân $1/(1-\beta^2)$; hai số hạng còn lại là dịch chuyển vào trang hỗ trợ, tăng theo $m/n$, và vào Y. Các dạng cụm khác cho hệ số khác.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Định lý 04.6, Mệnh đề 04.8, Ví dụ 04.6, Mệnh đề 04.12, Hệ quả 04.13; Bài tập 04.6–04.8.</p></aside>
 </section>
 
-<section data-slide-id="lec04-s07-03" class="example-slide">
+<section data-slide-id="lec04-s07-03" class="example-slide" data-handrun="true">
 <h2>Bảng tổng kết (tiếp)</h2>
 <table class="ex-table ln-compact">
 <thead><tr><th scope="col">Kết quả</th><th scope="col">Giả thiết</th><th scope="col">Vì sao</th><th scope="col">Bỏ giả thiết thì</th></tr></thead>
 <tbody>
-<tr><td>TrustRank: $y_\rho=\frac{x_\rho}{1-\beta^2}$; bảy trang: Y $0{,}310\to0{,}146$</td><td>cụm đơn giản, không nút cụt; $T$ ngoài cụm</td><td>cụm mất dịch chuyển</td><td>C cụt: Y vẫn $0{,}120$</td></tr>
-<tr><td>$T=V$ thì mọi $s_i=0$</td><td>cùng $\beta$</td><td>$T=V$: $\rho=r^*$</td><td>bốn trang, khác $\beta$: $s_{\mathrm A}=\tfrac1{28}$</td></tr>
-<tr><td>HITS: $h^t\to N(\psi_1)$</td><td>$\ell\ge1$, $\lambda_1$ đơn</td><td>hai lượt: nhân $LL^{\mathsf T}$</td><td>$\lambda_1$ kép: tùy $h^0$</td></tr>
+<tr class="fragment" data-fragment-index="1"><td>$y_\rho=\frac{x_\rho}{1-\beta^2}$, $x_\rho$ từ ngoài</td><td>cụm đơn giản, không nút cụt; $T$ ngoài cụm, ít trỏ vào cụm</td><td>(3) bằng 0 trên cụm</td><td>C cụt: Y vẫn $0{,}120$</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>$T=V$ thì mọi $s_i=0$</td><td>cùng $\beta$</td><td>$T=V$: $\rho=r^*$</td><td>bốn trang, $r^*$ với $\beta=1$: $s_{\mathrm A}=\tfrac1{28}$</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>HITS: $h^t\to N(\psi_1)$, véc-tơ riêng của $\lambda_1$</td><td>$\ell\ge1$, $\lambda_1$ đơn</td><td>hai lượt: nhân $LL^{\mathsf T}$</td><td>$\lambda_1$ kép: tùy $h^0$</td></tr>
 </tbody>
 </table>
-<p>$\sum_ir^*_is_i=0$: $s\ne0$ thì có trang $s&gt;0$, như C ($0{,}30$, bốn trang, $T=\{\mathrm B\}$); nghi khi $s$ gần 1.</p>
-<aside class="notes"><p>Hàng một: $T$ không chứa trang của cụm nên hai số hạng dịch chuyển vào cụm mất, $m$ không còn tác dụng; Y từ $0{,}310$ xuống $0{,}146$ dù $x_\rho\approx0{,}052$ lớn hơn $x\approx0{,}037$. Bỏ C → Y và C → A thì C cụt, không trang nào trỏ tới Y, nhưng phần bù vẫn cho Y $988/8235\approx0{,}120$. Hàng hai: $T=V$ cho $v_T=u$, nên $\rho=r^*$ khi hai phép lặp dùng cùng $\beta$; với $\beta=4/5$ cho $\rho$ và $\beta=1$ cho $r^*$, đồ thị bốn trang cho $s_{\mathrm A}=1/28$. Dòng dưới bảng: $\sum_ir^*_is_i=\sum_i(r^*_i-\rho_i)=1-1=0$ chỉ cần hai véc-tơ là phân phối, nên khi $s\ne0$ có cả trang $s$ dương lẫn âm; trên đồ thị bốn trang không có rác, $T=\{\mathrm B\}$ cho $s_{\mathrm C}=201/665\approx0{,}30$. Hàng ba: lượt uy tín rồi lượt trung tâm cho $h\mapsto N(LL^{\mathsf T}h)$, một phép lặp lũy thừa; khi $\lambda_1$ không đơn, giới hạn phụ thuộc véc-tơ khởi tạo. $a^*=N(L^{\mathsf T}\psi_1)$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Mệnh đề 04.14, 04.17, 04.21, Định lý 04.28, Ví dụ 04.15, Bài tập 04.4.</p></aside>
+<figure class="ln-figure ln-h250 fragment" data-fragment-index="4"><img src="img/lec-04/thanh-y-pr-tr-slide.svg" alt="Hai thanh của Y trên đồ thị bảy trang, T = {B, D}. PageRank 0,310 gồm phần từ ngoài 0,104 và phần dịch chuyển 0,206. TrustRank 0,146 bằng 0,104 nhân 7/5; phần dịch chuyển bị gạch bỏ vì v_T bằng 0 ở cụm."/></figure>
+<p class="fragment" data-fragment-index="5">$\sum_ir^*_is_i=0$: có trang $s&lt;0$ thì có trang $s&gt;0$; nghi khi $s$ gần 1.</p>
+<aside class="notes"><p>Hàng một: $T$ không chứa trang của cụm nên số hạng (3) bằng 0 trên cả cụm, $m$ không còn tác dụng; $x_\rho$ là phần điểm từ ngoài cụm vào Y khi tính TrustRank. Hình: với $T=\{\mathrm B,\mathrm D\}$, TrustRank giữ phần từ ngoài của Y, nhân $x_\rho/x=7/5$, và xóa phần dịch chuyển. Bỏ C → Y và C → A thì C cụt, nhưng phần bù vẫn cho Y $988/8235\approx0{,}120$. Hàng hai: $T=V$ cho $v_T=u$, nên $\rho=r^*$ khi hai phép lặp dùng cùng $\beta$; trên đồ thị bốn trang với $T=V$, $\rho$ tính với $\beta=4/5$ và $r^*$ tính với $\beta=1$ cho $s_{\mathrm A}=1/28$. Dòng cuối: $\sum_ir^*_is_i=\sum_i(r^*_i-\rho_i)=1-1=0$; khi $T=\{\mathrm C\}$, hai trang tốt B, D có $s\approx0{,}41$, nên chỉ nghi khi $s$ gần 1. Hàng ba: $\psi_1$ là véc-tơ riêng của $LL^{\mathsf T}$ ứng với $\lambda_1$; hai lượt cho $h\mapsto N(LL^{\mathsf T}h)$, một phép lặp lũy thừa. Khi $\lambda_1$ không đơn, giới hạn phụ thuộc véc-tơ khởi tạo.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Mệnh đề 04.14, 04.17, 04.21, Hệ quả 04.13, Nhận xét 04.22, Định lý 04.28, Ví dụ 04.15, Tình huống 04.3.</p></aside>
 </section>
 
-<section data-slide-id="lec04-s07-04" class="example-slide">
+<section data-slide-id="lec04-s07-04" class="example-slide" data-handrun="true">
 <h2>Tổng kết: tính đúng và chi phí</h2>
 <table class="ex-table ln-compact">
-<thead><tr><th scope="col">Thuật toán</th><th scope="col">Bất biến; cách giữ</th><th scope="col">Mỗi vòng; bộ nhớ</th><th scope="col">Số vòng</th></tr></thead>
+<thead><tr><th scope="col">Thuật toán</th><th scope="col">Bất biến; cách giữ</th><th scope="col">Mỗi vòng; bộ nhớ (byte)</th><th scope="col">Số vòng</th></tr></thead>
 <tbody>
-<tr><td>PAGERANK</td><td>$r^t$ phân phối</td><td>$4n+\ell$; $16n$</td><td>không quá $K$</td></tr>
-<tr><td>PAGERANK-THEO-CHỦ-ĐỀ</td><td>$r^0=v$; $F_v$ giữ phân phối</td><td>$5n+\ell$; $16n$</td><td>1 đến $K$</td></tr>
-<tr><td>TRUSTRANK</td><td>như trên, $v=v_T$</td><td>$5n+\ell$, cộng $n$</td><td>bảy trang 74</td></tr>
-<tr><td>HITS</td><td>$h^t=N\big((LL^{\mathsf T})^t\mathbf 1\big)$: $N$ giữ hướng</td><td>$8n+2\ell$; $24n$</td><td>tốt nhất 1; năm trang: 7</td></tr>
+<tr class="fragment" data-fragment-index="1"><td>PAGERANK-THEO-CHỦ-ĐỀ</td><td>$r^0=v$; $F_v$ giữ phân phối</td><td>$5n+\ell$; $16n$</td><td>tốt nhất 1, xấu nhất $K$</td></tr>
+<tr class="fragment" data-fragment-index="2"><td>PAGERANK</td><td>như trên, $v=u$</td><td>$4n+\ell$; $16n$</td><td>không quá $K$</td></tr>
+<tr class="fragment" data-fragment-index="3"><td>TRUSTRANK</td><td>như trên, $v=v_T$</td><td>$5n+\ell$; $16n$; lập $v_T$: $n$</td><td>bảy trang: 74</td></tr>
+<tr class="fragment" data-fragment-index="4"><td>HITS</td><td>$h^t=N\big((LL^{\mathsf T})^t\mathbf 1\big)$: $N$ giữ hướng</td><td>$8n+2\ell$; $24n$</td><td>tốt nhất 1; xấu nhất: không cận; năm trang: 7</td></tr>
 </tbody>
 </table>
-<ul>
-<li>$\lVert r^t-r^*_v\rVert_1\le2\beta^t$ vì hai phân phối cách nhau $\le2$; $\varepsilon=10^{-8}$: $K_\varepsilon=86$</li>
-<li>TRẢ-LỜI-TRUY-VẤN không lặp: $c(2k-1)$ mỗi truy vấn</li>
-<li>KHỐI-LƯỢNG-RÁC: $K(4n+\ell)+K(5n+\ell)+2n$; Web: tối đa $2{,}5\cdot10^{12}$</li>
-</ul>
-<aside class="notes"><p>PageRank chung của Bài 03 tốn $4n+\ell$ mỗi vòng; khối lượng rác gọi nó và TrustRank mỗi hàm một lần. Cách giữ bất biến. PageRank theo chủ đề: $r^0=v$ là phân phối, và $F_v$ biến phân phối thành phân phối (Mệnh đề 04.3); sai số không quá $2\beta^t$. Tốt nhất khi $F_v(v)=v$: thay đổi bằng 0 ngay vòng đầu; xấu nhất chạy đủ $K$ vòng. HITS: hai lượt của một vòng cho $h\mapsto N(LL^{\mathsf T}h)$, và chia cho một số dương không đổi hướng, nên $h^t$ có hướng của $(LL^{\mathsf T})^t\mathbf 1$ và phần tử lớn nhất 1. Tốt nhất khi $\mathbf 1$ đã là véc-tơ riêng, như chu trình A → B → C → A; xấu nhất không có cận theo $n$, vì sai số co theo $\lambda_2/\lambda_1$; năm trang, $\tau=10^{-3}$: 7 vòng. TRẢ-LỜI-TRUY-VẤN cộng $O(c\log c)$ phép so sánh để xếp, sau pha tính trước $kK(5n+\ell)$ phép toán, $8kn$ byte. Web: $n=10^9$, $\ell=10^{10}$, $K=86$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Mệnh đề 04.5, 04.7, 04.10, 04.26, 04.29, Bổ đề 04.27, Thuật toán 04.20.</p></aside>
+<div class="fragment" data-fragment-index="5">
+<p>Sai số, vì hai phân phối cách nhau không quá 2:</p>
+<div class="ex-equation">$$\lVert r^t-r^*_v\rVert_1\le\beta^t\lVert r^0-r^*_v\rVert_1\le2\beta^t;\qquad\varepsilon=10^{-8}\ \Rightarrow\ K_\varepsilon=86$$</div>
+<p>KHỐI-LƯỢNG-RÁC, $n=10^9$, $\ell=10^{10}$, $K=86$:</p>
+<div class="ex-equation">$$K(4n+\ell)+K(5n+\ell)+2n\le2{,}5\cdot10^{12}$$</div>
+</div>
+<aside class="notes"><p>PageRank theo chủ đề: $r^0=v$ là phân phối, và $F_v$ biến phân phối thành phân phối (Mệnh đề 04.3); sai số không quá $2\beta^t$. Tốt nhất khi $F_v(v)=v$: thay đổi bằng 0 ngay vòng đầu; xấu nhất chạy đủ $K$ vòng. TrustRank lập $v_T$ một lần, $n$ phép toán. HITS: hai lượt của một vòng cho $h\mapsto N(LL^{\mathsf T}h)$, và chia cho một số dương không đổi hướng, nên $h^t$ có hướng của $(LL^{\mathsf T})^t\mathbf 1$ và phần tử lớn nhất 1. Tốt nhất khi $\mathbf 1$ đã là véc-tơ riêng, như chu trình A → B → C → A; xấu nhất không có cận theo $n$, vì sai số co theo $\lambda_2/\lambda_1$; năm trang, $\tau=10^{-3}$: 7 vòng. TRẢ-LỜI-TRUY-VẤN không lặp: $c(2k-1)$ phép toán mỗi truy vấn, sau pha tính trước $kK(5n+\ell)$ phép toán.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Mệnh đề 04.5, 04.7, 04.10, 04.26, 04.29, Bổ đề 04.27, Thuật toán 04.20.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s07-05" class="example-slide" data-handrun="true">
 <h2>Bài tập: chọn phương pháp theo đầu ra</h2>
-<p><strong>Câu hỏi:</strong> chọn phương pháp và đầu ra.</p>
+<p><strong>Câu hỏi:</strong> chọn phương pháp và giả thiết.</p>
 <table class="ex-table">
 <thead><tr><th scope="col">Tình huống</th><th scope="col">Lời giải:</th></tr></thead>
 <tbody>
 <tr><td>người xem thể thao và xe</td><td class="fragment" data-fragment-index="1">ghép $g$, $w=(\tfrac12,\tfrac12)$; cùng $\beta$</td></tr>
-<tr><td>danh sách cần rà</td><td class="fragment" data-fragment-index="2">khối lượng rác: $s_{\mathrm Y}=0{,}53$, $s_{\mathrm A}=-0{,}40$</td></tr>
-<tr><td>đưa C vào $T$?</td><td class="fragment" data-fragment-index="3">không: C trỏ vào Y, $\rho_{\mathrm Y}=0{,}284$</td></tr>
+<tr><td>danh sách cần rà</td><td class="fragment" data-fragment-index="2">khối lượng rác: $\rho_{\mathrm Y}\approx\rho_{\mathrm A}$</td></tr>
+<tr><td>đưa C vào $T$?</td><td class="fragment" data-fragment-index="3">không: C trỏ vào Y</td></tr>
 <tr><td>trang tổng hợp</td><td class="fragment" data-fragment-index="4">HITS, $h$; $\lambda_1$ đơn</td></tr>
 </tbody>
 </table>
-<aside class="notes"><p>Tình huống thứ nhất: hai chủ đề với trọng số bằng nhau, nên ghép hai véc-tơ tính trước; giả thiết cần kiểm là cùng $\beta$ và bù nút cụt chia đều. Ghép tốn $c(2k-1)$ phép toán mỗi truy vấn, $31\,000$ với $c=1000$, $k=16$; tính lại tốn ít nhất một vòng, $5n+\ell=1{,}5\cdot10^{10}$, và tới $1{,}3\cdot10^{12}$ với $K=86$. Một chủ đề duy nhất thì chỉ tra véc-tơ tính trước của chủ đề đó. Tình huống thứ hai: TrustRank của Y là $0{,}146$, ngang A với $0{,}145$, nên ngưỡng TrustRank bắt cả A; khối lượng rác tách theo dấu, đầu ra là danh sách nghi cho người kiểm. Tình huống thứ ba: C là diễn đàn có bình luận trỏ vào Y, nên vi phạm giả thiết cách ly, và với $T=\{\mathrm C\}$ Y có TrustRank $74/261$ lớn nhất. Tình huống thứ tư: trang tổng hợp cho một truy vấn; trang tổng hợp là trang trung tâm, nên xếp theo $h$ của HITS trên đồ thị con của truy vấn. Lỗi hay gặp: chọn PageRank theo chủ đề cho tình huống thứ tư.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, câu hỏi ôn cuối chương 1, Tình huống 04.1, §4.2.</p></aside>
+<aside class="notes"><p>Tình huống thứ nhất: người dùng vừa xem trang thể thao và trang xe, hai chủ đề với trọng số bằng nhau, nên ghép hai véc-tơ tính trước; giả thiết cần kiểm là cùng $\beta$ và bù nút cụt chia đều. Ghép tốn $c(2k-1)$ phép toán mỗi truy vấn, $31\,000$ với $c=1000$, $k=16$; tính lại tốn ít nhất một vòng, $5n+\ell=1{,}5\cdot10^{10}$. Tình huống thứ hai: người kiểm cần danh sách trang nghi; TrustRank của Y là $0{,}146$, ngang A với $0{,}145$, nên ngưỡng TrustRank bắt cả A; khối lượng rác cho $s_{\mathrm Y}=0{,}53$, $s_{\mathrm A}=-0{,}40$, tách theo dấu. Tình huống thứ ba: C có bình luận trỏ vào Y, vi phạm giả thiết cách ly, và với $T=\{\mathrm C\}$ Y có TrustRank $74/261\approx0{,}284$ lớn nhất. Tình huống thứ tư: trang tổng hợp là trang trung tâm, nên xếp theo $h$ của HITS trên đồ thị con của truy vấn. Lỗi hay gặp: chọn PageRank theo chủ đề cho tình huống thứ tư.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, câu hỏi ôn cuối chương 1, Tình huống 04.1, §4.2.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s07-06" class="example-slide" data-handrun="true">
 <h2>Câu hỏi tự kiểm tra</h2>
-<p><strong>Câu hỏi:</strong> trả lời từng câu.</p>
+<p><strong>Câu hỏi:</strong> câu 1, 2: đồ thị bảy trang.</p>
 <ol>
-<li>Bảy trang, $S=\{\mathrm B,\mathrm D\}$: điểm của Y?<br/><span class="fragment" data-fragment-index="1">$0{,}146$: TrustRank với $T=S$.</span></li>
-<li>$T=\{\mathrm B\}$: ngưỡng nào tách cụm?<br/><span class="fragment" data-fragment-index="2">$s&gt;0$; ngưỡng $\rho$ bắt cả C.</span></li>
-<li>Web, hai tập $T$: dùng chung $r^*$ bớt bao nhiêu?<br/><span class="fragment" data-fragment-index="3">$86(4n+\ell)\approx1{,}2\cdot10^{12}$ phép toán.</span></li>
+<li>$S=\{\mathrm B,\mathrm D\}$: điểm của Y?<br/><span class="fragment" data-fragment-index="1">$0{,}146$: TrustRank với $T=S$.</span></li>
+<li>$T=\{\mathrm B\}$: ngưỡng nào tách cụm?<br/><span class="fragment" data-fragment-index="2">$s&gt;0$; $\rho_{\mathrm Y}\approx0{,}127$ trên $\rho_{\mathrm C}\approx0{,}114$.</span></li>
+<li>Web, $n=10^9$, $\ell=10^{10}$, $K=86$, hai tập $T$: dùng chung $r^*$ bớt bao nhiêu?<br/><span class="fragment" data-fragment-index="3">$86(4n+\ell)\approx1{,}2\cdot10^{12}$.</span></li>
 </ol>
-<aside class="notes"><p><strong>Lời giải.</strong> (1) Với $T=S=\{\mathrm B,\mathrm D\}$, PageRank theo chủ đề chính là TrustRank, nên Y được $38/261\approx0{,}146$ của ví dụ chạy tay TrustRank. (2) Với $T=\{\mathrm B\}$, khối lượng rác của Y là $0{,}59$, của P₁, P₂ là $0{,}67$, mọi trang khác âm: ngưỡng $s&gt;0$ bắt đúng ba trang của cụm. TrustRank của Y là $8/63\approx0{,}127$, vẫn trên C với $4/35\approx0{,}114$: ngưỡng TrustRank bắt Y thì bắt cả C. (3) Với $n=10^9$, $\ell=10^{10}$, mỗi lần gọi KHỐI-LƯỢNG-RÁC tốn $86(4n+\ell)+86(5n+\ell)+2n\approx2{,}50\cdot10^{12}$ phép toán, hai lần $\approx4{,}99\cdot10^{12}$. PageRank không phụ thuộc $T$; tính một lần thì còn khoảng $3{,}79\cdot10^{12}$, tiết kiệm đúng một phép lặp PageRank.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, câu hỏi ôn cuối chương 2, §5 (câu hỏi tự kiểm tra 3), Tình huống 04.2.</p></aside>
+<aside class="notes"><p><strong>Lời giải.</strong> Câu 1: với $T=S=\{\mathrm B,\mathrm D\}$, PageRank theo chủ đề chính là TrustRank, nên Y được $38/261\approx0{,}146$ của ví dụ chạy tay TrustRank. Câu 2: với $T=\{\mathrm B\}$, khối lượng rác của Y là $0{,}59$, của P₁, P₂ là $0{,}67$, mọi trang khác âm: ngưỡng $s&gt;0$ bắt đúng ba trang của cụm. TrustRank của Y là $8/63\approx0{,}127$, trên C với $4/35\approx0{,}114$: ngưỡng TrustRank bắt Y thì bắt cả C. Câu 3: mỗi lần gọi KHỐI-LƯỢNG-RÁC tốn $86(4n+\ell)+86(5n+\ell)+2n\approx2{,}50\cdot10^{12}$ phép toán, hai lần $\approx4{,}99\cdot10^{12}$. PageRank không phụ thuộc $T$; tính một lần thì còn khoảng $3{,}79\cdot10^{12}$, bớt đúng một phép lặp PageRank.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, câu hỏi ôn cuối chương 2, §5 (câu hỏi tự kiểm tra 3), Tình huống 04.2.</p></aside>
 </section>
 
 <section data-slide-id="lec04-s07-07" class="example-slide">
@@ -1138,7 +1146,7 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <li>Gupta và cộng sự (2013). <em>WTF: The Who to Follow Service at Twitter</em>; Eksombatchai và cộng sự (2018). <em>Pixie</em>.</li>
 </ul>
 <p><a href="material-viewer.html?doc=materials/lec-04/lecture-note.md&amp;deck=lecture-04-pagerank-theo-chu-de-lien-ket-rac-va-hits.html">Ghi chú bài giảng</a> · <a href="material-viewer.html?doc=materials/lec-04/exercises.md&amp;deck=lecture-04-pagerank-theo-chu-de-lien-ket-rac-va-hits.html">Bài tập</a></p>
-<aside class="notes"><p>Bài tập 04.1–04.5 trong ghi chú, 04.6–04.11 trong tệp bài tập: 04.1 PageRank theo chủ đề, 04.2 ghép véc-tơ, 04.3 TrustRank, 04.4 khối lượng rác, 04.5 HITS; 04.6–04.9 làm trên lớp; 04.10 viết lượt trung tâm và chạy HITS, 04.11 khối lượng rác bằng gói mã, chạy bằng Python 3.10 trở lên. Tác giả đầy đủ: Gyöngyi, Garcia-Molina, Pedersen (2004), VLDB; Gyöngyi, Berkhin, Garcia-Molina, Pedersen (2006), VLDB; Kleinberg (1999), J. ACM; Eksombatchai và cộng sự (2018), Pixie của Pinterest, WWW. Tài liệu hệ thống: NetworkX <code>pagerank</code>, <code>hits</code>; chính sách liên kết rác của Google Search. Blum, Hopcroft, Kannan, Neo4j ở danh mục của ghi chú.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Hướng dẫn đọc thêm và tài liệu tham khảo; tệp bài tập Bài 04.</p></aside>
+<aside class="notes"><p>Bài tập 04.1–04.5 trong ghi chú, 04.6–04.11 trong tệp bài tập: 04.1 PageRank theo chủ đề, 04.2 ghép véc-tơ, 04.3 TrustRank, 04.4 khối lượng rác, 04.5 HITS; 04.6–04.9 làm trên lớp; 04.10 viết lượt trung tâm và chạy HITS, 04.11 khối lượng rác bằng gói mã, chạy bằng Python 3.10 trở lên. Tác giả đầy đủ: Gyöngyi, Garcia-Molina, Pedersen (2004), VLDB; Gyöngyi, Berkhin, Garcia-Molina, Pedersen (2006), VLDB; Kleinberg (1999), J. ACM; Eksombatchai và cộng sự (2018), Pixie: A System for Recommending 3+ Billion Items to 200+ Million Users in Real-Time, WWW. Tài liệu hệ thống: NetworkX <code>pagerank</code>, <code>hits</code>; chính sách liên kết rác của Google Search. Blum, Hopcroft, Kannan, Neo4j ở danh mục của ghi chú.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 04, Hướng dẫn đọc thêm và tài liệu tham khảo; tệp bài tập Bài 04.</p></aside>
 </section>
 </section>
 
@@ -1178,11 +1186,11 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <div class="ex-equation">$$p=\frac{\beta y}{m}+\beta p+b,\qquad y=x+b$$</div>
 <p>(b)</p>
 <div class="ex-equation">$$p=\frac{\beta(x+b)/m+b}{1-\beta}$$</div>
-<p>(c) Hệ số của $x$ là 1 ($q=0$); dạng đơn giản: $\tfrac{400}{111}\approx3{,}60$.</p>
+<p>(c) Hệ số của $x$ là 1, không gì về $y$; dạng đơn giản $\tfrac{400}{111}\approx3{,}60$.</p>
 </div>
 <figure class="ln-figure"><img src="img/lec-04/ho-tro-tu-khuyen-loi-giai-slide.svg" alt="Cùng cụm: cạnh trang đích tới trang hỗ trợ ghi beta y/m; khuyên của trang hỗ trợ ghi beta p; mũi tên chấm b vào trang đích và vào mỗi trang hỗ trợ; mũi tên x từ ngoài vào trang đích. Một mũi tên mờ, gạch chéo, từ trang hỗ trợ về trang đích, nhãn không quay về."/></figure>
 </div>
-<p><strong>Trực quan.</strong> Không trả về đích: điểm dồn ở trang hỗ trợ.</p>
+<p><strong>Trực quan.</strong> Khuyên giữ $\beta$ mỗi vòng: điểm dồn ở $p$.</p>
 <aside class="notes"><p>(a): trang hỗ trợ nhận $\beta y/m$ từ trang đích và $\beta p$ từ khuyên; trang đích chỉ nhận $x$ và phần dịch chuyển $b$. (c): $\tfrac{400}{111}$ là hệ số khuếch đại $1/(1-\beta^2)$ của cụm dạng đơn giản khi $\beta=0{,}85$. $y$ không chứa $m$, nên thêm trang hỗ trợ không tăng điểm trang đích. Mỗi trang hỗ trợ là một bẫy liên kết, nên $p$ có mẫu số $1-\beta$: điểm không mất mà dồn ở trang hỗ trợ, $p=279/1015$ trên đồ thị bảy trang, cao hơn cả A. Kiểm trên đồ thị bảy trang, thay P₁ → Y, P₂ → Y bằng hai khuyên: $x=38/1015$, $y=\tfrac{38}{1015}+\tfrac{29}{1015}=\tfrac{67}{1015}$, $p=\tfrac{279}{1015}$; tổng $\tfrac{390}{1015}+\tfrac{67+558}{1015}=1$. Cụm dạng đơn giản cho Y $9/29$. Lỗi hay gặp: cho trang hỗ trợ bậc ra 2.</p><p class="note-source"><strong>Nguồn:</strong> Leskovec, Rajaraman và Ullman 2020, Bài 5.4.1(a); tệp bài tập Bài 04, Bài tập 04.6.</p></aside>
 </section>
 
@@ -1213,11 +1221,11 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <p><strong>Lời giải:</strong> (a)</p>
 <div class="ex-equation">$$p=\tfrac{\beta y}m+\tfrac{\beta p}2+b,\quad y=x+\tfrac{\beta mp}2+b$$</div>
 <p>(b) Phương trình đầu cho:</p>
-<div class="ex-equation">$$\tfrac{\beta mp}{2}=\underbrace{\tfrac{\beta^2}{2-\beta}}_{q}\,y+\tfrac{\beta mb}{2-\beta}$$</div>
-<p><strong>Trực quan.</strong> $q$: phần của $y$ quay về $y$, nhỏ hơn $\beta^2$ vì chỉ trả về nửa.</p>
+<div class="ex-equation">$$\tfrac{\beta mp}{2}=\underbrace{\tfrac{\beta^2}{2-\beta}}_{q\,=\,\beta\cdot\frac{\beta/2}{1-\beta/2}}\,y+\tfrac{\beta mb}{2-\beta}$$</div>
 </div>
-<figure class="ln-figure ln-h400"><img src="img/lec-04/ho-tro-khuyen-va-dich-loi-giai-slide.svg" alt="Cùng cụm: cạnh trang đích tới trang hỗ trợ ghi beta y/m; khuyên ghi beta p/2; cạnh trang hỗ trợ về trang đích ghi beta p/2; mũi tên chấm b vào trang đích và vào mỗi trang hỗ trợ; mũi tên x từ ngoài vào trang đích."/></figure>
+<figure class="ln-figure ln-h300"><img src="img/lec-04/ho-tro-khuyen-va-dich-loi-giai-slide.svg" alt="Cùng cụm: cạnh trang đích tới trang hỗ trợ ghi beta y/m; khuyên ghi beta p/2; cạnh trang hỗ trợ về trang đích ghi beta p/2; mũi tên chấm b vào trang đích và vào mỗi trang hỗ trợ; mũi tên x từ ngoài vào trang đích."/></figure>
 </div>
+<p><strong>Trực quan.</strong> $q$: phần của $y$ quay về $y$; $p$ trả $\beta/2$, giữ $\beta/2$ rồi trả tiếp.</p>
 <p>Thế vào, dùng $2-\beta-\beta^2=(1-\beta)(2+\beta)$:</p>
 <div class="ex-equation">$$y=\underbrace{\frac{2-\beta}{(1-\beta)(2+\beta)}\,x}_{(1)}+\underbrace{\frac{\beta}{2+\beta}\cdot\frac mn}_{(2)}+\underbrace{\frac{2-\beta}{n(2+\beta)}}_{(3)}$$</div>
 <aside class="notes"><p>Bước trung gian: $(2-\beta)y=(2-\beta)(x+b)+\beta^2y+\beta mb$, nên $y=\frac{(2-\beta)(x+b)+\beta mb}{(1-\beta)(2+\beta)}$. Ba số hạng ứng với ba nguồn điểm như Hệ quả 04.13: (1) đóng góp từ ngoài được nhân lên, (2) dịch chuyển vào $m$ trang hỗ trợ, (3) dịch chuyển vào chính trang đích. Lỗi hay gặp: quên $\beta p/2$ trong phương trình của chính trang hỗ trợ.</p><p class="note-source"><strong>Nguồn:</strong> Leskovec, Rajaraman và Ullman 2020, Bài 5.4.1(c); lời giải Bài tập 04.7(a), (b) trong tệp bài tập Bài 04.</p></aside>
@@ -1274,9 +1282,8 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 
 <section data-slide-id="lec04-s08-08" class="example-slide">
 <h2>Bài tập: trang hỗ trợ không có liên kết ra, lời giải câu cuối</h2>
-<p><strong>Lời giải:</strong> (c) với $m\le n-1$:</p>
+<p><strong>Lời giải:</strong> (c) $m\le n-1$ cho $n-\beta m-\beta^2\ge(1-\beta)(n+\beta)$:</p>
 <div class="ex-equation">$$\frac{n-\beta m}{n-\beta m-\beta^2}=1+\frac{\beta^2}{n-\beta m-\beta^2}\le1+\frac{\beta^2}{(1-\beta)(n+\beta)}\xrightarrow[n\to\infty]{}1$$</div>
-<p>Hệ số của $x$ là $\tfrac1{1-q}$, $q$ là phần của $y$ quay về $y$; $n$ lớn thì $q\to0$.</p>
 <table class="ex-table ln-compact">
 <thead><tr><th scope="col">Cụm</th><th scope="col">$q$</th><th scope="col">$\tfrac1{1-q}$, $\beta=0{,}85$</th></tr></thead>
 <tbody>
@@ -1286,6 +1293,7 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <tr><td>chỉ khuyên</td><td>$0$</td><td>1</td></tr>
 </tbody>
 </table>
+<p>Hệ số của $x$ là $\tfrac1{1-q}$; dạng đơn giản trả hết về đích nên có $q$ lớn nhất.</p>
 <aside class="notes"><p>Cả bốn hệ số có dạng $1/(1-q)$: $x$ vào $y$, rồi phần $q$ của $y$ quay về $y$ mỗi vòng, nên $x$ được nhân $1+q+q^2+\dots$. Dạng đơn giản: đi $\beta$, về hết $\beta$; khuyên và về đích: về $\beta/2$, giữ $\beta/2$ rồi lặp, $q=\beta\cdot\tfrac{\beta/2}{1-\beta/2}$; không liên kết ra: rải cho $n$ trang, $q=\beta\cdot\tfrac{\beta/n}{1-\beta m/n}$. Với $n$ lớn, cụm không khuếch đại, như Bài tập 04.6. Số hạng thứ hai của $y$ khoảng $1{,}5\cdot10^{-10}$, so với $4{,}6\cdot10^{-4}$ của cụm dạng đơn giản. Với $m\le n-1$, mẫu số $n-\beta m-\beta^2\ge(1-\beta)(n+\beta)$. Số hạng thứ hai không quá $1/(n+\beta)$, nhỏ hơn điểm trung bình $1/n$. Điểm trang đích gửi tới trang hỗ trợ dừng ở đó rồi chia đều cho $n$ trang, nên trang đích chỉ nhận lại phần $1/n$. Hệ số của $x$ khi $\beta=0{,}85$: $3{,}60$ (dạng đơn giản), $2{,}69$ (Bài tập 04.7), nhỉnh hơn 1 (bài này), đúng 1 (Bài tập 04.6).</p><p class="note-source"><strong>Nguồn:</strong> Leskovec, Rajaraman và Ullman 2020, Bài 5.4.1(b); lời giải Bài tập 04.8(c) trong tệp bài tập Bài 04.</p></aside>
 </section>
 
@@ -1308,6 +1316,7 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <div>
 <p><strong>Lời giải:</strong> (a) phần tử $(i,k)$ của $LL^{\mathsf T}$ đếm đích chung của $i$, $k$; không hai trang nào chung đích:</p>
 <div class="ex-equation">$$LL^{\mathsf T}=\mathrm{diag}(2,\underbrace{1,\ldots,1}_{n-2},0)$$</div>
+<p>LƯỢT-UY-TÍN, LƯỢT-TRUNG-TÂM, rồi CHUẨN-HÓA-MAX:</p>
 <div class="ex-equation">$$a^t=N(L^{\mathsf T}h^{t-1}),\quad h^t=N(La^t)$$</div>
 </div>
 <figure class="ln-stack">
@@ -1333,7 +1342,7 @@ CHUẨN-HÓA-MAX(z)       ▷ chuẩn hóa
 <tr><td>$\ge3$</td><td>2</td><td>1</td><td>$(1,0,\dots,0)$</td><td>$(1,1,0,\dots,0)$</td><td>$(\lambda_2/\lambda_1)^t=2^{-t}$</td></tr>
 </tbody>
 </table>
-<p>Ma trận chéo: $\psi_1=e_1$, véc-tơ đơn vị của trang 1.</p>
+<p>Ma trận chéo: trị riêng là phần tử chéo $2,1,\dots,1,0$; $\psi_1=e_1$.</p>
 <p>Mọi $n$, $\lambda_1$ đơn, Định lý 04.28: $h^*=N(e_1)$, $a^*=N(L^{\mathsf T}e_1)$.</p>
 <p><strong>Kết luận:</strong> trang giữa có $2^{-t}&gt;0$, về 0 ở giới hạn.</p>
 <aside class="notes"><p>$n=1$: $LL^{\mathsf T}=(1)$, nên $\lambda_1=1$; khuyên là liên kết duy nhất, $\ell=1$, và Mệnh đề 04.26 áp dụng được. $n=2$: $LL^{\mathsf T}=\mathrm{diag}(2,0)$, $\lambda_2=0$, nên $h^t$, $a^t$ đứng yên từ vòng 1. $n\ge3$: $\lambda_2=1$, và trang giữa có $h^t_i=(\lambda_2/\lambda_1)^t=2^{-t}$. $L^{\mathsf T}e_1$ là hàng 1 của $L$, nên $a^*=(1,1,0,\dots,0)$. Trang 1 là trang trung tâm duy nhất vì chỉ nó trỏ tới hai trang; trang 1 và 2 là hai trang uy tín vì cùng được trang 1 trỏ tới. Thực hành: Bài tập 04.10 chạy <code>hits</code> trên chuỗi $n=1,\dots,5$ (1, 2, 10, 10, 10 vòng với $\tau=10^{-3}$).</p><p class="note-source"><strong>Nguồn:</strong> Leskovec, Rajaraman và Ullman 2020, Bài 5.5.2; lời giải Bài tập 04.9(c) trong tệp bài tập Bài 04.</p></aside>

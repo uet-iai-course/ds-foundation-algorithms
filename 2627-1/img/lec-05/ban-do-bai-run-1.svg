@@ -2,8 +2,10 @@
 <line x1="482.0" y1="281.0" x2="598.0" y2="281.0" stroke="#9b2226" stroke-width="4.5"/>
 <line x1="895.0" y1="112.0" x2="895.0" y2="206.0" stroke="#9b2226" stroke-width="4.5" marker-end="url(#m-red)"/>
 <line x1="895.0" y1="274.0" x2="895.0" y2="368.0" stroke="#9b2226" stroke-width="4.5" marker-end="url(#m-red)"/>
-<text x="432.0" y="186.0" font-size="19" fill="#9b2226" text-anchor="start" font-weight="bold">gấp chín; ngắt dòng</text>
-<text x="545.0" y="306.0" font-size="19" fill="#9b2226" text-anchor="middle" font-weight="bold">10⁵ phép so/cặp</text>
+<text x="432.0" y="172.0" font-size="19" fill="#9b2226" text-anchor="start" font-weight="bold">gấp chín;</text>
+<text x="432.0" y="198.0" font-size="19" fill="#9b2226" text-anchor="start" font-weight="bold">ngắt dòng</text>
+<text x="546.0" y="270.0" font-size="19" fill="#9b2226" text-anchor="middle" font-weight="bold">10⁵ phép so</text>
+<text x="546.0" y="306.0" font-size="19" fill="#9b2226" text-anchor="middle" font-weight="bold">mỗi cặp</text>
 <text x="906.0" y="158.0" font-size="19" fill="#9b2226" text-anchor="start" font-weight="bold">1,7·10¹⁰ byte</text>
 <text x="906.0" y="188.0" font-size="19" fill="#9b2226" text-anchor="start" font-weight="normal">2³² × 4 byte</text>
 <text x="906.0" y="320.0" font-size="19" fill="#9b2226" text-anchor="start" font-weight="bold">1,1·10¹² băm</text>

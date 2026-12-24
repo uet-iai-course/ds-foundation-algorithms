@@ -81,8 +81,8 @@
 
 <section data-slide-id="lec05-s01-06" class="example-slide">
 <h2>Bài toán 1: biểu diễn tài liệu bằng tập</h2>
-<p><strong>Đầu vào:</strong> $D$, $\ell$ ký tự.</p>
-<p><strong>Đầu ra:</strong> tập $S(D)$ chỉ từ $D$; hai tài liệu:</p>
+<p><strong>Đầu vào:</strong> $D$, $\ell$ ký tự; $k\ge1$.</p>
+<p><strong>Đầu ra:</strong> $S(D)$ chỉ từ $D$; hai tài liệu:</p>
 <ol>
 <li>chung nhiều đoạn, mọi thứ tự: Jaccard lớn;</li>
 <li>chung ít đoạn: Jaccard nhỏ.</li>
@@ -134,7 +134,7 @@
 <h2>Ví dụ: chữ ký của ba tập và kho một triệu tài liệu</h2>
 <p><strong>Giả thiết:</strong> trên kho, $n=256$, 1 ns mỗi phép so.</p>
 <figure class="handrun-stack mh-h290">
-<img src="img/lec-05/chu-ky-vi-du-slide.svg" role="img" alt="Ba tập cố định S₁ = {a, d}, S₂ = {c}, S₃ = {b, d, e} với chữ ký ngẫu nhiên n = 2 cho sẵn: (1, 0), (3, 2), (0, 0). Cặp S₁, S₃ trùng ở tọa độ 2. Bảng cặp, ŝ, SIM: S₁, S₃ cho 1/2 và 1/4; S₁, S₂ cho 0 và 0; với n = 256 độ lệch chuẩn không quá 1/32. Mỗi cặp: tập tới 10⁵ phép so, chữ ký 256 phép so; cả kho 5·10¹¹ cặp, vẫn mọi cặp: tới 579 ngày so với 1,48 ngày."/>
+<img src="img/lec-05/chu-ky-vi-du-slide.svg" role="img" alt="Ba tập cố định S₁ = {a, d}, S₂ = {c}, S₃ = {b, d, e} với chữ ký ngẫu nhiên n = 2 cho sẵn: (1, 0), (3, 2), (0, 0). Cặp S₁, S₃ trùng ở tọa độ 2. Bảng cặp, ŝ, SIM: S₁, S₃ cho 1/2 và 1/4; S₁, S₂ cho 0 và 0; với n = 256 độ lệch chuẩn của ŝ không quá 1/32. Mỗi cặp: tập tới 10⁵ phép so, chữ ký 256 phép so; cả kho 5·10¹¹ cặp, vẫn mọi cặp: tới 579 ngày so với 1,48 ngày."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-05/chu-ky-vi-du-run-1.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-05/chu-ky-vi-du-run-2.svg" alt="" aria-hidden="true"/>
 </figure>
@@ -172,7 +172,7 @@
 <h2>Định nghĩa: cửa sổ và tập $k$-shingle</h2>
 <p><strong>Định nghĩa.</strong> $D$ có $\ell$ ký tự; cửa sổ (window) tại $j$ là $D[j{:}j+k]=D[j]\ldots D[j+k-1]$; tập $k$-shingle là</p>
 <div class="ex-equation">$$\begin{aligned}S_{\tC{k}}(D)&=\{D[j{:}j+\tC{k}]:0\le j\le\ell-\tC{k}\},\\ \lvert S_{\tC{k}}(D)\rvert&\le w=\max(0,\ell-\tC{k}+1)\end{aligned}$$</div>
-<p>$k=1$ là cách (A): mọi văn bản gần giống; $k=\ell$ là cách (B).</p>
+<p>$k=1$ là cách (A): Jaccard mọi cặp gần 1; $k=\ell$ là cách (B).</p>
 <p>$S_2(\texttt{abab})=S_2(\texttt{baba})$: tập bỏ thứ tự, số lần lặp.</p>
 <aside class="notes"><p>Vị trí đếm từ 0, nên $D$ có các ký tự $0,\ldots,\ell-1$; khi $\ell&lt;k$ không có cửa sổ nào và $S_k(D)=\varnothing$. Cả $S_2(\texttt{abab})$ và $S_2(\texttt{baba})$ đều là $\{\texttt{ab},\texttt{ba}\}$: Jaccard bằng 1 không kéo theo hai chuỗi bằng nhau. Tập $k$-shingle nằm giữa hai cách hỏng ở ví dụ mở đầu: $k=1$ quá dễ trùng, $k=\ell$ quá khắt khe. Thay ký tự bằng từ thì được tập các cụm $k$ từ liên tiếp, như Elasticsearch và Lee và cộng sự dùng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Định nghĩa 05.3, Mệnh đề 05.4.</p></aside>
 </section>
@@ -223,10 +223,10 @@
 
 <section data-slide-id="lec05-s02-05" class="example-slide">
 <h2>Thuật toán: TẠO-TẬP-SHINGLE</h2>
-<p>Trượt cửa sổ một lượt; bảng băm báo $q$ đã có; danh sách phải so tới $w$ chuỗi.</p>
+<p>Trượt một lượt; bảng băm báo $q$ đã có, không so $w$ chuỗi.</p>
 <p><strong>Đầu vào:</strong> $D$ ($\ell$ ký tự), $k\ge1$.</p>
 <p><strong>Đầu ra:</strong> $S_k(D)$.</p>
-<p><strong>Giả thiết:</strong> $S$ là bảng băm, tra và chèn $O(k)$ kỳ vọng.</p>
+<p><strong>Giả thiết:</strong> $S$: bảng băm; tra, chèn $O(k)$ kỳ vọng: băm, so $k$ ký tự.</p>
 <pre class="ex-code mh-pre"><code class="language-plaintext" data-trim>
 TẠO-TẬP-SHINGLE(D, k)
   S ← bảng băm rỗng ▷ khởi tạo
@@ -318,7 +318,7 @@ TẠO-TẬP-SHINGLE(D, k)
 <section id="mach-3" data-slide-id="lec05-s03-00" class="strand-title">
 <div class="strand-title-body">
 <h2><span class="strand-number">3.</span>Chuẩn hóa khoảng trắng, chọn độ dài và băm shingle</h2>
-<p class="strand-keys">chuẩn&nbsp;hóa&nbsp;khoảng&nbsp;trắng · chọn&nbsp;độ&nbsp;dài&nbsp;shingle · hàm&nbsp;băm&nbsp;shingle · trùng&nbsp;mã</p>
+<p class="strand-keys">chuẩn&nbsp;hóa&nbsp;khoảng&nbsp;trắng · chọn&nbsp;độ&nbsp;dài&nbsp;shingle · hàm&nbsp;băm&nbsp;shingle · TẠO-TẬP-MÃ · trùng&nbsp;mã</p>
 </div>
 <aside class="notes"><p>TẠO-TẬP-SHINGLE lập tập trong một lượt, nhưng tập 9-shingle của tài liệu $50\,000$ ký tự chiếm tới $449\,928$ byte, và dấu cách, tab, xuống dòng được coi như mọi ký tự. Hai bước được thêm vào thuật toán: chuẩn hóa trước vòng lặp, băm mỗi cửa sổ thành mã 4 byte. Tập mã còn $199\,968$ byte, nhưng so hai tập mã vẫn tốn tới $10^5$ phép so.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, §3.</p></aside>
 </section>
@@ -334,9 +334,9 @@ TẠO-TẬP-SHINGLE(D, k)
 
 <section data-slide-id="lec05-s03-02" class="example-slide">
 <h2>Chọn độ dài $k$ theo số chuỗi có thể</h2>
-<p>(1) Tài liệu lạ ít chung shingle: $20^k$ lớn hơn nhiều số shingle.</p>
-<div class="mh-fig mh-h360"><img src="img/lec-05/do-dai-k-slide.svg" role="img" alt="Trục logarit từ 10³ tới 10¹³, cơ số 20 ký tự thường gặp. Số shingle: thư 2 000, bài báo 49 992. Vạch 20⁴ = 1,6·10⁵ (k = 4 quá sát, chỉ gấp 3,2 số shingle của bài báo), 20⁵ = 3,2·10⁶ (k = 5 cho thư, gấp 1 600), 20⁹ = 5,1·10¹¹ (k = 9 cho bài báo). Vạch đứt 2³² ≈ 4,3·10⁹ là số mã 4 byte; bên phải vạch đó băm có thể trùng."/></div>
-<p>(2) Mã 4 byte: $20^k&gt;2^{32}$ mới dùng hết mã; $k=4$ chỉ dùng $3{,}7\cdot10^{-5}$.</p>
+<p>(1) Tài liệu chiếm $w/20^k$ số chuỗi; $20^k\gg w$: tài liệu lạ ít chung shingle.</p>
+<div class="mh-fig mh-h360"><img src="img/lec-05/do-dai-k-slide.svg" role="img" alt="Trục logarit từ 10³ tới 10¹³, cơ số 20 ký tự thường gặp. Số shingle: thư 2 000, bài báo 49 992. Vạch 20⁴ = 1,6·10⁵ (k = 4 quá sát, chỉ gấp 3,2 số shingle của bài báo), 20⁵ = 3,2·10⁶ (k = 5 cho thư, gấp 1 600), 20⁹ = 5,1·10¹¹ (k = 9 cho bài báo, gấp 10⁷: đạt tiêu chí 1). Vạch đứt 2³² ≈ 4,3·10⁹ là số mã 4 byte; từ k = 8 đạt tiêu chí 2; bên phải vạch đó dùng hết mã, trùng hiếm."/></div>
+<p>(2) Cùng 4 byte: $k=4$ chỉ dùng $3{,}7\cdot10^{-5}$ số mã; $20^k&gt;2^{32}$: dùng hết.</p>
 <aside class="notes"><p>MMDS đếm 27 ký tự, gồm 26 chữ cái và dấu cách: $27^5$ nhiều hơn số ký tự của một thư thông thường, $27^9$ vượt $2^{32}$. Vì chữ cái không xuất hiện đều nhau, quy tắc thực hành coi văn bản tiếng Anh có khoảng 20 ký tự thường dùng, nên hình dùng cơ số 20. Lưu thẳng 4-shingle cũng tốn 4 byte, nhưng $160\,000$ chuỗi thường gặp chỉ chiếm khoảng $3{,}7\cdot10^{-5}$ số giá trị 4 byte, nên hai tài liệu không liên quan vẫn chung nhiều 4-shingle; mã của 9-shingle trải gần hết $2^{32}$ giá trị.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Nhận xét 05.7; MMDS, §3.2.2–3.2.3.</p></aside>
 </section>
 
@@ -365,13 +365,13 @@ CHUẨN-HÓA-KHOẢNG-TRẮNG(D)
 </code></pre>
 <pre class="ex-code"><code class="language-plaintext" data-trim>
 TẠO-TẬP-MÃ(D, k, g)
-  ▷ chuẩn hóa
+  ▷ chuẩn hóa (bước mới)
   D* ← CHUẨN-HÓA-KHOẢNG-TRẮNG(D)
   ℓ* ← số ký tự của D*
   S ← bảng băm rỗng ▷ khởi tạo
   với j = 0, 1, …, ℓ* − k:
     q ← D*[j : j+k] ▷ cắt cửa sổ
-    v ← g(q) ▷ băm
+    v ← g(q) ▷ băm (bước mới)
     ▷ tra và chèn
     nếu v ∉ S: chèn v vào S
   trả S ▷ trả tập
@@ -385,7 +385,7 @@ TẠO-TẬP-MÃ(D, k, g)
 <p>$k=2$, $g(xy)=4\,\mathrm{idx}(x)+\mathrm{idx}(y)$.</p>
 <div class="box question-box"><p><strong>Câu hỏi:</strong> sau chuẩn hóa, Jaccard của <code>ab␣ab</code> và <code>ab␣␣↵ab</code> là bao nhiêu?</p></div>
 <figure class="handrun-stack mh-h360">
-<img src="img/lec-05/ma-chay-tay-slide.svg" role="img" alt="Chạy TẠO-TẬP-MÃ trên ab␣␣↵ab với k = 2 và lưới 4 × 4 của g (hàng: ký tự đầu, cột: ký tự sau, idx của a, b, ␣, ↵ là 0, 1, 2, 3; mã 0 tới 15, 16 mã khác nhau). Chuẩn hóa giữ a, b, thay dãy trắng ␣␣↵ bằng một ␣: D* = ab␣ab; các mã 10, 11, 12 chỉ có khi chưa chuẩn hóa. Bốn cửa sổ: ab có mã 4·0 + 1 = 1; b␣ có mã 4·1 + 2 = 6; ␣a có mã 4·2 + 0 = 8; ab có mã 1, đã có. S = {1, 6, 8}."/>
+<img src="img/lec-05/ma-chay-tay-slide.svg" role="img" alt="Chạy TẠO-TẬP-MÃ trên ab␣␣↵ab với k = 2 và lưới 4 × 4 của g (hàng: ký tự đầu, cột: ký tự sau, idx của a, b, ␣, ↵ là 0, 1, 2, 3; mã 0 tới 15: g đơn ánh, 16 mã). Chuẩn hóa giữ a, b, thay dãy trắng ␣␣↵ bằng một ␣: D* = ab␣ab; ô xám 10, 11, 12 là mã chỉ có khi chưa chuẩn hóa. Bốn cửa sổ: ab có mã 4·0 + 1 = 1; b␣ có mã 4·1 + 2 = 6; ␣a có mã 4·2 + 0 = 8; ab có mã 1, đã có. S = {1, 6, 8}."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-05/ma-chay-tay-run-1.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-05/ma-chay-tay-run-2.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-05/ma-chay-tay-run-3.svg" alt="" aria-hidden="true"/>
@@ -398,7 +398,7 @@ TẠO-TẬP-MÃ(D, k, g)
 
 <section data-slide-id="lec05-s03-06" class="example-slide">
 <h2>Cài đặt: chuẩn hóa trước khi cắt</h2>
-<p><strong>Lưu ý:</strong> chuẩn hóa trước khi cắt cửa sổ.</p>
+<p><strong>Lưu ý:</strong> chuẩn hóa trước khi cắt cửa sổ; ký tự trắng: ␣, tab, ↵.</p>
 <div class="mh-fig mh-h360"><img src="img/lec-05/thu-tu-chuan-hoa-slide.svg" role="img" alt="Hai thứ tự trên ab␣␣↵ab, k = 2. Chuẩn hóa rồi cắt: ab␣ab cho cửa sổ ab, b␣, ␣a, ab và tập {ab, b␣, ␣a}, mã 1, 6, 8. Cắt rồi chuẩn hóa: sáu cửa sổ ab, b␣, ␣␣, ␣↵, ↵a, ab; ba cửa sổ giữa thành ␣, ␣, ␣a, trong đó ␣ chỉ một ký tự; tập {ab, b␣, ␣, ␣a} thừa ␣, Jaccard với hàng trên 3/4."/></div>
 <p>$g$ cố định cho cả kho, như CRC32: cùng chuỗi, cùng mã ở mọi lần chạy.</p>
 <aside class="notes"><p>Cắt trước rồi mới chuẩn hóa từng cửa sổ thì ba cửa sổ <code>␣␣</code>, <code>␣↵</code>, <code>↵a</code> thành <code>␣</code>, <code>␣</code>, <code>␣a</code>; tập có thêm chuỗi <code>␣</code> một ký tự, không phải 2-shingle của $D^*$. Biểu thức chính quy <code>re.sub(r"\s+", " ", D)</code> thay mọi dãy ký tự trắng trong một lượt đọc. CRC32 của chuỗi mã UTF-8 cho cùng giá trị ở mọi lần chạy; nó là hàm cố định, không được chọn ngẫu nhiên, nên phần xác suất của mệnh đề về trùng mã không áp dụng cho nó.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, §3.2, câu hỏi tự kiểm tra của §3; gói thực hành, <code>shingle.py</code>.</p></aside>
@@ -414,13 +414,13 @@ TẠO-TẬP-MÃ(D, k, g)
 </section>
 
 <section data-slide-id="lec05-s03-08" class="example-slide">
-<h2>Tính chất: số cặp trùng mã kỳ vọng</h2>
-<p><strong>Mệnh đề.</strong> Nếu $g$ ngẫu nhiên, mỗi cặp shingle khác nhau trùng mã với xác suất $\le1/B$, thì</p>
-<p>$N$: số cặp trùng, tổng chỉ báo:</p>
+<h2>Tính đúng: số cặp trùng mã kỳ vọng</h2>
+<p><strong>Mệnh đề.</strong> $g$ ngẫu nhiên, chọn một lần cả kho; $q\ne q'$ trùng mã với xác suất $\le1/B$:</p>
+<p>$N$: số cặp trùng, tổng chỉ báo kỳ vọng $\le1/B$:</p>
 <div class="ex-equation">$$\mathbb E[N]\le\underbrace{\binom{\lvert S\cup T\rvert}{2}}_{(1)}\cdot\underbrace{\frac1B}_{(2)}$$</div>
 <p class="formula-legend"><span class="legend-item">(1) số cặp</span><span class="legend-item">(2) xác suất</span></p>
 <p>$\lvert S\cup T\rvert\le2\cdot49\,992$, $B=2^{32}$: $\mathbb E[N]\le1{,}16$.</p>
-<p><strong>Trực quan.</strong> Jaccard đổi cỡ $10^{-5}$.</p>
+<p><strong>Trực quan.</strong> Trùng đổi giao, hợp $\le1$ trên hợp $\approx10^5$: Jaccard đổi cỡ $10^{-5}$.</p>
 <aside class="notes"><p>Mỗi cặp không thứ tự gồm hai shingle khác nhau cho một biến chỉ báo có kỳ vọng không quá $1/B$; $N$ là tổng các chỉ báo, nên kỳ vọng của $N$ là tổng các kỳ vọng. Thay số: $99\,984\cdot99\,983/2^{33}\approx1{,}16$. Hai tài liệu $50\,000$ ký tự với $k=9$ có hợp không quá $2\cdot49\,992$ phần tử; mỗi lần trùng đổi giao và hợp nhiều nhất một phần tử, nên Jaccard đổi cỡ $10^{-5}$. Với ba shingle <code>ab</code>, <code>bc</code>, <code>cd</code> hợp chỉ có ba phần tử, nên một lần trùng đổi tới $1/6$. Giả thiết xác suất chỉ có nghĩa khi $g$ được chọn ngẫu nhiên; CRC32 cố định không thỏa nó.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Mệnh đề 05.9(b), §3.3.</p></aside>
 </section>
 
@@ -445,7 +445,7 @@ TẠO-TẬP-MÃ(D, k, g)
 <p><strong>Câu hỏi (Bài tập 05.2):</strong> câu 1: $k$ nhỏ nhất với $20^k&gt;2^{32}$;</p>
 <p>câu 3: $S=\{\texttt{ab},\texttt{bc}\}$, $T=\{\texttt{cd},\texttt{de}\}$: $g$ nào cho Jaccard $1/3$?</p>
 <p><strong>Lời giải:</strong> câu 1: $20^7&lt;2^{32}$, $2^{32}&lt;20^8$: $k=8$.</p>
-<p>Câu 3: $g(\texttt{ab})=0$, $g(\texttt{cd})=0$, $g(\texttt{bc})=1$, $g(\texttt{de})=2$: $\{0,1\}$, $\{0,2\}$, Jaccard $1/3$.</p>
+<p>Câu 3: $g(\texttt{ab})=0$, $g(\texttt{cd})=0$, $g(\texttt{bc})=1$, $g(\texttt{de})=2$: $\{0,1\}$, $\{0,2\}$, Jaccard $0$ thành $1/3$.</p>
 <aside class="notes"><p>Câu 1: $20^7=1{,}28\cdot10^9$, $2^{32}\approx4{,}29\cdot10^9$, $20^8=2{,}56\cdot10^{10}$. Câu 2 giao về nhà: $2\,000-5+1=1\,996$ cửa sổ, tập mã không quá $1\,996$ phần tử 4 byte, tức $4\cdot1\,996=7\,984$ byte. Câu 3: $S$ và $T$ rời nhau, Jaccard $0$; một lần trùng mã giữa một shingle của mỗi tập tạo một phần tử chung, và hợp còn ba mã, nên Jaccard thành $1/3$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Bài tập 05.2, câu 1, 3 (a), (c).</p></aside>
 </section>
 </section>
@@ -463,7 +463,7 @@ TẠO-TẬP-MÃ(D, k, g)
 <section data-slide-id="lec05-s04-01" class="example-slide">
 <h2>Ma trận đặc trưng của bốn tập</h2>
 <p><strong>Định nghĩa.</strong> Ma trận đặc trưng (characteristic matrix): $M(r,c)=1$ khi $r\in S_c$.</p>
-<div class="mh-fig mh-h360"><img src="img/lec-05/ma-tran-dac-trung-slide.svg" role="img" alt="Ma trận đặc trưng năm hàng r = 0 … 4 (phần tử a … e) và bốn cột S₁ = {a, d}, S₂ = {c}, S₃ = {b, d, e}, S₄ = {a, c, d}; 20 ô, 9 ô 1. Cột K(r), các cột chứa r: {1, 4}, {3}, {2, 4}, {1, 3, 4}, {3}; dữ liệu lưu theo hàng. Ở kho tài liệu: 2³² hàng, mỗi cột không quá 49 992 ô 1."/></div>
+<div class="mh-fig mh-h360"><img src="img/lec-05/ma-tran-dac-trung-slide.svg" role="img" alt="Ma trận đặc trưng năm hàng r = 0 … 4 (phần tử a … e) và bốn cột S₁ = {a, d}, S₂ = {c}, S₃ = {b, d, e}, S₄ = {a, c, d}; 20 ô, 9 ô 1. Cột K(r), các cột chứa r: {1, 4}, {3}, {2, 4}, {1, 3, 4}, {3}; dữ liệu lưu theo hàng. Ở kho tài liệu: 2³² hàng là mã, 10⁶ cột là tài liệu, mỗi cột không quá 49 992 ô 1; so một cặp chữ ký n phép thay vì tới 10⁵."/></div>
 <p>Bài toán 2: đọc hàng $(r,K(r))$ một lượt, mỗi cột thành $n$ số.</p>
 <aside class="notes"><p>Bốn tập $S_1=\{\mathrm a,\mathrm d\}$, $S_2=\{\mathrm c\}$, $S_3=\{\mathrm b,\mathrm d,\mathrm e\}$, $S_4=\{\mathrm a,\mathrm c,\mathrm d\}$ là ví dụ chung cho chữ ký MinHash và cho cách tính bằng hàm băm hàng. Mã hàng đếm từ 0. Với kho tài liệu, $U$ là $2^{32}$ mã và mỗi cột có tới $49\,992$ ô 1, nên $M$ rất thưa và chỉ lưu được theo hàng; tổng độ dài các danh sách $K(r)$ là $L$, số ô 1. Jaccard của sáu cặp theo thứ tự $(1,2)$, $(1,3)$, $(1,4)$, $(2,3)$, $(2,4)$, $(3,4)$: $0$, $1/4$, $2/3$, $0$, $1/3$, $1/5$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Ví dụ 05.8, Định nghĩa 05.11; MMDS, Hình 3.2.</p></aside>
 </section>
@@ -569,7 +569,7 @@ CHỮ-KÝ-HOÁN-VỊ(S₁…S_C, π₁…πₙ)
 <tr><td>hoán vị</td><td>danh sách</td></tr>
 <tr><td>$+\infty$</td><td><code>math.inf</code></td></tr>
 <tr><td>tập</td><td><code>set</code>: $O(1)$ kỳ vọng</td></tr>
-<tr><td><em>đếm trùng</em></td><td>so tọa độ cùng $i$: $(\mathrm a,\mathrm b)$, $(\mathrm b,\mathrm a)$ cho $\widehat s=0$</td></tr>
+<tr><td><em>đếm trùng</em></td><td>so từng $i$: $(\mathrm a,\mathrm b)$, $(\mathrm b,\mathrm a)$ đúng là $\widehat s=0$</td></tr>
 <tr><td>$n$ hoán vị</td><td>sinh độc lập, chung cả kho</td></tr>
 <tr><td>tập rỗng</td><td>$+\infty=+\infty$: $\widehat s=1$</td></tr>
 </tbody>
@@ -658,7 +658,7 @@ CHỮ-KÝ-HOÁN-VỊ(S₁…S_C, π₁…πₙ)
 <section data-slide-id="lec05-s05-01" class="example-slide">
 <h2>Hàm băm hàng cảm sinh một hoán vị</h2>
 <p>Sắp các hàng theo $f_i(r)=(\alpha_ir+\beta_i)\bmod R$ tăng dần: song ánh cho một hoán vị.</p>
-<div class="mh-fig mh-h360"><img src="img/lec-05/bam-thay-hoan-vi-slide.svg" role="img" alt="Bảng năm hàng a … e, r = 0 … 4, f₁(r) = (r + 1) mod 5: 1, 2, 3, 4, 0; f₂(r) = (3r + 1) mod 5: 1, 4, 2, 0, 3. Sắp theo f₁ tăng dần cho e, a, b, c, d, đúng π₁ đã dùng; a đứng trước d nên min của S₁ = {a, d} là f₁(a) = 1. Sắp theo f₂ cho d, a, c, e, b, đúng π₂ đã dùng. Một hoán vị R = 2³² mã chiếm 1,7·10¹⁰ byte; hàm fᵢ chỉ lưu hai số α, β chọn ngẫu nhiên."/></div>
+<div class="mh-fig mh-h360"><img src="img/lec-05/bam-thay-hoan-vi-slide.svg" role="img" alt="Bảng năm hàng a … e, r = 0 … 4, f₁(r) = (r + 1) mod 5: 1, 2, 3, 4, 0; f₂(r) = (3r + 1) mod 5: 1, 4, 2, 0, 3. Sắp theo f₁ tăng dần cho e, a, b, c, d, đúng π₁ đã dùng; a đứng trước d nên min của S₁ = {a, d} là f₁(a) = 1. Sắp theo f₂ cho d, a, c, e, b, đúng π₂ đã dùng. Một hoán vị R = 2³² mã chiếm 1,7·10¹⁰ byte và đọc theo π cần nhiều lượt; hàm fᵢ chỉ lưu hai số α, β chọn ngẫu nhiên, đọc theo hàng một lượt."/></div>
 <p>Hàng có $f_i$ nhỏ nhất trong cột là MinHash theo hoán vị đó.</p>
 <aside class="notes"><p>Với $S_1=\{\mathrm a,\mathrm d\}$: $\min(f_1(0),f_1(3))=\min(1,4)=1=f_1(\mathrm a)$, và $h_{\pi_1}(S_1)=\mathrm a$. Sắp theo $f_2$ tăng dần cho d, a, c, e, b, đúng $\pi_2$ của chạy tay. Giá trị nhỏ nhất tính được khi đọc hàng theo thứ tự bất kỳ: chỉ cần giữ một giá trị nhỏ nhất tạm thời cho mỗi cặp tọa độ, cột.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, §5.1, Ví dụ 05.14.</p></aside>
 </section>
@@ -668,7 +668,7 @@ CHỮ-KÝ-HOÁN-VỊ(S₁…S_C, π₁…πₙ)
 <div class="ex-equation">$$\mathrm{SIG}(i,c)=\min\bigl\{\underbrace{f_i(r)}_{(1)}:\underbrace{M(r,c)=1}_{(2)}\bigr\},\qquad\min\varnothing=+\infty$$</div>
 <p class="formula-legend"><span class="legend-item">(1) giá trị băm của hàng</span><span class="legend-item">(2) hàng của cột $c$</span></p>
 <p>Cột $S_1$: $\min(1,4)$ là $f_1(\mathrm a)$; a là MinHash.</p>
-<p>$f_i$ song ánh khi $\gcd(\alpha_i,R)=1$: ô trùng đúng khi MinHash trùng.</p>
+<p>$f_i$ song ánh khi $\gcd(\alpha_i,R)=1$: ô trùng đúng khi MinHash trùng; $R=2^{32}$: $\alpha_i$ lẻ.</p>
 <p><strong>Trực quan.</strong> Ô là $f_i$ của MinHash.</p>
 <aside class="notes"><p>Với $f_i$ song ánh và $\pi_i$ là thứ tự nó cảm sinh, ô $\mathrm{SIG}(i,c)$ bằng $f_i$ tại hàng $h_{\pi_i}(S_c)$; $f_i$ đơn ánh nên so hai ô cho cùng kết quả như so hai MinHash. Vì vậy ước lượng $\widehat s$ trên các cột của $\mathrm{SIG}$ bằng ước lượng trên chữ ký MinHash theo $\pi_1,\ldots,\pi_n$. $+\infty$ là giá trị canh (sentinel) của cột không có ô 1.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Định nghĩa 05.22.</p></aside>
 </section>
@@ -676,7 +676,7 @@ CHỮ-KÝ-HOÁN-VỊ(S₁…S_C, π₁…πₙ)
 <section data-slide-id="lec05-s05-03" class="example-slide">
 <h2>Ý tưởng: quét hàng, giữ giá trị nhỏ hơn</h2>
 <p><strong>Nhắc lại:</strong> $K(r)$: các cột có ô 1 ở hàng $r$.</p>
-<div class="mh-fig mh-h360"><img src="img/lec-05/quet-ma-tran-thua-slide.svg" role="img" alt="Danh sách theo hàng a: {1, 4}, b: {3}, c: {2, 4}, d: {1, 3, 4}, e: {3}; đang đọc hàng c. Băm một lần: v = (3, 2). Lưới SIG trước: S₁ (1, 1), S₂ (∞, ∞), S₃ (2, 4), S₄ (1, 1). Lưới sau: S₂ giảm thành (3, 2), S₄ được so và giữ (1, 1), S₁ và S₃ không xét."/></div>
+<div class="mh-fig mh-h360"><img src="img/lec-05/quet-ma-tran-thua-slide.svg" role="img" alt="Danh sách theo hàng a: {1, 4}, b: {3}, c: {2, 4}, d: {1, 3, 4}, e: {3}; đang đọc hàng c. Băm một lần: v = (3, 2). Lưới SIG trước: S₁ (1, 1), S₂ (∞, ∞), S₃ (2, 4), S₄ (1, 1). Lưới sau: S₂ đóng khung, so và đổi thành (3, 2); S₄ gạch dưới, so và giữ (1, 1); S₁ và S₃ không xét."/></div>
 <p>Min không phụ thuộc thứ tự: đọc mỗi hàng một lần, giữ số nhỏ hơn ở cột $c\in K(r)$.</p>
 <aside class="notes"><p>Véc-tơ $v$ dùng chung cho mọi cột trong $K(r)$; mỗi ô 1 chỉ được dùng một lần, khi quét tới hàng chứa nó. Phép giữ giá trị nhỏ hơn giống phép gộp min theo khóa của Bài 02, với khóa là cặp tọa độ, cột.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, §5.1.</p></aside>
 </section>
@@ -764,7 +764,7 @@ TÍNH-CHỮ-KÝ((r, K(r)); f₁…fₙ; C)
 <li>$d=\gcd(\alpha,R)$, $d&gt;1$: $f(R/d)=f(0)$.</li>
 </ol>
 <p>Hai hàng chung giá trị: ô có thể trùng dù MinHash khác.</p>
-<p>Họ affine mod 5: 20 trong 120 hoán vị, không đều; $S_1,S_4$ trùng $13/20\ne2/3$.</p>
+<p>Họ affine mod 5: 20/120 hoán vị, chỉ xấp xỉ đều; $S_1,S_4$ trùng $13/20\ne2/3$.</p>
 <aside class="notes"><p>Với $R=2^{32}$, $\alpha$ lẻ là đủ; không cần $R$ nguyên tố. Ở bước đầu, $\gcd(\alpha,R)=1$ nên $R$ chia hết $r-r'$, và với $0\le r,r'&lt;R$ điều đó buộc $r=r'$. Ở bước hai, $\alpha R/d$ là bội của $R$. Họ 20 hàm affine mod 5 cho cặp $S_2,S_4$ trùng ở 7 trong 20 hàm, $7/20$ so với $1/3$; bốn cặp còn lại đúng Jaccard. Chọn đều một hàm trong họ không phải chọn đều một hoán vị, nên định lý xác suất trùng không áp dụng nguyên vẹn. Spark dùng $((1+r)\alpha+\beta)\bmod p$ với $p=2\,038\,074\,743$ nguyên tố; datasketch chọn $\alpha$ lẻ modulo $2^{32}$.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Mệnh đề 05.27, Nhận xét 05.28, §5.3.</p></aside>
 </section>
 
@@ -818,7 +818,7 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <h2>Tính đúng: TÍNH-CHỮ-KÝ-THEO-NHÓM</h2>
 <p><strong>Mệnh đề.</strong> $f$ đơn ánh, thứ tự cảm sinh trên nhóm đều, $S^{(i)}\cup T^{(i)}\ne\varnothing$; cột $c$, $c'$ của $S$, $T$:</p>
 <div class="ex-equation">$$\begin{aligned}\Pr\bigl[\mathrm{SIG}(i,c)=\mathrm{SIG}(i,c')\bigr]&=\mathrm{SIM}\bigl(S^{(i)},T^{(i)}\bigr),\\ \mathbb E[\widehat s]=\frac1{\lvert J\rvert}\sum_{i\in J}\mathrm{SIM}\bigl(S^{(i)},T^{(i)}\bigr),&\quad\mathrm{SIM}(S,T)=\sum_{i\in J}\frac{\tA{u_i}}{\sum_ju_j}\,\mathrm{SIM}\bigl(S^{(i)},T^{(i)}\bigr)\end{aligned}$$</div>
-<p>$S^{(i)}$: phần của $S$ trong nhóm $i$; $u_i=\lvert S^{(i)}\cup T^{(i)}\rvert$; kỳ vọng theo $f$, nhóm cố định.</p>
+<p>$S^{(i)}$: phần của $S$ trong nhóm $i$; $u_i=\lvert S^{(i)}\cup T^{(i)}\rvert$; kỳ vọng theo $f$, nhóm cố định; $\widehat s(S_1,S_2)\in\{0,1/2\}$.</p>
 <p>$u_i\,\mathrm{SIM}(S^{(i)},T^{(i)})=\lvert S^{(i)}\cap T^{(i)}\rvert$: cộng lại được giao.</p>
 <table class="ex-table mh-compact">
 <thead><tr><th scope="col">Cặp</th><th scope="col">$\mathbb E[\widehat s]$: trung bình đều</th><th scope="col">SIM: trọng số $u_i$</th></tr></thead>
@@ -834,7 +834,7 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <section data-slide-id="lec05-s05-13" class="example-slide">
 <h2>Cải tiến: chia nhóm theo giá trị băm</h2>
 <p>Thay <em>chọn nhóm</em> bằng $i\leftarrow\lfloor f(r)/m\rfloor+1$.</p>
-<div class="mh-fig mh-h360"><img src="img/lec-05/nhom-theo-gia-tri-slide.svg" role="img" alt="Cặp S₁ = {4, 5, 6}, S₂ = {3, 4, 5}; 4, 5 là hàng X, 3, 6 là hàng Y. Chia theo mã hàng: nhóm 1 chỉ có 3 (Y), phiếu 0; nhóm 2 có 4, 5, 6, phiếu 2/3; trung bình 1/3. Chia theo giá trị với f(r) = (3r + 1) mod 8: hàng 5 ở 0, hàng 3 ở 2, hàng 6 ở 3, hàng 4 ở 5; nhóm 1: 0–3, nhóm 2: 4–7; phần tử nhỏ nhất mỗi khoảng (hàng 5, hàng 4) là phiếu; đổi f thì phiếu bốc đều từ hợp, là hàng X với xác suất 2/4; lần này 2/2; trung bình 1/2, bằng SIM."/></div>
+<div class="mh-fig mh-h360"><img src="img/lec-05/nhom-theo-gia-tri-slide.svg" role="img" alt="Cặp S₁ = {4, 5, 6}, S₂ = {3, 4, 5}; 4, 5 là hàng X, 3, 6 là hàng Y. Chia theo mã hàng: nhóm 1 chỉ có 3 (Y), phiếu 0; nhóm 2 có 4, 5, 6, phiếu 2/3; trung bình 1/3. Chia theo giá trị với f(r) = (3r + 1) mod 8: hàng 5 ở 0, hàng 3 ở 2, hàng 6 ở 3, hàng 4 ở 5; nhóm 1: 0–3, nhóm 2: 4–7; phần tử nhỏ nhất mỗi khoảng (hàng 5, hàng 4) là phiếu; đổi f thì phiếu bốc đều từ hợp, là hàng X với xác suất 2/4; lần này 2/2; trung bình 1/2, bằng SIM; mỗi phần tử thuộc một nhóm."/></div>
 <p><strong>Giả thiết:</strong> $f$ đều trong mọi song ánh; bỏ $+\infty$: $\mathbb E[\widehat s]=s$.</p>
 <p>Một $f$ cho mọi nhóm: tọa độ phụ thuộc, cận $1/(2\sqrt n)$ không áp dụng.</p>
 <aside class="notes"><p>Chia theo mã hàng, nhóm 1 chỉ chứa phần tử 3, thuộc riêng $S_2$, nên tọa độ 1 luôn khác; nhóm 2 chứa 4, 5, 6 với hai phần tử chung, phiếu trung bình $2/3$. Kỳ vọng $(0+2/3)/2=1/3$, trong khi $\mathrm{SIM}=2/4=1/2$: nhóm chỉ có một phần tử của hợp vẫn nặng như nhóm có ba. Khi nhóm theo $\lfloor f(r)/m\rfloor$ với $f$ chọn đều trong mọi song ánh, phần tử nào rơi vào nhóm nào là ngẫu nhiên và mọi phần tử như nhau, nên mỗi tọa độ không rỗng trùng với xác suất $\mathrm{SIM}$. Listing chỉ đổi dòng <em>chọn nhóm</em>; chi phí vẫn $nC+R'+L$. Các tọa độ không độc lập nên cận phương sai cũ không dùng được.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Mệnh đề 05.30, 05.31; Li, Owen, Zhang 2012, Bổ đề 6.</p></aside>
@@ -889,7 +889,7 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <p class="fragment" data-fragment-index="1"><strong>Lời giải:</strong> tập shingle, một lần thay: $\ge0{,}9996$;</p>
 <p class="fragment" data-fragment-index="2">tập mã, khi $g$ đơn ánh;</p>
 <p class="fragment" data-fragment-index="3">chữ ký: so nhanh, lệch chuẩn $\le1/32$.</p>
-<div class="mh-fig mh-h360"><img src="img/lec-05/kich-thuoc-slide.svg" role="img" alt="Kho 10⁶ tài liệu. Bốn thanh cùng tỷ lệ: tài liệu 50 000 byte; tập shingle 449 928 byte với |A| = 49 992; tập mã 199 968 byte; chữ ký 1 024 = 256 × 4 byte, bằng 1/195 tập mã. Mỗi cặp: tập mã tới 10⁵ phép so, chữ ký 256 phép so, lệch chuẩn không quá 1/32. Cả kho, 5·10¹¹ cặp, 1 ns mỗi phép so: tập mã tới 579 ngày, chữ ký vẫn 1,48 ngày."/></div>
+<div class="mh-fig mh-h360"><img src="img/lec-05/kich-thuoc-slide.svg" role="img" alt="Kho 10⁶ tài liệu. Bốn thanh cùng tỷ lệ: tài liệu 50 000 byte; tập shingle 449 928 byte với k = 9, |A| = 49 992; tập mã 199 968 byte; chữ ký 1 024 = 256 × 4 byte, bằng 1/195 tập mã. Mỗi cặp: tập mã tới 10⁵ phép so, chữ ký 256 phép so, lệch chuẩn không quá 1/32. Cả kho, 5·10¹¹ cặp, 1 ns mỗi phép so: tập mã tới 579 ngày, chữ ký vẫn 1,48 ngày."/></div>
 <aside class="notes"><p>Tập mã vẫn gấp bốn tài liệu nhưng so được bằng số 4 byte và không phụ thuộc cách ngắt dòng. Dòng lời giải đầu là Mệnh đề 05.4 với $\lvert A\rvert=49\,992$, $k=9$, tức mọi shingle khác nhau; tập mã giữ cận đó khi $g$ đơn ánh trên hợp (Mệnh đề 05.9(a)), còn trùng mã giữa hai phần tử của giao có thể làm Jaccard giảm. Cận $1/32$ của chữ ký cần các hoán vị, hay các $f_i$ cảm sinh chúng, đều và độc lập; với họ affine giả thiết này chỉ gần đúng. Chữ ký theo nhóm không chệch khi chia theo giá trị băm, nhưng cận $1/(2\sqrt n)$ không áp dụng cho nó. $1{,}28\cdot10^{14}$ phép so ở 1 ns là khoảng $1{,}48$ ngày trên một máy; Bài 06 chỉ so các cặp có khả năng vượt ngưỡng.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Tình huống 05.1, Mệnh đề 05.4, Hệ quả 05.19.</p></aside>
 </section>
 
@@ -897,7 +897,7 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <h2>Tổng kết: từ tài liệu tới chữ ký</h2>
 <p><strong>Câu hỏi:</strong> mỗi cải tiến sửa giới hạn nào?</p>
 <figure class="handrun-stack mh-h480">
-<img src="img/lec-05/ban-do-bai-slide.svg" role="img" alt="Bản đồ bài. Bài toán 1: tài liệu qua TẠO-TẬP-SHINGLE (trượt cửa sổ) tới tập shingle; tài liệu qua TẠO-TẬP-MÃ (chuẩn hóa, cắt, băm; chuẩn hóa trước) tới tập mã, cạnh đó lưới hàng: một mã, cột: tài liệu, ô 1: mã thuộc. Bài toán 2: từ tập mã ba nhánh CHỮ-KÝ-HOÁN-VỊ (phần tử đầu), TÍNH-CHỮ-KÝ (quét hàng), TÍNH-CHỮ-KÝ-THEO-NHÓM (một hàm băm, n nhóm hàng, dùng kèm ƯỚC-LƯỢNG-BỎ-VÔ-CỰC) tới chữ ký n số. Chú giải: mũi tên đen là dữ liệu, mũi tên đỏ là giới hạn, chữ xanh là bảo đảm. Các lớp lần lượt thêm: bốn mũi tên đỏ với giới hạn (tập shingle gấp chín và tách theo ngắt dòng; tập mã tới 10⁵ phép so mỗi cặp; hoán vị 1,7·10¹⁰ byte = 2³² × 4 byte; quét hàng 1,1·10¹² phép băm = 256 × 2³²); bảo đảm và giả thiết của từng bước (theo mã: có thể lệch, theo f(r): không chệch); số của ví dụ xuyên suốt."/>
+<img src="img/lec-05/ban-do-bai-slide.svg" role="img" alt="Bản đồ bài. Bài toán 1: tài liệu qua TẠO-TẬP-SHINGLE (trượt cửa sổ) tới tập shingle; tài liệu qua TẠO-TẬP-MÃ (chuẩn hóa, cắt, băm; chuẩn hóa trước) tới tập mã, cạnh đó lưới hàng: một mã, cột: tài liệu, ô 1: mã thuộc. Bài toán 2: từ tập mã ba nhánh CHỮ-KÝ-HOÁN-VỊ (phần tử đầu), TÍNH-CHỮ-KÝ (khởi tạo +∞, quét hàng), TÍNH-CHỮ-KÝ-THEO-NHÓM (một hàm băm, n nhóm hàng, dùng kèm ƯỚC-LƯỢNG-BỎ-VÔ-CỰC) tới chữ ký n số. Chú giải: mũi tên đen là dữ liệu, mũi tên đỏ là giới hạn, chữ xanh là bảo đảm. Các lớp lần lượt thêm: bốn mũi tên đỏ với giới hạn (tập shingle gấp chín và tách theo ngắt dòng; tập mã tới 10⁵ phép so mỗi cặp; hoán vị 1,7·10¹⁰ byte = 2³² × 4 byte; quét hàng 1,1·10¹² phép băm = 256 × 2³²); bảo đảm và giả thiết của từng bước (theo mã: có thể lệch, theo f(r): không chệch); số của ví dụ xuyên suốt, trong đó S₁, S₃ chia theo mã có kỳ vọng ŝ 1/6, SIM 1/5."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-05/ban-do-bai-run-1.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-05/ban-do-bai-run-2.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-05/ban-do-bai-run-3.svg" alt="" aria-hidden="true"/>
@@ -915,7 +915,7 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <tr><td>TẠO-TẬP-MÃ</td><td>giữ Jaccard</td><td class="fragment" data-fragment-index="1">$g$ đơn ánh trên $S\cup T$</td></tr>
 <tr><td>CHỮ-KÝ-HOÁN-VỊ</td><td>$\mathbb E\widehat s=s$; độ lệch chuẩn $\le\frac1{2\sqrt n}$</td><td class="fragment" data-fragment-index="1">đầu hợp thuộc giao; $\pi_i$ đều, độc lập; $S\cup T\ne\varnothing$</td></tr>
 <tr><td>TÍNH-CHỮ-KÝ</td><td>ô trùng đúng khi MinHash trùng; $\mathbb E\widehat s=s$</td><td class="fragment" data-fragment-index="1">$f_i$ song ánh, cảm sinh hoán vị đều</td></tr>
-<tr><td>TÍNH-CHỮ-KÝ-THEO-NHÓM</td><td>theo mã: có thể lệch; theo $f(r)$: không chệch</td><td class="fragment" data-fragment-index="1">trung bình đều; $f(r)$ đều, bỏ $+\infty$</td></tr>
+<tr><td>TÍNH-CHỮ-KÝ-THEO-NHÓM</td><td>theo mã: có thể lệch; theo $f(r)$: $\mathbb E\widehat s=s$</td><td class="fragment" data-fragment-index="1">đều, không theo $u_i$; $f(r)$ đều, bỏ $+\infty$</td></tr>
 </tbody>
 </table>
 <aside class="notes"><p>Cận Jaccard là cận dưới. TẠO-TẬP-MÃ dùng cho mọi kho thật; CHỮ-KÝ-HOÁN-VỊ chỉ dùng khi $R$ đủ nhỏ để lưu hoán vị, như bốn tập đặc trưng; TÍNH-CHỮ-KÝ dùng khi cần cận sai số $1/(2\sqrt n)$; theo nhóm dùng khi $nR$ phép băm quá lớn, đổi lại cận đó không còn áp dụng. Chia theo mã hàng có thể lệch: tám hàng cho kỳ vọng $1/3$ so với Jaccard $1/2$. Bỏ giả thiết chọn đều: một hoán vị cố định cho $S_1,S_3$ xác suất trùng 0. Bỏ $S\cup T\ne\varnothing$: hai tập rỗng cho $\widehat s=1$. Khởi tạo 0: mọi cặp có $\widehat s=1$. $\gcd(\alpha,R)&gt;1$: hai hàng trùng giá trị.</p><p class="note-source"><strong>Nguồn:</strong> ghi chú bài giảng Bài 05, Tóm tắt chương.</p></aside>
@@ -944,7 +944,7 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <table class="ex-table mh-compact">
 <thead><tr><th scope="col">Cặp</th><th scope="col">Cột</th><th scope="col">ƯỚC-LƯỢNG-JACCARD</th><th scope="col">BỎ-VÔ-CỰC</th><th scope="col">SIM</th></tr></thead>
 <tbody>
-<tr><td class="fragment" data-fragment-index="1">khác rỗng</td><td class="fragment" data-fragment-index="1">hữu hạn</td><td class="fragment" data-fragment-index="2">$\mathbb E=s$</td><td class="fragment" data-fragment-index="2">$\mathbb E=s$</td><td class="fragment" data-fragment-index="2">$s$</td></tr>
+<tr><td class="fragment" data-fragment-index="1">khác rỗng</td><td class="fragment" data-fragment-index="1">hữu hạn</td><td class="fragment" data-fragment-index="2">$\mathbb E\widehat s=s$</td><td class="fragment" data-fragment-index="2">$\mathbb E\widehat s=s$</td><td class="fragment" data-fragment-index="2">$s$</td></tr>
 <tr><td class="fragment" data-fragment-index="3">một tập rỗng</td><td class="fragment" data-fragment-index="3">$+\infty$, hữu hạn</td><td class="fragment" data-fragment-index="4">$0$</td><td class="fragment" data-fragment-index="4">$0$</td><td class="fragment" data-fragment-index="4">$0$</td></tr>
 <tr><td class="fragment" data-fragment-index="5">hai tập rỗng</td><td class="fragment" data-fragment-index="5">toàn $+\infty$</td><td class="fragment mh-hl" data-fragment-index="6">$1$</td><td class="fragment" data-fragment-index="6">không xác định</td><td class="fragment" data-fragment-index="6">không xác định</td></tr>
 <tr><td class="fragment" data-fragment-index="7">theo nhóm, $\{4,5,6\}$, $\{7\}$</td><td class="fragment" data-fragment-index="7">$(\infty,0)$, $(\infty,6)$</td><td class="fragment mh-hl" data-fragment-index="8">$1/2$</td><td class="fragment" data-fragment-index="8">$0$</td><td class="fragment" data-fragment-index="8">$0$</td></tr>
@@ -1121,13 +1121,13 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <p><strong>Lời giải:</strong> câu 2: chỉ $f_3$ song ánh: $\gcd(5,6)=1$ (Mệnh đề 05.27).</p>
 <p>Song ánh: giá trị nhỏ nhất là $f$ của MinHash.</p>
 <p>$f_2$: $S_1$, $S_3$ rời nhau, cùng nhận 2.</p>
-<div class="mh-fig mh-h440"><img src="img/lec-05/bam-gom-hang-slide.svg" role="img" alt="Sáu hàng 0 … 5 với tập chứa: 0: S₂, S₄; 1: S₂; 2: S₁, S₄; 3: S₃; 4: S₃, S₄; 5: S₁. f₁ gom hàng 0, 3 vào 1, hàng 1, 4 vào 3, hàng 2, 5 vào 5: gcd = 2, ba giá trị, hai hàng một giá trị. f₂ gom hàng 0, 2, 4 vào 2 và hàng 1, 3, 5 vào 5: gcd = 3, hai giá trị, ba hàng một giá trị; ô 2 viền đậm, S₁, S₃ trùng. f₃ cho 2, 1, 0, 5, 4, 3: gcd = 1, song ánh, đọc ra hoán vị; ô 0 nhận hàng 2, hàng đầu của S₁."/></div>
+<div class="mh-fig mh-h440"><img src="img/lec-05/bam-gom-hang-slide.svg" role="img" alt="Sáu hàng 0 … 5 với tập chứa: 0: S₂, S₄; 1: S₂; 2: S₁, S₄; 3: S₃; 4: S₃, S₄; 5: S₁. f₁ gom hàng 0, 3 vào 1, hàng 1, 4 vào 3, hàng 2, 5 vào 5: gcd = 2, ba giá trị, hai hàng một giá trị. f₂ gom hàng 0, 2, 4 vào 2 và hàng 1, 3, 5 vào 5: gcd = 3, hai giá trị, ba hàng một giá trị; ô 2 viền đậm, S₁, S₃ trùng. f₃ cho 2, 1, 0, 5, 4, 3: gcd = 1, song ánh, đọc ra hoán vị với thứ tự hàng 2, 1, 0, 5, 4, 3; ô 0 nhận hàng 2, hàng đầu của S₁."/></div>
 <aside class="notes"><p>Theo Mệnh đề 05.27, hàm $(\alpha r+\beta)\bmod6$ là song ánh khi $\gcd(\alpha,6)=1$; 6 là hợp số nhưng hệ số 5 vẫn cho song ánh. Hàng $f_2$ của $\mathrm{SIG}$ toàn 2 vì mỗi cột chứa ít nhất một hàng chẵn. $S_1=\{2,5\}$ và $S_3=\{3,4\}$ rời nhau, nhưng $f_2(2)=f_2(4)=2$, nên tọa độ 2 của hai cột bằng nhau dù hai MinHash khác nhau.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 05, lời giải Bài tập 05.14, câu 2 (b); ghi chú bài giảng Bài 05, Mệnh đề 05.27.</p></aside>
 </section>
 
 <section data-slide-id="lec05-s07-08" class="example-slide">
 <h2>Bài tập: chữ ký với ba hàm modulo 6</h2>
-<p><strong>Lời giải:</strong> câu 3: ƯỚC-LƯỢNG-JACCARD <em>đếm trùng</em>, chia cho $n=3$; $S_1=\{2,5\}$, $S_2=\{0,1\}$, $S_3=\{3,4\}$, $S_4=\{0,2,4\}$.</p>
+<p><strong>Lời giải:</strong> câu 3: ƯỚC-LƯỢNG-JACCARD <em>đếm trùng</em>, chia $n=3$; $S_1=\{2,5\}$, $S_2=\{0,1\}$, $S_3=\{3,4\}$, $S_4=\{0,2,4\}$.</p>
 <table class="ex-table mh-compact">
 <thead><tr><th scope="col">Cặp</th><th scope="col">$f_1$</th><th scope="col">$f_2$</th><th scope="col">$f_3$</th><th scope="col">$\widehat s$</th><th scope="col">SIM</th><th scope="col">$\widehat s-\mathrm{SIM}$</th></tr></thead>
 <tbody>
@@ -1139,8 +1139,8 @@ TÍNH-CHỮ-KÝ-THEO-NHÓM((r, K(r)); f; m; n; C)
 <tr><td>$S_3,S_4$</td><td class="mh-hl">$1=1$</td><td class="mh-hl">$2=2$</td><td>$4\ne0$</td><td>$2/3$</td><td>$1/4$</td><td>$5/12$</td></tr>
 </tbody>
 </table>
-<p>$f_2$ cho 2 ở mọi hàng chẵn, bốn tập đều có: luôn trùng.</p>
-<p>$f_1$ gom hàng 0, 3: $S_2,S_3,S_4$ trùng; mọi cặp $\widehat s&gt;\mathrm{SIM}$.</p>
+<p>$f_2$ cho 2 ở mọi hàng chẵn, bốn tập đều có: trùng.</p>
+<p>$f_1$ gom hàng 0, 3: $S_2,S_3,S_4$ trùng; không đơn ánh: mọi cặp $\widehat s&gt;\mathrm{SIM}$.</p>
 <aside class="notes"><p>Mọi ước lượng lớn hơn giá trị thật. Ba cặp rời nhau vẫn có tọa độ trùng, vì hai hàng khác nhau có cùng giá trị băm. Hàng $f_3$, của một song ánh, cho hai tập rời nhau $S_1$, $S_2$ hai giá trị khác nhau $0$ và $1$. Ô bằng nhau tương đương MinHash trùng chỉ khi $f_i$ song ánh.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 05, lời giải Bài tập 05.14, câu 3 (c).</p></aside>
 </section>
 
@@ -1182,12 +1182,13 @@ GHÉP-SIG(các cặp REDUCE phát)
 <h2>Bài tập: tính chữ ký bằng MapReduce</h2>
 <p><strong>Lời giải:</strong> chạy MAP, REDUCE trên bốn tập đặc trưng; $f_1(r)=(r+1)\bmod5$, $f_2(r)=(3r+1)\bmod5$; $P_1=\{0,1\}$, $P_2=\{2,3,4\}$.</p>
 <figure class="handrun-stack mh-h400">
-<img src="img/lec-05/mapreduce-khoi-hang-slide.svg" role="img" alt="Map P₁ gồm hàng 0 a (1,1) thuộc S₁, S₄ và 1 b (2,4) thuộc S₃; Map P₂ gồm hàng 2 c (3,2) thuộc S₂, S₄, 3 d (4,0) thuộc S₁, S₃, S₄, 4 e (0,3) thuộc S₃; hộp Reduce. Dòng trên mỗi lưới là f₁, dòng dưới là f₂. Các lớp lần lượt điền chữ ký trên khối P₁: (1,1), ∞ không phát, (2,4), (1,1), 3 cột × 2; chữ ký trên khối P₂: (4,0), (3,2), (0,0), (3,0), S₃ và S₄ lấy hai tọa độ từ hai hàng, 4 cột × 2; rồi gom theo khóa (i,c) vào Reduce lấy min: (1,0), (3,2), (0,0), (1,0), khớp quét hàng."/>
+<img src="img/lec-05/mapreduce-khoi-hang-slide.svg" role="img" alt="Map P₁ gồm hàng 0 a (1,1) thuộc S₁, S₄ và 1 b (2,4) thuộc S₃; Map P₂ gồm hàng 2 c (3,2) thuộc S₂, S₄, 3 d (4,0) thuộc S₁, S₃, S₄, 4 e (0,3) thuộc S₃; hộp Reduce. Dòng trên mỗi lưới là f₁, dòng dưới là f₂. Các lớp lần lượt điền chữ ký trên khối P₁: (1,1), ∞ không phát, (2,4), (1,1), 3 cột × 2; chữ ký trên khối P₂: (4,0), (3,2), (0,0), (3,0), S₃ và S₄ lấy hai tọa độ từ hai hàng, 4 cột × 2; rồi gom theo khóa (i,c) thành danh sách V: S₁ {1,4} và {1,0}, S₂ {3} và {2}, S₃ {2,0} và {4,0}, S₄ {1,3} và {1,0}; Reduce lấy min: (1,0), (3,2), (0,0), (1,0), khớp quét hàng."/>
 <img class="fragment" data-fragment-index="1" src="img/lec-05/mapreduce-khoi-hang-run-1.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="2" src="img/lec-05/mapreduce-khoi-hang-run-2.svg" alt="" aria-hidden="true"/>
 <img class="fragment" data-fragment-index="3" src="img/lec-05/mapreduce-khoi-hang-run-3.svg" alt="" aria-hidden="true"/>
+<img class="fragment" data-fragment-index="4" src="img/lec-05/mapreduce-khoi-hang-run-4.svg" alt="" aria-hidden="true"/>
 </figure>
-<p class="fragment" data-fragment-index="4">Hai khối phát $6+8=14$ cặp; phát riêng mỗi ô 1 cần $nL$ cặp: $2\cdot9=18$.</p>
+<p class="fragment" data-fragment-index="5">Hai khối phát $6+8=14$ cặp; phát riêng mỗi ô 1 cần $nL$ cặp: $2\cdot9=18$.</p>
 <aside class="notes"><p>$f_1$, $f_2$ là hai hàm modulo 5 của Ví dụ 05.15; $v(r)$ với $r=0,\ldots,4$ là $(1,1)$, $(2,4)$, $(3,2)$, $(4,0)$, $(0,3)$. Khối $P_1$ có ba cột có ô 1, khối $P_2$ có bốn, nên có $2(3+4)=14$ cặp. Ở cột $S_3$ của $P_2$, tọa độ 1 lấy từ hàng e, tọa độ 2 từ hàng d. Số ô 1 là $L=9$, nên cận là $2\min(8,9)=16$; phát theo từng ô 1 tốn $nL=18$ cặp.</p><p class="note-source"><strong>Nguồn:</strong> tệp bài tập Bài 05, lời giải Bài tập 05.17, phần kiểm tra lại; ghi chú bài giảng Bài 05, Ví dụ 05.15.</p></aside>
 </section>
 

@@ -53,7 +53,7 @@
 <text x="771.0" y="424.0" font-size="19" fill="#5b6778" text-anchor="middle" font-weight="normal">kèm ƯỚC-LƯỢNG-BỎ-VÔ-CỰC</text>
 <line x1="917.0" y1="403.0" x2="1048.0" y2="403.0" stroke="#2f3e7a" stroke-width="2.5" marker-end="url(#m-navy)"/>
 <text x="645.0" y="136.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">phần tử đầu</text>
-<text x="645.0" y="298.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">quét hàng</text>
+<text x="645.0" y="298.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">khởi tạo +∞, quét hàng</text>
 <text x="645.0" y="460.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">một hàm băm</text>
 <text x="910.0" y="460.0" font-size="19" fill="#233247" text-anchor="end" font-weight="normal">n nhóm hàng</text>
 <rect x="1050.0" y="48.0" width="100.0" height="386.0" rx="6" fill="#fff2b8" stroke="#2f3e7a" stroke-width="3.5"/>

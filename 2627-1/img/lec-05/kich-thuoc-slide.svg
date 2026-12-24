@@ -6,7 +6,7 @@
 <text x="243.1" y="78.0" font-size="19" fill="#233247" text-anchor="start" font-weight="normal">50 000 byte</text>
 <text x="168.0" y="143.0" font-size="20" fill="#233247" text-anchor="end" font-weight="normal">tập shingle</text>
 <rect x="180.0" y="116.0" width="460.0" height="38.0" rx="3" fill="#f1f3f6" stroke="#5b6778" stroke-width="2.5" stroke-dasharray="8 5"/>
-<text x="192.0" y="142.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">|A| = 49 992</text>
+<text x="192.0" y="142.0" font-size="19" fill="#5b6778" text-anchor="start" font-weight="normal">k = 9: |A| = 49 992</text>
 <text x="630.0" y="142.0" font-size="19" fill="#233247" text-anchor="end" font-weight="normal">449 928 byte</text>
 <text x="168.0" y="207.0" font-size="20" fill="#233247" text-anchor="end" font-weight="normal">tập mã</text>
 <rect x="180.0" y="180.0" width="204.4" height="38.0" rx="3" fill="#edf4ff" stroke="#2f3e7a" stroke-width="2.5"/>

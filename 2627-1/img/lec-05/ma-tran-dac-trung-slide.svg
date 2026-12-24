@@ -67,5 +67,8 @@
 <line x1="690.0" y1="60.0" x2="690.0" y2="270.0" stroke="#2f3e7a" stroke-width="3" marker-end="url(#m-navy)"/>
 <text x="706.0" y="172.0" font-size="20" fill="#2f3e7a" text-anchor="start" font-weight="bold">lưu theo hàng</text>
 <rect x="860.0" y="70.0" width="280.0" height="150.0" rx="8" fill="#f1f3f6" stroke="#5b6778" stroke-width="2"/>
-<text x="1000.0" y="112.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">kho: 2³² hàng</text>
-<text x="1000.0" y="168.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">cột: ≤ 49 992 ô 1</text></g></svg>
+<text x="1000.0" y="108.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">kho: 2³² hàng mã</text>
+<text x="1000.0" y="148.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">10⁶ cột tài liệu</text>
+<text x="1000.0" y="188.0" font-size="21" fill="#233247" text-anchor="middle" font-weight="normal">cột: ≤ 49 992 ô 1</text>
+<text x="1000.0" y="264.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="bold">so một cặp: n phép</text>
+<text x="1000.0" y="298.0" font-size="20" fill="#2f3e7a" text-anchor="middle" font-weight="normal">thay vì tới 10⁵</text></g></svg>
